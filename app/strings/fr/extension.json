@@ -142,6 +142,7 @@
   "extension.step_read": "A lu la page",
   "extension.step_refused": "non fait ({code})",
   "extension.step_refused_browser_unavailable": "non fait : Chrome n'a pas pu le faire",
+  "extension.step_refused_form_invalid": "non fait : la page n'a pas accepté ce qui a été saisi",
   "extension.step_refused_given_back": "non fait : l'onglet a changé sans le taf, il est maintenant à vous",
   "extension.step_refused_no_back": "non fait : il n'y a pas de page où revenir",
   "extension.step_refused_no_page": "non fait : aucune page n'est ouverte pour lui",

@@ -148,6 +148,7 @@
   "extension.step_read": "Prebrana stran",
   "extension.step_refused": "ni opravljeno ({code})",
   "extension.step_refused_browser_unavailable": "ni opravljeno: Chrome tega ni mogel narediti",
+  "extension.step_refused_form_invalid": "ni opravljeno: stran ni sprejela vnesenega",
   "extension.step_refused_given_back": "ni opravljeno: zavihek se je premaknil brez tafa, zato je zdaj vaš",
   "extension.step_refused_no_back": "ni opravljeno: ni strani, na katero bi se vrnil",
   "extension.step_refused_no_page": "ni opravljeno: zanj ni odprta nobena stran",

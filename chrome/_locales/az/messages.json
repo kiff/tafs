@@ -214,6 +214,7 @@
   "step_read": { "message": "Səhifə oxundu" },
   "step_refused": { "message": "edilmədi ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "edilmədi: Chrome bunu edə bilmədi" },
+  "step_refused_form_invalid": { "message": "edilmədi: səhifə doldurulanları qəbul etmədi" },
   "step_refused_given_back": { "message": "edilmədi: sekmə taf olmadan dəyişdi, ona görə indi sizindir" },
   "step_refused_no_back": { "message": "edilmədi: qayıtmaq üçün səhifə yoxdur" },
   "step_refused_no_page": { "message": "edilmədi: onun üçün açıq səhifə yoxdur" },

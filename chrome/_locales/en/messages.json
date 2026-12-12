@@ -214,6 +214,7 @@
   "step_read": { "message": "Read the page" },
   "step_refused": { "message": "not done ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "not done: Chrome couldn't do it", "description": "Step list, after the step's words and ' · ': Chrome failed or refused the step (code browser_unavailable). Replaces step_refused for this code." },
+  "step_refused_form_invalid": { "message": "not done: the page didn't accept what was filled in" },
   "step_refused_given_back": { "message": "not done: the tab moved without the taf, so it's yours now", "description": "Step list, after the step's words and ' · ': the tab the taf was on moved without the taf (the person's own move, or from 0.2.17 a page leaving the taf's sites by itself), so it was given to the person (code given_back). Replaces step_refused for this code." },
   "step_refused_no_back": { "message": "not done: there's no page to go back to", "description": "Step list, after the step's words and ' · ': a Back with no earlier page of the taf's own to go to (code no_back). Replaces step_refused for this code." },
   "step_refused_no_page": { "message": "not done: no page is open for it", "description": "Step list, after the step's words and ' · ': no page of the taf's is open (its tab was closed, or nothing was opened yet) (code no_page). Replaces step_refused for this code." },

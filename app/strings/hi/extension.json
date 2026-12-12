@@ -142,6 +142,7 @@
   "extension.step_read": "पेज पढ़ा गया",
   "extension.step_refused": "नहीं हुआ ({code})",
   "extension.step_refused_browser_unavailable": "नहीं हुआ: Chrome यह नहीं कर सका",
+  "extension.step_refused_form_invalid": "नहीं हुआ: पेज ने भरी गई जानकारी स्वीकार नहीं की",
   "extension.step_refused_given_back": "नहीं हुआ: टैब taf के बिना बदल गया, इसलिए अब यह आपका है",
   "extension.step_refused_no_back": "नहीं हुआ: वापस जाने के लिए कोई पेज नहीं है",
   "extension.step_refused_no_page": "नहीं हुआ: इसके लिए कोई पेज खुला नहीं है",

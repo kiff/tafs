@@ -139,6 +139,7 @@
   "extension.step_read": "បានអានទំព័រ",
   "extension.step_refused": "មិនបានធ្វើ ({code})",
   "extension.step_refused_browser_unavailable": "មិនបានធ្វើ៖ Chrome មិនអាចធ្វើបាន",
+  "extension.step_refused_form_invalid": "មិនបានធ្វើ៖ ទំព័រមិនបានទទួលយកអ្វីដែលបានបំពេញ",
   "extension.step_refused_given_back": "មិនបានធ្វើ៖ ផ្ទាំងបានផ្លាស់ទីដោយគ្មាន taf ដូច្នេះឥឡូវវាជារបស់អ្នក",
   "extension.step_refused_no_back": "មិនបានធ្វើ៖ គ្មានទំព័រត្រឡប់ទៅវិញទេ",
   "extension.step_refused_no_page": "មិនបានធ្វើ៖ គ្មានទំព័របើកសម្រាប់វាទេ",

@@ -142,6 +142,7 @@
   "extension.step_read": "Хуудсыг уншсан",
   "extension.step_refused": "хийгдээгүй ({code})",
   "extension.step_refused_browser_unavailable": "хийгдээгүй: Chrome үүнийг хийж чадсангүй",
+  "extension.step_refused_form_invalid": "хийгдээгүй: хуудас бөглөсөн зүйлийг хүлээж аваагүй",
   "extension.step_refused_given_back": "хийгдээгүй: таб taf-гүйгээр шилжсэн тул одоо таных боллоо",
   "extension.step_refused_no_back": "хийгдээгүй: буцах хуудас алга",
   "extension.step_refused_no_page": "хийгдээгүй: түүнд нээлттэй хуудас алга",

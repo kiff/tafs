@@ -139,6 +139,7 @@
   "extension.step_read": "ページを読みました",
   "extension.step_refused": "未完了（{code}）",
   "extension.step_refused_browser_unavailable": "未完了：Chromeが実行できませんでした",
+  "extension.step_refused_form_invalid": "未完了：入力した内容をページが受け付けませんでした",
   "extension.step_refused_given_back": "未完了：tafを介さずにタブが移動したため、タブはあなたのものになりました",
   "extension.step_refused_no_back": "未完了：戻るページがありません",
   "extension.step_refused_no_page": "未完了：開いているページがありません",

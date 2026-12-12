@@ -142,6 +142,7 @@
   "extension.step_read": "পৃষ্ঠা পড়া হয়েছে",
   "extension.step_refused": "করা হয়নি ({code})",
   "extension.step_refused_browser_unavailable": "করা হয়নি: Chrome এটি করতে পারেনি",
+  "extension.step_refused_form_invalid": "করা হয়নি: পেজটি পূরণ করা তথ্য গ্রহণ করেনি",
   "extension.step_refused_given_back": "করা হয়নি: ট্যাবটি taf ছাড়াই সরে গেছে, তাই এটি এখন আপনার",
   "extension.step_refused_no_back": "করা হয়নি: ফিরে যাওয়ার মতো কোনো পেজ নেই",
   "extension.step_refused_no_page": "করা হয়নি: এর জন্য কোনো পেজ খোলা নেই",

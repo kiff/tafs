@@ -214,6 +214,7 @@
   "step_read": { "message": "पेज पढ़ा गया" },
   "step_refused": { "message": "नहीं हुआ ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "नहीं हुआ: Chrome यह नहीं कर सका" },
+  "step_refused_form_invalid": { "message": "नहीं हुआ: पेज ने भरी गई जानकारी स्वीकार नहीं की" },
   "step_refused_given_back": { "message": "नहीं हुआ: टैब taf के बिना बदल गया, इसलिए अब यह आपका है" },
   "step_refused_no_back": { "message": "नहीं हुआ: वापस जाने के लिए कोई पेज नहीं है" },
   "step_refused_no_page": { "message": "नहीं हुआ: इसके लिए कोई पेज खुला नहीं है" },

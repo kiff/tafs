@@ -214,6 +214,7 @@
   "step_read": { "message": "Az oldal elolvasva" },
   "step_refused": { "message": "nem történt meg ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "nem történt meg: a Chrome nem tudta megtenni" },
+  "step_refused_form_invalid": { "message": "nem történt meg: az oldal nem fogadta el a beírtakat" },
   "step_refused_given_back": { "message": "nem történt meg: a lap a taf nélkül mozdult el, így most a tiéd" },
   "step_refused_no_back": { "message": "nem történt meg: nincs oldal, ahová visszamehetne" },
   "step_refused_no_page": { "message": "nem történt meg: nincs nyitva oldal számára" },

@@ -139,6 +139,7 @@
   "extension.step_read": "Đã đọc trang",
   "extension.step_refused": "chưa thực hiện ({code})",
   "extension.step_refused_browser_unavailable": "chưa thực hiện: Chrome không làm được",
+  "extension.step_refused_form_invalid": "chưa thực hiện: trang không chấp nhận nội dung đã điền",
   "extension.step_refused_given_back": "chưa thực hiện: thẻ đã chuyển mà không qua taf, nên giờ thẻ là của bạn",
   "extension.step_refused_no_back": "chưa thực hiện: không có trang nào để quay lại",
   "extension.step_refused_no_page": "chưa thực hiện: không có trang nào đang mở cho nó",

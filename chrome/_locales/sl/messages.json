@@ -214,6 +214,7 @@
   "step_read": { "message": "Prebrana stran" },
   "step_refused": { "message": "ni opravljeno ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "ni opravljeno: Chrome tega ni mogel narediti" },
+  "step_refused_form_invalid": { "message": "ni opravljeno: stran ni sprejela vnesenega" },
   "step_refused_given_back": { "message": "ni opravljeno: zavihek se je premaknil brez tafa, zato je zdaj vaš" },
   "step_refused_no_back": { "message": "ni opravljeno: ni strani, na katero bi se vrnil" },
   "step_refused_no_page": { "message": "ni opravljeno: zanj ni odprta nobena stran" },

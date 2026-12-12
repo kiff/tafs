@@ -142,6 +142,7 @@
   "extension.step_read": "पृष्ठ पढियो",
   "extension.step_refused": "गरिएन ({code})",
   "extension.step_refused_browser_unavailable": "गरिएन: Chrome ले यो गर्न सकेन",
+  "extension.step_refused_form_invalid": "गरिएन: पेजले भरिएको कुरा स्वीकार गरेन",
   "extension.step_refused_given_back": "गरिएन: ट्याब taf बिना सर्यो, त्यसैले अब यो तपाईंको हो",
   "extension.step_refused_no_back": "गरिएन: फर्कने कुनै पेज छैन",
   "extension.step_refused_no_page": "गरिएन: यसका लागि कुनै पेज खुला छैन",

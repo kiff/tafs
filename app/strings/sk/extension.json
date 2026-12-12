@@ -145,6 +145,7 @@
   "extension.step_read": "Prečítaná stránka",
   "extension.step_refused": "nevykonané ({code})",
   "extension.step_refused_browser_unavailable": "nevykonané: Chrome to nedokázal",
+  "extension.step_refused_form_invalid": "nevykonané: stránka neprijala, čo bolo vyplnené",
   "extension.step_refused_given_back": "nevykonané: karta sa presunula bez tafu, takže je teraz vaša",
   "extension.step_refused_no_back": "nevykonané: nie je kam sa vrátiť",
   "extension.step_refused_no_page": "nevykonané: nemá otvorenú žiadnu stránku",

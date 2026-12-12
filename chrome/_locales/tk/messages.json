@@ -214,6 +214,7 @@
   "step_read": { "message": "Sahypa okaldy" },
   "step_refused": { "message": "edilmedi ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "edilmedi: Chrome muny edip bilmedi" },
+  "step_refused_form_invalid": { "message": "edilmedi: sahypa doldurylany kabul etmedi" },
   "step_refused_given_back": { "message": "edilmedi: goýma taf-syz süýşdi, şonuň üçin ol indi siziňki" },
   "step_refused_no_back": { "message": "edilmedi: yzyna gaýdar ýaly sahypa ýok" },
   "step_refused_no_page": { "message": "edilmedi: onuň üçin açyk sahypa ýok" },

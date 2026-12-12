@@ -142,6 +142,7 @@
   "extension.step_read": "Էջը կարդացվեց",
   "extension.step_refused": "չկատարվեց ({code})",
   "extension.step_refused_browser_unavailable": "չկատարվեց. Chrome-ը չկարողացավ դա անել",
+  "extension.step_refused_form_invalid": "չկատարվեց. էջը չընդունեց լրացվածը",
   "extension.step_refused_given_back": "չկատարվեց. ներդիրը տեղափոխվեց առանց taf-ի, ուստի այժմ այն ձերն է",
   "extension.step_refused_no_back": "չկատարվեց. վերադառնալու էջ չկա",
   "extension.step_refused_no_page": "չկատարվեց. նրա համար բաց էջ չկա",

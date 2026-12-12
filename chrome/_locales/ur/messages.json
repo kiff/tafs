@@ -214,6 +214,7 @@
   "step_read": { "message": "صفحہ پڑھا گیا" },
   "step_refused": { "message": "نہیں ہوا ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "نہیں ہوا: Chrome یہ نہیں کر سکا" },
+  "step_refused_form_invalid": { "message": "نہیں ہوا: صفحے نے بھری گئی معلومات قبول نہیں کیں" },
   "step_refused_given_back": { "message": "نہیں ہوا: ٹیب taf کے بغیر ہل گیا، اس لیے اب یہ آپ کا ہے" },
   "step_refused_no_back": { "message": "نہیں ہوا: واپس جانے کے لیے کوئی صفحہ نہیں" },
   "step_refused_no_page": { "message": "نہیں ہوا: اس کے لیے کوئی صفحہ کھلا نہیں" },

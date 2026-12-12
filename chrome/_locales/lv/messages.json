@@ -214,6 +214,7 @@
   "step_read": { "message": "Lapa izlasīta" },
   "step_refused": { "message": "nav izdarīts ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "nav izdarīts: Chrome to nevarēja izdarīt" },
+  "step_refused_form_invalid": { "message": "nav izdarīts: lapa nepieņēma ievadīto" },
   "step_refused_given_back": { "message": "nav izdarīts: cilne pārvietojās bez taf, tāpēc tagad tā ir tava" },
   "step_refused_no_back": { "message": "nav izdarīts: nav lapas, uz kuru atgriezties" },
   "step_refused_no_page": { "message": "nav izdarīts: tam nav atvērtas lapas" },

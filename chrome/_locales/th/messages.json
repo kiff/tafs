@@ -214,6 +214,7 @@
   "step_read": { "message": "อ่านหน้านี้แล้ว" },
   "step_refused": { "message": "ยังไม่ได้ทำ ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "ยังไม่ได้ทำ: Chrome ทำไม่ได้" },
+  "step_refused_form_invalid": { "message": "ยังไม่ได้ทำ: หน้าไม่ยอมรับข้อมูลที่กรอก" },
   "step_refused_given_back": { "message": "ยังไม่ได้ทำ: แท็บเปลี่ยนไปโดยไม่ใช่ taf ตอนนี้แท็บจึงเป็นของคุณ" },
   "step_refused_no_back": { "message": "ยังไม่ได้ทำ: ไม่มีหน้าให้ย้อนกลับ" },
   "step_refused_no_page": { "message": "ยังไม่ได้ทำ: ไม่มีหน้าเปิดอยู่สำหรับมัน" },

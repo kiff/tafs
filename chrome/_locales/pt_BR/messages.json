@@ -214,6 +214,7 @@
   "step_read": { "message": "Leu a página" },
   "step_refused": { "message": "não feito ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "não feito: o Chrome não conseguiu fazer isso" },
+  "step_refused_form_invalid": { "message": "não feito: a página não aceitou o que foi preenchido" },
   "step_refused_given_back": { "message": "não feito: a guia mudou sem o taf, então agora ela é sua" },
   "step_refused_no_back": { "message": "não feito: não há página para voltar" },
   "step_refused_no_page": { "message": "não feito: não há página aberta para ele" },

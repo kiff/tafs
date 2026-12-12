@@ -214,6 +214,7 @@
   "step_read": { "message": "Pročitana stranica" },
   "step_refused": { "message": "nije urađeno ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "nije urađeno: Chrome to nije mogao" },
+  "step_refused_form_invalid": { "message": "nije urađeno: stranica nije prihvatila ono što je upisano" },
   "step_refused_given_back": { "message": "nije urađeno: kartica se pomerila bez tafa, pa je sada vaša" },
   "step_refused_no_back": { "message": "nije urađeno: nema stranice na koju bi se vratio" },
   "step_refused_no_page": { "message": "nije urađeno: za njega nije otvorena nijedna stranica" },

@@ -142,6 +142,7 @@
   "extension.step_read": "Sayfa okundu",
   "extension.step_refused": "yapılmadı ({code})",
   "extension.step_refused_browser_unavailable": "yapılmadı: Chrome bunu yapamadı",
+  "extension.step_refused_form_invalid": "yapılmadı: sayfa doldurulanları kabul etmedi",
   "extension.step_refused_given_back": "yapılmadı: sekme taf olmadan değişti, bu yüzden artık sizin",
   "extension.step_refused_no_back": "yapılmadı: geri dönülecek sayfa yok",
   "extension.step_refused_no_page": "yapılmadı: onun için açık sayfa yok",

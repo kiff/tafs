@@ -142,6 +142,7 @@
   "extension.step_read": "Seite gelesen",
   "extension.step_refused": "nicht erledigt ({code})",
   "extension.step_refused_browser_unavailable": "nicht erledigt: Chrome konnte es nicht ausführen",
+  "extension.step_refused_form_invalid": "nicht erledigt: Die Seite hat die Eingaben nicht angenommen",
   "extension.step_refused_given_back": "nicht erledigt: Der Tab hat sich ohne den taf bewegt, er gehört jetzt dir",
   "extension.step_refused_no_back": "nicht erledigt: Es gibt keine Seite, zu der es zurückgehen kann",
   "extension.step_refused_no_page": "nicht erledigt: Für ihn ist keine Seite offen",

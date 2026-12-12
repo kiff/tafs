@@ -142,6 +142,7 @@
   "extension.step_read": "Pagina gelezen",
   "extension.step_refused": "niet gedaan ({code})",
   "extension.step_refused_browser_unavailable": "niet gedaan: Chrome kon het niet uitvoeren",
+  "extension.step_refused_form_invalid": "niet gedaan: de pagina accepteerde niet wat er was ingevuld",
   "extension.step_refused_given_back": "niet gedaan: het tabblad verplaatste zonder het taf, dus het is nu van jou",
   "extension.step_refused_no_back": "niet gedaan: er is geen pagina om naar terug te gaan",
   "extension.step_refused_no_page": "niet gedaan: er is geen pagina voor hem open",

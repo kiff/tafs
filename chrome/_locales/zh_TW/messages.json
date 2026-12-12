@@ -214,6 +214,7 @@
   "step_read": { "message": "已讀取頁面" },
   "step_refused": { "message": "未完成（$CODE$）", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "未完成：Chrome 無法完成" },
+  "step_refused_form_invalid": { "message": "未完成：頁面不接受填入的內容" },
   "step_refused_given_back": { "message": "未完成：分頁在 taf 未操作時移動了，所以它現在歸您" },
   "step_refused_no_back": { "message": "未完成：沒有可返回的頁面" },
   "step_refused_no_page": { "message": "未完成：沒有為它開啟的頁面" },

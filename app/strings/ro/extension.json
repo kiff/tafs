@@ -145,6 +145,7 @@
   "extension.step_read": "Pagina a fost citită",
   "extension.step_refused": "nefăcut ({code})",
   "extension.step_refused_browser_unavailable": "nefăcut: Chrome nu a putut face asta",
+  "extension.step_refused_form_invalid": "nefăcut: pagina nu a acceptat ce s-a completat",
   "extension.step_refused_given_back": "nefăcut: fila s-a mutat fără taf, deci acum e a dvs.",
   "extension.step_refused_no_back": "nefăcut: nu există o pagină la care să revină",
   "extension.step_refused_no_page": "nefăcut: nu are nicio pagină deschisă",

@@ -142,6 +142,7 @@
   "extension.step_read": "Az oldal elolvasva",
   "extension.step_refused": "nem történt meg ({code})",
   "extension.step_refused_browser_unavailable": "nem történt meg: a Chrome nem tudta megtenni",
+  "extension.step_refused_form_invalid": "nem történt meg: az oldal nem fogadta el a beírtakat",
   "extension.step_refused_given_back": "nem történt meg: a lap a taf nélkül mozdult el, így most a tiéd",
   "extension.step_refused_no_back": "nem történt meg: nincs oldal, ahová visszamehetne",
   "extension.step_refused_no_page": "nem történt meg: nincs nyitva oldal számára",

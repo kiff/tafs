@@ -142,6 +142,7 @@
   "extension.step_read": "Leyó la página",
   "extension.step_refused": "no hecho ({code})",
   "extension.step_refused_browser_unavailable": "no hecho: Chrome no pudo hacerlo",
+  "extension.step_refused_form_invalid": "no hecho: la página no aceptó lo que se rellenó",
   "extension.step_refused_given_back": "no hecho: la pestaña se movió sin el taf, así que ahora es tuya",
   "extension.step_refused_no_back": "no hecho: no hay ninguna página a la que volver",
   "extension.step_refused_no_page": "no hecho: no tiene ninguna página abierta",

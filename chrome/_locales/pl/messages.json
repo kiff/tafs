@@ -214,6 +214,7 @@
   "step_read": { "message": "Odczytano stronę" },
   "step_refused": { "message": "nie wykonano ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "nie wykonano: Chrome nie mógł tego zrobić" },
+  "step_refused_form_invalid": { "message": "nie wykonano: strona nie przyjęła wpisanych danych" },
   "step_refused_given_back": { "message": "nie wykonano: karta zmieniła się bez tafa, więc teraz jest Twoja" },
   "step_refused_no_back": { "message": "nie wykonano: nie ma strony, na którą można wrócić" },
   "step_refused_no_page": { "message": "nie wykonano: nie ma dla niego otwartej strony" },

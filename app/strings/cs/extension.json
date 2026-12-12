@@ -145,6 +145,7 @@
   "extension.step_read": "Přečtena stránka",
   "extension.step_refused": "neprovedeno ({code})",
   "extension.step_refused_browser_unavailable": "neprovedeno: Chrome to nedokázal",
+  "extension.step_refused_form_invalid": "neprovedeno: stránka nepřijala, co bylo vyplněno",
   "extension.step_refused_given_back": "neprovedeno: karta se přesunula bez tafu, takže je teď vaše",
   "extension.step_refused_no_back": "neprovedeno: není kam se vrátit",
   "extension.step_refused_no_page": "neprovedeno: nemá otevřenou žádnou stránku",

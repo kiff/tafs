@@ -139,6 +139,7 @@
   "extension.step_read": "ອ່ານໜ້າແລ້ວ",
   "extension.step_refused": "ຍັງບໍ່ໄດ້ເຮັດ ({code})",
   "extension.step_refused_browser_unavailable": "ຍັງບໍ່ໄດ້ເຮັດ: Chrome ເຮັດບໍ່ໄດ້",
+  "extension.step_refused_form_invalid": "ຍັງບໍ່ໄດ້ເຮັດ: ໜ້າບໍ່ຍອມຮັບສິ່ງທີ່ຕື່ມໃສ່",
   "extension.step_refused_given_back": "ຍັງບໍ່ໄດ້ເຮັດ: ແທັບຍ້າຍໄປໂດຍບໍ່ມີ taf, ຕອນນີ້ມັນຈຶ່ງເປັນຂອງທ່ານ",
   "extension.step_refused_no_back": "ຍັງບໍ່ໄດ້ເຮັດ: ບໍ່ມີໜ້າໃຫ້ກັບຄືນ",
   "extension.step_refused_no_page": "ຍັງບໍ່ໄດ້ເຮັດ: ບໍ່ມີໜ້າເປີດຢູ່ສຳລັບມັນ",

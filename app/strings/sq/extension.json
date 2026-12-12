@@ -142,6 +142,7 @@
   "extension.step_read": "U lexua faqja",
   "extension.step_refused": "nuk u bë ({code})",
   "extension.step_refused_browser_unavailable": "nuk u bë: Chrome nuk mundi ta bënte",
+  "extension.step_refused_form_invalid": "nuk u bë: faqja nuk pranoi atë që u plotësua",
   "extension.step_refused_given_back": "nuk u bë: skeda lëvizi pa taf-in, prandaj tani është e juaja",
   "extension.step_refused_no_back": "nuk u bë: nuk ka faqe ku të kthehet",
   "extension.step_refused_no_page": "nuk u bë: nuk ka asnjë faqe të hapur për të",

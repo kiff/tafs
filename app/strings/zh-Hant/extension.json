@@ -139,6 +139,7 @@
   "extension.step_read": "已讀取頁面",
   "extension.step_refused": "未完成（{code}）",
   "extension.step_refused_browser_unavailable": "未完成：Chrome 無法完成",
+  "extension.step_refused_form_invalid": "未完成：頁面不接受填入的內容",
   "extension.step_refused_given_back": "未完成：分頁在 taf 未操作時移動了，所以它現在歸您",
   "extension.step_refused_no_back": "未完成：沒有可返回的頁面",
   "extension.step_refused_no_page": "未完成：沒有為它開啟的頁面",

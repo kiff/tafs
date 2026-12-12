@@ -145,6 +145,7 @@
   "extension.step_read": "Puslapis perskaitytas",
   "extension.step_refused": "neatlikta ({code})",
   "extension.step_refused_browser_unavailable": "neatlikta: Chrome to padaryti nepavyko",
+  "extension.step_refused_form_invalid": "neatlikta: puslapis nepriėmė to, kas buvo įvesta",
   "extension.step_refused_given_back": "neatlikta: skirtukas pasikeitė be taf, todėl dabar jis jūsų",
   "extension.step_refused_no_back": "neatlikta: nėra puslapio, į kurį grįžti",
   "extension.step_refused_no_page": "neatlikta: jam neatidarytas joks puslapis",

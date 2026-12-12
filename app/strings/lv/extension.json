@@ -145,6 +145,7 @@
   "extension.step_read": "Lapa izlasīta",
   "extension.step_refused": "nav izdarīts ({code})",
   "extension.step_refused_browser_unavailable": "nav izdarīts: Chrome to nevarēja izdarīt",
+  "extension.step_refused_form_invalid": "nav izdarīts: lapa nepieņēma ievadīto",
   "extension.step_refused_given_back": "nav izdarīts: cilne pārvietojās bez taf, tāpēc tagad tā ir tava",
   "extension.step_refused_no_back": "nav izdarīts: nav lapas, uz kuru atgriezties",
   "extension.step_refused_no_page": "nav izdarīts: tam nav atvērtas lapas",

@@ -142,6 +142,7 @@
   "extension.step_read": "Sahypa okaldy",
   "extension.step_refused": "edilmedi ({code})",
   "extension.step_refused_browser_unavailable": "edilmedi: Chrome muny edip bilmedi",
+  "extension.step_refused_form_invalid": "edilmedi: sahypa doldurylany kabul etmedi",
   "extension.step_refused_given_back": "edilmedi: goýma taf-syz süýşdi, şonuň üçin ol indi siziňki",
   "extension.step_refused_no_back": "edilmedi: yzyna gaýdar ýaly sahypa ýok",
   "extension.step_refused_no_page": "edilmedi: onuň üçin açyk sahypa ýok",

@@ -154,6 +154,7 @@
   "extension.step_read": "تمت قراءة الصفحة",
   "extension.step_refused": "لم يتم ({code})",
   "extension.step_refused_browser_unavailable": "لم يتم: لم يتمكن Chrome من ذلك",
+  "extension.step_refused_form_invalid": "لم يتم: لم تقبل الصفحة ما تم إدخاله",
   "extension.step_refused_given_back": "لم يتم: انتقلت علامة التبويب دون الـ taf، فأصبحت لك الآن",
   "extension.step_refused_no_back": "لم يتم: لا توجد صفحة للرجوع إليها",
   "extension.step_refused_no_page": "لم يتم: لا توجد صفحة مفتوحة له",

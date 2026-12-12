@@ -214,6 +214,7 @@
   "step_read": { "message": "Leht loetud" },
   "step_refused": { "message": "tegemata ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "tegemata: Chrome ei saanud seda teha" },
+  "step_refused_form_invalid": { "message": "tegemata: leht ei võtnud sisestatut vastu" },
   "step_refused_given_back": { "message": "tegemata: vahekaart liikus ilma tafita, nii et nüüd on see sinu" },
   "step_refused_no_back": { "message": "tegemata: pole lehte, kuhu tagasi minna" },
   "step_refused_no_page": { "message": "tegemata: tal pole ühtki lehte avatud" },

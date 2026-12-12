@@ -214,6 +214,7 @@
   "step_read": { "message": "पृष्ठ पढियो" },
   "step_refused": { "message": "गरिएन ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "गरिएन: Chrome ले यो गर्न सकेन" },
+  "step_refused_form_invalid": { "message": "गरिएन: पेजले भरिएको कुरा स्वीकार गरेन" },
   "step_refused_given_back": { "message": "गरिएन: ट्याब taf बिना सर्यो, त्यसैले अब यो तपाईंको हो" },
   "step_refused_no_back": { "message": "गरिएन: फर्कने कुनै पेज छैन" },
   "step_refused_no_page": { "message": "गरिएन: यसका लागि कुनै पेज खुला छैन" },

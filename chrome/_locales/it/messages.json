@@ -214,6 +214,7 @@
   "step_read": { "message": "Ha letto la pagina" },
   "step_refused": { "message": "non fatto ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "non fatto: Chrome non è riuscito a farlo" },
+  "step_refused_form_invalid": { "message": "non fatto: la pagina non ha accettato ciò che è stato inserito" },
   "step_refused_given_back": { "message": "non fatto: la scheda si è spostata senza il taf, quindi ora è tua" },
   "step_refused_no_back": { "message": "non fatto: non c'è una pagina a cui tornare" },
   "step_refused_no_page": { "message": "non fatto: non ha nessuna pagina aperta" },

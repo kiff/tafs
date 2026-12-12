@@ -139,6 +139,7 @@
   "extension.step_read": "Membaca halaman",
   "extension.step_refused": "tidak dilakukan ({code})",
   "extension.step_refused_browser_unavailable": "tidak dilakukan: Chrome tidak bisa melakukannya",
+  "extension.step_refused_form_invalid": "tidak dilakukan: halaman tidak menerima isian",
   "extension.step_refused_given_back": "tidak dilakukan: tab berpindah tanpa taf, jadi sekarang tab ini milik Anda",
   "extension.step_refused_no_back": "tidak dilakukan: tidak ada halaman untuk kembali",
   "extension.step_refused_no_page": "tidak dilakukan: tidak ada halaman yang terbuka untuknya",

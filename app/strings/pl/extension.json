@@ -148,6 +148,7 @@
   "extension.step_read": "Odczytano stronę",
   "extension.step_refused": "nie wykonano ({code})",
   "extension.step_refused_browser_unavailable": "nie wykonano: Chrome nie mógł tego zrobić",
+  "extension.step_refused_form_invalid": "nie wykonano: strona nie przyjęła wpisanych danych",
   "extension.step_refused_given_back": "nie wykonano: karta zmieniła się bez tafa, więc teraz jest Twoja",
   "extension.step_refused_no_back": "nie wykonano: nie ma strony, na którą można wrócić",
   "extension.step_refused_no_page": "nie wykonano: nie ma dla niego otwartej strony",

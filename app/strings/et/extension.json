@@ -142,6 +142,7 @@
   "extension.step_read": "Leht loetud",
   "extension.step_refused": "tegemata ({code})",
   "extension.step_refused_browser_unavailable": "tegemata: Chrome ei saanud seda teha",
+  "extension.step_refused_form_invalid": "tegemata: leht ei võtnud sisestatut vastu",
   "extension.step_refused_given_back": "tegemata: vahekaart liikus ilma tafita, nii et nüüd on see sinu",
   "extension.step_refused_no_back": "tegemata: pole lehte, kuhu tagasi minna",
   "extension.step_refused_no_page": "tegemata: tal pole ühtki lehte avatud",

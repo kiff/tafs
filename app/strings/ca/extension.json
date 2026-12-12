@@ -142,6 +142,7 @@
   "extension.step_read": "S'ha llegit la pàgina",
   "extension.step_refused": "no fet ({code})",
   "extension.step_refused_browser_unavailable": "no fet: Chrome no ho ha pogut fer",
+  "extension.step_refused_form_invalid": "no fet: la pàgina no ha acceptat el que s'ha omplert",
   "extension.step_refused_given_back": "no fet: la pestanya s'ha mogut sense el taf, i ara és teva",
   "extension.step_refused_no_back": "no fet: no hi ha cap pàgina on tornar",
   "extension.step_refused_no_page": "no fet: no té cap pàgina oberta",

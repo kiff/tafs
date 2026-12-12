@@ -139,6 +139,7 @@
   "extension.step_read": "อ่านหน้านี้แล้ว",
   "extension.step_refused": "ยังไม่ได้ทำ ({code})",
   "extension.step_refused_browser_unavailable": "ยังไม่ได้ทำ: Chrome ทำไม่ได้",
+  "extension.step_refused_form_invalid": "ยังไม่ได้ทำ: หน้าไม่ยอมรับข้อมูลที่กรอก",
   "extension.step_refused_given_back": "ยังไม่ได้ทำ: แท็บเปลี่ยนไปโดยไม่ใช่ taf ตอนนี้แท็บจึงเป็นของคุณ",
   "extension.step_refused_no_back": "ยังไม่ได้ทำ: ไม่มีหน้าให้ย้อนกลับ",
   "extension.step_refused_no_page": "ยังไม่ได้ทำ: ไม่มีหน้าเปิดอยู่สำหรับมัน",

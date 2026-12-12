@@ -145,6 +145,7 @@
   "extension.step_read": "Pročitana stranica",
   "extension.step_refused": "nije učinjeno ({code})",
   "extension.step_refused_browser_unavailable": "nije učinjeno: Chrome to nije mogao",
+  "extension.step_refused_form_invalid": "nije učinjeno: stranica nije prihvatila ono što je upisano",
   "extension.step_refused_given_back": "nije učinjeno: kartica se pomaknula bez tafa pa je sada vaša",
   "extension.step_refused_no_back": "nije učinjeno: nema stranice na koju bi se vratio",
   "extension.step_refused_no_page": "nije učinjeno: za njega nije otvorena nijedna stranica",

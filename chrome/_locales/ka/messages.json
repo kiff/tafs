@@ -214,6 +214,7 @@
   "step_read": { "message": "გვერდი წაიკითხა" },
   "step_refused": { "message": "არ შესრულებულა ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "არ შესრულებულა: Chrome-მა ეს ვერ შეძლო" },
+  "step_refused_form_invalid": { "message": "არ შესრულებულა: გვერდმა შევსებული არ მიიღო" },
   "step_refused_given_back": { "message": "არ შესრულებულა: ჩანართი taf-ის გარეშე გადავიდა, ამიტომ ახლა თქვენია" },
   "step_refused_no_back": { "message": "არ შესრულებულა: დასაბრუნებელი გვერდი არ არის" },
   "step_refused_no_page": { "message": "არ შესრულებულა: მისთვის გახსნილი გვერდი არ არის" },

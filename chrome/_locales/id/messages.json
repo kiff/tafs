@@ -214,6 +214,7 @@
   "step_read": { "message": "Membaca halaman" },
   "step_refused": { "message": "tidak dilakukan ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "tidak dilakukan: Chrome tidak bisa melakukannya" },
+  "step_refused_form_invalid": { "message": "tidak dilakukan: halaman tidak menerima isian" },
   "step_refused_given_back": { "message": "tidak dilakukan: tab berpindah tanpa taf, jadi sekarang tab ini milik Anda" },
   "step_refused_no_back": { "message": "tidak dilakukan: tidak ada halaman untuk kembali" },
   "step_refused_no_page": { "message": "tidak dilakukan: tidak ada halaman yang terbuka untuknya" },

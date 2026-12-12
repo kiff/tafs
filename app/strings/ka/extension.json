@@ -142,6 +142,7 @@
   "extension.step_read": "გვერდი წაიკითხა",
   "extension.step_refused": "არ შესრულებულა ({code})",
   "extension.step_refused_browser_unavailable": "არ შესრულებულა: Chrome-მა ეს ვერ შეძლო",
+  "extension.step_refused_form_invalid": "არ შესრულებულა: გვერდმა შევსებული არ მიიღო",
   "extension.step_refused_given_back": "არ შესრულებულა: ჩანართი taf-ის გარეშე გადავიდა, ამიტომ ახლა თქვენია",
   "extension.step_refused_no_back": "არ შესრულებულა: დასაბრუნებელი გვერდი არ არის",
   "extension.step_refused_no_page": "არ შესრულებულა: მისთვის გახსნილი გვერდი არ არის",

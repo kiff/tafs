@@ -214,6 +214,7 @@
   "step_read": { "message": "পৃষ্ঠা পড়া হয়েছে" },
   "step_refused": { "message": "করা হয়নি ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "করা হয়নি: Chrome এটি করতে পারেনি" },
+  "step_refused_form_invalid": { "message": "করা হয়নি: পেজটি পূরণ করা তথ্য গ্রহণ করেনি" },
   "step_refused_given_back": { "message": "করা হয়নি: ট্যাবটি taf ছাড়াই সরে গেছে, তাই এটি এখন আপনার" },
   "step_refused_no_back": { "message": "করা হয়নি: ফিরে যাওয়ার মতো কোনো পেজ নেই" },
   "step_refused_no_page": { "message": "করা হয়নি: এর জন্য কোনো পেজ খোলা নেই" },

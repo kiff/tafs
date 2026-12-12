@@ -203,6 +203,7 @@ export const KEYS = Object.freeze({
   "step_read": "extension.step_read",
   "step_refused": "extension.step_refused",
   "step_refused_browser_unavailable": "extension.step_refused_browser_unavailable",
+  "step_refused_form_invalid": "extension.step_refused_form_invalid",
   "step_refused_given_back": "extension.step_refused_given_back",
   "step_refused_no_back": "extension.step_refused_no_back",
   "step_refused_no_page": "extension.step_refused_no_page",

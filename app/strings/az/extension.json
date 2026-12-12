@@ -142,6 +142,7 @@
   "extension.step_read": "Səhifə oxundu",
   "extension.step_refused": "edilmədi ({code})",
   "extension.step_refused_browser_unavailable": "edilmədi: Chrome bunu edə bilmədi",
+  "extension.step_refused_form_invalid": "edilmədi: səhifə doldurulanları qəbul etmədi",
   "extension.step_refused_given_back": "edilmədi: sekmə taf olmadan dəyişdi, ona görə indi sizindir",
   "extension.step_refused_no_back": "edilmədi: qayıtmaq üçün səhifə yoxdur",
   "extension.step_refused_no_page": "edilmədi: onun üçün açıq səhifə yoxdur",

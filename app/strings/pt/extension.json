@@ -142,6 +142,7 @@
   "extension.step_read": "Leu a página",
   "extension.step_refused": "não feito ({code})",
   "extension.step_refused_browser_unavailable": "não feito: o Chrome não conseguiu fazê-lo",
+  "extension.step_refused_form_invalid": "não feito: a página não aceitou o que foi preenchido",
   "extension.step_refused_given_back": "não feito: o separador mudou sem o taf, por isso agora é seu",
   "extension.step_refused_no_back": "não feito: não há página para onde voltar",
   "extension.step_refused_no_page": "não feito: não há página aberta para ele",

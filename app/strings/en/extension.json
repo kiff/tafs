@@ -142,6 +142,7 @@
   "extension.step_read": "Read the page",
   "extension.step_refused": "not done ({code})",
   "extension.step_refused_browser_unavailable": "not done: Chrome couldn't do it",
+  "extension.step_refused_form_invalid": "not done: the page didn't accept what was filled in",
   "extension.step_refused_given_back": "not done: the tab moved without the taf, so it's yours now",
   "extension.step_refused_no_back": "not done: there's no page to go back to",
   "extension.step_refused_no_page": "not done: no page is open for it",

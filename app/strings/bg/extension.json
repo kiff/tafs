@@ -142,6 +142,7 @@
   "extension.step_read": "Страницата е прочетена",
   "extension.step_refused": "неизвършено ({code})",
   "extension.step_refused_browser_unavailable": "неизвършено: Chrome не успя да го направи",
+  "extension.step_refused_form_invalid": "неизвършено: страницата не прие попълненото",
   "extension.step_refused_given_back": "неизвършено: разделът се премести без taf, така че сега е ваш",
   "extension.step_refused_no_back": "неизвършено: няма страница, към която да се върне",
   "extension.step_refused_no_page": "неизвършено: няма отворена страница за него",

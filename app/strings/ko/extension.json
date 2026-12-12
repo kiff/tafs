@@ -139,6 +139,7 @@
   "extension.step_read": "페이지 읽기",
   "extension.step_refused": "완료되지 않음 ({code})",
   "extension.step_refused_browser_unavailable": "완료되지 않음: Chrome이 실행하지 못했습니다",
+  "extension.step_refused_form_invalid": "완료되지 않음: 페이지가 입력한 내용을 받아들이지 않았습니다",
   "extension.step_refused_given_back": "완료되지 않음: taf 없이 탭이 이동해 이제 탭은 내 것입니다",
   "extension.step_refused_no_back": "완료되지 않음: 돌아갈 페이지가 없습니다",
   "extension.step_refused_no_page": "완료되지 않음: 열린 페이지가 없습니다",

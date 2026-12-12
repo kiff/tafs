@@ -214,6 +214,7 @@
   "step_read": { "message": "Đã đọc trang" },
   "step_refused": { "message": "chưa thực hiện ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "chưa thực hiện: Chrome không làm được" },
+  "step_refused_form_invalid": { "message": "chưa thực hiện: trang không chấp nhận nội dung đã điền" },
   "step_refused_given_back": { "message": "chưa thực hiện: thẻ đã chuyển mà không qua taf, nên giờ thẻ là của bạn" },
   "step_refused_no_back": { "message": "chưa thực hiện: không có trang nào để quay lại" },
   "step_refused_no_page": { "message": "chưa thực hiện: không có trang nào đang mở cho nó" },

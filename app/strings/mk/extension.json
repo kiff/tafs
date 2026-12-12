@@ -142,6 +142,7 @@
   "extension.step_read": "Страницата е прочитана",
   "extension.step_refused": "не е направено ({code})",
   "extension.step_refused_browser_unavailable": "не е направено: Chrome не можеше да го направи",
+  "extension.step_refused_form_invalid": "не е направено: страницата не го прифати пополнетото",
   "extension.step_refused_given_back": "не е направено: јазичето се помести без taf, па сега е ваше",
   "extension.step_refused_no_back": "не е направено: нема страница на која да се врати",
   "extension.step_refused_no_page": "не е направено: нема отворена страница за него",

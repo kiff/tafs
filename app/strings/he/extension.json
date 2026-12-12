@@ -145,6 +145,7 @@
   "extension.step_read": "הדף נקרא",
   "extension.step_refused": "לא בוצע ({code})",
   "extension.step_refused_browser_unavailable": "לא בוצע: Chrome לא הצליח לעשות זאת",
+  "extension.step_refused_form_invalid": "לא בוצע: הדף לא קיבל את מה שמולא",
   "extension.step_refused_given_back": "לא בוצע: הלשונית זזה בלי ה-taf, אז עכשיו היא שלך",
   "extension.step_refused_no_back": "לא בוצע: אין דף לחזור אליו",
   "extension.step_refused_no_page": "לא בוצע: אין דף פתוח עבורו",

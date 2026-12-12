@@ -214,6 +214,7 @@
   "step_read": { "message": "페이지 읽기" },
   "step_refused": { "message": "완료되지 않음 ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
   "step_refused_browser_unavailable": { "message": "완료되지 않음: Chrome이 실행하지 못했습니다" },
+  "step_refused_form_invalid": { "message": "완료되지 않음: 페이지가 입력한 내용을 받아들이지 않았습니다" },
   "step_refused_given_back": { "message": "완료되지 않음: taf 없이 탭이 이동해 이제 탭은 내 것입니다" },
   "step_refused_no_back": { "message": "완료되지 않음: 돌아갈 페이지가 없습니다" },
   "step_refused_no_page": { "message": "완료되지 않음: 열린 페이지가 없습니다" },
