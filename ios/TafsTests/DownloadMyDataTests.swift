@@ -129,7 +129,7 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertLessThan(guardAt.lowerBound, post.lowerBound, "checked before the POST")
         let download = try XCTUnwrap(model.range(of: "try await Self.exportDownload(link)"))
         let after = String(model[download.upperBound...])
-        XCTAssertTrue(after.contains("guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {\n                try? FileManager.default.removeItem(at: temp)"))
+        XCTAssertTrue(after.contains("guard gen == accountGeneration, (response as? HTTPURLResponse)?.statusCode == 200 else {\n                try? FileManager.default.removeItem(at: came)"))
         // Delete account's line follows what's offered.
         let delete = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/DeleteAccountView.swift"), encoding: .utf8)
         XCTAssertTrue(delete.contains("model.dataExportOn ? Words.Settings.DeleteAccount.downloadFirst : Words.Settings.DeleteAccount.exportFirst"))
