@@ -1,1 +1,1 @@
-- Android: a call no longer hangs up on a message type the relay adds later; it's ignored, and the call goes on.
+- Android: a call no longer hangs up on a message type the relay adds later; it's ignored, and the call goes on. The app now says in its hello that it reads the relay's nudge, minutes and credits-running-low messages, keeps them in the call's state, and answers a nudge with Keep going or no more reminders.

@@ -3,6 +3,7 @@ package bot.tafs.app.kiff
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -36,6 +37,15 @@ sealed interface RelayEvent {
 
   /** The call is over, for tafs cloud's [reason]: hangup, quiet, time, day, credits, consent, signed_out or error. */
   data class Ended(val reason: String) : RelayEvent
+
+  /** The voice is asking whether to go on ([on]), after a stretch with nothing heard; off once answered. */
+  data class Nudge(val on: Boolean) : RelayEvent
+
+  /** The credits pay for about [leftSeconds] more and no more can be held: the call goes on until they run out. */
+  data class LowCredit(val leftSeconds: Int, val creditsPerMinute: Int?) : RelayEvent
+
+  /** The plan's included seconds left, as the call uses them. */
+  data class Minutes(val includedSecondsLeft: Int) : RelayEvent
 }
 
 /**
@@ -76,7 +86,10 @@ object VoiceRelay {
   const val REDIAL_AFTER_MS = 1_000L
 
   /** The relay's message types this app reads. */
-  val KNOWN_TYPES = setOf("state", "words", "note", "sent", "cancelled", "held", "flush", "ended")
+  val KNOWN_TYPES = setOf("state", "words", "note", "sent", "cancelled", "held", "flush", "ended", "nudge", "minutes", "low_credit")
+
+  /** The relay's messages this app reads only because its hello says so (`reads`): an app without them is never sent them. */
+  val READS = listOf("nudge", "minutes", "low_credit")
 
   /**
    * Whether [text] is a well-formed relay message of a type this app doesn't read yet: a JSON object whose `type` is a string
@@ -104,15 +117,29 @@ object VoiceRelay {
       "held" -> s("card").takeIf { it.isNotBlank() }?.let { RelayEvent.Held(it) }
       "flush" -> RelayEvent.Flush
       "ended" -> RelayEvent.Ended(s("reason"))
+      "nudge" -> runCatching { o["on"]?.jsonPrimitive?.booleanOrNull }.getOrNull()?.let { RelayEvent.Nudge(it) }
+      "low_credit" -> whole(o["left_seconds"])?.let { RelayEvent.LowCredit(it, whole(o["credits_per_minute"])) }
+      "minutes" -> whole(o["included_seconds_left"])?.let { RelayEvent.Minutes(it) }
       else -> null
     }
   }
 
-  /** The first message: the start's one-time ticket and the call's session. */
+  /** A whole number from 0, or null: never a guess. */
+  private fun whole(e: kotlinx.serialization.json.JsonElement?): Int? =
+    runCatching { e?.jsonPrimitive?.takeIf { !it.isString }?.intOrNull }.getOrNull()?.takeIf { it >= 0 }
+
+  /** The person answered the voice's nudge with Keep going. */
+  val keepGoing: String get() = message(buildJsonObject { put("type", "keep_going") })
+
+  /** The person asked for no more nudges in this call. */
+  val remindersOff: String get() = message(buildJsonObject { put("type", "reminders_off") })
+
+  /** The first message: the start's one-time ticket, the call's session, and the opt-in messages this app reads ([READS]). */
   fun hello(start: VoiceStart): String = message(buildJsonObject {
     put("type", "hello")
     put("ticket", start.ticket)
     put("voice_session", start.voiceSession)
+    put("reads", kotlinx.serialization.json.JsonArray(READS.map { kotlinx.serialization.json.JsonPrimitive(it) }))
   })
 
   /** The person's tap: cancels a send in its window, or stops the run. */
@@ -176,6 +203,10 @@ data class VoiceCallState(
   val includedSecondsLeft: Int? = null,
   val creditsPerMinute: Int? = null,
   val languageLine: String? = null,
+  /** The voice is asking whether to go on (the relay's nudge). */
+  val nudging: Boolean = false,
+  /** The credits run low: about this many seconds left, at this many credits a minute; null until the relay says so. */
+  val lowCredit: RelayEvent.LowCredit? = null,
 ) {
   enum class Phase { Connecting, Open, Ended, MicRefused }
 
@@ -187,7 +218,10 @@ data class VoiceCallState(
     RelayEvent.Cancelled -> copy(heard = "", note = "", windowMs = 0)
     is RelayEvent.Held -> copy(held = held + event.card)
     RelayEvent.Flush -> this
-    is RelayEvent.Ended -> copy(phase = Phase.Ended, ended = event.reason, windowMs = 0)
+    is RelayEvent.Ended -> copy(phase = Phase.Ended, ended = event.reason, windowMs = 0, nudging = false)
+    is RelayEvent.Nudge -> copy(nudging = event.on)
+    is RelayEvent.LowCredit -> copy(lowCredit = event)
+    is RelayEvent.Minutes -> copy(includedSecondsLeft = event.includedSecondsLeft)
   }
 
   companion object {

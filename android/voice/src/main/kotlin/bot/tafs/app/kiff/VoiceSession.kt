@@ -168,6 +168,20 @@ class VoiceSession(
     if (opened && !over) line?.text(VoiceRelay.mute(on))
   }
 
+  /** The person answered the voice's nudge with Keep going: the relay keeps the call, and the nudge goes. */
+  fun keepGoing(): Unit = synchronized(lock) {
+    if (!opened || over) return
+    line?.text(VoiceRelay.keepGoing)
+    _state.update { it.copy(nudging = false) }
+  }
+
+  /** The person asked for no more nudges in this call. */
+  fun remindersOff(): Unit = synchronized(lock) {
+    if (!opened || over) return
+    line?.text(VoiceRelay.remindersOff)
+    _state.update { it.copy(nudging = false) }
+  }
+
   /** Dials the relay; a start that isn't whole is never opened. */
   fun open() {
     val call = start
