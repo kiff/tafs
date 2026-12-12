@@ -76,4 +76,14 @@ class SavedOriginTest {
       assertFalse(bad, SavedOrigin.matches(bad, bad))
     }
   }
+
+  /** Add's site field: typed with no scheme it's https; with one, exactly what exact() says, so http stays refused. */
+  @Test fun aSiteTypedWithNoSchemeIsHttps() {
+    assertEquals("https://www.decathlon.fr", SavedOrigin.typed(" www.Decathlon.fr "))
+    assertEquals("https://shop.example:8443", SavedOrigin.typed("shop.example:8443"))
+    assertEquals("https://shop.example", SavedOrigin.typed("https://shop.example/"))
+    assertNull(SavedOrigin.typed("http://shop.example"))
+    assertNull(SavedOrigin.typed("shop.example/login"))
+    assertNull(SavedOrigin.typed("   "))
+  }
 }
