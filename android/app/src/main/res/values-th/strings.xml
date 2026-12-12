@@ -3209,6 +3209,7 @@
     <string name="watch_signed_out_here">ออกจากระบบบนนาฬิกาเรือนนี้แล้ว โทรศัพท์ของคุณยังเข้าสู่ระบบอยู่</string>
     <string name="watch_stopped_at_limit">หยุดที่ขีดจำกัด %1$s สิ่งที่ได้ยินอยู่ด้านล่าง</string>
     <string name="watch_swipe_settings">ปัดซ้ายเพื่อดูการตั้งค่าของมัน</string>
+    <string name="watch_talk_line">เสียงของคุณจะถูกส่งผ่าน tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป</string>
     <string name="watch_tap_start">แตะเริ่ม แล้วพูด ถ้อยคำของคุณจะแสดงที่นี่ขณะที่คุณพูด</string>
     <string name="watch_timing">ฟัง %1$s ms · ใบเสร็จ %2$s ms · ผลลัพธ์ %3$s ms</string>
     <string name="watch_transcribing">กำลังแปลงเป็นข้อความบนโทรศัพท์ของคุณ…</string>

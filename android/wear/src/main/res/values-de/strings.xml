@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Auf dieser Uhr abgemeldet. Dein Handy bleibt angemeldet.</string>
     <string name="watch_stopped_at_limit">Bei %1$s gestoppt. Das Gehörte steht unten.</string>
     <string name="watch_swipe_settings">Nach links wischen für seine Einstellungen</string>
+    <string name="watch_talk_line">Deine Stimme geht über tafs cloud an Microsoft Azure in der EU.</string>
     <string name="watch_tap_start">Tippe auf Starten und sprich. Deine Worte erscheinen hier, während du sprichst.</string>
     <string name="watch_timing">Zuhören %1$s ms · Bestätigung %2$s ms · Ergebnis %3$s ms</string>
     <string name="watch_transcribing">Dein Handy macht Text daraus…</string>

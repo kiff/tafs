@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Sessione chiusa su questo orologio. Il telefono resta connesso.",
   "watch.stopped_at_limit": "Fermato al limite di {limit}. Quello che è stato sentito è qui sotto.",
   "watch.swipe_settings": "Scorri a sinistra per le sue impostazioni",
+  "watch.talk_line": "La tua voce passa tramite tafs cloud fino a Microsoft Azure nell'UE.",
   "watch.tap_start": "Tocca Avvia, poi parla. Le tue parole compaiono qui mentre parli.",
   "watch.timing": "Ascolto {listen} ms · ricevuta {receipt} ms · risultato {result} ms",
   "watch.transcribing": "Il telefono lo sta trasformando in testo…",

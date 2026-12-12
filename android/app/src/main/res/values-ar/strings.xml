@@ -3634,6 +3634,7 @@
     <string name="watch_signed_out_here">تم تسجيل الخروج على هذه الساعة. ويبقى هاتفك مسجّل الدخول.</string>
     <string name="watch_stopped_at_limit">توقف عند حد %1$s. ما سُمع موجود أدناه.</string>
     <string name="watch_swipe_settings">اسحب لإعداداته</string>
+    <string name="watch_talk_line">يمر صوتك عبر tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي.</string>
     <string name="watch_tap_start">اضغط «بدء» ثم تحدّث. تظهر كلماتك هنا أثناء حديثك.</string>
     <string name="watch_timing">الاستماع %1$s م ث · الإيصال %2$s م ث · النتيجة %3$s م ث</string>
     <string name="watch_transcribing">جارٍ تحويله إلى نص على هاتفك…</string>

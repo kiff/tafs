@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Uitgelogd op dit horloge. Je telefoon blijft ingelogd.</string>
     <string name="watch_stopped_at_limit">Gestopt bij de limiet van %1$s. Wat er gehoord is, staat hieronder.</string>
     <string name="watch_swipe_settings">Veeg naar links voor zijn instellingen</string>
+    <string name="watch_talk_line">Je stem gaat via tafs cloud naar Microsoft Azure in de EU.</string>
     <string name="watch_tap_start">Tik op Starten en spreek. Je woorden verschijnen hier terwijl je praat.</string>
     <string name="watch_timing">Luisteren %1$s ms · ontvangst %2$s ms · resultaat %3$s ms</string>
     <string name="watch_transcribing">Je telefoon maakt er tekst van…</string>

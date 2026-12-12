@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Selles kellas välja logitud. Telefon jääb sisse logituks.</string>
     <string name="watch_stopped_at_limit">Peatus piiril %1$s. Kuuldu on allpool.</string>
     <string name="watch_swipe_settings">Seadete jaoks pühi vasakule</string>
+    <string name="watch_talk_line">Su hääl liigub tafs cloudi kaudu Microsoft Azure\'i Euroopa Liidus.</string>
     <string name="watch_tap_start">Puuduta Alusta ja räägi. Sinu sõnad ilmuvad siia rääkimise ajal.</string>
     <string name="watch_timing">Kuulamine %1$s ms · kviitung %2$s ms · tulemus %3$s ms</string>
     <string name="watch_transcribing">Muudan telefonis tekstiks…</string>

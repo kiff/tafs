@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Dolët nga kjo orë. Telefoni juaj mbetet i hyrë.",
   "watch.stopped_at_limit": "U ndal te kufiri prej {limit}. Ajo që u dëgjua është më poshtë.",
   "watch.swipe_settings": "Rrëshqitni majtas për cilësimet e tij",
+  "watch.talk_line": "Zëri juaj shkon përmes tafs cloud te Microsoft Azure në Bashkimin Evropian.",
   "watch.tap_start": "Prekni Fillo, pastaj flisni. Fjalët tuaja shfaqen këtu ndërsa flisni.",
   "watch.timing": "Dëgjimi {listen} ms · dëftesa {receipt} ms · rezultati {result} ms",
   "watch.transcribing": "Po kthehet në tekst në telefonin tuaj…",

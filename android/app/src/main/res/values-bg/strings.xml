@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Излязохте на този часовник. Телефонът ви остава влязъл.</string>
     <string name="watch_stopped_at_limit">Спряно при лимита от %1$s. Чутото е по-долу.</string>
     <string name="watch_swipe_settings">Плъзнете наляво за настройките му</string>
+    <string name="watch_talk_line">Гласът ви минава през tafs cloud до Microsoft Azure в ЕС.</string>
     <string name="watch_tap_start">Докоснете „Старт“ и говорете. Думите ви се появяват тук, докато говорите.</string>
     <string name="watch_timing">Слушане %1$s ms · разписка %2$s ms · резултат %3$s ms</string>
     <string name="watch_transcribing">Превръщане в текст на телефона ви…</string>

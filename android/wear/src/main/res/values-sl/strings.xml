@@ -184,6 +184,7 @@
     <string name="watch_signed_out_here">Odjavljeni na tej uri. Telefon ostane prijavljen.</string>
     <string name="watch_stopped_at_limit">Ustavljeno pri omejitvi %1$s. Kar je bilo slišano, je spodaj.</string>
     <string name="watch_swipe_settings">Podrsajte levo za njegove nastavitve</string>
+    <string name="watch_talk_line">Vaš glas gre prek tafs cloud v Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Tapnite Začni in govorite. Vaše besede se prikazujejo tukaj, medtem ko govorite.</string>
     <string name="watch_timing">Poslušanje %1$s ms · potrdilo %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">V telefonu pretvarjam v besedilo…</string>

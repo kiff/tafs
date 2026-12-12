@@ -3464,6 +3464,7 @@
     <string name="watch_signed_out_here">Odhlášeno na těchto hodinkách. Telefon zůstává přihlášený.</string>
     <string name="watch_stopped_at_limit">Zastaveno na limitu %1$s. Co bylo slyšet, je níže.</string>
     <string name="watch_swipe_settings">Přejeďte doleva pro jeho nastavení</string>
+    <string name="watch_talk_line">Váš hlas jde přes tafs cloud do Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Klepněte na Start a mluvte. Vaše slova se tu zobrazují, jak mluvíte.</string>
     <string name="watch_timing">Poslech %1$s ms · potvrzení %2$s ms · výsledek %3$s ms</string>
     <string name="watch_transcribing">Převádím to v telefonu na text…</string>

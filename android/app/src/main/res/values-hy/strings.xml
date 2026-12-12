@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Այս ժամացույցից դուրս եկաք։ Ձեր հեռախոսը մնում է մուտք գործած։</string>
     <string name="watch_stopped_at_limit">Կանգնեց %1$s սահմանին։ Լսվածը ներքևում է։</string>
     <string name="watch_swipe_settings">Սահեցրեք ձախ՝ նրա կարգավորումների համար</string>
+    <string name="watch_talk_line">Ձեր ձայնը tafs cloud-ի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։</string>
     <string name="watch_tap_start">Հպեք «Սկսել», ապա խոսեք։ Ձեր բառերը երևում են այստեղ խոսելիս։</string>
     <string name="watch_timing">Լսում %1$s մվ · անդորրագիր %2$s մվ · արդյունք %3$s մվ</string>
     <string name="watch_transcribing">Վերածվում է տեքստի ձեր հեռախոսում…</string>

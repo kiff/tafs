@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Bu sagatda çykyldy. Telefonyňyz girilen galýar.</string>
     <string name="watch_stopped_at_limit">%1$s çäginde togtady. Eşidilen aşakda.</string>
     <string name="watch_swipe_settings">Sazlamalary üçin çepe süýşüriň</string>
+    <string name="watch_talk_line">Sesiňiz tafs cloud arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär.</string>
     <string name="watch_tap_start">Başla basyň, soňra gürläň. Sözleriňiz gürleýşiňiz bilen şu ýerde görünýär.</string>
     <string name="watch_timing">Diňlemek %1$s ms · kwitansiýa %2$s ms · netije %3$s ms</string>
     <string name="watch_transcribing">Telefonyňyzda tekste öwrülýär…</string>

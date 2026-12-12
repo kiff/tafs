@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Sessão terminada neste relógio. O telemóvel continua com sessão iniciada.</string>
     <string name="watch_stopped_at_limit">Parou no limite de %1$s. O que foi ouvido está abaixo.</string>
     <string name="watch_swipe_settings">Deslize para a esquerda para as definições</string>
+    <string name="watch_talk_line">A sua voz passa pelo tafs cloud até à Microsoft Azure na UE.</string>
     <string name="watch_tap_start">Toque em Começar e fale. As suas palavras aparecem aqui enquanto fala.</string>
     <string name="watch_timing">Escuta %1$s ms · receção %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">O telemóvel está a convertê-lo em texto…</string>

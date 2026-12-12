@@ -109,6 +109,7 @@
   "watch.signed_out_here": "S'ha tancat la sessió en aquest rellotge. El teu telèfon manté la sessió iniciada.",
   "watch.stopped_at_limit": "S'ha aturat al límit de {limit}. El que s'ha sentit és a sota.",
   "watch.swipe_settings": "Llisca cap a l'esquerra per veure'n els ajustos",
+  "watch.talk_line": "La teva veu passa per tafs cloud fins a Microsoft Azure a la UE.",
   "watch.tap_start": "Toca Comença i després parla. Les teves paraules es mostren aquí mentre parles.",
   "watch.timing": "Escolta {listen} ms · rebut {receipt} ms · resultat {result} ms",
   "watch.transcribing": "Convertint-ho en text al telèfon…",

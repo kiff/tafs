@@ -3209,6 +3209,7 @@
     <string name="watch_signed_out_here">このウォッチでサインアウトしました。スマートフォンはサインインしたままです。</string>
     <string name="watch_stopped_at_limit">上限の%1$sで停止しました。聞き取った内容は下にあります。</string>
     <string name="watch_swipe_settings">左にスワイプして設定を表示</string>
+    <string name="watch_talk_line">あなたの声はtafs cloudを経由してEUのMicrosoft Azureに送られます。</string>
     <string name="watch_tap_start">「開始」をタップしてから話してください。話している間、言葉がここに表示されます。</string>
     <string name="watch_timing">聞き取り %1$sms・領収書 %2$sms・結果 %3$sms</string>
     <string name="watch_transcribing">スマートフォンでテキストに変換しています…</string>

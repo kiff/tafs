@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Энэ цагнаас гарсан. Таны утас нэвтэрсэн хэвээр байна.</string>
     <string name="watch_stopped_at_limit">%1$s хязгаарт зогслоо. Сонсогдсон зүйл доор байна.</string>
     <string name="watch_swipe_settings">Тохиргоог нь үзэхийн тулд зүүн тийш шудрана уу</string>
+    <string name="watch_talk_line">Таны дуу хоолой tafs cloud-аар дамжин Европын холбоон дахь Microsoft Azure руу очно.</string>
     <string name="watch_tap_start">Эхлэх-ийг товшоод ярина уу. Таны үгс ярих бүрт энд харагдана.</string>
     <string name="watch_timing">Сонсох %1$s мс · баримт %2$s мс · үр дүн %3$s мс</string>
     <string name="watch_transcribing">Утсан дээрээ текст болгож байна…</string>

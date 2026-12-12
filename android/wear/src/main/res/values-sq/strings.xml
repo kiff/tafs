@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Dolët nga kjo orë. Telefoni juaj mbetet i hyrë.</string>
     <string name="watch_stopped_at_limit">U ndal te kufiri prej %1$s. Ajo që u dëgjua është më poshtë.</string>
     <string name="watch_swipe_settings">Rrëshqitni majtas për cilësimet e tij</string>
+    <string name="watch_talk_line">Zëri juaj shkon përmes tafs cloud te Microsoft Azure në Bashkimin Evropian.</string>
     <string name="watch_tap_start">Prekni Fillo, pastaj flisni. Fjalët tuaja shfaqen këtu ndërsa flisni.</string>
     <string name="watch_timing">Dëgjimi %1$s ms · dëftesa %2$s ms · rezultati %3$s ms</string>
     <string name="watch_transcribing">Po kthehet në tekst në telefonin tuaj…</string>

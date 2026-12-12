@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Kijelentkeztél ezen az órán. A telefonod bejelentkezve marad.</string>
     <string name="watch_stopped_at_limit">Leállt a(z) %1$s korlátnál. Az elhangzottak lent vannak.</string>
     <string name="watch_swipe_settings">Húzd balra a beállításaiért</string>
+    <string name="watch_talk_line">A hangod a tafs cloudon át jut el a Microsoft Azure-hoz az EU-ban.</string>
     <string name="watch_tap_start">Koppints az Indításra, majd beszélj. A szavaid beszéd közben itt jelennek meg.</string>
     <string name="watch_timing">Figyelés %1$s ms · nyugta %2$s ms · eredmény %3$s ms</string>
     <string name="watch_transcribing">Szöveggé alakítás a telefonodon…</string>

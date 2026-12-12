@@ -3379,6 +3379,7 @@
     <string name="watch_signed_out_here">יצאת בשעון הזה. הטלפון שלך נשאר מחובר.</string>
     <string name="watch_stopped_at_limit">נעצר במגבלה של %1$s. מה שנשמע מופיע למטה.</string>
     <string name="watch_swipe_settings">החלקה ימינה להגדרות שלו</string>
+    <string name="watch_talk_line">הקול שלך עובר דרך tafs cloud אל Microsoft Azure באיחוד האירופי.</string>
     <string name="watch_tap_start">יש ללחוץ על «התחלה» ואז לדבר. המילים שלך מוצגות כאן תוך כדי דיבור.</string>
     <string name="watch_timing">האזנה %1$s אלפיות שנייה · קבלה %2$s אלפיות שנייה · תוצאה %3$s אלפיות שנייה</string>
     <string name="watch_transcribing">הופך את זה לטקסט בטלפון שלך…</string>

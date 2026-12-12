@@ -166,6 +166,7 @@
     <string name="watch_signed_out_here">បានចាកចេញនៅលើនាឡិកានេះ។ ទូរសព្ទរបស់អ្នកនៅតែចូល។</string>
     <string name="watch_stopped_at_limit">បានឈប់នៅដែនកំណត់ %1$s។ អ្វីដែលបានឮនៅខាងក្រោម។</string>
     <string name="watch_swipe_settings">អូសទៅឆ្វេងដើម្បីមើលការកំណត់របស់វា</string>
+    <string name="watch_talk_line">សំឡេងរបស់អ្នកត្រូវបានផ្ញើតាមរយៈ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប។</string>
     <string name="watch_tap_start">ចុចចាប់ផ្តើម រួចនិយាយ។ ពាក្យរបស់អ្នកបង្ហាញនៅទីនេះនៅពេលអ្នកនិយាយ។</string>
     <string name="watch_timing">ស្តាប់ %1$s ms · បង្កាន់ដៃ %2$s ms · លទ្ធផល %3$s ms</string>
     <string name="watch_transcribing">កំពុងបំប្លែងជាអត្ថបទនៅលើទូរសព្ទរបស់អ្នក…</string>

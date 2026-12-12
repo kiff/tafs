@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">اس گھڑی پر سائن آؤٹ ہو گیا۔ آپ کا فون سائن اِن رہتا ہے۔</string>
     <string name="watch_stopped_at_limit">%1$s کی حد پر رک گیا۔ جو سنا گیا وہ نیچے ہے۔</string>
     <string name="watch_swipe_settings">اس کی ترتیبات کے لیے بائیں سوائپ کریں</string>
+    <string name="watch_talk_line">آپ کی آواز tafs cloud کے ذریعے یورپی یونین میں Microsoft Azure کو جاتی ہے۔</string>
     <string name="watch_tap_start">شروع پر ٹیپ کریں، پھر بولیں۔ بولتے وقت آپ کے الفاظ یہاں دکھائی دیتے ہیں۔</string>
     <string name="watch_timing">سننا %1$s ms · رسید %2$s ms · نتیجہ %3$s ms</string>
     <string name="watch_transcribing">آپ کے فون پر اسے متن میں بدلا جا رہا ہے…</string>

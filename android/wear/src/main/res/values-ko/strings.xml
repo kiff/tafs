@@ -166,6 +166,7 @@
     <string name="watch_signed_out_here">이 워치에서 로그아웃했습니다. 휴대폰은 로그인 상태로 유지됩니다.</string>
     <string name="watch_stopped_at_limit">제한 시간 %1$s에 멈췄습니다. 들은 내용은 아래에 있습니다.</string>
     <string name="watch_swipe_settings">왼쪽으로 밀어 설정 보기</string>
+    <string name="watch_talk_line">내 목소리는 tafs cloud를 거쳐 EU에 있는 Microsoft Azure로 전송됩니다.</string>
     <string name="watch_tap_start">시작을 탭한 후 말하세요. 말하는 동안 내 말이 여기에 표시됩니다.</string>
     <string name="watch_timing">듣기 %1$sms · 영수증 %2$sms · 결과 %3$sms</string>
     <string name="watch_transcribing">휴대폰에서 텍스트로 변환하는 중…</string>

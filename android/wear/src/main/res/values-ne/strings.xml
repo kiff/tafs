@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">यो घडीमा साइन आउट भयो। तपाईंको फोन साइन इन रहन्छ।</string>
     <string name="watch_stopped_at_limit">%1$s सीमामा रोकियो। सुनिएको तल छ।</string>
     <string name="watch_swipe_settings">यसका सेटिङका लागि बायाँतिर स्वाइप गर्नुहोस्</string>
+    <string name="watch_talk_line">तपाईंको आवाज tafs cloud हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छ।</string>
     <string name="watch_tap_start">सुरु गर्नुहोस् ट्याप गरेर बोल्नुहोस्। तपाईंले बोल्दा शब्दहरू यहाँ देखिन्छन्।</string>
     <string name="watch_timing">सुन्ने %1$s ms · रसिद %2$s ms · नतिजा %3$s ms</string>
     <string name="watch_transcribing">तपाईंको फोनमा पाठमा बदलिँदैछ…</string>

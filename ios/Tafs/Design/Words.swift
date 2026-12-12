@@ -6573,6 +6573,8 @@ enum Words {
         static func stoppedAtLimit(limit: String) -> String { Words.line("watch.stopped_at_limit", limit) }
         /// Swipe left for its settings
         static var swipeSettings: String { Words.line("watch.swipe_settings") }
+        /// Your voice goes through tafs cloud to Microsoft Azure in the EU.
+        static var talkLine: String { Words.line("watch.talk_line") }
         /// Tap Start, then speak. Your words show here as you talk.
         static var tapStart: String { Words.line("watch.tap_start") }
         /// Listen {listen} ms · receipt {receipt} ms · result {result} ms

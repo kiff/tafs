@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Bu saatte oturum kapatıldı. Telefonunuzda oturum açık kalır.",
   "watch.stopped_at_limit": "{limit} sınırında durdu. Duyulanlar aşağıda.",
   "watch.swipe_settings": "Ayarları için sola kaydırın",
+  "watch.talk_line": "Sesiniz tafs cloud üzerinden AB'deki Microsoft Azure'a gider.",
   "watch.tap_start": "Başlat'a dokunun, sonra konuşun. Sözleriniz konuştukça burada görünür.",
   "watch.timing": "Dinleme {listen} ms · makbuz {receipt} ms · sonuç {result} ms",
   "watch.transcribing": "Telefonunuzda metne dönüştürülüyor…",

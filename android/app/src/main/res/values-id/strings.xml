@@ -3209,6 +3209,7 @@
     <string name="watch_signed_out_here">Keluar di jam tangan ini. Ponsel Anda tetap masuk.</string>
     <string name="watch_stopped_at_limit">Berhenti di batas %1$s. Yang terdengar ada di bawah.</string>
     <string name="watch_swipe_settings">Geser ke kiri untuk pengaturannya</string>
+    <string name="watch_talk_line">Suara Anda dikirim melalui tafs cloud ke Microsoft Azure di Uni Eropa.</string>
     <string name="watch_tap_start">Ketuk Mulai, lalu bicara. Kata-kata Anda muncul di sini saat Anda berbicara.</string>
     <string name="watch_timing">Mendengarkan %1$s md · tanda terima %2$s md · hasil %3$s md</string>
     <string name="watch_transcribing">Mengubahnya menjadi teks di ponsel Anda…</string>

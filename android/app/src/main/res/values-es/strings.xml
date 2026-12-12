@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Sesión cerrada en este reloj. Tu teléfono sigue con la sesión iniciada.</string>
     <string name="watch_stopped_at_limit">Se detuvo en el límite de %1$s. Lo que se oyó está abajo.</string>
     <string name="watch_swipe_settings">Desliza a la izquierda para sus ajustes</string>
+    <string name="watch_talk_line">Tu voz pasa por tafs cloud hasta Microsoft Azure en la UE.</string>
     <string name="watch_tap_start">Toca Empezar y habla. Tus palabras aparecen aquí mientras hablas.</string>
     <string name="watch_timing">Escucha %1$s ms · acuse %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">Tu teléfono lo está pasando a texto…</string>

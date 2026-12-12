@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">Bu saatda çıxış edildi. Telefonunuz daxil olmuş qalır.</string>
     <string name="watch_stopped_at_limit">%1$s limitində dayandı. Eşidilənlər aşağıdadır.</string>
     <string name="watch_swipe_settings">Parametrləri üçün sola çəkin</string>
+    <string name="watch_talk_line">Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir.</string>
     <string name="watch_tap_start">«Başlayın» düyməsinə toxunun, sonra danışın. Sözləriniz danışdıqca burada görünür.</string>
     <string name="watch_timing">Dinləmə %1$s ms · qəbz %2$s ms · nəticə %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda mətnə çevrilir…</string>

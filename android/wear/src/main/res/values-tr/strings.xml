@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Bu saatte oturum kapatıldı. Telefonunuzda oturum açık kalır.</string>
     <string name="watch_stopped_at_limit">%1$s sınırında durdu. Duyulanlar aşağıda.</string>
     <string name="watch_swipe_settings">Ayarları için sola kaydırın</string>
+    <string name="watch_talk_line">Sesiniz tafs cloud üzerinden AB\'deki Microsoft Azure\'a gider.</string>
     <string name="watch_tap_start">Başlat\'a dokunun, sonra konuşun. Sözleriniz konuştukça burada görünür.</string>
     <string name="watch_timing">Dinleme %1$s ms · makbuz %2$s ms · sonuç %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda metne dönüştürülüyor…</string>

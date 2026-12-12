@@ -3294,6 +3294,7 @@
     <string name="watch_signed_out_here">S\'ha tancat la sessió en aquest rellotge. El teu telèfon manté la sessió iniciada.</string>
     <string name="watch_stopped_at_limit">S\'ha aturat al límit de %1$s. El que s\'ha sentit és a sota.</string>
     <string name="watch_swipe_settings">Llisca cap a l\'esquerra per veure\'n els ajustos</string>
+    <string name="watch_talk_line">La teva veu passa per tafs cloud fins a Microsoft Azure a la UE.</string>
     <string name="watch_tap_start">Toca Comença i després parla. Les teves paraules es mostren aquí mentre parles.</string>
     <string name="watch_timing">Escolta %1$s ms · rebut %2$s ms · resultat %3$s ms</string>
     <string name="watch_transcribing">Convertint-ho en text al telèfon…</string>

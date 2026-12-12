@@ -104,6 +104,7 @@
   "watch.signed_out_here": "このウォッチでサインアウトしました。スマートフォンはサインインしたままです。",
   "watch.stopped_at_limit": "上限の{limit}で停止しました。聞き取った内容は下にあります。",
   "watch.swipe_settings": "左にスワイプして設定を表示",
+  "watch.talk_line": "あなたの声はtafs cloudを経由してEUのMicrosoft Azureに送られます。",
   "watch.tap_start": "「開始」をタップしてから話してください。話している間、言葉がここに表示されます。",
   "watch.timing": "聞き取り {listen}ms・領収書 {receipt}ms・結果 {result}ms",
   "watch.transcribing": "スマートフォンでテキストに変換しています…",

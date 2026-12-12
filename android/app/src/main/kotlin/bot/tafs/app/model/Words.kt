@@ -3539,6 +3539,7 @@ object Words {
     val signedOutHere: String get() = Res.s(R.string.watch_signed_out_here)
     fun stoppedAtLimit(limit: String): String = Res.s(R.string.watch_stopped_at_limit, limit)
     val swipeSettings: String get() = Res.s(R.string.watch_swipe_settings)
+    val talkLine: String get() = Res.s(R.string.watch_talk_line)
     val tapStart: String get() = Res.s(R.string.watch_tap_start)
     fun timing(listen: String, receipt: String, result: String): String = Res.s(R.string.watch_timing, listen, receipt, result)
     val transcribing: String get() = Res.s(R.string.watch_transcribing)

@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Одјавен на овој часовник. Твојот телефон останува најавен.</string>
     <string name="watch_stopped_at_limit">Запре на ограничувањето од %1$s. Она што се слушна е подолу.</string>
     <string name="watch_swipe_settings">Повлечи налево за неговите поставки</string>
+    <string name="watch_talk_line">Твојот глас оди преку tafs cloud во Microsoft Azure во Европската Унија.</string>
     <string name="watch_tap_start">Допри Започни, па зборувај. Твоите зборови се прикажуваат тука додека зборуваш.</string>
     <string name="watch_timing">Слушање %1$s ms · признаница %2$s ms · резултат %3$s ms</string>
     <string name="watch_transcribing">Го претворам во текст на твојот телефон…</string>

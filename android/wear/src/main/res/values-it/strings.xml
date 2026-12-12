@@ -172,6 +172,7 @@
     <string name="watch_signed_out_here">Sessione chiusa su questo orologio. Il telefono resta connesso.</string>
     <string name="watch_stopped_at_limit">Fermato al limite di %1$s. Quello che è stato sentito è qui sotto.</string>
     <string name="watch_swipe_settings">Scorri a sinistra per le sue impostazioni</string>
+    <string name="watch_talk_line">La tua voce passa tramite tafs cloud fino a Microsoft Azure nell\'UE.</string>
     <string name="watch_tap_start">Tocca Avvia, poi parla. Le tue parole compaiono qui mentre parli.</string>
     <string name="watch_timing">Ascolto %1$s ms · ricevuta %2$s ms · risultato %3$s ms</string>
     <string name="watch_transcribing">Il telefono lo sta trasformando in testo…</string>

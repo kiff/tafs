@@ -3464,6 +3464,7 @@
     <string name="watch_signed_out_here">Atsijungta šiame laikrodyje. Telefonas lieka prisijungęs.</string>
     <string name="watch_stopped_at_limit">Sustabdyta ties %1$s riba. Tai, kas išgirsta, yra žemiau.</string>
     <string name="watch_swipe_settings">Braukite kairėn – jo nustatymai</string>
+    <string name="watch_talk_line">Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje.</string>
     <string name="watch_tap_start">Palieskite „Pradėti“ ir kalbėkite. Jūsų žodžiai čia rodomi kalbant.</string>
     <string name="watch_timing">Klausymas %1$s ms · gavimas %2$s ms · rezultatas %3$s ms</string>
     <string name="watch_transcribing">Telefone verčiama tekstu…</string>

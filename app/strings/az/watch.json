@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Bu saatda çıxış edildi. Telefonunuz daxil olmuş qalır.",
   "watch.stopped_at_limit": "{limit} limitində dayandı. Eşidilənlər aşağıdadır.",
   "watch.swipe_settings": "Parametrləri üçün sola çəkin",
+  "watch.talk_line": "Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir.",
   "watch.tap_start": "«Başlayın» düyməsinə toxunun, sonra danışın. Sözləriniz danışdıqca burada görünür.",
   "watch.timing": "Dinləmə {listen} ms · qəbz {receipt} ms · nəticə {result} ms",
   "watch.transcribing": "Telefonunuzda mətnə çevrilir…",
