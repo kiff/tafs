@@ -211,7 +211,7 @@ internal fun ExportReceiptsRow(onExport: suspend (String, String) -> ReceiptsRes
                   } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                   } catch (_: Exception) {
-                    error = Words.Record.exportNotExported(why = bot.tafs.app.model.ExportWords.NOT_OFFERED)
+                    error = Words.Record.exportNotExported(why = Words.Export.deviceNotSaved(bot.tafs.app.model.ThisDevice.word))
                   }
                   is ReceiptsResult.NotExported -> error = Words.Record.exportNotExported(why = r.why)
                 }

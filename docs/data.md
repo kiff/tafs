@@ -119,7 +119,7 @@ Settings → *Export my chats* (`GET /v1/me/chats/export`) gives a person their 
 
 **Download my data, in the apps** (iPhone and iPad: `DownloadMyDataSection`, `AppModel+DataExport`): where tafs cloud answers `GET /v1/me/data-export` (not 404), Settings' Export my chats becomes Download my data, and Delete account shows it first. A tap sends `POST /v1/me/data-export` with `planque_signatures`: this device's proofs for planque's `export/mine`, and `export` only for an admin (`account.export`). A preparing download is read again every 5 seconds while the row shows. Ready needs an https link; Save and Share read a fresh one (each lasts a minute) and stream the .zip to a file.
 
-On Android, the row (`ExportChatsRow`, `AppModel.exportChats`) says "Preparing your chats…" while it waits, then offers two files through the system's share sheet, where the person saves or sends them: `tafs-chats.json` (the answer without `readable`) and `tafs-chats.txt` (`readable`). They're written to the app's own cache (`exports/`, shared only through its FileProvider), replaced at each export, and deleted when the person signs out. If it fails, whether reading the export or writing and sharing the files (a full disk, no app to share to), the row says why and offers Try again.
+On Android, the row (`ExportChatsRow`, `AppModel.exportChats`) says "Preparing your chats…" while it waits, then offers two files through the system's share sheet, where the person saves or sends them: `tafs-chats.json` (the answer without `readable`) and `tafs-chats.txt` (`readable`). They're written to the app's own cache (`exports/`, shared only through its FileProvider), replaced at each export, and deleted when the person signs out. If reading the export fails, the row says why. If writing or sharing the files fails (a full disk, no app to share to), it says "Your chats weren't exported: this {device} couldn't save the files.", with "phone" or, on a large screen, "tablet". Either way it offers Try again.
 
 ### Download my data (Android)
 
@@ -153,6 +153,11 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
   share sheet through the app's FileProvider. Only one download stays on the phone: an earlier one, or a stream that stopped
   halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.
+- **When a download fails** (`fetchToFile`, `copyToFile`), the row says which way. A download that stops (an answer that
+  isn't 2xx, a timeout, a dropped stream or a link that has run out) says "Your data didn't download. Check your connection
+  and try again." A whole download this device couldn't write or put in place, a save to the picked place that failed, or a
+  share sheet that couldn't open says "Your data wasn't saved: this {device} couldn't save the file. Free up some space or
+  choose another place, then try again.", with "phone" or "tablet". Only that second line asks for space.
 - The status is cleared on sign-out and on a change of account, and so is `exports/`, so another account never sees, or finds
   in the cache, the last one's download.
 

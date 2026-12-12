@@ -1,0 +1,1 @@
+- Android: Download my data says "didn't download" when a download stops, and asks for space only when the file couldn't be written; Export my chats and Download my data name this device ("phone" or "tablet").

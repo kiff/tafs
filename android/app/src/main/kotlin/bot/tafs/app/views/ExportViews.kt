@@ -72,13 +72,13 @@ fun ExportChatsRow(onExport: suspend () -> ExportResult, share: ((ChatExport) ->
     scope.launch {
       try {
         when (val r = onExport()) {
-          // Writing the files or opening the sheet can fail too (a full disk, no app to share to): said the same way, to try again.
+          // Writing the files or opening the sheet can fail too (a full disk, no app to share to): this device couldn't save them.
           is ExportResult.Ready -> try {
             offer(r.export)
           } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
           } catch (_: Exception) {
-            error = ExportWords.notExported(ExportWords.NOT_OFFERED)
+            error = ExportWords.chatsNotSaved()
           }
           is ExportResult.NotExported -> error = ExportWords.notExported(r.why)
         }
@@ -142,7 +142,7 @@ fun DataExportRow(
   status: DataExportStatus,
   onRead: suspend () -> DataExportStatus?,
   onStart: suspend () -> String?,
-  fetch: suspend (String, File) -> Boolean = ::fetchToFile,
+  fetch: suspend (String, File) -> Fetched = ::fetchToFile,
   share: ((File) -> Unit)? = null,
   /** The line under the title: what the download carries, or in Delete account, that it can't be had once the account goes. */
   about: String = Words.Export.downloadAbout,
@@ -163,7 +163,7 @@ fun DataExportRow(
       }
       // Saved where the person picked: the phone's own copy goes, so their whole data isn't left in the cache.
       withContext(Dispatchers.IO) { file.delete() }
-      if (!copied) error = ExportWords.NOT_OFFERED
+      if (!copied) error = ExportWords.dataNotSaved()
     }
   }
 
@@ -204,9 +204,11 @@ fun DataExportRow(
         // One download on the phone at a time: an earlier one, or a stream that stopped halfway, goes first.
         clearDownloads(dir)
         val file = File(dir, ExportWords.zipName(fresh.at))
-        if (!fetch(url, file)) {
+        val fetched = fetch(url, file)
+        if (fetched != Fetched.Saved) {
           clearDownloads(dir)
-          error = ExportWords.NOT_OFFERED
+          // A download that stopped (no network, a timeout, a link run out) says so; only a write that failed asks for space.
+          error = if (fetched == Fetched.Stopped) Words.Export.downloadStopped else ExportWords.dataNotSaved()
           return@launch
         }
         try {
@@ -214,7 +216,7 @@ fun DataExportRow(
         } catch (e: kotlinx.coroutines.CancellationException) {
           throw e
         } catch (_: Exception) {
-          error = ExportWords.NOT_OFFERED
+          error = ExportWords.dataNotSaved()
         }
       } finally {
         busy = false
@@ -289,27 +291,60 @@ private fun Pill(words: String, tag: String?, enabled: Boolean, onClick: () -> U
   )
 }
 
+/** How a download of the person's data ended: [Saved] whole, [Stopped] before it was read whole, or [NotSaved] on this device. */
+enum class Fetched { Saved, Stopped, NotSaved }
+
 /**
  * Streams the .zip at [url] (a minute's link signed for that one object) to [to], with no token of the person's and over https
- * only, so a large download never sits in the phone's memory. False when it can't be read whole.
+ * only, so a large download never sits in the phone's memory. [Fetched.Stopped] when the answer isn't 2xx or the stream can't
+ * be read whole; [Fetched.NotSaved] when the file can't be written or put in place.
  */
-suspend fun fetchToFile(url: String, to: File): Boolean = withContext(Dispatchers.IO) {
-  if (!url.startsWith("https://")) return@withContext false
-  runCatching {
-    val connection = java.net.URL(url).openConnection() as javax.net.ssl.HttpsURLConnection
-    connection.instanceFollowRedirects = false
-    connection.connectTimeout = 15_000
-    connection.readTimeout = 60_000
-    try {
-      if (connection.responseCode !in 200..299) return@runCatching false
-      val part = File(to.parentFile, to.name + ".part")
-      connection.inputStream.use { input -> part.outputStream().use { input.copyTo(it) } }
-      to.delete()
-      part.renameTo(to)
-    } finally {
-      connection.disconnect()
+suspend fun fetchToFile(url: String, to: File): Fetched = withContext(Dispatchers.IO) {
+  if (!url.startsWith("https://")) return@withContext Fetched.Stopped
+  val connection = runCatching { java.net.URL(url).openConnection() as javax.net.ssl.HttpsURLConnection }.getOrNull()
+    ?: return@withContext Fetched.Stopped
+  connection.instanceFollowRedirects = false
+  connection.connectTimeout = 15_000
+  connection.readTimeout = 60_000
+  try {
+    val ok = runCatching { connection.responseCode in 200..299 }.getOrDefault(false)
+    if (!ok) return@withContext Fetched.Stopped
+    val input = runCatching { connection.inputStream }.getOrNull() ?: return@withContext Fetched.Stopped
+    input.use { copyToFile(it, to) }
+  } finally {
+    connection.disconnect()
+  }
+}
+
+/**
+ * Copies [input] to [to] through a `.part` file: a read that fails is [Fetched.Stopped], a write or the final rename that fails
+ * is [Fetched.NotSaved]. A partial file never stays.
+ */
+internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
+  val part = File(to.parentFile, to.name + ".part")
+  val out = runCatching { part.outputStream() }.getOrNull() ?: return Fetched.NotSaved
+  val buffer = ByteArray(64 * 1024)
+  var ended: Fetched? = null
+  out.use {
+    while (ended == null) {
+      val n = try { input.read(buffer) } catch (_: java.io.IOException) { -2 }
+      ended = when {
+        n == -2 -> Fetched.Stopped
+        n < 0 -> Fetched.Saved
+        else -> try { it.write(buffer, 0, n); null } catch (_: java.io.IOException) { Fetched.NotSaved }
+      }
     }
-  }.getOrDefault(false)
+  }
+  if (ended != Fetched.Saved) {
+    part.delete()
+    return ended ?: Fetched.Stopped
+  }
+  to.delete()
+  if (!part.renameTo(to)) {
+    part.delete()
+    return Fetched.NotSaved
+  }
+  return Fetched.Saved
 }
 
 /** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
