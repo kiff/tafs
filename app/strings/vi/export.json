@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "{device} này không thể lưu các tệp.",
   "export.download_about": "Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.",
   "export.download_failed": "Không thể chuẩn bị dữ liệu của bạn.",
   "export.download_kept": "Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.",

@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Šis įrenginys ({device}) negalėjo išsaugoti failų.",
   "export.download_about": "Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.",
   "export.download_failed": "Nepavyko paruošti jūsų duomenų.",
   "export.download_kept": "Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.",

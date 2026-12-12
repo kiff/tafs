@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Se cerró la sesión de KIFF. Tienes que volver a iniciar sesión.</string>
     <string name="error_slow_down">Se consultó a KIFF demasiadas veces; bajando el ritmo.</string>
     <string name="error_youre_signed_out">Has cerrado sesión. Tienes que volver a iniciar sesión.</string>
+    <string name="export_device_not_saved">Este %1$s no pudo guardar los archivos.</string>
     <string name="export_download_about">Tus chats y notas, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga.</string>
     <string name="export_download_failed">No se han podido preparar tus datos.</string>
     <string name="export_download_kept">La descarga se guarda 24 horas. Una nueva la sustituye.</string>

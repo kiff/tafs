@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Ovaj uređaj ({device}) nije mogao sačuvati datoteke.",
   "export.download_about": "Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.",
   "export.download_failed": "Vaši podaci nisu mogli da se pripreme.",
   "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje.",

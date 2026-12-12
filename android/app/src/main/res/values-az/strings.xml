@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF-dən çıxış etdiniz. Yenidən daxil olun.</string>
     <string name="error_slow_down">KIFF-dən çox tez-tez soruşduq; yavaşlayırıq.</string>
     <string name="error_youre_signed_out">Çıxış etmisiniz. Yenidən daxil olun.</string>
+    <string name="export_device_not_saved">Bu %1$s faylları saxlaya bilmədi.</string>
     <string name="export_download_about">Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə.</string>
     <string name="export_download_failed">Məlumatlarınızı hazırlamaq mümkün olmadı.</string>
     <string name="export_download_kept">Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir.</string>

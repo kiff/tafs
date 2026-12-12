@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF-იდან გახვედით. შედით ხელახლა.</string>
     <string name="error_slow_down">KIFF-ს ძალიან ხშირად მოვთხოვეთ; ვანელებთ.</string>
     <string name="error_youre_signed_out">გამოხვედით. შედით ხელახლა.</string>
+    <string name="export_device_not_saved">ამ მოწყობილობამ (%1$s) ფაილები ვერ შეინახა.</string>
     <string name="export_download_about">თქვენი ჩატები და ჩანაწერები, თქვენი დამტკიცებები და მოწყობილობები, და ის, რისი ნახვის უფლებასაც თქვენი როლი გაძლევთ ანგარიშის taf-ებიდან, Card-ებიდან და კავშირებიდან, ერთ ჩამოტვირთვაში.</string>
     <string name="export_download_failed">თქვენი მონაცემების მომზადება ვერ მოხერხდა.</string>
     <string name="export_download_kept">ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის.</string>

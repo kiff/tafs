@@ -1620,6 +1620,7 @@ object Words {
     val youreSignedOut: String get() = Res.s(R.string.error_youre_signed_out)
   }
   object Export {
+    fun deviceNotSaved(device: String): String = Res.s(R.string.export_device_not_saved, device, Words.demonstrative(device, capital = true))
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)

@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Déconnecté de KIFF. Reconnectez-vous.</string>
     <string name="error_slow_down">KIFF a été sollicité trop souvent ; ralentissement.</string>
     <string name="error_youre_signed_out">Vous êtes déconnecté. Reconnectez-vous.</string>
+    <string name="export_device_not_saved">%2$s n\'a pas pu enregistrer les fichiers.</string>
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
     <string name="export_download_kept">Le téléchargement est conservé 24 heures. Un nouveau le remplace.</string>

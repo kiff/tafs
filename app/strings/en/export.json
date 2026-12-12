@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "This {device} couldn't save the files.",
   "export.download_about": "Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.",
   "export.download_failed": "Your data couldn't be prepared.",
   "export.download_kept": "The download is kept for 24 hours. A new one replaces it.",

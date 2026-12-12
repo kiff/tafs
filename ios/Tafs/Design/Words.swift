@@ -3019,6 +3019,8 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
+        /// This {device} couldn't save the files.
+        static func deviceNotSaved(device: String) -> String { Words.line("export.device_not_saved", device, Words.demonstrative(device, capital: true)) }
         /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
         /// Your data couldn't be prepared.

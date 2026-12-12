@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "{device|This} n'a pas pu enregistrer les fichiers.",
   "export.download_about": "Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.",
   "export.download_failed": "Vos données n'ont pas pu être préparées.",
   "export.download_kept": "Le téléchargement est conservé 24 heures. Un nouveau le remplace.",

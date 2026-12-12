@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Aquest dispositiu ({device}) no ha pogut desar els fitxers.",
   "export.download_about": "Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.",
   "export.download_failed": "No s'han pogut preparar les teves dades.",
   "export.download_kept": "La baixada es conserva 24 hores. Una de nova la substitueix.",

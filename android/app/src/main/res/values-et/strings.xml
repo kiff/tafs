@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFFist välja logitud. Logi uuesti sisse.</string>
     <string name="error_slow_down">KIFFilt küsiti liiga tihti; aeglustan.</string>
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
+    <string name="export_device_not_saved">See %1$s ei saanud faile salvestada.</string>
     <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada.</string>
     <string name="export_download_kept">Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.</string>

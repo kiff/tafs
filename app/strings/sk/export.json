@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Tento {device} nemohol uložiť súbory.",
   "export.download_about": "Vaše chaty a poznámky, vaše schválenia a zariadenia a to, čo vám vaša rola dovoľuje vidieť z tafov, Card a pripojení účtu, v jednom stiahnutí.",
   "export.download_failed": "Vaše údaje sa nepodarilo pripraviť.",
   "export.download_kept": "Stiahnutý súbor je k dispozícii 24 hodín. Nové stiahnutie ho nahradí.",

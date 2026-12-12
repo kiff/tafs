@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Одјавен од KIFF. Најави се повторно.</string>
     <string name="error_slow_down">Премногу често го прашав KIFF; успорувам.</string>
     <string name="error_youre_signed_out">Одјавен си. Најави се повторно.</string>
+    <string name="export_device_not_saved">Овој %1$s не можеше да ги зачува датотеките.</string>
     <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
     <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
     <string name="export_download_kept">Преземањето се чува 24 часа. Ново преземање го заменува.</string>

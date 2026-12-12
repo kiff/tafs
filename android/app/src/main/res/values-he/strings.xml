@@ -1612,6 +1612,7 @@
     <string name="error_signed_out">יצאת מ-KIFF. יש להיכנס שוב.</string>
     <string name="error_slow_down">פנינו ל-KIFF יותר מדי פעמים; מאטים.</string>
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
+    <string name="export_device_not_saved">ההתקן הזה (%1$s) לא הצליח לשמור את הקבצים.</string>
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>

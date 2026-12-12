@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF-ээс гарсан. Дахин нэвтэрнэ үү.</string>
     <string name="error_slow_down">KIFF-ээс хэт олон удаа асуусан тул удаашруулж байна.</string>
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
+    <string name="export_device_not_saved">Энэ %1$s файлуудыг хадгалж чадсангүй.</string>
     <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
     <string name="export_download_failed">Таны өгөгдлийг бэлтгэж чадсангүй.</string>
     <string name="export_download_kept">Татаж авсан файлыг 24 цаг хадгална. Шинээр татахад үүнийг солино.</string>

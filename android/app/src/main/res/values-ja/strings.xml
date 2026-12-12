@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">KIFFからサインアウトされました。もう一度サインインしてください。</string>
     <string name="error_slow_down">KIFFへの問い合わせが多すぎるため、間隔を空けています。</string>
     <string name="error_youre_signed_out">サインアウトしています。もう一度サインインしてください。</string>
+    <string name="export_device_not_saved">この%1$sにファイルを保存できませんでした。</string>
     <string name="export_download_about">チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。</string>
     <string name="export_download_failed">データを準備できませんでした。</string>
     <string name="export_download_kept">ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。</string>
