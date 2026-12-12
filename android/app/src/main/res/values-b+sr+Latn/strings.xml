@@ -1623,7 +1623,7 @@
     <string name="export_kiff_export">Cardovi, odluke i zapisi nalaze se u KIFF-ovom izvozu. Administrator ga preuzima na %1$s.</string>
     <string name="export_not_exported">Vaši razgovori nisu izvezeni. %1$s</string>
     <string name="export_not_offered">Datoteke nije bilo moguće sačuvati na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovo.</string>
-    <string name="export_own_chats_each_taf_coach">Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti.</string>
+    <string name="export_own_chats_each_taf_coach">Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške. Uz njih, ono što tafovi ažuriraju, a vi možete da vidite, poput rezervacije ili ponude, i za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete da izvezete svoje razgovore.</string>
     <string name="export_preparing">Priprema vaših razgovora…</string>
     <string name="export_ready_share_again">Spremno: %1$s. Podelite ponovo</string>
     <string name="export_row">Izvezi moje razgovore</string>

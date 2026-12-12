@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Os Cards, as decisões e os registros estão na exportação do KIFF. Um administrador a baixa em %1$s.</string>
     <string name="export_not_exported">Os seus chats não foram exportados. %1$s</string>
     <string name="export_not_offered">Não foi possível salvar os arquivos neste telefone. Libere algum espaço e tente novamente.</string>
-    <string name="export_own_chats_each_taf_coach">Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas, em um arquivo legível e em JSON. Só você os pode exportar.</string>
+    <string name="export_own_chats_each_taf_coach">Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que você pode ver, como uma reserva ou um orçamento, e, de cada taf que você gerencia, os casos que as portas dele guardaram. Tudo em um arquivo legível e em JSON. Só você pode exportar os seus chats.</string>
     <string name="export_preparing">Preparando os seus chats…</string>
     <string name="export_ready_share_again">Pronto: %1$s. Compartilhar novamente</string>
     <string name="export_row">Exportar meus chats</string>

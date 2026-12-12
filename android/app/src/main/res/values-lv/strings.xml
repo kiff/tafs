@@ -1623,7 +1623,7 @@
     <string name="export_kiff_export">Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē %1$s.</string>
     <string name="export_not_exported">Tavas sarunas netika eksportētas. %1$s</string>
     <string name="export_not_offered">Failus nevarēja saglabāt šajā tālrunī. Atbrīvo vietu, tad mēģini vēlreiz.</string>
-    <string name="export_own_chats_each_taf_coach">Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu.</string>
+    <string name="export_own_chats_each_taf_coach">Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes. Kopā ar tām tas, ko taf uztur aktuālu un tu vari redzēt, piemēram, rezervācija vai piedāvājums, un par katru taf, ko tu pārvaldi, lietas, ko saglabājušas tā durvis. Viss kā lasāms fails un kā JSON. Savas sarunas vari eksportēt tikai tu.</string>
     <string name="export_preparing">Sagatavo tavas sarunas…</string>
     <string name="export_ready_share_again">Gatavs: %1$s. Kopīgot vēlreiz</string>
     <string name="export_row">Eksportēt manas sarunas</string>

@@ -1675,7 +1675,7 @@
     <string name="export_kiff_export">Card, rozhodnutí a záznamy jsou v exportu KIFF. Stáhne ho správce na %1$s.</string>
     <string name="export_not_exported">Vaše chaty se nevyexportovaly. %1$s</string>
     <string name="export_not_offered">Soubory nešlo v tomto telefonu uložit. Uvolněte místo a zkuste to znovu.</string>
-    <string name="export_own_chats_each_taf_coach">Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky, jako čitelný soubor a jako JSON. Exportovat je můžete jen vy.</string>
+    <string name="export_own_chats_each_taf_coach">Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky. K tomu to, co tafy udržují aktuální a co můžete vidět, například rezervace nebo nabídka, a u každého tafu, který spravujete, případy, které uchovaly jeho dveře. Vše jako čitelný soubor a jako JSON. Exportovat své chaty můžete jen vy.</string>
     <string name="export_preparing">Připravuji vaše chaty…</string>
     <string name="export_ready_share_again">Připraveno: %1$s. Sdílet znovu</string>
     <string name="export_row">Exportovat mé chaty</string>

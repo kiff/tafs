@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$s.</string>
     <string name="export_not_exported">Bisedat tuaja nuk u eksportuan. %1$s</string>
     <string name="export_not_offered">Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.</string>
-    <string name="export_own_chats_each_taf_coach">Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja, si skedar i lexueshëm dhe si JSON. Vetëm ju mund t\'i eksportoni.</string>
+    <string name="export_own_chats_each_taf_coach">Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja. Bashkë me to, ajo që tafs-et mbajnë të përditësuar dhe që ju mund ta shihni, si një rezervim ose një ofertë, dhe, për çdo taf që menaxhoni, rastet që kanë ruajtur portat e tij. Të gjitha si skedar i lexueshëm dhe si JSON. Vetëm ju mund t\'i eksportoni bisedat tuaja.</string>
     <string name="export_preparing">Po përgatiten bisedat tuaja…</string>
     <string name="export_ready_share_again">Gati: %1$s. Ndajeni sërish</string>
     <string name="export_row">Eksportoni bisedat e mia</string>

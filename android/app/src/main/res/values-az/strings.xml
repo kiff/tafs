@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$s ünvanından endirir.</string>
     <string name="export_not_exported">Söhbətləriniz ixrac edilmədi. %1$s</string>
     <string name="export_not_offered">Fayllar bu telefonda saxlanıla bilmədi. Bir az yer boşaldın, sonra yenidən cəhd edin.</string>
-    <string name="export_own_chats_each_taf_coach">Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz, oxunaqlı fayl və JSON şəklində. Onları yalnız siz ixrac edə bilərsiniz.</string>
+    <string name="export_own_chats_each_taf_coach">Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz. Onlarla birlikdə taf-ların aktual saxladığı və görə bildiyiniz şeylər, məsələn, rezervasiya və ya təklif, və idarə etdiyiniz hər taf üçün onun qapılarının saxladığı hallar. Hamısı oxunaqlı fayl və JSON şəklində. Söhbətlərinizi yalnız siz ixrac edə bilərsiniz.</string>
     <string name="export_preparing">Söhbətləriniz hazırlanır…</string>
     <string name="export_ready_share_again">Hazırdır: %1$s. Yenidən paylaşın</string>
     <string name="export_row">Söhbətlərimi ixrac et</string>

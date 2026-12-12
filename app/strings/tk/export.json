@@ -10,7 +10,7 @@
   "export.kiff_export": "Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin {page} salgysyndan ýükläp alýar.",
   "export.not_exported": "Söhbetdeşlikleriňiz eksport edilmedi. {why}",
   "export.not_offered": "Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.",
-  "export.own_chats_each_taf_coach": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz.",
+  "export.own_chats_each_taf_coach": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz. Olar bilen bilelikde tafs-laryň täzeläp saklaýan we siziň görüp bilýän zatlary, meselem, bronlama ýa-da teklip, we dolandyrýan her taf-yňyz üçin onuň gapylarynyň saklan işleri. Hemmesi okalýan faýl we JSON görnüşinde. Söhbetdeşlikleriňizi diňe siz eksport edip bilersiňiz.",
   "export.preparing": "Söhbetdeşlikleriňiz taýýarlanýar…",
   "export.ready_share_again": "Taýýar: {files}. Täzeden paýlaşyň",
   "export.row": "Söhbetdeşliklerimi eksport etmek",

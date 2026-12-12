@@ -1519,7 +1519,7 @@
     <string name="export_kiff_export">Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$s.</string>
     <string name="export_not_exported">Obrolan Anda tidak diekspor. %1$s</string>
     <string name="export_not_offered">File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.</string>
-    <string name="export_own_chats_each_taf_coach">Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda, sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspornya.</string>
+    <string name="export_own_chats_each_taf_coach">Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda. Bersamanya, apa yang selalu diperbarui oleh tafs dan dapat Anda lihat, seperti pemesanan atau penawaran harga, dan, untuk setiap taf yang Anda kelola, kasus yang disimpan oleh pintunya. Semuanya sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspor obrolan Anda.</string>
     <string name="export_preparing">Menyiapkan obrolan Anda…</string>
     <string name="export_ready_share_again">Siap: %1$s. Bagikan lagi</string>
     <string name="export_row">Ekspor obrolan saya</string>

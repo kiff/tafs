@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op %1$s.</string>
     <string name="export_not_exported">Je chats zijn niet geëxporteerd. %1$s</string>
     <string name="export_not_offered">De bestanden konden niet op deze telefoon worden opgeslagen. Maak wat ruimte vrij en probeer het opnieuw.</string>
-    <string name="export_own_chats_each_taf_coach">Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities, als leesbaar bestand en als JSON. Alleen jij kunt ze exporteren.</string>
+    <string name="export_own_chats_each_taf_coach">Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities. Daarbij wat de tafs bijhouden en jij kunt zien, zoals een boeking of een offerte, en, van elk taf dat je beheert, de zaken die zijn deuren hebben bewaard. Alles als leesbaar bestand en als JSON. Alleen jij kunt je chats exporteren.</string>
     <string name="export_preparing">Je chats voorbereiden…</string>
     <string name="export_ready_share_again">Klaar: %1$s. Opnieuw delen</string>
     <string name="export_row">Mijn chats exporteren</string>

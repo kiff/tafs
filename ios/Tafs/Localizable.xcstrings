@@ -389928,259 +389928,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك، كملف مقروء وبصيغة JSON. لا يستطيع تصديرها غيرك."
+            "value": "محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك. ومعها ما تُبقيه tafs محدّثًا ويمكنك رؤيته، مثل حجز أو عرض سعر، ولكل taf تديره، الحالات التي احتفظت بها أبوابه. كل ذلك كملف مقروء وبصيغة JSON. لا يستطيع تصدير محادثاتك غيرك."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz, oxunaqlı fayl və JSON şəklində. Onları yalnız siz ixrac edə bilərsiniz."
+            "value": "Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz. Onlarla birlikdə taf-ların aktual saxladığı və görə bildiyiniz şeylər, məsələn, rezervasiya və ya təklif, və idarə etdiyiniz hər taf üçün onun qapılarının saxladığı hallar. Hamısı oxunaqlı fayl və JSON şəklində. Söhbətlərinizi yalnız siz ixrac edə bilərsiniz."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Собствените ви чатове с всеки taf, включително с Coach, имената на прикачените файлове и бележките ви, като четим файл и като JSON. Само вие можете да ги експортирате."
+            "value": "Собствените ви чатове с всеки taf, включително с Coach, имената на прикачените файлове и бележките ви. Заедно с тях това, което tafs поддържат актуално и можете да видите, например резервация или оферта, и за всеки taf, който управлявате, случаите, запазени от неговите врати. Всичко като четим файл и като JSON. Само вие можете да експортирате чатовете си."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "প্রতিটি taf-এর সঙ্গে আপনার নিজের চ্যাট, Coach-এরটিসহ, আপনার সংযুক্ত ফাইলের নাম এবং আপনার নোট, পড়ার উপযোগী ফাইল ও JSON হিসেবে। শুধু আপনিই এগুলো এক্সপোর্ট করতে পারেন।"
+            "value": "প্রতিটি taf-এর সঙ্গে আপনার নিজের চ্যাট, Coach-এরটিসহ, আপনার সংযুক্ত ফাইলের নাম এবং আপনার নোট। সেগুলোর সঙ্গে, taf যা হালনাগাদ রাখে এবং আপনি দেখতে পান, যেমন কোনো বুকিং বা কোটেশন, আর আপনার পরিচালিত প্রতিটি taf-এর জন্য, তার দরজাগুলোর রাখা কেস। সবকিছু পড়ার উপযোগী ফাইল ও JSON হিসেবে। আপনার চ্যাট শুধু আপনিই এক্সপোর্ট করতে পারেন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes, com a fitxer llegible i com a JSON. Només tu els pots exportar."
+            "value": "Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes. Amb ells, el que els taf mantenen al dia i que pots veure, com una reserva o un pressupost, i, de cada taf que gestiones, els casos que han guardat les seves portes. Tot com a fitxer llegible i com a JSON. Només tu pots exportar els teus xats."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky, jako čitelný soubor a jako JSON. Exportovat je můžete jen vy."
+            "value": "Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky. K tomu to, co tafy udržují aktuální a co můžete vidět, například rezervace nebo nabídka, a u každého tafu, který spravujete, případy, které uchovaly jeho dveře. Vše jako čitelný soubor a jako JSON. Exportovat své chaty můžete jen vy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen, als lesbare Datei und als JSON. Nur du kannst sie exportieren."
+            "value": "Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen. Dazu, was die tafs aktuell halten und du sehen kannst, etwa eine Buchung oder ein Angebot, und für jeden taf, den du verwaltest, die Fälle, die seine Türen aufbewahrt haben. Alles als lesbare Datei und als JSON. Nur du kannst deine Chats exportieren."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your own chats with each taf, Coach's included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them."
+            "value": "Your own chats with each taf, Coach's included, the names of the files you attached, and your notes. With them, what the tafs keep up to date that you can see, such as a booking or a quote, and, for each taf you manage, the cases its doors kept. All as a readable file and as JSON. Only you can export your chats."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas, como archivo legible y como JSON. Solo tú puedes exportarlos."
+            "value": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas. Con ellos, lo que los tafs mantienen al día y puedes ver, como una reserva o un presupuesto, y, de cada taf que gestionas, los casos que guardaron sus puertas. Todo como archivo legible y como JSON. Solo tú puedes exportar tus chats."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina."
+            "value": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed. Nendega koos see, mida tafid ajakohasena hoiavad ja mida sa näed, näiteks broneering või pakkumine, ning iga sinu hallatava tafi kohta juhtumid, mida selle uksed hoidsid. Kõik loetava failina ja JSON-ina. Oma vestlusi saad eksportida ainult sina."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes, sous forme de fichier lisible et en JSON. Vous seul pouvez les exporter."
+            "value": "Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes. Avec eux, ce que les tafs tiennent à jour et que vous pouvez voir, comme une réservation ou un devis, et, pour chaque taf que vous gérez, les cas que ses portes ont gardés. Le tout sous forme de fichier lisible et en JSON. Vous seul pouvez exporter vos chats."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן."
+            "value": "השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך. ואיתן, מה שה-taf שומרים מעודכן ואתה יכול לראות, כמו הזמנה או הצעת מחיר, ולכל taf שאתה מנהל, המקרים שהדלתות שלו שמרו. הכול כקובץ קריא וכ-JSON. רק אתה יכול לייצא את השיחות שלך."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हर taf के साथ, Coach सहित, आपकी अपनी चैट, आपकी जोड़ी फ़ाइलों के नाम और आपके नोट, पठनीय फ़ाइल और JSON के रूप में। इन्हें केवल आप निर्यात कर सकते हैं।"
+            "value": "हर taf के साथ, Coach सहित, आपकी अपनी चैट, आपकी जोड़ी फ़ाइलों के नाम और आपके नोट। इनके साथ, वह जो taf अद्यतन रखते हैं और आप देख सकते हैं, जैसे कोई बुकिंग या कोटेशन, और आपके प्रबंधित हर taf के लिए, उसके द्वारों के रखे मामले। सब कुछ पठनीय फ़ाइल और JSON के रूप में। अपनी चैट केवल आप निर्यात कर सकते हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti."
+            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke. Uz njih, ono što tafovi ažuriraju, a vi možete vidjeti, poput rezervacije ili ponude, te za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete izvesti svoje razgovore."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid, olvasható fájlként és JSON-ként. Csak te exportálhatod őket."
+            "value": "A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid. Velük együtt az, amit a tafok naprakészen tartanak és te láthatsz, például egy foglalás vagy egy árajánlat, és minden általad kezelt tafnál az esetek, amelyeket az ajtói megőriztek. Mindez olvasható fájlként és JSON-ként. A csevegéseidet csak te exportálhatod."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք դրանք արտահանել։"
+            "value": "Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները։ Դրանց հետ՝ այն, ինչ taf-երը թարմ են պահում, և դուք կարող եք տեսնել, օրինակ՝ ամրագրում կամ գնառաջարկ, և ձեր կառավարած յուրաքանչյուր taf-ի համար՝ դեպքերը, որոնք պահել են նրա դռները։ Ամբողջը՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք արտահանել ձեր զրույցները։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda, sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspornya."
+            "value": "Obrolan Anda sendiri dengan setiap taf, termasuk obrolan Coach, nama file yang Anda lampirkan, dan catatan Anda. Bersamanya, apa yang selalu diperbarui oleh tafs dan dapat Anda lihat, seperti pemesanan atau penawaran harga, dan, untuk setiap taf yang Anda kelola, kasus yang disimpan oleh pintunya. Semuanya sebagai file yang dapat dibaca dan sebagai JSON. Hanya Anda yang dapat mengekspor obrolan Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le tue chat con ogni taf, comprese quelle con Coach, i nomi dei file che hai allegato e le tue note, come file leggibile e come JSON. Solo tu puoi esportarle."
+            "value": "Le tue chat con ogni taf, comprese quelle con Coach, i nomi dei file che hai allegato e le tue note. Con esse, ciò che i tafs tengono aggiornato e che puoi vedere, come una prenotazione o un preventivo, e, per ogni taf che gestisci, i casi che le sue porte hanno conservato. Tutto come file leggibile e come JSON. Solo tu puoi esportare le tue chat."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。"
+            "value": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモ。あわせて、tafが最新に保っていてあなたが見られるもの（予約や見積もりなど）と、あなたが管理する各tafについて、その窓口が保管した案件。すべて読めるファイルとJSONで書き出します。あなたのチャットをエクスポートできるのはあなただけです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები, წასაკითხი ფაილის სახით და JSON-ად. მათი ექსპორტი მხოლოდ თქვენ შეგიძლიათ."
+            "value": "თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები. მათთან ერთად ის, რასაც taf-ები განახლებულს ინახავენ და თქვენ შეგიძლიათ ნახოთ, მაგალითად, ჯავშანი ან შეთავაზება, და თითოეული თქვენ მიერ მართული taf-ისთვის — საქმეები, რომლებიც მისმა კარებმა შეინახა. ყველაფერი წასაკითხი ფაილის სახით და JSON-ად. თქვენი ჩატების ექსპორტი მხოლოდ თქვენ შეგიძლიათ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការសន្ទនារបស់អ្នកផ្ទាល់ជាមួយ taf នីមួយៗ រួមទាំង Coach ឈ្មោះឯកសារដែលអ្នកបានភ្ជាប់ និងកំណត់ត្រារបស់អ្នក ជាឯកសារដែលអាចអានបាន និងជា JSON។ មានតែអ្នកប៉ុណ្ណោះដែលអាចនាំចេញបាន។"
+            "value": "ការសន្ទនារបស់អ្នកផ្ទាល់ជាមួយ taf នីមួយៗ រួមទាំង Coach ឈ្មោះឯកសារដែលអ្នកបានភ្ជាប់ និងកំណត់ត្រារបស់អ្នក។ ជាមួយនឹងវា អ្វីដែល taf រក្សាឱ្យទាន់សម័យ ហើយអ្នកអាចមើលឃើញ ដូចជាការកក់ ឬសម្រង់តម្លៃ និងសម្រាប់ taf នីមួយៗដែលអ្នកគ្រប់គ្រង ករណីដែលទ្វាររបស់វាបានរក្សាទុក។ ទាំងអស់ជាឯកសារដែលអាចអានបាន និងជា JSON។ មានតែអ្នកប៉ុណ្ណោះដែលអាចនាំចេញការសន្ទនារបស់អ្នកបាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모를 읽을 수 있는 파일과 JSON으로 내보냅니다. 나만 내보낼 수 있습니다."
+            "value": "각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모. 함께, taf가 최신으로 유지하며 내가 볼 수 있는 것(예약이나 견적 등)과 내가 관리하는 각 taf의 창구가 보관한 건. 모두 읽을 수 있는 파일과 JSON으로 내보냅니다. 내 채팅은 나만 내보낼 수 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ, ເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກໄດ້."
+            "value": "ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ. ພ້ອມກັນນັ້ນ, ສິ່ງທີ່ taf ຮັກສາໃຫ້ທັນສະໄໝ ແລະ ທ່ານເບິ່ງໄດ້ ເຊັ່ນ: ການຈອງ ຫຼື ໃບສະເໜີລາຄາ, ແລະ ສຳລັບແຕ່ລະ taf ທີ່ທ່ານຈັດການ, ກໍລະນີທີ່ປະຕູຂອງມັນເກັບໄວ້. ທັງໝົດເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກການສົນທະນາຂອງທ່ານໄດ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos – kaip skaitomas failas ir kaip JSON. Juos eksportuoti galite tik jūs."
+            "value": "Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos. Kartu su jais tai, ką taf nuolat atnaujina ir ką galite matyti, pavyzdžiui, rezervacija ar pasiūlymas, o kiekvieno jūsų valdomo taf – atvejai, kuriuos išsaugojo jo durys. Viskas kaip skaitomas failas ir kaip JSON. Savo pokalbius eksportuoti galite tik jūs."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu."
+            "value": "Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes. Kopā ar tām tas, ko taf uztur aktuālu un tu vari redzēt, piemēram, rezervācija vai piedāvājums, un par katru taf, ko tu pārvaldi, lietas, ko saglabājušas tā durvis. Viss kā lasāms fails un kā JSON. Savas sarunas vari eksportēt tikai tu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твоите разговори со секој taf, вклучувајќи ги и оние со Coach, имињата на датотеките што си ги прикачил и твоите белешки, како датотека за читање и како JSON. Само ти можеш да ги извезеш."
+            "value": "Твоите разговори со секој taf, вклучувајќи ги и оние со Coach, имињата на датотеките што си ги прикачил и твоите белешки. Со нив, она што tafовите го одржуваат ажурно, а ти можеш да го видиш, како резервација или понуда, и за секој taf што го управуваш, случаите што ги зачувале неговите врати. Сè како датотека за читање и како JSON. Само ти можеш да ги извезеш твоите разговори."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл, уншихад амар файл болон JSON хэлбэрээр. Зөвхөн та экспортолж чадна."
+            "value": "Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл. Тэдгээртэй хамт taf шинэчилж байдаг, таны харж чадах зүйлс, жишээ нь захиалга эсвэл үнийн санал, мөн таны удирддаг taf бүрийн хаалганы хадгалсан тохиолдлууд. Бүгд уншихад амар файл болон JSON хэлбэрээр. Өөрийн чатыг зөвхөн та экспортолж чадна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट, पढ्न मिल्ने फाइल र JSON का रूपमा। केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।"
+            "value": "प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट। तिनीहरूसँगै, taf हरूले अद्यावधिक राख्ने र तपाईंले देख्न सक्ने कुरा, जस्तै बुकिङ वा कोटेसन, र तपाईंले व्यवस्थापन गर्ने प्रत्येक taf का लागि, त्यसका ढोकाहरूले राखेका मामिला। सबै पढ्न मिल्ने फाइल र JSON का रूपमा। आफ्ना च्याट केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities, als leesbaar bestand en als JSON. Alleen jij kunt ze exporteren."
+            "value": "Je eigen chats met elk taf, die met Coach inbegrepen, de namen van de bestanden die je hebt bijgevoegd en je notities. Daarbij wat de tafs bijhouden en jij kunt zien, zoals een boeking of een offerte, en, van elk taf dat je beheert, de zaken die zijn deuren hebben bewaard. Alles als leesbaar bestand en als JSON. Alleen jij kunt je chats exporteren."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować."
+            "value": "Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki. Do tego to, co tafs aktualizują i co możesz zobaczyć, na przykład rezerwacja lub oferta, a dla każdego tafa, którym zarządzasz, sprawy zachowane przez jego drzwi. Wszystko jako czytelny plik i jako JSON. Tylko Ty możesz wyeksportować swoje czaty."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas, num ficheiro legível e em JSON. Só você os pode exportar."
+            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que pode ver, como uma reserva ou um orçamento, e, de cada taf que gere, os casos que as suas portas guardaram. Tudo num ficheiro legível e em JSON. Só você pode exportar os seus chats."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas, em um arquivo legível e em JSON. Só você os pode exportar."
+            "value": "Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que você pode ver, como uma reserva ou um orçamento, e, de cada taf que você gerencia, os casos que as portas dele guardaram. Tudo em um arquivo legível e em JSON. Só você pode exportar os seus chats."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs., ca fișier lizibil și ca JSON. Doar dvs. le puteți exporta."
+            "value": "Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs. Împreună cu ele, ce țin la zi tafurile și puteți vedea, cum ar fi o rezervare sau o ofertă, și, pentru fiecare taf pe care îl gestionați, cazurile păstrate de ușile lui. Totul ca fișier lizibil și ca JSON. Doar dvs. vă puteți exporta conversațiile."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše vlastné chaty s každým tafom vrátane Coacha, názvy súborov, ktoré ste priložili, a vaše poznámky, ako čitateľný súbor a ako JSON. Exportovať ich môžete len vy."
+            "value": "Vaše vlastné chaty s každým tafom vrátane Coacha, názvy súborov, ktoré ste priložili, a vaše poznámky. K tomu to, čo tafy udržiavajú aktuálne a čo môžete vidieť, napríklad rezervácia alebo ponuka, a pri každom tafe, ktorý spravujete, prípady, ktoré uchovali jeho dvere. Všetko ako čitateľný súbor a ako JSON. Exportovať svoje chaty môžete len vy."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski, kot berljiva datoteka in kot JSON. Izvozite jih lahko samo vi."
+            "value": "Vaši klepeti z vsakim tafom, vključno s Coachem, imena datotek, ki ste jih priložili, in vaši zapiski. Zraven to, kar tafi sproti posodabljajo in lahko vidite, na primer rezervacija ali ponudba, ter za vsak taf, ki ga upravljate, primeri, ki so jih shranila njegova vrata. Vse kot berljiva datoteka in kot JSON. Svoje klepete lahko izvozite samo vi."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja, si skedar i lexueshëm dhe si JSON. Vetëm ju mund t'i eksportoni."
+            "value": "Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja. Bashkë me to, ajo që tafs-et mbajnë të përditësuar dhe që ju mund ta shihni, si një rezervim ose një ofertë, dhe, për çdo taf që menaxhoni, rastet që kanë ruajtur portat e tij. Të gjitha si skedar i lexueshëm dhe si JSON. Vetëm ju mund t'i eksportoni bisedat tuaja."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti."
+            "value": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše beleške. Uz njih, ono što tafovi ažuriraju, a vi možete da vidite, poput rezervacije ili ponude, i za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete da izvezete svoje razgovore."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้"
+            "value": "แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ พร้อมกับสิ่งที่ taf คอยอัปเดตและคุณดูได้ เช่น การจองหรือใบเสนอราคา และสำหรับแต่ละ taf ที่คุณจัดการ เรื่องที่ประตูของ taf นั้นเก็บไว้ ทั้งหมดในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกแชตของคุณได้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz."
+            "value": "Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz. Olar bilen bilelikde tafs-laryň täzeläp saklaýan we siziň görüp bilýän zatlary, meselem, bronlama ýa-da teklip, we dolandyrýan her taf-yňyz üçin onuň gapylarynyň saklan işleri. Hemmesi okalýan faýl we JSON görnüşinde. Söhbetdeşlikleriňizi diňe siz eksport edip bilersiňiz."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her taf'la olan kendi sohbetleriniz (Coach'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız; okunabilir bir dosya ve JSON olarak. Bunları yalnızca siz dışa aktarabilirsiniz."
+            "value": "Her taf'la olan kendi sohbetleriniz (Coach'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız. Bunlarla birlikte, tafs'ların güncel tuttuğu ve görebildiğiniz şeyler (örneğin bir rezervasyon ya da bir teklif) ve yönettiğiniz her taf için kapılarının sakladığı vakalar. Hepsi okunabilir bir dosya ve JSON olarak. Sohbetlerinizi yalnızca siz dışa aktarabilirsiniz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس، پڑھنے کے قابل فائل اور JSON کی شکل میں۔ انہیں صرف آپ ایکسپورٹ کر سکتے ہیں۔"
+            "value": "ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس۔ ان کے ساتھ وہ جو taf تازہ رکھتے ہیں اور آپ دیکھ سکتے ہیں، جیسے کوئی بکنگ یا کوٹیشن، اور ہر اس taf کے لیے جس کا انتظام آپ کرتے ہیں، وہ معاملات جو اس کے دروازوں نے رکھے۔ سب کچھ پڑھنے کے قابل فائل اور JSON کی شکل میں۔ اپنی چیٹس صرف آپ ایکسپورٹ کر سکتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các cuộc trò chuyện của riêng bạn với từng taf, kể cả với Coach, tên các tệp bạn đã đính kèm và ghi chú của bạn, dưới dạng tệp dễ đọc và JSON. Chỉ bạn mới xuất được chúng."
+            "value": "Các cuộc trò chuyện của riêng bạn với từng taf, kể cả với Coach, tên các tệp bạn đã đính kèm và ghi chú của bạn. Cùng với đó là những gì các taf luôn cập nhật mà bạn xem được, như một lượt đặt chỗ hay một báo giá, và với mỗi taf bạn quản lý, các trường hợp mà cửa của nó đã lưu. Tất cả dưới dạng tệp dễ đọc và JSON. Chỉ bạn mới xuất được các cuộc trò chuyện của mình."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您與每個 taf（包含 Coach）的對話、您附加的檔案名稱，以及您的備註，以可讀檔案和 JSON 格式提供。只有您能匯出。"
+            "value": "您與每個 taf（包含 Coach）的對話、您附加的檔案名稱，以及您的備註。另外還有 taf 持續更新且您能看到的內容（例如預訂或報價），以及您管理的每個 taf 的門所保留的案件。全部以可讀檔案和 JSON 格式提供。只有您能匯出您的對話。"
           }
         }
       }

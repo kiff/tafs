@@ -1675,7 +1675,7 @@
     <string name="export_kiff_export">Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$s.</string>
     <string name="export_not_exported">Jūsų pokalbiai neeksportuoti. %1$s</string>
     <string name="export_not_offered">Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.</string>
-    <string name="export_own_chats_each_taf_coach">Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos – kaip skaitomas failas ir kaip JSON. Juos eksportuoti galite tik jūs.</string>
+    <string name="export_own_chats_each_taf_coach">Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos. Kartu su jais tai, ką taf nuolat atnaujina ir ką galite matyti, pavyzdžiui, rezervacija ar pasiūlymas, o kiekvieno jūsų valdomo taf – atvejai, kuriuos išsaugojo jo durys. Viskas kaip skaitomas failas ir kaip JSON. Savo pokalbius eksportuoti galite tik jūs.</string>
     <string name="export_preparing">Ruošiami jūsų pokalbiai…</string>
     <string name="export_ready_share_again">Paruošta: %1$s. Bendrinti dar kartą</string>
     <string name="export_row">Eksportuoti mano pokalbius</string>

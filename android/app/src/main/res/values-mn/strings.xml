@@ -1571,7 +1571,7 @@
     <string name="export_kiff_export">Card, шийдвэр, бүртгэл нь KIFF-ийн экспортод байдаг. Админ үүнийг %1$s-аас татаж авна.</string>
     <string name="export_not_exported">Таны чатыг экспортолсонгүй. %1$s</string>
     <string name="export_not_offered">Файлуудыг энэ утсанд хадгалж чадсангүй. Зай чөлөөлөөд дахин оролдоно уу.</string>
-    <string name="export_own_chats_each_taf_coach">Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл, уншихад амар файл болон JSON хэлбэрээр. Зөвхөн та экспортолж чадна.</string>
+    <string name="export_own_chats_each_taf_coach">Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл. Тэдгээртэй хамт taf шинэчилж байдаг, таны харж чадах зүйлс, жишээ нь захиалга эсвэл үнийн санал, мөн таны удирддаг taf бүрийн хаалганы хадгалсан тохиолдлууд. Бүгд уншихад амар файл болон JSON хэлбэрээр. Өөрийн чатыг зөвхөн та экспортолж чадна.</string>
     <string name="export_preparing">Чатыг тань бэлтгэж байна…</string>
     <string name="export_ready_share_again">Бэлэн: %1$s. Дахин хуваалцах</string>
     <string name="export_row">Миний чатыг экспортлох</string>
