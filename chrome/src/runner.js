@@ -416,7 +416,7 @@ export class Runner {
     }
     // A navigation in a run's tab that leaves its sites is stopped before it loads.
     c.webNavigation.onBeforeNavigate.addListener((d) => {
-      if (d.frameId !== 0) return;
+      if (d.frameId !== 0) return this.frameMoved(d);
       const run = this.runOfTab(d.tabId);
       // A navigation starts: a record an earlier request began and no document took (a download, a 204) isn't the next one's.
       const loads = run && run.loads.get(d.tabId);
@@ -442,7 +442,7 @@ export class Runner {
     // commits with no request, so neither the network fence nor onBeforeNavigate saw it: a committed page off the run's
     // sites is sent to a blank page, and recorded.
     c.webNavigation.onCommitted.addListener((d) => {
-      if (d.frameId !== 0) return;
+      if (d.frameId !== 0) return this.frameMoved(d);
       const run = this.runOfTab(d.tabId);
       if (!run) return;
       committedLoads(run, d);
@@ -2721,6 +2721,15 @@ export class Runner {
     return [...new Set([...granted, ...sites])];
   }
 
+  /**
+   * A frame of a tab starts or commits a document. While a full-scope act's fence is up in that tab, its site joins the stopped
+   * workers (`sendFence`): a frame the page adds during the act is fenced as the frames that were there when it began.
+   */
+  frameMoved(d) {
+    const add = this.frameWatch && this.frameWatch.get(d.tabId);
+    if (add) add(d.url);
+  }
+
   async sendFence(run, tabId, stay = null, claimed = null) {
     const watch = this.chrome.webRequest.onErrorOccurred;
     const dnr = this.chrome.declarativeNetRequest;
@@ -2827,9 +2836,26 @@ export class Runner {
     const inWorker = (d) => onBlocked(d);
     watch.addListener(inTab, { urls: ["<all_urls>"], tabId });
     watch.addListener(inWorker, { urls: ["<all_urls>"], tabId: -1 });
+    // Under the full scope a frame the page adds while the act runs (a cross-origin one it could hand what was typed) joins the
+    // stopped workers as it starts: the worker rule is replaced, same id, with its site added, and a send it stopped from that
+    // site's worker counts as the act's (`workerOf`). Other sites' workers are left alone, as before.
+    let lifted = false;
+    let changing = Promise.resolve();
+    if (run.full && Array.isArray(workers)) {
+      (this.frameWatch ||= new Map()).set(tabId, (url) => {
+        const site = url ? siteOf(hostOf(url)) : "";
+        if (lifted || !site || !site.includes(".") || workers.includes(site)) return;
+        workers.push(site);
+        const rule = { id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: [...workers], ...sends } };
+        changing = changing.then(() => (lifted ? null : dnr.updateSessionRules({ removeRuleIds: [sendIds[1]], addRules: [rule] }))).catch(() => {});
+      });
+    }
     const lift = async () => {
+      lifted = true;
+      if (this.frameWatch && run.full) this.frameWatch.delete(tabId);
       watch.removeListener(inTab);
       watch.removeListener(inWorker);
+      await changing;
       await dnr.updateSessionRules({ removeRuleIds: [...sendIds, ...formIds] }).catch(() => {});
     };
     try {

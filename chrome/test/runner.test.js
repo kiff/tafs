@@ -204,6 +204,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
           // While the act runs, the tab's page requests start (`requests`, before any block), and under the fence, Chrome tells the
           // listeners what it blocked.
           for (const d of c.requests || []) for (const x of [...c.webRequest.onBeforeRequest.added]) x.f({ tabId: o.target.tabId, type: "main_frame", frameId: 0, ...d });
+          // A frame the page adds while the act runs starts its document (`framesDuringAct`), before anything is blocked.
+          for (const url of c.framesDuringAct || []) if (listeners.before) listeners.before({ tabId: o.target.tabId, frameId: 7, url });
           for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
           if (c.gate) await c.gate;
           calls.push(["page", "act end"]);
@@ -5494,6 +5496,35 @@ test("under the full scope a frame's own service worker is stopped too, and with
   assert.ok(blind.worker, "a worker rule with no page read");
   assert.equal(blind.worker.condition.initiatorDomains, undefined, "every worker's: " + JSON.stringify(blind.worker.condition));
   assert.deepEqual(blind.worker.condition.tabIds, [-1]);
+});
+
+test("under the full scope a frame the page adds while the act runs joins the stopped workers, and its worker's stopped send is sent_data", async () => {
+  const signed = await signedFull(NAMED);
+  const page = { read_id: "rd_x", url: "https://www.news.example/", fields: [{ ref: "f1", label: "Search", kind: "text" }], controls: [], links: [] };
+  const go = async (blocked = []) => {
+    const c = fakeChrome({ page });
+    const r = runner(c);
+    const opened = await r.handle(step({ sites: [], sites_signed: signed, url: "https://www.news.example/" }));
+    assert.ok(!opened.error, JSON.stringify(opened.error));
+    c.framesDuringAct = ["https://box.late.example/frame"];
+    c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d }));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
+    const workerRules = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).flatMap((x) => x[1].addRules).filter((x) => x.priority === 10 && x.action.type === "block" && (x.condition.tabIds || []).includes(-1));
+    return { c, r, workerRules, code: out.error ? out.error.code : null };
+  };
+  const { workerRules, r, c } = await go();
+  const last = workerRules[workerRules.length - 1];
+  assert.ok(workerRules.length >= 2, "the worker rule was replaced while the act ran");
+  assert.equal(last.id, workerRules[0].id, "the same rule, replaced");
+  assert.ok(last.condition.initiatorDomains.includes("late.example"), "the late frame's site: " + JSON.stringify(last.condition.initiatorDomains));
+  assert.ok(last.condition.initiatorDomains.includes("news.example"), "the tab's site still");
+  assert.ok(!(r.frameWatch && r.frameWatch.size), "the watch ends with the act");
+  // After the act, a frame of the tab changes nothing.
+  const before = c.calls.length;
+  c.listeners.before({ tabId: r.runs.get("run_1").tab, frameId: 9, url: "https://after.example/" });
+  await new Promise((s) => setTimeout(s, 0));
+  assert.ok(!c.calls.slice(before).some((x) => x[0] === "dnr" && x[1].addRules), "no rule after the act");
+  assert.equal((await go([{ url: "https://api.late.example/collect", tabId: -1, initiator: "https://box.late.example" }])).code, "sent_data", "the late frame's worker");
 });
 
 test("an IP address or a local name is blocked by Chrome's own rule in every scope, frames included, as refuseURL refuses it", async () => {
