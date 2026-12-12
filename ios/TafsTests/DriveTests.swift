@@ -119,6 +119,7 @@ final class DriveTests: XCTestCase {
         XCTAssertEqual(TafsCloud.driveEvent("drive", data: Data(#"{"drive":"dr1"}"#.utf8)), .drive("dr1"))
         XCTAssertNil(TafsCloud.driveEvent("other", data: Data("{}".utf8)))
         XCTAssertEqual(DriveSession.sentence("the owner stopped it"), "The owner stopped it")
+        XCTAssertEqual(DriveSession.sentence("ელოდება"), "ელოდება", "a Georgian first letter as written, never Mtavruli")
     }
 
     func testARequestPastItsStartIsTooLateAndNotDone() async throws {

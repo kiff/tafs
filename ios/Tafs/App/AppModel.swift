@@ -7957,7 +7957,7 @@ final class AppModel: ObservableObject {
 
     private func amountLine(_ p: ProposedAction, _ tail: String) -> String {
         if let amount = p.amount { return "\(amount.formatted), \(tail)" }
-        return tail.prefix(1).uppercased() + tail.dropFirst()
+        return Eyebrow.caps(String(tail.prefix(1)), locale: Words.locale) + tail.dropFirst()
     }
 
     private func log(_ tafID: UUID, _ kind: RecordEntry.Kind, _ title: String, _ detail: String, signature: String? = nil) {

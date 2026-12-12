@@ -156,6 +156,12 @@ enum RelayEvent: Equatable {
     case flush
     /// The call is over, for tafs cloud's reason: hangup, quiet, time, day, credits, consent, signed_out or error.
     case ended(String)
+    /// The voice asks whether to go on (`true`), or the ask is answered (`false`); sent only to an app whose hello reads it.
+    case nudge(Bool)
+    /// The credits pay for under 2 more minutes: the seconds left, which the app counts down itself.
+    case lowCredit(leftSeconds: Int, creditsPerMinute: Int?)
+    /// The included minutes left this month, in seconds, when the whole minute changes and at 0.
+    case minutes(includedSecondsLeft: Int)
 }
 
 /// The socket's own rules, as the contract writes them: what the app sends, and how its audio goes.
@@ -192,13 +198,26 @@ enum VoiceRelay {
             return card.isEmpty ? nil : .held(card)
         case "flush": return .flush
         case "ended": return .ended(s("reason"))
+        case "nudge":
+            guard let on = o["on"] as? Bool else { return nil }
+            return .nudge(on)
+        case "low_credit":
+            guard let left = (o["left_seconds"] as? NSNumber)?.intValue, left >= 0 else { return nil }
+            return .lowCredit(leftSeconds: left, creditsPerMinute: (o["credits_per_minute"] as? NSNumber)?.intValue)
+        case "minutes":
+            guard let left = (o["included_seconds_left"] as? NSNumber)?.intValue, left >= 0 else { return nil }
+            return .minutes(includedSecondsLeft: left)
         default: return nil
         }
     }
 
     /// The types this build reads. Any other type, in a well-formed message, is one the relay added after this build: it's
     /// left alone, so a new message can never end a call on an older app.
-    static let knownTypes: Set<String> = ["state", "words", "note", "sent", "cancelled", "held", "flush", "ended"]
+    static let knownTypes: Set<String> = ["state", "words", "note", "sent", "cancelled", "held", "flush", "ended", "nudge", "low_credit", "minutes"]
+
+    /// The types this build reads that the relay sends only on asking (the hello's `reads`): a relay never sends them to
+    /// an app that doesn't list them.
+    static let reads = ["nudge", "minutes", "low_credit"]
 
     /// A well-formed message (a JSON object with a type) of a type this build doesn't read.
     static func isNewType(_ text: String) -> Bool {
@@ -208,7 +227,13 @@ enum VoiceRelay {
     }
 
     /// The first message: the start's one-time ticket and the call's session.
-    static func hello(_ start: VoiceStart) -> String { message(["type": "hello", "ticket": start.ticket, "voice_session": start.voiceSession]) }
+    static func hello(_ start: VoiceStart) -> String {
+        message(["type": "hello", "ticket": start.ticket, "voice_session": start.voiceSession, "reads": reads])
+    }
+
+    /// The nudge answered on screen: Keep going, or no more nudges this call (then 3 minutes of complete quiet end it).
+    static var keepGoing: String { message(["type": "keep_going"]) }
+    static var remindersOff: String { message(["type": "reminders_off"]) }
 
     /// The person's tap: cancels a send in its window, or stops the run.
     static var stop: String { message(["type": "stop"]) }
@@ -289,6 +314,12 @@ struct VoiceCallState: Equatable {
     var includedSecondsLeft: Int? = nil
     var creditsPerMinute: Int? = nil
     var languageLine: String? = nil
+    /// The voice is asking whether to go on (the relay's `nudge`), until it's answered.
+    var nudging = false
+    /// No more nudges this call: the person said so on screen.
+    var remindersOff = false
+    /// When the credits run out, from the relay's `low_credit` (its seconds left, counted from when it came).
+    var creditsEndAt: Date? = nil
 
     static func of(_ start: VoiceStart) -> VoiceCallState {
         let line = start.languageLine?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -319,6 +350,12 @@ struct VoiceCallState: Equatable {
             next.phase = .ended
             next.ended = reason
             next.windowMs = 0
+            next.nudging = false
+        case .nudge(let on): next.nudging = on && !next.remindersOff
+        case .lowCredit(let left, let rate):
+            next.creditsEndAt = Date().addingTimeInterval(TimeInterval(left))
+            if let rate { next.creditsPerMinute = rate }
+        case .minutes(let left): next.includedSecondsLeft = left
         }
         return next
     }
