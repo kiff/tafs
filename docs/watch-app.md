@@ -623,6 +623,10 @@ the Action button comes after, if verified.
 
 From `design/watch-talk-mockup` (owner-validated 12 Dec, frames 4, 5, 9 and 10), as Wear OS's:
 
+- **Off for now** (`WatchTalkSwitch.on = false`): until the voice DPIA names the watch (flow 5's amendment and record
+  row A14, signed by the owner), the watch draws no Talk and the phone answers `voice_start` with not yet. It turns on
+  in one build, the same day as Wear OS's.
+
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot-calling`, the approved
   still, byte for byte), never on a halted taf.
 - **How a call starts:** the watch asks the phone (`voice_start`, the taf's id, under the watch's account mark). The

@@ -244,6 +244,13 @@ struct WatchReply: Codable, Equatable, Sendable {
     }
 }
 
+/// Talk from the wrist, off until the voice DPIA names the watch (flow 5's amendment and record row A14, signed by the
+/// owner). Off, the watch draws no Talk and the phone starts no call for it (`voice_start` answers not yet). It turns
+/// on in one build, the same day as Wear OS's.
+enum WatchTalkSwitch {
+    static let on = false
+}
+
 /// One call the phone started for the wrist (`voiceStart`): only what the relay needs to take that call, as tafs cloud's
 /// start answered it. The ticket works once, for 60 s, and only the relay redeems it; the session is the call's own,
 /// view-only for that taf. Never the phone's own session or its device key; never written down on either side.

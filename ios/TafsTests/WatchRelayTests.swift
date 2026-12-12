@@ -248,6 +248,8 @@ final class WatchRelayTests: XCTestCase {
     /// Talk from the wrist (`design/watch-talk-mockup`, phone near): a call is the person's act, so it goes only under this
     /// sign-in's mark, only for a named taf, and the answer is that one call's ticket.
     func testAWristCallGoesOnlyUnderThisSignInsMarkAndAnswersOneCall() async {
+        WatchRelay.talkOnForTests = true
+        defer { WatchRelay.talkOnForTests = false }
         let reading = Reading(at: now)
         let mark = WatchMark.make()
         reading.mark = mark
@@ -271,6 +273,18 @@ final class WatchRelayTests: XCTestCase {
         let stale = await send(late, reading: reading)
         XCTAssertEqual(stale.outcome, .stale, "a call asked for long ago is never started late")
         XCTAssertEqual(reading.called.count, 1)
+    }
+
+    /// Talk from the wrist is off until the voice DPIA names the watch: the phone starts no call for it, whatever it asks.
+    func testWhileWristTalkIsOffThePhoneStartsNoCall() async {
+        XCTAssertFalse(WatchTalkSwitch.on, "off until the owner signs the DPIA's watch amendment")
+        let reading = Reading(at: now)
+        let reply = await send(WatchRequest(.voiceStart, made: now, taf: "taf_cloud_1"), reading: reading)
+        XCTAssertEqual(reply.outcome, .notYet)
+        XCTAssertTrue(reading.called.isEmpty)
+        let page = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("TafsWatch/TafPage.swift"), encoding: .utf8)
+        XCTAssertTrue(page?.contains("if WatchTalkSwitch.on, !page.halted { WatchTalkButton(") == true, "and the watch draws no Talk")
     }
 
     /// What goes to the wrist from a call's start: the relay's address, the ticket, the call's session and its limit, nothing

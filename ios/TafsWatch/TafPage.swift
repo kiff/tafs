@@ -131,7 +131,7 @@ struct TafPageScreen: View {
                         .font(.footnote)
                         .foregroundStyle(page.halted ? WatchLook.danger : Color.secondary)
                     // Talk, as on the phone's chat: a call the phone refuses says why in its own words (frames 9, 10).
-                    if !page.halted { WatchTalkButton(talk: model.talk, taf: model.taf) }
+                    if WatchTalkSwitch.on, !page.halted { WatchTalkButton(talk: model.talk, taf: model.taf) }
                 }
                 Section(Words.Watch.whatItDoes) {
                     Text(page.job).font(.footnote)

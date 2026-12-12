@@ -102,6 +102,8 @@ extension WatchReading {
 /// signs, with the current key, as from its notification. Coach gets text, never audio.
 @MainActor
 enum WatchRelay {
+    /// The tests' way past Talk from the wrist's switch (`WatchTalkSwitch`), so the call path is tested while it's off.
+    nonisolated(unsafe) static var talkOnForTests = false
     /// A held call's summary as the watch may keep it (its Inbox, watch v2): with no amount in it, even where KIFF's words
     /// write one in. First the call's own amount, in the ways it's written (150, 150.00, 150,00, 1,234.56, 1.234,56,
     /// 1 234,56), with its currency beside it if there is one; then any figure with a currency sign, code or word before or
@@ -238,7 +240,9 @@ enum WatchRelay {
             if let hold = request.hold { return await reading.openHold(hold) }
             return await reading.openOnPhone(taf: request.taf)
         case .voiceStart:
-            // A call, under this phone's own account (the mark, above), for a taf it lists, only with consent A in force.
+            // A call, under this phone's own account (the mark, above), for a taf it lists, only with consent A in force;
+            // none at all while Talk from the wrist is off.
+            guard WatchTalkSwitch.on || Self.talkOnForTests else { return WatchReply(.notYet) }
             return await reading.voiceStart(taf: request.taf ?? "")
         case .lineFull:
             // Read only: one of the taf's own messages, whole, from a chat the phone lists.
