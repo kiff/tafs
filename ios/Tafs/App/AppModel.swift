@@ -2412,6 +2412,11 @@ final class AppModel: ObservableObject {
             haltRequested = true
         // The theme and the language are on Settings itself.
         case .account, .accountTheme, .accountLanguage: requestedTab = .account
+        // Voice is a section of Settings: Account opens, and consent A's sheet with it while consent isn't given (the
+        // watch's "Open on phone" after tafs cloud's `consent_a`). Given already, Settings shows its switch on.
+        case .accountVoice:
+            requestedTab = .account
+            voice.askFromAccount()
         case .accountPeople: return openAccount(.people, when: kiff)
         case .accountDevices: return openAccount(.devices, when: kiff)
         case .accountApps: return openAccount(.apps, when: kiff)
