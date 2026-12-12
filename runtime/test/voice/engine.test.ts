@@ -693,6 +693,54 @@ test("a line while the voice is answering waits for its end, and the person spea
   assert.equal(u.said().filter((x) => /gone quiet/.test(x.instructions)).length, 0);
 });
 
+// The owner's iPad call (12 Dec): Voice Live had generated its whole answer, so it had ended that response, but the iPad
+// was still playing it when the taf's answer came. That answer went out at once and replaced the voice mid-sentence
+// (`answer:replaced` 0.45 s after `line:waits`, and on the next turn with no wait at all). A line waits for the last
+// word played, then is said whole, and nothing of the voice is cut.
+test("the taf's answer waits for the voice's last word played, not generated, and never cuts it", async () => {
+  // 0.45 s into the sentence (the owner's first turn), and right after it was generated (the second).
+  for (const arrivesAfterMs of [450, 100]) {
+    const t = harness({ run: () => [{ event: "answer", data: { text: "You have three new mails.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+    t.turn("What came in today?");
+    t.tool("send_to_taf", { request: "what came in today" });
+    await vi.advanceTimersByTimeAsync(2500 - arrivesAfterMs);
+    // The voice's own 3 s sentence, generated all at once: Voice Live ends its response long before the app has played it.
+    t.call.onHeard({ kind: "response_created", response: "r_voice" });
+    t.call.onHeard({ kind: "audio", response: "r_voice", pcm: Buffer.alloc(48 * 3000) });
+    t.call.onHeard({ kind: "audio_done" });
+    t.call.onHeard({ kind: "response_done", status: "completed", response: "r_voice" });
+    const before = t.said().length;
+    // The window closes, the taf answers while the voice is still being heard.
+    await vi.advanceTimersByTimeAsync(arrivesAfterMs + 50);
+    assert.deepEqual(sends(t), ["send:What came in today?"], String(arrivesAfterMs));
+    assert.equal(t.said().length, before, `said while the voice is heard (${arrivesAfterMs})`);
+    assert.ok(t.logs.includes("line:waits"));
+    // Its last word played: the answer is said, and the voice was never replaced or cancelled.
+    await vi.advanceTimersByTimeAsync(3000);
+    assert.equal(t.said().length, before + 1, String(arrivesAfterMs));
+    assert.match(t.said().at(-1)!.data, /three new mails/);
+    assert.ok(!t.logs.includes("answer:replaced"), String(arrivesAfterMs));
+    assert.ok(!t.voice.some((e) => e.type === "response.cancel" && e.response_id === "r_voice"));
+  }
+});
+
+// Audio that stopped coming, with neither audio_done nor response_done after it, never holds the lines for good: past
+// its end and a second (and sayWaitMs for the response that never ended), the taf's answer is said.
+test("a voice whose audio and response never end holds the taf's answer only until a second past its last audio", async () => {
+  const t = harness({ run: () => [{ event: "answer", data: { text: "You have three new mails.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.turn("What came in today?");
+  t.tool("send_to_taf", { request: "what came in today" });
+  await vi.advanceTimersByTimeAsync(2400);
+  t.call.onHeard({ kind: "response_created", response: "r_voice" });
+  t.call.onHeard({ kind: "audio", response: "r_voice", pcm: Buffer.alloc(48 * 1000) });
+  const before = t.said().length;
+  await vi.advanceTimersByTimeAsync(200);
+  assert.ok(t.logs.includes("line:waits"));
+  await vi.advanceTimersByTimeAsync(6000);
+  assert.equal(t.said().length, before + 1);
+  assert.match(t.said().at(-1)!.data, /three new mails/);
+});
+
 test("two answers 1 s apart: the later one replaces the earlier, whose audio never plays again", async () => {
   const t = harness({ run: () => [] });
   t.call.onHeard({ kind: "response_created", response: "r_1" });

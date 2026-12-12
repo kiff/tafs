@@ -26,6 +26,9 @@ import { whereToSay } from "./where.js";
  * Nothing here logs what anyone said.
  */
 
+/** Past the voice's expected end of playback by this much with no audio_done, it's taken as heard to the end. */
+const AUDIBLE_SLACK_MS = 1000;
+
 export const TIMING = {
   cancelWindowMs: 2500,
   nudgeMs: 7000,
@@ -261,7 +264,16 @@ export class VoiceCall {
     this.armLines();
   }
   private linesBusy(overTurn = false): boolean {
-    return this.openResponses + this.linesSent > 0 || (!overTurn && (this.speechLive || this.turnAnswerDue));
+    return this.openResponses + this.linesSent > 0 || this.audible() || (!overTurn && (this.speechLive || this.turnAnswerDue));
+  }
+  /**
+   * The voice can still be heard: Voice Live ends a response once it has generated it, long before the app has played
+   * it (the owner's iPad call, 12 Dec: the taf's answer went out 0.45 s into the voice's sentence and replaced it). A
+   * line waits for the last word played, not the last one generated. Audio that stopped coming 1 s past its end is
+   * taken as played, so a lost audio_done never holds the lines.
+   */
+  private audible(): boolean {
+    return this.speaking && this.now() < this.playEnd + AUDIBLE_SLACK_MS;
   }
   /** At most sayWaitMs for what a line waits on: past it, a response or a turn's answer that never came is let go. */
   private armLines() {
@@ -453,6 +465,8 @@ export class VoiceCall {
     this.setState(this.restState());
     this.flushStatus();
     this.idle();
+    // A line that waited for the voice's last word is said now.
+    this.nextLine();
   }
 
   // ---- silence: a nudge, then the end ----

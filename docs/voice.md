@@ -287,7 +287,9 @@ speech model's languages, and the Speech to text locales):
    - **One answer at a time.** The relay's own lines (a read-back, a status, an answer read out) are out-of-band
      responses, and Voice Live answers the person on its own: the relay keeps them from overlapping. A line asked for
      while an answer is in progress, or while the person is talking and Voice Live's answer to their turn is due, waits
-     (each wait `TIMING.sayWaitMs`, 5 s at most). The person speaking cancels by its id the line playing, and drops a
+     (each wait `TIMING.sayWaitMs`, 5 s at most). An answer in progress is one still being heard, not only one still
+     being generated: Voice Live ends a response long before the app has played it, so a line waits for the voice's last
+     word played (`playEnd`, or 1 s past the last audio when no end ever comes), and is said whole after it. The person speaking cancels by its id the line playing, and drops a
      waiting line about the moment (a nudge, a read-back, "didn't catch it", a status step); any other (the taf's
      answer, an approval, a result) is kept and said once their turn and its answer are done. A line the engine says
      over a turn that never ends (its words never came, the cap's read-back) doesn't wait for that turn again. A newer
