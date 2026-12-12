@@ -4040,6 +4040,13 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const kept = deps.coach ? await deps.coach.get(continuedKey(me.tenantID, r!.session.id)).catch(() => undefined) as { at?: unknown } | undefined : undefined;
     return [r!.session.id, typeof kept?.at === "string" ? kept.at : undefined] as const;
   })));
+  // A run's line before its tool calls is a note while the run still goes: only its status says whether it's the run's
+  // message. Asked once for the whole read, for at most NOTE_STATUS_READS runs (noteStatusReads), whatever it holds.
+  const going = new Set<string>();
+  await Promise.all([...noteStatusReads(read.flatMap((r) => (r ? [r.events] : [])))].map(async (run) => {
+    const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
+    if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
+  }));
   for (const r of read) {
     if (!r) continue;
     agreements.set(r.session.id, rulesAgreement(r.events));
@@ -4074,12 +4081,6 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     // A run still working may yet answer: only its status says whether a note its calls followed is its message.
-    const trailing = trailingNoteRuns(r.events);
-    const going = new Set<string>();
-    await Promise.all([...trailing].map(async (run) => {
-      const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
-      if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
-    }));
     const lines = preToolLines(r.events, going);
     for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
@@ -11111,16 +11112,17 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
   return out;
 }
 
-/** How many runs one thread read asks kiff/agents about: the newest that may still be going. */
+/** How many runs one thread read asks kiff/agents about, across every session it reads: the newest that may still be going. */
 export const NOTE_STATUS_READS = 5;
+
+type NoteEvent = { run: string; seq: number; kind: string; time?: string; body?: unknown };
 
 /**
  * The runs whose last words are a note their calls followed, with nothing after, and that may still be going: the only
- * ones whose status decides it. A run's calls are `tool_call` events only until it ends (`called` after), so a run whose
- * calls are all `called` has ended, and its note is its message with no read. At most NOTE_STATUS_READS, the newest
- * first: an older one keeps today's answer, its note as its message.
+ * ones whose status decides it, newest first. A run's calls are `tool_call` events only until it ends (`called` after),
+ * so a run whose calls are all `called` has ended, and its note is its message with no read.
  */
-export function trailingNoteRuns(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function trailingNoteRuns(events: ReadonlyArray<NoteEvent>): string[] {
   // A note that counts as one only when its run is still going: the difference between every run going and none.
   const kept = preToolLines(events);
   const last = new Map<string, number>(); // run → where its latest tool_call is, for a run with one
@@ -11130,7 +11132,23 @@ export function trailingNoteRuns(events: ReadonlyArray<{ run: string; seq: numbe
     const run = id.slice(0, id.lastIndexOf("."));
     if (!kept.has(id) && last.has(run)) runs.add(run);
   }
-  return new Set([...runs].sort((a, b) => last.get(b)! - last.get(a)!).slice(0, NOTE_STATUS_READS));
+  return [...runs].sort((a, b) => last.get(b)! - last.get(a)!);
+}
+
+/**
+ * Which runs one thread read asks about, across every session it reads: at most NOTE_STATUS_READS in all, the newest
+ * by their latest call. An older one keeps today's answer, its note as its message.
+ */
+export function noteStatusReads(sessions: ReadonlyArray<ReadonlyArray<NoteEvent>>): Set<string> {
+  const at = (events: ReadonlyArray<NoteEvent>, run: string) => {
+    let t = -Infinity;
+    for (const e of events) if (e.run === run && e.kind === "tool_call") t = Math.max(t, Date.parse(e.time ?? "") || -Infinity);
+    return t;
+  };
+  const all = sessions.flatMap((events, s) => trailingNoteRuns(events).map((run, i) => ({ run, at: at(events, run), s, i })));
+  // Newest call first; with no readable time, a session's own order (its newest first).
+  all.sort((a, b) => (b.at - a.at) || (a.s - b.s) || (a.i - b.i));
+  return new Set(all.slice(0, NOTE_STATUS_READS).map((x) => x.run));
 }
 
 /**

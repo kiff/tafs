@@ -2,7 +2,7 @@ import { ownerWords } from "../src/cloud/improve.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
+import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -267,8 +267,17 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { run: `g${i}`, seq: 1, kind: "agent_message", body: { text: "Checking." } }, { run: `g${i}`, seq: 2, kind: "tool_call" },
       { run: `e${i}`, seq: 1, kind: "agent_message", body: { text: "Done checking." } }, { run: `e${i}`, seq: 2, kind: "called" },
     ]).flat();
-    expect([...trailingNoteRuns(many)].sort()).toEqual(["g3", "g4", "g5", "g6", "g7"]);
+    expect(trailingNoteRuns(many)).toEqual(["g7", "g6", "g5", "g4", "g3", "g2", "g1", "g0"]);
+    expect([...noteStatusReads([many])].sort()).toEqual(["g3", "g4", "g5", "g6", "g7"]);
     expect(NOTE_STATUS_READS).toBe(5);
+    // The cap is for the whole thread read, across its sessions: 4 going runs in each of two sessions make 5 reads, the
+    // newest calls first, never 5 a session.
+    const session = (name: string, minute: number) => Array.from({ length: 4 }, (_, i) => [
+      { run: `${name}${i}`, seq: 1, kind: "agent_message", body: { text: "Checking." } },
+      { run: `${name}${i}`, seq: 2, kind: "tool_call", time: `2026-12-12T03:${String(minute + i).padStart(2, "0")}:00Z` },
+    ]).flat();
+    expect([...noteStatusReads([session("a", 0), session("b", 10)])].sort()).toEqual(["a3", "b0", "b1", "b2", "b3"]);
+    expect(noteStatusReads([session("a", 0), session("b", 10), session("c", 20)]).size).toBe(5);
     const answered = ev(4, "answered", { id: "conectar", type: "approval" });
     expect([...preToolLines([say(1, "Falta que apruebes la conexión."), ev(2, "tool_call"), ev(3, "tool_result"), answered, say(6, "Falta que elijas el modo.")])]).toEqual(["r1.1"]);
     // Two turns' notes and then the end: only the last is the run's message.
