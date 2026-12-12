@@ -164,7 +164,8 @@ final class DownloadMyDataTests: XCTestCase {
         }
         let got = await model.dataExportFile()
         XCTAssertNil(got.file)
-        XCTAssertEqual(got.why, Words.Export.downloadFailed)
+        // The zip came, but this device couldn't put it in its place: said so, with the device's word, never "couldn't be prepared".
+        XCTAssertEqual(got.why, Words.Export.downloadNotSaved(device: "\(ThisDevice.kind)"))
         let file = try XCTUnwrap(temp)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the temporary zip is deleted")
     }
@@ -207,6 +208,40 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(got.why, Words.Export.downloadGone)
         XCTAssertNotEqual(got.why, Words.Export.downloadFailed, "it was prepared: it's gone, not failed")
         XCTAssertFalse(downloaded, "nothing is downloaded")
+    }
+
+    /// A download that stops (no connection) or isn't answered with the zip (a link run out, any non-200) says the data didn't
+    /// download, and to check the connection: it was prepared, so never "couldn't be prepared".
+    func testADownloadThatStopsSaysSoNotCouldntBePrepared() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        // No connection: the download throws.
+        AppModel.exportDownload = { _ in throw URLError(.notConnectedToInternet) }
+        let stopped = await model.dataExportFile()
+        XCTAssertNil(stopped.file)
+        XCTAssertEqual(stopped.why, Words.Export.downloadStopped)
+        // A link run out: a 403, not the zip. Its temporary file is deleted.
+        var temp: URL?
+        AppModel.exportDownload = { _ in
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try Data("no".utf8).write(to: file)
+            temp = file
+            return (file, HTTPURLResponse(url: URL(string: "https://exports.test/z")!, statusCode: 403, httpVersion: nil, headerFields: nil)!)
+        }
+        let refused = await model.dataExportFile()
+        XCTAssertNil(refused.file)
+        XCTAssertEqual(refused.why, Words.Export.downloadStopped)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: try XCTUnwrap(temp).path), "the temporary file is deleted")
+        XCTAssertNotEqual(refused.why, Words.Export.downloadFailed, "it was prepared")
     }
 
     func testASignOutWhileTheZipDownloadsKeepsNothing() async throws {
