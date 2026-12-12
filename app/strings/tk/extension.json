@@ -104,6 +104,7 @@
   "extension.pair_title": "Bu Chrome-y telefonyňyza goşalaň",
   "extension.pair_waiting": "Indi telefonyňyzda tassyklaň.",
   "extension.paired_body": "tafs-laryňyz bu Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler. Howply ädimleri telefonyňyzda tassyklaýarsyňyz.",
+  "extension.paired_body_full": "tafs-laryňyz bu Chrome-da saýtlaryň köpüsini açyp we okap bilýär, maliýe, ulular üçin ýa-da garaýyşçylyk saýtlaryny we açarsöz dolandyryjylaryny hiç haçan açmaýar. Poçta, saglyk we döwlet saýtlary, giriş sahypalary we administrator konsollary diňe olaryň Card-y olary atlandyrýan ýerinde. Olar diňe Card-larynyň rugsat berýän ýerinde hereket edýär. Howply ädimleri telefonyňyzda tassyklaýarsyňyz.",
   "extension.paired_title": "{name} hökmünde goşalandy",
   "extension.paused_failures": "Yzly-yzyna üç ädim işlemänsoň bes edildi.",
   "extension.paused_no_progress": "Bes edildi: şol bir ädim yzly-yzyna iki gezek hiç zady üýtgetmedi.",

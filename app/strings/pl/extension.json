@@ -110,6 +110,7 @@
   "extension.pair_title": "Powiąż ten Chrome z telefonem",
   "extension.pair_waiting": "Teraz potwierdź na telefonie.",
   "extension.paired_body": "Twoje tafs mogą używać tego Chrome tylko na witrynach, które wskazuje połączenie. Ryzykowne kroki zatwierdzasz na telefonie.",
+  "extension.paired_body_full": "Twoje tafs mogą otwierać i czytać większość stron w tym Chrome, nigdy strony finansowe, dla dorosłych lub pirackie ani menedżery haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ich Card je wymienia. Działają tylko tam, gdzie pozwala ich Card. Ryzykowne kroki zatwierdzasz na telefonie.",
   "extension.paired_title": "Powiązano jako {name}",
   "extension.paused_failures": "Wstrzymano po trzech nieudanych krokach z rzędu.",
   "extension.paused_no_progress": "Wstrzymano: ten sam krok dwa razy z rzędu nic nie zmienił.",

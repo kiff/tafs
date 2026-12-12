@@ -1,5 +1,6 @@
 {
   "help.chrome_lead": "Associe a extensão do tafs ao seu celular e um taf pode trabalhar no seu Chrome, só nos sites que você permitir. Ele trabalha em abas próprias, e tudo o que tem risco espera por você em {needs_you}.",
+  "help.chrome_lead_full": "Associe a extensão do tafs ao seu celular e um taf pode trabalhar no seu Chrome: ele abre e lê os sites de que precisa, e só envia, submete ou altera algo nos sites que o Card dele nomeia. Ele trabalha em abas próprias, e tudo o que precisa do seu sim espera por você em {needs_you}.",
   "help.chrome_manage": "{account} › {chrome} lista seus Chromes e para que cada um é usado. Desassociar um Chrome encerra as conexões dele.",
   "help.chrome_title": "O tafs pode trabalhar no seu Chrome",
   "help.code_lead": "Ative em {account} › {sign_in}. Depois, quando você pedir, o KIFF envia por e-mail um código que vale uma única vez, por 10 minutos, no navegador que o pediu.",

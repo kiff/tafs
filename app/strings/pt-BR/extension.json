@@ -72,6 +72,7 @@
   "extension.pair_title": "Associe este Chrome ao celular",
   "extension.pair_waiting": "Agora confirme no celular.",
   "extension.paired_body": "Seus tafs só podem usar este Chrome nos sites que uma conexão indica. Você aprova os passos arriscados no celular.",
+  "extension.paired_body_full": "Seus tafs podem abrir e ler a maioria dos sites neste Chrome, nunca sites financeiros, adultos ou piratas nem gerenciadores de senhas. Sites de e-mail, saúde e governo, páginas de login e consoles de administração só onde o Card deles os nomeia. Eles só agem onde o Card deles permite. Você aprova os passos arriscados no celular.",
   "extension.paused_failures": "Em pausa depois que três passos seguidos falharam.",
   "extension.paused_no_progress": "Em pausa: a mesma etapa não mudou nada duas vezes seguidas.",
   "extension.paused_owner": "Em pausa: você está usando esta guia.",

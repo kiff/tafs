@@ -1,5 +1,6 @@
 {
   "help.chrome_lead": "Ghép đôi tiện ích tafs với điện thoại của bạn và một taf có thể làm việc trong Chrome của bạn, chỉ trên các trang bạn cho phép. Nó làm việc trong các tab riêng, và mọi việc cần bạn đồng ý đều chờ bạn ở {needs_you}.",
+  "help.chrome_lead_full": "Ghép đôi tiện ích tafs với điện thoại của bạn và một taf có thể làm việc trong Chrome của bạn: nó mở và đọc các trang cần thiết, và chỉ gửi, nộp hoặc thay đổi thứ gì đó trên các trang mà Card của nó nêu tên. Nó làm việc trong các tab riêng, và mọi việc cần bạn đồng ý đều chờ bạn ở {needs_you}.",
   "help.chrome_manage": "{account} › {chrome} liệt kê các Chrome của bạn và mỗi Chrome dùng để làm gì. Hủy ghép đôi một Chrome sẽ chấm dứt các kết nối của nó.",
   "help.chrome_title": "tafs có thể làm việc trong Chrome của bạn",
   "help.code_lead": "Bật tính năng này ở {account} › {sign_in}. Sau đó, khi bạn yêu cầu, KIFF gửi qua email một mã dùng được một lần, trong 10 phút, trên trình duyệt đã yêu cầu.",

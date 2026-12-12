@@ -157,6 +157,7 @@
   "pair_title": { "message": "Susiekite šį „Chrome“ su telefonu" },
   "pair_waiting": { "message": "Dabar patvirtinkite telefone." },
   "paired_body": { "message": "Jūsų tafs gali naudoti šį „Chrome“ tik svetainėse, kurias nurodo ryšys. Rizikingus žingsnius patvirtinate telefone." },
+  "paired_body_full": { "message": "Jūsų tafs šiame „Chrome“ gali atidaryti ir skaityti daugumą svetainių, bet niekada finansų, suaugusiesiems skirtų ar piratinių svetainių ir slaptažodžių tvarkyklių. Pašto, sveikatos ir valdžios svetainės, prisijungimo puslapiai ir administravimo pultai tik ten, kur juos nurodo jų Card. Jie veikia tik ten, kur leidžia jų Card. Rizikingus žingsnius patvirtinate telefone." },
   "paired_title": { "message": "Susieta kaip $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pristabdyti" },
   "paused_failures": { "message": "Pristabdyta po trijų iš eilės nepavykusių žingsnių." },

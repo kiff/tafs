@@ -172707,6 +172707,2110 @@
         }
       }
     },
+    "chrome.act_sign_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل الدخول"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "вход"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইন ইন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar la sessió"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "přihlášení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "anmelden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sign in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar sesión"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sisselogimine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "se connecter"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כניסה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bejelentkezés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "մուտք"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "accedere"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შესვლა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ចូល"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຂົ້າສູ່ລະບົບ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prisijungimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pierakstīšanās"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "најава"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нэвтрэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inloggen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "logowanie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iniciar sessão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fazer login"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "conectare"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prihlásenie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hyrje"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prijava"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เข้าสู่ระบบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giriş"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oturum açma"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائن اِن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đăng nhập"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入"
+          }
+        }
+      }
+    },
+    "chrome.act_submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقديم أو التغيير"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "təqdim etmə və ya dəyişmə"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "подаване или промяна"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "জমা দেওয়া বা পরিবর্তন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "presentar o canviar"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "podání nebo změna"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einreichen oder ändern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "submit or change"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "presentar o cambiar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "esitamine või muutmine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "soumettre ou modifier"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגשה או שינוי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जमा करना या बदलना"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "predaja ili izmjena"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "benyújtás vagy módosítás"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ներկայացում կամ փոփոխություն"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengajukan atau mengubah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inoltrare o modificare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提出または変更"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წარდგენა ან შეცვლა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដាក់ស្នើ ឬផ្លាស់ប្ដូរ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제출 또는 변경"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍື່ນ ຫຼື ປ່ຽນແປງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pateikimas ar keitimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iesniegšana vai maiņa"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "поднесување или промена"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "оруулах эсвэл өөрчлөх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पेस गर्ने वा बदल्ने"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "indienen of wijzigen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "przesyłanie lub zmiana"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "submeter ou alterar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "submeter ou alterar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "depunere sau modificare"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "podanie alebo zmena"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oddaja ali sprememba"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paraqitje ose ndryshim"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "podnošenje ili izmena"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยื่นหรือเปลี่ยนแปลง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tabşyrmak ýa-da üýtgetmek"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sunma veya değiştirme"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جمع کرنا یا بدلنا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nộp hoặc thay đổi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交或變更"
+          }
+        }
+      }
+    },
+    "chrome.act_upload": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفع الملفات"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fayl yükləmə"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "качване на файлове"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফাইল আপলোড"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pujar fitxers"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nahrání souborů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien hochladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "upload files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "subir archivos"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "failide üleslaadimine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "importer des fichiers"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העלאת קבצים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइलें अपलोड करना"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "učitavanje datoteka"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fájlfeltöltés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ֆայլերի վերբեռնում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mengunggah file"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "caricare file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルのアップロード"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ფაილების ატვირთვა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ផ្ទុកឯកសារឡើង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 업로드"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອັບໂຫຼດໄຟລ໌"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "failų įkėlimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "failu augšupielāde"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "прикачување датотеки"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "файл байршуулах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फाइल अपलोड"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bestanden uploaden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wgrywanie plików"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "carregar ficheiros"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fazer upload de arquivos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "încărcare de fișiere"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nahratie súborov"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nalaganje datotek"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ngarkim skedarësh"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otpremanje datoteka"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัปโหลดไฟล์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "faýl ýüklemek"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dosya yükleme"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فائلیں اپ لوڈ کرنا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tải tệp lên"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳檔案"
+          }
+        }
+      }
+    },
+    "chrome.ask_allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسمح على %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçün icazə ver"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разреши на %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ অনুমতি দিন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet a %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povolit na %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %1$@ erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow on %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir en %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luba saidil %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser sur %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לאשר ב-%1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर अनुमति दें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopusti na %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engedélyezés itt: %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թույլատրել %1$@-ում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan di %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti su %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で許可"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაშვება %1$@-ზე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អនុញ្ញាតនៅលើ %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 허용"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸຍາດໃນ %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leisti svetainėje %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atļaut vietnē %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволи на %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ дээр зөвшөөрөх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा अनुमति दिनुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toestaan op %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zezwól na stronie %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir em %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir em %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite pe %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povoliť na %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dovoli na %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lejo në %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dozvoli na %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุญาตบน %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçin rugsat ber"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ için izin ver"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ پر اجازت دیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho phép trên %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %1$@ 上允許"
+          }
+        }
+      }
+    },
+    "chrome.ask_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا سمحت بذلك، يُضاف %1$@ إلى مواقع هذه الـ Card لهذا النوع من الخطوات، ويمكنك إزالته من الـ Card في أي وقت."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İcazə versəniz, %1$@ bu növ addım üçün bu Card-ın saytlarına əlavə olunur və onu istənilən vaxt Card-dan silə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ако разрешите, %1$@ се добавя към сайтовете на тази Card за този вид стъпка и можете да го премахнете от Card по всяко време."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি অনুমতি দিলে, এই ধরনের ধাপের জন্য %1$@ এই Card-এর সাইটে যোগ হবে, আর আপনি যেকোনো সময় Card থেকে এটি সরাতে পারবেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ho permets, %1$@ s'afegeix als llocs d'aquesta Card per a aquest tipus de pas, i el pots treure de la Card en qualsevol moment."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokud to povolíte, %1$@ se pro tento druh kroku přidá k webům této Card a z Card ho můžete kdykoli odebrat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du es erlaubst, kommt %1$@ für diese Art von Schritt zu den Websites dieser Card, und du kannst es jederzeit wieder aus der Card entfernen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you allow it, %1$@ is added to this Card's sites for this kind of step, and you can remove it from the Card any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si lo permites, %1$@ se añade a los sitios de esta Card para este tipo de paso, y puedes quitarlo de la Card cuando quieras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui lubad, lisatakse %1$@ selle Cardi saitide hulka just seda liiki sammude jaoks, ja saad selle Cardilt igal ajal eemaldada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si vous l'autorisez, %1$@ est ajouté aux sites de cette Card pour ce type d'étape, et vous pouvez le retirer de la Card à tout moment."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אם תאשר, %1$@ יתווסף לאתרים של ה-Card הזה לסוג הצעד הזה, ותוכל להסיר אותו מה-Card בכל עת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अगर आप अनुमति देते हैं, तो इस तरह के कदम के लिए %1$@ इस Card की साइटों में जुड़ जाता है, और आप इसे कभी भी Card से हटा सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako dopustite, %1$@ se dodaje stranicama ove Card za ovu vrstu koraka, a iz Card ga možete ukloniti bilo kada."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha engedélyezed, a(z) %1$@ bekerül ennek a Card-nak a webhelyei közé az ilyen fajta lépésekhez, és bármikor eltávolíthatod a Card-ról."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Եթե թույլ տաք, %1$@-ը այս տեսակի քայլի համար կավելացվի այս Card-ի կայքերին, և ցանկացած պահի կարող եք այն հեռացնել Card-ից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika Anda mengizinkannya, %1$@ ditambahkan ke situs Card ini untuk jenis langkah ini, dan Anda bisa menghapusnya dari Card kapan saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se lo consenti, %1$@ viene aggiunto ai siti di questa Card per questo tipo di passaggio, e puoi toglierlo dalla Card quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可すると、この種類の操作に限り %1$@ がこの Card のサイトに追加されます。Card からはいつでも削除できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თუ დაუშვებთ, %1$@ ამ ტიპის ნაბიჯისთვის დაემატება ამ Card-ის საიტებს და მისი Card-იდან ამოღება ნებისმიერ დროს შეგიძლიათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើអ្នកអនុញ្ញាត %1$@ នឹងត្រូវបានបន្ថែមទៅគេហទំព័ររបស់ Card នេះ សម្រាប់ជំហានប្រភេទនេះ ហើយអ្នកអាចដកវាចេញពី Card បានគ្រប់ពេល។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용하면 이런 종류의 단계에 한해 %1$@이(가) 이 Card의 사이트에 추가되며, 언제든지 Card에서 제거할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຖ້າທ່ານອະນຸຍາດ, %1$@ ຈະຖືກເພີ່ມເຂົ້າໃນເວັບໄຊຂອງ Card ນີ້ສຳລັບຂັ້ນຕອນປະເພດນີ້ ແລະ ທ່ານສາມາດເອົາອອກຈາກ Card ໄດ້ທຸກເວລາ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jei leisite, %1$@ bus įtraukta į šios Card svetaines tokio pobūdžio žingsniams, ir bet kada galėsite ją pašalinti iš Card."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja atļausi, %1$@ tiks pievienota šīs Card vietnēm šāda veida soļiem, un tu to jebkurā laikā vari no Card noņemt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ако дозволите, %1$@ се додава на сајтовите на оваа Card за овој вид чекор, а можете да го отстраните од Card во секое време."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэрэв та зөвшөөрвөл %1$@ энэ төрлийн алхмын хувьд энэ Card-ын сайтуудад нэмэгдэх бөгөөд та үүнийг Card-аас хүссэн үедээ хасаж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले अनुमति दिनुभयो भने, यस्तो किसिमको चरणका लागि %1$@ यो Card का साइटमा थपिन्छ, र तपाईं जुनसुकै बेला यसलाई Card बाट हटाउन सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je het toestaat, komt %1$@ voor dit soort stap bij de sites van deze Card, en je kunt het altijd weer uit de Card halen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli na to pozwolisz, strona %1$@ zostanie dodana do stron tej Card dla tego rodzaju kroku, a w każdej chwili możesz ją z Card usunąć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se permitir, %1$@ é acrescentado aos sites deste Card para este tipo de passo, e pode retirá-lo do Card a qualquer momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se você permitir, %1$@ é adicionado aos sites deste Card para este tipo de passo, e você pode removê-lo do Card quando quiser."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dacă permiți, %1$@ se adaugă la site-urile acestui Card pentru acest tip de pas și îl poți scoate din Card oricând."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak to povolíte, %1$@ sa pre tento druh kroku pridá k webom tejto Card a z Card ho môžete kedykoľvek odobrať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Če to dovolite, se %1$@ za to vrsto koraka doda med strani te Card, iz Card pa ga lahko kadar koli odstranite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nëse e lejoni, %1$@ shtohet te sajtet e kësaj Card për këtë lloj hapi, dhe mund ta hiqni nga Card në çdo kohë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako dozvolite, %1$@ se dodaje sajtovima ove Card za ovu vrstu koraka, a iz Card ga možete ukloniti bilo kada."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากคุณอนุญาต %1$@ จะถูกเพิ่มในเว็บไซต์ของ Card นี้สำหรับขั้นตอนประเภทนี้ และคุณนำออกจาก Card ได้ทุกเมื่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rugsat berseňiz, %1$@ şu görnüşli ädim üçin bu Card-yň saýtlaryna goşulýar we ony islän wagtyňyz Card-dan aýryp bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verirsen %1$@, bu tür adımlar için bu Card'ın sitelerine eklenir ve onu istediğin zaman Card'dan kaldırabilirsin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اگر آپ اجازت دیں تو اس طرح کے قدم کے لیے %1$@ اس Card کی سائٹس میں شامل ہو جاتا ہے، اور آپ اسے کسی بھی وقت Card سے ہٹا سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nếu bạn cho phép, %1$@ sẽ được thêm vào các trang của Card này cho loại bước này, và bạn có thể xóa nó khỏi Card bất cứ lúc nào."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果您允許，%1$@ 會針對這類步驟加入此 Card 的網站，您隨時可以從 Card 中移除。"
+          }
+        }
+      }
+    },
+    "chrome.ask_sign_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يريد %1$@ تسجيل الدخول على %2$@، الذي لا تذكره هذه الـ Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-ın adlandırmadığı %2$@ saytına daxil olmaq istəyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ иска да влезе в %2$@, който тази Card не посочва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@-এ সাইন ইন করতে চায়, যার নাম এই Card দেয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vol iniciar la sessió a %2$@, que aquesta Card no esmenta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se chce přihlásit na %2$@, který tato Card neuvádí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ möchte sich auf %2$@ anmelden, das diese Card nicht nennt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wants to sign in on %2$@, which this Card doesn't name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quiere iniciar sesión en %2$@, que esta Card no nombra."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ soovib saidile %2$@, mida see Card ei nimeta, sisse logida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ veut se connecter sur %2$@, que cette Card ne nomme pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ רוצה להיכנס ל-%2$@, שה-Card הזה לא מציין."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ पर साइन इन करना चाहता है, जिसका नाम यह Card नहीं देता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se želi prijaviti na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ be szeretne jelentkezni itt: %2$@, amelyet ez a Card nem nevez meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ն ուզում է մուտք գործել %2$@, որը այս Card-ը չի նշում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ingin masuk di %2$@, yang tidak disebutkan Card ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vuole accedere su %2$@, che questa Card non nomina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ が、この Card に記載のない %2$@ にサインインしようとしています。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ს სურს შესვლა %2$@-ზე, რომელსაც ეს Card არ ასახელებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ចង់ចូលនៅលើ %2$@ ដែល Card នេះមិនបានដាក់ឈ្មោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이 Card에 지정되지 않은 %2$@에 로그인하려고 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ຕ້ອງການເຂົ້າສູ່ລະບົບໃນ %2$@ ເຊິ່ງ Card ນີ້ບໍ່ໄດ້ລະບຸໄວ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nori prisijungti prie %2$@, kurios ši Card nenurodo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vēlas pierakstīties vietnē %2$@, ko šī Card nenosauc."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ сака да се најави на %2$@, кој оваа Card не го наведува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ энэ Card нэрлээгүй %2$@ руу нэвтрэхийг хүсэж байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले यो Card ले नाम नदिएको %2$@ मा साइन इन गर्न चाहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wil inloggen op %2$@, dat deze Card niet noemt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce się zalogować na stronie %2$@, której ta Card nie wymienia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ quer iniciar sessão em %2$@, que este Card não nomeia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quer entrar em %2$@, que este Card não nomeia."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vrea să se conecteze pe %2$@, pe care acest Card nu îl numește."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sa chce prihlásiť na %2$@, ktorý táto Card neuvádza."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se želi prijaviti na %2$@, ki ga ta Card ne navaja."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dëshiron të hyjë në %2$@, që kjo Card nuk e përmend."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi da se prijavi na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ต้องการเข้าสู่ระบบบน %2$@ ซึ่ง Card นี้ไม่ได้ระบุไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-yň atlandyrmaýan %2$@ saýtyna girmek isleýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, bu Card'ın adını vermediği %2$@ üzerinde oturum açmak istiyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ پر سائن اِن کرنا چاہتا ہے، جس کا نام یہ Card نہیں دیتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ muốn đăng nhập trên %2$@, trang mà Card này không nêu tên."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 想登入此 Card 未列出的 %2$@。"
+          }
+        }
+      }
+    },
+    "chrome.ask_submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يريد %1$@ تقديم شيء أو تغييره على %2$@، الذي لا تذكره هذه الـ Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-ın adlandırmadığı %2$@ saytında nəyisə təqdim etmək və ya dəyişmək istəyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ иска да подаде или промени нещо на %2$@, който тази Card не посочва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@-এ কিছু জমা দিতে বা পরিবর্তন করতে চায়, যার নাম এই Card দেয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vol presentar o canviar alguna cosa a %2$@, que aquesta Card no esmenta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce něco podat nebo změnit na %2$@, který tato Card neuvádí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ möchte auf %2$@, das diese Card nicht nennt, etwas einreichen oder ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wants to submit or change something on %2$@, which this Card doesn't name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quiere enviar o cambiar algo en %2$@, que esta Card no nombra."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ soovib saidil %2$@, mida see Card ei nimeta, midagi esitada või muuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ veut soumettre ou modifier quelque chose sur %2$@, que cette Card ne nomme pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ רוצה להגיש או לשנות משהו ב-%2$@, שה-Card הזה לא מציין."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ पर कुछ जमा करना या बदलना चाहता है, जिसका नाम यह Card नहीं देता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi nešto predati ili promijeniti na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ valamit be szeretne nyújtani vagy módosítani itt: %2$@, amelyet ez a Card nem nevez meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ն ուզում է ինչ-որ բան ներկայացնել կամ փոխել %2$@-ում, որը այս Card-ը չի նշում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ingin mengajukan atau mengubah sesuatu di %2$@, yang tidak disebutkan Card ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vuole inviare o modificare qualcosa su %2$@, che questa Card non nomina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ が、この Card に記載のない %2$@ で何かを提出または変更しようとしています。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ს სურს რამის წარდგენა ან შეცვლა %2$@-ზე, რომელსაც ეს Card არ ასახელებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ចង់ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយនៅលើ %2$@ ដែល Card នេះមិនបានដាក់ឈ្មោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이 Card에 지정되지 않은 %2$@에서 무언가를 제출하거나 변경하려고 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ຕ້ອງການຍື່ນ ຫຼື ປ່ຽນແປງບາງຢ່າງໃນ %2$@ ເຊິ່ງ Card ນີ້ບໍ່ໄດ້ລະບຸໄວ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nori ką nors pateikti ar pakeisti svetainėje %2$@, kurios ši Card nenurodo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vēlas kaut ko iesniegt vai mainīt vietnē %2$@, ko šī Card nenosauc."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ сака да поднесе или смени нешто на %2$@, кој оваа Card не го наведува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ энэ Card нэрлээгүй %2$@ дээр ямар нэг зүйл оруулах эсвэл өөрчлөхийг хүсэж байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले यो Card ले नाम नदिएको %2$@ मा केही पेस गर्न वा बदल्न चाहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wil iets indienen of wijzigen op %2$@, dat deze Card niet noemt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce przesłać lub zmienić coś na stronie %2$@, której ta Card nie wymienia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ quer submeter ou alterar algo em %2$@, que este Card não nomeia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quer enviar ou alterar algo em %2$@, que este Card não nomeia."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vrea să depună sau să modifice ceva pe %2$@, pe care acest Card nu îl numește."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce niečo podať alebo zmeniť na %2$@, ktorý táto Card neuvádza."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi nekaj oddati ali spremeniti na %2$@, ki ga ta Card ne navaja."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dëshiron të paraqesë ose të ndryshojë diçka në %2$@, që kjo Card nuk e përmend."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi da nešto podnese ili promeni na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ต้องการยื่นหรือเปลี่ยนแปลงบางอย่างบน %2$@ ซึ่ง Card นี้ไม่ได้ระบุไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-yň atlandyrmaýan %2$@ saýtynda bir zady tabşyrmak ýa-da üýtgetmek isleýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, bu Card'ın adını vermediği %2$@ üzerinde bir şey sunmak veya değiştirmek istiyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ پر کچھ جمع کرنا یا بدلنا چاہتا ہے، جس کا نام یہ Card نہیں دیتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ muốn nộp hoặc thay đổi thứ gì đó trên %2$@, trang mà Card này không nêu tên."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 想在此 Card 未列出的 %2$@ 上提交或變更內容。"
+          }
+        }
+      }
+    },
+    "chrome.ask_upload": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يريد %1$@ رفع ملف إلى %2$@، الذي لا تذكره هذه الـ Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-ın adlandırmadığı %2$@ saytına fayl yükləmək istəyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ иска да качи файл в %2$@, който тази Card не посочва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@-এ একটি ফাইল আপলোড করতে চায়, যার নাম এই Card দেয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vol pujar un fitxer a %2$@, que aquesta Card no esmenta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce nahrát soubor na %2$@, který tato Card neuvádí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ möchte eine Datei auf %2$@ hochladen, das diese Card nicht nennt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wants to upload a file to %2$@, which this Card doesn't name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quiere subir un archivo a %2$@, que esta Card no nombra."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ soovib saidile %2$@, mida see Card ei nimeta, faili üles laadida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ veut envoyer un fichier sur %2$@, que cette Card ne nomme pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ רוצה להעלות קובץ ל-%2$@, שה-Card הזה לא מציין."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ पर एक फ़ाइल अपलोड करना चाहता है, जिसका नाम यह Card नहीं देता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi učitati datoteku na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ fájlt szeretne feltölteni ide: %2$@, amelyet ez a Card nem nevez meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ն ուզում է ֆայլ վերբեռնել %2$@, որը այս Card-ը չի նշում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ingin mengunggah file ke %2$@, yang tidak disebutkan Card ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vuole caricare un file su %2$@, che questa Card non nomina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ が、この Card に記載のない %2$@ にファイルをアップロードしようとしています。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ს სურს ფაილის ატვირთვა %2$@-ზე, რომელსაც ეს Card არ ასახელებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ចង់ផ្ទុកឯកសារឡើងទៅ %2$@ ដែល Card នេះមិនបានដាក់ឈ្មោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이 Card에 지정되지 않은 %2$@에 파일을 업로드하려고 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ຕ້ອງການອັບໂຫຼດໄຟລ໌ໄປທີ່ %2$@ ເຊິ່ງ Card ນີ້ບໍ່ໄດ້ລະບຸໄວ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nori įkelti failą į %2$@, kurios ši Card nenurodo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vēlas augšupielādēt failu vietnē %2$@, ko šī Card nenosauc."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ сака да прикачи датотека на %2$@, кој оваа Card не го наведува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ энэ Card нэрлээгүй %2$@ руу файл байршуулахыг хүсэж байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले यो Card ले नाम नदिएको %2$@ मा फाइल अपलोड गर्न चाहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wil een bestand uploaden naar %2$@, dat deze Card niet noemt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce wgrać plik na stronę %2$@, której ta Card nie wymienia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ quer carregar um ficheiro para %2$@, que este Card não nomeia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quer enviar um arquivo para %2$@, que este Card não nomeia."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vrea să încarce un fișier pe %2$@, pe care acest Card nu îl numește."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chce nahrať súbor na %2$@, ktorý táto Card neuvádza."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi naložiti datoteko na %2$@, ki ga ta Card ne navaja."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dëshiron të ngarkojë një skedar në %2$@, që kjo Card nuk e përmend."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ želi da otpremi datoteku na %2$@, koji ova Card ne navodi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ต้องการอัปโหลดไฟล์ไปยัง %2$@ ซึ่ง Card นี้ไม่ได้ระบุไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-yň atlandyrmaýan %2$@ saýtyna faýl ýüklemek isleýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, bu Card'ın adını vermediği %2$@ sitesine bir dosya yüklemek istiyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ پر ایک فائل اپ لوڈ کرنا چاہتا ہے، جس کا نام یہ Card نہیں دیتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ muốn tải một tệp lên %2$@, trang mà Card này không nêu tên."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 想將檔案上傳到此 Card 未列出的 %2$@。"
+          }
+        }
+      }
+    },
     "chrome.browser_on": {
       "extractionState": "manual",
       "localizations": {
@@ -172966,6 +175070,795 @@
           "stringUnit": {
             "state": "translated",
             "value": "%2$@ 上的 %1$@"
+          }
+        }
+      }
+    },
+    "chrome.card_approval": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. مواقع البريد والصحة والجهات الحكومية وصفحات تسجيل الدخول ولوحات تحكم المسؤولين فقط حيث تذكرها هذه الـ Card. لا يرسل شيئًا أو يقدّمه أو يغيّره إلا على %1$@، ضمن حدود الـ Card الخاصة به. وفي أي مكان آخر، يسألك أولًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Poçt, səhiyyə və dövlət saytları, giriş səhifələri və admin konsolları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməyi, təqdim etməyi və ya dəyişməyi yalnız öz Card-ı daxilində bu saytlarda edir: %1$@. Başqa hər yerdə əvvəlcə sizdən soruşur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Сайтове за поща, здраве и държавни услуги, страници за вход и администраторски конзоли само където тази Card ги посочва. Изпраща, подава или променя нещо само на %1$@, в рамките на своята Card. Навсякъде другаде първо ви пита."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। মেইল, স্বাস্থ্য ও সরকারি সাইট, সাইন-ইন পেজ এবং অ্যাডমিন কনসোল শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। এটি কিছু পাঠায়, জমা দেয় বা পরিবর্তন করে শুধু %1$@-এ, নিজের Card-এর মধ্যে। অন্য যেকোনো জায়গায় এটি আগে আপনাকে জিজ্ঞেস করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. Els llocs de correu, salut i administració pública, les pàgines d'inici de sessió i les consoles d'administració només on aquesta Card els esmenta. Només envia, presenta o canvia coses a %1$@, dins de la seva Card. A qualsevol altre lloc, primer t'ho pregunta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Weby pošty, zdravotnictví a úřadů, přihlašovací stránky a administrátorské konzole jen tam, kde je tato Card uvádí. Něco odesílá, podává nebo mění jen na %1$@, v mezích své Card. Jinde se vás nejdřív zeptá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. E-Mail-, Gesundheits- und Behörden-Websites, Anmeldeseiten und Admin-Konsolen nur, wo diese Card sie nennt. Es sendet, reicht ein oder ändert etwas nur auf %1$@, im Rahmen seiner Card. Überall sonst fragt es dich zuerst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. It sends, submits or changes things only on %1$@, within its Card. Anywhere else, it asks you first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Sitios de correo, salud y administración pública, páginas de inicio de sesión y consolas de administración solo donde esta Card los nombra. Solo envía, presenta o cambia cosas en %1$@, dentro de su Card. En cualquier otro lugar, te pregunta primero."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. E-posti-, tervise- ja riigisaidid, sisselogimislehed ja halduskonsoolid ainult seal, kus see Card neid nimetab. See saadab, esitab või muudab midagi ainult saitidel %1$@, oma Cardi piires. Mujal küsib see enne sinult."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Les sites de messagerie, de santé et administratifs, les pages de connexion et les consoles d'administration seulement là où cette Card les nomme. Il n'envoie, ne soumet ou ne modifie quelque chose que sur %1$@, dans les limites de sa Card. Partout ailleurs, il vous demande d'abord."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אתרי דואר, בריאות וממשל, דפי כניסה וקונסולות ניהול רק במקום שה-Card הזה מציין אותם. הוא שולח, מגיש או משנה משהו רק ב-%1$@, בגבולות ה-Card שלו. בכל מקום אחר הוא שואל אותך קודם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। मेल, स्वास्थ्य और सरकारी साइटें, साइन-इन पेज और एडमिन कंसोल सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। यह कुछ भेजता, जमा करता या बदलता सिर्फ़ %1$@ पर है, अपने Card के दायरे में। बाकी हर जगह यह पहले आपसे पूछता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Stranice za poštu, zdravlje i državna tijela, stranice za prijavu i administratorske konzole samo ondje gdje ih ova Card navodi. Nešto šalje, predaje ili mijenja samo na %1$@, u okviru svoje Card. Drugdje vas najprije pita."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol ez a Card megnevezi őket. Csak itt küld, nyújt be vagy módosít valamit: %1$@, a Card-ja keretein belül. Máshol előbb megkérdez téged."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Փոստի, առողջության և պետական կայքերը, մուտքի էջերը և ադմինիստրատորի վահանակները՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Ինչ-որ բան ուղարկում, ներկայացնում կամ փոխում է միայն %1$@-ում՝ իր Card-ի սահմաններում։ Մնացած բոլոր տեղերում նախ ձեզ հարցնում է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Situs email, kesehatan, dan pemerintah, halaman masuk, dan konsol admin hanya jika Card ini menyebutkannya. Ia mengirim, mengajukan, atau mengubah sesuatu hanya di %1$@, dalam batas Card-nya. Di tempat lain, ia bertanya kepada Anda terlebih dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Siti di posta, salute e pubblica amministrazione, pagine di accesso e console di amministrazione solo dove questa Card li nomina. Invia, inoltra o modifica qualcosa solo su %1$@, entro la sua Card. Altrove, prima te lo chiede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。メール、医療、行政のサイト、サインインページ、管理コンソールは、この Card に記載がある場合だけです。送信、提出、変更は、Card の範囲内で %1$@ でだけ行います。それ以外の場所では、まずあなたに確認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები, შესვლის გვერდები და ადმინისტრირების კონსოლები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. რამეს აგზავნის, წარადგენს ან ცვლის მხოლოდ %1$@-ზე, თავისი Card-ის ფარგლებში. სხვაგან ყველგან ჯერ გეკითხებათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល ទំព័រចូល និងផ្ទាំងគ្រប់គ្រង បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ វាផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយតែនៅលើ %1$@ ក្នុងដែនកំណត់នៃ Card របស់វាប៉ុណ្ណោះ។ នៅកន្លែងផ្សេងទៀត វាសួរអ្នកជាមុនសិន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 보내기, 제출, 변경은 Card 범위 안에서 %1$@에서만 합니다. 그 밖의 곳에서는 먼저 물어봅니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ, ໜ້າເຂົ້າສູ່ລະບົບ ແລະ ຄອນໂຊນຜູ້ດູແລ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ມັນສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດສະເພາະໃນ %1$@ ພາຍໃນຂອບເຂດ Card ຂອງມັນ. ບ່ອນອື່ນ ມັນຈະຖາມທ່ານກ່ອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Pašto, sveikatos ir valdžios svetainės, prisijungimo puslapiai ir administravimo pultai tik ten, kur juos nurodo ši Card. Ką nors siunčia, pateikia ar keičia tik svetainėse %1$@, laikydamasis savo Card. Kitur pirmiausia jūsų paklausia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. E-pasta, veselības un valsts iestāžu vietnes, pierakstīšanās lapas un administrēšanas konsoles tikai tur, kur šī Card tās nosauc. Tas kaut ko sūta, iesniedz vai maina tikai vietnēs %1$@, savas Card robežās. Citur tas vispirms pajautā tev."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Сајтови за пошта, здравство и државни органи, страници за најава и администраторски конзоли само таму каде што ги наведува оваа Card. Испраќа, поднесува или менува нешто само на %1$@, во рамките на својата Card. Насекаде на друго место прво ве прашува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Шуудан, эрүүл мэнд, төрийн сайт, нэвтрэх хуудас болон админы консолыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг зөвхөн %1$@ дээр, өөрийн Card-ын хүрээнд илгээж, оруулж эсвэл өөрчилнө. Бусад бүх газарт эхлээд танаас асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। इमेल, स्वास्थ्य र सरकारी साइट, साइन इन पेज र एडमिन कन्सोल यो Card ले नाम दिएको ठाउँमा मात्र। यसले केही पठाउने, पेस गर्ने वा बदल्ने काम %1$@ मा मात्र, आफ्नो Card भित्र रहेर गर्छ। अरू जुनसुकै ठाउँमा यसले पहिले तपाईंलाई सोध्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Mail-, gezondheids- en overheidssites, inlogpagina's en beheerconsoles alleen waar deze Card ze noemt. Het verstuurt, dient in of wijzigt iets alleen op %1$@, binnen zijn Card. Overal anders vraagt het je eerst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ta Card je wymienia. Wysyła, przesyła lub zmienia coś tylko na %1$@, w granicach swojej Card. Gdzie indziej najpierw Cię pyta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Sites de correio, saúde e administração pública, páginas de início de sessão e consolas de administração só onde este Card os nomeia. Só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lado, pergunta-lhe primeiro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Sites de e-mail, saúde e governo, páginas de login e consoles de administração só onde este Card os nomeia. Ele só envia, submete ou altera algo em %1$@, dentro do seu Card. Em qualquer outro lugar, ele pergunta a você primeiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Site-urile de e-mail, sănătate și administrație publică, paginile de conectare și consolele de administrare doar acolo unde acest Card le numește. Trimite, depune sau modifică ceva doar pe %1$@, în limitele Cardului său. În rest, te întreabă mai întâi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Weby pošty, zdravotníctva a úradov, prihlasovacie stránky a administrátorské konzoly len tam, kde ich táto Card uvádza. Niečo odosiela, podáva alebo mení len na %1$@, v medziach svojej Card. Inde sa vás najprv opýta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Strani za pošto, zdravje in državne organe, strani za prijavo in skrbniške konzole samo tam, kjer jih ta Card navaja. Kaj pošlje, odda ali spremeni samo na %1$@, v okviru svoje Card. Drugod vas najprej vpraša."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend kjo Card. Dërgon, paraqet ose ndryshon diçka vetëm në %1$@, brenda Card së vet. Kudo tjetër, ju pyet më parë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Sajtove za poštu, zdravlje i državne organe, stranice za prijavu i administratorske konzole samo tamo gde ih ova Card navodi. Nešto šalje, podnosi ili menja samo na %1$@, u okviru svoje Card. Svuda drugde vas prvo pita."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ หน้าเข้าสู่ระบบ และคอนโซลผู้ดูแลระบบ เฉพาะที่ Card นี้ระบุไว้ ส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใดเฉพาะบน %1$@ ภายในขอบเขตของ Card ที่อื่นจะถามคุณก่อน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Poçta, saglyk we döwlet saýtlary, giriş sahypalary we administrator konsollary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermegi, tabşyrmagy ýa-da üýtgetmegi diňe öz Card-ynyň çäginde şu saýtlarda edýär: %1$@. Başga ýerde ilki sizden soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. E-posta, sağlık ve devlet siteleri, oturum açma sayfaları ve yönetim konsolları yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeyi, sunmayı veya değiştirmeyi yalnızca Card'ı dahilinde şu sitelerde yapar: %1$@. Başka her yerde önce sana sorar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ میل، صحت اور سرکاری سائٹس، سائن اِن صفحات اور ایڈمن کنسولز صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ یہ کچھ بھیجتا، جمع کرتا یا بدلتا صرف %1$@ پر ہے، اپنے Card کے دائرے میں۔ باقی ہر جگہ یہ پہلے آپ سے پوچھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Các trang thư, sức khỏe và chính phủ, trang đăng nhập và bảng điều khiển quản trị chỉ ở nơi Card này nêu tên. Nó chỉ gửi, nộp hoặc thay đổi thứ gì đó trên %1$@, trong phạm vi Card của nó. Ở bất kỳ nơi nào khác, nó hỏi bạn trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。郵件、健康和政府網站、登入頁面及管理主控台，僅限此 Card 列出的網站。只會在 %1$@ 上、於其 Card 範圍內傳送、提交或變更內容。在其他任何地方，都會先詢問您。"
+          }
+        }
+      }
+    },
+    "chrome.card_approval_reads": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: يمكنه فتح أي موقع وقراءته، باستثناء البنوك والمدفوعات والاستثمار والعملات المشفرة ومواقع البالغين والمواقع المقرصنة ومديري كلمات المرور. مواقع البريد والصحة والجهات الحكومية وصفحات تسجيل الدخول ولوحات تحكم المسؤولين فقط حيث تذكرها هذه الـ Card. قبل أن يرسل أي شيء أو يقدّمه أو يغيّره، يسألك أولًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: banklar, ödənişlər, investisiya, kripto, böyüklər üçün və piratçılıq saytları və parol menecerləri istisna olmaqla, istənilən saytı aça və oxuya bilər. Poçt, səhiyyə və dövlət saytları, giriş səhifələri və admin konsolları yalnız bu Card onları adlandırdığı yerdə. Nəyisə göndərməzdən, təqdim etməzdən və ya dəyişməzdən əvvəl sizdən soruşur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: може да отваря и чете всеки сайт освен банки, плащания, инвестиции, крипто, сайтове за възрастни и пиратски сайтове и мениджъри на пароли. Сайтове за поща, здраве и държавни услуги, страници за вход и администраторски конзоли само където тази Card ги посочва. Преди да изпрати, подаде или промени нещо, първо ви пита."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: এটি যেকোনো সাইট খুলতে ও পড়তে পারে, তবে ব্যাংক, পেমেন্ট, বিনিয়োগ, ক্রিপ্টো, প্রাপ্তবয়স্ক ও পাইরেটেড সাইট এবং পাসওয়ার্ড ম্যানেজার ছাড়া। মেইল, স্বাস্থ্য ও সরকারি সাইট, সাইন-ইন পেজ এবং অ্যাডমিন কনসোল শুধু সেখানে, যেখানে এই Card সেগুলোর নাম দেয়। কিছু পাঠানো, জমা দেওয়া বা পরিবর্তন করার আগে এটি আপনাকে জিজ্ঞেস করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: pot obrir i llegir qualsevol lloc, excepte bancs, pagaments, inversions, cripto, llocs per a adults i pirates i gestors de contrasenyes. Els llocs de correu, salut i administració pública, les pàgines d'inici de sessió i les consoles d'administració només on aquesta Card els esmenta. Abans d'enviar, presentar o canviar res, primer t'ho pregunta."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: může otevřít a číst jakýkoli web kromě bank, plateb, investic, kryptoměn, webů pro dospělé a pirátských webů a správců hesel. Weby pošty, zdravotnictví a úřadů, přihlašovací stránky a administrátorské konzole jen tam, kde je tato Card uvádí. Než něco odešle, podá nebo změní, nejdřív se vás zeptá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: Es kann jede Website öffnen und lesen, außer Banken, Zahlungen, Geldanlage, Krypto, Erwachsenen- und Raubkopie-Websites und Passwortmanagern. E-Mail-, Gesundheits- und Behörden-Websites, Anmeldeseiten und Admin-Konsolen nur, wo diese Card sie nennt. Bevor es etwas sendet, einreicht oder ändert, fragt es dich zuerst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. Before it sends, submits or changes anything, it asks you first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: puede abrir y leer cualquier sitio, salvo bancos, pagos, inversión, cripto, sitios para adultos y piratas y gestores de contraseñas. Sitios de correo, salud y administración pública, páginas de inicio de sesión y consolas de administración solo donde esta Card los nombra. Antes de enviar, presentar o cambiar algo, te pregunta primero."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: see võib avada ja lugeda iga saiti, välja arvatud pangad, maksed, investeerimine, krüpto, täiskasvanute ja piraatsaidid ning paroolihaldurid. E-posti-, tervise- ja riigisaidid, sisselogimislehed ja halduskonsoolid ainult seal, kus see Card neid nimetab. Enne kui see midagi saadab, esitab või muudab, küsib see sinult."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome : il peut ouvrir et lire n'importe quel site, sauf les banques, les paiements, l'investissement, la crypto, les sites pour adultes et pirates et les gestionnaires de mots de passe. Les sites de messagerie, de santé et administratifs, les pages de connexion et les consoles d'administration seulement là où cette Card les nomme. Avant d'envoyer, de soumettre ou de modifier quoi que ce soit, il vous demande d'abord."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: הוא יכול לפתוח ולקרוא כל אתר, חוץ מבנקים, תשלומים, השקעות, קריפטו, אתרי מבוגרים ואתרים פיראטיים ומנהלי סיסמאות. אתרי דואר, בריאות וממשל, דפי כניסה וקונסולות ניהול רק במקום שה-Card הזה מציין אותם. לפני שהוא שולח, מגיש או משנה משהו, הוא שואל אותך קודם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: यह बैंक, भुगतान, निवेश, क्रिप्टो, वयस्क और पाइरेटेड साइटों और पासवर्ड मैनेजर को छोड़कर कोई भी साइट खोल और पढ़ सकता है। मेल, स्वास्थ्य और सरकारी साइटें, साइन-इन पेज और एडमिन कंसोल सिर्फ़ वहीं, जहाँ यह Card उनका नाम देता है। कुछ भी भेजने, जमा करने या बदलने से पहले यह आपसे पूछता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: može otvoriti i čitati bilo koju stranicu, osim banaka, plaćanja, ulaganja, kriptovaluta, stranica za odrasle i piratskih stranica te upravitelja lozinki. Stranice za poštu, zdravlje i državna tijela, stranice za prijavu i administratorske konzole samo ondje gdje ih ova Card navodi. Prije nego što nešto pošalje, preda ili promijeni, najprije vas pita."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: bármely webhelyet megnyithat és elolvashat, kivéve a bankokat, a fizetést, a befektetést, a kriptót, a felnőtt és kalóz webhelyeket és a jelszókezelőket. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol ez a Card megnevezi őket. Mielőtt bármit elküldene, benyújtana vagy módosítana, előbb megkérdez téged."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome. կարող է բացել և կարդալ ցանկացած կայք, բացի բանկերից, վճարումներից, ներդրումներից, կրիպտոյից, մեծահասակների և ծովահենական կայքերից ու գաղտնաբառերի կառավարիչներից։ Փոստի, առողջության և պետական կայքերը, մուտքի էջերը և ադմինիստրատորի վահանակները՝ միայն այնտեղ, որտեղ այս Card-ը դրանք նշում է։ Նախքան որևէ բան ուղարկելը, ներկայացնելը կամ փոխելը, նախ ձեզ հարցնում է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ia bisa membuka dan membaca situs apa pun, kecuali bank, pembayaran, investasi, kripto, situs dewasa dan bajakan, serta pengelola kata sandi. Situs email, kesehatan, dan pemerintah, halaman masuk, dan konsol admin hanya jika Card ini menyebutkannya. Sebelum mengirim, mengajukan, atau mengubah apa pun, ia bertanya kepada Anda terlebih dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: può aprire e leggere qualsiasi sito, tranne banche, pagamenti, investimenti, cripto, siti per adulti e pirata e gestori di password. Siti di posta, salute e pubblica amministrazione, pagine di accesso e console di amministrazione solo dove questa Card li nomina. Prima di inviare, inoltrare o modificare qualcosa, te lo chiede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome：銀行、決済、投資、暗号資産、アダルト、海賊版のサイトとパスワード管理ツールを除き、どのサイトでも開いて読めます。メール、医療、行政のサイト、サインインページ、管理コンソールは、この Card に記載がある場合だけです。何かを送信、提出、変更する前に、まずあなたに確認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: შეუძლია ნებისმიერი საიტის გახსნა და წაკითხვა, გარდა ბანკების, გადახდების, ინვესტიციების, კრიპტოს, ზრდასრულთა და მეკობრული საიტებისა და პაროლების მენეჯერებისა. ფოსტის, ჯანმრთელობისა და სახელმწიფო საიტები, შესვლის გვერდები და ადმინისტრირების კონსოლები მხოლოდ იქ, სადაც ეს Card მათ ასახელებს. სანამ რამეს გაგზავნის, წარადგენს ან შეცვლის, ჯერ გეკითხებათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome៖ វាអាចបើក និងអានគេហទំព័រណាមួយក៏បាន លើកលែងតែធនាគារ ការទូទាត់ ការវិនិយោគ គ្រីបតូ គេហទំព័រសម្រាប់មនុស្សពេញវ័យ និងគេហទំព័រលួចចម្លង ព្រមទាំងកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់។ គេហទំព័រអ៊ីមែល សុខភាព និងរដ្ឋាភិបាល ទំព័រចូល និងផ្ទាំងគ្រប់គ្រង បានតែកន្លែងដែល Card នេះដាក់ឈ្មោះប៉ុណ្ណោះ។ មុននឹងផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយ វាសួរអ្នកជាមុនសិន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: 은행, 결제, 투자, 암호화폐, 성인 및 불법 복제 사이트와 비밀번호 관리자를 제외한 모든 사이트를 열고 읽을 수 있습니다. 메일, 건강, 정부 사이트와 로그인 페이지, 관리 콘솔은 이 Card에 지정된 곳에서만 엽니다. 무언가를 보내거나 제출하거나 변경하기 전에 먼저 물어봅니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ມັນສາມາດເປີດ ແລະ ອ່ານເວັບໄຊໃດກໍໄດ້ ຍົກເວັ້ນທະນາຄານ, ການຈ່າຍເງິນ, ການລົງທຶນ, ຄຣິບໂຕ, ເວັບໄຊສຳລັບຜູ້ໃຫຍ່ ແລະ ເວັບໄຊລະເມີດລິຂະສິດ ແລະ ຕົວຈັດການລະຫັດຜ່ານ. ເວັບໄຊອີເມວ, ສຸຂະພາບ ແລະ ລັດຖະບານ, ໜ້າເຂົ້າສູ່ລະບົບ ແລະ ຄອນໂຊນຜູ້ດູແລ ສະເພາະບ່ອນທີ່ Card ນີ້ລະບຸໄວ້. ກ່ອນຈະສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດ ມັນຈະຖາມທ່ານກ່ອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: jis gali atidaryti ir skaityti bet kurią svetainę, išskyrus bankus, mokėjimus, investicijas, kriptovaliutas, svetaines suaugusiesiems ir piratines svetaines bei slaptažodžių tvarkykles. Pašto, sveikatos ir valdžios svetainės, prisijungimo puslapiai ir administravimo pultai tik ten, kur juos nurodo ši Card. Prieš ką nors siųsdamas, pateikdamas ar keisdamas, jis pirmiausia jūsų paklausia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: tas var atvērt un lasīt jebkuru vietni, izņemot bankas, maksājumus, ieguldījumus, kriptovalūtas, pieaugušajiem paredzētas un pirātiskas vietnes un paroļu pārvaldniekus. E-pasta, veselības un valsts iestāžu vietnes, pierakstīšanās lapas un administrēšanas konsoles tikai tur, kur šī Card tās nosauc. Pirms kaut ko sūtīt, iesniegt vai mainīt, tas vispirms pajautā tev."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: може да отвора и чита кој било сајт, освен банки, плаќања, инвестиции, крипто, сајтови за возрасни и пиратски сајтови и менаџери на лозинки. Сајтови за пошта, здравство и државни органи, страници за најава и администраторски конзоли само таму каде што ги наведува оваа Card. Пред да испрати, поднесе или смени нешто, прво ве прашува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: банк, төлбөр, хөрөнгө оруулалт, крипто, насанд хүрэгчдийн болон хулгайн сайт, нууц үгийн менежерээс бусад дурын сайтыг нээж, уншиж чадна. Шуудан, эрүүл мэнд, төрийн сайт, нэвтрэх хуудас болон админы консолыг зөвхөн энэ Card нэрлэсэн газарт. Ямар нэг зүйлийг илгээх, оруулах эсвэл өөрчлөхөөсөө өмнө эхлээд танаас асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: बैंक, भुक्तानी, लगानी, क्रिप्टो, वयस्क र पाइरेटेड साइट तथा पासवर्ड म्यानेजरबाहेक यसले जुनसुकै साइट खोल्न र पढ्न सक्छ। इमेल, स्वास्थ्य र सरकारी साइट, साइन इन पेज र एडमिन कन्सोल यो Card ले नाम दिएको ठाउँमा मात्र। केही पठाउनु, पेस गर्नु वा बदल्नुअघि यसले पहिले तपाईंलाई सोध्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: het kan elke site openen en lezen, behalve banken, betalingen, beleggingen, crypto, sites voor volwassenen en piraterij en wachtwoordbeheerders. Mail-, gezondheids- en overheidssites, inlogpagina's en beheerconsoles alleen waar deze Card ze noemt. Voordat het iets verstuurt, indient of wijzigt, vraagt het je eerst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: może otwierać i czytać każdą stronę, z wyjątkiem banków, płatności, inwestycji, kryptowalut, stron dla dorosłych i pirackich oraz menedżerów haseł. Strony poczty, zdrowia i urzędów, strony logowania i konsole administracyjne tylko tam, gdzie ta Card je wymienia. Zanim coś wyśle, prześle lub zmieni, najpierw Cię pyta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: pode abrir e ler qualquer site, exceto bancos, pagamentos, investimento, cripto, sites para adultos e piratas e gestores de palavras-passe. Sites de correio, saúde e administração pública, páginas de início de sessão e consolas de administração só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, pergunta-lhe primeiro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: ele pode abrir e ler qualquer site, exceto bancos, pagamentos, investimentos, cripto, sites adultos e piratas e gerenciadores de senhas. Sites de e-mail, saúde e governo, páginas de login e consoles de administração só onde este Card os nomeia. Antes de enviar, submeter ou alterar algo, ele pergunta a você primeiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: poate deschide și citi orice site, cu excepția băncilor, plăților, investițiilor, cripto, a site-urilor pentru adulți și piratate și a managerilor de parole. Site-urile de e-mail, sănătate și administrație publică, paginile de conectare și consolele de administrare doar acolo unde acest Card le numește. Înainte să trimită, să depună sau să modifice ceva, te întreabă mai întâi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: môže otvoriť a čítať akýkoľvek web okrem bánk, platieb, investícií, kryptomien, webov pre dospelých a pirátskych webov a správcov hesiel. Weby pošty, zdravotníctva a úradov, prihlasovacie stránky a administrátorské konzoly len tam, kde ich táto Card uvádza. Skôr než niečo odošle, podá alebo zmení, najprv sa vás opýta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: odpre in bere lahko katero koli spletno mesto, razen bank, plačil, naložb, kriptovalut, strani za odrasle in piratskih strani ter upraviteljev gesel. Strani za pošto, zdravje in državne organe, strani za prijavo in skrbniške konzole samo tam, kjer jih ta Card navaja. Preden kaj pošlje, odda ali spremeni, vas najprej vpraša."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: mund të hapë dhe të lexojë çdo sajt, përveç bankave, pagesave, investimeve, kriptos, sajteve për të rritur dhe atyre piratë, si dhe menaxherëve të fjalëkalimeve. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend kjo Card. Para se të dërgojë, të paraqesë ose të ndryshojë diçka, ju pyet më parë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: može da otvori i čita bilo koji sajt, osim banaka, plaćanja, ulaganja, kriptovaluta, sajtova za odrasle i piratskih sajtova i menadžera lozinki. Sajtove za poštu, zdravlje i državne organe, stranice za prijavu i administratorske konzole samo tamo gde ih ova Card navodi. Pre nego što nešto pošalje, podnese ili promeni, prvo vas pita."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: เปิดและอ่านเว็บไซต์ใดก็ได้ ยกเว้นธนาคาร การชำระเงิน การลงทุน คริปโต เว็บไซต์สำหรับผู้ใหญ่และเว็บไซต์ละเมิดลิขสิทธิ์ และตัวจัดการรหัสผ่าน เว็บไซต์อีเมล สุขภาพ และหน่วยงานรัฐ หน้าเข้าสู่ระบบ และคอนโซลผู้ดูแลระบบ เฉพาะที่ Card นี้ระบุไว้ ก่อนจะส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใด จะถามคุณก่อน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: banklardan, tölegleden, maýa goýumlaryndan, kriptodan, ulular üçin we garaýyşçylyk saýtlaryndan hem-de açarsöz dolandyryjylaryndan başga islendik saýty açyp we okap bilýär. Poçta, saglyk we döwlet saýtlary, giriş sahypalary we administrator konsollary diňe bu Card olary atlandyrýan ýerinde. Bir zady ibermezden, tabşyrmazdan ýa-da üýtgetmezden öň ilki sizden soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: bankalar, ödemeler, yatırım, kripto, yetişkin ve korsan siteler ile parola yöneticileri dışında her siteyi açıp okuyabilir. E-posta, sağlık ve devlet siteleri, oturum açma sayfaları ve yönetim konsolları yalnızca bu Card'ın adını verdiği yerlerde. Bir şey göndermeden, sunmadan veya değiştirmeden önce sana sorar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: یہ بینکوں، ادائیگیوں، سرمایہ کاری، کرپٹو، بالغوں اور پائریٹڈ سائٹس اور پاس ورڈ مینیجرز کے سوا کوئی بھی سائٹ کھول اور پڑھ سکتا ہے۔ میل، صحت اور سرکاری سائٹس، سائن اِن صفحات اور ایڈمن کنسولز صرف وہاں جہاں یہ Card ان کا نام دیتا ہے۔ کچھ بھی بھیجنے، جمع کرنے یا بدلنے سے پہلے یہ آپ سے پوچھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome: nó có thể mở và đọc mọi trang, trừ ngân hàng, thanh toán, đầu tư, tiền mã hóa, trang người lớn, trang lậu và trình quản lý mật khẩu. Các trang thư, sức khỏe và chính phủ, trang đăng nhập và bảng điều khiển quản trị chỉ ở nơi Card này nêu tên. Trước khi gửi, nộp hoặc thay đổi bất cứ thứ gì, nó hỏi bạn trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。郵件、健康和政府網站、登入頁面及管理主控台，僅限此 Card 列出的網站。在傳送、提交或變更任何內容之前，都會先詢問您。"
+          }
+        }
+      }
+    },
+    "chrome.card_read_only_sites": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تذكر هذه الـ Card أيضًا %1$@، للقراءة فقط."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card yalnız oxumaq üçün bunları da adlandırır: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази Card посочва и %1$@, само за четене."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Card শুধু পড়ার জন্য %1$@-এরও নাম দেয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta Card també esmenta %1$@ només per llegir-los."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato Card uvádí také %1$@, jen ke čtení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Card nennt außerdem %1$@, nur zum Lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Card also names %1$@ for reading only."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta Card también nombra %1$@, solo para leer."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Card nimetab ka saite %1$@, ainult lugemiseks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette Card nomme aussi %1$@, pour la lecture seulement."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Card הזה מציין גם את %1$@, לקריאה בלבד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Card %1$@ का नाम भी देता है, सिर्फ़ पढ़ने के लिए।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova Card navodi i %1$@, samo za čitanje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a Card ezeket is megnevezi, csak olvasásra: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս Card-ը նշում է նաև %1$@՝ միայն կարդալու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ini juga menyebutkan %1$@, hanya untuk dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa Card nomina anche %1$@, solo per la lettura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Card には %1$@ も記載されていますが、読むだけです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს Card ასევე ასახელებს %1$@-ს, მხოლოდ წასაკითხად."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card នេះក៏ដាក់ឈ្មោះ %1$@ សម្រាប់តែអានប៉ុណ្ណោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Card는 %1$@도 지정하지만, 읽기만 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ນີ້ຍັງລະບຸ %1$@ ສຳລັບການອ່ານເທົ່ານັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ši Card taip pat nurodo %1$@, tik skaityti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī Card nosauc arī %1$@, tikai lasīšanai."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа Card ги наведува и %1$@, само за читање."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Card мөн %1$@-ыг зөвхөн уншихаар нэрлэсэн."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Card ले %1$@ लाई पनि पढ्नका लागि मात्र नाम दिएको छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze Card noemt ook %1$@, alleen om te lezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta Card wymienia też %1$@, tylko do czytania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Card também nomeia %1$@, só para leitura."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Card também nomeia %1$@, só para leitura."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Card numește și %1$@, doar pentru citire."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Táto Card uvádza aj %1$@, len na čítanie."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta Card navaja tudi %1$@, samo za branje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo Card përmend edhe %1$@, vetëm për lexim."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova Card navodi i %1$@, samo za čitanje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card นี้ยังระบุ %1$@ ไว้สำหรับการอ่านเท่านั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card %1$@ saýtlaryny hem diňe okamak üçin atlandyrýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card şunların da adını verir, yalnızca okumak için: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ Card %1$@ کا نام بھی دیتا ہے، صرف پڑھنے کے لیے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card này cũng nêu tên %1$@, chỉ để đọc."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Card 也列出了 %1$@，但僅供閱讀。"
           }
         }
       }
@@ -174285,6 +177178,269 @@
         }
       }
     },
+    "chrome.footer_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في Chrome المقترن، تستطيع tafs لديك فتح معظم المواقع وقراءتها، ولا ترسل شيئًا أو تقدّمه أو تغيّره إلا حيث تسمح الـ Card الخاصة بها. وتوافق هنا على الخطوات الخطرة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cütləşmiş Chrome-da tafs-ınız əksər saytları aça və oxuya bilər, nəyisə göndərməyi, təqdim etməyi və ya dəyişməyi isə yalnız Card-larının icazə verdiyi yerdə edir. Riskli addımları burada təsdiq edirsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сдвоен Chrome вашите tafs могат да отварят и четат повечето сайтове, а да изпращат, подават или променят нещо само където тяхната Card позволява. Рисковите стъпки одобрявате тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "জোড়া লাগানো Chrome-এ আপনার taf বেশিরভাগ সাইট খুলতে ও পড়তে পারে, আর কিছু পাঠায়, জমা দেয় বা পরিবর্তন করে শুধু যেখানে তাদের Card অনুমতি দেয়। ঝুঁকিপূর্ণ ধাপ আপনি এখানে অনুমোদন করেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un Chrome aparellat, els teus taf poden obrir i llegir la majoria de llocs, i només envien, presenten o canvien coses on la seva Card ho permet. Els passos arriscats els aproves aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve spárovaném Chrome mohou vaše tafy otevírat a číst většinu webů a něco odesílat, podávat nebo měnit jen tam, kde to jejich Card dovoluje. Riskantní kroky schvalujete zde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem gekoppelten Chrome können deine tafs die meisten Websites öffnen und lesen, und sie senden, reichen ein oder ändern etwas nur, wo ihre Card es erlaubt. Riskante Schritte bestätigst du hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In a paired Chrome your tafs can open and read most sites, and send, submit or change things only where their Card allows. You approve risky steps here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un Chrome vinculado, tus tafs pueden abrir y leer la mayoría de los sitios, y solo envían, presentan o cambian cosas donde su Card lo permite. Tú apruebas aquí los pasos arriesgados."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seotud Chrome'is saavad sinu tafid avada ja lugeda enamikku veebilehti ning saata, esitada või muuta midagi ainult seal, kus nende Card lubab. Riskantsed sammud kinnitad sina siin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans un Chrome associé, vos tafs peuvent ouvrir et lire la plupart des sites, et n'envoient, ne soumettent ou ne modifient quelque chose que là où leur Card le permet. Vous approuvez ici les étapes risquées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ב-Chrome מוצמד, ה-tafs שלך יכולים לפתוח ולקרוא את רוב האתרים, ולשלוח, להגיש או לשנות משהו רק במקום שה-Card שלהם מאפשר. צעדים מסוכנים אתה מאשר כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोड़े गए Chrome में आपके taf ज़्यादातर साइटें खोल और पढ़ सकते हैं, और कुछ भेजते, जमा करते या बदलते सिर्फ़ वहीं हैं जहाँ उनका Card अनुमति देता है। जोखिम वाले कदम आप यहाँ मंज़ूर करते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U uparenom Chromeu vaši tafovi mogu otvarati i čitati većinu stranica, a nešto slati, predavati ili mijenjati samo ondje gdje to njihova Card dopušta. Rizične korake odobravate ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Párosított Chrome-ban a tafjaid a legtöbb webhelyet megnyithatják és elolvashatják, de küldeni, benyújtani vagy módosítani csak ott tudnak, ahol a Card-juk engedi. A kockázatos lépéseket itt hagyod jóvá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Զուգակցված Chrome-ում ձեր tafs-ը կարող է բացել և կարդալ կայքերի մեծ մասը, իսկ ինչ-որ բան ուղարկել, ներկայացնել կամ փոխել՝ միայն այնտեղ, որտեղ թույլ է տալիս իրենց Card-ը։ Վտանգավոր քայլերը դուք հաստատում եք այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Chrome yang dipasangkan, tafs Anda bisa membuka dan membaca sebagian besar situs, serta mengirim, mengajukan, atau mengubah sesuatu hanya jika Card-nya mengizinkan. Anda menyetujui langkah berisiko di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In un Chrome associato i tuoi tafs possono aprire e leggere la maggior parte dei siti, e inviano, inoltrano o modificano qualcosa solo dove la loro Card lo consente. I passaggi rischiosi li approvi qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング済みの Chrome では、tafs はほとんどのサイトを開いて読めますが、送信、提出、変更は Card が許可する場所だけです。リスクのある操作はここで承認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაწყვილებულ Chrome-ში თქვენს tafs-ს შეუძლია საიტების უმეტესობის გახსნა და წაკითხვა, ხოლო რამის გაგზავნა, წარდგენა ან შეცვლა მხოლოდ იქ, სადაც მათი Card უშვებს. სარისკო ნაბიჯებს აქ ამტკიცებთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅក្នុង Chrome ដែលបានផ្គូផ្គង taf របស់អ្នកអាចបើក និងអានគេហទំព័រភាគច្រើន ហើយផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយបានតែកន្លែងដែល Card របស់វាអនុញ្ញាតប៉ុណ្ណោះ។ អ្នកយល់ព្រមជំហានដែលមានហានិភ័យនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링된 Chrome에서 tafs는 대부분의 사이트를 열고 읽을 수 있으며, 보내기, 제출, 변경은 Card가 허용하는 곳에서만 합니다. 위험한 단계는 여기서 승인합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃນ Chrome ທີ່ຈັບຄູ່ໄວ້ taf ຂອງທ່ານສາມາດເປີດ ແລະ ອ່ານເວັບໄຊສ່ວນໃຫຍ່ໄດ້ ແລະ ສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດສະເພາະບ່ອນທີ່ Card ຂອງມັນອະນຸຍາດ. ທ່ານອະນຸມັດຂັ້ນຕອນທີ່ມີຄວາມສ່ຽງຢູ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susietame Chrome jūsų tafs gali atidaryti ir skaityti daugumą svetainių, o ką nors siųsti, pateikti ar keisti tik ten, kur leidžia jų Card. Rizikingus veiksmus patvirtinate čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savienotā Chrome tavi taf var atvērt un lasīt lielāko daļu vietņu, bet kaut ko sūtīt, iesniegt vai mainīt tikai tur, kur atļauj to Card. Riskantus soļus tu apstiprini šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Во спарен Chrome, вашите tafs можат да отвораат и читаат повеќето сајтови, а да испраќаат, поднесуваат или менуваат нешто само таму каде што нивната Card дозволува. Ризичните чекори ги одобрувате тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хослуулсан Chrome-д таны tafs ихэнх сайтыг нээж, уншиж чадах ба ямар нэг зүйлийг зөвхөн тэдний Card зөвшөөрсөн газарт илгээж, оруулж эсвэл өөрчилнө. Эрсдэлтэй алхмуудыг та энд зөвшөөрнө."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोडिएको Chrome मा तपाईंका taf हरूले धेरैजसो साइट खोल्न र पढ्न सक्छन्, र केही पठाउने, पेस गर्ने वा बदल्ने काम तिनीहरूको Card ले अनुमति दिएको ठाउँमा मात्र गर्छन्। जोखिमपूर्ण चरण तपाईंले यहाँ स्वीकृत गर्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In een gekoppelde Chrome kunnen je tafs de meeste sites openen en lezen, en versturen, dienen in of wijzigen ze iets alleen waar hun Card het toestaat. Riskante stappen keur je hier goed."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W powiązanym Chrome Twoje tafs mogą otwierać i czytać większość stron, a wysyłają, przesyłają lub zmieniają coś tylko tam, gdzie pozwala ich Card. Ryzykowne kroki zatwierdzasz tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Num Chrome associado, os seus tafs podem abrir e ler a maioria dos sites, e só enviam, submetem ou alteram algo onde o Card deles o permite. Os passos arriscados são aprovados aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em um Chrome associado, seus tafs podem abrir e ler a maioria dos sites, e só enviam, submetem ou alteram algo onde o Card deles permite. Você aprova os passos arriscados aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Într-un Chrome asociat, tafurile tale pot deschide și citi majoritatea site-urilor și pot trimite, depune sau modifica ceva doar acolo unde le permite Cardul lor. Pașii riscanți îi aprobi aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V spárovanom Chrome môžu vaše tafy otvárať a čítať väčšinu webov a niečo odosielať, podávať alebo meniť len tam, kde to ich Card dovoľuje. Riskantné kroky schvaľujete tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V seznanjenem Chromu lahko vaši tafi odpirajo in berejo večino strani, kaj pošljejo, oddajo ali spremenijo pa samo tam, kjer to dovoli njihova Card. Tvegane korake odobrite tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Në një Chrome të çiftuar, tafs-i juaj mund të hapë dhe të lexojë shumicën e sajteve, dhe të dërgojë, paraqesë ose ndryshojë diçka vetëm aty ku e lejon Card e tyre. Hapat e rrezikshëm i miratoni këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U uparenom Chromeu vaši tafovi mogu da otvaraju i čitaju većinu sajtova, a da nešto šalju, podnose ili menjaju samo tamo gde to njihova Card dozvoljava. Rizične korake odobravate ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใน Chrome ที่จับคู่ไว้ taf ของคุณเปิดและอ่านเว็บไซต์ส่วนใหญ่ได้ และส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใดได้เฉพาะที่ Card ของมันอนุญาต คุณอนุมัติขั้นตอนที่เสี่ยงที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goşalanan Chrome-da tafs-laryňyz saýtlaryň köpüsini açyp we okap bilýär, bir zady ibermegi, tabşyrmagy ýa-da üýtgetmegi bolsa diňe Card-larynyň rugsat berýän ýerinde edýär. Howply ädimleri şu ýerde tassyklaýarsyňyz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirilmiş bir Chrome'da tafs'ların çoğu siteyi açıp okuyabilir, bir şey göndermeyi, sunmayı veya değiştirmeyi ise yalnızca Card'larının izin verdiği yerlerde yapar. Riskli adımları burada onaylarsın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جوڑے گئے Chrome میں آپ کے tafs زیادہ تر سائٹس کھول اور پڑھ سکتے ہیں، اور کچھ بھیجتے، جمع کرتے یا بدلتے صرف وہاں ہیں جہاں ان کا Card اجازت دیتا ہے۔ خطرناک مراحل آپ یہاں منظور کرتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong Chrome đã ghép đôi, các tafs của bạn có thể mở và đọc hầu hết các trang, và chỉ gửi, nộp hoặc thay đổi thứ gì đó ở nơi Card của chúng cho phép. Bạn phê duyệt các bước rủi ro tại đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在已配對的 Chrome 中，您的 taf 可以開啟並閱讀大多數網站，但只會在其 Card 允許的地方傳送、提交或變更內容。高風險的步驟由您在這裡核准。"
+          }
+        }
+      }
+    },
     "chrome.held_basket": {
       "extractionState": "manual",
       "localizations": {
@@ -174807,6 +177963,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 %1$@ 中"
+          }
+        }
+      }
+    },
+    "chrome.held_made_link": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشأ %1$@ رابطًا إلى %2$@/%3$@… على موقع لا تذكره هذه الـ Card، لذلك لم يفتحه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-ın adlandırmadığı bir saytda %2$@/%3$@… ünvanına keçid yaratdı, ona görə də onu açmadı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ създаде връзка към %2$@/%3$@… на сайт, който тази Card не посочва, затова не я отвори."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ এমন একটি সাইটে %2$@/%3$@…-এর একটি লিংক বানিয়েছে যার নাম এই Card দেয় না, তাই এটি সেটি খোলেনি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha creat un enllaç a %2$@/%3$@… en un lloc que aquesta Card no esmenta, així que no l'ha obert."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vytvořil odkaz na %2$@/%3$@… na webu, který tato Card neuvádí, a proto ho neotevřel."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat einen Link zu %2$@/%3$@… gebildet, auf einer Website, die diese Card nicht nennt, und ihn deshalb nicht geöffnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ made a link to %2$@/%3$@… on a site this Card doesn't name, so it didn't open it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ formó un enlace a %2$@/%3$@… en un sitio que esta Card no nombra, así que no lo abrió."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tegi saidil, mida see Card ei nimeta, lingi aadressile %2$@/%3$@…, seega ei avanud see seda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a formé un lien vers %2$@/%3$@… sur un site que cette Card ne nomme pas, il ne l'a donc pas ouvert."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ יצר קישור אל %2$@/%3$@… באתר שה-Card הזה לא מציין, ולכן לא פתח אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ने ऐसी साइट पर %2$@/%3$@… का लिंक बनाया जिसका नाम यह Card नहीं देता, इसलिए उसे नहीं खोला।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je napravio poveznicu na %2$@/%3$@… na stranici koju ova Card ne navodi, pa je nije otvorio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ egy olyan webhelyen, amelyet ez a Card nem nevez meg, linket készített ide: %2$@/%3$@…, ezért nem nyitotta meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ն այնպիսի կայքում, որը այս Card-ը չի նշում, հղում ստեղծեց դեպի %2$@/%3$@…, ուստի այն չբացեց։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ membuat tautan ke %2$@/%3$@… di situs yang tidak disebutkan Card ini, jadi ia tidak membukanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha composto un link a %2$@/%3$@… su un sito che questa Card non nomina, quindi non l'ha aperto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ がこの Card に記載のないサイトで %2$@/%3$@… へのリンクを作ったため、開きませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-მა საიტზე, რომელსაც ეს Card არ ასახელებს, შექმნა ბმული %2$@/%3$@…-ზე, ამიტომ არ გახსნა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ បានបង្កើតតំណទៅ %2$@/%3$@… នៅលើគេហទំព័រដែល Card នេះមិនបានដាក់ឈ្មោះ ដូច្នេះវាមិនបានបើកវាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) 이 Card에 지정되지 않은 사이트에서 %2$@/%3$@… 링크를 만들었으므로 열지 않았습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ສ້າງລິ້ງໄປທີ່ %2$@/%3$@… ໃນເວັບໄຊທີ່ Card ນີ້ບໍ່ໄດ້ລະບຸໄວ້ ຈຶ່ງບໍ່ໄດ້ເປີດມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ svetainėje, kurios ši Card nenurodo, sukūrė nuorodą į %2$@/%3$@…, todėl jos neatidarė."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vietnē, ko šī Card nenosauc, izveidoja saiti uz %2$@/%3$@…, tāpēc to neatvēra."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ направи врска до %2$@/%3$@… на сајт што оваа Card не го наведува, па не ја отвори."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ энэ Card нэрлээгүй сайт дээр %2$@/%3$@… руу холбоос үүсгэсэн тул түүнийг нээгээгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले यो Card ले नाम नदिएको साइटमा %2$@/%3$@… को लिंक बनायो, त्यसैले त्यो खोलेन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ heeft een link naar %2$@/%3$@… samengesteld op een site die deze Card niet noemt, en heeft hem daarom niet geopend."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ utworzył link do %2$@/%3$@… na stronie, której ta Card nie wymienia, więc go nie otworzył."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ compôs uma ligação para %2$@/%3$@… num site que este Card não nomeia, por isso não a abriu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ montou um link para %2$@/%3$@… em um site que este Card não nomeia, então não o abriu."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a creat un link către %2$@/%3$@… pe un site pe care acest Card nu îl numește, așa că nu l-a deschis."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vytvoril odkaz na %2$@/%3$@… na webe, ktorý táto Card neuvádza, a preto ho neotvoril."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je na strani, ki je ta Card ne navaja, ustvaril povezavo na %2$@/%3$@…, zato je ni odprl."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ krijoi një lidhje te %2$@/%3$@… në një sajt që kjo Card nuk e përmend, prandaj nuk e hapi."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je napravio vezu ka %2$@/%3$@… na sajtu koji ova Card ne navodi, pa je nije otvorio."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ สร้างลิงก์ไปยัง %2$@/%3$@… บนเว็บไซต์ที่ Card นี้ไม่ได้ระบุไว้ จึงไม่ได้เปิดลิงก์นั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bu Card-yň atlandyrmaýan saýtynda %2$@/%3$@… salgysyna baglanyşyk döretdi, şonuň üçin ony açmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, bu Card'ın adını vermediği bir sitede %2$@/%3$@… adresine bir bağlantı oluşturdu, bu yüzden onu açmadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ نے ایسی سائٹ پر %2$@/%3$@… کا لنک بنایا جس کا نام یہ Card نہیں دیتا، اس لیے اسے نہیں کھولا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ đã tạo một liên kết đến %2$@/%3$@… trên một trang mà Card này không nêu tên, nên nó không mở liên kết đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 在此 Card 未列出的網站上建立了指向 %2$@/%3$@… 的連結，因此沒有開啟。"
           }
         }
       }
@@ -190061,6 +193480,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "此步驟之前"
+          }
+        }
+      }
+    },
+    "chrome.site_acts": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）"
           }
         }
       }
@@ -407090,6 +410772,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "將 tafs 擴充功能與您的手機配對，taf 就能在您的 Chrome 中工作，且僅限於您允許的網站。它在自己的分頁中工作，任何需要您同意的事都會在 %1$@ 等您處理。"
+          }
+        }
+      }
+    },
+    "help.chrome_lead_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقرن إضافة tafs بهاتفك، فيستطيع taf العمل في Chrome الخاص بك: يفتح المواقع التي يحتاجها ويقرأها، ولا يرسل شيئًا أو يقدّمه أو يغيّره إلا على المواقع التي تذكرها الـ Card الخاصة به. يعمل في علامات تبويب خاصة به، وكل ما يحتاج إلى موافقتك ينتظرك في %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs genişlənməsini telefonunuzla cütləşdirin və taf sizin Chrome-da işləyə bilər: lazım olan saytları açır və oxuyur, nəyisə göndərməyi, təqdim etməyi və ya dəyişməyi isə yalnız Card-ının adlandırdığı saytlarda edir. O, öz sekmələrində işləyir, razılığınızı tələb edən hər şey isə sizi %1$@ bölməsində gözləyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сдвоете разширението на tafs с телефона си и един taf може да работи във вашия Chrome: отваря и чете сайтовете, които му трябват, а изпраща, подава или променя нещо само в сайтовете, които неговата Card посочва. Работи в собствени раздели, а всичко, което се нуждае от вашето съгласие, ви чака в %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs এক্সটেনশন আপনার ফোনের সঙ্গে জোড়া লাগান, তাহলে একটি taf আপনার Chrome-এ কাজ করতে পারবে: এটি দরকারি সাইট খোলে ও পড়ে, আর কিছু পাঠায়, জমা দেয় বা পরিবর্তন করে শুধু সেই সাইটে, যার নাম এর Card দেয়। এটি নিজের ট্যাবে কাজ করে, আর আপনার সম্মতি লাগে এমন সবকিছু %1$@-এ আপনার জন্য অপেক্ষা করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparella l'extensió de tafs amb el teu telèfon i un taf podrà treballar al teu Chrome: obre i llegeix els llocs que necessita, i només envia, presenta o canvia coses als llocs que esmenta la seva Card. Treballa en pestanyes pròpies, i tot el que necessita el teu sí t'espera a %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spárujte rozšíření tafs s telefonem a taf může pracovat ve vašem Chrome: otevírá a čte weby, které potřebuje, a něco odesílá, podává nebo mění jen na webech, které uvádí jeho Card. Pracuje ve vlastních kartách a vše, co potřebuje váš souhlas, na vás čeká v části %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppele die tafs-Erweiterung mit deinem Telefon, dann kann ein taf in deinem Chrome arbeiten: Es öffnet und liest die Seiten, die es braucht, und sendet, reicht ein oder ändert etwas nur auf den Seiten, die seine Card nennt. Es arbeitet in eigenen Tabs, und alles, was dein Ja braucht, wartet bei dir unter %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair the tafs extension with your phone and a taf can work in your Chrome: it opens and reads the sites it needs, and sends, submits or changes things only on the sites its Card names. It works in its own tabs, and anything that needs your yes waits for you in %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincula la extensión de tafs con tu teléfono y un taf podrá trabajar en tu Chrome: abre y lee los sitios que necesita, y solo envía, presenta o cambia cosas en los sitios que nombra su Card. Trabaja en sus propias pestañas, y todo lo que necesite tu sí te espera en %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seo tafsi laiendus oma telefoniga ja taf saab töötada sinu Chrome'is: see avab ja loeb vajalikke saite ning saadab, esitab või muudab midagi ainult saitidel, mida tema Card nimetab. See töötab oma kaartidel ja kõik, mis vajab sinu nõusolekut, ootab sind jaotises %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associez l'extension tafs à votre téléphone et un taf peut travailler dans votre Chrome : il ouvre et lit les sites dont il a besoin, et n'envoie, ne soumet ou ne modifie quelque chose que sur les sites que sa Card nomme. Il travaille dans ses propres onglets, et tout ce qui demande votre accord vous attend dans %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צמד את התוסף של tafs לטלפון שלך וה-taf יוכל לעבוד ב-Chrome שלך: הוא פותח וקורא את האתרים שהוא צריך, ושולח, מגיש או משנה משהו רק באתרים שה-Card שלו מציין. הוא עובד בלשוניות משלו, וכל דבר שדורש את אישורך ממתין לך ב-%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs एक्सटेंशन को अपने फ़ोन से जोड़ें, और कोई taf आपके Chrome में काम कर सकता है: यह ज़रूरी साइटें खोलता और पढ़ता है, और कुछ भेजता, जमा करता या बदलता सिर्फ़ उन साइटों पर है जिनका नाम उसका Card देता है। वह अपने ही टैब में काम करता है, और जिस चीज़ के लिए आपकी हाँ चाहिए वह %1$@ में आपका इंतज़ार करती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uparite proširenje tafs s telefonom i taf može raditi u vašem Chromeu: otvara i čita stranice koje su mu potrebne, a nešto šalje, predaje ili mijenja samo na stranicama koje navodi njegova Card. Radi u vlastitim karticama, a sve što treba vaše odobrenje čeka vas u %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Párosítsd a tafs bővítményt a telefonoddal, és egy taf dolgozhat a Chrome-odban: megnyitja és elolvassa a szükséges webhelyeket, de küldeni, benyújtani vagy módosítani csak azokon a webhelyeken tud, amelyeket a Card-ja megnevez. Saját lapokon dolgozik, és minden, ami a te jóváhagyásodat kéri, itt vár rád: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Զուգակցեք tafs-ի ընդլայնումը ձեր հեռախոսի հետ, և taf-ը կկարողանա աշխատել ձեր Chrome-ում. այն բացում և կարդում է իրեն անհրաժեշտ կայքերը, իսկ ինչ-որ բան ուղարկում, ներկայացնում կամ փոխում է միայն այն կայքերում, որոնք նշում է իր Card-ը։ Այն աշխատում է իր սեփական ներդիրներում, իսկ այն ամենը, ինչ ձեր համաձայնությունն է պահանջում, սպասում է ձեզ %1$@-ում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasangkan ekstensi tafs dengan ponsel Anda dan sebuah taf bisa bekerja di Chrome Anda: ia membuka dan membaca situs yang dibutuhkannya, dan mengirim, mengajukan, atau mengubah sesuatu hanya di situs yang disebutkan Card-nya. Ia bekerja di tab-nya sendiri, dan semua yang membutuhkan persetujuan Anda menunggu Anda di %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associa l'estensione di tafs al tuo telefono e un taf potrà lavorare nel tuo Chrome: apre e legge i siti che gli servono, e invia, inoltra o modifica qualcosa solo sui siti che la sua Card nomina. Lavora in schede proprie, e tutto ciò che richiede il tuo sì ti aspetta in %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs の拡張機能をスマートフォンとペアリングすると、taf があなたの Chrome で作業できます。必要なサイトを開いて読み、送信、提出、変更は Card に記載されたサイトでだけ行います。専用のタブで作業し、あなたの承認が必要なことは %1$@ で待ちます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დააწყვილეთ tafs-ის გაფართოება ტელეფონთან და taf იმუშავებს თქვენს Chrome-ში: ხსნის და კითხულობს საჭირო საიტებს, ხოლო რამეს აგზავნის, წარადგენს ან ცვლის მხოლოდ იმ საიტებზე, რომლებსაც მისი Card ასახელებს. ის საკუთარ ჩანართებში მუშაობს, ხოლო ყველაფერი, რასაც თქვენი თანხმობა სჭირდება, გელოდებათ %1$@-ში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ផ្គូផ្គងផ្នែកបន្ថែម tafs ជាមួយទូរសព្ទរបស់អ្នក នោះ taf អាចធ្វើការក្នុង Chrome របស់អ្នកបាន៖ វាបើក និងអានគេហទំព័រដែលវាត្រូវការ ហើយផ្ញើ ដាក់ស្នើ ឬផ្លាស់ប្ដូរអ្វីមួយតែលើគេហទំព័រដែល Card របស់វាដាក់ឈ្មោះប៉ុណ្ណោះ។ វាធ្វើការក្នុងផ្ទាំងរបស់វាផ្ទាល់ ហើយអ្វីៗដែលត្រូវការការយល់ព្រមពីអ្នក រង់ចាំអ្នកនៅក្នុង %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 확장 프로그램을 휴대전화와 페어링하면, taf가 내 Chrome에서 일할 수 있습니다. 필요한 사이트를 열고 읽으며, 보내기, 제출, 변경은 Card에 지정된 사이트에서만 합니다. 자체 탭에서 작업하며, 내 승인이 필요한 일은 %1$@에서 기다립니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຈັບຄູ່ສ່ວນຂະຫຍາຍ tafs ກັບໂທລະສັບຂອງທ່ານ ແລ້ວ taf ຈະເຮັດວຽກໃນ Chrome ຂອງທ່ານໄດ້: ມັນເປີດ ແລະ ອ່ານເວັບໄຊທີ່ຕ້ອງການ ແລະ ສົ່ງ, ຍື່ນ ຫຼື ປ່ຽນແປງສິ່ງໃດສະເພາະໃນເວັບໄຊທີ່ Card ຂອງມັນລະບຸໄວ້. ມັນເຮັດວຽກໃນແທັບຂອງມັນເອງ ແລະ ທຸກຢ່າງທີ່ຕ້ອງການຄວາມຍິນຍອມຈາກທ່ານຈະລໍຖ້າທ່ານຢູ່ໃນ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susiekite tafs plėtinį su telefonu ir taf galės dirbti jūsų Chrome: jis atidaro ir skaito reikiamas svetaines, o ką nors siunčia, pateikia ar keičia tik svetainėse, kurias nurodo jo Card. Jis dirba savo skirtukuose, o viskas, kam reikia jūsų pritarimo, laukia jūsų skiltyje %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savieno tafs paplašinājumu pārī ar savu tālruni, un taf varēs strādāt tavā Chrome: tas atver un lasa vajadzīgās vietnes, bet kaut ko sūta, iesniedz vai maina tikai vietnēs, ko nosauc tā Card. Tas strādā savās cilnēs, un viss, kam vajadzīgs tavs jā, gaida tevi sadaļā %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спарете го проширувањето на tafs со телефонот и еден taf може да работи во вашиот Chrome: ги отвора и чита сајтовите што му требаат, а испраќа, поднесува или менува нешто само на сајтовите што ги наведува неговата Card. Работи во свои јазичиња, а сè што бара вашето одобрение ве чека во %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs өргөтгөлийг утастайгаа хослуул, тэгвэл taf таны Chrome-д ажиллаж чадна: хэрэгтэй сайтуудаа нээж, уншина, ямар нэг зүйлийг зөвхөн өөрийн Card-ын нэрлэсэн сайтууд дээр илгээж, оруулж эсвэл өөрчилнө. Тэр өөрийн табуудад ажилладаг бөгөөд таны зөвшөөрөл шаардсан бүхэн %1$@-д таныг хүлээнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs एक्सटेन्सनलाई आफ्नो फोनसँग जोड्नुहोस्, अनि taf ले तपाईंको Chrome मा काम गर्न सक्छ: यसले चाहिएका साइट खोल्छ र पढ्छ, र केही पठाउने, पेस गर्ने वा बदल्ने काम यसको Card ले नाम दिएका साइटमा मात्र गर्छ। यसले आफ्नै ट्याबहरूमा काम गर्छ, र तपाईंको सहमति चाहिने सबै कुरा %1$@ मा तपाईंलाई पर्खिरहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel de tafs-extensie aan je telefoon en een taf kan in je Chrome werken: het opent en leest de sites die het nodig heeft, en verstuurt, dient in of wijzigt iets alleen op de sites die zijn Card noemt. Het werkt in eigen tabbladen, en alles wat jouw ja nodig heeft wacht op je in %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powiąż rozszerzenie tafs z telefonem, a taf będzie mógł pracować w Twoim Chrome: otwiera i czyta strony, których potrzebuje, a wysyła, przesyła lub zmienia coś tylko na stronach, które wymienia jego Card. Pracuje we własnych kartach, a wszystko, co potrzebuje Twojej zgody, czeka na Ciebie w %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associe a extensão do tafs ao seu telemóvel e um taf pode trabalhar no seu Chrome: abre e lê os sites de que precisa, e só envia, submete ou altera algo nos sites que o seu Card nomeia. Trabalha em separadores próprios, e tudo o que precise do seu sim espera por si em %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associe a extensão do tafs ao seu celular e um taf pode trabalhar no seu Chrome: ele abre e lê os sites de que precisa, e só envia, submete ou altera algo nos sites que o Card dele nomeia. Ele trabalha em abas próprias, e tudo o que precisa do seu sim espera por você em %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asociază extensia tafs cu telefonul tău și un taf poate lucra în Chrome-ul tău: deschide și citește site-urile de care are nevoie și trimite, depune sau modifică ceva doar pe site-urile pe care le numește Cardul său. Lucrează în filele lui, iar tot ce are nevoie de acordul tău te așteaptă în %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spárujte rozšírenie tafs s telefónom a taf môže pracovať vo vašom Chrome: otvára a číta weby, ktoré potrebuje, a niečo odosiela, podáva alebo mení len na weboch, ktoré uvádza jeho Card. Pracuje vo vlastných kartách a všetko, čo potrebuje váš súhlas, na vás čaká v časti %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seznanite razširitev tafs s telefonom in taf bo lahko delal v vašem Chromu: odpira in bere strani, ki jih potrebuje, kaj pošlje, odda ali spremeni pa samo na straneh, ki jih navaja njegova Card. Dela v svojih zavihkih, vse, kar potrebuje vaše soglasje, pa vas čaka v razdelku %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çiftoni zgjerimin e tafs me telefonin tuaj dhe një taf mund të punojë në Chrome-in tuaj: hap dhe lexon faqet që i duhen, dhe dërgon, paraqet ose ndryshon diçka vetëm në faqet që përmend Card e tij. Punon në skeda të veta, dhe çdo gjë që kërkon pëlqimin tuaj ju pret te %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uparite proširenje tafs s telefonom i taf može da radi u vašem Chromeu: otvara i čita sajtove koji su mu potrebni, a nešto šalje, podnosi ili menja samo na sajtovima koje navodi njegova Card. Radi u sopstvenim karticama, a sve što traži vaše odobrenje čeka vas u %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จับคู่ส่วนขยาย tafs กับโทรศัพท์ของคุณ แล้ว taf จะทำงานใน Chrome ของคุณได้ โดยเปิดและอ่านเว็บไซต์ที่ต้องใช้ และส่ง ยื่น หรือเปลี่ยนแปลงสิ่งใดเฉพาะบนเว็บไซต์ที่ Card ของมันระบุไว้ มันทำงานในแท็บของตัวเอง และทุกอย่างที่ต้องการความยินยอมจากคุณจะรอคุณอยู่ใน %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs giňeltmesini telefonyňyz bilen goşalaň, şonda taf Chrome-yňyzda işläp biler: gerek saýtlaryny açýar we okaýar, bir zady ibermegi, tabşyrmagy ýa-da üýtgetmegi bolsa diňe Card-ynyň atlandyrýan saýtlarynda edýär. Ol öz goýmalarynda işleýär we siziň razylygyňyz gerek bolan ähli zat %1$@ bölüminde size garaşýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs uzantısını telefonunla eşleştir; bir taf Chrome'unda çalışabilir: ihtiyaç duyduğu siteleri açıp okur, bir şey göndermeyi, sunmayı veya değiştirmeyi ise yalnızca Card'ının adını verdiği sitelerde yapar. Kendi sekmelerinde çalışır ve onayına ihtiyaç duyan her şey seni %1$@ bölümünde bekler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ایکسٹینشن کو اپنے فون سے جوڑیں، اور کوئی taf آپ کے Chrome میں کام کر سکتا ہے: یہ ضروری سائٹس کھولتا اور پڑھتا ہے، اور کچھ بھیجتا، جمع کرتا یا بدلتا صرف ان سائٹس پر ہے جن کا نام اس کا Card دیتا ہے۔ وہ اپنے ہی ٹیبز میں کام کرتا ہے، اور جس چیز کے لیے آپ کی ہاں چاہیے وہ %1$@ میں آپ کا انتظار کرتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép đôi tiện ích tafs với điện thoại của bạn và một taf có thể làm việc trong Chrome của bạn: nó mở và đọc các trang cần thiết, và chỉ gửi, nộp hoặc thay đổi thứ gì đó trên các trang mà Card của nó nêu tên. Nó làm việc trong các tab riêng, và mọi việc cần bạn đồng ý đều chờ bạn ở %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將 tafs 擴充功能與您的手機配對，taf 就能在您的 Chrome 中工作：它會開啟並閱讀所需的網站，但只會在其 Card 列出的網站上傳送、提交或變更內容。它在自己的分頁中工作，任何需要您同意的事都會在 %1$@ 等您處理。"
           }
         }
       }

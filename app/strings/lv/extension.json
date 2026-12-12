@@ -107,6 +107,7 @@
   "extension.pair_title": "Savieno šo Chrome pārī ar tālruni",
   "extension.pair_waiting": "Tagad apstiprini tālrunī.",
   "extension.paired_body": "Tavi taf var izmantot šo Chrome tikai vietnēs, ko uzskaita savienojums. Riskantos soļus apstiprini tālrunī.",
+  "extension.paired_body_full": "Tavi taf šajā Chrome var atvērt un lasīt lielāko daļu vietņu, nekad finanšu, pieaugušajiem paredzētas vai pirātiskas vietnes vai paroļu pārvaldniekus. E-pasta, veselības un valsts iestāžu vietnes, pierakstīšanās lapas un administrēšanas konsoles tikai tur, kur to Card tās nosauc. Tie rīkojas tikai tur, kur atļauj to Card. Riskantos soļus apstiprini tālrunī.",
   "extension.paired_title": "Savienots pārī kā {name}",
   "extension.paused_failures": "Iepauzēts pēc trim neizdevušamies soļiem pēc kārtas.",
   "extension.paused_no_progress": "Iepauzēts: viens un tas pats solis divreiz pēc kārtas neko nemainīja.",

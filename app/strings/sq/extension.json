@@ -104,6 +104,7 @@
   "extension.pair_title": "Çiftoni këtë Chrome me telefonin tuaj",
   "extension.pair_waiting": "Tani konfirmoni në telefon.",
   "extension.paired_body": "Tafs tuaj mund ta përdorin këtë Chrome vetëm në faqet që rendit një lidhje. Hapat e rrezikshëm i miratoni në telefon.",
+  "extension.paired_body_full": "Tafs tuaj mund të hapin dhe të lexojnë shumicën e faqeve në këtë Chrome, kurrë faqe financiare, për të rritur apo pirate, as menaxherë fjalëkalimesh. Sajtet e postës, shëndetit dhe qeverisë, faqet e hyrjes dhe konsolat e administrimit vetëm aty ku i përmend Card e tyre. Veprojnë vetëm aty ku e lejon Card e tyre. Hapat e rrezikshëm i miratoni në telefon.",
   "extension.paired_title": "U çiftua si {name}",
   "extension.paused_failures": "Pezulluar pas tri hapash radhazi që nuk funksionuan.",
   "extension.paused_no_progress": "Pezulluar: i njëjti hap nuk ndryshoi asgjë dy herë radhazi.",

@@ -157,6 +157,7 @@
   "pair_title": { "message": "Associer ce Chrome à votre téléphone" },
   "pair_waiting": { "message": "Confirmez maintenant sur votre téléphone." },
   "paired_body": { "message": "Vos tafs ne peuvent utiliser ce Chrome que sur les sites qu'une connexion indique. Vous approuvez les étapes risquées sur votre téléphone." },
+  "paired_body_full": { "message": "Vos tafs peuvent ouvrir et lire la plupart des sites dans ce Chrome, jamais les sites financiers, pour adultes ou pirates, ni les gestionnaires de mots de passe. Les sites de messagerie, de santé et administratifs, les pages de connexion et les consoles d'administration seulement là où leur Card les nomme. Ils n'agissent que là où leur Card le permet. Vous approuvez les étapes risquées sur votre téléphone." },
   "paired_title": { "message": "Associé en tant que $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Mettre en pause" },
   "paused_failures": { "message": "En pause après trois étapes de suite qui n'ont pas marché." },

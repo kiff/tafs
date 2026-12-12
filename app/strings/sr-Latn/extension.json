@@ -107,6 +107,7 @@
   "extension.pair_title": "Povežite ovaj Chrome sa telefonom",
   "extension.pair_waiting": "Sada potvrdite na telefonu.",
   "extension.paired_body": "Vaši tafovi mogu da koriste ovaj Chrome samo na sajtovima koje navodi veza. Rizične korake odobravate na telefonu.",
+  "extension.paired_body_full": "Vaši tafovi mogu u ovom Chromeu da otvaraju i čitaju većinu sajtova, nikada finansijske sajtove, sajtove za odrasle ili piratske sajtove ni menadžere lozinki. Sajtove za poštu, zdravlje i državne organe, stranice za prijavu i administratorske konzole samo tamo gde ih njihova Card navodi. Deluju samo tamo gde to njihova Card dozvoljava. Rizične korake odobravate na telefonu.",
   "extension.paired_title": "Upareno kao {name}",
   "extension.paused_failures": "Pauzirano nakon tri uzastopna neuspela koraka.",
   "extension.paused_no_progress": "Pauzirano: isti korak dvaput zaredom nije ništa promenio.",

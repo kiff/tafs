@@ -104,6 +104,7 @@
   "extension.pair_title": "Párosítsd ezt a Chrome-ot a telefonoddal",
   "extension.pair_waiting": "Most erősítsd meg a telefonodon.",
   "extension.paired_body": "A tafjaid ezt a Chrome-ot csak azokon az oldalakon használhatják, amelyeket egy kapcsolat felsorol. A kockázatos lépéseket a telefonodon hagyod jóvá.",
+  "extension.paired_body_full": "A tafjaid ebben a Chrome-ban a legtöbb webhelyet megnyithatják és elolvashatják, pénzügyi, felnőtt vagy kalóz webhelyeket és jelszókezelőket soha. Levelezési, egészségügyi és kormányzati webhelyeket, bejelentkezési oldalakat és adminkonzolokat csak ott, ahol a Card-juk megnevezi őket. Csak ott cselekszenek, ahol a Card-juk engedi. A kockázatos lépéseket a telefonodon hagyod jóvá.",
   "extension.paired_title": "Párosítva mint {name}",
   "extension.paused_failures": "Szüneteltetve három egymás utáni sikertelen lépés után.",
   "extension.paused_no_progress": "Szüneteltetve: ugyanaz a lépés kétszer egymás után sem változtatott semmit.",

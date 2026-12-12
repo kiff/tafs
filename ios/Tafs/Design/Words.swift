@@ -1333,8 +1333,30 @@ enum Words {
         static var yourTaf: String { Words.line("chat.your_taf") }
     }
     enum Chrome {
+        /// sign in
+        static var actSignIn: String { Words.line("chrome.act_sign_in") }
+        /// submit or change
+        static var actSubmit: String { Words.line("chrome.act_submit") }
+        /// upload files
+        static var actUpload: String { Words.line("chrome.act_upload") }
+        /// Allow on {host}
+        static func askAllow(host: String) -> String { Words.line("chrome.ask_allow", host) }
+        /// If you allow it, {host} is added to this Card's sites for this kind of step, and you can remove it from the Card any time.
+        static func askBody(host: String) -> String { Words.line("chrome.ask_body", host) }
+        /// {taf} wants to sign in on {host}, which this Card doesn't name.
+        static func askSignIn(taf: String, host: String) -> String { Words.line("chrome.ask_sign_in", taf, host) }
+        /// {taf} wants to submit or change something on {host}, which this Card doesn't name.
+        static func askSubmit(taf: String, host: String) -> String { Words.line("chrome.ask_submit", taf, host) }
+        /// {taf} wants to upload a file to {host}, which this Card doesn't name.
+        static func askUpload(taf: String, host: String) -> String { Words.line("chrome.ask_upload", taf, host) }
         /// {browser} on {system}
         static func browserOn(browser: String, system: String) -> String { Words.line("chrome.browser_on", browser, system) }
+        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. It sends, submits or changes things only on {sites}, within its Card. Anywhere else, it asks you first.
+        static func cardApproval(sites: String) -> String { Words.line("chrome.card_approval", sites) }
+        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. Mail, health, government, sign-in and admin console pages only where this Card names them. Before it sends, submits or changes anything, it asks you first.
+        static var cardApprovalReads: String { Words.line("chrome.card_approval_reads") }
+        /// This Card also names {sites} for reading only.
+        static func cardReadOnlySites(sites: String) -> String { Words.line("chrome.card_read_only_sites", sites) }
         /// In Chrome, open the tafs extension and type this code. It works for 10 minutes.
         static var codeBody: String { Words.line("chrome.code_body") }
         /// Type this code in Chrome
@@ -1345,10 +1367,14 @@ enum Words {
         static var expired: String { Words.line("chrome.expired") }
         /// Your tafs can use a paired Chrome only on the sites a connection lists, and you approve risky steps here.
         static var footer: String { Words.line("chrome.footer") }
+        /// In a paired Chrome your tafs can open and read most sites, and send, submit or change things only where their Card allows. You approve risky steps here.
+        static var footerFull: String { Words.line("chrome.footer_full") }
         /// In the basket
         static var heldBasket: String { Words.line("chrome.held_basket") }
         /// In {name}
         static func heldIn(name: String) -> String { Words.line("chrome.held_in", name) }
+        /// {taf} made a link to {host}/{path_start}… on a site this Card doesn't name, so it didn't open it.
+        static func heldMadeLink(taf: String, host: String, pathStart: String) -> String { Words.line("chrome.held_made_link", taf, host, pathStart) }
         /// On the page
         static var heldPage: String { Words.line("chrome.held_page") }
         /// Name
@@ -1465,6 +1491,8 @@ enum Words {
         static var shotOpen: String { Words.line("chrome.shot_open") }
         /// Before this step
         static var shotTitle: String { Words.line("chrome.shot_title") }
+        /// {site} ({acts})
+        static func siteActs(site: String, acts: String) -> String { Words.line("chrome.site_acts", site, acts) }
         /// Use another Chrome
         static var `switch`: String { Words.line("chrome.switch") }
         /// Move this connection to {name}
@@ -3169,6 +3197,8 @@ enum Words {
     enum Help {
         /// Pair the tafs extension with your phone and a taf can work in your Chrome, only on the sites you allow. It works in its own tabs, and anything that needs your yes waits for you in {needs_you}.
         static func chromeLead(needsYou: String) -> String { Words.line("help.chrome_lead", needsYou) }
+        /// Pair the tafs extension with your phone and a taf can work in your Chrome: it opens and reads the sites it needs, and sends, submits or changes things only on the sites its Card names. It works in its own tabs, and anything that needs your yes waits for you in {needs_you}.
+        static func chromeLeadFull(needsYou: String) -> String { Words.line("help.chrome_lead_full", needsYou) }
         /// {account} › {chrome} lists your Chromes and what each one is used for. Unpairing a Chrome ends its connections.
         static func chromeManage(account: String, chrome: String) -> String { Words.line("help.chrome_manage", account, chrome) }
         /// tafs can work in your Chrome

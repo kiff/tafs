@@ -157,6 +157,7 @@
   "pair_title": { "message": "Spárujte tento Chrome s telefonem" },
   "pair_waiting": { "message": "Nyní potvrďte v telefonu." },
   "paired_body": { "message": "Vaše tafy mohou tento Chrome používat jen na stránkách, které uvádí připojení. Riskantní kroky schvalujete v telefonu." },
+  "paired_body_full": { "message": "Vaše tafy mohou v tomto Chrome otevírat a číst většinu webů, nikdy finanční weby, weby pro dospělé nebo pirátské weby ani správce hesel. Weby pošty, zdravotnictví a úřadů, přihlašovací stránky a administrátorské konzole jen tam, kde je jejich Card uvádí. Jednají jen tam, kde to jejich Card dovoluje. Riskantní kroky schvalujete v telefonu." },
   "paired_title": { "message": "Spárováno jako $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pozastavit" },
   "paused_failures": { "message": "Pozastaveno po třech nepovedených krocích za sebou." },

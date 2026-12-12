@@ -104,6 +104,7 @@
   "extension.pair_title": "Dieses Chrome mit deinem Handy koppeln",
   "extension.pair_waiting": "Bestätige jetzt auf deinem Handy.",
   "extension.paired_body": "Deine tafs können dieses Chrome nur auf den Websites nutzen, die eine Verbindung nennt. Riskante Schritte genehmigst du am Handy.",
+  "extension.paired_body_full": "Deine tafs können in diesem Chrome die meisten Websites öffnen und lesen, nie Finanz-, Erwachsenen- oder Raubkopie-Websites oder Passwortmanager. E-Mail-, Gesundheits- und Behörden-Websites, Anmeldeseiten und Admin-Konsolen nur, wo ihre Card sie nennt. Sie handeln nur, wo ihre Card es erlaubt. Riskante Schritte genehmigst du am Handy.",
   "extension.paired_title": "Gekoppelt als {name}",
   "extension.paused_failures": "Pausiert, nachdem drei Schritte nacheinander nicht geklappt haben.",
   "extension.paused_no_progress": "Pausiert: derselbe Schritt hat zweimal hintereinander nichts verändert.",
