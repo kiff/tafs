@@ -19,6 +19,11 @@ enum ChromePairing {
     static let phoneProofLabel = "tafs-chrome/phone/v1"
     /// What the phone signs when the owner approves a browser grant: its sites, and each sensitive site allowed by name.
     static let sitesLabel = "tafs-chrome/sites/v1"
+    /// The Card-limits statement (docs/chrome.md, "Crypto"): `{chrome_id, grant, scope, sites}`, where `full` lets the taf open and
+    /// read any public site but the blocked ones, and `sites` are the Card's named sites, where it may act. v1 stays for a listed grant.
+    static let sitesV2Label = "tafs-chrome/sites/v2"
+    /// A v2 statement's scope: `full` (any site to read, the named ones to act on) or `listed` (only the named ones).
+    enum SitesScope: String { case full, listed }
     static let sensitiveLabel = "tafs-chrome/sensitive/v1"
 
     /// A new secret, from the system's random source.
@@ -139,6 +144,14 @@ enum ChromePairing {
     /// `{chrome_id, grant, sites}`. The extension runs a step only on sites inside them (`protocol.checkSites`).
     static func sitesBytes(chromeID: String, grant: String, sites: [String]) throws -> Data {
         try labelled(sitesLabel, .object(["chrome_id": .string(chromeID), "grant": .string(grant), "sites": .array(sites.map { .string($0) })]))
+    }
+
+    /// The bytes of a v2 sites statement: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope, sites}`. A `listed` one with no site is
+    /// refused (nothing is signed over an open list); a `full` one may name none, for a job that only reads.
+    static func sitesV2Bytes(chromeID: String, grant: String, scope: SitesScope, sites: [String]) throws -> Data {
+        guard !chromeID.isEmpty, !grant.isEmpty, scope == .full || !sites.isEmpty else { throw PlanqueClient.PlanqueError.digestMismatch }
+        return try labelled(sitesV2Label, .object(["chrome_id": .string(chromeID), "grant": .string(grant),
+                                                   "scope": .string(scope.rawValue), "sites": .array(sites.map { .string($0) })]))
     }
 
     /// The bytes the phone signs to allow one sensitive site for one grant on one paired Chrome: label ‖ 0x00 ‖ JCS of

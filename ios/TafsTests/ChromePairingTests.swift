@@ -176,6 +176,22 @@ final class ChromePairingTests: XCTestCase {
                           try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites), "another site list is other bytes")
     }
 
+    /// The Card-limits statement, v2: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope, sites}`, over the same grant as the v1
+    /// vector. The expected bytes were made apart from the app (JCS by sorted keys), the way that reproduces the v1 vector.
+    func testTheCardLimitsStatementSignsScopeAndTheNamedSites() throws {
+        let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
+        func bytes(_ scope: ChromePairing.SitesScope, _ sites: [String]) throws -> String {
+            ChromePairing.base64URL(try ChromePairing.sitesV2Bytes(chromeID: g.chromeId, grant: g.grant, scope: scope, sites: sites))
+        }
+        XCTAssertEqual(try bytes(.full, g.sites), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6WyJzaG9wLmV4YW1wbGUiLCJwYXlwYWwuY29tIl19")
+        XCTAssertEqual(try bytes(.full, []), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119", "full may name no site: a job that only reads")
+        XCTAssertEqual(try bytes(.listed, g.sites), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6Imxpc3RlZCIsInNpdGVzIjpbInNob3AuZXhhbXBsZSIsInBheXBhbC5jb20iXX0")
+        XCTAssertThrowsError(try bytes(.listed, []), "a listed statement never signs an open list")
+        XCTAssertNotEqual(try bytes(.full, g.sites), try bytes(.listed, g.sites), "the scope is signed")
+        XCTAssertNotEqual(try bytes(.full, g.sites), ChromePairing.base64URL(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites)),
+                          "v2 is never v1's bytes: an extension that knows only v1 refuses it")
+    }
+
     /// `chrome_sites_sig`: the phone signs exactly the extension's bytes for the grant's sites (vectors/chrome-grant.json), and
     /// sends the signature as raw r‖s that the extension's check accepts.
     func testAnExtensionGrantIsApprovedWithTheSignatureOverItsSites() throws {
