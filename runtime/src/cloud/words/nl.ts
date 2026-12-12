@@ -795,6 +795,7 @@ export const nl: Words = {
   record_export_order: "De laatste dag ligt vóór de eerste. Kies de dagen opnieuw.",
   record_export_days: (max) => `Een export mag hoogstens ${max} dagen beslaan. Kies minder dagen.`,
   record_export_too_big: "Er is op die dagen te veel gebeurd voor één export. Exporteer minder dagen tegelijk.",
+  chats_export_too_many: "Je hebt te veel chats met één taf om ze allemaal tegelijk te exporteren, dus er is niets geëxporteerd. Neem contact op met support.",
   next_reconnect: "Opnieuw koppelen",
   next_try_later: "Probeer het later opnieuw: de app was bezet of onbereikbaar",
   next_ask_coach: "Coach vragen het taf te wijzigen",

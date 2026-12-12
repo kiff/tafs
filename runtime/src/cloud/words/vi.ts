@@ -790,6 +790,7 @@ export const vi: Words = {
   record_export_order: "Ngày cuối nằm trước ngày đầu. Hãy chọn lại các ngày.",
   record_export_days: (max) => `Một lần xuất có thể gồm tối đa ${max} ngày. Hãy chọn ít ngày hơn.`,
   record_export_too_big: "Có quá nhiều việc trong những ngày đó cho một lần xuất. Hãy xuất ít ngày hơn mỗi lần.",
+  chats_export_too_many: "Bạn có quá nhiều cuộc trò chuyện với một taf nên không thể xuất tất cả cùng lúc, vì vậy không có gì được xuất. Hãy liên hệ bộ phận hỗ trợ.",
   next_reconnect: "Kết nối lại",
   next_try_later: "Hãy thử lại sau: ứng dụng đang bận hoặc ngừng hoạt động",
   next_ask_coach: "Nhờ Coach thay đổi taf",

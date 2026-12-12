@@ -5809,7 +5809,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
     const listed = await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, EXPORT.sessionsPerTaf, mine, true));
     // An export is complete or it isn't given: a list at the cap may have left chats out.
-    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`);
+    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`, { code: "export_too_many_chats" });
     const sessions = listed.filter((s): s is Session & { kind: "chat" | "trial" } => (s.kind === "chat" || s.kind === "trial") && s.owner === mine);
     // The taf's items as kept, each with its earlier versions, only for someone who can list the taf (its page's gate,
     // as itemsRoute has it): never a taf the person can't open. One written while the taf could read someone else's
@@ -10895,6 +10895,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
+  // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
+  if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
   // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
   if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };

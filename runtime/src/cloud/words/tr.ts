@@ -790,6 +790,7 @@ export const tr: Words = {
   record_export_order: "Son gün ilk günden önce. Günleri yeniden seçin.",
   record_export_days: (max) => `Bir dışa aktarma en fazla ${max} günü kapsayabilir. Daha az gün seçin.`,
   record_export_too_big: "O günlerde tek bir dışa aktarma için çok fazla şey oldu. Bir seferde daha az gün aktarın.",
+  chats_export_too_many: "Bir taf ile çok fazla sohbetiniz var ve hepsi tek seferde dışa aktarılamıyor, bu yüzden hiçbir şey dışa aktarılmadı. Destekle iletişime geçin.",
   next_reconnect: "Yeniden bağlayın",
   next_try_later: "Daha sonra yeniden deneyin: uygulama meşguldü veya kapalıydı",
   next_ask_coach: "Coach'tan taf'ı değiştirmesini isteyin",

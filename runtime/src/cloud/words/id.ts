@@ -790,6 +790,7 @@ export const id: Words = {
   record_export_order: "Hari terakhir sebelum hari pertama. Pilih ulang harinya.",
   record_export_days: (max) => `Ekspor paling banyak mencakup ${max} hari. Pilih lebih sedikit hari.`,
   record_export_too_big: "Terlalu banyak yang terjadi pada hari-hari itu untuk satu ekspor. Ekspor lebih sedikit hari sekaligus.",
+  chats_export_too_many: "Anda punya terlalu banyak chat dengan satu taf untuk diekspor sekaligus, jadi tidak ada yang diekspor. Hubungi dukungan.",
   next_reconnect: "Hubungkan lagi",
   next_try_later: "Coba lagi nanti: aplikasi sedang sibuk atau mati",
   next_ask_coach: "Minta Coach mengubah taf",

@@ -790,6 +790,7 @@ export const hr: Words = {
   record_export_order: "Posljednji dan je prije prvog. Ponovno odaberite dane.",
   record_export_days: (max) => `Izvoz može obuhvatiti najviše ${max} dana. Odaberite manje dana.`,
   record_export_too_big: "Tih se dana dogodilo previše za jedan izvoz. Izvezite manje dana odjednom.",
+  chats_export_too_many: "Imate previše razgovora s jednim tafom da biste ih izvezli sve odjednom, pa ništa nije izvezeno. Obratite se podršci.",
   next_reconnect: "Poveži ponovno",
   next_try_later: "Pokušajte ponovno kasnije: aplikacija je bila zauzeta ili nedostupna",
   next_ask_coach: "Zamolite Coacha da promijeni taf",

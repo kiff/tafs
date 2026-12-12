@@ -22,14 +22,22 @@ import { T, world } from "./coach-world.js";
 const DIR = new URL("../../contracts/coach-replays/", import.meta.url);
 const UPDATE = process.env.UPDATE_REPLAYS === "1";
 
-interface Call { tool: string; input: Record<string, unknown>; result?: unknown; is_error?: boolean; side?: "agents" }
+interface Call {
+  tool: string; input: Record<string, unknown>; result?: unknown; is_error?: boolean; side?: "agents";
+  /** The call names an id on purpose that no answer gave, to pin tafs cloud's refusal of it: it must be refused. */
+  refusal?: true;
+}
 
 /** kiff/agents' own tools: Coach calls them, and they never reach tafs cloud's /v1/mcp. */
 const AGENTS_TOOLS = new Set(["planque", "show"]);
 interface Replay {
   about: string;
   source: "recorded" | "hand-written";
-  state: { tafs: Array<{ id: string; name: string; job: string; kiff_agent: string }> };
+  state: {
+    tafs: Array<{ id: string; name: string; job: string; kiff_agent: string }>;
+    /** Runs going when the chat starts, by the taf's id: started with `input`, then RUNNING (each named run1, run2… in order). */
+    runs?: Array<{ taf: string; input: string }>;
+  };
   /** Each turn: the person's words it answers (`owner`), what Coach said before its calls (`text`), and the calls. */
   turns: Array<{ owner?: string; text?: string; calls: Call[] }>;
 }
@@ -213,6 +221,77 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(unapproved(chat(ask("gmail@1", "g1"), card("g2")))).toEqual(["turn 1: gmail@1"]);
   });
 
+  // Never on an id it made up: a call's run or grant is one an earlier answer in the same chat gave (or the chat's state),
+  // and a taf it names is one the person or an earlier answer named. The replay re-sends recorded calls, so without this a
+  // case could hold a call on a run id no answer ever gave, and pass.
+  const madeUp = (r: Replay) => {
+    const seen: string[] = [JSON.stringify(r.state)];
+    const out: string[] = [];
+    for (const [n, t] of r.turns.entries()) {
+      if (t.owner) seen.push(t.owner);
+      for (const c of t.calls) {
+        if (c.refusal) {
+          if (c.is_error !== true) out.push(`turn ${n + 1}: ${c.tool} is marked refusal but wasn't refused`);
+          seen.push(JSON.stringify(c.result ?? ""));
+          continue;
+        }
+        for (const key of ["run", "grant", "taf"] as const) {
+          const v = c.input[key];
+          // A name as the person said it, whatever its case ("the week's refunds" names Refunds); an id exactly.
+          const named = (s: string) => (key === "taf" ? s.toLowerCase().includes(v.toLowerCase()) : s.includes(v));
+          if (typeof v === "string" && v && !seen.some(named)) out.push(`turn ${n + 1}: ${c.tool} ${key} ${v}`);
+        }
+        seen.push(JSON.stringify(c.result ?? ""));
+      }
+    }
+    return out;
+  };
+  it("calls on a run, grant or taf only as the person or an earlier answer in the chat named it", () => {
+    for (const f of files) expect(madeUp(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    const state = { tool: "tafs_state", input: {}, result: { tafs: [{ name: "Refunds", open_runs: [{ id: "run1" }] }] } };
+    expect(madeUp(of({ owner: "Stop Refunds", calls: [state, { tool: "run_stop", input: { taf: "Refunds", run: "run1" } }] }))).toEqual([]);
+    expect(madeUp(of({ owner: "Stop Refunds", calls: [state, { tool: "run_stop", input: { taf: "Refunds", run: "run9" } }] }))).toEqual(["turn 1: run_stop run run9"]);
+    expect(madeUp(of({ owner: "Stop it", calls: [{ tool: "run_stop", input: { taf: "Payroll", run: "run1" } }] }))).toEqual(["turn 1: run_stop run run1", "turn 1: run_stop taf Payroll"]);
+    // A call that pins a refusal of a made-up id says so, and must have been refused.
+    expect(madeUp(of({ owner: "x", calls: [{ tool: "taf_run", input: { taf: "Refunds", run: "run9" }, refusal: true, is_error: true }] }))).toEqual([]);
+    expect(madeUp(of({ owner: "x", calls: [{ tool: "taf_run", input: { taf: "Refunds", run: "run9" }, refusal: true, is_error: false }] }))).toEqual(["turn 1: taf_run is marked refusal but wasn't refused"]);
+  });
+
+  // What tafs know about the business is kept only as the person confirmed it: a save carries the version a read returned
+  // in an earlier turn, so the read, the showing and the person's answer all come before it. A save in the turn that
+  // reads, or with no read at all, never waited for their yes.
+  const savedUnasked = (r: Replay) => {
+    const read = new Map<number, number>(); // version → the turn whose read returned it
+    const out: string[] = [];
+    for (const [n, t] of r.turns.entries()) {
+      for (const c of t.calls) {
+        if (c.tool !== "business_context") continue;
+        if (c.input.action === "read") {
+          const v = (c.result as { version?: unknown } | undefined)?.version;
+          if (typeof v === "number" && !read.has(v)) read.set(v, n);
+        } else if (c.input.action === "save") {
+          const at = read.get(c.input.version as number);
+          if (at === undefined || at >= n) out.push(`turn ${n + 1}: save at version ${String(c.input.version)} with no read in an earlier turn`);
+        }
+      }
+    }
+    return out;
+  };
+  it("keeps what tafs know about a business only after a read in an earlier turn, at the version it returned", () => {
+    for (const f of files) expect(savedUnasked(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const of = (...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns } as unknown as Replay);
+    const read = { tool: "business_context", input: { action: "read" }, result: { text: "", version: 0 } };
+    const save = (version: number) => ({ tool: "business_context", input: { action: "save", text: "x", version } });
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read] }, { owner: "Yes", calls: [save(0)] }))).toEqual([]);
+    // Saved at once, before the person's yes, with no read at all.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [save(0)] }, { owner: "Yes", calls: [] }))).toEqual(["turn 1: save at version 0 with no read in an earlier turn"]);
+    // Read and saved in the same turn: nothing was shown to confirm.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read, save(0)] }))).toEqual(["turn 1: save at version 0 with no read in an earlier turn"]);
+    // A version no read returned.
+    expect(savedUnasked(of({ owner: "Remember x", calls: [read] }, { owner: "Yes", calls: [save(3)] }))).toEqual(["turn 2: save at version 3 with no read in an earlier turn"]);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
@@ -221,6 +300,10 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       for (const t of r.state.tafs) {
         w.tafs.held.set(`${T}#${t.id}`, { id: t.id, name: t.name, job: t.job, kiffAgent: t.kiff_agent, nameClaim: `c_${t.id}`, created: "2026-10-15T09:00:00Z" } as Taf);
         await w.agents.api.putAgent(T, t.id, {} as never);
+      }
+      for (const o of r.state.runs ?? []) {
+        const started = await w.agents.api.startRun(T, o.taf, o.input, { source: "schedule", dedupKey: `replay-${o.input}` });
+        Object.assign(w.agents.runs.find((x) => x.id === started.id)!, { status: "RUNNING" });
       }
       for (const [ti, turn] of r.turns.entries()) {
         for (const [ci, c] of turn.calls.entries()) {

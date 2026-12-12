@@ -893,6 +893,7 @@ export const en = {
   record_export_order: "The last day is before the first. Choose the days again.",
   record_export_days: (max: number) => `An export can cover up to ${max} days. Choose fewer days.`,
   record_export_too_big: "Too much happened on those days for one export. Export fewer days at a time.",
+  chats_export_too_many: "You have too many chats with one taf to export them all at once, so nothing was exported. Contact support.",
   next_reconnect: "Connect it again",
   next_try_later: "Try again later: the app was busy or down",
   next_ask_coach: "Ask Coach to change the taf",

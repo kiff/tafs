@@ -790,6 +790,7 @@ export const lv: Words = {
   record_export_order: "Pēdējā diena ir pirms pirmās. Izvēlies dienas vēlreiz.",
   record_export_days: (max) => `Eksports var aptvert ne vairāk kā ${max} dienas. Izvēlies mazāk dienu.`,
   record_export_too_big: "Tajās dienās notika par daudz vienam eksportam. Eksportē mazāk dienu vienā reizē.",
+  chats_export_too_many: "Tev ir pārāk daudz tērzēšanu ar vienu taf, lai tās visas eksportētu vienā reizē, tāpēc nekas netika eksportēts. Sazinies ar atbalsta dienestu.",
   next_reconnect: "Pievienot vēlreiz",
   next_try_later: "Mēģini vēlāk: lietotne bija aizņemta vai nedarbojās",
   next_ask_coach: "Palūdz Coach mainīt taf",
