@@ -9,6 +9,7 @@
     "voice.call.minimize",
     "voice.call.mute",
     "voice.call.muted",
-    "voice.call.unmute"
+    "voice.call.unmute",
+    "watch.talk_line"
   ]
 }
