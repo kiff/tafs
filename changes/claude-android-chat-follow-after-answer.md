@@ -1,1 +1,0 @@
-- Android: answering a held call in a taf's chat follows to what the taf writes next, and "Jump to the latest" sits just above the message box beside Talk.

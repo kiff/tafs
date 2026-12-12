@@ -1,2 +1,5 @@
 - **Android 1.87.0 (187):** the next internal build. A muted call stays on, the call's voice is louder on the speaker, and TalkBack names the button that makes a call small.
-- **Wear OS 0.4.13 (400,000,018), with Android 187:** Talk from the wrist is on. A call starts only with the phone near, now checked on the phone's side too. 187 also carries the data download's fresh link and its tested rules, and saved sign-ins behind sealed fill's switch.
+- **Wear OS 0.4.13 (400,000,018), with Android 187:** Talk from the wrist is on. With the phone near, the phone starts a call to a taf and hands the watch that call's ticket alone, and the watch carries the call on its own connection; the phone now checks that the watch is near too ([docs/watch-wear.md](docs/watch-wear.md)). A call's session is one shared module, `android/voice`, carried by the phone and the watch.
+- Android: answering a held call in a taf's chat follows to what the taf writes next, and "Jump to the latest" sits just above the message box beside Talk.
+- Android: Download my data takes the newest link at the tap, says "didn't download" when a download stops, and asks for space only when the file couldn't be written; Export my chats and Download my data name this device ("phone" or "tablet").
+- Android: saved sign-ins in Account, behind sealed fill's switch.

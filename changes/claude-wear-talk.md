@@ -1,2 +1,0 @@
-- Wear OS: Talk from the wrist is built and off, behind one switch: with the phone near, the phone starts a call to a taf and hands the watch that call's ticket alone, and the watch carries the call on its own connection ([docs/watch-wear.md](docs/watch-wear.md)).
-- Android: a call's session is one shared module, `android/voice`, carried by the phone and the watch; the phone's calls are unchanged.
