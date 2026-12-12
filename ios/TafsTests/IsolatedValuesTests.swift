@@ -36,6 +36,8 @@ final class IsolatedValuesTests: XCTestCase {
         XCTAssertEqual(Eyebrow.caps("straße", locale: Words.locale(for: "de")), "STRASSE")
         XCTAssertEqual(Eyebrow.caps("გელოდებათ", locale: Words.locale(for: "ka")), "გელოდებათ", "Georgian stays as written")
         XCTAssertEqual(Eyebrow.caps("მისი Card", locale: Words.locale(for: "ka")), "მისი CARD", "a Latin name still goes to capitals")
+        XCTAssertEqual(Eyebrow.caps("taf-ის", locale: Words.locale(for: "ka")), "TAF-ის")
+        XCTAssertEqual(Eyebrow.caps("ელოდება", locale: Words.locale(for: "ka")), "ელოდება", "never Mtavruli")
     }
 
     /// The ko preview: a section's small heading in Korean or Japanese keeps the plain face, untracked, so its words
