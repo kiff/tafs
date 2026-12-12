@@ -104,7 +104,7 @@
   "extension.pair_title": "Deze Chrome aan je telefoon koppelen",
   "extension.pair_waiting": "Bevestig nu op je telefoon.",
   "extension.paired_body": "Je tafs kunnen deze Chrome alleen gebruiken op de sites die een koppeling noemt. Riskante stappen keur je goed op je telefoon.",
-  "extension.paired_body_full": "Je tafs kunnen in deze Chrome de meeste sites openen en lezen. Financiële sites, sites voor volwassenen of piraterij en wachtwoordbeheerders alleen als je er een bij naam toestaat op je telefoon, en nooit inlogpagina's of beheerconsoles. Mail-, gezondheids- en overheidssites alleen waar hun Card ze noemt. Ze handelen alleen waar hun Card het toestaat. Riskante stappen keur je goed op je telefoon.",
+  "extension.paired_body_full": "Je tafs kunnen in deze Chrome de meeste sites openen en lezen. Financiële sites, sites voor volwassenen of piraterij en wachtwoordbeheerders alleen als je er een bij naam toestaat op je telefoon, en nooit inlogpagina's van accounts of beheerconsoles, zoals die van Google, Microsoft of Apple. Mail-, gezondheids- en overheidssites alleen waar hun Card ze noemt. Ze handelen alleen waar hun Card het toestaat. Riskante stappen keur je goed op je telefoon.",
   "extension.paired_title": "Gekoppeld als {name}",
   "extension.paused_failures": "Gepauzeerd nadat drie stappen achter elkaar niet lukten.",
   "extension.paused_no_progress": "Gepauzeerd: dezelfde stap veranderde twee keer achter elkaar niets.",

@@ -1351,9 +1351,9 @@ enum Words {
         static func askUpload(taf: String, host: String) -> String { Words.line("chrome.ask_upload", taf, host) }
         /// {browser} on {system}
         static func browserOn(browser: String, system: String) -> String { Words.line("chrome.browser_on", browser, system) }
-        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens sign-in or admin console pages. Mail, health and government pages only where this Card names them. It sends, submits or changes things only on {sites}, within its Card. Anywhere else, it asks you first.
+        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens account sign-in pages or admin consoles, such as Google's, Microsoft's or Apple's. Mail, health and government pages only where this Card names them. It sends, submits or changes things only on {sites}, within its Card. Anywhere else, it asks you first.
         static func cardApproval(sites: String) -> String { Words.line("chrome.card_approval", sites) }
-        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens sign-in or admin console pages. Mail, health and government pages only where this Card names them. Before it sends, submits or changes anything, it asks you first.
+        /// Chrome: it can open and read any site, except banks, payments, investment, crypto, adult and pirated sites and password managers. You can allow one of them by name on your phone. It never opens account sign-in pages or admin consoles, such as Google's, Microsoft's or Apple's. Mail, health and government pages only where this Card names them. Before it sends, submits or changes anything, it asks you first.
         static var cardApprovalReads: String { Words.line("chrome.card_approval_reads") }
         /// This Card also names {sites} for reading only.
         static func cardReadOnlySites(sites: String) -> String { Words.line("chrome.card_read_only_sites", sites) }

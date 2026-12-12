@@ -104,7 +104,7 @@
   "extension.pair_title": "Bu Chrome'u telefonunuzla eşleştirin",
   "extension.pair_waiting": "Şimdi telefonunuzda onaylayın.",
   "extension.paired_body": "tafs'larınız bu Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir. Riskli adımları telefonunuzda onaylarsınız.",
-  "extension.paired_body_full": "tafs'larınız bu Chrome'da çoğu siteyi açıp okuyabilir. Finans, yetişkin veya korsan sitelerini ve parola yöneticilerini yalnızca birine telefonunuzda adıyla izin verirseniz açar; oturum açma sayfalarını ve yönetim konsollarını asla açmaz. E-posta, sağlık ve devlet siteleri yalnızca Card'larının adını verdiği yerlerde. Yalnızca Card'larının izin verdiği yerlerde işlem yaparlar. Riskli adımları telefonunda onaylarsın.",
+  "extension.paired_body_full": "tafs'larınız bu Chrome'da çoğu siteyi açıp okuyabilir. Finans, yetişkin veya korsan sitelerini ve parola yöneticilerini yalnızca birine telefonunuzda adıyla izin verirseniz açar; Google, Microsoft veya Apple gibi hesapların oturum açma sayfalarını ve yönetim konsollarını asla açmaz. E-posta, sağlık ve devlet siteleri yalnızca Card'larının adını verdiği yerlerde. Yalnızca Card'larının izin verdiği yerlerde işlem yaparlar. Riskli adımları telefonunda onaylarsın.",
   "extension.paired_title": "{name} olarak eşleştirildi",
   "extension.paused_failures": "Art arda üç adım işe yaramayınca duraklatıldı.",
   "extension.paused_no_progress": "Duraklatıldı: aynı adım art arda iki kez hiçbir şeyi değiştirmedi.",

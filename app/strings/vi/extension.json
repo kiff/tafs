@@ -101,7 +101,7 @@
   "extension.pair_title": "Ghép đôi Chrome này với điện thoại của bạn",
   "extension.pair_waiting": "Bây giờ hãy xác nhận trên điện thoại.",
   "extension.paired_body": "Các taf của bạn chỉ dùng được Chrome này trên những trang mà một kết nối liệt kê. Bạn phê duyệt các bước rủi ro trên điện thoại.",
-  "extension.paired_body_full": "Các taf của bạn có thể mở và đọc hầu hết các trang trong Chrome này. Trang tài chính, người lớn hoặc lậu và trình quản lý mật khẩu chỉ khi bạn cho phép từng trang theo tên trên điện thoại, và không bao giờ mở trang đăng nhập hay bảng điều khiển quản trị. Các trang thư, sức khỏe và chính phủ chỉ ở nơi Card của chúng nêu tên. Chúng chỉ hành động ở nơi Card của chúng cho phép. Bạn phê duyệt các bước rủi ro trên điện thoại.",
+  "extension.paired_body_full": "Các taf của bạn có thể mở và đọc hầu hết các trang trong Chrome này. Trang tài chính, người lớn hoặc lậu và trình quản lý mật khẩu chỉ khi bạn cho phép từng trang theo tên trên điện thoại, và không bao giờ mở trang đăng nhập tài khoản hay bảng điều khiển quản trị, như của Google, Microsoft hay Apple. Các trang thư, sức khỏe và chính phủ chỉ ở nơi Card của chúng nêu tên. Chúng chỉ hành động ở nơi Card của chúng cho phép. Bạn phê duyệt các bước rủi ro trên điện thoại.",
   "extension.paired_title": "Đã ghép đôi với tên {name}",
   "extension.paused_failures": "Đã tạm dừng sau ba bước liên tiếp không thành công.",
   "extension.paused_no_progress": "Đã tạm dừng: cùng một bước hai lần liên tiếp không đổi gì.",

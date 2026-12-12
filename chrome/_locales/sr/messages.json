@@ -157,7 +157,7 @@
   "pair_title": { "message": "Povežite ovaj Chrome sa telefonom" },
   "pair_waiting": { "message": "Sada potvrdite na telefonu." },
   "paired_body": { "message": "Vaši tafovi mogu da koriste ovaj Chrome samo na sajtovima koje navodi veza. Rizične korake odobravate na telefonu." },
-  "paired_body_full": { "message": "Vaši tafovi mogu u ovom Chromeu da otvaraju i čitaju većinu sajtova. Finansijske sajtove, sajtove za odrasle ili piratske sajtove i menadžere lozinki samo ako jedan od njih dozvolite po imenu na telefonu, a stranice za prijavu i administratorske konzole nikada. Sajtove za poštu, zdravlje i državne organe samo tamo gde ih njihova Card navodi. Deluju samo tamo gde to njihova Card dozvoljava. Rizične korake odobravate na telefonu." },
+  "paired_body_full": { "message": "Vaši tafovi mogu u ovom Chromeu da otvaraju i čitaju većinu sajtova. Finansijske sajtove, sajtove za odrasle ili piratske sajtove i menadžere lozinki samo ako jedan od njih dozvolite po imenu na telefonu, a stranice za prijavu na naloge i administratorske konzole, na primer one kompanija Google, Microsoft ili Apple, nikada. Sajtove za poštu, zdravlje i državne organe samo tamo gde ih njihova Card navodi. Deluju samo tamo gde to njihova Card dozvoljava. Rizične korake odobravate na telefonu." },
   "paired_title": { "message": "Upareno kao $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pauzirajte" },
   "paused_failures": { "message": "Pauzirano nakon tri uzastopna neuspela koraka." },

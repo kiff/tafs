@@ -157,7 +157,7 @@
   "pair_title": { "message": "Bu Chrome-y telefonyňyza goşalaň" },
   "pair_waiting": { "message": "Indi telefonyňyzda tassyklaň." },
   "paired_body": { "message": "tafs-laryňyz bu Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler. Howply ädimleri telefonyňyzda tassyklaýarsyňyz." },
-  "paired_body_full": { "message": "tafs-laryňyz bu Chrome-da saýtlaryň köpüsini açyp we okap bilýär. Maliýe, ulular üçin ýa-da garaýyşçylyk saýtlaryny we açarsöz dolandyryjylaryny diňe olaryň birine telefonyňyzda ady bilen rugsat berseňiz açýar, giriş sahypalaryny we administrator konsollaryny hiç haçan açmaýar. Poçta, saglyk we döwlet saýtlary diňe olaryň Card-y olary atlandyrýan ýerinde. Olar diňe Card-larynyň rugsat berýän ýerinde hereket edýär. Howply ädimleri telefonyňyzda tassyklaýarsyňyz." },
+  "paired_body_full": { "message": "tafs-laryňyz bu Chrome-da saýtlaryň köpüsini açyp we okap bilýär. Maliýe, ulular üçin ýa-da garaýyşçylyk saýtlaryny we açarsöz dolandyryjylaryny diňe olaryň birine telefonyňyzda ady bilen rugsat berseňiz açýar, Google, Microsoft ýa-da Apple ýaly hasaplaryň giriş sahypalaryny we administrator konsollaryny hiç haçan açmaýar. Poçta, saglyk we döwlet saýtlary diňe olaryň Card-y olary atlandyrýan ýerinde. Olar diňe Card-larynyň rugsat berýän ýerinde hereket edýär. Howply ädimleri telefonyňyzda tassyklaýarsyňyz." },
   "paired_title": { "message": "$NAME$ hökmünde goşalandy", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Bes ediň" },
   "paused_failures": { "message": "Yzly-yzyna üç ädim işlemänsoň bes edildi." },

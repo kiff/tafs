@@ -157,7 +157,7 @@
   "pair_title": { "message": "Deze Chrome aan je telefoon koppelen" },
   "pair_waiting": { "message": "Bevestig nu op je telefoon." },
   "paired_body": { "message": "Je tafs kunnen deze Chrome alleen gebruiken op de sites die een koppeling noemt. Riskante stappen keur je goed op je telefoon." },
-  "paired_body_full": { "message": "Je tafs kunnen in deze Chrome de meeste sites openen en lezen. Financiële sites, sites voor volwassenen of piraterij en wachtwoordbeheerders alleen als je er een bij naam toestaat op je telefoon, en nooit inlogpagina's of beheerconsoles. Mail-, gezondheids- en overheidssites alleen waar hun Card ze noemt. Ze handelen alleen waar hun Card het toestaat. Riskante stappen keur je goed op je telefoon." },
+  "paired_body_full": { "message": "Je tafs kunnen in deze Chrome de meeste sites openen en lezen. Financiële sites, sites voor volwassenen of piraterij en wachtwoordbeheerders alleen als je er een bij naam toestaat op je telefoon, en nooit inlogpagina's van accounts of beheerconsoles, zoals die van Google, Microsoft of Apple. Mail-, gezondheids- en overheidssites alleen waar hun Card ze noemt. Ze handelen alleen waar hun Card het toestaat. Riskante stappen keur je goed op je telefoon." },
   "paired_title": { "message": "Gekoppeld als $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pauzeren" },
   "paused_failures": { "message": "Gepauzeerd nadat drie stappen achter elkaar niet lukten." },

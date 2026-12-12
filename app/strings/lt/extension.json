@@ -107,7 +107,7 @@
   "extension.pair_title": "Susiekite šį „Chrome“ su telefonu",
   "extension.pair_waiting": "Dabar patvirtinkite telefone.",
   "extension.paired_body": "Jūsų tafs gali naudoti šį „Chrome“ tik svetainėse, kurias nurodo ryšys. Rizikingus žingsnius patvirtinate telefone.",
-  "extension.paired_body_full": "Jūsų tafs šiame „Chrome“ gali atidaryti ir skaityti daugumą svetainių. Finansų, suaugusiesiems skirtas ar piratines svetaines ir slaptažodžių tvarkykles tik tada, kai vieną iš jų leidžiate pagal pavadinimą telefone, o prisijungimo puslapių ir administravimo pultų niekada. Pašto, sveikatos ir valdžios svetainės tik ten, kur juos nurodo jų Card. Jie veikia tik ten, kur leidžia jų Card. Rizikingus žingsnius patvirtinate telefone.",
+  "extension.paired_body_full": "Jūsų tafs šiame „Chrome“ gali atidaryti ir skaityti daugumą svetainių. Finansų, suaugusiesiems skirtas ar piratines svetaines ir slaptažodžių tvarkykles tik tada, kai vieną iš jų leidžiate pagal pavadinimą telefone, o paskyrų prisijungimo puslapių ir administravimo pultų, pvz., Google, Microsoft ar Apple, niekada. Pašto, sveikatos ir valdžios svetainės tik ten, kur juos nurodo jų Card. Jie veikia tik ten, kur leidžia jų Card. Rizikingus žingsnius patvirtinate telefone.",
   "extension.paired_title": "Susieta kaip {name}",
   "extension.paused_failures": "Pristabdyta po trijų iš eilės nepavykusių žingsnių.",
   "extension.paused_no_progress": "Pristabdyta: tas pats žingsnis du kartus iš eilės nieko nepakeitė.",

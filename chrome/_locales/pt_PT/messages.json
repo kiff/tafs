@@ -157,7 +157,7 @@
   "pair_title": { "message": "Associe este Chrome ao telemóvel" },
   "pair_waiting": { "message": "Agora confirme no telemóvel." },
   "paired_body": { "message": "Os seus tafs só podem usar este Chrome nos sites que uma ligação indica. Os passos arriscados são aprovados no telemóvel." },
-  "paired_body_full": { "message": "Os seus tafs podem abrir e ler a maioria dos sites neste Chrome. Sites financeiros, para adultos ou piratas e gestores de palavras-passe só se permitir um deles pelo nome no telemóvel, e nunca páginas de início de sessão nem consolas de administração. Sites de correio, saúde e administração pública só onde o Card deles os nomeia. Só agem onde o Card deles o permite. Os passos arriscados são aprovados no telemóvel." },
+  "paired_body_full": { "message": "Os seus tafs podem abrir e ler a maioria dos sites neste Chrome. Sites financeiros, para adultos ou piratas e gestores de palavras-passe só se permitir um deles pelo nome no telemóvel, e nunca páginas de início de sessão de contas nem consolas de administração, como as da Google, da Microsoft ou da Apple. Sites de correio, saúde e administração pública só onde o Card deles os nomeia. Só agem onde o Card deles o permite. Os passos arriscados são aprovados no telemóvel." },
   "paired_title": { "message": "Associado como $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausar" },
   "paused_failures": { "message": "Em pausa depois de três passos seguidos falharem." },

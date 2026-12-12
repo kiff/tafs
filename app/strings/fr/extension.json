@@ -104,7 +104,7 @@
   "extension.pair_title": "Associer ce Chrome à votre téléphone",
   "extension.pair_waiting": "Confirmez maintenant sur votre téléphone.",
   "extension.paired_body": "Vos tafs ne peuvent utiliser ce Chrome que sur les sites qu'une connexion indique. Vous approuvez les étapes risquées sur votre téléphone.",
-  "extension.paired_body_full": "Vos tafs peuvent ouvrir et lire la plupart des sites dans ce Chrome. Les sites financiers, pour adultes ou pirates et les gestionnaires de mots de passe seulement si vous en autorisez un par son nom sur votre téléphone, et jamais les pages de connexion ni les consoles d'administration. Les sites de messagerie, de santé et administratifs seulement là où leur Card les nomme. Ils n'agissent que là où leur Card le permet. Vous approuvez les étapes risquées sur votre téléphone.",
+  "extension.paired_body_full": "Vos tafs peuvent ouvrir et lire la plupart des sites dans ce Chrome. Les sites financiers, pour adultes ou pirates et les gestionnaires de mots de passe seulement si vous en autorisez un par son nom sur votre téléphone, et jamais les pages de connexion aux comptes ni les consoles d'administration, comme celles de Google, Microsoft ou Apple. Les sites de messagerie, de santé et administratifs seulement là où leur Card les nomme. Ils n'agissent que là où leur Card le permet. Vous approuvez les étapes risquées sur votre téléphone.",
   "extension.paired_title": "Associé en tant que {name}",
   "extension.paused_failures": "En pause après trois étapes de suite qui n'ont pas marché.",
   "extension.paused_no_progress": "En pause : la même étape n'a rien changé deux fois de suite.",

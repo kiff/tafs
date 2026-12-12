@@ -157,7 +157,7 @@
   "pair_title": { "message": "Vincula este Chrome con tu teléfono" },
   "pair_waiting": { "message": "Ahora confirma en tu teléfono." },
   "paired_body": { "message": "Tus tafs solo pueden usar este Chrome en los sitios que indica una conexión. Tú apruebas los pasos arriesgados en tu teléfono." },
-  "paired_body_full": { "message": "Tus tafs pueden abrir y leer la mayoría de los sitios en este Chrome. Sitios financieros, para adultos o piratas y gestores de contraseñas solo si permites uno por su nombre en tu teléfono, y nunca páginas de inicio de sesión ni consolas de administración. Sitios de correo, salud y administración pública solo donde su Card los nombra. Solo actúan donde su Card lo permite. Tú apruebas los pasos arriesgados en tu teléfono." },
+  "paired_body_full": { "message": "Tus tafs pueden abrir y leer la mayoría de los sitios en este Chrome. Sitios financieros, para adultos o piratas y gestores de contraseñas solo si permites uno por su nombre en tu teléfono, y nunca páginas de inicio de sesión de cuentas ni consolas de administración, como las de Google, Microsoft o Apple. Sitios de correo, salud y administración pública solo donde su Card los nombra. Solo actúan donde su Card lo permite. Tú apruebas los pasos arriesgados en tu teléfono." },
   "paired_title": { "message": "Vinculado como $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausar" },
   "paused_failures": { "message": "En pausa porque tres pasos seguidos no funcionaron." },

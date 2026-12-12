@@ -157,7 +157,7 @@
   "pair_title": { "message": "Pasangkan Chrome ini dengan ponsel Anda" },
   "pair_waiting": { "message": "Sekarang konfirmasi di ponsel Anda." },
   "paired_body": { "message": "taf Anda hanya bisa memakai Chrome ini di situs yang tercantum dalam sebuah koneksi. Langkah berisiko Anda setujui di ponsel." },
-  "paired_body_full": { "message": "taf Anda bisa membuka dan membaca sebagian besar situs di Chrome ini. Situs keuangan, dewasa, atau bajakan dan pengelola kata sandi hanya jika Anda mengizinkan salah satunya berdasarkan nama di ponsel, dan tidak pernah halaman masuk atau konsol admin. Situs email, kesehatan, dan pemerintah hanya jika Card-nya menyebutkannya. Mereka bertindak hanya jika Card-nya mengizinkan. Langkah berisiko Anda setujui di ponsel." },
+  "paired_body_full": { "message": "taf Anda bisa membuka dan membaca sebagian besar situs di Chrome ini. Situs keuangan, dewasa, atau bajakan dan pengelola kata sandi hanya jika Anda mengizinkan salah satunya berdasarkan nama di ponsel, dan tidak pernah halaman masuk akun atau konsol admin, seperti milik Google, Microsoft, atau Apple. Situs email, kesehatan, dan pemerintah hanya jika Card-nya menyebutkannya. Mereka bertindak hanya jika Card-nya mengizinkan. Langkah berisiko Anda setujui di ponsel." },
   "paired_title": { "message": "Dipasangkan sebagai $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Jeda" },
   "paused_failures": { "message": "Dijeda setelah tiga langkah berturut-turut gagal." },

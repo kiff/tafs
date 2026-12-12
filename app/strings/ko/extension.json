@@ -101,7 +101,7 @@
   "extension.pair_title": "이 Chrome을 휴대폰과 페어링",
   "extension.pair_waiting": "이제 휴대폰에서 확인하세요.",
   "extension.paired_body": "tafs는 연결에 지정된 사이트에서만 이 Chrome을 사용할 수 있습니다. 위험한 단계는 휴대폰에서 승인합니다.",
-  "extension.paired_body_full": "tafs는 이 Chrome에서 대부분의 사이트를 열고 읽을 수 있습니다. 금융, 성인, 불법 복제 사이트와 비밀번호 관리자는 휴대폰에서 이름을 지정해 허용한 경우에만 열고, 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 Card에 지정된 곳에서만 엽니다. Card가 허용하는 곳에서만 작업합니다. 위험한 단계는 휴대폰에서 승인합니다.",
+  "extension.paired_body_full": "tafs는 이 Chrome에서 대부분의 사이트를 열고 읽을 수 있습니다. 금융, 성인, 불법 복제 사이트와 비밀번호 관리자는 휴대폰에서 이름을 지정해 허용한 경우에만 열고, Google, Microsoft, Apple 등의 계정 로그인 페이지와 관리 콘솔은 절대 열지 않습니다. 메일, 건강, 정부 사이트는 Card에 지정된 곳에서만 엽니다. Card가 허용하는 곳에서만 작업합니다. 위험한 단계는 휴대폰에서 승인합니다.",
   "extension.paired_title": "{name}(으)로 페어링됨",
   "extension.paused_failures": "세 단계가 연속으로 실패해 일시 중지되었습니다.",
   "extension.paused_no_progress": "일시정지됨: 같은 단계가 두 번 연속 아무것도 바꾸지 못했습니다.",

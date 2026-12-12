@@ -104,7 +104,7 @@
   "extension.pair_title": "Associe este Chrome ao telemóvel",
   "extension.pair_waiting": "Agora confirme no telemóvel.",
   "extension.paired_body": "Os seus tafs só podem usar este Chrome nos sites que uma ligação indica. Os passos arriscados são aprovados no telemóvel.",
-  "extension.paired_body_full": "Os seus tafs podem abrir e ler a maioria dos sites neste Chrome. Sites financeiros, para adultos ou piratas e gestores de palavras-passe só se permitir um deles pelo nome no telemóvel, e nunca páginas de início de sessão nem consolas de administração. Sites de correio, saúde e administração pública só onde o Card deles os nomeia. Só agem onde o Card deles o permite. Os passos arriscados são aprovados no telemóvel.",
+  "extension.paired_body_full": "Os seus tafs podem abrir e ler a maioria dos sites neste Chrome. Sites financeiros, para adultos ou piratas e gestores de palavras-passe só se permitir um deles pelo nome no telemóvel, e nunca páginas de início de sessão de contas nem consolas de administração, como as da Google, da Microsoft ou da Apple. Sites de correio, saúde e administração pública só onde o Card deles os nomeia. Só agem onde o Card deles o permite. Os passos arriscados são aprovados no telemóvel.",
   "extension.paired_title": "Associado como {name}",
   "extension.paused_failures": "Em pausa depois de três passos seguidos falharem.",
   "extension.paused_no_progress": "Em pausa: o mesmo passo não alterou nada duas vezes seguidas.",

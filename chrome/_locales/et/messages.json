@@ -157,7 +157,7 @@
   "pair_title": { "message": "Seo see Chrome oma telefoniga" },
   "pair_waiting": { "message": "Nüüd kinnita telefonis." },
   "paired_body": { "message": "Sinu tafid saavad seda Chrome'i kasutada ainult saitidel, mille ühendus loetleb. Riskantsed sammud kinnitad telefonis." },
-  "paired_body_full": { "message": "Sinu tafid saavad selles Chrome'is avada ja lugeda enamikku veebilehti. Finants-, täiskasvanute ja piraatlehti ning paroolihaldureid ainult siis, kui lubad neist ühe nime järgi telefonis, ja sisselogimislehti ega halduskonsoole mitte kunagi. E-posti-, tervise- ja riigisaidid ainult seal, kus nende Card neid nimetab. Nad tegutsevad ainult seal, kus nende Card lubab. Riskantsed sammud kinnitad telefonis." },
+  "paired_body_full": { "message": "Sinu tafid saavad selles Chrome'is avada ja lugeda enamikku veebilehti. Finants-, täiskasvanute ja piraatlehti ning paroolihaldureid ainult siis, kui lubad neist ühe nime järgi telefonis, ja kontode sisselogimislehti ega halduskonsoole, näiteks Google'i, Microsofti või Apple'i omi, mitte kunagi. E-posti-, tervise- ja riigisaidid ainult seal, kus nende Card neid nimetab. Nad tegutsevad ainult seal, kus nende Card lubab. Riskantsed sammud kinnitad telefonis." },
   "paired_title": { "message": "Seotud nimega $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausile" },
   "paused_failures": { "message": "Pausil pärast kolme järjest ebaõnnestunud sammu." },

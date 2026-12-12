@@ -110,7 +110,7 @@
   "extension.pair_title": "Povežite ta Chrome s telefonom",
   "extension.pair_waiting": "Zdaj potrdite v telefonu.",
   "extension.paired_body": "Vaši tafi lahko ta Chrome uporabljajo le na straneh, ki jih navaja povezava. Tvegane korake odobrite v telefonu.",
-  "extension.paired_body_full": "Vaši tafi lahko v tem Chromu odpirajo in berejo večino strani. Finančne strani, strani za odrasle ali piratske strani in upravitelje gesel samo, če eno od njih dovolite po imenu v telefonu, strani za prijavo in skrbniških konzol pa nikoli. Strani za pošto, zdravje in državne organe samo tam, kjer jih njihova Card navaja. Delujejo samo tam, kjer to dovoli njihova Card. Tvegane korake odobrite v telefonu.",
+  "extension.paired_body_full": "Vaši tafi lahko v tem Chromu odpirajo in berejo večino strani. Finančne strani, strani za odrasle ali piratske strani in upravitelje gesel samo, če eno od njih dovolite po imenu v telefonu, strani za prijavo v račune in skrbniških konzol, na primer pri Googlu, Microsoftu ali Applu, pa nikoli. Strani za pošto, zdravje in državne organe samo tam, kjer jih njihova Card navaja. Delujejo samo tam, kjer to dovoli njihova Card. Tvegane korake odobrite v telefonu.",
   "extension.paired_title": "Seznanjeno kot {name}",
   "extension.paused_failures": "Začasno ustavljeno po treh zaporednih neuspelih korakih.",
   "extension.paused_no_progress": "Začasno ustavljeno: isti korak dvakrat zapored ni nič spremenil.",

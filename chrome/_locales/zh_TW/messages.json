@@ -157,7 +157,7 @@
   "pair_title": { "message": "將這個 Chrome 與您的手機配對" },
   "pair_waiting": { "message": "現在請在手機上確認。" },
   "paired_body": { "message": "您的 taf 只能在連線所列的網站上使用這個 Chrome。有風險的步驟由您在手機上核准。" },
-  "paired_body_full": { "message": "您的 taf 可以在這個 Chrome 中開啟並閱讀大多數網站。金融、成人或盜版網站及密碼管理工具，只有在您於手機上按名稱允許時才會開啟；登入頁面和管理主控台則絕不開啟。郵件、健康和政府網站，僅限其 Card 列出的網站。它們只在其 Card 允許的地方執行動作。有風險的步驟由您在手機上核准。" },
+  "paired_body_full": { "message": "您的 taf 可以在這個 Chrome 中開啟並閱讀大多數網站。金融、成人或盜版網站及密碼管理工具，只有在您於手機上按名稱允許時才會開啟；Google、Microsoft、Apple 等的帳戶登入頁面和管理主控台則絕不開啟。郵件、健康和政府網站，僅限其 Card 列出的網站。它們只在其 Card 允許的地方執行動作。有風險的步驟由您在手機上核准。" },
   "paired_title": { "message": "已配對為 $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "暫停" },
   "paused_failures": { "message": "連續三個步驟未成功，已暫停。" },

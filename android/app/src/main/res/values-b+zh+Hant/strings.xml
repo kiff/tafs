@@ -688,8 +688,8 @@
     <string name="chrome_ask_submit">%1$s 想在此 Card 未列出的 %2$s 上提交或變更內容。</string>
     <string name="chrome_ask_upload">%1$s 想將檔案上傳到此 Card 未列出的 %2$s。</string>
     <string name="chrome_browser_on">%2$s 上的 %1$s</string>
-    <string name="chrome_card_approval">Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。只會在 %1$s 上、於其 Card 範圍內傳送、提交或變更內容。在其他任何地方，都會先詢問您。</string>
-    <string name="chrome_card_approval_reads">Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。在傳送、提交或變更任何內容之前，都會先詢問您。</string>
+    <string name="chrome_card_approval">Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟 Google、Microsoft、Apple 等的帳戶登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。只會在 %1$s 上、於其 Card 範圍內傳送、提交或變更內容。在其他任何地方，都會先詢問您。</string>
+    <string name="chrome_card_approval_reads">Chrome：可以開啟並閱讀任何網站，但銀行、付款、投資、加密貨幣、成人和盜版網站以及密碼管理工具除外。您可以在手機上按名稱逐一允許。絕不開啟 Google、Microsoft、Apple 等的帳戶登入頁面或管理主控台。郵件、健康和政府網站，僅限此 Card 列出的網站。在傳送、提交或變更任何內容之前，都會先詢問您。</string>
     <string name="chrome_card_read_only_sites">此 Card 也列出了 %1$s，但僅供閱讀。</string>
     <string name="chrome_code_body">在 Chrome 中開啟 tafs 擴充功能並輸入此代碼。有效時間為 10 分鐘。</string>
     <string name="chrome_code_title">在 Chrome 中輸入此代碼</string>

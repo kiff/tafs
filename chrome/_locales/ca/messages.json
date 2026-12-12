@@ -157,7 +157,7 @@
   "pair_title": { "message": "Aparella aquest Chrome amb el teu telèfon" },
   "pair_waiting": { "message": "Ara confirma-ho al telèfon." },
   "paired_body": { "message": "Els teus taf només poden fer servir aquest Chrome als llocs que enumera una connexió. Els passos arriscats els aproves al telèfon." },
-  "paired_body_full": { "message": "Els teus taf poden obrir i llegir la majoria de llocs en aquest Chrome. Llocs financers, per a adults o pirates i gestors de contrasenyes només si en permets un pel nom al telèfon, i mai pàgines d'inici de sessió ni consoles d'administració. Els llocs de correu, salut i administració pública només on la seva Card els esmenta. Només actuen on la seva Card ho permet. Els passos arriscats els aproves al telèfon." },
+  "paired_body_full": { "message": "Els teus taf poden obrir i llegir la majoria de llocs en aquest Chrome. Llocs financers, per a adults o pirates i gestors de contrasenyes només si en permets un pel nom al telèfon, i mai pàgines d'inici de sessió de comptes ni consoles d'administració, com les de Google, Microsoft o Apple. Els llocs de correu, salut i administració pública només on la seva Card els esmenta. Només actuen on la seva Card ho permet. Els passos arriscats els aproves al telèfon." },
   "paired_title": { "message": "Aparellat com a $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Posa en pausa" },
   "paused_failures": { "message": "En pausa després de tres passos seguits que no han funcionat." },
