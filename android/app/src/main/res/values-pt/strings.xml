@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">A sua sessão está terminada. Inicie sessão novamente.</string>
     <string name="export_download_about">Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
     <string name="export_download_failed">Não foi possível preparar os seus dados.</string>
+    <string name="export_download_gone">Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados.</string>
     <string name="export_download_kept">A transferência é guardada durante 24 horas. Uma nova substitui-a.</string>
     <string name="export_download_leave">Pode sair deste ecrã. Quando estiver pronto, vai encontrá-lo aqui.</string>
     <string name="export_download_not_saved">Os seus dados não foram guardados: este %1$s não conseguiu guardar o ficheiro. Liberte algum espaço ou escolha outro local e tente novamente.</string>
@@ -1572,7 +1573,7 @@
     <string name="export_kiff_export">Os Cards, as decisões e os registos estão na exportação do KIFF. Um administrador descarrega-a em %1$s.</string>
     <string name="export_not_exported">Os seus chats não foram exportados. %1$s</string>
     <string name="export_not_offered">Não foi possível guardar os ficheiros neste telefone. Liberte algum espaço e tente novamente.</string>
-    <string name="export_own_chats_each_taf_coach">Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas, num ficheiro legível e em JSON. Só você os pode exportar.</string>
+    <string name="export_own_chats_each_taf_coach">Os seus chats com cada taf, incluindo os do Coach, os nomes dos ficheiros que anexou e as suas notas. Com eles, o que os tafs mantêm atualizado e que pode ver, como uma reserva ou um orçamento, e, de cada taf que gere, os casos que as suas portas guardaram. Tudo num ficheiro legível e em JSON. Só você pode exportar os seus chats.</string>
     <string name="export_preparing">A preparar os seus chats…</string>
     <string name="export_ready_share_again">Pronto: %1$s. Partilhar novamente</string>
     <string name="export_row">Exportar os meus chats</string>
@@ -2568,6 +2569,8 @@
     <string name="settings_delete_account_connections_left">Os seus tafs foram apagados, mas as suas ligações ainda não. %1$s</string>
     <string name="settings_delete_account_deleting">A eliminar…</string>
     <string name="settings_delete_account_download_first">Depois de eliminar a conta, os seus dados já não podem ser transferidos. Para tudo o que não estiver nesta transferência, escreva para o contacto de privacidade indicado em kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Este Mac não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados.</string>
+    <string name="settings_delete_account_elsewhere_computer">Este computador não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados.</string>
     <string name="settings_delete_account_export_first">Depois de eliminar a conta, os seus chats e notas já não podem ser exportados.</string>
     <string name="settings_delete_account_goes_cards">Cards e chaves</string>
     <string name="settings_delete_account_goes_records">Registos do KIFF, após 30 dias</string>

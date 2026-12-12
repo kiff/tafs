@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">तपाईं साइन आउट हुनुभएको छ। फेरि साइन इन गर्नुहोस्।</string>
     <string name="export_download_about">तपाईंका च्याट र टिपोट, तपाईंका स्वीकृति र उपकरणहरू, र खाताका taf, Card र जडानमध्ये तपाईंको भूमिकाले देख्न दिने सबै, एउटै डाउनलोडमा।</string>
     <string name="export_download_failed">तपाईंको डेटा तयार गर्न सकिएन।</string>
+    <string name="export_download_gone">यो डाउनलोड अब राखिएको छैन। मेरो डेटा डाउनलोड गर्नुहोस् बाट नयाँ सुरु गर्नुहोस्।</string>
     <string name="export_download_kept">डाउनलोड २४ घण्टा राखिन्छ। नयाँ डाउनलोडले यसलाई प्रतिस्थापन गर्छ।</string>
     <string name="export_download_leave">तपाईं यो स्क्रिन छोड्न सक्नुहुन्छ। तयार भएपछि यो यहीँ हुनेछ।</string>
     <string name="export_download_not_saved">तपाईंको डेटा सुरक्षित भएन: यो %1$s ले फाइल सुरक्षित गर्न सकेन। ठाउँ खाली गर्नुहोस् वा अर्को स्थान छान्नुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।</string>
@@ -1572,7 +1573,7 @@
     <string name="export_kiff_export">Card, निर्णय र अभिलेख KIFF को निर्यातमा छन्। एडमिनले यसलाई %1$s मा डाउनलोड गर्छन्।</string>
     <string name="export_not_exported">तपाईंका च्याट निर्यात भएनन्। %1$s</string>
     <string name="export_not_offered">फाइलहरू यो फोनमा सुरक्षित गर्न सकिएन। ठाउँ खाली गरेर फेरि प्रयास गर्नुहोस्।</string>
-    <string name="export_own_chats_each_taf_coach">प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट, पढ्न मिल्ने फाइल र JSON का रूपमा। केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।</string>
+    <string name="export_own_chats_each_taf_coach">प्रत्येक taf सँगका तपाईंका आफ्नै च्याट, Coach सँगका समेत, तपाईंले संलग्न गरेका फाइलका नाम र तपाईंका टिपोट। तिनीहरूसँगै, taf हरूले अद्यावधिक राख्ने र तपाईंले देख्न सक्ने कुरा, जस्तै बुकिङ वा कोटेसन, र तपाईंले व्यवस्थापन गर्ने प्रत्येक taf का लागि, त्यसका ढोकाहरूले राखेका मामिला। सबै पढ्न मिल्ने फाइल र JSON का रूपमा। आफ्ना च्याट केवल तपाईंले मात्र निर्यात गर्न सक्नुहुन्छ।</string>
     <string name="export_preparing">तपाईंका च्याट तयार हुँदैछन्…</string>
     <string name="export_ready_share_again">तयार: %1$s। फेरि साझा गर्नुहोस्</string>
     <string name="export_row">मेरा च्याट निर्यात गर्नुहोस्</string>
@@ -2568,6 +2569,8 @@
     <string name="settings_delete_account_connections_left">तपाईंका taf मेटिए, तर जडानहरू अझै मेटिएका छैनन्। %1$s</string>
     <string name="settings_delete_account_deleting">मेटिँदैछ…</string>
     <string name="settings_delete_account_download_first">खाता मेटाएपछि तपाईंको डेटा डाउनलोड गर्न सकिँदैन। यो डाउनलोडमा नभएको कुनै पनि कुराका लागि kiff.dev/privacy मा दिइएको गोपनीयता सम्पर्कलाई लेख्नुहोस्।</string>
+    <string name="settings_delete_account_elsewhere">यो Mac ले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।</string>
+    <string name="settings_delete_account_elsewhere_computer">यो कम्प्युटरले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।</string>
     <string name="settings_delete_account_export_first">खाता मेटाएपछि तपाईंका च्याट र टिपोट निर्यात गर्न सकिँदैन।</string>
     <string name="settings_delete_account_goes_cards">Card र कुञ्जीहरू</string>
     <string name="settings_delete_account_goes_records">KIFF का अभिलेख, ३० दिनपछि</string>

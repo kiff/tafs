@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Vous êtes déconnecté. Reconnectez-vous.</string>
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
+    <string name="export_download_gone">Ce téléchargement n\'est plus conservé. Lancez-en un nouveau depuis Télécharger mes données.</string>
     <string name="export_download_kept">Le téléchargement est conservé 24 heures. Un nouveau le remplace.</string>
     <string name="export_download_leave">Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt.</string>
     <string name="export_download_not_saved">Vos données n\'ont pas été enregistrées : %2$s n\'a pas pu enregistrer le fichier. Libérez de l\'espace ou choisissez un autre emplacement, puis réessayez.</string>
@@ -1572,7 +1573,7 @@
     <string name="export_kiff_export">Les Cards, les décisions et les registres sont dans l\'export de KIFF. Un administrateur le télécharge sur %1$s.</string>
     <string name="export_not_exported">Vos chats n\'ont pas été exportés. %1$s</string>
     <string name="export_not_offered">Les fichiers n\'ont pas pu être enregistrés sur ce téléphone. Libérez de l\'espace, puis réessayez.</string>
-    <string name="export_own_chats_each_taf_coach">Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes, sous forme de fichier lisible et en JSON. Vous seul pouvez les exporter.</string>
+    <string name="export_own_chats_each_taf_coach">Vos propres chats avec chaque taf, y compris Coach, les noms des fichiers que vous avez joints et vos notes. Avec eux, ce que les tafs tiennent à jour et que vous pouvez voir, comme une réservation ou un devis, et, pour chaque taf que vous gérez, les cas que ses portes ont gardés. Le tout sous forme de fichier lisible et en JSON. Vous seul pouvez exporter vos chats.</string>
     <string name="export_preparing">Préparation de vos chats…</string>
     <string name="export_ready_share_again">Prêt : %1$s. Partager à nouveau</string>
     <string name="export_row">Exporter mes chats</string>
@@ -2568,6 +2569,8 @@
     <string name="settings_delete_account_connections_left">Vos tafs sont effacés, mais pas encore vos connexions. %1$s</string>
     <string name="settings_delete_account_deleting">Suppression…</string>
     <string name="settings_delete_account_download_first">Une fois le compte supprimé, vos données ne peuvent plus être téléchargées. Pour tout ce qui n\'est pas dans ce téléchargement, écrivez au contact confidentialité indiqué sur kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Ce Mac ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d\'abord y enregistrer une copie de vos données.</string>
+    <string name="settings_delete_account_elsewhere_computer">Cet ordinateur ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d\'abord y enregistrer une copie de vos données.</string>
     <string name="settings_delete_account_export_first">Une fois le compte supprimé, vos chats et vos notes ne peuvent plus être exportés.</string>
     <string name="settings_delete_account_goes_cards">Cards et clés</string>
     <string name="settings_delete_account_goes_records">Registres de KIFF, après 30 jours</string>

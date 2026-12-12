@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
     <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada.</string>
+    <string name="export_download_gone">Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla.</string>
     <string name="export_download_kept">Allalaadimist hoitakse 24 tundi. Uus allalaadimine asendab selle.</string>
     <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Kui see on valmis, leiad selle siit.</string>
     <string name="export_download_not_saved">Sinu andmeid ei salvestatud: see %1$s ei saanud faili salvestada. Vabasta ruumi või vali muu asukoht ja proovi uuesti.</string>
@@ -1572,7 +1573,7 @@
     <string name="export_kiff_export">Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$s.</string>
     <string name="export_not_exported">Sinu vestlusi ei eksporditud. %1$s</string>
     <string name="export_not_offered">Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.</string>
-    <string name="export_own_chats_each_taf_coach">Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina.</string>
+    <string name="export_own_chats_each_taf_coach">Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed. Nendega koos see, mida tafid ajakohasena hoiavad ja mida sa näed, näiteks broneering või pakkumine, ning iga sinu hallatava tafi kohta juhtumid, mida selle uksed hoidsid. Kõik loetava failina ja JSON-ina. Oma vestlusi saad eksportida ainult sina.</string>
     <string name="export_preparing">Vestluste ettevalmistamine…</string>
     <string name="export_ready_share_again">Valmis: %1$s. Jaga uuesti</string>
     <string name="export_row">Ekspordi minu vestlused</string>
@@ -2568,6 +2569,8 @@
     <string name="settings_delete_account_connections_left">Sinu tafid on kustutatud, kuid sinu ühendused veel mitte. %1$s</string>
     <string name="settings_delete_account_deleting">Kustutamine…</string>
     <string name="settings_delete_account_download_first">Pärast konto kustutamist ei saa sinu andmeid enam alla laadida. Kõige kohta, mida selles allalaadimises pole, kirjuta privaatsuskontaktile aadressil kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">See Mac kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada.</string>
+    <string name="settings_delete_account_elsewhere_computer">See arvuti kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada.</string>
     <string name="settings_delete_account_export_first">Pärast konto kustutamist ei saa sinu vestlusi ja märkmeid enam eksportida.</string>
     <string name="settings_delete_account_goes_cards">Cardid ja võtmed</string>
     <string name="settings_delete_account_goes_records">KIFFi kirjed, 30 päeva pärast</string>

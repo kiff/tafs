@@ -1622,6 +1622,7 @@ object Words {
   object Export {
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
+    val downloadGone: String get() = Res.s(R.string.export_download_gone)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)
     val downloadLeave: String get() = Res.s(R.string.export_download_leave)
     fun downloadNotSaved(device: String): String = Res.s(R.string.export_download_not_saved, device, Words.demonstrative(device))
@@ -2763,6 +2764,8 @@ object Words {
       fun connectionsLeft(why: String): String = Res.s(R.string.settings_delete_account_connections_left, why)
       val deleting: String get() = Res.s(R.string.settings_delete_account_deleting)
       val downloadFirst: String get() = Res.s(R.string.settings_delete_account_download_first)
+      val elsewhere: String get() = Res.s(R.string.settings_delete_account_elsewhere)
+      val elsewhereComputer: String get() = Res.s(R.string.settings_delete_account_elsewhere_computer)
       val exportFirst: String get() = Res.s(R.string.settings_delete_account_export_first)
       val goesCards: String get() = Res.s(R.string.settings_delete_account_goes_cards)
       val goesRecords: String get() = Res.s(R.string.settings_delete_account_goes_records)
