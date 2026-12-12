@@ -11107,7 +11107,18 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
   const out = new Set<string>();
   const pending = new Map<string, string>(); // run → its latest message, while nothing has followed it
   const called = new Map<string, string[]>(); // run → messages its calls followed, nothing shown since
+  const last = new Map<string, number>(); // run → the seq of its event before this one
   for (const e of events) {
+    const before = last.get(e.run);
+    last.set(e.run, e.seq);
+    // A card is shown by a call. A call to the agent's own tools (show, ask_coach) leaves no `called` line, and its
+    // `tool_call` is gone once the run ended, so a gap in the run's seqs before the card is where it was (12 Dec: a
+    // refusal said before its Ask Coach card, and again after it). A card right after the message had no call between.
+    if (e.kind === "component" && before !== undefined && e.seq > before + 1) {
+      const id = pending.get(e.run);
+      if (id) called.set(e.run, [...(called.get(e.run) ?? []), id]);
+      pending.delete(e.run);
+    }
     if (e.kind === "tool_call" || e.kind === "called") {
       const id = pending.get(e.run);
       if (id) called.set(e.run, [...(called.get(e.run) ?? []), id]);

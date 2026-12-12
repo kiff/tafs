@@ -2115,6 +2115,20 @@ over its own catalog one line at a time (`served.js`).
 - **Text only:** a served line is drawn as the catalog's are, as text; nothing served is ever markup or code
   (`script-src 'self'` stays). The permissions don't change: tafs cloud's host is the one the panel already talks to.
 
+## What Coach names under the Card limits (behind planque's switch, off)
+
+While planque marks every paired Chrome `card_limits: true` (its switch for the paired Chrome's Card limits), Coach's
+Chrome line says so (`connections.ts` `chromeLine`), and a-browser-taf (version 30, step 2) changes for the owner's
+Chrome only:
+- **No site question.** The taf reads any site but the blocked kinds, so reading is never listed.
+- **The named sites** are the hosts the job writes on, from the owner's words and Coach's plan, sent as
+  `browser.sites`, each with its kinds in `browser.acts` (`sign_in`, `submit`, `upload`; `[]` for a mail, health or
+  government site it only reads; a sign-in, account or console page never opens, named or not). A job that only reads names none. A purchase is no site kind: the Card and the pay
+  steps hold it.
+- **Never a scope:** Coach never asks for or sends `full`. Only the owner's approval on the phone signs it.
+- Without the mark (one Chrome unmarked included), and always in the hosted browser, the sites listed are all a taf
+  opens, as before.
+
 ## Tests
 
 - `cd chrome && node --test test/*.test.js` runs every test. CI's `chrome.yml` runs them on every change to `chrome/`

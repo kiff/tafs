@@ -91,14 +91,16 @@ export const apiKeys = {
 };
 
 /**
- * Whether doors from another application are on for the account: `TAFS_API_DOORS` is "on" for every account, or a
- * comma-separated list of the accounts it's on for (a test account first); anything else is off.
+ * Whether doors from another application are on for the account: `TAFS_API_DOORS` is "on" for every account, or the
+ * accounts it's on for (a test account first), joined with "+" or ";"; anything else is off. Never commas:
+ * infra/aws.sh passes tafs cloud's environment to Lambda as a comma-separated list, so a comma would split the value
+ * there (it refuses one). A comma is still read here, for a value set by hand.
  */
 export function apiDoorsOn(tenant?: string): boolean {
   const v = (process.env.TAFS_API_DOORS ?? "").trim();
   if (v === "on") return true;
   if (!v || v === "off" || !tenant) return false;
-  return v.split(",").map((t) => t.trim()).filter(Boolean).includes(tenant);
+  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
 }
 
 /** The caller's routes. Off (404) unless `TAFS_API_DOORS` is on for the door's account. */
