@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card에서 열기",
   "may_do.kind.read": "읽기",
   "may_do.kind.read_rule": "항상 허용",
-  "may_do.kind.runs_asks": "매번 묻습니다.",
-  "may_do.kind.runs_own": "이 작업 동안 스스로 실행합니다.",
   "may_do.kind.you_changed": "내가 변경함",
-  "may_do.kind.you_said": "“{tool}”은(는) 되돌릴 수 있다고 지정했습니다.",
   "may_do.one_approval": "승인은 한 번입니다. 할 수 있는 일을 바꾸려면 언제든 Coach에게 원하는 말로 알려 주세요.",
   "may_do.unclear_step": "단계가 무엇을 할지 알 수 없으면 나 없이는 하지 않습니다."
 }

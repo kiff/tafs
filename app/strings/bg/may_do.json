@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Отваряне в Card",
   "may_do.kind.read": "Чете",
   "may_do.kind.read_rule": "винаги разрешено",
-  "may_do.kind.runs_asks": "Пита ви всеки път.",
-  "may_do.kind.runs_own": "Работи сам, за тази задача.",
   "may_do.kind.you_changed": "променено от вас",
-  "may_do.kind.you_said": "Казахте, че „{tool}“ може да бъде отменено.",
   "may_do.one_approval": "Едно одобрение. За да промените какво може да прави, кажете на Coach със свои думи, по всяко време.",
   "may_do.unclear_step": "Ако не може да разбере какво би направила една стъпка, не я прави без вас."
 }

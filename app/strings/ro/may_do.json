@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Deschideți pe Card",
   "may_do.kind.read": "Citește",
   "may_do.kind.read_rule": "permis mereu",
-  "may_do.kind.runs_asks": "Vă întreabă de fiecare dată.",
-  "may_do.kind.runs_own": "Rulează singur, pentru această sarcină.",
   "may_do.kind.you_changed": "schimbat de dvs.",
-  "may_do.kind.you_said": "Ați spus că „{tool}” poate fi anulat.",
   "may_do.one_approval": "O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.",
   "may_do.unclear_step": "Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră."
 }

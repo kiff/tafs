@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Отвори на Card",
   "may_do.kind.read": "Чита",
   "may_do.kind.read_rule": "секогаш дозволено",
-  "may_do.kind.runs_asks": "Секој пат те прашува.",
-  "may_do.kind.runs_own": "Работи сам, за оваа задача.",
   "may_do.kind.you_changed": "ти го промени",
-  "may_do.kind.you_said": "Рече дека „{tool}“ може да се врати.",
   "may_do.one_approval": "Едно одобрување. За да смениш што смее да прави, кажи му на Coach со свои зборови, во секое време.",
   "may_do.unclear_step": "Ако не може да утврди што би направил некој чекор, не го прави без тебе."
 }

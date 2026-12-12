@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "افتح في Card",
   "may_do.kind.read": "يقرأ",
   "may_do.kind.read_rule": "مسموح دائمًا",
-  "may_do.kind.runs_asks": "يسألك في كل مرة.",
-  "may_do.kind.runs_own": "يعمل بمفرده، لهذه المهمة.",
   "may_do.kind.you_changed": "أنت غيّرته",
-  "may_do.kind.you_said": "قلت إن «{tool}» يمكن التراجع عنه.",
   "may_do.one_approval": "موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت.",
   "may_do.unclear_step": "إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك."
 }

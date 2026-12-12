@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Otwórz na Card",
   "may_do.kind.read": "Odczytuje",
   "may_do.kind.read_rule": "zawsze dozwolone",
-  "may_do.kind.runs_asks": "Pyta Cię za każdym razem.",
-  "may_do.kind.runs_own": "Robi to sam, dla tego zadania.",
   "may_do.kind.you_changed": "zmienione przez Ciebie",
-  "may_do.kind.you_said": "Według Ciebie „{tool}” da się cofnąć.",
   "may_do.one_approval": "Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.",
   "may_do.unclear_step": "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie."
 }

@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Բացել Card-ում",
   "may_do.kind.read": "Կարդում է",
   "may_do.kind.read_rule": "միշտ թույլատրված",
-  "may_do.kind.runs_asks": "Ամեն անգամ հարցնում է ձեզ։",
-  "may_do.kind.runs_own": "Աշխատում է ինքնուրույն, այս աշխատանքի համար։",
   "may_do.kind.you_changed": "դուք փոխեցիք",
-  "may_do.kind.you_said": "Դուք նշել եք, որ «{tool}»-ը հնարավոր է հետարկել։",
   "may_do.one_approval": "Մեկ հաստատում։ Որպեսզի փոխեք, թե ինչ կարող է անել, ցանկացած պահի ասեք Coach-ին ձեր բառերով։",
   "may_do.unclear_step": "Եթե չի կարող հասկանալ, թե ինչ կանի քայլը, առանց ձեզ այն չի անում։"
 }

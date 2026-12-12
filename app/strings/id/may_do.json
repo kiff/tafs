@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Buka di Card",
   "may_do.kind.read": "Membaca",
   "may_do.kind.read_rule": "selalu diizinkan",
-  "may_do.kind.runs_asks": "Bertanya kepada Anda setiap kali.",
-  "may_do.kind.runs_own": "Berjalan sendiri, untuk tugas ini.",
   "may_do.kind.you_changed": "Anda mengubahnya",
-  "may_do.kind.you_said": "Anda menyatakan “{tool}” bisa dibatalkan.",
   "may_do.one_approval": "Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja.",
   "may_do.unclear_step": "Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda."
 }

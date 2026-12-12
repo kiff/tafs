@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card'da aç",
   "may_do.kind.read": "Okur",
   "may_do.kind.read_rule": "her zaman izinli",
-  "may_do.kind.runs_asks": "Her seferinde size sorar.",
-  "may_do.kind.runs_own": "Bu iş için kendi başına çalışır.",
   "may_do.kind.you_changed": "siz değiştirdiniz",
-  "may_do.kind.you_said": "“{tool}” geri alınabilir dediniz.",
   "may_do.one_approval": "Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach'a kendi sözlerinizle söyleyin.",
   "may_do.unclear_step": "Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz."
 }

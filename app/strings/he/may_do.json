@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "לפתוח ב-Card",
   "may_do.kind.read": "קורא",
   "may_do.kind.read_rule": "מותר תמיד",
-  "may_do.kind.runs_asks": "זה שואל אותך בכל פעם.",
-  "may_do.kind.runs_own": "זה פועל בעצמו, לעבודה הזו.",
   "may_do.kind.you_changed": "שינית את זה",
-  "may_do.kind.you_said": "אמרת ש-“{tool}” ניתן לביטול.",
   "may_do.one_approval": "אישור אחד. כדי לשנות מה הוא רשאי לעשות, אמור ל-Coach במילים שלך, בכל עת.",
   "may_do.unclear_step": "אם הוא לא יכול לדעת מה צעד יעשה, הוא לא עושה אותו בלעדיך."
 }

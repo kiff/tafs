@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Otvori na Card-u",
   "may_do.kind.read": "Čita",
   "may_do.kind.read_rule": "uvek dozvoljeno",
-  "may_do.kind.runs_asks": "Svaki put pita vas.",
-  "may_do.kind.runs_own": "Radi sam, za ovaj posao.",
   "may_do.kind.you_changed": "promenili ste vi",
-  "may_do.kind.you_said": "Rekli ste da se „{tool}“ može poništiti.",
   "may_do.one_approval": "Jedno odobrenje. Da biste promenili šta sme da radi, recite to Coachu svojim rečima, bilo kada.",
   "may_do.unclear_step": "Ako ne može da utvrdi šta bi neki korak uradio, ne radi ga bez vas."
 }

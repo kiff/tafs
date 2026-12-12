@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card-da aç",
   "may_do.kind.read": "Oxuyur",
   "may_do.kind.read_rule": "həmişə icazəlidir",
-  "may_do.kind.runs_asks": "Hər dəfə sizdən soruşur.",
-  "may_do.kind.runs_own": "Bu iş üçün təkbaşına işləyir.",
   "may_do.kind.you_changed": "siz dəyişdiniz",
-  "may_do.kind.you_said": "“{tool}” geri qaytarıla bilər dediniz.",
   "may_do.one_approval": "Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin.",
   "may_do.unclear_step": "Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir."
 }

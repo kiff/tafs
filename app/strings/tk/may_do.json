@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card-da aç",
   "may_do.kind.read": "Okaýar",
   "may_do.kind.read_rule": "elmydama rugsat",
-  "may_do.kind.runs_asks": "Her gezek sizden soraýar.",
-  "may_do.kind.runs_own": "Bu iş üçin özbaşdak işleýär.",
   "may_do.kind.you_changed": "siz üýtgetdiňiz",
-  "may_do.kind.you_said": "Siz „{tool}“ yzyna gaýtarylyp bilner diýdiňiz.",
   "may_do.one_approval": "Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.",
   "may_do.unclear_step": "Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär."
 }

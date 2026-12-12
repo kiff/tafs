@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Άνοιγμα στην Card",
   "may_do.kind.read": "Διαβάζει",
   "may_do.kind.read_rule": "πάντα επιτρέπεται",
-  "may_do.kind.runs_asks": "Σε ρωτά κάθε φορά.",
-  "may_do.kind.runs_own": "Λειτουργεί μόνο του, για αυτή τη δουλειά.",
   "may_do.kind.you_changed": "το άλλαξες εσύ",
-  "may_do.kind.you_said": "Είπες ότι το «{tool}» αναιρείται.",
   "may_do.one_approval": "Μία έγκριση. Για να αλλάξεις τι μπορεί να κάνει, πες το στον Coach με δικά σου λόγια, όποτε θέλεις.",
   "may_do.unclear_step": "Αν δεν μπορεί να καταλάβει τι θα έκανε ένα βήμα, δεν το κάνει χωρίς εσένα."
 }

@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card дээр нээх",
   "may_do.kind.read": "Уншина",
   "may_do.kind.read_rule": "үргэлж зөвшөөрөгдсөн",
-  "may_do.kind.runs_asks": "Тухай бүр танаас асууна.",
-  "may_do.kind.runs_own": "Энэ ажлын хувьд бие даан ажиллана.",
   "may_do.kind.you_changed": "та өөрчилсөн",
-  "may_do.kind.you_said": "Та «{tool}»-г буцааж болно гэсэн.",
   "may_do.one_approval": "Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй.",
   "may_do.unclear_step": "Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй."
 }
