@@ -262,6 +262,8 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }"),
                       "leaving the chat with the call small ends it, as on Android, once the chat stays gone")
         XCTAssertTrue(chat.contains("try? await Task.sleep(nanoseconds: Self.leftAfter)"), "never on a cover's or a redraw's moment")
+        XCTAssertTrue(chat.contains(".onChange(of: tafID) { _ in\n            if model.voice.small { model.voice.hangUp(); model.voice.close() }"),
+                      "on the iPad, picking another taf beside the chat ends its small call")
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
     }

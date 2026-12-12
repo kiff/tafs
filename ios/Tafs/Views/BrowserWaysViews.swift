@@ -201,8 +201,9 @@ struct BrowserWaysSections: View {
     /// a List is ignored).
     @Binding var managing: Bool
 
-    /// The sites shown under the cloud browser before "and {count} more" (connections v2 §3).
+    /// The sites shown under the cloud browser before "and {count} more" (connections v2 §3), which opens the rest in place.
     static let sitesShown = 6
+    @State private var allSites = false
 
     var body: some View {
         if !apps.ways.isEmpty || !apps.savedSignIns.isEmpty {
@@ -233,15 +234,21 @@ struct BrowserWaysSections: View {
         return nil
     }
 
+    /// The sites drawn: the first `sitesShown`, or every one once "and {count} more" was tapped.
+    nonisolated static func shown<Sign>(_ signs: [Sign], all: Bool) -> [Sign] { all ? signs : Array(signs.prefix(sitesShown)) }
+
     @ViewBuilder private var sites: some View {
-        ForEach(apps.savedSignIns.prefix(Self.sitesShown)) { sign in
+        ForEach(Self.shown(apps.savedSignIns, all: allSites)) { sign in
             SavedSignInRow(sign: sign).padding(.leading, 18)
                 .overlay(alignment: .leading) { Rectangle().fill(Theme.soft.opacity(0.25)).frame(width: 2).padding(.leading, 4) }
         }
-        if apps.savedSignIns.count > Self.sitesShown {
-            Text(Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown))
-                .scaledFont(13).foregroundColor(Theme.soft).padding(.leading, 18)
-                .accessibilityIdentifier("connect.sites.more")
+        if !allSites, apps.savedSignIns.count > Self.sitesShown {
+            Button { allSites = true } label: {
+                Text(Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown))
+                    .scaledFont(13).foregroundColor(Theme.amberText)
+            }
+            .buttonStyle(.plain).padding(.leading, 18)
+            .accessibilityIdentifier("connect.sites.more")
         }
     }
 }

@@ -38,6 +38,12 @@ final class BrowserWaysTests: XCTestCase {
         XCTAssertTrue(view.contains("if way.way == \"cloud\" { sites }"))
         XCTAssertTrue(view.contains("static let sitesShown = 6"))
         XCTAssertTrue(view.contains("Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown)"))
+        // "and {count} more" is a button that opens the rest in place (connections v2), never plain text.
+        XCTAssertTrue(view.contains("Button { allSites = true } label: {"))
+        let eight = Array(1...8)
+        XCTAssertEqual(BrowserWaysSections.shown(eight, all: false), [1, 2, 3, 4, 5, 6])
+        XCTAssertEqual(BrowserWaysSections.shown(eight, all: true), eight, "every site, once opened")
+        XCTAssertEqual(BrowserWaysSections.shown([1, 2], all: false), [1, 2])
     }
 
     /// Connect apps' ways and saved sign-ins: each read on its own, a way this app doesn't know left out, and health that

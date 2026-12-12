@@ -99,6 +99,11 @@ struct TafChatView: View {
                 if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }
             }
         }
+        // On the iPad the chat stays as another taf is picked beside it (no disappear): the small call is that taf's no longer,
+        // and its bar lives only on its own chat, so it ends here too, never going on out of sight with the microphone open.
+        .onChange(of: tafID) { _ in
+            if model.voice.small { model.voice.hangUp(); model.voice.close() }
+        }
         // A call takes the microphone: dictation already listening stops as it starts.
         .onChange(of: model.voice.call != nil) { calling in if calling { model.dictation.stop() } }
         .task(id: tafID) {
