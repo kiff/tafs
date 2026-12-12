@@ -67,7 +67,8 @@ final class ExportChatsTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/chats/export"] = (502, #"{"error":"agents down"}"#)
         let failed = await model.exportChats()
         XCTAssertNil(failed.files)
-        XCTAssertEqual(failed.why, "Your chats weren't exported. Check your connection and try again.")
+        // A 502 came back: it's ours, never "check your connection" (an answer came).
+        XCTAssertEqual(failed.why, Words.Export.notExported(why: Words.Error.down))
 
         // Signing out takes the last export's files with it: nothing of the chats stays on the phone.
         StubProtocol.responses["POST /v1/auth/device/logout"] = (200, "{}")
