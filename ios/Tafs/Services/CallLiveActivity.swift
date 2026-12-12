@@ -26,7 +26,8 @@ final class CallLiveActivity {
         if let current = activity as? Activity<CallActivityAttributes> {
             guard state != shown else { return }
             shown = state
-            Task { await current.update(ActivityContent(state: state, staleDate: Self.staleDate())) }
+            let id = current.id
+            Task { await Self.update(id, to: state) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -55,7 +56,7 @@ final class CallLiveActivity {
                 try? await Task.sleep(nanoseconds: 15_000_000_000)
                 guard let self, !Task.isCancelled,
                       let current = self.activity as? Activity<CallActivityAttributes>, let state = self.shown else { return }
-                await current.update(ActivityContent(state: state, staleDate: Self.staleDate()))
+                await Self.update(current.id, to: state)
             }
         }
     }
@@ -78,7 +79,25 @@ final class CallLiveActivity {
         shown = nil
         refresh?.cancel()
         refresh = nil
-        Task { await current.end(nil, dismissalPolicy: .immediate) }
+        let id = current.id
+        Task { await Self.end(id) }
         #endif
     }
+
+    #if !targetEnvironment(macCatalyst)
+    /// The activity is found again by its id where it's sent the change, so no activity object crosses from the main actor.
+    @available(iOS 16.2, *)
+    nonisolated private static func update(_ id: String, to state: CallActivityAttributes.ContentState) async {
+        for activity in Activity<CallActivityAttributes>.activities where activity.id == id {
+            await activity.update(ActivityContent(state: state, staleDate: staleDate()))
+        }
+    }
+
+    @available(iOS 16.2, *)
+    nonisolated private static func end(_ id: String) async {
+        for activity in Activity<CallActivityAttributes>.activities where activity.id == id {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+    #endif
 }
