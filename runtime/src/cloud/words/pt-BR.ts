@@ -644,4 +644,5 @@ export const ptBR: Words = {
   door_link_no_event_yet: (channel: string) => `Configurado para #${channel}. Nenhuma mensagem de lá chegou ao seu taf ainda.`,
   door_link_unread: (channel: string) => `Não conseguimos verificar #${channel}, então seu taf pode não ouvi-lo.`,
   chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
+  step_chrome_offline: "Seu Chrome não está conectado agora. O painel lateral do tafs no Chrome mostra se ele está.",
 };

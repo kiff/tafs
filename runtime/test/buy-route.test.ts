@@ -175,6 +175,19 @@ describe("the Card's ways, in the person's order (design/payment-way-chosen.md)"
     expect(wayFor(all, waysOf(["ask_me", "fallback"]))).toMatchObject({ needs_way: true });
   });
 
+  it("keeps the checkout's floor: a way already tried at this checkout is never taken again, or offered", () => {
+    // Stepped down to Chrome: the shop's page form, tried first, isn't taken again, though the Card names it first.
+    expect(wayFor({ ...all, floor: "R3" }, ["card_on_page", "chrome_ready"])).toMatchObject({ way: "chrome_ready", route: "R3" });
+    // Every fact allows the shop's system, and buyRoute keeps the floor: so does wayFor.
+    expect(buyRoute({ ...all, floor: "R3" }).route).toBe("R3");
+    expect(wayFor({ ...all, floor: "R3" }, ["shop_system", "card_on_page"])).toEqual({ needs_way: true, verdict: "silent",
+      fits: ["chrome_ready", "shop_page"], refused: { shop_system: "stepped_down", card_on_page: "stepped_down" } });
+    // A floor it can't read counts as the link, as in buyRoute: only the shop's page is left.
+    expect(wayFor({ ...all, floor: "R9" as never }, DEFAULT_WAYS)).toMatchObject({ needs_way: true, fits: ["shop_page"] });
+    // At the floor itself the way still fits.
+    expect(wayFor({ ...all, floor: "R2" }, DEFAULT_WAYS)).toMatchObject({ way: "card_on_page", route: "R2" });
+  });
+
   it("allows a way from now on only as the Card's one changed line, after the ways it had", () => {
     expect(waysWithChoice(DEFAULT_WAYS, "chrome_ready")).toEqual(["shop_system", "card_on_page", "chrome_ready"]);
     expect(waysWithChoice(["shop_page"], "shop_page")).toEqual(["shop_page"]);

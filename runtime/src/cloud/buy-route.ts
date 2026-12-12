@@ -49,7 +49,7 @@ export interface RouteFacts {
   languageShown?: boolean;
   /** The person's Chrome is paired and online. */
   chromeOnline?: boolean;
-  /** The strongest route this purchase may still take, once it stepped down. Absent: none yet. */
+  /** The strongest route this purchase may still take, once it stepped down. Absent: none yet. wayFor keeps it too. */
   floor?: Route;
 }
 
@@ -112,13 +112,17 @@ export function buyRoute(f: RouteFacts): RouteAnswer {
       : f.chromeOnline !== true ? "no_chrome"
       : undefined,
   };
-  // A floor that isn't a route (misspelled, or from an older shape) counts as the link: never a step back up.
-  const at = ORDER.indexOf(f.floor ?? "R1");
-  const floor = at < 0 ? ORDER.length - 1 : at;
+  const floor = floorAt(f);
   const route = ORDER.find((r, i) => i >= floor && (r === "R4" || why[r] === undefined))!;
   const refused: RouteAnswer["refused"] = {};
   for (const r of ORDER.slice(0, ORDER.indexOf(route)) as Array<Exclude<Route, "R4">>) refused[r] = why[r] ?? "stepped_down";
   return { route, verdict, refused };
+}
+
+/** Where the checkout's floor stands in ORDER. A floor that isn't a route (misspelled, or from an older shape) counts as the link: never a step back up. */
+function floorAt(f: Pick<RouteFacts, "floor">): number {
+  const at = ORDER.indexOf(f.floor ?? "R1");
+  return at < 0 ? ORDER.length - 1 : at;
 }
 
 const VERDICTS: ReadonlySet<string> = new Set(Object.keys(STRENGTH));
@@ -186,21 +190,26 @@ export type WayAnswer =
   | { way: Way; route: Route; verdict: Verdict }
   /**
    * None of the Card's ways fits: held for the person, never a step to a way they didn't allow. `fits` are the ways the
-   * facts allow now, strongest first (the shop's page always fits), for the question; `refused` says why each Card way
-   * doesn't. No single-use card is made while it waits.
+   * facts allow now from the checkout's floor down, strongest first (the shop's page always fits), for the question;
+   * `refused` says why each Card way doesn't. No single-use card is made while it waits.
    */
   | { needs_way: true; fits: Way[]; refused: Partial<Record<Way, string>>; verdict: Verdict };
 
-/** The Card's ways, in its order, against the facts (buyRoute's, with no floor: a person's order is never stepped down). */
+/**
+ * The Card's ways, in its order, against the facts, from the checkout's floor down: a person's order is never stepped
+ * down, and a way whose route ranks before the floor was already tried at this checkout, so it is never taken again
+ * (`stepped_down`) and never offered. No step to a way the Card doesn't name.
+ */
 export function wayFor(f: RouteFacts, cardWays: readonly Way[]): WayAnswer {
-  const all = WAYS.map((w) => ({ w, a: buyRoute({ ...f, floor: ROUTE_OF[w] }) }));
-  const fitsWay = (w: Way) => all.find((x) => x.w === w)!.a.route === ROUTE_OF[w];
+  const floor = floorAt(f);
+  const fitsWay = (w: Way) => ORDER.indexOf(ROUTE_OF[w]) >= floor && buyRoute({ ...f, floor: ROUTE_OF[w] }).route === ROUTE_OF[w];
   const verdict = verdictFor(f);
   for (const w of waysOf(cardWays)) if (fitsWay(w)) return { way: w, route: ROUTE_OF[w], verdict };
   const refused: Partial<Record<Way, string>> = {};
   for (const w of waysOf(cardWays)) {
     const r = ROUTE_OF[w];
-    refused[w] = r === "R4" ? "unknown" : buyRoute({ ...f, floor: r }).refused[r as Exclude<Route, "R4">] ?? "unknown";
+    refused[w] = ORDER.indexOf(r) < floor ? "stepped_down"
+      : r === "R4" ? "unknown" : buyRoute({ ...f, floor: r }).refused[r as Exclude<Route, "R4">] ?? "unknown";
   }
   return { needs_way: true, fits: WAYS.filter(fitsWay), refused, verdict };
 }
