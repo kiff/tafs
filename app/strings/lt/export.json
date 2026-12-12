@@ -7,6 +7,7 @@
   "export.download_preparing": "Ruošiami jūsų duomenys…",
   "export.download_ready": "Paruošta · {size}",
   "export.download_row": "Atsisiųsti mano duomenis",
+  "export.download_stopped": "Jūsų duomenys neatsisiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.",
   "export.kiff_export": "Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia {page}.",
   "export.not_exported": "Jūsų pokalbiai neeksportuoti. {why}",
   "export.not_offered": "Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.",

@@ -1672,6 +1672,7 @@
     <string name="export_download_preparing">Ruošiami jūsų duomenys…</string>
     <string name="export_download_ready">Paruošta · %1$s</string>
     <string name="export_download_row">Atsisiųsti mano duomenis</string>
+    <string name="export_download_stopped">Jūsų duomenys neatsisiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą.</string>
     <string name="export_kiff_export">Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$s.</string>
     <string name="export_not_exported">Jūsų pokalbiai neeksportuoti. %1$s</string>
     <string name="export_not_offered">Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.</string>

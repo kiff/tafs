@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Подготвяне на данните ви…</string>
     <string name="export_download_ready">Готово · %1$s</string>
     <string name="export_download_row">Изтегляне на моите данни</string>
+    <string name="export_download_stopped">Данните ви не бяха изтеглени. Проверете връзката си и опитайте отново.</string>
     <string name="export_kiff_export">Cards, решенията и записите са в експорта на KIFF. Администратор го изтегля от %1$s.</string>
     <string name="export_not_exported">Чатовете ви не бяха експортирани. %1$s</string>
     <string name="export_not_offered">Файловете не можаха да се запазят на този телефон. Освободете място и опитайте отново.</string>

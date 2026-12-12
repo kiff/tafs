@@ -7,6 +7,7 @@
   "export.download_preparing": "正在準備您的資料…",
   "export.download_ready": "已就緒 · {size}",
   "export.download_row": "下載我的資料",
+  "export.download_stopped": "您的資料未下載。請檢查網路連線後再試一次。",
   "export.kiff_export": "Card、決策和紀錄都在 KIFF 的匯出內容中。管理員可在 {page} 下載。",
   "export.not_exported": "未能匯出您的對話。{why}",
   "export.not_offered": "無法將檔案儲存在這部手機上。請釋出一些空間，然後再試一次。",

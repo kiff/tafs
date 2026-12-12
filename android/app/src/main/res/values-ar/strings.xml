@@ -1776,6 +1776,7 @@
     <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
     <string name="export_download_ready">جاهز · %1$s</string>
     <string name="export_download_row">تنزيل بياناتي</string>
+    <string name="export_download_stopped">لم يتم تنزيل بياناتك. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="export_kiff_export">الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$s.</string>
     <string name="export_not_exported">لم يتم تصدير محادثاتك. %1$s</string>
     <string name="export_not_offered">تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.</string>

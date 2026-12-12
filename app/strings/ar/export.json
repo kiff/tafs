@@ -7,6 +7,7 @@
   "export.download_preparing": "جارٍ تجهيز بياناتك…",
   "export.download_ready": "جاهز · {size}",
   "export.download_row": "تنزيل بياناتي",
+  "export.download_stopped": "لم يتم تنزيل بياناتك. تحقق من الاتصال وحاول مرة أخرى.",
   "export.kiff_export": "الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من {page}.",
   "export.not_exported": "لم يتم تصدير محادثاتك. {why}",
   "export.not_offered": "تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.",

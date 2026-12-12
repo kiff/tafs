@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Məlumatlarınız hazırlanır…</string>
     <string name="export_download_ready">Hazırdır · %1$s</string>
     <string name="export_download_row">Məlumatlarımı endir</string>
+    <string name="export_download_stopped">Məlumatlarınız endirilmədi. Bağlantınızı yoxlayın və yenidən cəhd edin.</string>
     <string name="export_kiff_export">Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$s ünvanından endirir.</string>
     <string name="export_not_exported">Söhbətləriniz ixrac edilmədi. %1$s</string>
     <string name="export_not_offered">Fayllar bu telefonda saxlanıla bilmədi. Bir az yer boşaldın, sonra yenidən cəhd edin.</string>

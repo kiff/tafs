@@ -7,6 +7,7 @@
   "export.download_preparing": "Maglumatlaryňyz taýýarlanýar…",
   "export.download_ready": "Taýýar · {size}",
   "export.download_row": "Maglumatlarymy ýükläp al",
+  "export.download_stopped": "Maglumatlaryňyz ýüklenmedi. Birikmäňizi barlaň we täzeden synanyşyň.",
   "export.kiff_export": "Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin {page} salgysyndan ýükläp alýar.",
   "export.not_exported": "Söhbetdeşlikleriňiz eksport edilmedi. {why}",
   "export.not_offered": "Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.",

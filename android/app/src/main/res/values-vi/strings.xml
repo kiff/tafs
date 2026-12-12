@@ -1516,6 +1516,7 @@
     <string name="export_download_preparing">Đang chuẩn bị dữ liệu của bạn…</string>
     <string name="export_download_ready">Sẵn sàng · %1$s</string>
     <string name="export_download_row">Tải xuống dữ liệu của tôi</string>
+    <string name="export_download_stopped">Dữ liệu của bạn chưa được tải xuống. Hãy kiểm tra kết nối và thử lại.</string>
     <string name="export_kiff_export">Card, quyết định và hồ sơ nằm trong bản xuất của KIFF. Quản trị viên tải xuống tại %1$s.</string>
     <string name="export_not_exported">Các cuộc trò chuyện của bạn chưa được xuất. %1$s</string>
     <string name="export_not_offered">Không thể lưu các tệp trên điện thoại này. Hãy giải phóng bớt dung lượng rồi thử lại.</string>

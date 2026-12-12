@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Ги подготвувам твоите податоци…</string>
     <string name="export_download_ready">Подготвено · %1$s</string>
     <string name="export_download_row">Преземи ги моите податоци</string>
+    <string name="export_download_stopped">Твоите податоци не се преземени. Провери ја врската и обиди се повторно.</string>
     <string name="export_kiff_export">Card, одлуките и записите се во извозот на KIFF. Администратор го презема на %1$s.</string>
     <string name="export_not_exported">Твоите разговори не се извезени. %1$s</string>
     <string name="export_not_offered">Датотеките не можеа да се зачуваат на овој телефон. Ослободи малку простор, па обиди се повторно.</string>

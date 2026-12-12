@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
     <string name="export_download_ready">Gati · %1$s</string>
     <string name="export_download_row">Shkarkoni të dhënat e mia</string>
+    <string name="export_download_stopped">Të dhënat tuaja nuk u shkarkuan. Kontrolloni lidhjen tuaj dhe provoni sërish.</string>
     <string name="export_kiff_export">Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$s.</string>
     <string name="export_not_exported">Bisedat tuaja nuk u eksportuan. %1$s</string>
     <string name="export_not_offered">Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.</string>

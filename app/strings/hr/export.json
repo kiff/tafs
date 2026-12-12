@@ -7,6 +7,7 @@
   "export.download_preparing": "Priprema vaših podataka…",
   "export.download_ready": "Spremno · {size}",
   "export.download_row": "Preuzmi moje podatke",
+  "export.download_stopped": "Vaši podaci nisu preuzeti. Provjerite vezu i pokušajte ponovno.",
   "export.kiff_export": "Cardovi, odluke i zapisi nalaze se u KIFF-ovu izvozu. Administrator ga preuzima na {page}.",
   "export.not_exported": "Vaši razgovori nisu izvezeni. {why}",
   "export.not_offered": "Datoteke nije bilo moguće spremiti na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovno.",

@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">आपका डेटा तैयार हो रहा है…</string>
     <string name="export_download_ready">तैयार · %1$s</string>
     <string name="export_download_row">मेरा डेटा डाउनलोड करें</string>
+    <string name="export_download_stopped">आपका डेटा डाउनलोड नहीं हुआ। अपना कनेक्शन जाँचें और फिर कोशिश करें।</string>
     <string name="export_kiff_export">Card, फ़ैसले और रिकॉर्ड KIFF के निर्यात में हैं। कोई एडमिन इसे %1$s पर डाउनलोड करता है।</string>
     <string name="export_not_exported">आपकी चैट निर्यात नहीं हुईं। %1$s</string>
     <string name="export_not_offered">फ़ाइलें इस फ़ोन में सहेजी नहीं जा सकीं। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।</string>

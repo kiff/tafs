@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Таны өгөгдлийг бэлтгэж байна…</string>
     <string name="export_download_ready">Бэлэн · %1$s</string>
     <string name="export_download_row">Миний өгөгдлийг татах</string>
+    <string name="export_download_stopped">Таны өгөгдлийг татаж авсангүй. Холболтоо шалгаад дахин оролдоно уу.</string>
     <string name="export_kiff_export">Card, шийдвэр, бүртгэл нь KIFF-ийн экспортод байдаг. Админ үүнийг %1$s-аас татаж авна.</string>
     <string name="export_not_exported">Таны чатыг экспортолсонгүй. %1$s</string>
     <string name="export_not_offered">Файлуудыг энэ утсанд хадгалж чадсангүй. Зай чөлөөлөөд дахин оролдоно уу.</string>

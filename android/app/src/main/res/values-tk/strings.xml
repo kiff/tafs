@@ -1568,6 +1568,7 @@
     <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>
     <string name="export_download_ready">Taýýar · %1$s</string>
     <string name="export_download_row">Maglumatlarymy ýükläp al</string>
+    <string name="export_download_stopped">Maglumatlaryňyz ýüklenmedi. Birikmäňizi barlaň we täzeden synanyşyň.</string>
     <string name="export_kiff_export">Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$s salgysyndan ýükläp alýar.</string>
     <string name="export_not_exported">Söhbetdeşlikleriňiz eksport edilmedi. %1$s</string>
     <string name="export_not_offered">Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.</string>

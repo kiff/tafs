@@ -1620,6 +1620,7 @@
     <string name="export_download_preparing">מכין את הנתונים שלך…</string>
     <string name="export_download_ready">מוכן · %1$s</string>
     <string name="export_download_row">הורדת הנתונים שלי</string>
+    <string name="export_download_stopped">הנתונים שלך לא הורדו. יש לבדוק את החיבור ולנסות שוב.</string>
     <string name="export_kiff_export">ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-%1$s.</string>
     <string name="export_not_exported">השיחות שלך לא יוצאו. %1$s</string>
     <string name="export_not_offered">לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.</string>

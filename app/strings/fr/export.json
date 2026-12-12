@@ -7,6 +7,7 @@
   "export.download_preparing": "Préparation de vos données…",
   "export.download_ready": "Prêt · {size}",
   "export.download_row": "Télécharger mes données",
+  "export.download_stopped": "Vos données n'ont pas été téléchargées. Vérifiez votre connexion et réessayez.",
   "export.kiff_export": "Les Cards, les décisions et les registres sont dans l'export de KIFF. Un administrateur le télécharge sur {page}.",
   "export.not_exported": "Vos chats n'ont pas été exportés. {why}",
   "export.not_offered": "Les fichiers n'ont pas pu être enregistrés sur ce téléphone. Libérez de l'espace, puis réessayez.",

@@ -3035,6 +3035,8 @@ enum Words {
         static func downloadReady(size: String) -> String { Words.line("export.download_ready", size) }
         /// Download my data
         static var downloadRow: String { Words.line("export.download_row") }
+        /// Your data didn't download. Check your connection and try again.
+        static var downloadStopped: String { Words.line("export.download_stopped") }
         /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
         static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}
