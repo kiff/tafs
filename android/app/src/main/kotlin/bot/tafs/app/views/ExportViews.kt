@@ -194,9 +194,9 @@ fun DataExportRow(
     error = null
     scope.launch {
       try {
-        val fresh = onRead()
-        val url = fresh?.url?.takeIf { fresh.ready }
-        if (url == null) {
+        val fresh = freshZip(onRead)
+        val url = fresh?.url
+        if (fresh == null || url == null) {
           error = Words.Error.onOurSide
           return@launch
         }
@@ -299,11 +299,19 @@ enum class Fetched { Saved, Stopped, NotSaved }
  * only, so a large download never sits in the phone's memory. [Fetched.Stopped] when the answer isn't 2xx or the stream can't
  * be read whole; [Fetched.NotSaved] when the file can't be written or put in place.
  */
-suspend fun fetchToFile(url: String, to: File): Fetched = withContext(Dispatchers.IO) {
-  if (!url.startsWith("https://")) return@withContext Fetched.Stopped
-  val connection = runCatching { java.net.URL(url).openConnection() as javax.net.ssl.HttpsURLConnection }.getOrNull()
-    ?: return@withContext Fetched.Stopped
+suspend fun fetchToFile(url: String, to: File): Fetched {
+  if (!url.startsWith("https://")) return Fetched.Stopped
+  return fetchVia(url, to) { it.openConnection() as javax.net.ssl.HttpsURLConnection }
+}
+
+/**
+ * [fetchToFile]'s download, through the connection [open] makes: no redirect followed (a link that moves the zip elsewhere is a
+ * stop, never a fetch from a second host), no session or cookie sent (the link carries its own signature), and only a 2xx read.
+ */
+internal suspend fun fetchVia(url: String, to: File, open: (java.net.URL) -> java.net.HttpURLConnection): Fetched = withContext(Dispatchers.IO) {
+  val connection = runCatching { open(java.net.URL(url)) }.getOrNull() ?: return@withContext Fetched.Stopped
   connection.instanceFollowRedirects = false
+  connection.useCaches = false
   connection.connectTimeout = 15_000
   connection.readTimeout = 60_000
   try {
@@ -348,6 +356,14 @@ internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
 }
 
 /** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
+/**
+ * The zip Save and Share download, as read anew at the tap (its link and its date), never the one the row was drawn with, since tafs cloud presigns each
+ * link for a minute and a row can stay on screen far longer. Null when the read fails or the zip isn't ready any more, and then
+ * nothing is downloaded: the row's old link is never tried.
+ */
+internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  onRead()?.takeIf { it.ready }
+
 internal fun clearDownloads(dir: File) {
   dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
 }
