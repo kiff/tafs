@@ -168,8 +168,10 @@ struct MascotView: View {
             if state == .success { began = Date().addingTimeInterval(-MascotBody.successEnds) }
         }
         .onDisappear { onScreen = false; generation += 1; phase = false; ringOut = false; dotsTurned = false; glowing = false }
-        .onChange(of: state) { new in
+        .onChange(of: state) { _ in
             settled = false
+            // A change of state starts its motion from rest: the only way Success jumps.
+            began = Date()
             start()
         }
         .onChange(of: scenePhase) { _ in start() }
@@ -220,7 +222,9 @@ struct MascotView: View {
     /// Starts the motion the state asks for: the float and breathing, Idle's settling after three floats, Success's bounce.
     private func start() {
         generation += 1
-        began = Date()
+        // A return to the app (scenePhase) or an appear restarts a loop or Idle's breaths, as on Android; Success already
+        // shown stays its still, and jumps only on a change to it (`onChange(of: state)`).
+        if state != .success { began = Date() }
         guard onScreen else { return }
         guard moving else { phase = false; ringOut = false; dotsTurned = false; glowing = false; return }
         phase = true

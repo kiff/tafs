@@ -78,4 +78,15 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertTrue(MascotBody.moves(.calling, 600))
         XCTAssertEqual(MascotBody.pose(.idle, 9.6).dy, 0, accuracy: 0.000_01, "Idle ends at rest")
     }
+
+    /// Success jumps only on a change to it, never again when the app comes back to the front or the view appears
+    /// (Android's `bounces = state == Success && previous != Success`); loops and Idle's breaths restart on a return.
+    func testSuccessJumpsOnlyOnAChangeToIt() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let view = try String(contentsOf: repo.appendingPathComponent("ios/Tafs/Design/MascotView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("        if state != .success { began = Date() }"), "a return to the app never replays Success")
+        XCTAssertTrue(view.contains("            began = Date()\n            start()"), "a change of state starts from rest")
+        XCTAssertTrue(view.contains("if state == .success { began = Date().addingTimeInterval(-MascotBody.successEnds) }"), "Success shown on appear is its still")
+        XCTAssertTrue(view.contains(".onChange(of: scenePhase) { _ in start() }"))
+    }
 }
