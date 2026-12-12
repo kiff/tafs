@@ -16,7 +16,8 @@ const page = (title, body) => `<!doctype html><html lang="en"><head><meta charse
 const booking = (nv) => `<h1>Book a table</h1><form method="get" action="/booked"${nv ? " novalidate" : ""}>
   <label for="d">Day</label><input id="d" name="day" type="date" min="2026-12-14" max="2026-12-31">
   <label for="n">People</label><input id="n" name="people" type="number" min="1" max="8">
-  <button type="submit">Find a table</button></form>`;
+  <button type="submit">Find a table</button>
+  <button type="submit" formnovalidate formaction="/waitlist">Join the waitlist</button></form>`;
 
 const returns = `<h1>Return an item</h1><form method="post" action="/return" enctype="multipart/form-data">
   <label for="o">Order number</label><input id="o" name="order" type="text">
@@ -32,6 +33,7 @@ function answer(u) {
   switch (u.pathname) {
     case "/book": return page("Book a table", booking(q.get("nv") === "1"));
     case "/booked": return page("Tables", `<h1>Tables</h1><p>day=${q.get("day")} people=${q.get("people")}</p>`);
+    case "/waitlist": return page("Waitlist", `<h1>Waitlist</h1><p>day=${q.get("day")} people=${q.get("people")}</p>`);
     case "/returns": return page("Return an item", returns);
     case "/basket": return page("Your basket", dialog);
   }
@@ -154,4 +156,61 @@ test("a dialog's Close only closes it: said as the dialog's submit, nothing is s
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.doesNotMatch(r.page.text, /two working days/);
   assert.deepEqual(asked, ["GET shop.test /basket"], "the shop got nothing more");
+});
+
+async function fillIn(run, p, label, value, keys) {
+  const f = the(p, label, "fields");
+  return act(run, p, { kind: "fill", ref: f.ref, label: f.label, value, ...(keys ? { keys: true, submits: true, form: f.form } : {}) });
+}
+
+test("Enter typed into People, with every value inside the page's bounds: the booking goes as typed, even over a value it replaced", { skip }, async () => {
+  const run = newRun("book-enter-in");
+  asked.length = 0;
+  let p = await open(run, "/book");
+  let r = await fillIn(run, p, "People", "12");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  r = await fillIn(run, r.page, "Day", "2026-12-20");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  r = await fillIn(run, r.page, "People", "4\n", true);
+  assert.equal(r.ok, true, "the 12 it replaces isn't what goes: " + JSON.stringify(r.error));
+  assert.deepEqual(got("/booked"), ["GET shop.test /booked?day=2026-12-20&people=4"]);
+});
+
+test("Enter typed into People while Day is before the page's first: refused form_invalid, and the shop gets nothing", { skip }, async () => {
+  const run = newRun("book-enter-day");
+  asked.length = 0;
+  let p = await open(run, "/book");
+  let r = await fillIn(run, p, "Day", "2026-12-01");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  r = await fillIn(run, r.page, "People", "4\n", true);
+  assert.equal(r.ok, false, "a typed Enter the page's validation stops is never said done: " + JSON.stringify(r).slice(0, 300));
+  assert.equal(r.error.code, "form_invalid");
+  assert.deepEqual(got("/booked"), []);
+});
+
+test("Enter typed into People with a party over the page's most: the typed value itself is read, refused form_invalid", { skip }, async () => {
+  const run = newRun("book-enter-over");
+  asked.length = 0;
+  let p = await open(run, "/book");
+  let r = await fillIn(run, p, "Day", "2026-12-20");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  r = await fillIn(run, r.page, "People", "12\n", true);
+  assert.equal(r.ok, false, "a value over max typed with its Enter is never said done: " + JSON.stringify(r).slice(0, 300));
+  assert.equal(r.error.code, "form_invalid");
+  assert.deepEqual(got("/booked"), []);
+});
+
+test("Join the waitlist (formnovalidate) sends the values outside the bounds, and the shop decides", { skip }, async () => {
+  const run = newRun("book-fnv");
+  asked.length = 0;
+  let p = await open(run, "/book");
+  for (const [label, value] of [["Day", "2026-12-01"], ["People", "12"]]) {
+    const r = await fillIn(run, p, label, value);
+    assert.equal(r.ok, true, label + ": " + JSON.stringify(r.error));
+    p = r.page;
+  }
+  const b = the(p, "Join the waitlist", "controls");
+  const r = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: b.form });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.deepEqual(got("/waitlist"), ["GET shop.test /waitlist?day=2026-12-01&people=12"]);
 });
