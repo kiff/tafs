@@ -82,6 +82,8 @@ test("the pointer goes to what the taf types into, saying so; a read after says 
 
 test("a target that slides away between the pointer and the act is refused page_changed: nothing is clicked", { skip }, async () => {
   const o = await open("signs-mover", "/mover");
+  // In front, so its frames (and its scroll event) aren't held back as a background tab's are.
+  await o.tab.bringToFront();
   const r = await h.planque.sendStep({ op: "act", run: o.run, read_id: o.page.read_id, act: { kind: "click", ref: ref(o.page, "Move away", "controls") } });
   assert.equal(r.ok, false);
   assert.equal(r.error.code, "page_changed");

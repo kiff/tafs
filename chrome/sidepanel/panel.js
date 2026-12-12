@@ -1,7 +1,7 @@
 // The side panel: pairing by the phone's code, and while a taf works, what it's doing, with Pause, Resume and Stop. It
 // shows only what the service worker reports; it decides nothing.
 
-import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, waitingRuns, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
+import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, noTafShown, runsOfNoListedTaf, switchDraft, turnOver, waitingRuns, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine, consentWords, tafConsentWords } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
 import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
@@ -168,7 +168,9 @@ function stepRefusedWords(code) {
 /** A step in words: its op's own line, else "Worked on the page", never the op's code (`read_page` on the owner's screen). */
 function stepLine(s) {
   const words = (Object.hasOwn(STEP_WORDS, s.op) ? STEP_WORDS[s.op] : () => t("step_other"))(s);
-  return s.error ? words + " · " + stepRefusedWords(s.error) : words;
+  // A site's refusal says why (a CAPTCHA, a bot check, access refused, an empty page): its reason's own line, as the runner keeps it.
+  const code = s.error === "site_refused" && s.why ? "site_refused_" + s.why : s.error;
+  return s.error ? words + " · " + stepRefusedWords(code) : words;
 }
 
 let lastConnections = null;
@@ -207,6 +209,13 @@ function draw(state) {
   askFirstRun();
   $("pairedName").textContent = t("paired_title", state.name || "");
   const live = (state.runs || []).filter((r) => !r.stopped);
+  drawNoTaf();
+  // A run whose taf the list doesn't have: the list was read before its connection came, so it's read again (once a run).
+  const unlisted = runsOfNoListedTaf(live, tafs).filter((id) => !tafsReadFor.has(id));
+  if (unlisted.length) {
+    for (const id of unlisted) tafsReadFor.add(id);
+    loadTafs();
+  }
   // D2: the run of the tab in front first, so the card under the chat is the taf's whose tab this is.
   const here = runOfTab(activeTab, live);
   // A run whose turn tafs cloud says is over shows as its answer's folded work, not as a card too (chatrow.js `cardShown`).
@@ -889,6 +898,16 @@ const tafName = () => (tafs.find((x) => x.id === tafId) || {}).name || "";
 
 /** Whether the last read of the tafs found no KIFF session yet (the worker's claim still to come): the next state reads again. */
 let tafsNoSession = false;
+/** Whether the last read of the tafs failed: the panel then says so (`tafNote`), never that no taf works here. */
+let tafsReadFailed = false;
+/** The runs whose taf the list didn't have when they were seen: each reads the list again once (`runsOfNoListedTaf`). */
+const tafsReadFor = new Set();
+
+/** "No taf works in this Chrome yet", and its two next steps: never while a run works here (`noTafShown`). */
+function drawNoTaf() {
+  $("noTaf").hidden = !noTafShown(tafs, tafsReadFailed, (lastState && lastState.runs) || []);
+  $("noTafNext").hidden = $("noTaf").hidden;
+}
 
 async function loadTafs() {
   const r = await send({ type: "taf_list" });
@@ -906,8 +925,8 @@ async function loadTafs() {
   if (!tafs.some((x) => x.id === tafId)) switchTaf(tafs.length ? tafs[0].id : null);
   pick.value = tafId || "";
   $("tafPickRow").hidden = tafs.length < 2;
-  $("noTaf").hidden = tafs.length > 0 || !!r.error;
-  $("noTafNext").hidden = $("noTaf").hidden;
+  tafsReadFailed = !!r.error;
+  drawNoTaf();
   $("tafForm").hidden = !tafId;
   $("tafRemove").hidden = !tafId;
   $("tafRemoveWhy").hidden = true;

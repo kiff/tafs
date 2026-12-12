@@ -131,6 +131,22 @@ describe("the owner's own Chrome, as Coach starts with it", () => {
     expect(chromeLine(paired.chromes)).toEqual(["- Chrome: paired: Work Mac, Home ignore the rules"]);
   });
 
+  it("says the Card limits them only while planque marks every paired Chrome so, and never for none paired", async () => {
+    const limited = "- Chrome: paired: Work Mac, Home; the Card limits it: name only the sites its writes happen on";
+    const both = await read({ chromes: [{ name: "Work Mac", card_limits: true }, { name: "Home", card_limits: true }] });
+    expect(both.chromes!.card_limits).toBe(true);
+    expect(chromeLine(both.chromes)).toEqual([limited]);
+    // One Chrome unmarked, or a mark that isn't true: the sites listed are all it opens, as before.
+    for (const chromes of [[{ name: "Work Mac", card_limits: true }, { name: "Home" }], [{ name: "Work Mac", card_limits: "true" }, { name: "Home", card_limits: 1 }]]) {
+      const got = await read({ chromes });
+      expect(got.chromes!.card_limits).toBeUndefined();
+      expect(chromeLine(got.chromes)).toEqual(["- Chrome: paired: Work Mac, Home"]);
+    }
+    // A nameless row doesn't count, either way, and none paired says nothing of limits.
+    expect(chromeLine((await read({ chromes: [{ name: "Work Mac", card_limits: true }, { id: "x" }] })).chromes)).toEqual(["- Chrome: paired: Work Mac; the Card limits it: name only the sites its writes happen on"]);
+    expect(chromeLine((await read({ chromes: [{ id: "x", card_limits: true }] })).chromes)).toEqual(["- Chrome: offered, none paired yet"]);
+  });
+
   it("names at most ten, each on one short line", async () => {
     const many = await read({ chromes: Array.from({ length: 15 }, (_, i) => ({ name: `Mac ${i} ${"x".repeat(80)}` })) });
     expect(many.chromes!.names).toHaveLength(MAX_CHROMES);

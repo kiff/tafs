@@ -309,3 +309,22 @@ test("a taf's chat has its own optional line, so its banner never says the page 
     assert.deepEqual(m.page_send_optional_taf.placeholders, { taf: { content: "$1" } }, lang);
   }
 });
+
+test("the panel never says no taf works here while a run works, nor when its read of the tafs failed", async () => {
+  const { noTafShown } = await import("../src/coachchat.js");
+  const run = { id: "r1", grant: "g1", taf: "Chrome test" };
+  assert.equal(noTafShown([], false, []), true, "nothing listed, nothing working");
+  assert.equal(noTafShown([], false, [run]), false, "a run works: a taf works here, listed yet or not");
+  assert.equal(noTafShown([], false, [{ ...run, stopped: true }]), true, "a stopped run works no more");
+  assert.equal(noTafShown([], true, []), false, "a failed read says so in its own line");
+  assert.equal(noTafShown([{ id: "taf-1", grants: ["g1"] }], false, []), false);
+});
+
+test("a live run whose taf the panel's list doesn't have yet reads the list again", async () => {
+  const { runsOfNoListedTaf } = await import("../src/coachchat.js");
+  const tafs = [{ id: "taf-1", name: "Shop", grants: ["g1"] }];
+  const runs = [{ id: "r1", grant: "g1" }, { id: "r2", grant: "g2" }, { id: "r3", grant: "g3", stopped: true }];
+  assert.deepEqual(runsOfNoListedTaf(runs, tafs), ["r2"]);
+  assert.deepEqual(runsOfNoListedTaf(runs, []), ["r1", "r2"]);
+  assert.deepEqual(runsOfNoListedTaf([], tafs), []);
+});
