@@ -307,7 +307,7 @@ speech model's languages, and the Speech to text locales):
    - **The voice's own words heard back are dropped** (`echo.ts`). A device whose echo cancelling is off, or a
      loudspeaker turned up, lets the microphone hear the voice. The relay keeps what the voice said (Voice Live's
      transcript of its own audio) for 20 s from its last word played, in memory only. Echo is heard while the voice plays,
-     so only a turn that overlapped the voice being heard, or began within 1 s of its last word (`ECHO_AFTER_MS`), is
+     so only a turn that overlapped the voice being heard, or began within 0.5 s of its last word (`ECHO_AFTER_MS`), is
      checked: the same words said later are the person's, a confirmation that repeats the voice's question included. In
      such a turn, each sentence that closely matches what the voice said is dropped, logged `echo:dropped` with no text: never sent to the taf, never shown as the person's
      words, while the rest of the turn is kept as said. "Closely" is at least three words (two characters counting as

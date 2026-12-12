@@ -863,8 +863,8 @@ test("a confirmation that repeats the voice's question, said after it, is kept; 
   for (const yes of ["Yes, send the refund of 140 euros to Ana now.", "Send the refund of 140 euros to Ana."]) {
     const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
     voiceAsks(t, "r_ask");
-    // The voice's last word, then 2 s before the person answers.
-    await vi.advanceTimersByTimeAsync(2500 + 2000);
+    // The voice's last word, then 0.6 s before the person answers: people answer quickly.
+    await vi.advanceTimersByTimeAsync(2500 + 600);
     t.turn(yes);
     t.tool("send_to_taf", { request: "send the refund" });
     await vi.advanceTimersByTimeAsync(2600);

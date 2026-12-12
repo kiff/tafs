@@ -16,10 +16,11 @@
 export const ECHO_KEEP_MS = 20_000;
 /**
  * Echo is heard while the voice plays: only a turn that overlapped the voice being heard, or began within this much of
- * its last word, is checked. The same words said later are the person's own, a confirmation that repeats the voice's
- * question included ("Yes, send the refund of 140 euros to Ana now.").
+ * its last word, is checked. An echo of three words or more begins while those words play, before the last one; this
+ * only covers the app playing a little behind the relay. The same words said after it are the person's own, a quick
+ * confirmation that repeats the voice's question included ("Yes, send the refund of 140 euros to Ana now.").
  */
-export const ECHO_AFTER_MS = 1000;
+export const ECHO_AFTER_MS = 500;
 /** The words compared at most, of a heard sentence and of an answer, so one long transcript never stalls a turn. */
 export const ECHO_MAX_WORDS = 120;
 /** A heard sentence shorter than this is never taken for an echo: a person repeats a word on purpose. */
