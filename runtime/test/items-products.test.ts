@@ -67,8 +67,8 @@ describe("the products item", () => {
         reason: { text: "The lowest price for a 55-inch set", by: "taf" },
         trade_off: { text: "No wall mount in the box", by: "taf" },
         seller: { text: "TV Shop A Ltd", by: "them" },
-        delivery: { display: "Free, in 2 to 4 days", by: "them" },
-        returns: { display: "30 days", by: "them" },
+        delivery: { rate: { value: { type: "money", amount_minor: 0, currency: "EUR" }, display: "€0.00" }, min_days: 2, max_days: 4, by: "them" },
+        returns: { window: "finite", days: 30, free: true, by: "them" },
       });
       mutate(s);
       return schemaErrors(s, CONTRACT.served).length;
@@ -83,8 +83,14 @@ describe("the products item", () => {
     expect(withFacts((s) => { s.preview.items[0].seller.by = "taf"; })).toBeGreaterThan(0);
     expect(withFacts((s) => { s.preview.items[0].delivery.by = "taf"; })).toBeGreaterThan(0);
     expect(withFacts((s) => { s.preview.items[0].returns.by = "tafs"; })).toBeGreaterThan(0);
-    // Closed and non-empty: no extra key, no empty words, and delivery and returns are display lines, not text.
-    expect(withFacts((s) => { s.preview.items[0].delivery.text = "Free"; })).toBeGreaterThan(0);
+    // Delivery and returns are typed, never a sentence: each app words them. Closed and non-empty, within planque's bounds.
+    expect(withFacts((s) => { s.preview.items[0].delivery.display = "Free, in 2 to 4 days"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery = { by: "them" }; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery.max_days = 366; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery.rate.value.amount_minor = -1; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.window = "30 days"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.free = false; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns = { window: "unlimited", by: "them" }; })).toBe(0);
     expect(withFacts((s) => { s.preview.items[0].reason.text = ""; })).toBeGreaterThan(0);
     expect(withFacts((s) => { s.preview.items[0].returns.url = "https://www.tv-shop-a.example/returns"; })).toBeGreaterThan(0);
   });
