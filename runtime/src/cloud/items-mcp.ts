@@ -7,14 +7,16 @@
  * What a model reads back, an item kept or changed included, is data a taf wrote, someone else's words maybe among it,
  * so it comes inside a fence the writer can't guess (framed). A refusal names only paths and reasons, so it comes bare.
  */
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import contract from "../../../contracts/taf-item.json" with { type: "json" };
 import { type CoachStore, OP_ARG } from "./coach.js";
 import {
-  checkCreate, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemViewer, listRow, type Refusal, served,
+  checkCreate, checkPicks, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemFields, type ItemViewer, listRow, type Refusal, served,
   type Reach,
 } from "./items.js";
 import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from "./items-store.js";
+import { type ProductRead, buildProducts } from "./products.js";
+import type { ProductReadResult } from "./planque-products.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -37,6 +39,11 @@ export interface ItemsMCPConfig {
   store: CoachStore;
   /** The live taf whose KIFF agent this is, on the account. */
   tafOf: (tenant: string, agent: string) => Promise<ItemsTaf | undefined>;
+  /**
+   * planque's product read, by id, on the permit's account (planque-products.ts readProduct, with tafs cloud's
+   * `tafs_products` key). Missing: show_picks is refused, and nothing is kept.
+   */
+  productRead?: (tenant: string, readId: string) => Promise<ProductReadResult>;
   now: () => Date;
 }
 
@@ -78,6 +85,11 @@ export const ITEM_TOOLS = [
     inputSchema: withOp(T.read_item),
     annotations: { readOnlyHint: true },
   },
+  {
+    name: "show_picks",
+    description: "Show the person the products this taf picked, as one card: name each pick by the read id browse_product gave (ranked 1, 2, 3…, then any late finds), with your own reason and trade-off, and a short title for the search. Every shop fact (name, price, delivery, returns, picture) comes from the read, never from you. Calling again in the same run replaces the picks. The whole card is kept, or nothing and every problem is named.",
+    inputSchema: withOp(T.show_picks),
+  },
 ] as const;
 
 /**
@@ -102,6 +114,9 @@ export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.nam
 export const ITEM_CARDS = [
   { id: "items-write", actions: ["tafs_create_item", "tafs_update_item"], limit: 500 },
   { id: "items-read", actions: ["tafs_list_items", "tafs_read_item"], limit: 2000 },
+  // A products card a day per search, with room to change the picks: apart from the writes, so a taf that searches never
+  // uses up the items it keeps.
+  { id: "items-picks", actions: ["tafs_show_picks"], limit: 200 },
 ] as const;
 
 /**
@@ -243,6 +258,7 @@ export const ITEM_LINES: Readonly<Record<string, string>> = {
   tafs_update_item: "Let your tafs update their own items",
   tafs_list_items: "Let your tafs list their own items",
   tafs_read_item: "Let your tafs read one of their own items",
+  tafs_show_picks: "Let your tafs show you the products they picked",
 };
 
 /** A connect batch: the body the phone signs and sends as it is, and the lines the owner reads. */
@@ -388,6 +404,36 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       await readBy(cfg, p, taf.id, page.items.map((i) => i.id), now);
       return text(framed("items", { items: page.items.map(listRow), ...(page.next ? { next: page.next } : {}) }, fence()));
     }
+    case "show_picks": {
+      const checked = checkPicks(a);
+      if ("refused" in checked) return refusedAnswer(checked.refused);
+      if (!cfg.productRead) return plainRefusal("product reads aren't connected here");
+      if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
+      // Each read from planque, on the permit's account only: a read another account kept is not found there.
+      const got = await Promise.all(checked.ok.picks.map((pk) => cfg.productRead!(p.tenant, pk.read_id)));
+      const reads = new Map<string, ProductRead>();
+      const gone: Refusal[] = [];
+      for (const [i, r] of got.entries()) {
+        if ("ok" in r) reads.set(checked.ok.picks[i]!.read_id, r.ok);
+        else if ("gone" in r) gone.push({ path: `picks[${i}].read_id`, reason: "not_found" });
+        else return plainRefusal("planque couldn't give the product reads just now: call again");
+      }
+      if (gone.length) return refusedAnswer(gone);
+      // Held to the permit's own agent and run: a read another taf or another run made reads as not found.
+      const built = buildProducts(checked.ok, reads, { agent: p.subject, ...(p.run ? { run: p.run } : {}), lang: MODEL_VIEW.lang });
+      if ("refused" in built) return refusedAnswer(built.refused);
+      const key = picksKey(run);
+      const fields: ItemFields = { title: { text: checked.ok.title }, state: { code: "done" }, preview: built.ok.stored };
+      for (let i = 0; i < 3; i++) {
+        const from = await getItem(cfg.store, p.tenant, taf.id, `products:${key}`);
+        const kept = from
+          ? await updateItem(cfg.store, p.tenant, from, run, fields, now, taf.reach, built.ok.thumbs)
+          : await createItem(cfg.store, p.tenant, taf.id, run, { id: `products:${key}`, key, kind: "products", fields, thumbs: built.ok.thumbs }, now, taf.reach);
+        if ("ok" in kept) return text(framed("item", { id: kept.ok.item.id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
+        if (kept.refused === "limit") return limited();
+      }
+      return plainRefusal("the card changed while this call was being kept: call again");
+    }
     case "read_item": {
       for (const k of Object.keys(a)) if (k !== "id") return refusedAnswer([{ path: k, reason: "unknown_field", allowed: ["id"] }]);
       const id = a.id;
@@ -400,6 +446,14 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
 }
 
 const fence = () => randomBytes(9).toString("hex");
+
+/**
+ * A products item's key: one card for each run, so calling again in the run replaces its picks. The run as it is when it
+ * makes a valid key, else a hash of it, so a long or unusual run id still keeps one card.
+ */
+export function picksKey(run: string): string {
+  return ITEM_ID.test(`products:${run}`) ? run : `r_${createHash("sha256").update(run).digest("base64url").slice(0, 43)}`;
+}
 
 /**
  * Notes the ids a list_items or read_item answer gave, for the run the permit names (KIFF-Run, as kiff/agents named it), so

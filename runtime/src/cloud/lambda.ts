@@ -9,6 +9,7 @@ import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSec
 import { appSecret } from "./appsecret.js";
 import { hpkeOpen, sealedClaimKey } from "./sealed_claim.js";
 import { picturesKeys } from "./planque-pictures.js";
+import { productsKey } from "./planque-products.js";
 import { accountIndex } from "./accountindex.js";
 import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
 import { accountItems, accountPrefixes, isAccountItem } from "./account.js";
@@ -81,6 +82,13 @@ const sealedClaimSecret = process.env.SEALED_CLAIM_SECRET_ID
  */
 const planquePicturesKeys = async (): Promise<string[]> =>
   ownKeys.configured("planque_pictures") ? picturesKeys(await ownKeys.text("planque_pictures")) : [];
+
+/**
+ * tafs cloud's key for reading back a product read planque kept (`ownKeys`, part `tafs_products`). With none set, a taf's
+ * show_picks is refused and nothing is kept: the part is added only on the owner's line, beside planque's own.
+ */
+const planqueProductsKey = async (): Promise<string | undefined> =>
+  ownKeys.configured("tafs_products") ? productsKey(await ownKeys.text("tafs_products")) : undefined;
 
 /** Makes the secret, or gives it a new value when it exists. */
 async function putSecret(name: string, value: string, description: string): Promise<void> {
@@ -862,7 +870,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(ownKeys.configured("may_do_marks") ? { marksKey: () => ownKeys.text("may_do_marks") } : {}), ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

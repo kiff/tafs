@@ -99,10 +99,10 @@ function unframe(text: string): Record<string, any> {
 }
 
 describe("a taf's item tools, through KIFF's permit", () => {
-  it("lists the four tools with the contract's input shapes", async () => {
+  it("lists the five tools with the contract's input shapes", async () => {
     const w = world();
     const r = await serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, w.cfg);
-    expect((r.body as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name)).toEqual(["create_item", "update_item", "list_items", "read_item"]);
+    expect((r.body as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name)).toEqual(["create_item", "update_item", "list_items", "read_item", "show_picks"]);
     expect(ITEM_TOOLS[0].inputSchema).toHaveProperty("$defs");
   });
 
@@ -704,6 +704,7 @@ describe("the item tools' connection", () => {
     expect(ITEM_CONNECTIONS).toEqual([
       { name: "tafs_create_item", tool: "create_item", read: false }, { name: "tafs_update_item", tool: "update_item", read: false },
       { name: "tafs_list_items", tool: "list_items", read: true }, { name: "tafs_read_item", tool: "read_item", read: true },
+      { name: "tafs_show_picks", tool: "show_picks", read: false },
     ]);
   });
 
@@ -721,7 +722,7 @@ describe("the item tools' connection", () => {
       expect(itemToolsPlan([row, ...ours.slice(1)], URL_), what).toEqual({ missing: [], taken: "tafs_create_item" });
     }
     // A bare name a vendor holds (a CRM's create_item) is no concern of ours: ours are never named so.
-    expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(4);
+    expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(ITEM_CONNECTIONS.length);
   });
 
   it("gives item Cards only to a live taf: never one being removed, never Setup (Coach's own)", () => {
@@ -736,7 +737,7 @@ describe("the item tools' connection", () => {
     const coach = { body: { connections: [{ name: "tafs_state" }] }, lines: ["See your tafs"] };
     expect(withItemConnections(coach, [], URL_, "op", {})).toBe(coach);
     expect(withItemConnections(undefined, [], URL_, "op", {})).toBeUndefined();
-    const two = ITEM_CONNECTIONS.slice(2);
+    const two = ITEM_CONNECTIONS.slice(2, 4);
     expect(withItemConnections(coach, two, URL_, "op", {})).toEqual({
       body: { connections: [{ name: "tafs_state" }, ...itemConnections(two, URL_, "op")] },
       lines: ["See your tafs", ITEM_LINES.tafs_list_items, ITEM_LINES.tafs_read_item],
@@ -763,6 +764,7 @@ describe("the item tools' connection", () => {
     expect(ITEM_CARD_BODIES).toEqual([
       { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
       { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+      { id: "items-picks", on_exceed: "refuse", grants: [{ action: "tafs_show_picks" }], aggregates: [{ quantity: "count", limit: 200, window: "calendar_day" }] },
     ]);
     expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", true)).toBeUndefined();
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", true)).toBeUndefined();

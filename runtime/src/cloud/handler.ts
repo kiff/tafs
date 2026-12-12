@@ -75,6 +75,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
+import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, forgetRead, getItem, liftOpen, listItems, readIdsOf, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
@@ -450,6 +451,11 @@ export interface Deps {
    * `planque_pictures`). Missing, or holding none, the read answers 503, and planque reads no: no screenshots.
    */
   planquePicturesKeys?: () => Promise<string[]>;
+  /**
+   * tafs cloud's key for reading back a product read planque kept (planque-products.ts, secret part `tafs_products`).
+   * Missing, or holding none, a taf's show_picks is refused and nothing is kept.
+   */
+  planqueProductsKey?: () => Promise<string | undefined>;
   /** KIFF's gateway, where the account's tool connections are (default mcp.kiff.dev). */
   kiffGateway?: string;
   /**
@@ -14744,6 +14750,10 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
         apps: () => undefined,
       };
     },
+    ...(deps.planqueBase && deps.planqueProductsKey ? {
+      productRead: async (tenant: string, readId: string) =>
+        readProduct(deps.planqueBase!, await deps.planqueProductsKey!().catch(() => undefined), tenant, readId, deps.fetch ?? fetch),
+    } : {}),
     now: deps.now ?? (() => new Date()),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);

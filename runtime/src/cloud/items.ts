@@ -139,6 +139,11 @@ export interface StoredItem {
    * way to read anyone else's words. Absent on a version from before, which counts as outside.
    */
   reach?: Reach;
+  /**
+   * A products item's pictures: each thumb id its picks name, and the shop picture's address planque read. Kept on the
+   * record for the thumb route alone, never served: the apps get a thumb id, never a shop's address.
+   */
+  thumbs?: Record<string, string>;
   at: string;
   updated_at: string;
 }
@@ -746,13 +751,13 @@ export function productsPreviewProblems(preview: { items: ReadonlyArray<{ rank?:
  * never from here, and the `how` line is tafs cloud's own, in the person's language: the taf never words it.
  */
 export interface Pick { read_id: string; rank?: number; late?: true; reason?: string; trade_off?: string }
-export interface Picks { picks: Pick[]; left_out?: string }
+export interface Picks { title: string; picks: Pick[]; left_out?: string }
 
 /** A planque product read's id, as `browse_product` answers it (`prd_` and its random text). */
 const READ_ID = /^prd_[A-Za-z0-9]{1,64}$/;
 
 /** At most this many picks (eight ranked, then late finds), and this many characters in each of the taf's lines. */
-export const PICKS_LIMITS = { picks: 12, ranked: 8, line: 200, left_out: 300 } as const;
+export const PICKS_LIMITS = { picks: 12, ranked: 8, line: 200, left_out: 300, title: 120 } as const;
 
 /** One pick: a read id, ranked or late (exactly one of them), and the taf's optional reason and trade-off. */
 function pick(v: unknown, path: string, bad: Bad): Pick | undefined {
@@ -787,7 +792,10 @@ export function checkPicks(input: unknown): Checked<Picks> {
   const refused: Refusal[] = [];
   const bad: Bad = (path, reason, allowed) => { refused.push({ path, reason, ...(allowed ? { allowed: [...allowed] } : {}) }); };
   if (!isObject(input)) return { refused: [{ path: "", reason: "bad_value" }] };
-  only(input, ["picks", "left_out"], "", bad);
+  only(input, ["title", "picks", "left_out"], "", bad);
+  // The item's title is the taf's own line (by: "taf"), cleaned and capped as its other lines are.
+  if (input.title === undefined) bad("title", "missing");
+  const title = input.title === undefined ? undefined : text(input.title, PICKS_LIMITS.title, "title", bad);
   if (input.picks === undefined) bad("picks", "missing");
   const picks = input.picks === undefined ? undefined : list(input.picks, PICKS_LIMITS.picks, "picks", bad, (x, p) => pick(x, p, bad));
   if (Array.isArray(input.picks) && input.picks.length === 0) bad("picks", "empty");
@@ -804,5 +812,5 @@ export function checkPicks(input: unknown): Checked<Picks> {
       next++;
     });
   }
-  return refused.length || !picks ? { refused } : { ok: { picks, ...(leftOut ? { left_out: leftOut } : {}) } };
+  return refused.length || !picks || !title ? { refused } : { ok: { title, picks, ...(leftOut ? { left_out: leftOut } : {}) } };
 }
