@@ -2763,6 +2763,7 @@ object Words {
       val deleting: String get() = Res.s(R.string.settings_delete_account_deleting)
       val downloadFirst: String get() = Res.s(R.string.settings_delete_account_download_first)
       val elsewhere: String get() = Res.s(R.string.settings_delete_account_elsewhere)
+      val elsewhereComputer: String get() = Res.s(R.string.settings_delete_account_elsewhere_computer)
       val exportFirst: String get() = Res.s(R.string.settings_delete_account_export_first)
       val goesCards: String get() = Res.s(R.string.settings_delete_account_goes_cards)
       val goesRecords: String get() = Res.s(R.string.settings_delete_account_goes_records)

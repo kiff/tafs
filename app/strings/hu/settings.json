@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "Törlés…",
   "settings.delete_account.download_first": "A fiók törlése után az adataid már nem tölthetők le. Ha valami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak.",
   "settings.delete_account.elsewhere": "Ez a Mac nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát.",
+  "settings.delete_account.elsewhere_computer": "Ez a számítógép nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát.",
   "settings.delete_account.export_first": "A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók.",
   "settings.delete_account.goes_cards": "Cardok és kulcsok",
   "settings.delete_account.goes_records": "KIFF-nyilvántartás, 30 nap után",

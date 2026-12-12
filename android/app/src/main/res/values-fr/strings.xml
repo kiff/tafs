@@ -2568,6 +2568,7 @@
     <string name="settings_delete_account_deleting">Suppression…</string>
     <string name="settings_delete_account_download_first">Une fois le compte supprimé, vos données ne peuvent plus être téléchargées. Pour tout ce qui n\'est pas dans ce téléchargement, écrivez au contact confidentialité indiqué sur kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">Ce Mac ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d\'abord y enregistrer une copie de vos données.</string>
+    <string name="settings_delete_account_elsewhere_computer">Cet ordinateur ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d\'abord y enregistrer une copie de vos données.</string>
     <string name="settings_delete_account_export_first">Une fois le compte supprimé, vos chats et vos notes ne peuvent plus être exportés.</string>
     <string name="settings_delete_account_goes_cards">Cards et clés</string>
     <string name="settings_delete_account_goes_records">Registres de KIFF, après 30 jours</string>

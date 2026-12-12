@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "Usuwanie…",
   "settings.delete_account.download_first": "Po usunięciu konta nie można już pobrać Twoich danych. W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności podanego na kiff.dev/privacy.",
   "settings.delete_account.elsewhere": "Ten Mac nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych.",
+  "settings.delete_account.elsewhere_computer": "Ten komputer nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych.",
   "settings.delete_account.export_first": "Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.",
   "settings.delete_account.goes_cards": "Card i klucze",
   "settings.delete_account.goes_records": "Rejestry KIFF, po 30 dniach",

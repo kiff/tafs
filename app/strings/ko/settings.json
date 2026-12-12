@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "삭제하는 중…",
   "settings.delete_account.download_first": "계정을 삭제하면 데이터를 다운로드할 수 없습니다. 이 다운로드에 없는 내용은 kiff.dev/privacy에 안내된 개인정보 담당 연락처로 문의하세요.",
   "settings.delete_account.elsewhere": "이 Mac에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다.",
+  "settings.delete_account.elsewhere_computer": "이 컴퓨터에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다.",
   "settings.delete_account.export_first": "계정을 삭제하면 채팅과 메모를 내보낼 수 없습니다.",
   "settings.delete_account.goes_cards": "Card와 키",
   "settings.delete_account.goes_records": "KIFF 기록(30일 후)",

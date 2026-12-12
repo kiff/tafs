@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "ກຳລັງລຶບ…",
   "settings.delete_account.download_first": "ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ຂໍ້ມູນຂອງທ່ານຈະດາວໂຫຼດບໍ່ໄດ້. ສຳລັບສິ່ງໃດທີ່ບໍ່ມີໃນການດາວໂຫຼດນີ້, ໃຫ້ຂຽນຫາຜູ້ຕິດຕໍ່ດ້ານຄວາມເປັນສ່ວນຕົວທີ່ kiff.dev/privacy.",
   "settings.delete_account.elsewhere": "Mac ນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້.",
+  "settings.delete_account.elsewhere_computer": "ຄອມພິວເຕີນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້.",
   "settings.delete_account.export_first": "ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້.",
   "settings.delete_account.goes_cards": "Card ແລະ ກຸນແຈ",
   "settings.delete_account.goes_records": "ບັນທຶກ KIFF, ຫຼັງ 30 ວັນ",

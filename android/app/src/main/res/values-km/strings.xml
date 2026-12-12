@@ -2496,6 +2496,7 @@
     <string name="settings_delete_account_deleting">កំពុងលុប…</string>
     <string name="settings_delete_account_download_first">បន្ទាប់ពីលុបគណនី ទិន្នន័យរបស់អ្នកមិនអាចទាញយកបានទេ។ សម្រាប់អ្វីដែលមិនមានក្នុងការទាញយកនេះ សូមសរសេរទៅទំនាក់ទំនងឯកជនភាពនៅ kiff.dev/privacy។</string>
     <string name="settings_delete_account_elsewhere">Mac នេះមិនលុបគណនីទេ។ ដើម្បីលុបគណនីរបស់អ្នក សូមបើក tafs នៅលើទូរសព្ទ iPad ឬកុំព្យូទ័រ Windows រួចចូលទៅ គណនី › លុបគណនី។ នៅទីនោះ អ្នកអាចរក្សាទុកច្បាប់ចម្លងទិន្នន័យរបស់អ្នកជាមុនសិនបាន។</string>
+    <string name="settings_delete_account_elsewhere_computer">កុំព្យូទ័រនេះមិនលុបគណនីទេ។ ដើម្បីលុបគណនីរបស់អ្នក សូមបើក tafs នៅលើទូរសព្ទ iPad ឬកុំព្យូទ័រ Windows រួចចូលទៅ គណនី › លុបគណនី។ នៅទីនោះ អ្នកអាចរក្សាទុកច្បាប់ចម្លងទិន្នន័យរបស់អ្នកជាមុនសិនបាន។</string>
     <string name="settings_delete_account_export_first">បន្ទាប់ពីលុបគណនី ការសន្ទនា និងកំណត់ត្រារបស់អ្នកមិនអាចនាំចេញបានទេ។</string>
     <string name="settings_delete_account_goes_cards">Card និងកូនសោ</string>
     <string name="settings_delete_account_goes_records">កំណត់ត្រា KIFF បន្ទាប់ពី 30 ថ្ងៃ</string>

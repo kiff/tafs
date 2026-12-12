@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "Verwijderen…",
   "settings.delete_account.download_first": "Als het account is verwijderd, kun je je gegevens niet meer downloaden. Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.",
   "settings.delete_account.elsewhere": "Deze Mac verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren.",
+  "settings.delete_account.elsewhere_computer": "Deze computer verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren.",
   "settings.delete_account.export_first": "Als het account is verwijderd, kun je je chats en notities niet meer exporteren.",
   "settings.delete_account.goes_cards": "Cards en sleutels",
   "settings.delete_account.goes_records": "Gegevens van KIFF, na 30 dagen",

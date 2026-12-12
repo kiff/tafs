@@ -2568,6 +2568,7 @@
     <string name="settings_delete_account_deleting">A eliminar…</string>
     <string name="settings_delete_account_download_first">Depois de eliminar a conta, os seus dados já não podem ser transferidos. Para tudo o que não estiver nesta transferência, escreva para o contacto de privacidade indicado em kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">Este Mac não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados.</string>
+    <string name="settings_delete_account_elsewhere_computer">Este computador não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados.</string>
     <string name="settings_delete_account_export_first">Depois de eliminar a conta, os seus chats e notas já não podem ser exportados.</string>
     <string name="settings_delete_account_goes_cards">Cards e chaves</string>
     <string name="settings_delete_account_goes_records">Registos do KIFF, após 30 dias</string>

@@ -2496,6 +2496,7 @@
     <string name="settings_delete_account_deleting">削除しています…</string>
     <string name="settings_delete_account_download_first">アカウントを削除すると、データはダウンロードできなくなります。このダウンロードに含まれないものについては、kiff.dev/privacy に記載のプライバシー窓口へご連絡ください。</string>
     <string name="settings_delete_account_elsewhere">このMacではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。</string>
+    <string name="settings_delete_account_elsewhere_computer">このコンピュータではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。</string>
     <string name="settings_delete_account_export_first">アカウントを削除すると、チャットとメモはエクスポートできなくなります。</string>
     <string name="settings_delete_account_goes_cards">Cardとキー</string>
     <string name="settings_delete_account_goes_records">KIFFの記録（30日後）</string>

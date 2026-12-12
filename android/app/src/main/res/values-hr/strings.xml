@@ -2640,6 +2640,7 @@
     <string name="settings_delete_account_deleting">Brisanje…</string>
     <string name="settings_delete_account_download_first">Nakon brisanja računa vaši se podaci više ne mogu preuzeti. Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">Ovaj Mac ne briše račune. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računalu s Windowsom, zatim Račun › Izbrišite račun. Ondje najprije možete spremiti kopiju svojih podataka.</string>
+    <string name="settings_delete_account_elsewhere_computer">Ovo računalo ne briše račune. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računalu s Windowsom, zatim Račun › Izbrišite račun. Ondje najprije možete spremiti kopiju svojih podataka.</string>
     <string name="settings_delete_account_export_first">Nakon brisanja računa vaši se razgovori i bilješke više ne mogu izvesti.</string>
     <string name="settings_delete_account_goes_cards">Cardovi i ključevi</string>
     <string name="settings_delete_account_goes_records">KIFF-ovi zapisi, nakon 30 dana</string>

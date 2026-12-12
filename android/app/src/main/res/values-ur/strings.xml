@@ -2568,6 +2568,7 @@
     <string name="settings_delete_account_deleting">حذف ہو رہا ہے…</string>
     <string name="settings_delete_account_download_first">اکاؤنٹ حذف ہونے کے بعد آپ کا ڈیٹا ڈاؤن لوڈ نہیں کیا جا سکتا۔ جو کچھ اس ڈاؤن لوڈ میں نہیں ہے، اس کے لیے kiff.dev/privacy پر دیے گئے پرائیویسی رابطے کو لکھیں۔</string>
     <string name="settings_delete_account_elsewhere">یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔</string>
+    <string name="settings_delete_account_elsewhere_computer">یہ کمپیوٹر اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔</string>
     <string name="settings_delete_account_export_first">اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔</string>
     <string name="settings_delete_account_goes_cards">Cards اور کلیدیں</string>
     <string name="settings_delete_account_goes_records">KIFF ریکارڈز، 30 دن بعد</string>

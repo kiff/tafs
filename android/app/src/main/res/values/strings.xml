@@ -2568,6 +2568,7 @@
     <string name="settings_delete_account_deleting">Deleting…</string>
     <string name="settings_delete_account_download_first">Your data can\'t be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">This Mac doesn\'t delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.</string>
+    <string name="settings_delete_account_elsewhere_computer">This computer doesn\'t delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.</string>
     <string name="settings_delete_account_export_first">Your chats and notes can\'t be exported once the account is deleted.</string>
     <string name="settings_delete_account_goes_cards">Cards and keys</string>
     <string name="settings_delete_account_goes_records">KIFF records, after 30 days</string>
