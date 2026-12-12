@@ -1,3 +1,4 @@
 - iPad: a call's voice is heard at every volume step. From iPadOS 18.2 the iPad uses the system's echo-cancelled input in the plain mode, so the voice plays on the media volume; voice processing stays on every other device.
 - iPhone and iPad: a call stays alive like a phone call. Made small, it's one bar at the top of the app, over every screen; leaving the chat, picking another taf, going to the background or locking the phone never ends it. Its Live Activity and Dynamic Island show the taf, the time since it began and what it's doing, with Mute and End. The call screen has two buttons beside End: Mute, and Audio, which shows the output in use and lists the others.
 - iPhone and iPad: a call message from tafs cloud that this version doesn't know yet no longer ends the call.
+- iPhone and iPad: a call reads tafs cloud's nudge, minutes left and low-credit messages, and can answer the nudge.

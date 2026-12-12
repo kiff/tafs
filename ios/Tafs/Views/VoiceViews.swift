@@ -262,6 +262,14 @@ struct VoiceCallScreen: View {
                             .accessibilityIdentifier("voice-call.small")
                         }
                     }
+                // The time since the call began, under the taf's name, in the call's green (the mockup's frame 1), as the bar has it.
+                if !state.over, voice.openedAt != nil {
+                    TimelineView(.periodic(from: Date(), by: 1)) { now in
+                        Text(VoiceCallBar.time(since: voice.openedAt, now: now.date)).monospacedDigit()
+                            .scaledFont(13, weight: .semibold).foregroundColor(VoiceCallBar.live)
+                    }
+                    .accessibilityIdentifier("voice-call.time")
+                }
                 Text(Words.Voice.Call.line).scaledFont(12).foregroundColor(Self.soft)
                     .multilineTextAlignment(.center).padding(.top, 6).fixedSize(horizontal: false, vertical: true)
                 if !state.over, let minutes = state.minutesLine {

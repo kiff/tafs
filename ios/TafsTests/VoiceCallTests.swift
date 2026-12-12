@@ -248,6 +248,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(views.contains("Binding(get: { voice.call != nil && !voice.small },"))
         XCTAssertTrue(views.contains("set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } }"))
         XCTAssertTrue(views.contains(".safeAreaInset(edge: .top, spacing: 0) { VoiceCallBar(voice: voice) }"), "the bar at the app's top")
+        XCTAssertTrue(views.contains("Text(VoiceCallBar.time(since: voice.openedAt, now: now.date)).monospacedDigit()\n                            .scaledFont(13, weight: .semibold).foregroundColor(VoiceCallBar.live)"), "the time under the name on the full screen")
         XCTAssertFalse(views.contains("scenePhase"), "the background never ends a call")
         XCTAssertTrue(views.contains("Button { voice.makeSmall(true) } label: {"), "the chevron")
         XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.minimize)"))
@@ -572,8 +573,12 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(dialer.dialed.first?.absoluteString, "wss://voice.test/v1/call")
         XCTAssertFalse(sound.micOn, "no microphone before the socket opens")
         session.lineOpened()
-        let hello = try? JSONSerialization.jsonObject(with: Data((dialer.line.texts.first ?? "").utf8)) as? [String: String]
-        XCTAssertEqual(hello, ["type": "hello", "ticket": "tkt_secret", "voice_session": "vs_secret"])
+        let hello = try? JSONSerialization.jsonObject(with: Data((dialer.line.texts.first ?? "").utf8)) as? [String: Any]
+        XCTAssertEqual(hello?["type"] as? String, "hello")
+        XCTAssertEqual(hello?["ticket"] as? String, "tkt_secret")
+        XCTAssertEqual(hello?["voice_session"] as? String, "vs_secret")
+        XCTAssertEqual(hello?["reads"] as? [String], ["nudge", "minutes", "low_credit"], "the types it reads, so the relay sends them")
+        XCTAssertEqual(hello?.count, 4)
         XCTAssertTrue(sound.micOn)
         session.lineText(#"{"type":"state","state":"listening"}"#)
         XCTAssertEqual(session.state.phase, .open)
@@ -582,10 +587,30 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(session.over, "a new type never ends the call")
         XCTAssertTrue(sound.micOn)
         XCTAssertEqual(session.state.phase, .open)
-        XCTAssertTrue(VoiceRelay.isNewType(#"{"type":"minutes"}"#))
+        XCTAssertTrue(VoiceRelay.isNewType(#"{"type":"renewal"}"#))
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"type":"minutes"}"#), "read since the hello asks for it")
         XCTAssertFalse(VoiceRelay.isNewType(#"{"type":"held"}"#), "a known type that's malformed isn't new")
         XCTAssertFalse(VoiceRelay.isNewType("not json"))
         XCTAssertFalse(VoiceRelay.isNewType(#"{"no_type":1}"#))
+        // The relay's nudge, its answer on screen, the minutes and the credits running low.
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        XCTAssertTrue(session.state.nudging)
+        session.keepGoing()
+        XCTAssertEqual(dialer.line.texts.last, #"{"type":"keep_going"}"#)
+        XCTAssertFalse(session.state.nudging)
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        session.remindersOff()
+        XCTAssertEqual(dialer.line.texts.last, #"{"type":"reminders_off"}"#)
+        XCTAssertTrue(session.state.remindersOff)
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        XCTAssertFalse(session.state.nudging, "no nudge drawn once they're off")
+        session.lineText(#"{"type":"minutes","included_seconds_left":540}"#)
+        XCTAssertEqual(session.state.includedSecondsLeft, 540)
+        session.lineText(#"{"type":"low_credit","left_seconds":110,"credits_per_minute":2}"#)
+        XCTAssertEqual(session.state.creditsEndAt?.timeIntervalSinceNow ?? 0, 110, accuracy: 5)
+        XCTAssertEqual(session.state.creditsPerMinute, 2, "the rate the low-credit line names")
+        XCTAssertFalse(session.over)
+        XCTAssertNil(VoiceRelay.read(#"{"type":"nudge"}"#), "a nudge without on isn't the contract's")
         // A text that isn't the contract's still ends it.
         session.lineText("not json")
         XCTAssertTrue(session.over)
@@ -955,7 +980,13 @@ final class VoiceCallTests: XCTestCase {
         // What this app sends is all in the contract, which also lists what a newer app may send (keep_going,
         // reminders_off, and a hello with `reads`).
         let types = Set(fromApp.compactMap { $0["type"] as? String })
-        XCTAssertTrue(Set(["hello", "stop", "hangup", "mute"]).isSubset(of: types), "\(types)")
+        XCTAssertTrue(Set(["hello", "stop", "hangup", "mute", "keep_going", "reminders_off"]).isSubset(of: types), "\(types)")
+        // The nudge's two answers, as this build sends them, and the hello's `reads` as the contract writes it.
+        XCTAssertTrue(fromApp.contains { NSDictionary(dictionary: $0).isEqual(to: ["type": "keep_going"]) })
+        XCTAssertEqual(VoiceRelay.keepGoing, #"{"type":"keep_going"}"#)
+        XCTAssertEqual(VoiceRelay.remindersOff, #"{"type":"reminders_off"}"#)
+        let reads = fromApp.compactMap { $0["reads"] as? [String] }.first
+        XCTAssertEqual(reads, VoiceRelay.reads)
     }
 
     /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the
