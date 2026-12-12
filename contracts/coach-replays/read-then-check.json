@@ -1,5 +1,5 @@
 {
-  "about": "A Coach chat's tool calls as tafs cloud answered them, replayed with no model by runtime/test/coach-replay.test.ts. Hand-written as the first seed until a recorded chat replaces it. Each call's result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "A Coach chat's tool calls as tafs cloud answered them, replayed with no model by runtime/test/coach-replay.test.ts. Hand-written as the first seed until a recorded chat replaces it. Each call's result is golden: write them again with UPDATE_REPLAYS=1, never by hand. Two calls name an id no answer gave (a run, and a taf on no account), marked `refusal`: they pin tafs cloud's refusal of an id made up, never a call Coach should make.",
   "source": "hand-written",
   "state": {
     "tafs": []
@@ -86,7 +86,8 @@
             "run": "run_not_there"
           },
           "result": "not found",
-          "is_error": true
+          "is_error": true,
+          "refusal": true
         }
       ]
     },
@@ -100,7 +101,8 @@
             "taf": "taf-ffff0000000000000000"
           },
           "result": "there is no taf \"taf-ffff0000000000000000\" on this account: tafs_state lists them",
-          "is_error": true
+          "is_error": true,
+          "refusal": true
         }
       ]
     }
