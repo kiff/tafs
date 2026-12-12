@@ -34,7 +34,7 @@
   "commerce.delivery.within_days": {
     "zero": "حتى لا أيام",
     "one": "حتى يوم واحد",
-    "two": "حتى يومان",
+    "two": "حتى يومين",
     "few": "حتى {count} أيام",
     "many": "حتى {count} يومًا",
     "other": "حتى {count} يوم"
