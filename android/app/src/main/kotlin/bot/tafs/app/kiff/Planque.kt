@@ -166,6 +166,12 @@ data class Grant(
    * under this phone's own key ([ChromePairing.carriedFrom]): never planque's word for it.
    */
   @SerialName("chrome_sites_sig") val chromeSitesSig: String? = null,
+  /**
+   * `full` when planque offers this owner's-Chrome grant with no site list, its Card limiting it (`PLANQUE_CHROME_FULL` on): the
+   * phone then signs the v2 statement and approves with `chrome_scope: "full"`. Absent, the phone signs v1 as before, which a v2
+   * Chrome refuses: the fail-closed edge. Only planque sets it; no request can.
+   */
+  @SerialName("chrome_scope_offered") val chromeScopeOffered: String? = null,
   /** The Chrome a re-pairing carried this connection to, when it has no signature of its own (its sites are in that pairing). */
   @SerialName("chrome_sites_carried") val chromeSitesCarried: String? = null,
   @SerialName("held_until") val heldUntil: String? = null,

@@ -34,6 +34,19 @@ object ChromePairing {
 
   /** What the phone signs when the owner approves a browser grant: its sites, and each sensitive site allowed by name. */
   const val SITES_LABEL = "tafs-chrome/sites/v1"
+
+  /**
+   * The label of the statement a phone signs for a grant on a paired Chrome with no site list, whose Card limits it (docs/chrome.md
+   * "Crypto", v2): `{chrome_id, grant, scope, sites: [{site, acts}]}`, the Card's named sites and the kinds of write each takes.
+   * A Chrome that knows only v1 checks it as v1 and refuses: that's the fail-closed edge.
+   */
+  const val SITES_V2_LABEL = "tafs-chrome/sites/v2"
+
+  /** The scope a v2 statement names for a grant with no site list. */
+  const val SCOPE_FULL = "full"
+
+  /** The kinds of write a named site takes, told apart by markup alone (a file field, a password field, every other write). */
+  val ACTS: List<String> = listOf("sign_in", "submit", "upload")
   const val SENSITIVE_LABEL = "tafs-chrome/sensitive/v1"
 
   /** A name the owner gives a Chrome is at most this long. */
@@ -141,6 +154,44 @@ object ChromePairing {
       put("sites", JsonArray(sites.map { JsonPrimitive(it) }))
     },
   )
+
+  /** One of a v2 grant's named sites, with the kinds of write it takes there ([ACTS]); none names it to read only (mail, health). */
+  data class NamedSite(val site: String, val acts: List<String>)
+
+  /**
+   * The bytes a phone signs for a v2 grant: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope, sites}`, `sites` sorted by site, each
+   * once, with its acts sorted, unique and only [ACTS], or none for a site named to read only. Null for anything else, so nothing is
+   * signed over a list the extension and planque would read another way; an empty `sites` is a job that only reads.
+   */
+  fun sitesV2Bytes(chromeId: String, grant: String, scope: String, sites: List<NamedSite>): ByteArray? {
+    if (scope != SCOPE_FULL || chromeId.isEmpty() || grant.isEmpty()) return null
+    if (sites.map { it.site }.toSet().size != sites.size) return null
+    if (sites.any { it.site.isEmpty() || it.acts.toSet().size != it.acts.size || !ACTS.containsAll(it.acts) }) return null
+    val sorted = sites.sortedBy { it.site }.map { n -> n.site to n.acts.sorted() }
+    return labelled(
+      SITES_V2_LABEL,
+      buildJsonObject {
+        put("chrome_id", JsonPrimitive(chromeId))
+        put("grant", JsonPrimitive(grant))
+        put("scope", JsonPrimitive(scope))
+        put("sites", JsonArray(sorted.map { (site, acts) -> buildJsonObject { put("acts", JsonArray(acts.map { JsonPrimitive(it) })); put("site", JsonPrimitive(site)) } }))
+      },
+    )
+  }
+
+  /**
+   * The v2 signature `chrome_sites_sig` carries when the owner approves a grant planque offered with no site list
+   * (`chrome_scope_offered: "full"`), or adds a named site at a hold: [sign] signs [sitesV2Bytes] with the approval key, behind
+   * that approval's fingerprint, and the answer goes as raw r‖s. Refused for a grant that isn't on the owner's Chrome or a list
+   * [sitesV2Bytes] won't sign.
+   */
+  suspend fun sitesV2Signature(browser: GrantBrowser?, grant: String, sites: List<NamedSite>, sign: suspend (built: () -> ByteArray) -> String): String {
+    if (browser?.driver != GrantBrowser.EXTENSION) throw PlanqueError.DigestMismatch
+    val chrome = browser.chrome?.takeIf { it.isNotEmpty() } ?: throw PlanqueError.DigestMismatch
+    val bytes = sitesV2Bytes(chrome, grant, SCOPE_FULL, sites) ?: throw PlanqueError.DigestMismatch
+    val der = sign { bytes }
+    return rawSignature(Base64.getMimeDecoder().decode(der)) ?: throw SignerException(Words.Approval.keyCouldNotSign)
+  }
 
   /**
    * The bytes the phone signs to allow one sensitive site for one grant on one paired Chrome: label ‖ 0x00 ‖ JCS of
