@@ -1664,6 +1664,7 @@
     <string name="error_signed_out">Atsijungta nuo KIFF. Prisijunkite dar kartą.</string>
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
+    <string name="export_device_not_saved">Šis įrenginys (%1$s) negalėjo išsaugoti failų.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
     <string name="export_download_gone">Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“.</string>

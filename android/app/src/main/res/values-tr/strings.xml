@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF\'te oturum kapatıldı. Tekrar oturum açın.</string>
     <string name="error_slow_down">KIFF\'e çok sık soruldu; yavaşlanıyor.</string>
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
+    <string name="export_device_not_saved">Bu %1$s dosyaları kaydedemedi.</string>
     <string name="export_download_about">Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
     <string name="export_download_failed">Verileriniz hazırlanamadı.</string>
     <string name="export_download_gone">Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir.</string>

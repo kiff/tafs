@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Излязохте от KIFF. Влезте отново.</string>
     <string name="error_slow_down">KIFF беше питан твърде често; забавяне.</string>
     <string name="error_youre_signed_out">Излезли сте. Влезте отново.</string>
+    <string name="export_device_not_saved">Този %1$s не можа да запази файловете.</string>
     <string name="export_download_about">Вашите чатове и бележки, вашите одобрения и устройства и това, което ролята ви позволява да виждате от tafs, Cards и връзките на акаунта, в едно изтегляне.</string>
     <string name="export_download_failed">Данните ви не можаха да бъдат подготвени.</string>
     <string name="export_download_gone">Това изтегляне вече не се пази. Започнете ново от „Изтегляне на моите данни“.</string>

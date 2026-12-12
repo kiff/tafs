@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF থেকে সাইন আউট হয়েছে। আবার সাইন ইন করুন।</string>
     <string name="error_slow_down">KIFF-কে অতিরিক্ত বার জিজ্ঞেস করা হয়েছে; গতি কমানো হচ্ছে।</string>
     <string name="error_youre_signed_out">আপনি সাইন আউট করেছেন। আবার সাইন ইন করুন।</string>
+    <string name="export_device_not_saved">এই %1$s ফাইলগুলো সংরক্ষণ করতে পারেনি।</string>
     <string name="export_download_about">আপনার চ্যাট ও নোট, আপনার অনুমোদন ও ডিভাইস, এবং অ্যাকাউন্টের taf, Card ও সংযোগের যতটুকু আপনার ভূমিকা আপনাকে দেখতে দেয়, সব এক ডাউনলোডে।</string>
     <string name="export_download_failed">আপনার ডেটা প্রস্তুত করা যায়নি।</string>
     <string name="export_download_gone">এই ডাউনলোডটি আর রাখা নেই। «আমার ডেটা ডাউনলোড করুন» থেকে নতুন একটি শুরু করুন।</string>

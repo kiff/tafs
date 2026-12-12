@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Kijelentkeztél a KIFF-ből. Jelentkezz be újra.</string>
     <string name="error_slow_down">Túl gyakran kérdeztük a KIFF-et; lassítunk.</string>
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
+    <string name="export_device_not_saved">Ez az eszköz (%1$s) nem tudta menteni a fájlokat.</string>
     <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
     <string name="export_download_gone">Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése.</string>

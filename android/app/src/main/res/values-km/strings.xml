@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">បានចាកចេញពី KIFF។ ចូលម្តងទៀត។</string>
     <string name="error_slow_down">បានសួរ KIFF ញឹកញាប់ពេក; កំពុងបន្ថយល្បឿន។</string>
     <string name="error_youre_signed_out">អ្នកបានចាកចេញ។ ចូលម្តងទៀត។</string>
+    <string name="export_device_not_saved">%1$s នេះមិនអាចរក្សាទុកឯកសារបានទេ។</string>
     <string name="export_download_about">ការសន្ទនា និងកំណត់ត្រារបស់អ្នក ការអនុម័ត និងឧបករណ៍របស់អ្នក និងអ្វីដែលតួនាទីរបស់អ្នកអនុញ្ញាតឱ្យអ្នកមើលពី taf, Card និងការតភ្ជាប់របស់គណនី ក្នុងការទាញយកតែមួយ។</string>
     <string name="export_download_failed">មិនអាចរៀបចំទិន្នន័យរបស់អ្នកបានទេ។</string>
     <string name="export_download_gone">ការទាញយកនេះលែងត្រូវបានរក្សាទុកទៀតហើយ។ ចាប់ផ្តើមថ្មីពី «ទាញយកទិន្នន័យរបស់ខ្ញុំ»។</string>

@@ -1612,6 +1612,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF-a. Prijavite se ponovo.</string>
     <string name="error_slow_down">KIFF je pitan prečesto; usporavanje.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovo.</string>
+    <string name="export_device_not_saved">Ovaj uređaj (%1$s) nije mogao sačuvati datoteke.</string>
     <string name="export_download_about">Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.</string>
     <string name="export_download_failed">Vaši podaci nisu mogli da se pripreme.</string>
     <string name="export_download_gone">Ovo preuzimanje se više ne čuva. Pokrenite novo preko Preuzmi moje podatke.</string>

@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">Keluar dari KIFF. Masuk lagi.</string>
     <string name="error_slow_down">KIFF ditanya terlalu sering; melambat.</string>
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
+    <string name="export_device_not_saved">%1$s ini tidak dapat menyimpan file.</string>
     <string name="export_download_about">Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
     <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
     <string name="export_download_gone">Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya.</string>

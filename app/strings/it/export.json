@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Questo {device} non è riuscito a salvare i file.",
   "export.download_about": "Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell'account, in un unico download.",
   "export.download_failed": "Non è stato possibile preparare i tuoi dati.",
   "export.download_gone": "Questo download non è più conservato. Avviane uno nuovo da Scarica i miei dati.",

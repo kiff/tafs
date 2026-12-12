@@ -1664,6 +1664,7 @@
     <string name="error_signed_out">Wylogowano z KIFF. Zaloguj się ponownie.</string>
     <string name="error_slow_down">Zbyt częste zapytania do KIFF; zwalniamy.</string>
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
+    <string name="export_device_not_saved">Ten %1$s nie mógł zapisać plików.</string>
     <string name="export_download_about">Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
     <string name="export_download_failed">Nie udało się przygotować Twoich danych.</string>
     <string name="export_download_gone">Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane.</string>

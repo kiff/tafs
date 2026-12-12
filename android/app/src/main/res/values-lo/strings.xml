@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">ອອກຈາກ KIFF ແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="error_slow_down">ຖາມ KIFF ຖີ່ເກີນໄປ; ກຳລັງຊ້າລົງ.</string>
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
+    <string name="export_device_not_saved">%1$s ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້.</string>
     <string name="export_download_about">ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
     <string name="export_download_failed">ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້.</string>
     <string name="export_download_gone">ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ».</string>

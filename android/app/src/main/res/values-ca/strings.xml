@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">Has tancat la sessió de KIFF. Torna a iniciar-la.</string>
     <string name="error_slow_down">S\'ha demanat a KIFF massa vegades; ho prenem amb calma.</string>
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
+    <string name="export_device_not_saved">Aquest dispositiu (%1$s) no ha pogut desar els fitxers.</string>
     <string name="export_download_about">Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.</string>
     <string name="export_download_failed">No s\'han pogut preparar les teves dades.</string>
     <string name="export_download_gone">Aquesta baixada ja no es conserva. Comença\'n una de nova des de «Baixa les meves dades».</string>

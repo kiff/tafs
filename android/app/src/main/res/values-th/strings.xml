@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">ออกจากระบบ KIFF แล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="error_slow_down">ถาม KIFF บ่อยเกินไป กำลังชะลอ</string>
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
+    <string name="export_device_not_saved">%1$sเครื่องนี้บันทึกไฟล์ไม่ได้</string>
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
     <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ</string>
     <string name="export_download_gone">ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน</string>

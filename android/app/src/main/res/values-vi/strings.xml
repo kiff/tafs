@@ -1508,6 +1508,7 @@
     <string name="error_signed_out">Đã đăng xuất khỏi KIFF. Hãy đăng nhập lại.</string>
     <string name="error_slow_down">Đã hỏi KIFF quá thường xuyên; đang chậm lại.</string>
     <string name="error_youre_signed_out">Bạn đã đăng xuất. Hãy đăng nhập lại.</string>
+    <string name="export_device_not_saved">%1$s này không thể lưu các tệp.</string>
     <string name="export_download_about">Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.</string>
     <string name="export_download_failed">Không thể chuẩn bị dữ liệu của bạn.</string>
     <string name="export_download_gone">Bản tải xuống này không còn được giữ. Hãy bắt đầu bản mới từ Tải xuống dữ liệu của tôi.</string>

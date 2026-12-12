@@ -1768,6 +1768,7 @@
     <string name="error_signed_out">تم تسجيل الخروج من KIFF. سجّل الدخول مرة أخرى.</string>
     <string name="error_slow_down">تم سؤال KIFF كثيرًا؛ جارٍ التباطؤ.</string>
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
+    <string name="export_device_not_saved">تعذّر على هذا الجهاز (%1$s) حفظ الملفات.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
     <string name="export_download_gone">لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي».</string>

@@ -1560,6 +1560,7 @@
     <string name="error_signed_out">KIFF-den çykyldy. Täzeden giriň.</string>
     <string name="error_slow_down">KIFF-den gaty köp soraldy; haýallaşýar.</string>
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
+    <string name="export_device_not_saved">Bu %1$s faýllary saklap bilmedi.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
     <string name="export_download_gone">Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.</string>
