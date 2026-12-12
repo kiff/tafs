@@ -107,6 +107,10 @@ describe("the products producer", () => {
     expect(it0.title.text.endsWith("…")).toBe(true);
     expect([...it0.seller.text].length).toBeLessThanOrEqual(SHOP_TEXT.seller);
     expect(it0.thumb.alt).toBe(it0.title.text);
+    // The caps are the contract's: a built preview at the cap is the published shape.
+    expect(schemaErrors(long.ok.preview, PREVIEW)).toEqual([]);
+    expect(CONTRACT.served.properties.preview.oneOf[3].properties.items.items.properties.title.properties.text.maxLength).toBe(SHOP_TEXT.title);
+    expect(CONTRACT.served.properties.preview.oneOf[3].properties.items.items.properties.seller.properties.text.maxLength).toBe(SHOP_TEXT.seller);
     // A direction override or a control can't flip or hide what the card shows.
     const flipped = one({ name: "Cheap TV\u202e 99 €\u0007", seller: "\u2066Shop\u2069\nLtd" });
     if (!("ok" in flipped)) throw new Error("refused");

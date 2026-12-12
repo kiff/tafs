@@ -1255,7 +1255,8 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "maxLength": 200
                         },
                         "by": {
                           "const": "them"
@@ -1276,7 +1277,8 @@
                         },
                         "alt": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "maxLength": 200
                         }
                       }
                     },
@@ -1424,7 +1426,8 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "minLength": 1
+                          "minLength": 1,
+                          "maxLength": 120
                         },
                         "by": {
                           "const": "them"
