@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Your data couldn\'t be prepared.</string>
     <string name="export_download_kept">The download is kept for 24 hours. A new one replaces it.</string>
     <string name="export_download_leave">You can leave this screen. It\'ll be here when it\'s ready.</string>
+    <string name="export_download_not_saved">Your data wasn\'t saved: this %1$s couldn\'t save the file. Free up some space or choose another place, then try again.</string>
     <string name="export_download_preparing">Preparing your data…</string>
     <string name="export_download_ready">Ready · %1$s</string>
     <string name="export_download_row">Download my data</string>

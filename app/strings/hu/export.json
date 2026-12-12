@@ -3,6 +3,7 @@
   "export.download_failed": "Nem sikerült előkészíteni az adataidat.",
   "export.download_kept": "A letöltést 24 óráig őrizzük meg. Egy új letöltés felváltja.",
   "export.download_leave": "Elhagyhatod ezt a képernyőt. Amikor elkészül, itt találod.",
+  "export.download_not_saved": "Az adataid nem lettek mentve: ez az eszköz ({device}) nem tudta menteni a fájlt. Szabadíts fel helyet, vagy válassz másik mentési helyet, majd próbáld újra.",
   "export.download_preparing": "Az adataid előkészítése…",
   "export.download_ready": "Kész · {size}",
   "export.download_row": "Adataim letöltése",

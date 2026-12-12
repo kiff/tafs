@@ -1616,6 +1616,7 @@
     <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
     <string name="export_download_kept">Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.</string>
     <string name="export_download_leave">Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit.</string>
+    <string name="export_download_not_saved">Tavi dati netika saglabāti: šis %1$s nevarēja saglabāt failu. Atbrīvo vietu vai izvēlies citu atrašanās vietu, tad mēģini vēlreiz.</string>
     <string name="export_download_preparing">Sagatavo tavus datus…</string>
     <string name="export_download_ready">Gatavs · %1$s</string>
     <string name="export_download_row">Lejupielādēt manus datus</string>

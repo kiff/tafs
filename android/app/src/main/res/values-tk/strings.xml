@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady.</string>
     <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
     <string name="export_download_leave">Bu ekrandan çykyp bilersiňiz. Taýýar bolanda şu ýerde bolar.</string>
+    <string name="export_download_not_saved">Maglumatlaryňyz saklanmady: bu %1$s faýly saklap bilmedi. Birneme ýer boşadyň ýa-da başga ýer saýlaň, soňra täzeden synanyşyň.</string>
     <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>
     <string name="export_download_ready">Taýýar · %1$s</string>
     <string name="export_download_row">Maglumatlarymy ýükläp al</string>

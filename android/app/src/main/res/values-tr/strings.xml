@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">Verileriniz hazırlanamadı.</string>
     <string name="export_download_kept">İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.</string>
     <string name="export_download_leave">Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak.</string>
+    <string name="export_download_not_saved">Verileriniz kaydedilmedi: bu %1$s dosyayı kaydedemedi. Biraz yer açın veya başka bir konum seçin, sonra tekrar deneyin.</string>
     <string name="export_download_preparing">Verileriniz hazırlanıyor…</string>
     <string name="export_download_ready">Hazır · %1$s</string>
     <string name="export_download_row">Verilerimi indir</string>

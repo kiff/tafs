@@ -3,6 +3,7 @@
   "export.download_failed": "データを準備できませんでした。",
   "export.download_kept": "ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。",
   "export.download_leave": "この画面を離れてもかまいません。準備ができたら、ここに表示されます。",
+  "export.download_not_saved": "データは保存されませんでした：この{device}にファイルを保存できませんでした。空き容量を増やすか別の保存先を選んでから、もう一度お試しください。",
   "export.download_preparing": "データを準備しています…",
   "export.download_ready": "準備完了 · {size}",
   "export.download_row": "データをダウンロード",

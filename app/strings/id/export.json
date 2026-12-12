@@ -3,6 +3,7 @@
   "export.download_failed": "Data Anda tidak dapat disiapkan.",
   "export.download_kept": "Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.",
   "export.download_leave": "Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini.",
+  "export.download_not_saved": "Data Anda tidak tersimpan: {device} ini tidak dapat menyimpan file. Kosongkan sedikit ruang atau pilih tempat lain, lalu coba lagi.",
   "export.download_preparing": "Menyiapkan data Anda…",
   "export.download_ready": "Siap · {size}",
   "export.download_row": "Unduh data saya",

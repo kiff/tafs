@@ -3,6 +3,7 @@
   "export.download_failed": "Nie udało się przygotować Twoich danych.",
   "export.download_kept": "Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje.",
   "export.download_leave": "Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj.",
+  "export.download_not_saved": "Twoje dane nie zostały zapisane: ten {device} nie mógł zapisać pliku. Zwolnij trochę miejsca albo wybierz inną lokalizację, a potem spróbuj ponownie.",
   "export.download_preparing": "Przygotowywanie Twoich danych…",
   "export.download_ready": "Gotowe · {size}",
   "export.download_row": "Pobierz moje dane",

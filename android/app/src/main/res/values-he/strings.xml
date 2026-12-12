@@ -1616,6 +1616,7 @@
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>
     <string name="export_download_leave">אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן.</string>
+    <string name="export_download_not_saved">הנתונים שלך לא נשמרו: ההתקן הזה (%1$s) לא הצליח לשמור את הקובץ. יש לפנות קצת מקום או לבחור מיקום אחר ולנסות שוב.</string>
     <string name="export_download_preparing">מכין את הנתונים שלך…</string>
     <string name="export_download_ready">מוכן · %1$s</string>
     <string name="export_download_row">הורדת הנתונים שלי</string>

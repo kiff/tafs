@@ -3,6 +3,7 @@
   "export.download_failed": "Verileriniz hazırlanamadı.",
   "export.download_kept": "İndirme 24 saat saklanır. Yeni bir indirme onun yerini alır.",
   "export.download_leave": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda burada olacak.",
+  "export.download_not_saved": "Verileriniz kaydedilmedi: bu {device} dosyayı kaydedemedi. Biraz yer açın veya başka bir konum seçin, sonra tekrar deneyin.",
   "export.download_preparing": "Verileriniz hazırlanıyor…",
   "export.download_ready": "Hazır · {size}",
   "export.download_row": "Verilerimi indir",

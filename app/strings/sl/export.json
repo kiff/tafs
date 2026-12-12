@@ -3,6 +3,7 @@
   "export.download_failed": "Vaših podatkov ni bilo mogoče pripraviti.",
   "export.download_kept": "Prenos se hrani 24 ur. Nov prenos ga nadomesti.",
   "export.download_leave": "Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.",
+  "export.download_not_saved": "Vaši podatki niso bili shranjeni: ta {device} ni mogel shraniti datoteke. Sprostite nekaj prostora ali izberite drugo mesto in poskusite znova.",
   "export.download_preparing": "Pripravljam vaše podatke…",
   "export.download_ready": "Pripravljeno · {size}",
   "export.download_row": "Prenesi moje podatke",

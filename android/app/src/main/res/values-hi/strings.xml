@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">आपका डेटा तैयार नहीं किया जा सका।</string>
     <string name="export_download_kept">डाउनलोड 24 घंटे तक रखा जाता है। नया डाउनलोड इसकी जगह ले लेता है।</string>
     <string name="export_download_leave">आप यह स्क्रीन छोड़ सकते हैं। तैयार होने पर यह यहीं मिलेगा।</string>
+    <string name="export_download_not_saved">आपका डेटा सहेजा नहीं गया: यह %1$s फ़ाइल सहेज नहीं सका। थोड़ी जगह खाली करें या कोई दूसरी जगह चुनें, फिर दोबारा कोशिश करें।</string>
     <string name="export_download_preparing">आपका डेटा तैयार हो रहा है…</string>
     <string name="export_download_ready">तैयार · %1$s</string>
     <string name="export_download_row">मेरा डेटा डाउनलोड करें</string>

@@ -1512,6 +1512,7 @@
     <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
     <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
     <string name="export_download_leave">Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini.</string>
+    <string name="export_download_not_saved">Data Anda tidak tersimpan: %1$s ini tidak dapat menyimpan file. Kosongkan sedikit ruang atau pilih tempat lain, lalu coba lagi.</string>
     <string name="export_download_preparing">Menyiapkan data Anda…</string>
     <string name="export_download_ready">Siap · %1$s</string>
     <string name="export_download_row">Unduh data saya</string>

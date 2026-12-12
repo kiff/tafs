@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">آپ کا ڈیٹا تیار نہیں کیا جا سکا۔</string>
     <string name="export_download_kept">ڈاؤن لوڈ 24 گھنٹے تک رکھا جاتا ہے۔ نیا ڈاؤن لوڈ اس کی جگہ لے لیتا ہے۔</string>
     <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔</string>
+    <string name="export_download_not_saved">آپ کا ڈیٹا محفوظ نہیں ہوا: یہ %1$s فائل محفوظ نہیں کر سکا۔ کچھ جگہ خالی کریں یا کوئی اور جگہ منتخب کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="export_download_preparing">آپ کا ڈیٹا تیار ہو رہا ہے…</string>
     <string name="export_download_ready">تیار · %1$s</string>
     <string name="export_download_row">میرا ڈیٹا ڈاؤن لوڈ کریں</string>

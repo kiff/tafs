@@ -3,6 +3,7 @@
   "export.download_failed": "Không thể chuẩn bị dữ liệu của bạn.",
   "export.download_kept": "Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.",
   "export.download_leave": "Bạn có thể rời màn hình này. Khi đã sẵn sàng, nó sẽ ở đây.",
+  "export.download_not_saved": "Dữ liệu của bạn chưa được lưu: {device} này không thể lưu tệp. Hãy giải phóng bớt dung lượng hoặc chọn vị trí khác rồi thử lại.",
   "export.download_preparing": "Đang chuẩn bị dữ liệu của bạn…",
   "export.download_ready": "Sẵn sàng · {size}",
   "export.download_row": "Tải xuống dữ liệu của tôi",

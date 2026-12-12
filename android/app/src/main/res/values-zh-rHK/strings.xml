@@ -1512,6 +1512,7 @@
     <string name="export_download_failed">無法準備您的資料。</string>
     <string name="export_download_kept">下載內容會保留 24 小時，新的下載會取代它。</string>
     <string name="export_download_leave">您可以離開這個畫面。準備好後會顯示在這裡。</string>
+    <string name="export_download_not_saved">您的資料未儲存：這部%1$s無法儲存檔案。請釋出一些空間或選擇其他位置，然後再試一次。</string>
     <string name="export_download_preparing">正在準備您的資料…</string>
     <string name="export_download_ready">已就緒 · %1$s</string>
     <string name="export_download_row">下載我的資料</string>

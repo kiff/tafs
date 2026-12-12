@@ -1564,6 +1564,7 @@
     <string name="export_download_failed">თქვენი მონაცემების მომზადება ვერ მოხერხდა.</string>
     <string name="export_download_kept">ჩამოტვირთვა ინახება 24 საათის განმავლობაში. ახალი ჩამოტვირთვა მას ცვლის.</string>
     <string name="export_download_leave">შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, აქ იპოვით.</string>
+    <string name="export_download_not_saved">თქვენი მონაცემები არ შეინახა: ამ მოწყობილობამ (%1$s) ფაილი ვერ შეინახა. გაათავისუფლეთ ადგილი ან აირჩიეთ სხვა მდებარეობა და სცადეთ ხელახლა.</string>
     <string name="export_download_preparing">თქვენი მონაცემები მზადდება…</string>
     <string name="export_download_ready">მზადაა · %1$s</string>
     <string name="export_download_row">ჩემი მონაცემების ჩამოტვირთვა</string>

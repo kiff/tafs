@@ -1512,6 +1512,7 @@
     <string name="export_download_failed">データを準備できませんでした。</string>
     <string name="export_download_kept">ダウンロードは24時間保存されます。新しいダウンロードで置き換わります。</string>
     <string name="export_download_leave">この画面を離れてもかまいません。準備ができたら、ここに表示されます。</string>
+    <string name="export_download_not_saved">データは保存されませんでした：この%1$sにファイルを保存できませんでした。空き容量を増やすか別の保存先を選んでから、もう一度お試しください。</string>
     <string name="export_download_preparing">データを準備しています…</string>
     <string name="export_download_ready">準備完了 · %1$s</string>
     <string name="export_download_row">データをダウンロード</string>
