@@ -2567,7 +2567,7 @@
     <string name="settings_delete_account_connections_left">Твоите tafови се избришани, но твоите врски сè уште не. %1$s</string>
     <string name="settings_delete_account_deleting">Се брише…</string>
     <string name="settings_delete_account_download_first">Откако сметката ќе се избрише, твоите податоци не можат да се преземат. За сè што не е во ова преземање, пиши до контактот за приватност на kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">Овој Mac не брише сметки. За да ја избришеш својата, отвори tafs на телефонот, iPad или компјутер со Windows или Linux, потоа Сметка › Избриши сметка. Таму прво можеш да зачуваш копија од твоите податоци.</string>
+    <string name="settings_delete_account_elsewhere">Овој Mac не брише сметки. За да ја избришеш својата, отвори tafs на телефонот, iPad или компјутер со Windows, потоа Сметка › Избриши сметка. Таму прво можеш да зачуваш копија од твоите податоци.</string>
     <string name="settings_delete_account_export_first">Откако сметката ќе се избрише, твоите разговори и белешки не можат да се извезат.</string>
     <string name="settings_delete_account_goes_cards">Card и клучеви</string>
     <string name="settings_delete_account_goes_records">Записи на KIFF, по 30 дена</string>

@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "tafsは消去されましたが、接続はまだ消去されていません。{why}",
   "settings.delete_account.deleting": "削除しています…",
   "settings.delete_account.download_first": "アカウントを削除すると、データはダウンロードできなくなります。このダウンロードに含まれないものについては、kiff.dev/privacy に記載のプライバシー窓口へご連絡ください。",
-  "settings.delete_account.elsewhere": "このMacではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsかLinuxのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。",
+  "settings.delete_account.elsewhere": "このMacではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。",
   "settings.delete_account.export_first": "アカウントを削除すると、チャットとメモはエクスポートできなくなります。",
   "settings.delete_account.goes_cards": "Cardとキー",
   "settings.delete_account.goes_records": "KIFFの記録（30日後）",

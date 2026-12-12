@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "Sinu tafid on kustutatud, kuid sinu ühendused veel mitte. {why}",
   "settings.delete_account.deleting": "Kustutamine…",
   "settings.delete_account.download_first": "Pärast konto kustutamist ei saa sinu andmeid enam alla laadida. Kõige kohta, mida selles allalaadimises pole, kirjuta privaatsuskontaktile aadressil kiff.dev/privacy.",
-  "settings.delete_account.elsewhere": "See Mac kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsi või Linuxiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada.",
+  "settings.delete_account.elsewhere": "See Mac kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada.",
   "settings.delete_account.export_first": "Pärast konto kustutamist ei saa sinu vestlusi ja märkmeid enam eksportida.",
   "settings.delete_account.goes_cards": "Cardid ja võtmed",
   "settings.delete_account.goes_records": "KIFFi kirjed, 30 päeva pärast",

@@ -2495,7 +2495,7 @@
     <string name="settings_delete_account_connections_left">ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ %1$s</string>
     <string name="settings_delete_account_deleting">กำลังลบ…</string>
     <string name="settings_delete_account_download_first">เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy</string>
-    <string name="settings_delete_account_elsewhere">Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows หรือ Linux แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้</string>
+    <string name="settings_delete_account_elsewhere">Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้</string>
     <string name="settings_delete_account_export_first">เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้</string>
     <string name="settings_delete_account_goes_cards">Card และกุญแจ</string>
     <string name="settings_delete_account_goes_records">บันทึกของ KIFF หลังจาก 30 วัน</string>

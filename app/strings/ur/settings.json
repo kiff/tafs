@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "آپ کے tafs مٹا دیے گئے، مگر آپ کے کنکشنز ابھی نہیں۔ {why}",
   "settings.delete_account.deleting": "حذف ہو رہا ہے…",
   "settings.delete_account.download_first": "اکاؤنٹ حذف ہونے کے بعد آپ کا ڈیٹا ڈاؤن لوڈ نہیں کیا جا سکتا۔ جو کچھ اس ڈاؤن لوڈ میں نہیں ہے، اس کے لیے kiff.dev/privacy پر دیے گئے پرائیویسی رابطے کو لکھیں۔",
-  "settings.delete_account.elsewhere": "یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows یا Linux کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔",
+  "settings.delete_account.elsewhere": "یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔",
   "settings.delete_account.export_first": "اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔",
   "settings.delete_account.goes_cards": "Cards اور کلیدیں",
   "settings.delete_account.goes_records": "KIFF ریکارڈز، 30 دن بعد",

@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "Vos tafs sont effacés, mais pas encore vos connexions. {why}",
   "settings.delete_account.deleting": "Suppression…",
   "settings.delete_account.download_first": "Une fois le compte supprimé, vos données ne peuvent plus être téléchargées. Pour tout ce qui n'est pas dans ce téléchargement, écrivez au contact confidentialité indiqué sur kiff.dev/privacy.",
-  "settings.delete_account.elsewhere": "Ce Mac ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows ou Linux, puis Compte › Supprimer le compte. Vous pouvez d'abord y enregistrer une copie de vos données.",
+  "settings.delete_account.elsewhere": "Ce Mac ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d'abord y enregistrer une copie de vos données.",
   "settings.delete_account.export_first": "Une fois le compte supprimé, vos chats et vos notes ne peuvent plus être exportés.",
   "settings.delete_account.goes_cards": "Cards et clés",
   "settings.delete_account.goes_records": "Registres de KIFF, après 30 jours",
