@@ -1,0 +1,1 @@
+- **Calendar, Portuguese and Turkmen:** a month inside a date is written in lowercase ("7 – 13 de dezembro de 2026"). **Croatian:** the month view's title starts with a capital ("Prosinac 2026."). **Serbian (Latin):** the overview's "Last result" column head is in capitals like the others. On every app (docs/languages.md).

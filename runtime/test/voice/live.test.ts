@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { ALSO_HEARD, AUTO_LOCALES, OPERATOR, TOOLS, heard, liveConfig, liveSession, liveURL, operatorFor, say, speechHint, toolOutput } from "../../src/voice/live.js";
+import { ALSO_HEARD, AUTO_LOCALES, OPERATOR, TOOLS, VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF, heard, liveConfig, liveSession, liveURL, operatorFor, say, speechHint, toolOutput } from "../../src/voice/live.js";
 import { lowQuality, speechLocale, VOICE_LANGUAGES } from "../../src/voice/languages.js";
 import { LANGUAGES } from "../../src/cloud/words/index.js";
 
@@ -123,6 +123,27 @@ test("an error keeps its code, never its words; audio comes as bytes", () => {
   assert.deepEqual(heard({ type: "error", error: { code: "rate_limited", message: "the person said …" } }), { kind: "error", code: "rate_limited" });
   const a = heard({ type: "response.output_audio.delta", response_id: "r", delta: Buffer.from([1, 2]).toString("base64") });
   assert.ok(a?.kind === "audio" && a.pcm.length === 2);
+});
+
+// The owner (12 Dec): the voice keeps simple things, never the person's things, so the person hears one answer per turn.
+test("what the voice answers itself is a closed list; VOICE_ALL_TO_TAF keeps only greetings and thanks", () => {
+  assert.ok(OPERATOR.includes(VOICE_ANSWERS));
+  for (const theirs of ["mail", "calendar", "files", "money", "tasks", "what the taf has done or is doing"]) assert.ok(VOICE_ANSWERS.includes(theirs), theirs);
+  assert.match(VOICE_ANSWERS, /say one holding word, call send_to_taf and say nothing more/);
+  assert.equal(liveConfig({ host: "kiff-voice.services.ai.azure.com" }).hasOwnProperty("allToTaf"), false);
+  const c = liveConfig({ host: "kiff-voice.services.ai.azure.com", allToTaf: true });
+  assert.ok(typeof c !== "string" && c.allToTaf === true);
+  const all = String((liveSession(c as Exclude<typeof c, string>, "en").session as { instructions: string }).instructions);
+  assert.ok(all.includes(VOICE_ANSWERS_ALL_TO_TAF) && !all.includes(VOICE_ANSWERS));
+  assert.ok(operatorFor({ allToTaf: true }).includes(VOICE_ANSWERS_ALL_TO_TAF));
+  assert.ok(operatorFor({}).includes(VOICE_ANSWERS) && !operatorFor({}).includes(VOICE_ANSWERS_ALL_TO_TAF));
+});
+
+test("what the voice said comes with its words, in both spellings, for the echo check; an empty one is nothing", () => {
+  for (const type of ["response.audio_transcript.done", "response.output_audio_transcript.done"])
+    assert.deepEqual(heard({ type, response_id: "r", transcript: "What would you like done with it?" }), { kind: "said", response: "r", text: "What would you like done with it?" });
+  assert.equal(heard({ type: "response.output_audio_transcript.done", transcript: "" }), null);
+  assert.equal(heard({ type: "response.output_audio_transcript.delta", delta: "What" }), null);
 });
 
 test("a line is never a tool call nor kept; a tool's answer is the relay's own", () => {

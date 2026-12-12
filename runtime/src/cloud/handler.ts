@@ -10,12 +10,12 @@ import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as end
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
@@ -23,7 +23,7 @@ import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
@@ -34,7 +34,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -1780,10 +1780,10 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
 
   let handedOn = true;
   let early = false;
-  // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning and
-  // a refund notice are the phones' alone: no run waits on them.
+  // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
+  // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,
@@ -2025,6 +2025,9 @@ async function writeCallTurns(event: HTTPEvent, me: KIFFIdentity, call: VoiceCal
  * signing secret. The secret is kept for kiff/agents too, which checks the
  * same alerts with it before a paused run goes on.
  */
+/** How long a phone's registration waits to read KIFF's id for it. */
+const THIS_DEVICE_MS = 1500;
+
 async function push(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
   const me = await person(event, deps);
   if (method === "GET" && parts.length === 2) {
@@ -2056,12 +2059,16 @@ async function push(event: HTTPEvent, method: string, parts: string[], deps: Dep
     if (!devices.some((d) => d.token === r.token) && devices.length >= MAX_DEVICES) {
       throw new HTTPError(409, `an account gets alerts on ${MAX_DEVICES} phones at most; remove one first`);
     }
+    // KIFF's id for this phone, read with its own session, so a computer's ask reaches only it. A slow or failed read
+    // keeps the one the row had: registering never waits on it for long, nor fails for it.
+    const kept = devices.find((d) => d.token === r.token && d.subject === me.subject)?.kiffDevice;
+    const kiffDevice = (await within(readThisDevice(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined), THIS_DEVICE_MS)) ?? kept;
     if (r.target) await deps.push.addSecret(me.tenantID, r.target.id, r.target.secret, at);
     // kiff/agents checks the same alerts: give it the newest secret, the one
     // handed over now or, for a phone that registered before, the one kept.
     const newest = r.target?.secret ?? secrets[0];
     if (newest && answers) await deps.accounts.put(me.tenantID, me.tenantID, newest);
-    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), ...(me.sessionID ? { session: me.sessionID } : {}), at });
+    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), ...(me.sessionID ? { session: me.sessionID } : {}), ...(kiffDevice ? { kiffDevice } : {}), at });
     return { device: true, answers, alerts: Boolean(r.target) || secrets.length > 0, ...(r.kinds ? { kinds: alertChoices(r.kinds, langOf(event)) } : {}) };
   }
   if (method === "DELETE" && parts.length === 3) {
@@ -2819,7 +2826,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me?: KIFFIde
       ...(process.env.TAFS_COACH_TALKS_FIRST === "on" ? { talks_first: true } : {}),
       // A session that approves nothing (Coach started from it with a sealed claim) can't give these: KIFF refuses its
       // signature. The apps say so with their own "approve on another device" line and offer no Give here.
-      ...(me?.approvalMode === "view" ? { approves_here: false } : {}),
+      ...(VIEWS_ONLY.has(me?.approvalMode ?? "") ? { approves_here: false } : {}),
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
@@ -3041,7 +3048,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   // Where KIFF takes the agent-alone draft: a session that approves, and a view-only one (a computer with its key in
   // software, a phone with no fingerprint) whose claim KIFF seals to tafs cloud, so only while tafs cloud can open it.
   // Without that key a view-only session gets the start as before, never a box whose first Send can't start Coach.
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (me.approvalMode === "view" && await opensSealedClaims(deps)))) {
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && (APPROVING_MODES.has(me.approvalMode ?? "") || (VIEWS_ONLY.has(me.approvalMode ?? "") && await opensSealedClaims(deps)))) {
     return coachTalksFirst();
   }
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
@@ -3360,8 +3367,55 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
-/** The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never none. */
+/**
+ * The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never `phone`
+ * (a computer that approves through its phone, design/add-this-mac.md: the phone sends each act), never none.
+ */
 const APPROVING_MODES = new Set(["key", "passkey", "device_key"]);
+
+/**
+ * The sessions that approve nothing themselves but whose Coach KIFF seals a first draft for: `view`, and `phone`, whose
+ * approvals happen on the phone it was added through. Coach talks first for both, and its tools say approve elsewhere.
+ */
+const VIEWS_ONLY = new Set(["view", "phone"]);
+
+/**
+ * The computer's ask this request answers (`Kiff-Ask`, design/add-this-mac.md): KIFF's id for it, or "" for none. The
+ * phone sends it on the request it signs for the computer, so KIFF can close the ask; one that isn't an id is refused.
+ */
+function kiffAskOf(event: HTTPEvent): string {
+  const v = event.headers?.["kiff-ask"] ?? "";
+  if (v === "") return "";
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(v)) throw new HTTPError(400, "Kiff-Ask isn't an ask id", { code: "ask_invalid" });
+  return v;
+}
+
+/**
+ * An asked request is always signed and checked, on every one of the 4 routes a computer may ask for (live, switch, go-back
+ * and trial install; a door's install is live's): the phone signs
+ * what it shows, whatever `TAFS_SIGNED_VERSION` says and even where a tap would do. KIFF checks the approval key's
+ * signature and closes the ask with it. A request with no ask is untouched.
+ */
+async function askedSigned(event: HTTPEvent, method: string, deps: Deps): Promise<void> {
+  const ask = kiffAskOf(event);
+  if (!ask || askChecked.has(event)) return;
+  const { signature, passkey } = signedBy(event);
+  if (!signature && !passkey) throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+    signed: { method, uri, body: rawBody(event), signature, passkey, ask } }, "approval").catch((err) => {
+    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
+    return approvalFailure(err);
+  });
+  askChecked.add(event);
+  console.log(JSON.stringify({ event: "asked_signed", route: event.rawPath.split("/").at(-1) }));
+}
+
+/**
+ * The asked requests whose signature KIFF has checked already, with their ask: each signature is taken once, so a route
+ * that checks one for its own reason (a door's pair) carries the ask on that check, and askedSigned doesn't ask again.
+ */
+const askChecked = new WeakSet<HTTPEvent>();
 
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
@@ -3389,6 +3443,12 @@ function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): vo
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
   const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
   approvingSession(event, me, "version_install");
+  // An asked install is signed and checked whatever its change allows (askedSigned, once per request): a tap is only the
+  // device's own.
+  if (kiffAskOf(event)) {
+    await askedSigned(event, "POST", deps);
+    return log(true);
+  }
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
@@ -7423,6 +7483,7 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
 
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
   await requireAIConsent(event, me, deps);
+  const own = ownCredits(event, me, taf, deps);
   const [at, ai] = await Promise.all([chatAt(event, me, taf, deps), aiBound(event, deps)]);
   if (typed) at.said = typed;
   const attached = files(event);
@@ -7432,8 +7493,9 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   withPage(at, page, taf);
   if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
   const coached = await withCoachSkills(me, taf, at, text, event, deps);
-  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone).
-  const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
+  // A taf's message says the person's own date and time (Coach's says the account's zone, for its crons: withZone),
+  // and its own credit use when it was read (ownCredits).
+  const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
   const told = notify ?? await tafChatNotify(event, me, taf, deps);
@@ -7531,6 +7593,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   }
   if (sub === "switch") {
     approvingSession(event, me, "switch");
+    await askedSigned(event, "POST", deps);
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -7572,6 +7635,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // one it replaced) under the Cards in force at that install, once, by the token the owner's phones were sent. It's an
     // install like any other: the owner's approving session, and their signature unless a tap may install it.
     approvingSession(event, me, "go_back");
+    await askedSigned(event, "POST", deps);
     const token = str(parseBody(event).token);
     if (!deps.coach) throw new HTTPError(404, "not found");
     // Live already: nothing to go back to, so the app drops its way back as it does on any go_back_* refusal.
@@ -7612,6 +7676,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
     const pair = await doorPairChecked(event, me, taf, n, deps);
+    // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
+    await askedSigned(event, "POST", deps);
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -7787,6 +7853,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   }
   if (sub === "install" && method === "POST") {
     approvingSession(event, me, "trial_install");
+    await askedSigned(event, "POST", deps);
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
@@ -8327,10 +8394,11 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
     }
     const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
     await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
-      signed: { method: "POST", uri, body: rawBody(event), signature } }, "approval").catch((err) => {
+      signed: { method: "POST", uri, body: rawBody(event), signature, ...(kiffAskOf(event) ? { ask: kiffAskOf(event) } : {}) } }, "approval").catch((err) => {
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
+    if (kiffAskOf(event)) askChecked.add(event);
     console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
@@ -9855,17 +9923,55 @@ async function latestOf(me: KIFFIdentity, taf: Taf, session: string, deps: Deps)
   return run ? deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined) : undefined;
 }
 
+/** How long a taf's message waits for its own credit use, at most, and how long a read is kept for that person and taf. */
+const OWN_CREDITS_MS = 1500;
+const OWN_CREDITS_KEPT_MS = 5 * 60_000;
+const ownCreditsKept = new Map<string, { at: number; line?: string }>();
+/** Tests only: forget every kept read. */
+export function forgetOwnCredits(): void {
+  ownCreditsKept.clear();
+}
+
+/**
+ * A taf's own credit use for its next message (credits.ts ownCreditsLine): the period's credits read from KIFF with the
+ * person's own session, and only when Plan & usage shows them that taf (listable), with its week-one figures when kept.
+ * Never for Coach or an API key. A read that fails, is late or answers what can't be used gives no line, and isn't kept,
+ * so the next message tries again: it never stops the message; a read is kept 5 minutes per person and taf, as one message after another shouldn't each ask KIFF.
+ */
+export async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<string | undefined> {
+  // It starts before the send's other awaits and is awaited after them, so it never rejects: an unhandled rejection
+  // fails a Lambda invocation whole. Whatever happens here gives no line, and nothing is kept.
+  try {
+    if (taf.job === SETUP_JOB || me.apiKey || taf.removing) return undefined;
+    const now = (deps.now?.() ?? new Date()).getTime();
+    const key = `${me.tenantID}#${me.subject}#${taf.id}`;
+    const kept = ownCreditsKept.get(key);
+    if (kept && now - kept.at < OWN_CREDITS_KEPT_MS) return kept.line;
+    const token = bearer(event);
+    const read = await within(Promise.all([readCredits(token, false, deps.fetch, deps.kiffBase), readAccess(token, deps.fetch, deps.kiffBase)]), OWN_CREDITS_MS);
+    if (!read) return undefined;
+    const [k, access] = read;
+    const line = listable(access, taf.kiffAgent) ? ownCreditsLine(k, taf, taf.weekOne) : undefined;
+    if (ownCreditsKept.size > 1000) ownCreditsKept.clear();
+    ownCreditsKept.set(key, { at: now, line });
+    return line;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The person's next message in a chat, sent by tafs cloud with their session: Coach's unread lines go with it. */
 async function sendNext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, text: string, deps: Deps): Promise<Run> {
   await requireAIConsent(event, me, deps);
   const lines = await takeCoachLines(me, taf, deps);
   try {
+    const own = ownCredits(event, me, taf, deps);
     const [at, ai] = await Promise.all([granted(event, taf.kiffAgent, { session, requester: member(me) }, deps), aiBound(event, deps)]);
     if (deps.doors) await keepBound(deps.doors, me.tenantID, ai, deps.now?.() ?? new Date());
     // Every message says the reply-language rule, a chat's next one too: the person may switch language mid-chat.
     const said = taf.job === SETUP_JOB
       ? withLanguage(await withChatNotes(me, session, lines.text(text), deps), langOf(event))
-      : withReplyLanguage(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), langOf(event), fromExtension(event));
+      : withReplyLanguage(withOwnCredits(withPersonTime(lines.text(text), personZone(event, me), deps.now?.() ?? new Date()), await own), langOf(event), fromExtension(event));
     return await deps.agents.startRun(me.tenantID, taf.id, said, at, ai);
   } catch (err) {
     await lines.putBack();
@@ -10810,9 +10916,11 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
         const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
+        const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
-        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone).
-        const said = taf.job === SETUP_JOB ? coached : withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date());
+        // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
+        // and its own credit use when it was read (ownCredits).
+        const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");

@@ -163,6 +163,30 @@ export function local(host) {
 }
 
 /**
+ * The addresses `refuseURL` refuses as `address_private`, as patterns Chrome's own rules can hold (`Runner.fence`; one pattern
+ * for all of it is more than Chrome takes): a host that is an IPv6 literal, ends in a number (an IPv4 address, as Chrome writes
+ * every form of one) or is a single label (`localhost`, `router`); and a host ending in a local suffix (`LOCAL_SUFFIXES`). Either
+ * with or without a trailing dot, any port.
+ */
+const HOST_END = "\\.?(:[0-9]*)?([/?#]|$)";
+export const ADDRESS_URLS = Object.freeze([
+  "^https?://([^/?#]*@)?(\\[[^/?#\\]]*\\]|([^/?#:@]*\\.)?[0-9]+|[^/?#:@.]+)" + HOST_END,
+  "^https?://([^/?#]*@)?[^/?#:@]*\\.(" + LOCAL_SUFFIXES.map((s) => s.slice(1)).join("|") + ")" + HOST_END,
+]);
+
+/**
+ * The site [host] is part of, as far as a rule can tell without the public suffix list: its last two labels, or three under a
+ * public suffix this file knows (`PUBLIC_SUFFIXES`). A service worker of any of its hosts sends as that site.
+ */
+export function siteOf(host) {
+  const h = String(host || "").toLowerCase().replace(/\.$/, "");
+  const labels = h.split(".");
+  if (labels.length <= 2) return h;
+  const two = labels.slice(-2).join(".");
+  return PUBLIC_SUFFIXES.has(two) ? labels.slice(-3).join(".") : two;
+}
+
+/**
  * Public suffixes a grant must never list as a site, since every site under them would be reached: any single label
  * ("com"), and the common multi-part ones. planque refuses such a grant too; this holds without it.
  */

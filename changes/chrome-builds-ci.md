@@ -1,0 +1,1 @@
+- **A new Chrome version can pair without a hand step** (Chrome, release): when a version change merges, CI packs that commit twice, checks the two zips are the same bytes, and proposes its line for the list of builds tafs pairs with as a pull request that is reviewed before it merges, never merged on its own ([chrome/store/README.md](../chrome/store/README.md)).

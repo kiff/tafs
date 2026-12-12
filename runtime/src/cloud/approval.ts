@@ -1856,7 +1856,11 @@ export interface ReportContext extends DecideContext {
    * The request as the device signed it: its method, path and raw body, and its KIFF-Device-Signature, or the
    * passkey assertion a computer approves with (KIFF-Passkey-Assertion, as sent): exactly one of the two.
    */
-  signed: { method: string; uri: string; body: string; signature: string; passkey?: string };
+  /**
+   * The signed request. `ask` is the computer's ask the phone answers with it (`Kiff-Ask`, design/add-this-mac.md), sent
+   * on to KIFF so it can close that ask; only when the request carries one, since KIFF refuses a field it doesn't know.
+   */
+  signed: { method: string; uri: string; body: string; signature: string; passkey?: string; ask?: string };
 }
 
 /** KIFF's code for a refused signature (`error`, as its 400s and 403s send it), or "" when it sent none it could read. */
@@ -1908,7 +1912,7 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
       method: "POST",
       headers: { authorization: `Bearer ${ctx.token}`, accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({ method: signed.method, uri: signed.uri, body_sha256: createHash("sha256").update(signed.body, "utf8").digest("hex"),
-        ...(passkey ? { passkey } : { signature: signed.signature }) }),
+        ...(passkey ? { passkey } : { signature: signed.signature }), ...(signed.ask ? { ask: signed.ask } : {}) }),
     });
   } catch {
     throw new ApprovalError(502, W.signUnchecked, "signature_unchecked");

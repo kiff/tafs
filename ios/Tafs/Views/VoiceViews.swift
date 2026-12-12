@@ -65,13 +65,15 @@ struct VoiceErrorLine: View {
     }
 }
 
-/// Consent A's sheet and the call's screen, on the view that shows Talk.
+/// Consent A's sheet, the call's screen, and the call made small: its bar at the top of the app, over every screen
+/// (`design/call-stays-alive-mockup`). A call lives until the person ends it or tafs cloud does: moving between tabs and
+/// tafs, leaving the app or locking the phone never ends it (iOS's background audio keeps it; its Live Activity shows it).
 struct VoiceSurfaces: ViewModifier {
     @ObservedObject var voice: VoiceCalls
-    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) { VoiceCallBar(voice: voice) }
             .sheet(isPresented: Binding(get: { voice.asking != nil }, set: { shown in if !shown { voice.notNow() } })) {
                 VoiceConsentSheet(voice: voice)
             }
@@ -81,33 +83,32 @@ struct VoiceSurfaces: ViewModifier {
                                                   set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } })) {
                 VoiceCallScreen(voice: voice)
             }
-            // Made small, the call screen isn't up to end a call when the app leaves the screen: it ends here the same way,
-            // so no call runs unseen.
-            .onChange(of: scenePhase) { phase in
-                if voice.small, VoiceCallScreen.endsCall(on: phase) { voice.hangUp(); voice.close() }
-            }
     }
 }
 
-/// The call made small (`design/voice-f-mockup`, "During the call, made small"): a bar over its taf's chat, under its name,
-/// with the Calling mascot, the status as on the call screen (or Muted), the call's time, Mute and End call. A tap on the bar
-/// opens the call screen again, and VoiceOver names it "Open the call with {taf}". Mute is a mic in a dark circle; muted, a
-/// struck-through mic in a light one, named Unmute. End call ends it, as the call screen's does.
+/// The call made small (`design/call-stays-alive-mockup`, frames 2 and 4): one bar under the status bar, over every screen,
+/// in glass so it reads apart from the page in dark mode too. The calling mascot, the taf's name, the call's time and what
+/// it's doing in the call's green, Mute and End. A tap on the bar opens the call screen again, and VoiceOver names it "Open
+/// the call with {taf}". Mute is a mic; muted, a struck-through mic on ink, named Unmute.
 struct VoiceCallBar: View {
     @ObservedObject var voice: VoiceCalls
+
+    /// The call's green: the time and what the call is doing.
+    static let live = Color(hex: 0x2FBF71)
 
     var body: some View {
         if voice.small, let call = voice.call, !call.state.over {
             let status = voice.muted ? Words.Voice.Call.muted : call.state.stateWords
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button { voice.makeSmall(false) } label: {
-                    HStack(spacing: 10) {
-                        Image("mascot-calling").resizable().scaledToFit().frame(width: 30, height: 30)
+                    HStack(spacing: 8) {
+                        Image("mascot-calling").resizable().scaledToFit().frame(width: 32, height: 32)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(status).scaledFont(13, weight: .semibold).foregroundColor(VoiceCallScreen.text)
+                            Text(call.name).scaledFont(13, weight: .semibold).foregroundColor(.primary).lineLimit(1)
                             TimelineView(.periodic(from: Date(), by: 1)) { now in
-                                Text(Self.time(since: voice.openedAt, now: now.date))
-                                    .scaledFont(13).monospacedDigit().foregroundColor(VoiceCallScreen.soft)
+                                (Text("● ") + Text(Self.time(since: voice.openedAt, now: now.date)).monospacedDigit()
+                                    + Text(" · ") + Text(status))
+                                    .scaledFont(12, weight: .semibold).foregroundColor(Self.live).lineLimit(1)
                             }
                         }
                         Spacer(minLength: 0)
@@ -121,27 +122,31 @@ struct VoiceCallBar: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityIdentifier("voice-call.bar")
                 Button { voice.mute(!voice.muted) } label: {
-                    Image(systemName: voice.muted ? "mic.slash" : "mic").font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(voice.muted ? VoiceCallScreen.ground : VoiceCallScreen.text)
+                    Image(systemName: voice.muted ? "mic.slash.fill" : "mic.fill").font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(voice.muted ? Color(uiColor: .systemBackground) : .primary)
                         .frame(width: 34, height: 34)
-                        .background(Circle().fill(voice.muted ? VoiceCallScreen.text : VoiceCallScreen.panel))
+                        .background(Circle().fill(voice.muted ? Color.primary : Color.primary.opacity(0.08)))
                 }
                 .buttonStyle(.plain)
                 .frame(minWidth: 44, minHeight: 44)
                 .accessibilityLabel(voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute)
                 .accessibilityIdentifier("voice-call.mute")
                 Button { voice.hangUp(); voice.close() } label: {
-                    Text(Words.Voice.Call.endCall).scaledFont(13, weight: .semibold).foregroundColor(.white)
-                        .padding(.horizontal, 12).frame(minHeight: 34).background(Capsule().fill(VoiceCallScreen.end))
+                    Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+                        .frame(width: 34, height: 34).background(Circle().fill(VoiceCallScreen.end))
                 }
                 .buttonStyle(.plain)
-                .frame(minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel(Words.Voice.Call.endCall)
                 .accessibilityIdentifier("voice-call.bar-end")
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 54)
-            .background(VoiceCallScreen.ground)
-            .environment(\.colorScheme, .dark)
+            .padding(.leading, 8).padding(.trailing, 4)
+            .frame(minHeight: 52)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().stroke(Color.primary.opacity(0.08)))
+            .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 6)
         }
     }
 
@@ -201,12 +206,8 @@ struct VoiceConsentSheet: View {
 /// A's words; one End call hangs up and goes back to the chat, where the results are as cards.
 struct VoiceCallScreen: View {
     @ObservedObject var voice: VoiceCalls
-    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var route = CallAudioRoute()
     @State private var about = false
-
-    /// Whether the app's scene going to `phase` ends the call and closes its screen: only the background, so no microphone
-    /// keeps listening while the app isn't seen. Inactive (a notification pulled down, the app switcher) keeps the call.
-    static func endsCall(on phase: ScenePhase) -> Bool { phase == .background }
 
     /// The call's own dark, in every theme, as the design draws it.
     static let ground = Color(hex: 0x11131A)
@@ -218,6 +219,27 @@ struct VoiceCallScreen: View {
     static let end = Color(hex: 0xD64545)
     /// The call's raised surface: the chevron's circle and Mute's (the mockup's `.callbar .mute`).
     static let panel = Color(hex: 0x2A2E3A)
+
+    /// The call screen's Mute: Unmute while muted, the microphone off until then.
+    private var muteButton: some View {
+        Button { voice.mute(!voice.muted) } label: {
+            Self.control(voice.muted ? "mic.slash.fill" : "mic.fill", voice.muted ? Words.Voice.Call.muted : Words.Voice.Call.mute,
+                         fill: voice.muted ? Self.text : Self.panel, ink: voice.muted ? Self.ground : Self.text)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// One of the call's round buttons, with its name under it (the mockup's `.ctl`).
+    static func control(_ symbol: String, _ label: String, fill: Color, ink: Color) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundColor(ink)
+                .frame(width: 64, height: 64).background(Circle().fill(fill))
+            Text(label).scaledFont(12).foregroundColor(Self.soft).lineLimit(1).frame(maxWidth: 84)
+        }
+    }
 
     var body: some View {
         if let call = voice.call {
@@ -265,15 +287,6 @@ struct VoiceCallScreen: View {
                     .scaledFont(15, weight: .semibold).foregroundColor(Self.status)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("voice-call.state")
-                if voice.muted, !state.over {
-                    Button { voice.mute(false) } label: {
-                        Text(Words.Voice.Call.unmute).scaledFont(14, weight: .semibold).foregroundColor(Self.ground)
-                            .padding(.horizontal, 18).frame(minHeight: 40).background(Capsule().fill(Self.text))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
-                    .accessibilityIdentifier("voice-call.unmute")
-                }
                 if !state.heard.isEmpty {
                     Text(state.heard).scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 6)
                 }
@@ -294,15 +307,41 @@ struct VoiceCallScreen: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("voice-call.about")
                 }
-                // One End call: it hangs up and goes back to the chat, where the results are.
-                Button { voice.hangUp(); voice.close() } label: {
-                    Text(Words.Voice.Call.endCall).scaledFont(16, weight: .semibold).foregroundColor(.white)
-                        .frame(maxWidth: 220, minHeight: 52)
-                        .background(Capsule().fill(Self.end))
+                // Two buttons beside End: Mute, End, and Audio, whose icon and name are the output
+                // in use and whose tap lists the outputs (or switches earpiece and speaker on an iPhone with nothing else).
+                if !state.over {
+                    HStack(alignment: .top, spacing: 28) {
+                        // Muted, the same button is Unmute (its own name, which the UI tests find it by).
+                        if voice.muted {
+                            muteButton.accessibilityIdentifier("voice-call.unmute")
+                        } else {
+                            muteButton.accessibilityIdentifier("voice-call.screen-mute")
+                        }
+                        // One End call: it hangs up and goes back to the chat, where the results are.
+                        Button { voice.hangUp(); voice.close() } label: {
+                            Self.control("xmark", Words.Voice.Call.endCall, fill: Self.end, ink: .white)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Words.Voice.Call.endCall)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("voice-call.end")
+                        Self.control(route.symbol, route.name, fill: Self.panel, ink: Self.text)
+                            .overlay(alignment: .top) {
+                                if route.others {
+                                    CallRoutePicker(label: route.name).frame(width: 64, height: 64)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                            .onTapGesture { if !route.others { route.toggleSpeaker() } }
+                            .accessibilityElement(children: route.others ? .contain : .ignore)
+                            .accessibilityLabel(route.name)
+                            .accessibilityAddTraits(route.others ? [] : .isButton)
+                            .accessibilityIdentifier("voice-call.audio")
+                    }
+                    .padding(.top, 12)
+                    .onAppear { route.read() }
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 12)
-                .accessibilityIdentifier("voice-call.end")
                 // Only with `-callEnds YES` (the UI test of a call the server ends): the server's end, when the test says.
                 if Screenshots.callEnds {
                     Button { voice.sampleServerEnds() } label: { Image(systemName: "bolt.horizontal").frame(width: 44, height: 44) }
@@ -315,10 +354,6 @@ struct VoiceCallScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Self.ground.ignoresSafeArea())
             .environment(\.colorScheme, .dark)
-            // No call runs unseen: the app leaving the screen ends it, and the chat is what's there on return.
-            .onChange(of: scenePhase) { phase in
-                if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }
-            }
             .sheet(isPresented: $about) { VoiceAboutSheet(voice: voice) { about = false } }
         } else {
             Color.clear

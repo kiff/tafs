@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, chatTitle, handle, HELD_FULL_WORDS, type HTTPEvent, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
+import { CHAT, chatTitle, forgetOwnCredits, handle, HELD_FULL_WORDS, type HTTPEvent, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 import { driveKeys } from "../src/cloud/drive.js";
@@ -749,6 +749,23 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
     // The next message says the reply-language rule too: the person may switch language mid-chat.
     expect(handed(w, chat.session)).toBe(withReplyLanguage("and the other one", "en"));
     expect((await conversation(w)).body.steering?.held).toBeUndefined();
+  });
+
+  it("sends the next message with the taf's own credit use when KIFF's period is read", async () => {
+    forgetOwnCredits();
+    const w = world();
+    const base = kiff({ ana: ME, viewer: VIEWER, approver: APPROVER, editor: EDITOR });
+    const credits = { period: { start: "2026-12-01T00:00:00Z", end: "2027-01-01T00:00:00Z" }, current: true, credits: 40, runs: 3, setup: { credits: 0, runs: 0 }, free: {},
+      by_agent: [{ agent: "rae", runtime_agent: RAE, credits: 40, runs: 3 }] };
+    const withCredits = (async (url: string, init?: RequestInit) =>
+      String(url).includes("/v1/me/usage/credits") ? new Response(JSON.stringify(credits), { status: 200 }) : base(url, init)) as unknown as typeof fetch;
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Work the queue", ANA);
+    status(w, chat.id, "COMPLETED");
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/steer`, { token: "ana", body: { run: chat.id, text: "how many credits so far?", hold: true }, fetch: withCredits });
+    expect(r.status).toBe(202);
+    expect(handed(w, chat.session)).toContain("[tafs usage] Your own credit use, as tafs cloud counts it: 40 credits over 3 runs this period");
+    expect(lastSaid(w, chat.session)).toBe("how many credits so far?");
+    forgetOwnCredits();
   });
 
   it("holds a message while the run is full, joins a second, and sends both once the run is over", async () => {

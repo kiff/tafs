@@ -403,7 +403,7 @@ export class RelayCall {
   private facts(seconds: number, left: number, more: boolean, rate?: number) {
     if (!this.voice || !this.call || Date.now() - this.factsAt < FACTS_EVERY_MS) return;
     this.factsAt = Date.now();
-    this.voice.send({ type: "session.update", session: { instructions: operatorFor({ name: this.call.name, zone: this.call.zone, now: new Date(),
+    this.voice.send({ type: "session.update", session: { instructions: operatorFor({ name: this.call.name, zone: this.call.zone, now: new Date(), allToTaf: this.d.live.allToTaf,
       callSeconds: seconds, ...(more ? {} : { leftSeconds: left }), ...(rate ? { perMinute: rate } : {}) }) } });
   }
 
@@ -420,7 +420,7 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic });
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic, ...this.engine?.answers(), all_to_taf: this.d.live.allToTaf ? 1 : 0 });
     await this.link?.end(reason, seconds);
   }
 }

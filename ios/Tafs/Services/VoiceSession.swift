@@ -1,6 +1,9 @@
 import AVFoundation
 import Foundation
 import os
+#if os(iOS) && !targetEnvironment(macCatalyst)
+import UIKit
+#endif
 
 /// A call's open socket, as the session uses it: text and audio out, and closing.
 @MainActor
@@ -277,7 +280,9 @@ final class VoiceSession: VoiceLineListener {
     /// read.
     func lineText(_ message: String) {
         guard !over else { return }
-        guard let event = VoiceRelay.read(message) else { return end() }
+        // A type this build doesn't know yet (a message the relay added later) is read and left alone, never a hang-up;
+        // a text that isn't the contract's at all still ends the call.
+        guard let event = VoiceRelay.read(message) else { return VoiceRelay.isNewType(message) ? () : end() }
         if event == .flush { audio.flush() }
         state = state.on(event)
         if case .ended = event { end() }
@@ -451,7 +456,7 @@ final class PhoneVoiceAudio: VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
-                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : 0, peak: counts.peak,
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : 0), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
                                     voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
     }
@@ -470,6 +475,9 @@ final class PhoneVoiceAudio: VoiceAudio {
     private var onPCM: (@Sendable (Data) -> Void)?
     /// Whether the phone's voice processing (echo cancelling, noise suppression) is on for this capture.
     private(set) var processed = true
+    /// The iPad's path: the system's echo-cancelled input, no voice processing. Sent as `processed` 2, so 0 still means only
+    /// a processed tap that heard nothing and fell back.
+    private(set) var echoCancelled = false
     private var watch: Task<Void, Never>?
     /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
     static let silentFor: UInt64 = 3_000_000_000
@@ -477,6 +485,27 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// long enough that a quiet room while the person listens to the taf's first words never counts (the owner's 6407
     /// calls all fell back at 3 s), short enough that a device whose processed tap is only silence still gets a mic.
     static let zerosFor: UInt64 = 10_000_000_000
+
+    /// On an iPad with iPadOS 18.2 or later: the session set to the plain mode with the system's echo-cancelled input, which
+    /// keeps the loudspeaker's echo out of the microphone without voice processing's quieter output. False, with nothing
+    /// asked of the system, anywhere else (the iPhone, the Mac, an older iPad, or a route where the system can't cancel the
+    /// echo), and the call takes voice processing as before.
+    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
+        guard #available(iOS 18.2, *) else { return false }
+        do {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+            guard session.isEchoCancelledInputAvailable else { return false }
+            try session.setPrefersEchoCancelledInput(true)
+            return true
+        } catch {
+            return false
+        }
+        #else
+        return false
+        #endif
+    }
 
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
@@ -489,8 +518,16 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
-            try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
-            processed = true
+            echoCancelled = Self.echoCancelledOnPad(session)
+            if echoCancelled {
+                // The iPad: the system's echo-cancelled input in the plain mode, so the voice plays on the media volume, heard
+                // at every step. Voice processing's own output was heard on the owner's iPad only from step 11 of 16, with the
+                // voice leaving the app at its target level (12 Dec, about −15 dBFS RMS).
+                processed = false
+            } else {
+                try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
+                processed = true
+            }
             #endif
             try session.setActive(true)
             self.onPCM = onPCM
@@ -505,6 +542,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             try engine.start()
             player.play()
             watchForNothing()
+            watchInterruptions()
             return true
         } catch {
             stop()
@@ -586,9 +624,44 @@ final class PhoneVoiceAudio: VoiceAudio {
         player.play()
     }
 
+    /// A call now lives outside the app, through a phone call, an alarm or a route change: when one ends, the call's audio
+    /// starts again (`resume`), so the call isn't left open with its engine stopped.
+    private var resumers: [NSObjectProtocol] = []
+
+    private func watchInterruptions() {
+        let center = NotificationCenter.default
+        resumers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .ended else { return }
+            Task { @MainActor in self?.resume() }
+        })
+        resumers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.resume() }
+        })
+    }
+
+    /// The call's audio after an interruption or a route change: the session active again, and, where the engine stopped,
+    /// the microphone captured again from scratch, as the silent-tap fallback does (a mode or route change can change the
+    /// input's format, so the old tap and its converter don't carry over), then the engine and the player started again.
+    /// Nothing once the call has stopped; a capture that can't be made again ends the call.
+    func resume() {
+        guard running else { return }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if !engine.isRunning {
+            engine.inputNode.removeTap(onBus: 0)
+            guard capture(processed: processed) else { return stop() }
+            engine.prepare()
+            do { try engine.start() } catch { return stop() }
+        }
+        if !player.isPlaying { player.play() }
+        Self.log.notice("voice_resumed=\(self.engine.isRunning, privacy: .public)")
+    }
+
     func stop() {
         watch?.cancel()
         watch = nil
+        resumers.forEach { NotificationCenter.default.removeObserver($0) }
+        resumers = []
         if running {
             engine.inputNode.removeTap(onBus: 0)
             let c = counts.line
