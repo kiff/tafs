@@ -13,8 +13,9 @@ LIST = "# the list\nd0307da92dbd4afc01365f60de2d76995b3b02766bf1c67a82e8b6641147
 
 
 class FakeAPI:
-    def __init__(self, text=LIST, branch_there=False, fail=None):
+    def __init__(self, text=LIST, branch_there=False, prs=(), branch_text=None, fail=None):
         self.text, self.branch_there, self.fail, self.calls = text, branch_there, fail or {}, []
+        self.prs, self.branch_text = list(prs), text if branch_text is None else branch_text
 
     def __call__(self, method, path, body=None):
         self.calls.append((method, path, body))
@@ -22,7 +23,11 @@ class FakeAPI:
         if key in self.fail:
             return self.fail[key], None
         if method == "GET" and path.startswith("/repos/kiff/planque/contents/"):
-            return 200, {"content": base64.b64encode(self.text.encode()).decode(), "sha": "filesha"}
+            on_branch = not path.endswith("?ref=main")
+            text = self.branch_text if on_branch else self.text
+            return 200, {"content": base64.b64encode(text.encode()).decode(), "sha": "branchsha" if on_branch else "filesha"}
+        if method == "GET" and path.startswith("/repos/kiff/planque/pulls?"):
+            return 200, self.prs
         if method == "GET" and path.endswith("/git/ref/heads/main"):
             return 200, {"object": {"sha": "mainsha"}}
         if method == "GET" and "/git/ref/heads/" in path:
@@ -69,10 +74,28 @@ class BuildsPR(unittest.TestCase):
         self.assertIsNotNone(api.written())
 
     def test_a_branch_already_there_opens_nothing_again(self):
+        for state in ("open", "closed"):
+            with self.subTest(state=state):
+                api = FakeAPI(branch_there=True, prs=[{"html_url": "https://github.com/kiff/planque/pull/1", "state": state}])
+                self.assertEqual(builds_pr.run(api, LINE, "0.2.42", "c7d0d95", out=quiet), 0)
+                self.assertIsNone(api.written())
+                self.assertFalse([1 for m, _, _ in api.calls if m == "POST"])
+                self.assertIn(("GET", "/repos/kiff/planque/pulls?head=kiff:chrome-builds-0.2.42&state=all", None), api.calls)
+
+    def test_a_run_that_stopped_before_the_line_is_finished_on_its_branch(self):
         api = FakeAPI(branch_there=True)
         self.assertEqual(builds_pr.run(api, LINE, "0.2.42", "c7d0d95", out=quiet), 0)
+        self.assertEqual(api.written(), LIST + LINE + "\n")
+        put = [b for m, _, b in api.calls if m == "PUT"][0]
+        self.assertEqual((put["branch"], put["sha"]), ("chrome-builds-0.2.42", "branchsha"))
+        self.assertFalse([1 for m, p, _ in api.calls if m == "POST" and p.endswith("/git/refs")], "the branch was made again")
+        self.assertTrue([1 for m, p, _ in api.calls if m == "POST" and p.endswith("/pulls")], "no pull request was opened")
+
+    def test_a_run_that_stopped_before_the_pull_request_opens_it_without_writing_again(self):
+        api = FakeAPI(branch_there=True, branch_text=LIST + LINE + "\n")
+        self.assertEqual(builds_pr.run(api, LINE, "0.2.42", "c7d0d95", out=quiet), 0)
         self.assertIsNone(api.written())
-        self.assertFalse([1 for m, _, _ in api.calls if m == "POST"])
+        self.assertTrue([1 for m, p, _ in api.calls if m == "POST" and p.endswith("/pulls")], "no pull request was opened")
 
     def test_another_line_for_the_same_version_still_proposes_this_one(self):
         other = LINE.replace("fb00e17e", "aaaaaaaa")
@@ -92,9 +115,15 @@ class BuildsPR(unittest.TestCase):
             ("POST", "/repos/kiff/planque/git/refs"),
             ("PUT", "/repos/kiff/planque/contents/deploy/chrome-builds.txt"),
             ("POST", "/repos/kiff/planque/pulls"),
+            ("GET", "/repos/kiff/planque/git/ref/heads/chrome-builds-0.2.42"),
         ]:
             with self.subTest(key=key):
                 self.assertEqual(builds_pr.run(FakeAPI(fail={key: 403}), LINE, "0.2.42", "c7d0d95", out=quiet), 1)
+        for key in [("GET", "/repos/kiff/planque/pulls"), ("GET", "/repos/kiff/planque/contents/deploy/chrome-builds.txt")]:
+            with self.subTest(key=key, branch_there=True):
+                api = FakeAPI(branch_there=True, fail={key: 403})
+                self.assertEqual(builds_pr.run(api, LINE, "0.2.42", "c7d0d95", out=quiet), 1)
+                self.assertFalse([1 for m, _, _ in api.calls if m in ("POST", "PUT")])
 
 
 class Main(unittest.TestCase):
@@ -108,6 +137,14 @@ class Main(unittest.TestCase):
             self.assertEqual(builds_pr.main(), 0)
         run.assert_not_called()
         self.assertIn("no PLANQUE_BUILDS_TOKEN", p.call_args[0][0])
+
+    def test_a_version_that_isnt_chromes_form_is_refused(self):
+        for bad in ("0.2.42/x", "../main", "0.2 .42", "1.2.3.4.5", "", "v0.2.42"):
+            with self.subTest(version=bad):
+                line = LINE.replace("0.2.42", bad) if bad.strip() else LINE
+                with self.env(LINE=line, VERSION=bad, PLANQUE_BUILDS_TOKEN="t"), mock.patch.object(builds_pr, "run") as run, mock.patch("builtins.print"):
+                    self.assertEqual(builds_pr.main(), 1)
+                run.assert_not_called()
 
     def test_a_line_for_another_version_is_refused(self):
         with self.env(VERSION="0.2.43", PLANQUE_BUILDS_TOKEN="t"), mock.patch.object(builds_pr, "run") as run, mock.patch("builtins.print"):
