@@ -56,6 +56,12 @@ sealed interface AskAct {
 }
 
 object Asks {
+  /** The header a phone names the ask with, on the request it sends for it (KIFF's `auth.AskHeader`, tafs cloud's `kiff-ask`). */
+  const val HEADER = "Kiff-Ask"
+
+  /** What KIFF answers of the ask on that request (`auth.AskStatusHeader`): "changed" when it didn't match the stored one. */
+  const val STATUS_HEADER = "Kiff-Ask-Status"
+
   /** The decline route for [id]: the phone's answer, signed with its approval key. */
   fun declinePath(id: String): String = "/v1/me/asks/${java.net.URLEncoder.encode(id, Charsets.UTF_8).replace("+", "%20")}/decline"
 

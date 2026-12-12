@@ -1332,6 +1332,15 @@ class TafsCloud(
     return InstalledTrial(r.ended, r.checkNotMoved)
   }
 
+  /**
+   * Answers a computer's ask on one of tafs cloud's routes ([path], from [Asks.act]: a version's switch, go-back or live, or a
+   * trial's install): the stored request sent by this phone, its [body] byte for byte as KIFF stored it, signed with the
+   * approval key over that exact body ([sign], behind the fingerprint), and naming the [ask] (`Kiff-Ask`), which tafs cloud
+   * passes to KIFF when it checks the signature.
+   */
+  suspend fun answerAsk(path: String, body: ByteArray, ask: String, tenant: String, sign: suspend (() -> ByteArray) -> String): ByteArray =
+    send("POST", path, body, signedRequest(tenant, "POST", path, body, sign) + (Asks.HEADER to ask))
+
   /** `KIFF-Device-Signature` over [method] [path] and its exact [body]: [sign] builds the message only once the person confirmed. */
   private suspend fun signedRequest(tenant: String, method: String, path: String, body: ByteArray, sign: suspend (() -> ByteArray) -> String): Map<String, String> {
     var signedAt = ""
