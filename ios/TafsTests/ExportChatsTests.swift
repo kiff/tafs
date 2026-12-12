@@ -22,8 +22,10 @@ final class ExportChatsTests: XCTestCase {
             return AppModel.exportWhy(error)
         }
         XCTAssertEqual(refused(503), Words.Export.notExported(why: Words.Error.down), "a 503 is ours, never the connection")
-        XCTAssertEqual(refused(503, line: "Too many chats with one taf to export at once."),
-                       Words.Export.notExported(why: "Too many chats with one taf to export at once."), "tafs cloud's own line")
+        // tafs cloud's cap, as it sends it (`words`, never `line`): its own line, as it comes.
+        let cap = "You have too many chats with one taf to export them all at once, so nothing was exported. Contact support."
+        XCTAssertEqual(refused(503, words: cap), cap, "tafs cloud's words for the cap, as they come")
+        XCTAssertEqual(refused(503, line: "A line of its own."), "A line of its own.")
         XCTAssertEqual(refused(500, words: "  "), Words.Export.notExported(why: Words.Error.down), "blank words aren't a line")
         XCTAssertEqual(refused(401), Words.Export.notExported(why: Words.Error.youreSignedOut))
         XCTAssertEqual(refused(0), Words.Export.notExported(why: Words.Error.ours), "an answer that isn't an export")
