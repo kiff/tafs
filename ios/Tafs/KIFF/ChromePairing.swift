@@ -151,13 +151,14 @@ enum ChromePairing {
     }
 
     /// The bytes of a full statement: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope: "full", sites}`, the sites sorted by name, each
-    /// once, each with a non-empty, sorted, unique set of the three kinds. It may name no site, for a job that only reads. Anything
-    /// else (a site twice, an empty or unknown kind, no Chrome or grant) is refused: nothing is signed that the extension can't read
+    /// once, each with a sorted, unique set of the three kinds; an empty set names the site to read only (mail, health, government),
+    /// never to write there. It may name no site, for a job that only reads. Anything
+    /// else (a site twice, an unknown kind or one twice, no Chrome or grant) is refused: nothing is signed that the extension can't read
     /// exactly.
     static func fullSitesBytes(chromeID: String, grant: String, sites: [NamedSite]) throws -> Data {
         let names = sites.map(\.site)
         guard !chromeID.isEmpty, !grant.isEmpty, Set(names).count == names.count, !names.contains(where: \.isEmpty),
-              sites.allSatisfy({ !$0.acts.isEmpty && Set($0.acts).count == $0.acts.count && Set($0.acts).isSubset(of: siteActs) }) else {
+              sites.allSatisfy({ Set($0.acts).count == $0.acts.count && Set($0.acts).isSubset(of: siteActs) }) else {
             throw PlanqueClient.PlanqueError.digestMismatch
         }
         let named: [JCS.Value] = sites.sorted { $0.site < $1.site }.map {

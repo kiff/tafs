@@ -189,7 +189,9 @@ final class ChromePairingTests: XCTestCase {
         XCTAssertEqual(try bytes(two), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6WyJzaWduX2luIiwic3VibWl0Il0sInNpdGUiOiJwYXlwYWwuY29tIn0seyJhY3RzIjpbInN1Ym1pdCIsInVwbG9hZCJdLCJzaXRlIjoic2hvcC5leGFtcGxlIn1dfQ")
         XCTAssertEqual(try bytes([]), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119", "a job that only reads names no site")
         // Nothing the extension couldn't read exactly is signed.
-        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: [])]), "a site with no kind")
+        // A site named with no kind is named to read only: it opens and reads, and every write there is held.
+        XCTAssertEqual(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["submit"]), ChromePairing.NamedSite(site: "mail.example", acts: [])]),
+                       "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6W10sInNpdGUiOiJtYWlsLmV4YW1wbGUifSx7ImFjdHMiOlsic3VibWl0Il0sInNpdGUiOiJzaG9wLmV4YW1wbGUifV19", "a read-only site signs as an empty list of kinds")
         XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["pay"])]), "an unknown kind")
         XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["submit", "submit"])]), "a kind twice")
         XCTAssertThrowsError(try bytes(two + [ChromePairing.NamedSite(site: "shop.example", acts: ["submit"])]), "a site twice")
