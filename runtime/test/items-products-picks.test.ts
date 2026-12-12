@@ -178,6 +178,18 @@ describe("a products item through the item tools", () => {
     expect(w.asked).toEqual([]);
   });
 
+  it("uses none of the run's writes when planque can't answer: only a kept item counts", async () => {
+    const answers: Record<string, ProductReadResult> = { prd_B2: { unavailable: "no_answer" } };
+    const w = world(answers);
+    for (let i = 0; i <= ITEM_LIMITS.minute_writes; i++) {
+      expect((await w.call("create_item", { ...ARGS, key: `tv${i}` })).text).toMatch(/planque couldn't give the product reads just now/);
+    }
+    delete answers.prd_B2;
+    const r = await w.call("create_item", ARGS);
+    expect(r.isError).toBe(false);
+    expect(await getItem(w.store, TENANT, "taf_tv", ID)).toBeDefined();
+  });
+
   it("counts as an item write, so the writes' limits hold", async () => {
     const w = world();
     let last = { isError: false, text: "" };

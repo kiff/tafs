@@ -56,6 +56,15 @@ describe("tafs cloud reads a kept product read from planque", () => {
     expect(await readProduct(BASE, KEY, "t_acme", "prd_ABC234", failing)).toEqual({ unavailable: "no_answer" });
   });
 
+  it("stops reading an answer once it's past the cap, never holding it whole", async () => {
+    let pulled = 0;
+    // Ten 16 KiB chunks, 160 KiB against a 64 KiB cap: the read stops after the chunk that passes it.
+    const big = new ReadableStream<Uint8Array>({ pull(c) { pulled++; if (pulled > 10) c.close(); else c.enqueue(new Uint8Array(16 * 1024).fill(120)); } });
+    const f = (async () => new Response(big, { status: 200 })) as unknown as typeof fetch;
+    expect(await readProduct(BASE, KEY, "t_acme", "prd_ABC234", f)).toEqual({ unavailable: "shape" });
+    expect(pulled).toBeLessThanOrEqual(PRODUCT_ANSWER_MAX / (16 * 1024) + 2);
+  });
+
   it("leaves out an optional fact in the wrong shape, never the read", async () => {
     const odd = { ...answer, product: { name: "TV", price: { minor: -1, currency: "EUR" }, was: { minor: 1, currency: "euro" }, seller: 7,
       delivery: { rate: "free", max_days: 2.5 }, returns: { window: "sometimes" }, grant: "g_1", page: "<html>" } };

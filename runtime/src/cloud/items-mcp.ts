@@ -472,7 +472,6 @@ async function keepProducts(cfg: ItemsMCPConfig, p: Permit, taf: ItemsTaf, run: 
   }
   if (refused.length || "refused" in checked) return refusedAnswer(refused);
   if (!cfg.productRead) return plainRefusal("product reads aren't connected here");
-  if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return refusedAnswer([{ path: "", reason: "limit" }]);
   // Each read from planque (or kept here), on the permit's account only: a read another account kept is not found there.
   const got = await Promise.all(checked.ok.picks.map((pk) => productReadFor(cfg, p.tenant, pk.read_id, now)));
   const reads = new Map<string, ProductRead>();
@@ -487,6 +486,8 @@ async function keepProducts(cfg: ItemsMCPConfig, p: Permit, taf: ItemsTaf, run: 
   // Held to the permit's own agent and run: a read another taf or another run made reads as not found.
   const built = buildProducts(checked.ok, reads, { agent: p.subject, ...(p.run ? { run: p.run } : {}), lang: MODEL_VIEW.lang });
   if ("refused" in built) return refusedAnswer(built.refused.map((r) => ({ ...r, path: `${at}.${r.path}` })));
+  // Counted only once the reads came and the item built: planque being away, or a pick refused, uses none of the run's writes.
+  if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return refusedAnswer([{ path: "", reason: "limit" }]);
   const fields: ItemFields = { title: { text: checked.ok.title, ...(quoted ? { quoted: true as const } : {}) }, state: { code: "done" }, preview: built.ok.stored };
   if (!from) {
     const id = `products:${key!}`;

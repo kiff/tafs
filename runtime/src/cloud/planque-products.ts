@@ -90,11 +90,12 @@ export async function readProduct(base: string, key: string | undefined, tenant:
   }
   if (res.status === 404) return { gone: true };
   if (res.type === "opaqueredirect" || res.status !== 200) return { unavailable: "refused" };
+  // Read as it comes and stop past PRODUCT_ANSWER_MAX: a longer answer is never held whole.
   let text: string;
   try {
-    const buf = await res.arrayBuffer();
-    if (buf.byteLength > PRODUCT_ANSWER_MAX) return { unavailable: "shape" };
-    text = new TextDecoder().decode(buf);
+    const capped = await readCapped(res, PRODUCT_ANSWER_MAX);
+    if (capped === undefined) return { unavailable: "shape" };
+    text = capped;
   } catch {
     return { unavailable: "no_answer" };
   }
@@ -102,4 +103,26 @@ export async function readProduct(base: string, key: string | undefined, tenant:
   try { body = JSON.parse(text); } catch { return { unavailable: "not_json" }; }
   const read = productReadOf(body, readId);
   return read ? { ok: read } : { unavailable: "shape" };
+}
+
+/** The body as text, read chunk by chunk; undefined once it passes [max] bytes, and the rest is never read. */
+async function readCapped(res: Response, max: number): Promise<string | undefined> {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => undefined);
+      return undefined;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) { all.set(part, at); at += part.byteLength; }
+  return new TextDecoder().decode(all);
 }
