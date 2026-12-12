@@ -744,6 +744,7 @@ export const th: Words = {
   step_worked: "ดำเนินการแล้ว",
   step_not_made: (t: string) => `ยังไม่ได้สร้าง · ${t}`,
   step_trial_would_ask: "ไม่ได้ทำในการลองครั้งนี้ นอกการลอง ขั้นตอนนี้จะถามคุณก่อน ไม่ได้ส่งอะไรออกไป",
+  step_chrome_offline: "ตอนนี้ Chrome ของคุณไม่ได้เชื่อมต่ออยู่ แผงด้านข้างของ tafs ใน Chrome จะแสดงว่าเชื่อมต่ออยู่หรือไม่",
   step_call_failed: (t: string) => `ไม่สำเร็จ · ${t}`,
   step_held: "พักไว้เพื่อรอการอนุมัติจากคุณ",
   step_held_line: (t: string) => `เกิน Card · ${t}`,

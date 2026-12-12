@@ -83,7 +83,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
@@ -11362,8 +11362,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
-    const failed = plain ? { failed: true as const, why: plain } : failedStep(r.text);
-    keepWhy(id, failed.why, plain ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
+    // A step planque refused because the person's paired Chrome isn't connected, with nothing sent: by planque's code,
+    // which KIFF's gateway passes on only for a planque connection's own refusal (never a vendor's or a page's words),
+    // the step says tafs cloud's line for the person; planque's own, written for the taf, is kept for Coach and the log.
+    const chromeOff = r.code === CHROME_OFFLINE ? wordsIn(lang).step_chrome_offline : undefined;
+    const failed = chromeOff ? { failed: true as const, why: chromeOff } : plain ? { failed: true as const, why: plain } : failedStep(r.text);
+    keepWhy(id, failed.why, plain || chromeOff ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
     const event = sse("step", { call_id: id, status, ...failed });
     if (!id) return event;
     heldFailures.set(id, event);
