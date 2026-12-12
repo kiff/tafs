@@ -1061,6 +1061,8 @@ jobs:
             # The call made small: its bar over the chat, then muted (design/voice-f-mockup, "During the call, made small").
             shoot 11d-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
             shoot 11e-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            # Connect apps with its Browsers (design/ipad-connect-apps-mockup): Pair a Chrome, and the sites under the cloud browser.
+            shoot 9d-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
@@ -1076,6 +1078,7 @@ jobs:
             shoot dark-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
             shoot dark-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
             shoot dark-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            shoot dark-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
             shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass

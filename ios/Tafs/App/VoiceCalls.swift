@@ -256,7 +256,10 @@ final class VoiceCalls: ObservableObject {
     func sample(name: String, call: Bool) {
         guard Screenshots.voice else { return }
         read = VoiceConsentRead(on: true, consent: .init(version: "1"), versionInForce: "1")
-        guard call, self.call == nil else { return }
+        // Once per launch: the chat opens again whenever the call screen closes over it, and a call the server ended
+        // never comes back (the end test's Talk, drawn again).
+        guard call, self.call == nil, !sampled else { return }
+        sampled = true
         var state = VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600)
         // The person's words heard and the voice's note, from the sample's own lines, so the note's label shows.
         state.heard = Words.Sample.Chat.question
@@ -267,6 +270,9 @@ final class VoiceCalls: ObservableObject {
         small = Screenshots.small
         muted = Screenshots.muted
     }
+
+    /// Whether the sample's call was made this launch.
+    private var sampled = false
 
     /// `-callEnds YES`: the server ends the sample's call, through the same path as the relay's end, when the UI test says
     /// so (`voice-call.server-ends`), never on a clock: a slow simulator would end it before the test ever saw the call.
