@@ -228,6 +228,9 @@ targets:
       - WatchShared
       - Tafs/Design/Words.swift
       - Tafs/Localizable.xcstrings
+      # Talk from the wrist (phone near): the call's relay messages and the call itself, as the iPhone's.
+      - Tafs/KIFF/VoiceCall.swift
+      - Tafs/Services/VoiceSession.swift
     info:
       path: TafsWatch/Info.plist
       properties:

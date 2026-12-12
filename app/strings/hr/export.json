@@ -1,6 +1,7 @@
 {
   "export.download_about": "Vaši razgovori i bilješke, vaša odobrenja i uređaji te ono što vam vaša uloga dopušta vidjeti od tafova, Cardova i veza računa, u jednom preuzimanju.",
   "export.download_failed": "Vaši podaci nisu se mogli pripremiti.",
+  "export.download_gone": "Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke.",
   "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamjenjuje.",
   "export.download_leave": "Možete napustiti ovaj zaslon. Kad bude spremno, naći ćete ga ovdje.",
   "export.download_not_saved": "Vaši podaci nisu spremljeni: ovaj uređaj ({device}) nije mogao spremiti datoteku. Oslobodite malo prostora ili odaberite drugo mjesto pa pokušajte ponovno.",
@@ -11,7 +12,7 @@
   "export.kiff_export": "Cardovi, odluke i zapisi nalaze se u KIFF-ovu izvozu. Administrator ga preuzima na {page}.",
   "export.not_exported": "Vaši razgovori nisu izvezeni. {why}",
   "export.not_offered": "Datoteke nije bilo moguće spremiti na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovno.",
-  "export.own_chats_each_taf_coach": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti.",
+  "export.own_chats_each_taf_coach": "Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke. Uz njih, ono što tafovi ažuriraju, a vi možete vidjeti, poput rezervacije ili ponude, te za svaki taf kojim upravljate slučajevi koje su sačuvala njegova vrata. Sve kao čitljiva datoteka i kao JSON. Samo vi možete izvesti svoje razgovore.",
   "export.preparing": "Priprema vaših razgovora…",
   "export.ready_share_again": "Spremno: {files}. Podijelite ponovno",
   "export.row": "Izvezi moje razgovore",

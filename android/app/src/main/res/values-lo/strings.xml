@@ -1510,6 +1510,7 @@
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="export_download_about">ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
     <string name="export_download_failed">ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້.</string>
+    <string name="export_download_gone">ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ».</string>
     <string name="export_download_kept">ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ.</string>
     <string name="export_download_leave">ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ເມື່ອພ້ອມແລ້ວ ມັນຈະຢູ່ທີ່ນີ້.</string>
     <string name="export_download_not_saved">ບໍ່ໄດ້ບັນທຶກຂໍ້ມູນຂອງທ່ານ: %1$s ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ຫຼື ເລືອກບ່ອນອື່ນ ແລ້ວລອງໃໝ່.</string>
@@ -1520,7 +1521,7 @@
     <string name="export_kiff_export">Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$s.</string>
     <string name="export_not_exported">ສົ່ງອອກການສົນທະນາຂອງທ່ານບໍ່ສຳເລັດ. %1$s</string>
     <string name="export_not_offered">ບັນທຶກໄຟລ໌ໃນໂທລະສັບນີ້ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ແລ້ວລອງໃໝ່.</string>
-    <string name="export_own_chats_each_taf_coach">ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ, ເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກໄດ້.</string>
+    <string name="export_own_chats_each_taf_coach">ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ. ພ້ອມກັນນັ້ນ, ສິ່ງທີ່ taf ຮັກສາໃຫ້ທັນສະໄໝ ແລະ ທ່ານເບິ່ງໄດ້ ເຊັ່ນ: ການຈອງ ຫຼື ໃບສະເໜີລາຄາ, ແລະ ສຳລັບແຕ່ລະ taf ທີ່ທ່ານຈັດການ, ກໍລະນີທີ່ປະຕູຂອງມັນເກັບໄວ້. ທັງໝົດເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກການສົນທະນາຂອງທ່ານໄດ້.</string>
     <string name="export_preparing">ກຳລັງກະກຽມການສົນທະນາຂອງທ່ານ…</string>
     <string name="export_ready_share_again">ພ້ອມແລ້ວ: %1$s. ແບ່ງປັນອີກ</string>
     <string name="export_row">ສົ່ງອອກການສົນທະນາຂອງຂ້ອຍ</string>
@@ -2496,6 +2497,8 @@
     <string name="settings_delete_account_connections_left">taf ຂອງທ່ານຖືກລຶບແລ້ວ ແຕ່ການເຊື່ອມຕໍ່ຍັງບໍ່ທັນ. %1$s</string>
     <string name="settings_delete_account_deleting">ກຳລັງລຶບ…</string>
     <string name="settings_delete_account_download_first">ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ຂໍ້ມູນຂອງທ່ານຈະດາວໂຫຼດບໍ່ໄດ້. ສຳລັບສິ່ງໃດທີ່ບໍ່ມີໃນການດາວໂຫຼດນີ້, ໃຫ້ຂຽນຫາຜູ້ຕິດຕໍ່ດ້ານຄວາມເປັນສ່ວນຕົວທີ່ kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Mac ນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້.</string>
+    <string name="settings_delete_account_elsewhere_computer">ຄອມພິວເຕີນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້.</string>
     <string name="settings_delete_account_export_first">ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້.</string>
     <string name="settings_delete_account_goes_cards">Card ແລະ ກຸນແຈ</string>
     <string name="settings_delete_account_goes_records">ບັນທຶກ KIFF, ຫຼັງ 30 ວັນ</string>

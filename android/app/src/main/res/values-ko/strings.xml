@@ -1510,6 +1510,7 @@
     <string name="error_youre_signed_out">로그아웃되었습니다. 다시 로그인하세요.</string>
     <string name="export_download_about">채팅과 메모, 승인과 기기, 그리고 계정의 tafs, Card, 연결 중 내 역할로 볼 수 있는 내용을 한 번에 다운로드합니다.</string>
     <string name="export_download_failed">데이터를 준비하지 못했습니다.</string>
+    <string name="export_download_gone">이 다운로드는 더 이상 보관되지 않습니다. 내 데이터 다운로드에서 새로 시작하세요.</string>
     <string name="export_download_kept">다운로드는 24시간 동안 보관됩니다. 새로 다운로드하면 대체됩니다.</string>
     <string name="export_download_leave">이 화면을 나가도 됩니다. 준비되면 여기에 표시됩니다.</string>
     <string name="export_download_not_saved">데이터를 저장하지 못했습니다: 이 %1$s에서 파일을 저장하지 못했습니다. 공간을 확보하거나 다른 위치를 선택한 후 다시 시도하세요.</string>
@@ -1520,7 +1521,7 @@
     <string name="export_kiff_export">Card, 결정, 기록은 KIFF의 내보내기에 있습니다. 관리자가 %1$s에서 다운로드합니다.</string>
     <string name="export_not_exported">채팅을 내보내지 못했습니다. %1$s</string>
     <string name="export_not_offered">이 휴대폰에 파일을 저장할 수 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
-    <string name="export_own_chats_each_taf_coach">각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모를 읽을 수 있는 파일과 JSON으로 내보냅니다. 나만 내보낼 수 있습니다.</string>
+    <string name="export_own_chats_each_taf_coach">각 taf와 나눈 내 채팅(Coach 포함), 첨부한 파일의 이름, 내 메모. 함께, taf가 최신으로 유지하며 내가 볼 수 있는 것(예약이나 견적 등)과 내가 관리하는 각 taf의 창구가 보관한 건. 모두 읽을 수 있는 파일과 JSON으로 내보냅니다. 내 채팅은 나만 내보낼 수 있습니다.</string>
     <string name="export_preparing">채팅을 준비하는 중…</string>
     <string name="export_ready_share_again">준비됨: %1$s. 다시 공유</string>
     <string name="export_row">내 채팅 내보내기</string>
@@ -2496,6 +2497,8 @@
     <string name="settings_delete_account_connections_left">tafs는 삭제되었지만 연결은 아직 삭제되지 않았습니다. %1$s</string>
     <string name="settings_delete_account_deleting">삭제하는 중…</string>
     <string name="settings_delete_account_download_first">계정을 삭제하면 데이터를 다운로드할 수 없습니다. 이 다운로드에 없는 내용은 kiff.dev/privacy에 안내된 개인정보 담당 연락처로 문의하세요.</string>
+    <string name="settings_delete_account_elsewhere">이 Mac에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다.</string>
+    <string name="settings_delete_account_elsewhere_computer">이 컴퓨터에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다.</string>
     <string name="settings_delete_account_export_first">계정을 삭제하면 채팅과 메모를 내보낼 수 없습니다.</string>
     <string name="settings_delete_account_goes_cards">Card와 키</string>
     <string name="settings_delete_account_goes_records">KIFF 기록(30일 후)</string>
