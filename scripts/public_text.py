@@ -59,10 +59,16 @@ def named(line, in_text=False):
     said = SAID.search(line) or (in_text and TEXT_SAID.search(line))
     if said:
         return said.group()
+    # Any run of a word's parts joined by "-", as `path_named` reads a path's: a name inside a longer hyphenated word
+    # ("<name>-like", "pre-<name>") is still that name, as the merge's own check reads it.
     for w in WORD.finditer(line.lower()):
-        h = hashlib.sha256(w.group().encode()).hexdigest()[:16]
-        if h in NAMES or (in_text and h in TEXT_NAMES):
-            return w.group()
+        parts = w.group().split("-")
+        for i in range(len(parts)):
+            for j in range(i + 1, len(parts) + 1):
+                run = "-".join(parts[i:j])
+                h = hashlib.sha256(run.encode()).hexdigest()[:16]
+                if h in NAMES or (in_text and h in TEXT_NAMES):
+                    return run
     return None
 
 
