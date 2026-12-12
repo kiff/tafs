@@ -23,7 +23,10 @@ relay's redemption, each use of a call and spoken sends):
   between them (`ios:4400;android:190;windows:1.2.14`; platforms `ios`, `android`, `macos`, `maccatalyst`, `windows`, `linux`; `maccatalyst` is the Mac App Store's app, numbered
   apart from the iPhone and the native Mac).
   Unset, no limit. Set, an app below its platform's build, of a platform it doesn't name, or that says no build gets
-  no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (`voice_app_update`). It's
+  no Talk: its chat draws none, `GET /v1/me/voice` says `on: false`, and a start is refused (`voice_app_update`). An
+  app below the build of a platform it names, on an account whose Talk is on, is told that build: `min_build` on the
+  refusal, on the chat's `voice` and on `GET /v1/me/voice`, and the refusal reads "update the app to build
+  <min_build> or later to call your taf". One of a platform it doesn't name, or that says no build, is told none. It's
   read on the app's own requests only (the chat, `GET /v1/me/voice`, the start), never on the relay's, so a call
   already open goes on. An entry that isn't one (a typo) names nothing, so that platform gets no Talk.
   - **How an app says its build:** `X-Tafs-App: <platform>/<build>` on every request to tafs cloud, reads
