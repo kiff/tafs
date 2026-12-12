@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_deleting">मेटिँदैछ…</string>
     <string name="settings_delete_account_download_first">खाता मेटाएपछि तपाईंको डेटा डाउनलोड गर्न सकिँदैन। यो डाउनलोडमा नभएको कुनै पनि कुराका लागि kiff.dev/privacy मा दिइएको गोपनीयता सम्पर्कलाई लेख्नुहोस्।</string>
     <string name="settings_delete_account_elsewhere">यो Mac ले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।</string>
+    <string name="settings_delete_account_elsewhere_computer">यो कम्प्युटरले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।</string>
     <string name="settings_delete_account_export_first">खाता मेटाएपछि तपाईंका च्याट र टिपोट निर्यात गर्न सकिँदैन।</string>
     <string name="settings_delete_account_goes_cards">Card र कुञ्जीहरू</string>
     <string name="settings_delete_account_goes_records">KIFF का अभिलेख, ३० दिनपछि</string>

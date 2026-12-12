@@ -5108,6 +5108,8 @@ enum Words {
             static var downloadFirst: String { Words.line("settings.delete_account.download_first") }
             /// This Mac doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.
             static var elsewhere: String { Words.line("settings.delete_account.elsewhere") }
+            /// This computer doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.
+            static var elsewhereComputer: String { Words.line("settings.delete_account.elsewhere_computer") }
             /// Your chats and notes can't be exported once the account is deleted.
             static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys

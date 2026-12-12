@@ -2711,6 +2711,7 @@
     <string name="settings_delete_account_deleting">Mažu…</string>
     <string name="settings_delete_account_download_first">Po smazání účtu už data stáhnout nejde. S čímkoli, co v tomto stažení není, se obraťte na kontakt pro ochranu soukromí na kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">Tento Mac účty nemaže. Chcete-li smazat ten svůj, otevřete tafs v telefonu, na iPadu nebo na počítači s Windows a pak Účet › Smazat účet. Tam si můžete nejdřív uložit kopii svých dat.</string>
+    <string name="settings_delete_account_elsewhere_computer">Tento počítač účty nemaže. Chcete-li smazat ten svůj, otevřete tafs v telefonu, na iPadu nebo na počítači s Windows a pak Účet › Smazat účet. Tam si můžete nejdřív uložit kopii svých dat.</string>
     <string name="settings_delete_account_export_first">Po smazání účtu už chaty a poznámky exportovat nejde.</string>
     <string name="settings_delete_account_goes_cards">Card a klíče</string>
     <string name="settings_delete_account_goes_records">Záznamy KIFF, po 30 dnech</string>

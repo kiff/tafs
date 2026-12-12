@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_deleting">Silinir…</string>
     <string name="settings_delete_account_download_first">Hesab silindikdən sonra məlumatlarınızı endirmək mümkün deyil. Bu endirmədə olmayan hər şey üçün kiff.dev/privacy ünvanındakı məxfilik əlaqəsinə yazın.</string>
     <string name="settings_delete_account_elsewhere">Bu Mac hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz.</string>
+    <string name="settings_delete_account_elsewhere_computer">Bu kompüter hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz.</string>
     <string name="settings_delete_account_export_first">Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil.</string>
     <string name="settings_delete_account_goes_cards">Card-lar və açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF qeydləri, 30 gündən sonra</string>

@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_deleting">Po fshihet…</string>
     <string name="settings_delete_account_download_first">Pasi llogaria fshihet, të dhënat tuaja nuk mund të shkarkohen më. Për çdo gjë që nuk është në këtë shkarkim, shkruani te kontakti i privatësisë në kiff.dev/privacy.</string>
     <string name="settings_delete_account_elsewhere">Ky Mac nuk fshin llogari. Për të fshirë tuajën, hapni tafs në telefon, në iPad ose në një kompjuter Windows, pastaj Llogaria › Fshini llogarinë. Aty mund të ruani fillimisht një kopje të të dhënave tuaja.</string>
+    <string name="settings_delete_account_elsewhere_computer">Ky kompjuter nuk fshin llogari. Për të fshirë tuajën, hapni tafs në telefon, në iPad ose në një kompjuter Windows, pastaj Llogaria › Fshini llogarinë. Aty mund të ruani fillimisht një kopje të të dhënave tuaja.</string>
     <string name="settings_delete_account_export_first">Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më.</string>
     <string name="settings_delete_account_goes_cards">Card-et dhe çelësat</string>
     <string name="settings_delete_account_goes_records">Regjistrat e KIFF, pas 30 ditësh</string>

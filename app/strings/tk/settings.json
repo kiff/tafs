@@ -17,6 +17,7 @@
   "settings.delete_account.deleting": "Pozulýar…",
   "settings.delete_account.download_first": "Hasap pozulandan soň maglumatlaryňyzy ýükläp bolmaýar. Bu ýüklemede ýok zatlar üçin kiff.dev/privacy salgysyndaky gizlinlik boýunça aragatnaşyga ýazyň.",
   "settings.delete_account.elsewhere": "Bu Mac hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz.",
+  "settings.delete_account.elsewhere_computer": "Bu kompýuter hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz.",
   "settings.delete_account.export_first": "Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar.",
   "settings.delete_account.goes_cards": "Card-lar we açarlar",
   "settings.delete_account.goes_records": "KIFF ýazgylary, 30 günden soň",

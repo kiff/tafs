@@ -642710,6 +642710,269 @@
         }
       }
     },
+    "settings.delete_account.elsewhere_computer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يحذف هذا الحاسوب الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompüter hesabları silmir. Öz hesabınızı silmək üçün tafs-ı telefonunuzda, iPad-də və ya Windows kompüterində açın, sonra: Hesab › Hesabı silin. Orada əvvəlcə məlumatlarınızın surətini saxlaya bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този компютър не изтрива акаунти. За да изтриете своя, отворете tafs на телефона, iPad или компютър с Windows, след това Акаунт › Изтриване на акаунта. Там първо можете да запазите копие на данните си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কম্পিউটার অ্যাকাউন্ট মোছে না। আপনারটি মুছতে আপনার ফোন, iPad বা Windows কম্পিউটারে tafs খুলুন, তারপর অ্যাকাউন্ট › অ্যাকাউন্ট মুছুন। সেখানে আপনি আগে আপনার ডেটার একটি কপি রেখে দিতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest ordinador no elimina comptes. Per eliminar el teu, obre tafs al telèfon, a l'iPad o en un ordinador Windows, i després Compte › Elimina el compte. Allà pots desar abans una còpia de les teves dades."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač účty nemaže. Chcete-li smazat ten svůj, otevřete tafs v telefonu, na iPadu nebo na počítači s Windows a pak Účet › Smazat účet. Tam si můžete nejdřív uložit kopii svých dat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer löscht keine Konten. Um deins zu löschen, öffne tafs auf deinem Telefon, deinem iPad oder einem Windows-Computer, dann Konto › Konto löschen. Dort kannst du vorher eine Kopie deiner Daten sichern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador no elimina cuentas. Para eliminar la tuya, abre tafs en tu teléfono, tu iPad o un ordenador con Windows, y luego Cuenta › Eliminar cuenta. Allí puedes guardar antes una copia de tus datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See arvuti kontosid ei kustuta. Oma konto kustutamiseks ava tafs oma telefonis, iPadis või Windowsiga arvutis, siis Konto › Kustuta konto. Seal saad enne oma andmetest koopia salvestada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur ne supprime pas de compte. Pour supprimer le vôtre, ouvrez tafs sur votre téléphone, votre iPad ou un ordinateur Windows, puis Compte › Supprimer le compte. Vous pouvez d'abord y enregistrer une copie de vos données."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המחשב הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कंप्यूटर खाते नहीं हटाता। अपना खाता हटाने के लिए अपने फ़ोन, iPad या Windows कंप्यूटर पर tafs खोलें, फिर खाता › खाता हटाएँ। वहाँ आप पहले अपने डेटा की एक प्रति सहेज सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo računalo ne briše račune. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računalu s Windowsom, zatim Račun › Izbrišite račun. Ondje najprije možete spremiti kopiju svojih podataka."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a számítógép nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս համակարգիչը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini tidak menghapus akun. Untuk menghapus akun Anda, buka tafs di ponsel, iPad, atau komputer Windows, lalu Akun › Hapus akun. Di sana Anda dapat menyimpan salinan data Anda terlebih dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non elimina gli account. Per eliminare il tuo, apri tafs sul telefono, sull'iPad o su un computer Windows, poi Account › Elimina account. Lì puoi prima salvare una copia dei tuoi dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータではアカウントを削除できません。削除するには、スマートフォン、iPad、またはWindowsのコンピュータでtafsを開き、「アカウント › アカウントを削除」へ進んでください。そこで先にデータのコピーを保存できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კომპიუტერი ანგარიშებს არ შლის. თქვენის წასაშლელად გახსენით tafs ტელეფონზე, iPad-ზე ან Windows-ის კომპიუტერზე, შემდეგ: ანგარიში › ანგარიშის წაშლა. იქ ჯერ შეგიძლიათ შეინახოთ თქვენი მონაცემების ასლი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កុំព្យូទ័រនេះមិនលុបគណនីទេ។ ដើម្បីលុបគណនីរបស់អ្នក សូមបើក tafs នៅលើទូរសព្ទ iPad ឬកុំព្យូទ័រ Windows រួចចូលទៅ គណនី › លុបគណនី។ នៅទីនោះ អ្នកអាចរក្សាទុកច្បាប់ចម្លងទិន្នន័យរបស់អ្នកជាមុនសិនបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터에서는 계정을 삭제할 수 없습니다. 계정을 삭제하려면 휴대전화, iPad 또는 Windows 컴퓨터에서 tafs를 열고 계정 › 계정 삭제로 이동하세요. 그곳에서 먼저 데이터 사본을 저장할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄອມພິວເຕີນີ້ບໍ່ລຶບບັນຊີ. ເພື່ອລຶບບັນຊີຂອງທ່ານ, ໃຫ້ເປີດ tafs ໃນໂທລະສັບ, iPad ຫຼື ຄອມພິວເຕີ Windows, ແລ້ວໄປທີ່ ບັນຊີ › ລຶບບັນຊີ. ຢູ່ທີ່ນັ້ນ ທ່ານສາມາດບັນທຶກສຳເນົາຂໍ້ມູນຂອງທ່ານໄວ້ກ່ອນໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis kompiuteris paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis dators kontus nedzēš. Lai dzēstu savu, atver tafs savā tālrunī, iPad vai Windows datorā, tad Konts › Dzēst kontu. Tur vari vispirms saglabāt savu datu kopiju."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој компјутер не брише сметки. За да ја избришеш својата, отвори tafs на телефонот, iPad или компјутер со Windows, потоа Сметка › Избриши сметка. Таму прво можеш да зачуваш копија од твоите податоци."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ компьютер бүртгэл устгадаггүй. Өөрийн бүртгэлийг устгахын тулд утас, iPad эсвэл Windows компьютер дээрээ tafs-ийг нээгээд Бүртгэл › Бүртгэл устгах руу орно уу. Тэнд та эхлээд өгөгдлийнхөө хуулбарыг хадгалж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कम्प्युटरले खाता मेट्दैन। आफ्नो खाता मेट्न आफ्नो फोन, iPad वा Windows कम्प्युटरमा tafs खोल्नुहोस्, त्यसपछि खाता › खाता मेट्नुहोस्। त्यहाँ तपाईं पहिले आफ्नो डेटाको प्रतिलिपि सुरक्षित गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze computer verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komputer nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não elimina contas. Para eliminar a sua, abra o tafs no telemóvel, no iPad ou num computador Windows e, depois, Conta › Eliminar conta. Aí pode guardar primeiro uma cópia dos seus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador não exclui contas. Para excluir a sua, abra o tafs no celular, no iPad ou em um computador Windows e, depois, Conta › Excluir conta. Lá você pode salvar antes uma cópia dos seus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest computer nu șterge conturi. Ca să-l ștergeți pe al dvs., deschideți tafs pe telefon, pe iPad sau pe un computer Windows, apoi Cont › Ștergeți contul. Acolo puteți salva mai întâi o copie a datelor."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač účty neodstraňuje. Ak chcete odstrániť ten svoj, otvorte tafs v telefóne, na iPade alebo na počítači s Windows a potom Účet › Odstrániť účet. Tam si môžete najprv uložiť kópiu svojich údajov."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta računalnik ne briše računov. Če želite izbrisati svojega, odprite tafs v telefonu, iPadu ali računalniku z Windows, nato Račun › Izbriši račun. Tam lahko najprej shranite kopijo svojih podatkov."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky kompjuter nuk fshin llogari. Për të fshirë tuajën, hapni tafs në telefon, në iPad ose në një kompjuter Windows, pastaj Llogaria › Fshini llogarinë. Aty mund të ruani fillimisht një kopje të të dhënave tuaja."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj računar ne briše naloge. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računaru sa Windowsom, zatim Nalog › Izbrišite nalog. Tamo prvo možete da sačuvate kopiju svojih podataka."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompýuter hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bilgisayar hesap silmez. Hesabınızı silmek için tafs'ı telefonunuzda, iPad'inizde ya da bir Windows bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کمپیوٹر اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính này không xóa tài khoản. Để xóa tài khoản của bạn, hãy mở tafs trên điện thoại, iPad hoặc máy tính Windows, rồi vào Tài khoản › Xóa tài khoản. Ở đó bạn có thể lưu một bản sao dữ liệu của mình trước."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台電腦無法刪除帳號。若要刪除您的帳號，請在手機、iPad 或 Windows 電腦上開啟 tafs，然後前往「帳號 › 刪除帳號」。您可以先在那裡儲存一份資料副本。"
+          }
+        }
+      }
+    },
     "settings.delete_account.export_first": {
       "extractionState": "manual",
       "localizations": {
