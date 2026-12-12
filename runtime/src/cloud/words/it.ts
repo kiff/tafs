@@ -477,6 +477,7 @@ export const it: Words = {
   item_state_in_progress: "In corso",
   item_state_failed: "Non riuscito",
   item_kind_label: "Elemento",
+  picked_how: "Scelti tra i negozi che hanno risposto, in base alla tua richiesta: prezzo con consegna, tempi di consegna, resi e ciò che hai chiesto. Nessun negozio paga per essere scelto.",
   item_source: (taf) => `da ${taf}`,
   item_steps_line: (done, count, _form) => `${done} di ${count} ${done === 1 ? "fatto" : "fatti"}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

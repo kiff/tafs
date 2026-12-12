@@ -471,6 +471,7 @@ export const hr: Words = {
   item_state_in_progress: "U tijeku",
   item_state_failed: "Nije uspjelo",
   item_kind_label: "Stavka",
+  picked_how: "Odabrano među trgovinama koje su odgovorile, prema vašem zahtjevu: cijena s dostavom, rok dostave, povrati i ono što ste tražili. Nijedna trgovina ne plaća da bude odabrana.",
   item_source: (taf) => `stvorio ${taf}`,
   item_steps_line: (done, count, _form) => `gotovo ${done} od ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

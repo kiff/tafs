@@ -471,6 +471,7 @@ export const tr: Words = {
   item_state_in_progress: "Devam ediyor",
   item_state_failed: "Başarısız",
   item_kind_label: "Öğe",
+  picked_how: "İsteğinize göre, yanıt veren mağazalardan seçildi: kargo dahil fiyat, teslimat süresi, iade ve istedikleriniz. Hiçbir mağaza seçilmek için ödeme yapmaz.",
   item_source: (taf) => `${taf} tarafından`,
   item_steps_line: (done, count, _form) => `${count} adımdan ${done} tanesi bitti`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

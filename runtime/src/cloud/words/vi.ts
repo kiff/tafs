@@ -471,6 +471,7 @@ export const vi: Words = {
   item_state_in_progress: "Đang thực hiện",
   item_state_failed: "Không thành công",
   item_kind_label: "Mục",
+  picked_how: "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.",
   item_source: (taf) => `bởi ${taf}`,
   item_steps_line: (done, count, _form) => `đã xong ${done} trên ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

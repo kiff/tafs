@@ -471,6 +471,7 @@ export const hu: Words = {
   item_state_in_progress: "Folyamatban",
   item_state_failed: "Sikertelen",
   item_kind_label: "Elem",
+  picked_how: "A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.",
   item_source: (taf) => `készítette: ${taf}`,
   item_steps_line: (done, count, _form) => `kész: ${done}/${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

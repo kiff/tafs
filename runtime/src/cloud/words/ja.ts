@@ -478,6 +478,7 @@ export const ja: Words = {
   item_state_in_progress: "進行中",
   item_state_failed: "失敗",
   item_kind_label: "項目",
+  picked_how: "回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。",
   item_source: (taf) => `${taf}による`,
   item_steps_line: (done, count, _form) => `${count}件中${done}件完了`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

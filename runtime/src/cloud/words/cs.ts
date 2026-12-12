@@ -471,6 +471,7 @@ export const cs: Words = {
   item_state_in_progress: "Probíhá",
   item_state_failed: "Selhalo",
   item_kind_label: "Položka",
+  picked_how: "Vybráno z obchodů, které odpověděly, podle vašeho zadání: cena s dopravou, doba doručení, vrácení a to, co jste chtěli. Žádný obchod neplatí za to, aby byl vybrán.",
   item_source: (taf) => `vytvořil ${taf}`,
   item_steps_line: (done, count, _form) => `hotovo ${done} z ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

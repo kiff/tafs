@@ -471,6 +471,7 @@ export const id: Words = {
   item_state_in_progress: "Sedang berjalan",
   item_state_failed: "Gagal",
   item_kind_label: "Butir",
+  picked_how: "Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih.",
   item_source: (taf) => `oleh ${taf}`,
   item_steps_line: (done, count, _form) => `${done} dari ${count} selesai`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

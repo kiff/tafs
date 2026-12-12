@@ -471,6 +471,7 @@ export const ro: Words = {
   item_state_in_progress: "În curs",
   item_state_failed: "Eșuat",
   item_kind_label: "Element",
+  picked_how: "Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.",
   item_source: (taf) => `de ${taf}`,
   item_steps_line: (done, count, _form) => `${done} din ${count} gata`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

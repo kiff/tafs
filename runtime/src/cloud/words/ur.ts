@@ -543,6 +543,7 @@ export const ur: Partial<Words> = {
   item_state_in_progress: "جاری ہے",
   item_state_failed: "ناکام",
   item_kind_label: "آئٹم",
+  picked_how: "جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔",
   item_source: (taf) => `منجانب ${taf}`,
   item_steps_line: (done, count, _form) => `مکمل: ${count} میں سے ${done}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

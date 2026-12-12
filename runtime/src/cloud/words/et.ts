@@ -471,6 +471,7 @@ export const et: Words = {
   item_state_in_progress: "Töös",
   item_state_failed: "Ebaõnnestus",
   item_kind_label: "Kirje",
+  picked_how: "Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest.",
   item_source: (taf) => `tafilt ${taf}`,
   item_steps_line: (done, count, _form) => `${done} ${count}-st tehtud`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

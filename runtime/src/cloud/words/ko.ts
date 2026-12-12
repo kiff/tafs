@@ -475,6 +475,7 @@ export const ko: Words = {
   item_state_in_progress: "진행 중",
   item_state_failed: "실패",
   item_kind_label: "항목",
+  picked_how: "응답한 쇼핑몰 중에서 요청에 맞춰 골랐습니다: 배송비를 포함한 가격, 배송 기간, 반품, 요청하신 조건. 선택되려고 돈을 내는 쇼핑몰은 없습니다.",
   item_source: (taf) => `${taf}에서`,
   item_steps_line: (done, count, _form) => `${count}개 중 ${done}개 완료`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

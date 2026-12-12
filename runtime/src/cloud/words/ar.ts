@@ -545,6 +545,7 @@ export const ar: Partial<Words> = {
   item_state_in_progress: "قيد التنفيذ",
   item_state_failed: "فشل",
   item_kind_label: "عنصر",
+  picked_how: "اختيرت من المتاجر التي ردّت، وفق طلبك: السعر مع التوصيل، ومدة التوصيل، والإرجاع، وما طلبته. لا يدفع أي متجر ليُختار.",
   item_source: (taf) => `من ${taf}`,
   item_steps_line: (done, count, _form) => `تم ${done} من ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

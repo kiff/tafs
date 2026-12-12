@@ -471,6 +471,7 @@ export const zhHant: Words = {
   item_state_in_progress: "進行中",
   item_state_failed: "失敗",
   item_kind_label: "項目",
+  picked_how: "從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。",
   item_source: (taf) => `來自 ${taf}`,
   item_steps_line: (done, count, _form) => `已完成 ${done}/${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

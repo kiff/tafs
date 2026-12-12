@@ -525,6 +525,7 @@ export const en = {
   item_state_in_progress: "In progress",
   item_state_failed: "Failed",
   item_kind_label: "Item",
+  picked_how: "Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.",
   item_source: (taf: string) => `by ${taf}`,
   item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

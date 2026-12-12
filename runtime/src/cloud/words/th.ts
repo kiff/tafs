@@ -471,6 +471,7 @@ export const th: Words = {
   item_state_in_progress: "กำลังดำเนินการ",
   item_state_failed: "ล้มเหลว",
   item_kind_label: "รายการ",
+  picked_how: "เลือกจากร้านที่ตอบกลับ ตามคำขอของคุณ: ราคารวมค่าจัดส่ง ระยะเวลาจัดส่ง การคืนสินค้า และสิ่งที่คุณขอ ไม่มีร้านใดจ่ายเงินเพื่อให้ถูกเลือก",
   item_source: (taf) => `โดย ${taf}`,
   item_steps_line: (done, count, _form) => `เสร็จแล้ว ${done} จาก ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

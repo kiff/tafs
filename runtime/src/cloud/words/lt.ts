@@ -471,6 +471,7 @@ export const lt: Words = {
   item_state_in_progress: "Vykdoma",
   item_state_failed: "Nepavyko",
   item_kind_label: "Elementas",
+  picked_how: "Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.",
   item_source: (taf) => `sukūrė ${taf}`,
   item_steps_line: (done, count, _form) => `atlikta ${done} iš ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
