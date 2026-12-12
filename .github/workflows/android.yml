@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
       - name: The gate's own tests
         working-directory: .
-        run: python3 -W error -m unittest scripts/test_android_changes.py
+        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py
       - id: diff
         working-directory: .
         env:
@@ -348,8 +348,10 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: android
-          # The release build is started on its own emulator (release-start), from the APK release-build built.
+          # The release build is started on its own emulator (release-start), from the APK release-build built. The device
+          # settles first (ci/settle-emulator.sh, which never fails the step); the tests' own result is the step's.
           script: >-
+            sh ci/settle-emulator.sh;
             ./gradlew :app:connectedDebugAndroidTest --stacktrace
             -Pandroid.testInstrumentationRunnerArguments.numShards=2
             -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.shard }}
@@ -375,7 +377,9 @@ jobs:
   # A draft skips the shards, and this with them.
   ui:
     needs: ui-shard
-    if: always() && needs.ui-shard.result != 'skipped'
+    # A run cancelled as a whole (a newer push, a duplicate run) posts no `ui` check; a shard that fails, times out or is
+    # cancelled on its own still fails it.
+    if: always() && !cancelled() && needs.ui-shard.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Nothing is checked out here, so the workflow's android/ working directory doesn't exist: the job's own.
