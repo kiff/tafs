@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Hape në Card",
   "may_do.kind.read": "Lexon",
   "may_do.kind.read_rule": "gjithmonë e lejuar",
-  "may_do.kind.runs_asks": "Ju pyet çdo herë.",
-  "may_do.kind.runs_own": "Punon vetë, për këtë punë.",
   "may_do.kind.you_changed": "e ndryshuat ju",
-  "may_do.kind.you_said": "Thatë se „{tool}“ mund të zhbëhet.",
   "may_do.one_approval": "Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë.",
   "may_do.unclear_step": "Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju."
 }

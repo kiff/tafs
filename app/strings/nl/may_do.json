@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Openen op de Card",
   "may_do.kind.read": "Leest",
   "may_do.kind.read_rule": "altijd toegestaan",
-  "may_do.kind.runs_asks": "Hij vraagt het je elke keer.",
-  "may_do.kind.runs_own": "Hij doet het zelf, voor deze taak.",
   "may_do.kind.you_changed": "door jou gewijzigd",
-  "may_do.kind.you_said": "Je zei dat “{tool}” ongedaan kan worden gemaakt.",
   "may_do.one_approval": "Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt.",
   "may_do.unclear_step": "Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou."
 }

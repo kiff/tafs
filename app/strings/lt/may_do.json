@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Atidaryti Card",
   "may_do.kind.read": "Skaito",
   "may_do.kind.read_rule": "visada leidžiama",
-  "may_do.kind.runs_asks": "Kaskart klausia jūsų.",
-  "may_do.kind.runs_own": "Veikia pats, šiam darbui.",
   "may_do.kind.you_changed": "pakeitėte jūs",
-  "may_do.kind.you_said": "Nurodėte, kad „{tool}“ galima atšaukti.",
   "may_do.one_approval": "Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.",
   "may_do.unclear_step": "Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro."
 }

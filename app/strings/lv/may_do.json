@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Atvērt Card",
   "may_do.kind.read": "Lasa",
   "may_do.kind.read_rule": "vienmēr atļauts",
-  "may_do.kind.runs_asks": "Katru reizi jautā tev.",
-  "may_do.kind.runs_own": "Darbojas pats, šim darbam.",
   "may_do.kind.you_changed": "mainīji tu",
-  "may_do.kind.you_said": "Tu norādīji, ka „{tool}” var atsaukt.",
   "may_do.one_approval": "Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.",
   "may_do.unclear_step": "Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis."
 }

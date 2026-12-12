@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Card-এ খুলুন",
   "may_do.kind.read": "পড়ে",
   "may_do.kind.read_rule": "সবসময় অনুমোদিত",
-  "may_do.kind.runs_asks": "এটি প্রতিবার আপনাকে জিজ্ঞেস করে।",
-  "may_do.kind.runs_own": "এই কাজের জন্য এটি নিজে চলে।",
   "may_do.kind.you_changed": "আপনি বদলেছেন",
-  "may_do.kind.you_said": "আপনি বলেছেন “{tool}” ফেরানো যায়।",
   "may_do.one_approval": "একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।",
   "may_do.unclear_step": "কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।"
 }

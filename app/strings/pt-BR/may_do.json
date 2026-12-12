@@ -11,9 +11,7 @@
   "may_do.kind.guessed_why": "O KIFF presumiu isso pelo nome da ferramenta. Se fizer outra coisa, mude.",
   "may_do.kind.irreversible_line": "Pergunta a você toda vez, a menos que você abra no Card.",
   "may_do.kind.known_why": "Verificado pelo KIFF para {app}. Você pode deixar mais restrito.",
-  "may_do.kind.runs_asks": "Pergunta a você toda vez.",
   "may_do.kind.you_changed": "alterado por você",
-  "may_do.kind.you_said": "Você disse que “{tool}” pode ser desfeito.",
   "may_do.one_approval": "Uma única aprovação. Para mudar o que ele pode fazer, diga ao Coach com suas palavras, quando quiser.",
   "may_do.unclear_step": "Se não conseguir saber o que uma etapa faria, não a faz sem você."
 }

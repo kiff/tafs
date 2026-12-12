@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Cardで開く",
   "may_do.kind.read": "読み取り",
   "may_do.kind.read_rule": "常に許可",
-  "may_do.kind.runs_asks": "毎回確認します。",
-  "may_do.kind.runs_own": "このジョブでは単独で実行します。",
   "may_do.kind.you_changed": "あなたが変更",
-  "may_do.kind.you_said": "「{tool}」は元に戻せるとあなたが指定しました。",
   "may_do.one_approval": "承認は一度だけです。できることを変えたいときは、いつでもあなたの言葉でCoachに伝えてください。",
   "may_do.unclear_step": "ステップの結果を判断できないときは、あなたなしでは行いません。"
 }

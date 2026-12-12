@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Open on Card",
   "may_do.kind.read": "Reads",
   "may_do.kind.read_rule": "always allowed",
-  "may_do.kind.runs_asks": "It asks you each time.",
-  "may_do.kind.runs_own": "It runs on its own, for this job.",
   "may_do.kind.you_changed": "you changed it",
-  "may_do.kind.you_said": "You said “{tool}” can be undone.",
   "may_do.one_approval": "One approval. To change what it may do, tell Coach in your own words, any time.",
   "may_do.unclear_step": "If it can't tell what a step would do, it doesn't do it without you."
 }

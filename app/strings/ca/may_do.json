@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Obre al Card",
   "may_do.kind.read": "Llegeix",
   "may_do.kind.read_rule": "sempre permès",
-  "may_do.kind.runs_asks": "Et pregunta cada vegada.",
-  "may_do.kind.runs_own": "Ho fa pel seu compte, per a aquesta tasca.",
   "may_do.kind.you_changed": "canviat per tu",
-  "may_do.kind.you_said": "Has dit que «{tool}» es pot desfer.",
   "may_do.one_approval": "Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.",
   "may_do.unclear_step": "Si no pot saber què faria un pas, no el fa sense tu."
 }

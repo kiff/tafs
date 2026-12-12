@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "เปิดบน Card",
   "may_do.kind.read": "อ่าน",
   "may_do.kind.read_rule": "อนุญาตเสมอ",
-  "may_do.kind.runs_asks": "ถามคุณทุกครั้ง",
-  "may_do.kind.runs_own": "ทำเองสำหรับงานนี้",
   "may_do.kind.you_changed": "คุณเปลี่ยน",
-  "may_do.kind.you_said": "คุณบอกว่า “{tool}” ย้อนกลับได้",
   "may_do.one_approval": "อนุมัติครั้งเดียว หากต้องการเปลี่ยนสิ่งที่ทำได้ บอก Coach ด้วยคำพูดของคุณเองได้ทุกเมื่อ",
   "may_do.unclear_step": "ถ้าบอกไม่ได้ว่าขั้นตอนหนึ่งจะทำอะไร ก็จะไม่ทำโดยไม่มีคุณ"
 }

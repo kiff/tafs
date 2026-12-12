@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Auf der Card öffnen",
   "may_do.kind.read": "Liest",
   "may_do.kind.read_rule": "immer erlaubt",
-  "may_do.kind.runs_asks": "Es fragt dich jedes Mal.",
-  "may_do.kind.runs_own": "Es läuft selbstständig, für diesen Auftrag.",
   "may_do.kind.you_changed": "von dir geändert",
-  "may_do.kind.you_said": "Du hast gesagt, „{tool}“ lässt sich rückgängig machen.",
   "may_do.one_approval": "Eine Zustimmung. Um zu ändern, was er tun darf, sag es Coach jederzeit in deinen eigenen Worten.",
   "may_do.unclear_step": "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht ohne dich."
 }

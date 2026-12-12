@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Odpri na Card",
   "may_do.kind.read": "Bere",
   "may_do.kind.read_rule": "vedno dovoljeno",
-  "may_do.kind.runs_asks": "Vsakič vpraša vas.",
-  "may_do.kind.runs_own": "Dela sam, za to opravilo.",
   "may_do.kind.you_changed": "spremenili ste vi",
-  "may_do.kind.you_said": "Navedli ste, da je „{tool}“ mogoče razveljaviti.",
   "may_do.one_approval": "Ena odobritev. Če želite spremeniti, kaj sme početi, to kadar koli povejte Coachu s svojimi besedami.",
   "may_do.unclear_step": "Če ne more ugotoviti, kaj bi korak naredil, ga ne naredi brez vas."
 }

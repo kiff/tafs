@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Megnyitás a Cardon",
   "may_do.kind.read": "Olvas",
   "may_do.kind.read_rule": "mindig engedélyezett",
-  "may_do.kind.runs_asks": "Minden alkalommal megkérdez.",
-  "may_do.kind.runs_own": "Önállóan fut, erre a feladatra.",
   "may_do.kind.you_changed": "te módosítottad",
-  "may_do.kind.you_said": "Azt mondtad, a(z) „{tool}” visszavonható.",
   "may_do.one_approval": "Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.",
   "may_do.unclear_step": "Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled."
 }

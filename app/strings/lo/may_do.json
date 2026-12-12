@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "ເປີດຢູ່ Card",
   "may_do.kind.read": "ອ່ານ",
   "may_do.kind.read_rule": "ອະນຸຍາດສະເໝີ",
-  "may_do.kind.runs_asks": "ມັນຖາມທ່ານທຸກຄັ້ງ.",
-  "may_do.kind.runs_own": "ມັນເຮັດເອງ ສຳລັບວຽກນີ້.",
   "may_do.kind.you_changed": "ທ່ານປ່ຽນ",
-  "may_do.kind.you_said": "ທ່ານບອກວ່າ “{tool}” ຍົກເລີກຄືນໄດ້.",
   "may_do.one_approval": "ການອະນຸມັດດຽວ. ເພື່ອປ່ຽນສິ່ງທີ່ມັນເຮັດໄດ້, ບອກ Coach ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ ໄດ້ທຸກເວລາ.",
   "may_do.unclear_step": "ຖ້າບອກບໍ່ໄດ້ວ່າຂັ້ນຕອນໃດຈະເຮັດຫຍັງ, ມັນຈະບໍ່ເຮັດໂດຍບໍ່ມີທ່ານ."
 }

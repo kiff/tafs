@@ -30,10 +30,7 @@
   "may_do.kind.open_on_card": "Otvoriť na Card",
   "may_do.kind.read": "Číta",
   "may_do.kind.read_rule": "vždy povolené",
-  "may_do.kind.runs_asks": "Zakaždým sa vás opýta.",
-  "may_do.kind.runs_own": "Robí to sám, pre túto úlohu.",
   "may_do.kind.you_changed": "zmenené vami",
-  "may_do.kind.you_said": "Uviedli ste, že „{tool}“ sa dá vrátiť.",
   "may_do.one_approval": "Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami.",
   "may_do.unclear_step": "Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás."
 }
