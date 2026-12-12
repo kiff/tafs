@@ -265,6 +265,14 @@ class PlayStore(unittest.TestCase):
             p.store("t")
         self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))
 
+    def test_a_live_phone_in_no_country_stops_the_read(self):
+        # Each refusal on its own: no country (or none that's a plain code) is never a live phone's count.
+        for got in ({"countries": [], "restOfWorld": False}, {"countries": [{"countryCode": "fr"}, {}], "restOfWorld": False}):
+            self.answers["/edits/edit_9/countryavailability/production"] = got
+            with self.assertRaises(SystemExit):
+                p.store("t")
+            self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))
+
     def test_no_live_phone_means_no_countries(self):
         self.answers["/tracks/production/releases"] = {"releases": []}
         self.assertEqual(p.store("t")["countries"], 0)

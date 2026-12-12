@@ -83,7 +83,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
@@ -4040,6 +4040,13 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const kept = deps.coach ? await deps.coach.get(continuedKey(me.tenantID, r!.session.id)).catch(() => undefined) as { at?: unknown } | undefined : undefined;
     return [r!.session.id, typeof kept?.at === "string" ? kept.at : undefined] as const;
   })));
+  // A run's line before its tool calls is a note while the run still goes: only its status says whether it's the run's
+  // message. Asked once for the whole read, for at most NOTE_STATUS_READS runs (noteStatusReads), whatever it holds.
+  const going = new Set<string>();
+  await Promise.all([...noteStatusReads(read.flatMap((r) => (r ? [r.events] : [])))].map(async (run) => {
+    const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
+    if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
+  }));
   for (const r of read) {
     if (!r) continue;
     agreements.set(r.session.id, rulesAgreement(r.events));
@@ -4073,7 +4080,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }));
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
-    const lines = preToolLines(r.events);
+    // A run still working may yet answer: only its status says whether a note its calls followed is its message.
+    const lines = preToolLines(r.events, going);
     for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
     // the tools it called, in order, and when it last wrote. The app's live block sits there too,
@@ -5801,7 +5809,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
     const listed = await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, EXPORT.sessionsPerTaf, mine, true));
     // An export is complete or it isn't given: a list at the cap may have left chats out.
-    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`);
+    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`, { code: "export_too_many_chats" });
     const sessions = listed.filter((s): s is Session & { kind: "chat" | "trial" } => (s.kind === "chat" || s.kind === "trial") && s.owner === mine);
     // The taf's items as kept, each with its earlier versions, only for someone who can list the taf (its page's gate,
     // as itemsRoute has it): never a taf the person can't open. One written while the taf could read someone else's
@@ -10887,6 +10895,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
+  // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
+  if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
   // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
   if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
@@ -11077,7 +11087,7 @@ export function heldLine(text: string): boolean {
  * `tool_call` events only until the run ends, and its `called` ones after. Either one follows a note, so a run read
  * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat).
  */
-export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
   const pending = new Map<string, string>(); // run → its latest message, while nothing has followed it
   const called = new Map<string, string[]>(); // run → messages its calls followed, nothing shown since
@@ -11096,8 +11106,51 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     const text = (e.body as { text?: unknown } | undefined)?.text;
     if (e.kind === "agent_message" && typeof text === "string" && text.trim()) pending.set(e.run, `${e.run}.${e.seq}`);
   }
-  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out).
+  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
+  // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
+  // still working (`going`) may yet write its answer, so its note is a note: a thread read mid-run never shows it as a
+  // message (a test on Android, 12 Dec: "Monday is 2026-12-14." between "Create item" and the answer).
+  for (const [run, ids] of called) if (going.has(run)) for (const id of ids) out.add(id);
   return out;
+}
+
+/** How many runs one thread read asks kiff/agents about, across every session it reads: the newest that may still be going. */
+export const NOTE_STATUS_READS = 5;
+
+type NoteEvent = { run: string; seq: number; kind: string; time?: string; body?: unknown };
+
+/**
+ * The runs whose last words are a note their calls followed, with nothing after, and that may still be going: the only
+ * ones whose status decides it, newest first. A run's calls are `tool_call` events only until it ends (`called` after),
+ * so a run whose calls are all `called` has ended, and its note is its message with no read.
+ */
+export function trailingNoteRuns(events: ReadonlyArray<NoteEvent>): string[] {
+  // A note that counts as one only when its run is still going: the difference between every run going and none.
+  const kept = preToolLines(events);
+  const last = new Map<string, number>(); // run → where its latest tool_call is, for a run with one
+  events.forEach((e, i) => { if (e.kind === "tool_call") last.set(e.run, i); });
+  const runs = new Set<string>();
+  for (const id of preToolLines(events, new Set(events.map((e) => e.run)))) {
+    const run = id.slice(0, id.lastIndexOf("."));
+    if (!kept.has(id) && last.has(run)) runs.add(run);
+  }
+  return [...runs].sort((a, b) => last.get(b)! - last.get(a)!);
+}
+
+/**
+ * Which runs one thread read asks about, across every session it reads: at most NOTE_STATUS_READS in all, the newest
+ * by their latest call. An older one keeps today's answer, its note as its message.
+ */
+export function noteStatusReads(sessions: ReadonlyArray<ReadonlyArray<NoteEvent>>): Set<string> {
+  const at = (events: ReadonlyArray<NoteEvent>, run: string) => {
+    let t = -Infinity;
+    for (const e of events) if (e.run === run && e.kind === "tool_call") t = Math.max(t, Date.parse(e.time ?? "") || -Infinity);
+    return t;
+  };
+  const all = sessions.flatMap((events, s) => trailingNoteRuns(events).map((run, i) => ({ run, at: at(events, run), s, i })));
+  // Newest call first; with no readable time, a session's own order (its newest first).
+  all.sort((a, b) => (b.at - a.at) || (a.s - b.s) || (a.i - b.i));
+  return new Set(all.slice(0, NOTE_STATUS_READS).map((x) => x.run));
 }
 
 /**
@@ -11362,8 +11415,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
-    const failed = plain ? { failed: true as const, why: plain } : failedStep(r.text);
-    keepWhy(id, failed.why, plain ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
+    // A step planque refused because the person's paired Chrome isn't connected, with nothing sent: by planque's code,
+    // which KIFF's gateway passes on only for a planque connection's own refusal (never a vendor's or a page's words),
+    // the step says tafs cloud's line for the person; planque's own, written for the taf, is kept for Coach and the log.
+    const chromeOff = r.code === CHROME_OFFLINE ? wordsIn(lang).step_chrome_offline : undefined;
+    const failed = chromeOff ? { failed: true as const, why: chromeOff } : plain ? { failed: true as const, why: plain } : failedStep(r.text);
+    keepWhy(id, failed.why, plain || chromeOff ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
     const event = sse("step", { call_id: id, status, ...failed });
     if (!id) return event;
     heldFailures.set(id, event);

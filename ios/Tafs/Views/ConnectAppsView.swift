@@ -19,17 +19,20 @@ struct ConnectAppsView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// `-screen connect-app`: the app with the most connections, opened from the list, for the reference set.
     @State private var openingApp = Screenshots.enabled && Screenshots.screen == "connect-app"
+    /// Account › Chrome, from the Browsers section's Chrome row (Pair a Chrome or Manage).
+    @State private var managingChrome = false
     /// On an iPad's full width, a table: App, How it connects, Whose, Status.
     private var table: Bool { sizeClass == .regular }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             if let apps = model.connectApps {
                 // The person's own first, with a ✓, then the rest of the catalog, each in tafs cloud's order.
                 let parts = ConnectRow.split(apps.apps)
                 // The two ways a taf can use websites, then each saved sign-in with its health (docs/api.md, "How a taf uses
                 // websites"), at the top as on the Mac: only what tafs cloud sends, in its words.
-                BrowserWaysSections(apps: apps)
+                BrowserWaysSections(apps: apps, managing: $managingChrome)
                 if !parts.yours.isEmpty {
                     Section {
                         if table { columns }
@@ -63,11 +66,21 @@ struct ConnectAppsView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
+        // The screenshots' `-sitesEnd`: the cloud browser's sites scrolled to their end, so the frame shows "and {count} more"
+        // (or, opened, the last site), which sits below the fold.
+        .task(id: model.connectApps?.savedSignIns.count) {
+            guard Screenshots.sitesEnd, let signs = model.connectApps?.savedSignIns, !signs.isEmpty else { return }
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            let end: String = signs.count > BrowserWaysSections.sitesShown && !Screenshots.allSites ? BrowserWaysSections.moreID : signs[signs.count - 1].id
+            proxy.scrollTo(end, anchor: .center)
+        }
+        }
         .scrollContentBackground(.hidden)
         .pageColumn(PageWidth.reading)
         // The app's cream, not the list's grey, as every screen in the detail pane.
         .screenBackground()
         .navigationTitle(Self.title)
+        .navigationDestination(isPresented: $managingChrome) { ChromesView() }
         .navigationDestination(isPresented: $openingApp) {
             if let app = model.connectApps?.apps.max(by: { model.connections(of: $0).count < model.connections(of: $1).count }) {
                 AppConnectionsView(app: app)

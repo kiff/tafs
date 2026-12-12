@@ -319,10 +319,12 @@ tafs cloud returns one view of a taf for both apps. The apps show it as it is.
 - **"Done" only when every call it made was sent.** A run that answered reads "Done at 14:20" only
   when its `tally` (kiff/agents' count of its calls by tool, from their records) has every counted
   call `sent`. Otherwise its state stays `done`, and its line says what happened, by count only:
-  "Ended at 14:20 · 2 steps didn't go through" for calls refused, failed or held and never
-  answered; "Ended at 14:20 · 1 step's outcome isn't known" for a call whose answer never came;
-  both clauses when both happen; "Ended at 14:20 · none of its steps went through" when none was
-  sent; "Ended at 14:20 · its steps' outcomes aren't known" when every one's answer is missing. The
+  "Ended at 14:20 · 2 actions didn't go through" for calls refused, failed or held and never
+  answered; "Ended at 14:20 · 1 action's outcome isn't known" for a call whose answer never came;
+  both clauses when both happen; "Ended at 14:20 · none of its actions went through" when none was
+  sent; "Ended at 14:20 · its actions' outcomes aren't known" when every one's answer is missing.
+  It says "actions", not "steps": the count is the `tally`'s, the run's calls that act, never its
+  reads, while a chat's "3 steps" counts every step it shows. The
   line never names a tool, an address, a site or a refusal's words. The request page's last step
   is that line in place of "Done", with `state: "failed"`, so no app draws its done mark beside it,
   and the list says it in place of "Last done at". A run with no

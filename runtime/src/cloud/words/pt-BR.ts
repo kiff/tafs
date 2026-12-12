@@ -436,6 +436,7 @@ export const ptBR: Words = {
   record_export_order: "O último dia é anterior ao primeiro. Escolha os dias de novo.",
   record_export_days: (max) => `Uma exportação pode abranger no máximo ${max} dias. Escolha menos dias.`,
   record_export_too_big: "Aconteceu coisa demais nesses dias para uma só exportação. Exporte menos dias por vez.",
+  chats_export_too_many: "Você tem chats demais com um taf para exportar todos de uma vez, então nada foi exportado. Fale com o suporte.",
   next_reconnect: "Conectar novamente",
   next_try_later: "Tente mais tarde: o app estava ocupado ou fora do ar",
   next_ask_message: (taf, what, said) => `${taf ? `Altera ${taf}: ` : ""}${what} falhou.${said ? ` O app disse: «${said}»` : ""}`,
@@ -644,4 +645,5 @@ export const ptBR: Words = {
   door_link_no_event_yet: (channel: string) => `Configurado para #${channel}. Nenhuma mensagem de lá chegou ao seu taf ainda.`,
   door_link_unread: (channel: string) => `Não conseguimos verificar #${channel}, então seu taf pode não ouvi-lo.`,
   chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
+  step_chrome_offline: "Seu Chrome não está conectado agora. O painel lateral do tafs no Chrome mostra se ele está.",
 };

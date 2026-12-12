@@ -65,10 +65,30 @@ struct SignInNeedCard: View {
 /// state on this account as a pill.
 struct BrowserWayRow: View {
     let way: BrowserWays.Way
-    /// The row leads to Account › Chrome to pair one (no Chrome paired, and the account offers Chromes).
-    var pairs = false
+    /// The Chrome row's button, at its end (`design/ipad-connect-apps-mockup`): both open Account › Chrome.
+    enum Action { case pair, manage }
+    var action: Action? = nil
+    var act: () -> Void = {}
 
     var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            details
+            // Pairing is the person's own touch, approved on the phone: the main button, as every desktop has it.
+            if action == .pair {
+                Button(Words.Chrome.pair, action: act).buttonStyle(PrimaryButtonStyle()).fixedSize()
+                    .confirming()
+                    .accessibilityIdentifier("connect.way.pair-chrome")
+            } else if action == .manage {
+                Button(Words.Connect.Apps.manage, action: act).buttonStyle(OutlineButtonStyle()).fixedSize()
+                    .accessibilityIdentifier("connect.way.manage-chrome")
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("connect.way." + way.way)
+    }
+
+    private var details: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: way.way == "cloud" ? "cloud" : "globe")
                 .scaledFont(17, weight: .semibold).foregroundColor(Theme.blue)
@@ -94,16 +114,10 @@ struct BrowserWayRow: View {
                         .padding(.top, 2)
                         .accessibilityIdentifier("connect.way.reason." + way.way)
                 }
-                if pairs {
-                    Text(Words.Chrome.pair).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
-                        .padding(.top, 2)
-                        .accessibilityIdentifier("connect.way.pair-chrome")
-                }
             }
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("connect.way." + way.way)
     }
 }
 
@@ -176,30 +190,67 @@ struct SavedSignInRow: View {
     }
 }
 
-/// The ways and the saved sign-ins, as Connect apps lists them (frames 2a and 2c): nothing when tafs cloud sends neither.
+/// The ways and the saved sign-ins, as Connect apps lists them (`design/ipad-connect-apps-mockup`): one titled Browsers,
+/// first, with the two ways; the Chrome row's own button (Pair a Chrome, or Manage once one is paired); and each site the
+/// tafs used set in once under the cloud browser, the first 6 then "and {count} more". Nothing when tafs cloud sends
+/// neither, and only its words.
 struct BrowserWaysSections: View {
     @EnvironmentObject private var model: AppModel
     let apps: TafsCloud.ConnectApps
+    /// Account › Chrome, opened by the Chrome row's button; the screen holding the list goes there (a destination inside
+    /// a List is ignored).
+    @Binding var managing: Bool
+
+    /// The sites shown under the cloud browser before "and {count} more" (connections v2 §3), which opens the rest in place.
+    static let sitesShown = 6
+    nonisolated static let moreID = "connect.sites.more"
+    @State private var allSites = Screenshots.allSites
 
     var body: some View {
-        if !apps.ways.isEmpty {
+        if !apps.ways.isEmpty || !apps.savedSignIns.isEmpty {
             Section {
                 ForEach(apps.ways) { way in
-                    if way.unpairedChrome && model.chromes != nil {
-                        // No Chrome paired: the whole row leads to pairing one, in Account › Chrome. Pairing is the person's
-                        // own touch, so the row carries the confirm mark, as on Android.
-                        NavigationLink { ChromesView() } label: { BrowserWayRow(way: way, pairs: true) }
-                            .confirming()
-                    } else {
-                        BrowserWayRow(way: way)
-                    }
+                    BrowserWayRow(way: way, action: action(way)) { managing = true }
+                    if way.way == "cloud" { sites }
                 }
+                // No cloud way sent: the sites still sit in Browsers, after the ways.
+                if !apps.ways.contains(where: { $0.way == "cloud" }) { sites }
+            } header: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Words.Connect.V2.browsers)
+                    Text(Words.Connect.V2.browsersSubtitle).textCase(nil).scaledFont(13).foregroundColor(Theme.soft)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("connect.browsers")
             }
         }
-        if !apps.savedSignIns.isEmpty {
-            Section {
-                ForEach(apps.savedSignIns) { sign in SavedSignInRow(sign: sign) }
+    }
+
+    /// The Chrome row's button: Manage once a Chrome is paired (its screen reads planque's list itself), and Pair a Chrome
+    /// where none is and planque's list was read (pairing starts from it).
+    private func action(_ way: BrowserWays.Way) -> BrowserWayRow.Action? {
+        guard way.way == "chrome" else { return nil }
+        if way.paired == true { return .manage }
+        if way.unpairedChrome, model.chromes != nil { return .pair }
+        return nil
+    }
+
+    /// The sites drawn: the first `sitesShown`, or every one once "and {count} more" was tapped.
+    nonisolated static func shown<Sign>(_ signs: [Sign], all: Bool) -> [Sign] { all ? signs : Array(signs.prefix(sitesShown)) }
+
+    @ViewBuilder private var sites: some View {
+        ForEach(Self.shown(apps.savedSignIns, all: allSites)) { sign in
+            SavedSignInRow(sign: sign).padding(.leading, 18)
+                .overlay(alignment: .leading) { Rectangle().fill(Theme.soft.opacity(0.25)).frame(width: 2).padding(.leading, 4) }
+        }
+        if !allSites, apps.savedSignIns.count > Self.sitesShown {
+            Button { allSites = true } label: {
+                Text(Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown))
+                    .scaledFont(13).foregroundColor(Theme.amberText)
             }
+            .buttonStyle(.plain).padding(.leading, 18)
+            .accessibilityIdentifier(Self.moreID)
+            .id(Self.moreID)
         }
     }
 }
