@@ -666643,6 +666643,281 @@
         }
       }
     },
+    "settings.saved_signins.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a sign-in"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.cleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This phone's screen lock, fingerprints or face changed, so your saved sign-ins were removed. Save them again to fill them from your phone."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saved on this phone"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saved on this phone"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sign-in you save here stays on this phone. It's never sent to a server and never kept in a backup."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.lead_fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a taf reaches a sign-in on that exact site in your Chrome, you can fill it from your phone with your fingerprint or face. No taf ever sees this list."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.lead_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On this phone only. No taf ever sees this list."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved sign-ins yet."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.password_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After it's saved, it's never shown again: only filled."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save this sign-in"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.prompt_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For %1$@, on this phone only"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.remove_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A taf can't fill it from this phone any more. You can save it again."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.remove_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the sign-in for %1$@?"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saved"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saved"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %1$@"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.site": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.site_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only %1$@. Not %2$@ or its other addresses."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.site_invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That isn't a site this phone can fill. Type its address as it shows in Chrome."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.site_replaces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already saved a sign-in for %1$@. Saving this one replaces it."
+          }
+        }
+      }
+    },
+    "settings.saved_signins.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved sign-ins"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.username": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username or email"
+          }
+        }
+      }
+    },
     "settings.search_time_zones": {
       "extractionState": "manual",
       "localizations": {

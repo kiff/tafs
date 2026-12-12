@@ -5293,6 +5293,54 @@ enum Words {
         static var readAlerts: String { Words.line("settings.read_alerts") }
         /// Support replies answered maria@…
         static var refundsAnsweredMaria: String { Words.line("settings.refunds_answered_maria") }
+        enum SavedSignins {
+            /// Add a sign-in
+            static var add: String { Words.line("settings.saved_signins.add") }
+            /// This phone's screen lock, fingerprints or face changed, so your saved sign-ins were removed. Save them again to fill them from your phone.
+            static var cleared: String { Words.line("settings.saved_signins.cleared") }
+            /// {count} saved on this phone
+            static func count(count: Int) -> String { Words.count("settings.saved_signins.count", count) }
+            /// A sign-in you save here stays on this phone. It's never sent to a server and never kept in a backup.
+            static var lead: String { Words.line("settings.saved_signins.lead") }
+            /// When a taf reaches a sign-in on that exact site in your Chrome, you can fill it from your phone with your fingerprint or face. No taf ever sees this list.
+            static var leadFill: String { Words.line("settings.saved_signins.lead_fill") }
+            /// On this phone only. No taf ever sees this list.
+            static var leadShort: String { Words.line("settings.saved_signins.lead_short") }
+            /// No saved sign-ins yet.
+            static var none: String { Words.line("settings.saved_signins.none") }
+            /// Password
+            static var password: String { Words.line("settings.saved_signins.password") }
+            /// After it's saved, it's never shown again: only filled.
+            static var passwordHint: String { Words.line("settings.saved_signins.password_hint") }
+            /// Save this sign-in
+            static var prompt: String { Words.line("settings.saved_signins.prompt") }
+            /// For {site}, on this phone only
+            static func promptSub(site: String) -> String { Words.line("settings.saved_signins.prompt_sub", site) }
+            /// Remove
+            static var remove: String { Words.line("settings.saved_signins.remove") }
+            /// A taf can't fill it from this phone any more. You can save it again.
+            static var removeBody: String { Words.line("settings.saved_signins.remove_body") }
+            /// Remove the sign-in for {site}?
+            static func removeTitle(site: String) -> String { Words.line("settings.saved_signins.remove_title", site) }
+            /// Save
+            static var save: String { Words.line("settings.saved_signins.save") }
+            /// {count} saved
+            static func savedCount(count: Int) -> String { Words.count("settings.saved_signins.saved_count", count) }
+            /// Saved {date}
+            static func savedOn(date: String) -> String { Words.line("settings.saved_signins.saved_on", date) }
+            /// Site
+            static var site: String { Words.line("settings.saved_signins.site") }
+            /// Only {origin}. Not {parent} or its other addresses.
+            static func siteHint(origin: String, parent: String) -> String { Words.line("settings.saved_signins.site_hint", origin, parent) }
+            /// That isn't a site this phone can fill. Type its address as it shows in Chrome.
+            static var siteInvalid: String { Words.line("settings.saved_signins.site_invalid") }
+            /// You already saved a sign-in for {origin}. Saving this one replaces it.
+            static func siteReplaces(origin: String) -> String { Words.line("settings.saved_signins.site_replaces", origin) }
+            /// Saved sign-ins
+            static var title: String { Words.line("settings.saved_signins.title") }
+            /// Username or email
+            static var username: String { Words.line("settings.saved_signins.username") }
+        }
         /// Search time zones
         static var searchTimeZones: String { Words.line("settings.search_time_zones") }
         /// Show suggestions
