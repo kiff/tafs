@@ -17,8 +17,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The mascot's `simple` motion (vectors/mascot-motion.json): every number this app moves it by is the shared file's, each state's
- * still is the one in docs/brand/mascot/, and Home's `look.mascot_motion` reads as tafs cloud says, an unknown value as `simple`.
+ * The mascot's `simple` effects and sizes (vectors/mascot-motion.json; the body's motion is MascotBodyTest's): every number is the
+ * shared file's, each state's still is the one in docs/brand/mascot/, and Home's `look.mascot_motion` reads as tafs cloud says, an unknown value as `simple`.
  */
 class MascotMotionTest {
   private val vector = KiffClient.json.parseToJsonElement(File("../../vectors/mascot-motion.json").readText()).jsonObject
@@ -30,11 +30,6 @@ class MascotMotionTest {
   private fun hex(c: androidx.compose.ui.graphics.Color) = "#%06x".format(c.value.toLong().ushr(32).toInt() and 0xFFFFFF)
 
   @Test fun theTimingIsTheSharedFiles() {
-    val all = vector.o("all")
-    assertEquals(all.o("float").i("period_ms"), MascotTiming.FLOAT_PERIOD_MS)
-    assertEquals(all.o("float").i("idle_settle_loops"), MascotTiming.IDLE_SETTLE_LOOPS)
-    assertEquals(all.o("breathe").f("scale"), MascotTiming.BREATHE_SCALE, 0f)
-    assertEquals(all.o("breathe").i("period_ms"), MascotTiming.FLOAT_PERIOD_MS)
     val states = vector.o("states")
     val ring = states.o("calling").o("ring_pulse")
     assertEquals(ring.f("from_scale"), MascotTiming.RING_FROM, 0f)
@@ -57,20 +52,11 @@ class MascotMotionTest {
     assertEquals(glow.f("to_opacity"), MascotTiming.GLOW_TO, 0f)
     assertEquals(glow.i("period_ms"), MascotTiming.GLOW_PERIOD_MS)
     assertEquals(glow.s("color").lowercase(), hex(MascotTiming.GLOW_COLOR))
-    val bounce = states.o("success").o("bounce")
-    assertEquals(bounce.i("duration_ms"), MascotTiming.BOUNCE_MS)
-    assertEquals(1, bounce.i("times"))
-    assertEquals(bounce.f("px_at_220"), MascotTiming.bouncePx(MascotTiming.CALL_FACE), 0f)
     assertEquals(ring.f("base_of_d"), MascotTiming.RING_BASE_OF_D, 0f)
     assertEquals(ring.f("stroke_d_divisor"), MascotTiming.RING_STROKE_DIVISOR, 0f)
     assertEquals(ring.f("min_stroke_pt"), MascotTiming.RING_MIN_STROKE, 0f)
     assertEquals(glow.f("diameter_of_d"), MascotTiming.GLOW_DIAMETER_OF_D, 0f)
     assertEquals(glow.f("solid_to_radius"), MascotTiming.GLOW_SOLID_TO_RADIUS, 0f)
-    assertEquals(bounce.i("up_ms"), MascotTiming.BOUNCE_UP_MS)
-    assertEquals(bounce.i("down_ms"), MascotTiming.BOUNCE_DOWN_MS)
-    assertEquals(bounce.i("duration_ms"), MascotTiming.BOUNCE_UP_MS + MascotTiming.BOUNCE_DOWN_MS)
-    assertEquals("cubic-bezier(.3,1.6,.5,1)", bounce.s("easing"))
-    assertEquals("cubic-bezier(.42,0,1,1)", bounce.s("down_easing"))
     val sizes = vector.o("sizes")
     assertEquals(sizes.f("button_pt"), MascotTiming.BUTTON_FRAME, 0f)
     assertEquals(sizes.f("button_face_pt"), MascotTiming.BUTTON_FACE, 0f)
@@ -78,14 +64,7 @@ class MascotMotionTest {
     assertEquals(sizes.f("call_drawn_pt"), MascotTiming.CALL_FACE, 0f)
   }
 
-  @Test fun theFloatFollowsTheFilesRuleByDrawnSize() {
-    val float = vector.o("all").o("float")
-    assertEquals(float.f("px_at_56"), MascotTiming.floatPx(MascotTiming.BUTTON_FACE), 1e-4f)
-    assertEquals(float.f("px_at_220"), MascotTiming.floatPx(MascotTiming.CALL_FACE), 1e-4f)
-    // px_rule's own examples: 44 gives 2.87 and 120 gives 5.4; above 200 it's in proportion.
-    assertEquals(2.87f, MascotTiming.floatPx(44f), 0.005f)
-    assertEquals(5.4f, MascotTiming.floatPx(120f), 0.005f)
-    assertEquals(12f, MascotTiming.floatPx(300f), 1e-4f)
+  @Test fun aDotIsNeverUnderTwo() {
     // A dot is never under 2 pt: 2 in the 56 button.
     assertEquals(2f, MascotTiming.dotPx(MascotTiming.BUTTON_FACE), 0f)
   }

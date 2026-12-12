@@ -3,7 +3,6 @@ package bot.tafs.app.design
 import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -17,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,10 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -85,13 +86,10 @@ fun mascotFace(state: bot.tafs.app.model.TafState?): MascotState = when (state) 
 val LocalMascotMotion = androidx.compose.runtime.compositionLocalOf { MascotMotion.simple }
 
 /**
- * `simple`'s timing, the values every app shares, as `vectors/mascot-motion.json` says them (MascotMotionTest reads the file and
- * checks each). Only one picture's position, scale and alpha move, in the graphics layer, plus the state's own ring, dots or glow.
+ * The state's own effects and the drawn sizes, the values every app shares, as `vectors/mascot-motion.json` says them
+ * (MascotMotionTest reads the file and checks each). The body's own motion is [MascotBody]'s.
  */
 object MascotTiming {
-  const val FLOAT_PERIOD_MS = 4000
-  const val IDLE_SETTLE_LOOPS = 3
-  const val BREATHE_SCALE = 1.03f
   const val RING_FROM = 0.9f
   const val RING_TO = 1.25f
   const val RING_OPACITY = 0.55f
@@ -115,12 +113,6 @@ object MascotTiming {
   /** The glow is 1.1 × d across, a radial gradient (never a blur): solid to 0.55 of its radius, then clear at the edge. */
   const val GLOW_DIAMETER_OF_D = 1.1f
   const val GLOW_SOLID_TO_RADIUS = 0.55f
-  const val BOUNCE_MS = 700
-  /** The bounce rises for [BOUNCE_UP_MS] on `cubic-bezier(.3,1.6,.5,1)` (a small overshoot), then falls for [BOUNCE_DOWN_MS] on `cubic-bezier(.42,0,1,1)`. */
-  const val BOUNCE_UP_MS = 350
-  const val BOUNCE_DOWN_MS = 350
-  val BOUNCE_EASING = CubicBezierEasing(0.3f, 1.6f, 0.5f, 1f)
-  val BOUNCE_DOWN_EASING = CubicBezierEasing(0.42f, 0f, 1f, 1f)
 
   /** The drawn face in each frame: 46 in the 56 button, 200 in the 220 call. Every size below is by the drawn face. */
   const val BUTTON_FRAME = 56f
@@ -128,15 +120,6 @@ object MascotTiming {
   const val CALL_FRAME = 220f
   const val CALL_FACE = 200f
 
-  /** The float's height for a face [drawn] wide: 3 at 46, 8 at 200, linear between; in proportion below 46 and above 200. */
-  fun floatPx(drawn: Float): Float = when {
-    drawn < BUTTON_FACE -> 3f * drawn / BUTTON_FACE
-    drawn > CALL_FACE -> 8f * drawn / CALL_FACE
-    else -> 3f + (drawn - BUTTON_FACE) * 5f / (CALL_FACE - BUTTON_FACE)
-  }
-
-  /** The bounce's height: 14 at the call's 200 face, in proportion. */
-  fun bouncePx(drawn: Float): Float = 14f * drawn / CALL_FACE
 
   /** A dot's size: 6 at the call's face, in proportion, never under 2. */
   fun dotPx(drawn: Float): Float = max(DOT_MIN, 6f * drawn / CALL_FACE)
@@ -162,54 +145,43 @@ fun reducedMotion(): Boolean {
 }
 
 /**
- * One mascot in a state, [frame] wide with its face [face] wide, moved as [motion] says. It moves only while it's composed and the
- * app is resumed (off screen, in the background or locked it stops), and Idle rests on its still after three floats. Success bounces
- * once, only on a change to it, never on appear. The taf list, notifications and widgets draw it with `MascotMotion.still`, so at
- * most one moves at a time. Decorative: screen readers skip it. With [effects] off it draws the still and its float alone, never
- * the state's rings, dots or glow (Talk's button: the Calling still, floating, as the voice F mockup draws it).
+ * One mascot in a state, [frame] wide with its face [face] wide, moved as [motion] says. Under `simple` it draws the state's body
+ * still and moves it by [MascotBody.pose] every frame the screen draws, about the body's pivot (`vectors/mascot-motion.json`
+ * `body`). It moves only while it's composed and the app is resumed (off screen, in the background or locked it stops), and each
+ * stop puts it back at rest. Idle breathes three times after a change, then rests on its still; Success jumps once, only on a
+ * change to it, never on appear and never again on a return to the app. Calling, Working and Needs you move while the state lasts.
+ * Under `still` (or with the device's animations off) it's the state's full still, unmoved. The taf list, notifications and
+ * widgets draw it with `MascotMotion.still`, so at most one moves at a time. Decorative: screen readers skip it. With [effects]
+ * off it draws the moving body alone, never the state's rings, dots or glow (Talk's button).
  */
 @Composable
 fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = MascotTiming.BUTTON_FRAME.dp, face: Dp = MascotTiming.BUTTON_FACE.dp, motion: MascotMotion = MascotMotion.simple, effects: Boolean = true) {
   val shown = motion.shown(reducedMotion())
   val lifecycle = LocalLifecycleOwner.current.lifecycle
-  val density = LocalDensity.current
-  val facePt = face.value
-  val floatPx = with(density) { MascotTiming.floatPx(facePt).dp.toPx() }
-  val bouncePx = with(density) { MascotTiming.bouncePx(facePt).dp.toPx() }
-  // The float and breathing (0 → 1 → 0 each period), the ring, dots and glow, and the bounce: each runs only while resumed.
-  val float = remember { Animatable(0f) }
+  val body = MascotBody.of(state)
+  // Seconds since the state's motion began; 0 is the still at rest. The ring, dots or glow run on their own timing as before.
+  val seconds = remember { mutableDoubleStateOf(0.0) }
   val effect = remember { Animatable(0f) }
-  val bounce = remember { Animatable(0f) }
   var previous by remember { mutableStateOf(state) }
-  val bounces = state == MascotState.Success && previous != MascotState.Success
+  val jumps = state == MascotState.Success && previous != MascotState.Success
   LaunchedEffect(state, shown) {
-    float.snapTo(0f); effect.snapTo(0f); bounce.snapTo(0f)
+    seconds.doubleValue = 0.0; effect.snapTo(0f)
     if (shown != MascotMotion.simple) { previous = state; return@LaunchedEffect }
-    // Only where it can be seen: a change to Success while paused shows its still, the bounce isn't played out of sight.
-    if (bounces && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-      bounce.animateTo(1f, tween(MascotTiming.BOUNCE_UP_MS, easing = MascotTiming.BOUNCE_EASING))
-      bounce.animateTo(0f, tween(MascotTiming.BOUNCE_DOWN_MS, easing = MascotTiming.BOUNCE_DOWN_EASING))
-    }
     previous = state
-    if (state == MascotState.Success) return@LaunchedEffect
-    // Idle's three floats run once per change, not again on every return from the background.
-    var idleSettled = false
+    // A state that plays a while and rests (Idle's breaths, Success's jump) plays once per change, not again on every resume.
+    val plays = MascotBody.plays(state)
+    var played = state == MascotState.Success && !jumps
     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-      // Each resume starts from the still, and each pause, lock or trip off screen puts it back there: a cancelled animation
-      // never leaves the mascot partway through a float or a ring, and a repeating one never restarts from where it stopped.
-      float.snapTo(0f); effect.snapTo(0f)
+      // Each resume starts from rest, and each pause, lock or trip off screen puts it back there.
+      seconds.doubleValue = 0.0; effect.snapTo(0f)
       try {
         coroutineScope {
-          val half = tween<Float>(MascotTiming.FLOAT_PERIOD_MS / 2, easing = FastOutSlowInEasing)
-          launch {
-            if (state == MascotState.Idle) {
-              // Idle settles: three floats after a change, then its still until the next change.
-              if (!idleSettled) {
-                repeat(MascotTiming.IDLE_SETTLE_LOOPS) { float.animateTo(1f, half); float.animateTo(0f, half) }
-                idleSettled = true
-              }
-            } else {
-              float.animateTo(1f, infiniteRepeatable(half, RepeatMode.Reverse))
+          if (!played) launch {
+            val start = withFrameNanos { it }
+            while (true) {
+              val s = (withFrameNanos { it } - start) / 1e9
+              if (plays != null && s >= plays) { seconds.doubleValue = 0.0; played = true; break }
+              seconds.doubleValue = s
             }
           }
           when (state) {
@@ -220,20 +192,29 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
           }
         }
       } finally {
-        withContext(NonCancellable) { float.snapTo(0f); effect.snapTo(0f) }
+        withContext(NonCancellable) { seconds.doubleValue = 0.0; effect.snapTo(0f) }
       }
     }
   }
   Box(modifier.size(frame).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
     if (shown == MascotMotion.simple && effects) MascotEffect(state, face) { effect.value }
-    Image(
-      painterResource(state.still), contentDescription = null,
-      modifier = Modifier.size(face).graphicsLayer {
-        val breathe = 1f + (MascotTiming.BREATHE_SCALE - 1f) * float.value
-        scaleX = breathe; scaleY = breathe
-        translationY = -(floatPx * float.value) - bouncePx * bounce.value
-      },
-    )
+    if (shown == MascotMotion.simple) {
+      Image(
+        painterResource(body.still), contentDescription = null,
+        modifier = Modifier.size(face).graphicsLayer {
+          // Read here, while drawing, so each frame redraws the body without composing the screen again.
+          val p = MascotBody.pose(state, seconds.doubleValue)
+          transformOrigin = TransformOrigin(body.pivotX, body.pivotY)
+          translationX = (p[0] * size.width).toFloat()
+          translationY = (p[1] * size.width).toFloat()
+          scaleX = p[2].toFloat()
+          scaleY = p[3].toFloat()
+          rotationZ = Math.toDegrees(p[4]).toFloat()
+        },
+      )
+    } else {
+      Image(painterResource(state.still), contentDescription = null, modifier = Modifier.size(face))
+    }
   }
 }
 
