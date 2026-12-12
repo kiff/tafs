@@ -51,9 +51,9 @@ const REAL = SHAPES.refused.map((r) => new RegExp(r.pattern, "u"));
 
 const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
 
-/** What an answer carries that changes from run to run: the operation id KIFF gave the call, and a new label's id. */
+/** What an answer carries that changes from run to run: the operation id KIFF gave the call, and a new label's or mission's id. */
 function steady(v: unknown): unknown {
-  if (typeof v === "string") return v.replace(/\bop_[a-z_]+_\d+\b/g, "op_…").replace(/\blbl_[A-Za-z0-9_-]{6,}\b/g, "lbl_…");
+  if (typeof v === "string") return v.replace(/\bop_[a-z_]+_\d+\b/g, "op_…").replace(/\b(lbl|msn)_[A-Za-z0-9_-]{6,}\b/g, "$1_…");
   if (Array.isArray(v)) return v.map(steady);
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, steady(x)]));
   return v;
