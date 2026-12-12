@@ -1,10 +1,10 @@
-import { afterEach, test } from "vitest";
+import { afterEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import type http from "node:http";
-import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
+import { liveConfig, VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, muteOf, OPT_IN_TO_APP, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, cachedToken, FACTS_EVERY_MS, managedIdentityToken, MAX_AUDIO, muteOf, OPT_IN_TO_APP, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -333,7 +333,7 @@ test("the call's end logs Voice Live's token counts with its seconds, and nothin
   r.ws.send(JSON.stringify({ type: "hangup" }));
   await until(() => r.logs.some((l) => l.event === "ended"));
   assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100,
-    frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0 });
+    frames_in: 0, bytes_in: 0, frames_early: 0, speech: 0, voice_alone: 0, voice_alone_long: 0, all_to_taf: 0 });
 });
 
 // An iPad call once ended on quiet with no trace of whether its audio arrived: the token counts come only from
@@ -424,6 +424,36 @@ test("the redeem's taf name and zone reach the voice's first session.update", as
   const plain = await sessionOf({ name: 42, zone: ["Pacific/Kiritimati"] });
   assert.ok(!plain.includes("named") && !plain.includes("For the person it's"));
   assert.ok(plain.includes("you're their taf in tafs, and that you're an AI."));
+});
+
+// The fallback the owner accepted (12 Dec): with VOICE_ALL_TO_TAF on, the voice keeps only greetings and thanks,
+// set at the relay with no new code, and each call's ended line says which way it ran.
+test("VOICE_ALL_TO_TAF reaches the voice's instructions and the call's ended line", async () => {
+  const run = async (allToTaf: boolean) => {
+    const r = await relay({ live: { ...live, ...(allToTaf ? { allToTaf: true } : {}) } });
+    r.ws.send(hello);
+    await until(() => r.voice.sent.some((e) => e.type === "session.update"));
+    await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+    // The call's facts renew the instructions at a check, a minute on: the switch stays in them.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + FACTS_EVERY_MS + 1000);
+    try {
+      await until(() => r.voice.sent.filter((e) => e.type === "session.update").length >= 2);
+    } finally {
+      vi.useRealTimers();
+    }
+    r.ws.send(JSON.stringify({ type: "hangup" }));
+    await until(() => r.logs.some((l) => l.event === "ended"));
+    const [first, renewed] = r.voice.sent.filter((e) => e.type === "session.update").map((e) => String((e.session as { instructions: string }).instructions));
+    return { instructions: first!, renewed: renewed!, ended: r.logs.find((l) => l.event === "ended")! };
+  };
+  const on = await run(true);
+  assert.ok(on.instructions.includes(VOICE_ANSWERS_ALL_TO_TAF) && !on.instructions.includes(VOICE_ANSWERS));
+  assert.ok(on.renewed.includes(VOICE_ANSWERS_ALL_TO_TAF) && !on.renewed.includes(VOICE_ANSWERS));
+  assert.equal(on.ended.all_to_taf, 1);
+  const off = await run(false);
+  assert.ok(off.instructions.includes(VOICE_ANSWERS) && !off.instructions.includes(VOICE_ANSWERS_ALL_TO_TAF));
+  assert.equal(off.ended.all_to_taf, 0);
 });
 
 // A call the relay ends on quiet never gets the app's hang-up, so the app's own counts come in a message of their own: its
