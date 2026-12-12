@@ -2287,6 +2287,7 @@ export class Runner {
       const fence = await this.sendFence(run, run.tab);
       try {
         const out = await this.back(run);
+        await fence.settled();
         return fence.sent ? { error: { code: "sent_data" } } : out;
       } finally {
         await fence.lift();
@@ -2367,6 +2368,7 @@ export class Runner {
         await this.loaded(tabId, to);
       }
       if (hold && !hold.held) return { error: { code: "form_mismatch" } };
+      if (fence) await fence.settled();
       if (getForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
@@ -2468,6 +2470,7 @@ export class Runner {
       // Chrome can put a text field's value back on a history navigation, in a new document the marks don't reach: a back to this
       // page reads and looks as after a hand-over (`back`, `handedFields`), with no field's value.
       (run.filledPages ||= new Set()).add(tab.url);
+      await fence.settled();
       if (fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
       if (run.taken.size) return { error: { code: "given_back" } };
@@ -2548,6 +2551,7 @@ export class Runner {
       if (!done || done.error) return { error: refusalOf(done && done.error, done) };
       run.treeRead = null; // one act per read
       await this.loaded(tabId, before.url || "");
+      await fence.settled();
       if (fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: "off_site" } };
       if (fence.off) return { error: { code: fence.off } };
@@ -2559,6 +2563,7 @@ export class Runner {
       if (moved && v.kind !== "link" && !samePlace(after.url || "", before.url || "")) return { error: { code: "not_a_view" } };
       if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
       const read = await this.readTree(run, { ran: true });
+      await fence.settled();
       if (fence.sent) return { error: { code: "sent_data" } };
       if (fence.off) return { error: { code: fence.off } };
       if (read.error) return read;
@@ -2838,7 +2843,8 @@ export class Runner {
     watch.addListener(inWorker, { urls: ["<all_urls>"], tabId: -1 });
     // Under the full scope a frame the page adds while the act runs (a cross-origin one it could hand what was typed) joins the
     // stopped workers as it starts: the worker rule is replaced, same id, with its site added, and a send it stopped from that
-    // site's worker counts as the act's (`workerOf`). Other sites' workers are left alone, as before.
+    // site's worker counts as the act's (`workerOf`). Other sites' workers are left alone, as before. The act waits for its
+    // changes before it reads whether it sent (`settled`), so a refused change is in its answer.
     let lifted = false;
     let changing = Promise.resolve();
     if (run.full && Array.isArray(workers)) {
@@ -2847,7 +2853,10 @@ export class Runner {
         if (lifted || !site || !site.includes(".") || workers.includes(site)) return;
         workers.push(site);
         const rule = { id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: [...workers], ...sends } };
-        changing = changing.then(() => (lifted ? null : dnr.updateSessionRules({ removeRuleIds: [sendIds[1]], addRules: [rule] }))).catch(() => {});
+        // Chrome refusing the wider rule leaves that worker unstopped: the act fails closed, sent_data, as if it had sent.
+        changing = changing.then(() => (lifted ? null : dnr.updateSessionRules({ removeRuleIds: [sendIds[1]], addRules: [rule] }))).catch(() => {
+          state.sent = true;
+        });
       });
     }
     const lift = async () => {
@@ -2871,6 +2880,8 @@ export class Runner {
       get off() {
         return state.off;
       },
+      // Once the frame watch's rule changes so far are done: one Chrome refused has made the act sent_data.
+      settled: () => changing,
       lift,
     };
   }

@@ -5501,11 +5501,23 @@ test("under the full scope a frame's own service worker is stopped too, and with
 test("under the full scope a frame the page adds while the act runs joins the stopped workers, and its worker's stopped send is sent_data", async () => {
   const signed = await signedFull(NAMED);
   const page = { read_id: "rd_x", url: "https://www.news.example/", fields: [{ ref: "f1", label: "Search", kind: "text" }], controls: [], links: [] };
-  const go = async (blocked = []) => {
+  const go = async (blocked = [], refuse = false) => {
     const c = fakeChrome({ page });
     const r = runner(c);
     const opened = await r.handle(step({ sites: [], sites_signed: signed, url: "https://www.news.example/" }));
     assert.ok(!opened.error, JSON.stringify(opened.error));
+    if (refuse) {
+      // Chrome refuses the wider worker rule (a rule limit, say): only the watch's change, one rule replaced.
+      const up = c.declarativeNetRequest.updateSessionRules;
+      c.declarativeNetRequest.updateSessionRules = async (o) => {
+        if (o.addRules && o.removeRuleIds.length === 1) {
+          // Chrome answers after the act's own steps have run: the act waits for it (settled), never reading too soon.
+          await new Promise((s) => setTimeout(s, 30));
+          throw new Error("Rule limit exceeded");
+        }
+        return up(o);
+      };
+    }
     c.framesDuringAct = ["https://box.late.example/frame"];
     c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d }));
     const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
@@ -5525,6 +5537,9 @@ test("under the full scope a frame the page adds while the act runs joins the st
   await new Promise((s) => setTimeout(s, 0));
   assert.ok(!c.calls.slice(before).some((x) => x[0] === "dnr" && x[1].addRules), "no rule after the act");
   assert.equal((await go([{ url: "https://api.late.example/collect", tabId: -1, initiator: "https://box.late.example" }])).code, "sent_data", "the late frame's worker");
+  // Chrome refusing the wider rule fails the act closed: nothing was seen sent, and still sent_data.
+  assert.equal((await go([], true)).code, "sent_data", "a refused rule change");
+  assert.equal((await go()).code, null, "the same act, the change taken, nothing sent");
 });
 
 test("an IP address or a local name is blocked by Chrome's own rule in every scope, frames included, as refuseURL refuses it", async () => {

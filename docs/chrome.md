@@ -2173,7 +2173,8 @@ A full run is mostly on sites the Card doesn't name, so what holds a listed run'
 - **the send fence** stops the service workers of the site the act is on as well as the named sites' (`runner.js`
   `actedSites`: its site as Chrome has the tab's address, the run's last page there, and the sites of the tab's frames, whose
   own workers send as theirs, and of any frame the page adds while the act runs, whose site joins the rule as its document
-  starts (`frameMoved`); when none can be read, every worker's sends are stopped while the act runs). A send it stopped, to any host, from the tab or from those workers, fails
+  starts (`frameMoved`; a change Chrome refuses fails the act `sent_data`); when none can be read, every worker's sends
+  are stopped while the act runs). A send it stopped, to any host, from the tab or from those workers, fails
   the act `sent_data`; another site's worker that something else blocked is none of the act's;
 - **the sign-in hold** (condition 4 under "When you use its tab", in [Runs](#runs)) counts a session cookie set on any site the run's tabs went
   to, named or not.
