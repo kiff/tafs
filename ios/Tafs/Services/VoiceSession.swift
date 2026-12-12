@@ -280,7 +280,9 @@ final class VoiceSession: VoiceLineListener {
     /// read.
     func lineText(_ message: String) {
         guard !over else { return }
-        guard let event = VoiceRelay.read(message) else { return end() }
+        // A type this build doesn't know yet (a message the relay added later) is read and left alone, never a hang-up;
+        // a text that isn't the contract's at all still ends the call.
+        guard let event = VoiceRelay.read(message) else { return VoiceRelay.isNewType(message) ? () : end() }
         if event == .flush { audio.flush() }
         state = state.on(event)
         if case .ended = event { end() }

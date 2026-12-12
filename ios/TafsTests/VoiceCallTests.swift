@@ -565,7 +565,7 @@ final class VoiceCallTests: XCTestCase {
 
     // MARK: The socket
 
-    func testTheHelloGoesFirstThenTheMicrophoneAndAnUnknownMessageEndsTheCall() {
+    func testTheHelloGoesFirstThenTheMicrophoneAndANewTypeKeepsTheCall() {
         let dialer = Dialer(), sound = Sound()
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.open()
@@ -577,7 +577,17 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(sound.micOn)
         session.lineText(#"{"type":"state","state":"listening"}"#)
         XCTAssertEqual(session.state.phase, .open)
-        session.lineText(#"{"type":"surprise"}"#)
+        // A type the relay added after this build (here a made-up one) is left alone: the call goes on.
+        session.lineText(#"{"type":"surprise","left_seconds":30}"#)
+        XCTAssertFalse(session.over, "a new type never ends the call")
+        XCTAssertTrue(sound.micOn)
+        XCTAssertEqual(session.state.phase, .open)
+        XCTAssertTrue(VoiceRelay.isNewType(#"{"type":"minutes"}"#))
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"type":"held"}"#), "a known type that's malformed isn't new")
+        XCTAssertFalse(VoiceRelay.isNewType("not json"))
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"no_type":1}"#))
+        // A text that isn't the contract's still ends it.
+        session.lineText("not json")
         XCTAssertTrue(session.over)
         XCTAssertTrue(dialer.line.closed)
         XCTAssertFalse(sound.micOn)
