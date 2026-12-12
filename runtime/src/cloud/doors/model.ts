@@ -123,9 +123,10 @@ export interface Door {
   trigger?: string;
   /**
    * A Slack door made at install (install-door.ts): the first of its links that's missing, else `no_event_yet` until a
-   * message has come through it, then `working`. None on a door made before: it reads as it always did.
+   * message has come through it, then `working`. `check_unreadable`: Setup's Check again couldn't read whether the Slack
+   * app is in the channel, so the door is never said to work. None on a door made before: it reads as it always did.
    */
-  link?: "door_missing" | "subscription_missing" | "bot_not_in_channel" | "no_event_yet" | "working";
+  link?: "door_missing" | "subscription_missing" | "bot_not_in_channel" | "no_event_yet" | "working" | "check_unreadable";
   /** A Slack door made at install: its channel's and its Slack app's names as Slack shows them, for its lines only. */
   channelName?: string;
   appName?: string;

@@ -1900,6 +1900,9 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
   its Actions logs are public. The result is in the run's log and its summary.
 - **The key** is the `apple-release` environment's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`, which a run from `main` can read
   (the scheduled and manual runs both are). It is written to the runner's temporary folder and removed at the end.
+- **For kiff.dev's download pages:** `asc-status.rb --json` prints only, for the iPhone and iPad app and the Mac App Store's,
+  whether a version is `READY_FOR_SALE` and which. `store-state.yml` writes it into `stores.json` with Play's
+  ([android-app.md](android-app.md)), so the pages say what's on sale without anyone typing it.
 
 ## Store release: releasing or submitting without App Store Connect
 

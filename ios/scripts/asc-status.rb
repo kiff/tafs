@@ -5,7 +5,9 @@
 # (this repository is public, and so are its Actions logs).
 #
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH  the API key
-#   ruby asc-status.rb
+#   ruby asc-status.rb           the board, in words
+#   ruby asc-status.rb --json    what the site's download pages show (store-state.yml): for the iPhone and iPad app and the
+#                                Mac App Store's, whether a version is on sale and which; nothing else
 #
 # The steps are in AscStatus.run, which takes the API as a function, so test_asc_status.rb runs them against canned
 # answers.
@@ -70,6 +72,23 @@ module AscStatus
     out.puts "Read at #{Time.now.utc.strftime("%Y-%m-%d %H:%M")} UTC"
   end
 
+  # What the site shows: per store app, whether a version is on sale (READY_FOR_SALE) and the newest such version's
+  # string. Only those, so the file the site reads carries nothing else of the account.
+  STORE_KEYS = { "IOS" => "iphone", "MAC_OS" => "mac" }.freeze
+  VERSION = /\A[0-9A-Za-z][0-9A-Za-z.() -]{0,31}\z/
+
+  def store(api)
+    app = api.("get", "/v1/apps?filter[bundleId]=#{BUNDLE_ID}", "the app")[1]["data"].first or raise Failure, "no app #{BUNDLE_ID}"
+    versions = api.("get", "/v1/apps/#{app["id"]}/appStoreVersions?limit=30", "the versions")[1]["data"] || []
+    STORE_KEYS.to_h do |platform, key|
+      on_sale = versions.select { |v| v.dig("attributes", "platform") == platform && v.dig("attributes", "appStoreState") == "READY_FOR_SALE" }
+                        .max_by { |v| v.dig("attributes", "createdDate").to_s }
+      version = on_sale&.dig("attributes", "versionString").to_s
+      raise Failure, "a version on sale has no plain version string" if on_sale && !VERSION.match?(version)
+      [key, on_sale ? { "live" => true, "version" => version } : { "live" => false }]
+    end
+  end
+
   # Raises for a refusal whose status isn't in `ok`. The message names the step and Apple's error *codes* only: never the
   # path (it holds the app's and the builds' ids) or Apple's detail (it can echo an id, or the key's issuer).
   def check(status, data, label, ok = [])
@@ -103,7 +122,11 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    AscStatus.run(api)
+    if ARGV == ["--json"]
+      puts JSON.generate(AscStatus.store(api))
+    else
+      AscStatus.run(api)
+    end
   rescue AscStatus::Failure => e
     abort e.message
   rescue StandardError => e
