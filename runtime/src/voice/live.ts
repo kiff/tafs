@@ -8,6 +8,16 @@ import type { LiveEvent } from "./responses.js";
  * events the relay sends it. The relay builds every event here; nothing an app or a taf wrote is sent as an event.
  */
 
+/**
+ * What the voice answers itself: a closed list. Everything about the person's things goes to the taf, however simple, so
+ * the person hears one answer per turn and never the voice's guess beside the taf's answer.
+ */
+export const VOICE_ANSWERS =
+  "You answer only these yourself, in a word or two, and send nothing: greetings, thanks, small talk, and how this call works (whether you can hear them, how to end the call, who you are, today's date and time). Everything else goes to the taf, however simple it seems: anything about their mail, messages, calendar, files, contacts, money, accounts, tasks, plans or what the taf has done or is doing. For those, say one holding word, call send_to_taf and say nothing more; never answer them yourself, even from something said earlier in the call.";
+/** The same, with the relay's VOICE_ALL_TO_TAF on: every turn but a greeting or thanks goes to the taf. */
+export const VOICE_ANSWERS_ALL_TO_TAF =
+  "You answer only greetings and thanks yourself, in a word or two, and send nothing. Everything else the person says goes to the taf, questions about the call included: say one holding word, call send_to_taf and say nothing more; never answer it yourself.";
+
 /** What the voice is told. It hands work to the taf; it never sees or changes anything itself. */
 export const OPERATOR = [
   "You are the spoken front of the person's taf, an assistant that works in their apps for them. You can't see or change anything yourself and hold none of their data: the taf does the work.",
@@ -21,7 +31,7 @@ export const OPERATOR = [
   "If you were cut off, or they spoke over you: 'Sorry, I got cut off. So far I have … What else?'",
   "If the taf will clearly need one detail they haven't given (who, which one), ask one short question, then send.",
   "Don't ask them to confirm before sending: when something needs a yes, the taf asks for it itself.",
-  "Greetings, thanks and small talk are yours: answer in a word or two and send nothing.",
+  VOICE_ANSWERS,
   "When they want to stop what's about to go, what the taf is doing, or what you're holding, call stop and say nothing.",
   "Each request goes once. If they want it again, it goes again: an old result is not a fresh one. Once it has gone, say only what the page asks you to.",
   "Right after a request, or while the taf works on it, more words from them go to the taf: call send_to_taf and say nothing; their words reach the taf as they said them.",
@@ -68,6 +78,8 @@ export interface LiveConfig {
   apiVersion: string;
   /** How long the person may pause before their turn ends, 1 to 8 s. */
   pauseMs: number;
+  /** VOICE_ALL_TO_TAF: every turn but a greeting or thanks goes to the taf (VOICE_ANSWERS_ALL_TO_TAF). */
+  allToTaf?: boolean;
 }
 
 export const LIVE_DEFAULTS = { model: "gpt-realtime-2.1-datazone", voice: "marin", apiVersion: "2025-10-01", pauseMs: 1500 };
@@ -75,7 +87,7 @@ export const LIVE_DEFAULTS = { model: "gpt-realtime-2.1-datazone", voice: "marin
 const HOST = /^[a-z0-9-]{1,63}\.(cognitiveservices\.azure\.com|services\.ai\.azure\.com)$/;
 
 /** The config as given, or why it can't be used. Names only in the reason, never a value. */
-export function liveConfig(input: { host?: string; model?: string; voice?: string; apiVersion?: string; pauseMs?: number }): LiveConfig | string {
+export function liveConfig(input: { host?: string; model?: string; voice?: string; apiVersion?: string; pauseMs?: number; allToTaf?: boolean }): LiveConfig | string {
   const host = String(input.host ?? "").toLowerCase();
   if (!HOST.test(host)) return "the Voice Live host is an AI Services resource's host";
   const model = input.model || LIVE_DEFAULTS.model;
@@ -83,7 +95,7 @@ export function liveConfig(input: { host?: string; model?: string; voice?: strin
   const voice = /^[A-Za-z0-9:-]{2,80}$/.test(input.voice ?? "") ? input.voice! : LIVE_DEFAULTS.voice;
   const apiVersion = /^\d{4}-\d{2}-\d{2}(-preview)?$/.test(input.apiVersion ?? "") ? input.apiVersion! : LIVE_DEFAULTS.apiVersion;
   const pauseMs = Math.min(8000, Math.max(1000, Number(input.pauseMs) || LIVE_DEFAULTS.pauseMs));
-  return { host, model, voice, apiVersion, pauseMs };
+  return { host, model, voice, apiVersion, pauseMs, ...(input.allToTaf ? { allToTaf: true } : {}) };
 }
 
 export function liveURL(c: LiveConfig): string {
@@ -127,6 +139,8 @@ export interface CallFacts {
   leftSeconds?: number;
   /** The credits a minute past the included minutes. */
   perMinute?: number;
+  /** The relay's VOICE_ALL_TO_TAF. */
+  allToTaf?: boolean;
 }
 
 /**
@@ -139,7 +153,7 @@ export function operatorFor(facts: CallFacts = {}): string {
   const who = name
     ? `You speak for the person's taf named "${name}". Asked your name or who or what you are, say in their language that you're ${name}, their taf in tafs, and that you're an AI.`
     : "Asked your name or who or what you are, say in their language that you're their taf in tafs, and that you're an AI.";
-  const lines = [OPERATOR, who, "Never say or suggest you're a person, and never name the AI model behind you, the company that made it, or any AI product or assistant."];
+  const lines = [facts.allToTaf ? OPERATOR.replace(VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF) : OPERATOR, who, "Never say or suggest you're a person, and never name the AI model behind you, the company that made it, or any AI product or assistant."];
   const local = facts.zone && facts.zone !== "UTC" ? localTime(facts.zone, facts.now ?? new Date()) : undefined;
   if (local) lines.push(`For the person it's ${local} now (${facts.zone}): say every date and time in their zone, never in UTC.`);
   // The call's facts, as data: what's true now, for the voice to say if asked or when the page asks it to.
@@ -166,7 +180,7 @@ export function liveSession(c: LiveConfig, lang: string | undefined, facts: Call
   return {
     type: "session.update",
     session: {
-      instructions: operatorFor(facts),
+      instructions: operatorFor({ ...facts, ...(c.allToTaf ? { allToTaf: true } : {}) }),
       tools: TOOLS,
       tool_choice: "auto",
       modalities: ["audio"],
@@ -193,6 +207,8 @@ export type Heard =
   | { kind: "transcript"; item: string; text: string }
   | { kind: "audio"; response: string; pcm: Buffer }
   | { kind: "audio_done" }
+  /** What the voice said, as Voice Live transcribes its own audio: kept for the echo check only, never logged. */
+  | { kind: "said"; response: string; text: string }
   | { kind: "response_created"; response?: string }
   | { kind: "response_done"; status: string; response?: string }
   | { kind: "tool_call"; name: ToolName; call: string; request: string; soFar: string; id: string; part: "start" | "more" | "" }
@@ -227,6 +243,9 @@ export function heard(ev: LiveEvent): Heard | null {
     case "response.audio.done":
     case "response.output_audio.done":
       return { kind: "audio_done" };
+    case "response.audio_transcript.done":
+    case "response.output_audio_transcript.done":
+      return s(ev.transcript) ? { kind: "said", response: s(ev.response_id), text: s(ev.transcript).slice(0, 2000) } : null;
     case "response.created": {
       const id = s((ev.response as { id?: unknown } | undefined)?.id);
       return id ? { kind: "response_created", response: id } : { kind: "response_created" };

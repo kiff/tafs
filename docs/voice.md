@@ -294,6 +294,24 @@ speech model's languages, and the Speech to text locales):
      answer, an approval, a result) is kept and said once their turn and its answer are done. A line the engine says
      over a turn that never ends (its words never came, the cap's read-back) doesn't wait for that turn again. A newer
      response replaces an older one: the older is cancelled, the app flushes it, and its audio never plays again.
+   - **What the voice answers itself** is a closed list (`VOICE_ANSWERS` in `live.ts`): greetings, thanks, small talk,
+     and how the call works (whether it can hear them, how to end the call, who it is, the date and time). Everything
+     about the person's things (mail, messages, calendar, files, contacts, money, accounts, tasks, plans, what the taf
+     has done or is doing) goes to the taf, however simple, with one holding word. Voice Live's own audio past that
+     word, in the response that called `send_to_taf`, is stopped once more than `HOLD_WORD_MS` (1.2 s) of it has come
+     after the call (`hold:trimmed`), so nothing of the voice's runs into the taf's answer; a holding word said after
+     the call, not before it, still plays. With the relay's `VOICE_ALL_TO_TAF=on`, the voice keeps only greetings
+     and thanks, and everything else goes to the taf (`VOICE_ANSWERS_ALL_TO_TAF`): a setting on the relay, no new code.
+     Each call's ended line counts the turns the voice answered alone (`voice_alone`), those in more than eight words
+     (`voice_alone_long`, an answer rather than a greeting), and whether the switch was on (`all_to_taf`), never a word.
+   - **The voice's own words heard back are dropped** (`echo.ts`). A device whose echo cancelling is off, or a
+     loudspeaker turned up, lets the microphone hear the voice. The relay keeps what the voice said (Voice Live's
+     transcript of its own audio) for 20 s from its last word played, in memory only. Each heard sentence that closely
+     matches it is dropped, logged `echo:dropped` with no text: never sent to the taf, never shown as the person's
+     words, while the rest of the turn is kept as said. "Closely" is at least three words (two characters counting as
+     one in Chinese, Japanese, Thai, Lao and Khmer), 80% of them found in the same order in one answer the voice gave.
+     A word or two repeated on purpose ("tomorrow?") is the person's, and so are the same words 20 s on. A language
+     written without sentence marks (Thai) has an echo dropped only as a turn of its own.
    - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
      sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as
      before.
@@ -333,7 +351,8 @@ speech model's languages, and the Speech to text locales):
    never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
    seconds and Voice Live's token counts, and what reached it, counts only: the app's audio frames and their bytes, the
-   frames that came before the voice was open (dropped), and the times Voice Live heard speech start. A call that ended
+   frames that came before the voice was open (dropped), and the times Voice Live heard speech start, and the turns the voice answered alone (`voice_alone`, `voice_alone_long`) with
+   `all_to_taf`. A call that ended
    on quiet then says whether no audio came, or audio came and no speech was heard in it. Voice Live's token counts
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its

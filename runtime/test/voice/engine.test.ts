@@ -2,6 +2,9 @@ import { afterEach, beforeEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
 import { TIMING, VoiceCall, type EndReason, type TafEvent, type ToApp } from "../../src/voice/engine.js";
 import type { Heard, ToolName } from "../../src/voice/live.js";
+import { echoWords, isEcho } from "../../src/voice/echo.js";
+import { VOICE_LANGUAGES } from "../../src/voice/languages.js";
+import { LANGUAGES, writtenIn, type Lang } from "../../src/cloud/words/index.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 import type { VoiceResult } from "../../src/voice/results.js";
 
@@ -741,6 +744,158 @@ test("a voice whose audio and response never end holds the taf's answer only unt
   assert.match(t.said().at(-1)!.data, /three new mails/);
 });
 
+// The case for one answer at a time: a 9 s voice answer, still streaming, with the taf's answer arriving 2 s into it. The answer is
+// said after the voice's last word, whole, and nothing is replaced.
+test("a taf answer 2 s into a 9 s voice answer is said after it, whole, and replaces nothing", async () => {
+  const t = harness({ run: () => [{ event: "answer", data: { text: "Your flight is at 7:40.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.turn("When is my flight?");
+  t.tool("send_to_taf", { request: "when is my flight" });
+  await vi.advanceTimersByTimeAsync(500);
+  // The voice's 9 s answer begins: Voice Live streams it a second at a time, faster than it plays.
+  t.call.onHeard({ kind: "response_created", response: "r_nine" });
+  for (let i = 0; i < 9; i++) t.call.onHeard({ kind: "audio", response: "r_nine", pcm: Buffer.alloc(48 * 1000) });
+  const before = t.said().length;
+  // 2 s in, the window closes and the taf answers (the run's answer comes at once).
+  await vi.advanceTimersByTimeAsync(2000);
+  assert.equal(sends(t).length, 1);
+  assert.equal(t.said().length, before);
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_nine" });
+  await vi.advanceTimersByTimeAsync(6500);
+  assert.equal(t.said().length, before, "said before the voice's last word");
+  await vi.advanceTimersByTimeAsync(600);
+  assert.equal(t.said().length, before + 1);
+  assert.match(t.said().at(-1)!.data, /7:40/);
+  assert.ok(!t.logs.includes("answer:replaced"));
+  assert.ok(!t.voice.some((e) => e.type === "response.cancel"));
+  assert.ok(!t.app.some((m) => m.type === "flush"));
+});
+
+// C: the owner's iPad call (12 Dec). Its bubble to the taf read "I have a question. I have a question. What would you
+// like done with it? I want to know what this is about.": the middle question was the voice's own read-back, heard
+// back through the speaker. What the voice said is kept 20 s, and a heard sentence that closely matches it is dropped.
+test("the voice's own words heard back never reach the taf or the person's bubble", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.turn("I have a question.");
+  t.tool("wait_for_more", { soFar: "a question" });
+  // The voice's read-back, played and transcribed.
+  t.call.onHeard({ kind: "response_created", response: "r_rb" });
+  t.call.onHeard({ kind: "audio", response: "r_rb", pcm: Buffer.alloc(48 * 1500) });
+  t.call.onHeard({ kind: "said", response: "r_said", text: "You have a question. What would you like done with it?" });
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_rb" });
+  await vi.advanceTimersByTimeAsync(1600);
+  const item = t.turn("What would you like done with it? I want to know what this is about.");
+  t.tool("send_to_taf", { request: "what this is about" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(sends(t), ["send:I have a question. I want to know what this is about."]);
+  assert.ok(t.logs.includes("echo:dropped"));
+  const words = t.app.filter((m) => m.type === "words" && m.turn === item);
+  assert.deepEqual(words, [{ type: "words", turn: item, text: "I want to know what this is about." }]);
+  // No word of either side in the logs.
+  assert.ok(t.logs.every((l) => !/question|about/i.test(l)));
+});
+
+test("a turn that is only the voice's echo sends nothing; a word of it repeated, or the same words 20 s on, is the person's", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.voiceSays(2000);
+  t.call.onHeard({ kind: "said", response: "r_said", text: "Tu reunión con Ana es mañana a las tres." });
+  await vi.advanceTimersByTimeAsync(2100);
+  const echo = t.turn("tu reunión con Ana es mañana a las tres");
+  t.tool("send_to_taf", { request: "reunión" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(t.sent, []);
+  assert.ok(t.logs.includes("echo:dropped"));
+  assert.ok(!t.app.some((m) => m.type === "words" && m.turn === echo));
+  // One word of it, on purpose: kept and sent.
+  t.turn("¿Mañana?");
+  t.tool("send_to_taf", { request: "mañana" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(sends(t), ["send:¿Mañana?"]);
+  // The whole sentence again, past 20 s since the voice said it: the person's own words.
+  await vi.advanceTimersByTimeAsync(20_000);
+  t.turn("Tu reunión con Ana es mañana a las tres.");
+  t.tool("send_to_taf", { request: "reunión" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(sends(t), ["send:¿Mañana?", "send:Tu reunión con Ana es mañana a las tres."]);
+});
+
+// A: a turn that goes to the taf gets one holding word. Voice Live's own words past it, in the same response, are
+// stopped once send_to_taf is called, so nothing of the voice's runs into the taf's answer.
+test("after send_to_taf the voice keeps its holding word, and its own words past it are stopped", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  const item = `item_x`;
+  t.call.onHeard({ kind: "speech_started" });
+  t.call.onHeard({ kind: "speech_stopped", item });
+  t.call.onHeard({ kind: "transcript", item, text: "What's on my calendar tomorrow?" });
+  await vi.advanceTimersByTimeAsync(300);
+  t.call.onHeard({ kind: "response_created", response: "r_turn" });
+  // "OK" (0.4 s), the call, then the voice going on by itself.
+  t.call.onHeard({ kind: "audio", response: "r_turn", pcm: Buffer.alloc(48 * 400) });
+  t.tool("send_to_taf", { request: "calendar tomorrow" });
+  t.call.onHeard({ kind: "audio", response: "r_turn", pcm: Buffer.alloc(48 * 600) });
+  assert.equal(t.audio.length, 2);
+  assert.ok(!t.logs.includes("hold:trimmed"));
+  t.call.onHeard({ kind: "audio", response: "r_turn", pcm: Buffer.alloc(48 * 1000) });
+  t.call.onHeard({ kind: "audio", response: "r_turn", pcm: Buffer.alloc(48 * 1000) });
+  assert.equal(t.audio.length, 2, "the voice's own words past the holding word never reach the app");
+  assert.ok(t.logs.includes("hold:trimmed"));
+  assert.ok(t.voice.some((e) => e.type === "response.cancel" && e.response_id === "r_turn"));
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(sends(t), ["send:What's on my calendar tomorrow?"]);
+});
+
+test("a holding word after the call, not before it, still plays; a turn with no send is never trimmed", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.turn("Hello!");
+  t.call.onHeard({ kind: "response_created", response: "r_hi" });
+  t.call.onHeard({ kind: "audio", response: "r_hi", pcm: Buffer.alloc(48 * 3000) });
+  assert.ok(!t.logs.includes("hold:trimmed"));
+  const item = "item_y";
+  t.call.onHeard({ kind: "speech_started" });
+  t.call.onHeard({ kind: "speech_stopped", item });
+  t.call.onHeard({ kind: "response_created", response: "r_turn" });
+  t.tool("send_to_taf", { request: "read my mail" });
+  t.call.onHeard({ kind: "audio", response: "r_turn", pcm: Buffer.alloc(48 * 500) });
+  assert.ok(!t.logs.includes("hold:trimmed"));
+  assert.equal(t.audio.at(-1)!.length, 48 * 500);
+});
+
+// What the voice keeps for itself is counted on the call's ended line, never with a word: how many turns it answered
+// alone, and how many of those in more than eight words (an answer, not a greeting).
+test("the turns the voice answered alone are counted, long ones apart, and turns a tool took are not", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  const answer = (response: string, text: string) => {
+    t.call.onHeard({ kind: "response_created", response });
+    t.call.onHeard({ kind: "said", response, text });
+    t.call.onHeard({ kind: "response_done", status: "completed", response });
+  };
+  t.turn("Hi there");
+  answer("r_1", "Hi! How can I help?");
+  t.turn("Do I have mail from Ana?");
+  answer("r_2", "Yes, you have two mails from Ana about the trip to Lyon.");
+  t.turn("Read me the first one");
+  t.tool("send_to_taf", { request: "read first mail" });
+  answer("r_3", "OK, one moment, I am asking your taf to read it for you now.");
+  assert.deepEqual(t.call.answers(), { voice_alone: 2, voice_alone_long: 1 });
+  await vi.advanceTimersByTimeAsync(2600);
+});
+
+test("the taf's answer, said by the voice after a turn it kept, is never counted as the voice's own", async () => {
+  const t = harness();
+  t.turn("Archive my newsletters");
+  t.tool("send_to_taf", { request: "archive newsletters" });
+  await vi.advanceTimersByTimeAsync(2600);
+  t.turn("Thanks!");
+  t.call.onHeard({ kind: "said", response: "answer_item_2", text: "You're welcome." });
+  t.finishRun();
+  await vi.advanceTimersByTimeAsync(100);
+  const line = t.said().length;
+  assert.ok(line > 0);
+  t.call.onHeard({ kind: "said", response: "line_" + line, text: "Done. Your twelve newsletters are archived and your inbox is clear now." });
+  assert.deepEqual(t.call.answers(), { voice_alone: 1, voice_alone_long: 0 });
+});
+
 test("two answers 1 s apart: the later one replaces the earlier, whose audio never plays again", async () => {
   const t = harness({ run: () => [] });
   t.call.onHeard({ kind: "response_created", response: "r_1" });
@@ -970,4 +1125,45 @@ test("the app is told the included minutes left as they change, down to 0", asyn
   t.call.included(0);
   t.call.included(0);
   assert.deepEqual(minutes().map((m) => (m as { included_seconds_left: number }).included_seconds_left), [300, 240, 60, 0]);
+});
+
+// The owner's call, replayed in every language the voice speaks, with two real lines of tafs cloud's own words in that
+// language: the voice says the first; the person's turn brings it back, then says the second. Only the second reaches the
+// taf (C), and the taf's answer waits for the voice's last word (B). A word of the first, alone, is the person's.
+test("in every voice language: the echo is dropped, the person's words kept and sent, a repeated word kept", async () => {
+  const ends = /[.!?;;。！？؟۔।॥։።፧។]$/u;
+  const unspaced = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+  const lines = (lang: Lang, marked: boolean) =>
+    Object.values(writtenIn(lang)).filter((v): v is string => typeof v === "string" && ends.test(v.trim()) === marked && !/[{}<>\n@/]|\d/.test(v))
+      .map((v) => v.trim()).filter((v) => echoWords(v).length >= 6 && echoWords(v).length <= 30);
+  const pair = (own: string[]) => [own[0], own.find((x, i) => i > 0 && !isEcho(x, [echoWords(own[0]!)]))] as const;
+  let unmarked = 0;
+  for (const lang of Object.keys(VOICE_LANGUAGES)) {
+    const words = (LANGUAGES as readonly string[]).includes(lang) ? (lang as Lang) : "en";
+    // A language written without sentence marks (Thai): the echo comes as a turn of its own, the person's words next.
+    let [voiceLine, theirs] = pair(lines(words, true));
+    const marked = !!(voiceLine && theirs);
+    if (!marked) [voiceLine, theirs] = pair(lines(words, false)), unmarked++;
+    assert.ok(voiceLine && theirs, `two lines in ${lang}`);
+    const t = harness({ run: () => [{ event: "answer", data: { text: "Done.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+    t.call.onHeard({ kind: "response_created", response: "r_v" });
+    t.call.onHeard({ kind: "audio", response: "r_v", pcm: Buffer.alloc(48 * 4000) });
+    t.call.onHeard({ kind: "said", response: "r_v", text: voiceLine });
+    t.call.onHeard({ kind: "audio_done" });
+    t.call.onHeard({ kind: "response_done", status: "completed", response: "r_v" });
+    await vi.advanceTimersByTimeAsync(4100);
+    // One word of it, on purpose (two characters where words aren't spaced): the person's own.
+    const word = unspaced.test(voiceLine) ? [...voiceLine].slice(0, 2).join("") : voiceLine.split(/\s+/)[0]!;
+    t.turn(word);
+    t.tool("wait_for_more", { soFar: "one word" });
+    if (!marked) t.turn(voiceLine);
+    const item = t.turn(marked ? `${voiceLine} ${theirs}` : theirs);
+    t.tool("send_to_taf", { request: "their request" });
+    await vi.advanceTimersByTimeAsync(2600);
+    assert.deepEqual(sends(t), [`send:${word} ${theirs}`], `${lang} ${t.logs.join(",")}`);
+    assert.ok(t.logs.includes("echo:dropped"), lang);
+    assert.deepEqual(t.app.filter((m) => m.type === "words" && m.turn === item).map((m) => (m as { text: string }).text), [theirs], lang);
+    assert.ok(!t.app.some((m) => m.type === "words" && m.text.includes(voiceLine)), lang);
+  }
+  assert.ok(unmarked <= 2, `${unmarked} languages without sentence marks`);
 });

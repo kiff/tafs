@@ -1,1 +1,0 @@
-- **On a call, the taf's answer no longer cuts the voice off mid-sentence:** it waits until the voice's last word has been heard, then is said whole ([docs/voice.md](../docs/voice.md)).
