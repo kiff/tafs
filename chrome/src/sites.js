@@ -9,6 +9,7 @@ export const CODE = Object.freeze({
   addressPrivate: "address_private",
   siteNotListed: "site_not_listed",
   siteBlocked: "site_blocked",
+  siteNotNamed: "site_not_named",
 });
 
 export const LOCAL_SUFFIXES = Object.freeze([".localhost", ".local", ".internal", ".home", ".lan", ".corp", ".intranet", ".arpa"]);
@@ -209,6 +210,84 @@ export const SENSITIVE_LABELS_URLS = (() => {
 /** Chrome's own pages and the Web Store, which no grant opens: for the fence too. */
 export const NEVER_OPENED = Object.freeze([...ALWAYS_BLOCKED]);
 
+const OURS = Object.freeze([
+    "kiff.dev", "composio.dev",
+  ]);
+const SIGN_IN = Object.freeze([
+    "accounts.google.com", "myaccount.google.com", "console.cloud.google.com", "login.microsoftonline.com", "login.live.com", "login.microsoft.com", "account.microsoft.com", "portal.azure.com", "appleid.apple.com", "idmsa.apple.com", "signin.aws.amazon.com", "console.aws.amazon.com", "login.yahoo.com", "id.atlassian.com", "login.salesforce.com", "okta.com", "auth0.com", "onelogin.com", "dash.cloudflare.com", "app.netlify.com", "console.firebase.google.com", "dashboard.heroku.com", "cloud.digitalocean.com", "auth.openai.com", "platform.openai.com", "console.anthropic.com", "business.facebook.com", "admin.google.com", "admin.microsoft.com", "entra.microsoft.com", "account.apple.com", "dashboard.stripe.com",
+  ]);
+const PERSONAL = Object.freeze([
+    "mail.google.com", "drive.google.com", "docs.google.com", "photos.google.com", "contacts.google.com", "calendar.google.com", "outlook.live.com", "outlook.office.com", "outlook.office365.com", "onedrive.live.com", "mail.yahoo.com", "mail.proton.me", "icloud.com", "dropbox.com", "box.com", "teams.microsoft.com", "web.whatsapp.com", "messenger.com", "web.telegram.org", "discord.com", "app.qonto.com", "notion.so", "app.hubspot.com", "slack.com", "notion.com",
+  ]);
+const HEALTH = Object.freeze([
+    "nhs.uk", "ameli.fr", "doctolib.fr", "doctolib.de", "doctolib.it", "mychart.com", "mychartweb.com", "patientaccess.com", "myhealth.va.gov", "healthvault.com", "zocdoc.com", "teladoc.com", "livi.fr", "kry.se", "jameda.de", "topdoctors.es", "miodottore.it", "znanylekarz.pl", "e-sante.fr", "monespacesante.fr", "gesund.bund.de",
+  ]);
+const GOVERNMENT = Object.freeze([
+    "europa.eu", "gc.ca", "canada.ca", "admin.ch", "bund.de", "gv.at", "belgium.be", "overheid.nl", "rijksoverheid.nl", "mijnoverheid.nl", "digid.nl", "service-public.fr", "franceconnect.fr", "ants.fr", "elster.de", "agenziaentrate.it", "inps.it", "seg-social.es", "agenciatributaria.es", "portaldasfinancas.pt", "ssa.gov", "irs.gov", "usa.gov", "login.gov", "id.me", "govt.nz", "my.gov.au", "mygov.in", "skatteverket.se", "skat.dk", "borger.dk", "suomi.fi", "vero.fi", "altinn.no", "nav.no", "revenue.ie", "gov.ie", "mygovid.ie",
+  ]);
+const LABELS = "(^|\\.)(gov|gouv|gob|govt|gub|go\\.(jp|kr|th|id|ke|tz|ug|cr)|gv|gc|nhs|health|sante|salud|saude|gesundheit|hospital|hopital|clinic|clinique|klinik|klinikum|pharmacy|pharmacie|apotheke|farmacia|patient|patients)(\\.|$)";
+
+/**
+ * Where a run with the owner's full scope may go (docs/chrome.md, "Full scope"; vectors/chrome-full-scope.json, the same lists
+ * planque holds). No site list fences it: any public site opens, but `never` (our own sites and the connection service, and
+ * pages where a person signs in to an account or runs a cloud's console) never does, named or not, and `named_only` (a
+ * person's mail, files and messages, health and government sites, a host with one of the labels, and the sensitive sites)
+ * opens only where the Card names it. The labels err to naming: a site they catch opens once named.
+ */
+export const FULL = Object.freeze({
+  ours: OURS,
+  signIn: SIGN_IN,
+  personal: PERSONAL,
+  health: HEALTH,
+  government: GOVERNMENT,
+  labels: new RegExp(LABELS),
+});
+
+/** Why `host` opens under the full scope only where the Card names it, or "": the reason in words. */
+export function namedOnly(host) {
+  if (FULL.personal.some((s) => within(host, s))) return host + " is a person's mail, files or messages";
+  if (FULL.health.some((s) => within(host, s)) || FULL.government.some((s) => within(host, s)) || FULL.labels.test(host)) return host + " is a health or government site";
+  if (sensitive(host)) return host + " is a sensitive site";
+  return "";
+}
+
+/**
+ * `FULL.labels` as patterns Chrome's fence can hold on a request's address (RE2 `regexFilter`s), as `SENSITIVE_LABELS_URLS` is
+ * for the sensitive labels: the host, from just after `://`, has one of the labels, exactly as `namedOnly()` tests it. The
+ * alternatives are split at the top level only, so a group inside one (`go\.(jp|kr)`) stays whole.
+ */
+export const NAMED_ONLY_LABELS_URLS = (() => {
+  const words = /^\(\^\|\\\.\)\((.*)\)\(\\\.\|\$\)$/.exec(FULL.labels.source);
+  if (!words) throw new Error("FULL.labels changed shape: rebuild NAMED_ONLY_LABELS_URLS");
+  const alts = [];
+  let depth = 0;
+  let at = 0;
+  for (let i = 0; i < words[1].length; i++) {
+    const c = words[1][i];
+    if (c === "\\") i++;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+    else if (c === "|" && depth === 0) {
+      alts.push(words[1].slice(at, i));
+      at = i + 1;
+    }
+  }
+  alts.push(words[1].slice(at));
+  const pattern = (ws) => "^https?://(?:[^/?#:]*\\.)?(?:" + ws.join("|") + ")(?:[.:/?#]|$)";
+  const chunks = [[]];
+  for (const w of alts) {
+    const last = chunks[chunks.length - 1];
+    if (last.length && pattern([...last, w]).length > 110) chunks.push([w]);
+    else last.push(w);
+  }
+  return Object.freeze(chunks.map(pattern));
+})();
+
+/** Whether `host` is never opened under the full scope, named or not: our own sites, and sign-in and console pages. */
+export function neverFull(host) {
+  return FULL.ours.some((s) => within(host, s)) || FULL.signIn.some((s) => within(host, s));
+}
+
 /**
  * What Chrome's fence may let a run's tab reach, exactly as `refuseURL` would: `granted`, the grant's sites that name one site
  * (`siteOK`), never a local name or an address; `allowed`, the sensitive sites the phone allowed by name, only those within a
@@ -226,7 +305,7 @@ export function fenceDomains(sites, allowed = []) {
  * subdomains); `allowed` the sensitive sites the owner allowed by name. An empty `sites` reaches nothing: the extension
  * never takes an all-sites grant.
  */
-export function refuseURL(raw, sites, allowed = []) {
+export function refuseURL(raw, sites, allowed = [], full = false) {
   let u;
   try {
     u = new URL(String(raw).trim());
@@ -241,6 +320,15 @@ export function refuseURL(raw, sites, allowed = []) {
   if ([...host].some((c) => c.charCodeAt(0) > 0x7f)) return { code: CODE.badURL, why: "the site's name must be in ASCII (its xn-- form)" };
   if (local(host)) return { code: CODE.addressPrivate, why: host + " is a local name, not a site" };
   if (ALWAYS_BLOCKED.some((s) => within(host, s))) return { code: CODE.siteBlocked, why: host + " is never opened by a taf" };
+  if (full === true) {
+    // The full scope: no list fences the run, the Card's named sites lift only what's named-only (FULL), and nothing lifts
+    // `never`. A sensitive site opens only where the Card names it: the phone's one-site allowance is a listed grant's.
+    if (neverFull(host)) return { code: CODE.siteBlocked, why: host + " is a sign-in, console or our own page, which a taf never opens, named or not" };
+    const why = namedOnly(host);
+    const named = Array.isArray(sites) && sites.some((s) => siteOK(s) && within(host, s));
+    if (why && !named) return { code: CODE.siteNotNamed, why: why + ", which opens only where the Card names it" };
+    return null;
+  }
   if (!Array.isArray(sites) || !sites.some((s) => siteOK(s) && within(host, s))) {
     return { code: CODE.siteNotListed, why: host + " isn't one of this run's sites" };
   }
@@ -301,9 +389,9 @@ const JOINED_CODE = { not_https: CODE.badURL, store: CODE.siteBlocked, incognito
  * (`asideRefusal`: never a private tab, the store, or a sensitive site, even one the phone allowed, nor a site the
  * person switched off).
  */
-export function joinedRefusal(tab, { sites, allowed = [], off = [] } = {}) {
+export function joinedRefusal(tab, { sites, allowed = [], off = [], full = false } = {}) {
   if (!tab) return "no_page";
-  const run = refuseURL(String(tab.url || ""), sites, allowed);
+  const run = refuseURL(String(tab.url || ""), sites, allowed, full);
   if (run) return run.code;
   const why = asideRefusal({ ...tab, active: true, windowId: -1 }, { windowId: -1, off });
   return why ? JOINED_CODE[why] || CODE.siteBlocked : null;
@@ -314,8 +402,8 @@ export function joinedRefusal(tab, { sites, allowed = [], off = [] } = {}) {
  * ([windowId]), not pinned, and pass `joinedRefusal`. A tab in any other window, a private one, Chrome's own pages or a page
  * that isn't https never joins.
  */
-export function joinRefusal(tab, { windowId, sites, allowed = [], off = [] } = {}) {
+export function joinRefusal(tab, { windowId, sites, allowed = [], off = [], full = false } = {}) {
   if (!tab || !tab.active || typeof windowId !== "number" || tab.windowId !== windowId) return "not_front";
   if (tab.pinned) return "pinned";
-  return joinedRefusal(tab, { sites, allowed, off });
+  return joinedRefusal(tab, { sites, allowed, off, full });
 }

@@ -1361,6 +1361,15 @@
     return (sites || []).some((s) => typeof s === "string" && (host === s || host.endsWith("." + s)));
   }
 
+  /** Whether the pattern [source] finds [host]; a pattern this page can't read finds every host, so it's refused, never let by. */
+  function matches(source, host) {
+    try {
+      return new RegExp(source).test(host);
+    } catch {
+      return true;
+    }
+  }
+
   /**
    * Why the run's fence would refuse [url], with the very code the service worker's `refuseURL` gives (sites.js), in its order,
    * or null: `fence` is {granted, allowed, sensitive, labels, never, local} (runner.js `fenceOf`). Not https, or user info: `bad_url`;
@@ -1378,6 +1387,14 @@
     if ([...host].some((c) => c.charCodeAt(0) > 0x7f)) return "bad_url";
     if (host === "localhost" || !host.includes(".") || (fence.local || []).some((s) => host.endsWith(s))) return "address_private";
     if (within(host, fence.never)) return "site_blocked";
+    if (fence.full) {
+      // The owner's full scope (`refuseURL` with `full`): never a sign-in, console or our own page; a named-only site (a person's
+      // mail, files or messages, health, government, sensitive, or a host with one of their labels) only where the Card names it.
+      if (within(host, fence.neverFull)) return "site_blocked";
+      const namedOnly = within(host, fence.namedOnly) || matches(fence.labels, host) || matches(fence.namedLabels, host);
+      if (namedOnly && !within(host, fence.granted)) return "site_not_named";
+      return null;
+    }
     if (!within(host, fence.granted)) return "site_not_listed";
     let labelled = false;
     try {

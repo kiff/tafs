@@ -1,5 +1,5 @@
 {
-  "about": "The phone's signatures when it approves a browser grant (docs/chrome.md, \"Steps\"): the bytes it signs for the grant's sites and for one sensitive site it allows. The extension checks both (protocol.checkSites, protocol.checkAllowances); the phones' tests build the same bytes.",
+  "about": "The phone's signatures when it approves a browser grant (docs/chrome.md, \"Steps\"): the bytes it signs for the grant's sites (v1 for a listed grant, v2 for one with the full scope, whose named sites carry their kinds of write) and for one sensitive site it allows. The extension checks both (protocol.checkSites, protocol.checkAllowances); the phones' tests build the same bytes.",
   "chrome_id": "chr_01HZX5",
   "grant": "g_7Q2M",
   "sites": [
@@ -8,5 +8,19 @@
   ],
   "site": "paypal.com",
   "sites_signed_bytes": "dGFmcy1jaHJvbWUvc2l0ZXMvdjEAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzaXRlcyI6WyJzaG9wLmV4YW1wbGUiLCJwYXlwYWwuY29tIl19",
-  "sensitive_signed_bytes": "dGFmcy1jaHJvbWUvc2Vuc2l0aXZlL3YxAHsiY2hyb21lX2lkIjoiY2hyXzAxSFpYNSIsImdyYW50IjoiZ183UTJNIiwic2l0ZSI6InBheXBhbC5jb20ifQ"
+  "sensitive_signed_bytes": "dGFmcy1jaHJvbWUvc2Vuc2l0aXZlL3YxAHsiY2hyb21lX2lkIjoiY2hyXzAxSFpYNSIsImdyYW50IjoiZ183UTJNIiwic2l0ZSI6InBheXBhbC5jb20ifQ",
+  "full_sites": [
+    {
+      "site": "mail.google.com",
+      "acts": []
+    },
+    {
+      "site": "shop.example",
+      "acts": [
+        "sign_in",
+        "submit"
+      ]
+    }
+  ],
+  "full_sites_signed_bytes": "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6W10sInNpdGUiOiJtYWlsLmdvb2dsZS5jb20ifSx7ImFjdHMiOlsic2lnbl9pbiIsInN1Ym1pdCJdLCJzaXRlIjoic2hvcC5leGFtcGxlIn1dfQ"
 }

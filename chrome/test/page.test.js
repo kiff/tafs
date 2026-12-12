@@ -1656,6 +1656,30 @@ test("the page's check before an act gives refuseURL's very code for every addre
       assert.equal(got, want, url + " under " + JSON.stringify(sites) + " allowing " + JSON.stringify(allowed));
     }
   }
+  // The owner's full scope: any public site, never a sign-in, console or our own page, a named-only one only where named.
+  const { FULL } = await import("../src/sites.js");
+  const full = [
+    ...urls, "https://mail.google.com/mail/u/0", "https://accounts.google.com/signin", "https://kiff.dev/", "https://www.nhs.uk/",
+    "https://tax.gov.example/", "https://www.service-public.fr/", "https://clinic.city.example/", "https://dashboard.stripe.com/",
+    "https://drive.google.com/", "https://news.example/", "https://www.paypal.com/", "https://bank.example/",
+  ];
+  for (const [sites, allowed] of [[[], []], [["mail.google.com", "nhs.uk", "paypal.com"], []], [["shop.example"], ["allowed-bank.shop.example"]]]) {
+    const { granted, allowed: kept } = fenceDomains(sites, allowed);
+    const fence = {
+      granted, allowed: kept, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES],
+      full: true, neverFull: [...FULL.ours, ...FULL.signIn], namedOnly: [...FULL.personal, ...FULL.health, ...FULL.government, ...SENSITIVE.sites], namedLabels: FULL.labels.source,
+    };
+    for (const url of full) {
+      let parsed = null;
+      try {
+        parsed = new URL(url);
+      } catch {}
+      if (!parsed) continue;
+      const want = (refuseURL(url, sites, allowed, true) || { code: null }).code;
+      const got = await page.evaluate(([u, f]) => TafsPage.offFence(new URL(u), f), [url, fence]);
+      assert.equal(got, want, url + " under the full scope naming " + JSON.stringify(sites));
+    }
+  }
   await page.close();
 });
 

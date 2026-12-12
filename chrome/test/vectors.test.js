@@ -38,6 +38,7 @@ const s = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json",
 test("a grant's sites and a sensitive allowance sign the vectors' bytes", () => {
   assert.equal(b64u(signingBytes(LABEL.sites, { chrome_id: g.chrome_id, grant: g.grant, sites: g.sites })), g.sites_signed_bytes);
   assert.equal(b64u(signingBytes(LABEL.sensitive, { chrome_id: g.chrome_id, grant: g.grant, site: g.site })), g.sensitive_signed_bytes);
+  assert.equal(b64u(signingBytes(LABEL.sitesV2, { chrome_id: g.chrome_id, grant: g.grant, scope: "full", sites: g.full_sites })), g.full_sites_signed_bytes, "v2, the full scope");
 });
 
 test("the sensitive list is the vectors' list, and reads each sample host the same", async () => {
