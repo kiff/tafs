@@ -7803,6 +7803,16 @@ final class AppModel: ObservableObject {
     /// The person's own chats, trials and notes, as two files to save or share
     /// (kiff/tafs#424): `tafs-chats.json` and `tafs-chats.txt`. Nil, with why, when it
     /// wasn't exported. The sample's UI test exports the sample's own words.
+    /// Why the chats weren't exported, by what came back, as Android's `ErrorWords.of`: tafs cloud's own line for a refusal,
+    /// else what its status means (a 5xx is ours, a 401 a sign-in), and "check your connection" only when no answer came.
+    nonisolated static func exportWhy(_ error: Error) -> String {
+        guard let refused = error as? TafsCloud.CloudError else { return Words.Connect.chatsWereNotExportedCheck }
+        // Status 0 is this app's own: an answer that isn't an export.
+        guard refused.status != 0 else { return Words.Export.notExported(why: Words.Error.ours) }
+        let own = [refused.line, refused.words].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty }
+        return Words.Export.notExported(why: own ?? PlainError.words(status: refused.status))
+    }
+
     func exportChats() async -> (files: [URL]?, why: String?) {
         let export: (json: Data, text: String)
         do {
@@ -7813,7 +7823,7 @@ final class AppModel: ObservableObject {
                 export = try await cloud.exportChats()
             }
         } catch {
-            return (nil, Words.Connect.chatsWereNotExportedCheck)
+            return (nil, Self.exportWhy(error))
         }
         do {
             let dir = Self.exportedFiles

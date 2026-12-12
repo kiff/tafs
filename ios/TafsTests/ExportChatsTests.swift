@@ -12,6 +12,25 @@ final class ExportChatsTests: XCTestCase {
     private let body = #"{"exported_at":"2026-11-01T18:00:00Z","account":"acme","person":"u_ana","tafs":[{"id":"depl_1","name":"Rae","chats":[{"session":"sesn_9","kind":"chat","messages":[{"from":"taf","text":"Refunded."}]}],"notes":[]}],"readable":"Your chats in tafs\n\nRae\n- Refunded."}"#
 
     /// tafs.json is the answer without readable; tafs.txt is readable.
+    /// A refused export says why by what came back, as Android's: tafs cloud's own line, else what its status means, and
+    /// "check your connection" only when no answer came.
+    func testARefusedExportSaysWhyByWhatCameBack() {
+        func refused(_ status: Int, line: String? = nil, words: String? = nil) -> String {
+            var error = TafsCloud.CloudError(status: status, message: "raw")
+            error.line = line
+            error.words = words
+            return AppModel.exportWhy(error)
+        }
+        XCTAssertEqual(refused(503), Words.Export.notExported(why: Words.Error.down), "a 503 is ours, never the connection")
+        XCTAssertEqual(refused(503, line: "Too many chats with one taf to export at once."),
+                       Words.Export.notExported(why: "Too many chats with one taf to export at once."), "tafs cloud's own line")
+        XCTAssertEqual(refused(500, words: "  "), Words.Export.notExported(why: Words.Error.down), "blank words aren't a line")
+        XCTAssertEqual(refused(401), Words.Export.notExported(why: Words.Error.youreSignedOut))
+        XCTAssertEqual(refused(0), Words.Export.notExported(why: Words.Error.ours), "an answer that isn't an export")
+        XCTAssertEqual(AppModel.exportWhy(URLError(.notConnectedToInternet)), Words.Connect.chatsWereNotExportedCheck, "no answer came")
+        XCTAssertNotEqual(refused(503), Words.Connect.chatsWereNotExportedCheck)
+    }
+
     func testTheExportSplitsIntoItsTwoFiles() throws {
         let (json, text) = try TafsCloud.splitExport(Data(body.utf8))
         XCTAssertEqual(text, "Your chats in tafs\n\nRae\n- Refunded.")
