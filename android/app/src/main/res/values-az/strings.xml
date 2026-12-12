@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">KIFF-dən çıxış etdiniz. Yenidən daxil olun.</string>
     <string name="error_slow_down">KIFF-dən çox tez-tez soruşduq; yavaşlayırıq.</string>
     <string name="error_youre_signed_out">Çıxış etmisiniz. Yenidən daxil olun.</string>
+    <string name="export_device_not_saved">Bu %1$s faylları saxlaya bilmədi.</string>
     <string name="export_download_about">Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə.</string>
     <string name="export_download_failed">Məlumatlarınızı hazırlamaq mümkün olmadı.</string>
     <string name="export_download_gone">Bu endirmə artıq saxlanılmır. Yenisini buradan başladın: «Məlumatlarımı endir».</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Məxfilik siyasəti</string>
     <string name="settings_read_alerts">Bildiriş seçimlərini oxuyun</string>
     <string name="settings_refunds_answered_maria">Dəstək cavabları maria@… ünvanına cavab verdi</string>
+    <string name="settings_saved_signins_add">Giriş əlavə edin</string>
+    <string name="settings_saved_signins_cleared">Bu telefonun ekran kilidi, barmaq izləri və ya üzü dəyişdi, buna görə yadda saxlanmış girişləriniz silindi. Onları telefonunuzdan doldurmaq üçün yenidən yadda saxlayın.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Bu telefonda yadda saxlanılıb: %1$s</item>
+        <item quantity="other">Bu telefonda yadda saxlanılıb: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Burada yadda saxladığınız giriş bu telefonda qalır. O, heç vaxt serverə göndərilmir və heç vaxt ehtiyat nüsxədə saxlanılmır.</string>
+    <string name="settings_saved_signins_lead_fill">Taf Chrome-unuzda məhz həmin saytdakı girişə çatanda onu telefonunuzdan barmaq iziniz və ya üzünüzlə doldura bilərsiniz. Heç bir taf bu siyahını heç vaxt görmür.</string>
+    <string name="settings_saved_signins_lead_short">Yalnız bu telefonda. Heç bir taf bu siyahını heç vaxt görmür.</string>
+    <string name="settings_saved_signins_none">Hələ yadda saxlanmış giriş yoxdur.</string>
+    <string name="settings_saved_signins_password">Parol</string>
+    <string name="settings_saved_signins_password_hint">Yadda saxlandıqdan sonra bir daha heç vaxt göstərilmir: yalnız doldurulur.</string>
+    <string name="settings_saved_signins_prompt">Bu girişi yadda saxlayın</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s üçün, yalnız bu telefonda</string>
+    <string name="settings_saved_signins_remove">Silin</string>
+    <string name="settings_saved_signins_remove_body">Taf artıq onu bu telefondan doldura bilməz. Onu yenidən yadda saxlaya bilərsiniz.</string>
+    <string name="settings_saved_signins_remove_title">%1$s üçün giriş silinsin?</string>
+    <string name="settings_saved_signins_save">Yadda saxlayın</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Yadda saxlanılıb: %1$s</item>
+        <item quantity="other">Yadda saxlanılıb: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s tarixində yadda saxlanılıb</string>
+    <string name="settings_saved_signins_site">Sayt</string>
+    <string name="settings_saved_signins_site_hint">Yalnız %1$s. %2$s və ya onun digər ünvanları deyil.</string>
+    <string name="settings_saved_signins_site_invalid">Bu, bu telefonun doldura biləcəyi sayt deyil. Ünvanı Chrome-da göründüyü kimi yazın.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s üçün artıq giriş yadda saxlamısınız. Bunu yadda saxlamaq onu əvəz edir.</string>
+    <string name="settings_saved_signins_title">Yadda saxlanmış girişlər</string>
+    <string name="settings_saved_signins_username">İstifadəçi adı və ya e-poçt</string>
     <string name="settings_search_time_zones">Saat qurşaqlarını axtarın</string>
     <string name="settings_show_suggestions">Təklifləri göstərin</string>
     <string name="settings_sign_in_again_confirm_body_device">Bu %1$s əvvəlcə KIFF-dən çıxış edir, sonra siz brauzerdə yenidən daxil olursunuz.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Bu saatda çıxış edildi. Telefonunuz daxil olmuş qalır.</string>
     <string name="watch_stopped_at_limit">%1$s limitində dayandı. Eşidilənlər aşağıdadır.</string>
     <string name="watch_swipe_settings">Parametrləri üçün sola çəkin</string>
+    <string name="watch_talk_line">Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir.</string>
     <string name="watch_tap_start">«Başlayın» düyməsinə toxunun, sonra danışın. Sözləriniz danışdıqca burada görünür.</string>
     <string name="watch_timing">Dinləmə %1$s ms · qəbz %2$s ms · nəticə %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda mətnə çevrilir…</string>

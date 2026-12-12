@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">Sessão do KIFF terminada. Inicie sessão novamente.</string>
     <string name="error_slow_down">Demasiados pedidos ao KIFF; a abrandar.</string>
     <string name="error_youre_signed_out">A sua sessão está terminada. Inicie sessão novamente.</string>
+    <string name="export_device_not_saved">Este %1$s não conseguiu guardar os ficheiros.</string>
     <string name="export_download_about">Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
     <string name="export_download_failed">Não foi possível preparar os seus dados.</string>
     <string name="export_download_gone">Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Política de privacidade</string>
     <string name="settings_read_alerts">Ler as opções de alertas</string>
     <string name="settings_refunds_answered_maria">Respostas de suporte respondeu a maria@…</string>
+    <string name="settings_saved_signins_add">Adicionar um início de sessão</string>
+    <string name="settings_saved_signins_cleared">O bloqueio de ecrã, as impressões digitais ou o rosto deste telefone mudaram, por isso os seus inícios de sessão guardados foram removidos. Guarde-os novamente para os preencher a partir do telefone.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s guardado neste telefone</item>
+        <item quantity="other">%1$s guardados neste telefone</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Um início de sessão que guarda aqui fica neste telefone. Nunca é enviado para um servidor nem guardado numa cópia de segurança.</string>
+    <string name="settings_saved_signins_lead_fill">Quando um taf chega a um início de sessão nesse site exato no seu Chrome, pode preenchê-lo a partir do telefone com a impressão digital ou o rosto. Nenhum taf vê alguma vez esta lista.</string>
+    <string name="settings_saved_signins_lead_short">Apenas neste telefone. Nenhum taf vê alguma vez esta lista.</string>
+    <string name="settings_saved_signins_none">Ainda não há inícios de sessão guardados.</string>
+    <string name="settings_saved_signins_password">Palavra-passe</string>
+    <string name="settings_saved_signins_password_hint">Depois de guardada, nunca mais é mostrada: só é preenchida.</string>
+    <string name="settings_saved_signins_prompt">Guardar este início de sessão</string>
+    <string name="settings_saved_signins_prompt_sub">Para %1$s, apenas neste telefone</string>
+    <string name="settings_saved_signins_remove">Remover</string>
+    <string name="settings_saved_signins_remove_body">Um taf deixa de o poder preencher a partir deste telefone. Pode guardá-lo novamente.</string>
+    <string name="settings_saved_signins_remove_title">Remover o início de sessão de %1$s?</string>
+    <string name="settings_saved_signins_save">Guardar</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s guardado</item>
+        <item quantity="other">%1$s guardados</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Guardado a %1$s</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Apenas %1$s. Não %2$s nem os seus outros endereços.</string>
+    <string name="settings_saved_signins_site_invalid">Este não é um site que este telefone possa preencher. Escreva o endereço tal como aparece no Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Já guardou um início de sessão para %1$s. Guardar este substitui-o.</string>
+    <string name="settings_saved_signins_title">Inícios de sessão guardados</string>
+    <string name="settings_saved_signins_username">Nome de utilizador ou email</string>
     <string name="settings_search_time_zones">Pesquisar fusos horários</string>
     <string name="settings_show_suggestions">Mostrar sugestões</string>
     <string name="settings_sign_in_again_confirm_body_device">Este %1$s termina primeiro a sessão no KIFF, e depois inicia sessão novamente no seu navegador.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Sessão terminada neste relógio. O telemóvel continua com sessão iniciada.</string>
     <string name="watch_stopped_at_limit">Parou no limite de %1$s. O que foi ouvido está abaixo.</string>
     <string name="watch_swipe_settings">Deslize para a esquerda para as definições</string>
+    <string name="watch_talk_line">A sua voz passa pelo tafs cloud até à Microsoft Azure na UE.</string>
     <string name="watch_tap_start">Toque em Começar e fale. As suas palavras aparecem aqui enquanto fala.</string>
     <string name="watch_timing">Escuta %1$s ms · receção %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">O telemóvel está a convertê-lo em texto…</string>

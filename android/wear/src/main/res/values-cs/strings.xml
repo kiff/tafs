@@ -51,6 +51,18 @@
     <string name="taf_halt_title">Zastavit</string>
     <string name="taf_pause">Pozastavit</string>
     <string name="taf_state_halted">Zastaveno</string>
+    <string name="voice_bubble_label">Hovor: %1$s</string>
+    <string name="voice_bubble_talk">Mluvit</string>
+    <string name="voice_call_connecting">Připojování…</string>
+    <string name="voice_call_end_call">Ukončit hovor</string>
+    <string name="voice_call_ended">Hovor skončil.</string>
+    <string name="voice_call_ended_credits">Hovor skončil: došly vám hlasové minuty a kredity.</string>
+    <string name="voice_call_ended_limit">Hovor dosáhl svého časového limitu.</string>
+    <string name="voice_call_listening">Poslouchá…</string>
+    <string name="voice_call_mic_refused">tafs nemůže použít mikrofon. Abyste mohli mluvit se svým tafem, povolte ho v nastavení zařízení.</string>
+    <string name="voice_call_speaking">Mluví…</string>
+    <string name="voice_call_thinking">Přemýšlí…</string>
+    <string name="voice_minutes_out">Dnes už nezbývají žádné hlasové minuty.</string>
     <string name="watch_all_chats">Všechny chaty</string>
     <string name="watch_all_your_tafs">Všechny vaše tafy</string>
     <string name="watch_already_answered">Už zodpovězeno, nebo to skončilo.</string>
@@ -171,6 +183,7 @@
     <string name="watch_signed_out_here">Odhlášeno na těchto hodinkách. Telefon zůstává přihlášený.</string>
     <string name="watch_stopped_at_limit">Zastaveno na limitu %1$s. Co bylo slyšet, je níže.</string>
     <string name="watch_swipe_settings">Přejeďte doleva pro jeho nastavení</string>
+    <string name="watch_talk_line">Váš hlas jde přes tafs cloud do Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Klepněte na Start a mluvte. Vaše slova se tu zobrazují, jak mluvíte.</string>
     <string name="watch_timing">Poslech %1$s ms · potvrzení %2$s ms · výsledek %3$s ms</string>
     <string name="watch_transcribing">Převádím to v telefonu na text…</string>

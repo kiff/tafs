@@ -22,6 +22,7 @@ enum class AppRoute(val pattern: String, val titleKey: String, val needs: String
   AccountTimeZone("account/time-zone", "settings.time_zone_title", null),
   AccountLanguage("account/language", "settings.language_title", null),
   AccountTheme("account/theme", "settings.theme_title", null),
+  AccountVoice("account/voice", "account.voice.title", null),
   AccountDelete("account/delete", "settings.delete_account.title", "account.delete"),
   Taf("taf/{taf}", "taf.section.chat", null),
   TafActivity("taf/{taf}/activity", "taf.section.activity", null),

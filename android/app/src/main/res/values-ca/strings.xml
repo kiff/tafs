@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">Has tancat la sessió de KIFF. Torna a iniciar-la.</string>
     <string name="error_slow_down">S\'ha demanat a KIFF massa vegades; ho prenem amb calma.</string>
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
+    <string name="export_device_not_saved">Aquest dispositiu (%1$s) no ha pogut desar els fitxers.</string>
     <string name="export_download_about">Els teus xats i notes, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.</string>
     <string name="export_download_failed">No s\'han pogut preparar les teves dades.</string>
     <string name="export_download_gone">Aquesta baixada ja no es conserva. Comença\'n una de nova des de «Baixa les meves dades».</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Política de privadesa</string>
     <string name="settings_read_alerts">Llegeix les opcions d\'alertes</string>
     <string name="settings_refunds_answered_maria">Respostes de suport ha respost maria@…</string>
+    <string name="settings_saved_signins_add">Afegeix un inici de sessió</string>
+    <string name="settings_saved_signins_cleared">El bloqueig de pantalla, les empremtes o la cara d\'aquest telèfon han canviat, així que s\'han eliminat els teus inicis de sessió desats. Torna a desar-los per omplir-los des del telèfon.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s desat en aquest telèfon</item>
+        <item quantity="other">%1$s desats en aquest telèfon</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Un inici de sessió que desis aquí es queda en aquest telèfon. Mai no s\'envia a cap servidor ni es conserva en cap còpia de seguretat.</string>
+    <string name="settings_saved_signins_lead_fill">Quan un taf arriba a un inici de sessió en aquest mateix lloc al teu Chrome, el pots omplir des del telèfon amb l\'empremta o la cara. Cap taf no veu mai aquesta llista.</string>
+    <string name="settings_saved_signins_lead_short">Només en aquest telèfon. Cap taf no veu mai aquesta llista.</string>
+    <string name="settings_saved_signins_none">Encara no hi ha cap inici de sessió desat.</string>
+    <string name="settings_saved_signins_password">Contrasenya</string>
+    <string name="settings_saved_signins_password_hint">Un cop desada, no es torna a mostrar mai: només s\'omple.</string>
+    <string name="settings_saved_signins_prompt">Desa aquest inici de sessió</string>
+    <string name="settings_saved_signins_prompt_sub">Per a %1$s, només en aquest telèfon</string>
+    <string name="settings_saved_signins_remove">Treu</string>
+    <string name="settings_saved_signins_remove_body">Un taf ja no el pot omplir des d\'aquest telèfon. El pots tornar a desar.</string>
+    <string name="settings_saved_signins_remove_title">Vols treure l\'inici de sessió de %1$s?</string>
+    <string name="settings_saved_signins_save">Desa</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s desat</item>
+        <item quantity="other">%1$s desats</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Desat el %1$s</string>
+    <string name="settings_saved_signins_site">Lloc</string>
+    <string name="settings_saved_signins_site_hint">Només %1$s. Ni %2$s ni les seves altres adreces.</string>
+    <string name="settings_saved_signins_site_invalid">No és un lloc que aquest telèfon pugui omplir. Escriu-ne l\'adreça tal com surt al Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Ja has desat un inici de sessió per a %1$s. Si deses aquest, el substitueix.</string>
+    <string name="settings_saved_signins_title">Inicis de sessió desats</string>
+    <string name="settings_saved_signins_username">Nom d\'usuari o correu</string>
     <string name="settings_search_time_zones">Cerca zones horàries</string>
     <string name="settings_show_suggestions">Mostra els suggeriments</string>
     <string name="settings_sign_in_again_confirm_body_device">Aquest dispositiu (%1$s) tanca primer la sessió de KIFF, i després tu la tornes a iniciar al navegador.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">S\'ha tancat la sessió en aquest rellotge. El teu telèfon manté la sessió iniciada.</string>
     <string name="watch_stopped_at_limit">S\'ha aturat al límit de %1$s. El que s\'ha sentit és a sota.</string>
     <string name="watch_swipe_settings">Llisca cap a l\'esquerra per veure\'n els ajustos</string>
+    <string name="watch_talk_line">La teva veu passa per tafs cloud fins a Microsoft Azure a la UE.</string>
     <string name="watch_tap_start">Toca Comença i després parla. Les teves paraules es mostren aquí mentre parles.</string>
     <string name="watch_timing">Escolta %1$s ms · rebut %2$s ms · resultat %3$s ms</string>
     <string name="watch_transcribing">Convertint-ho en text al telèfon…</string>

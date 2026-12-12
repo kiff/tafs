@@ -104,6 +104,7 @@
   "watch.signed_out_here": "已在這支手錶上登出。您的手機仍保持登入。",
   "watch.stopped_at_limit": "已在 {limit} 上限停止。聽到的內容在下方。",
   "watch.swipe_settings": "向左滑動以查看它的設定",
+  "watch.talk_line": "您的聲音會經由 tafs cloud 傳送到位於歐盟的 Microsoft Azure。",
   "watch.tap_start": "輕點「開始」，然後說話。您說的話會在說話時顯示在這裡。",
   "watch.timing": "聆聽 {listen} 毫秒 · 收據 {receipt} 毫秒 · 結果 {result} 毫秒",
   "watch.transcribing": "正在您的手機上轉成文字…",

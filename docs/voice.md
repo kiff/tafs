@@ -107,9 +107,14 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. The voice is raised to
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
   +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
-  doesn't pump it, and ramped across each frame from the last one's, so it never steps. It keeps the voice's level as it came
-  and as it played (the `mic` message's four level counts), but Android sends no `mic` message yet, so they aren't sent.
-  Nothing is kept.
+  doesn't pump it, and ramped across each frame from the last one's, so it never steps. Nothing is kept.
+- **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
+  The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
+  iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
+  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on; the
+  socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
+  spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
+  end. They start once the microphone does and stop with the call.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
 - The minutes line, under the words heard, is the start's: "Included minutes left this month" from
@@ -206,6 +211,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   or another account, hangs up.
 
 ## A call
+
+On Android, the call's session (`VoiceSession`, `VoiceRelay`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`, `VoiceLoudness`,
+`VoiceStart`) is one shared module, `android/voice`, which the phone and the Wear OS watch both carry, so a call from the
+wrist runs the phone's own code. The watch's call (built, off) is started by the phone and dialled by the watch: see
+docs/watch-wear.md, "Talk from the wrist".
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, and that no call is open, then asks KIFF for the call's own session, which reaches only

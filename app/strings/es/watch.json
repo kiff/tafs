@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Sesión cerrada en este reloj. Tu teléfono sigue con la sesión iniciada.",
   "watch.stopped_at_limit": "Se detuvo en el límite de {limit}. Lo que se oyó está abajo.",
   "watch.swipe_settings": "Desliza a la izquierda para sus ajustes",
+  "watch.talk_line": "Tu voz pasa por tafs cloud hasta Microsoft Azure en la UE.",
   "watch.tap_start": "Toca Empezar y habla. Tus palabras aparecen aquí mientras hablas.",
   "watch.timing": "Escucha {listen} ms · acuse {receipt} ms · resultado {result} ms",
   "watch.transcribing": "Tu teléfono lo está pasando a texto…",

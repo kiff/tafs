@@ -1706,6 +1706,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF. Prijavite se znova.</string>
     <string name="error_slow_down">KIFF smo vprašali prepogosto; upočasnjujemo.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
+    <string name="export_device_not_saved">Ta %1$s ni mogel shraniti datotek.</string>
     <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
     <string name="export_download_failed">Vaših podatkov ni bilo mogoče pripraviti.</string>
     <string name="export_download_gone">Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke.</string>
@@ -2849,6 +2850,39 @@
     <string name="settings_privacy_policy">Pravilnik o zasebnosti</string>
     <string name="settings_read_alerts">Preberi izbire opozoril</string>
     <string name="settings_refunds_answered_maria">Odgovori strankam je odgovoril maria@…</string>
+    <string name="settings_saved_signins_add">Dodaj prijavo</string>
+    <string name="settings_saved_signins_cleared">Zaklepanje zaslona, prstni odtisi ali obraz v tem telefonu so se spremenili, zato so bile vaše shranjene prijave odstranjene. Znova jih shranite, da jih boste lahko izpolnjevali iz telefona.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Shranjeno v tem telefonu: %1$s</item>
+        <item quantity="two">Shranjeno v tem telefonu: %1$s</item>
+        <item quantity="few">Shranjeno v tem telefonu: %1$s</item>
+        <item quantity="other">Shranjeno v tem telefonu: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Prijava, ki jo shranite tukaj, ostane v tem telefonu. Nikoli se ne pošlje na strežnik in nikoli ne hrani v varnostni kopiji.</string>
+    <string name="settings_saved_signins_lead_fill">Ko taf v vašem Chromu pride do prijave na točno tem spletnem mestu, jo lahko iz telefona izpolnite s prstnim odtisom ali obrazom. Noben taf tega seznama nikoli ne vidi.</string>
+    <string name="settings_saved_signins_lead_short">Samo v tem telefonu. Noben taf tega seznama nikoli ne vidi.</string>
+    <string name="settings_saved_signins_none">Shranjenih prijav še ni.</string>
+    <string name="settings_saved_signins_password">Geslo</string>
+    <string name="settings_saved_signins_password_hint">Ko je shranjeno, se nikoli več ne prikaže: samo izpolni se.</string>
+    <string name="settings_saved_signins_prompt">Shrani to prijavo</string>
+    <string name="settings_saved_signins_prompt_sub">Za %1$s, samo v tem telefonu</string>
+    <string name="settings_saved_signins_remove">Odstrani</string>
+    <string name="settings_saved_signins_remove_body">Taf je iz tega telefona ne more več izpolniti. Znova jo lahko shranite.</string>
+    <string name="settings_saved_signins_remove_title">Želite odstraniti prijavo za %1$s?</string>
+    <string name="settings_saved_signins_save">Shrani</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Shranjeno: %1$s</item>
+        <item quantity="two">Shranjeno: %1$s</item>
+        <item quantity="few">Shranjeno: %1$s</item>
+        <item quantity="other">Shranjeno: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Shranjeno %1$s</string>
+    <string name="settings_saved_signins_site">Spletno mesto</string>
+    <string name="settings_saved_signins_site_hint">Samo %1$s. Ne %2$s in ne njegovi drugi naslovi.</string>
+    <string name="settings_saved_signins_site_invalid">Tega spletnega mesta ta telefon ne more izpolniti. Vnesite naslov tako, kot ga prikaže Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Za %1$s ste prijavo že shranili. Če shranite to, jo zamenja.</string>
+    <string name="settings_saved_signins_title">Shranjene prijave</string>
+    <string name="settings_saved_signins_username">Uporabniško ime ali e-pošta</string>
     <string name="settings_search_time_zones">Išči časovne pasove</string>
     <string name="settings_show_suggestions">Prikaži predloge</string>
     <string name="settings_sign_in_again_confirm_body_device">Ta naprava (%1$s) se najprej odjavi iz KIFF, nato se znova prijavite v brskalniku.</string>
@@ -3530,6 +3564,7 @@
     <string name="watch_signed_out_here">Odjavljeni na tej uri. Telefon ostane prijavljen.</string>
     <string name="watch_stopped_at_limit">Ustavljeno pri omejitvi %1$s. Kar je bilo slišano, je spodaj.</string>
     <string name="watch_swipe_settings">Podrsajte levo za njegove nastavitve</string>
+    <string name="watch_talk_line">Vaš glas gre prek tafs cloud v Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Tapnite Začni in govorite. Vaše besede se prikazujejo tukaj, medtem ko govorite.</string>
     <string name="watch_timing">Poslušanje %1$s ms · potrdilo %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">V telefonu pretvarjam v besedilo…</string>

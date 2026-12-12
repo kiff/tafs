@@ -18,6 +18,7 @@
     "voice.call.muted_cant_hear",
     "voice.call.still_there",
     "voice.call.tap_to_go_on",
-    "voice.call.unmute"
+    "voice.call.unmute",
+    "watch.talk_line"
   ]
 }

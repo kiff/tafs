@@ -129,6 +129,7 @@
   "watch.signed_out_here": "تم تسجيل الخروج على هذه الساعة. ويبقى هاتفك مسجّل الدخول.",
   "watch.stopped_at_limit": "توقف عند حد {limit}. ما سُمع موجود أدناه.",
   "watch.swipe_settings": "اسحب لإعداداته",
+  "watch.talk_line": "يمر صوتك عبر tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي.",
   "watch.tap_start": "اضغط «بدء» ثم تحدّث. تظهر كلماتك هنا أثناء حديثك.",
   "watch.timing": "الاستماع {listen} م ث · الإيصال {receipt} م ث · النتيجة {result} م ث",
   "watch.transcribing": "جارٍ تحويله إلى نص على هاتفك…",

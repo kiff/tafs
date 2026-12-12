@@ -1225,17 +1225,18 @@ class AndroidLiterals(unittest.TestCase):
     def test_ci_runs_the_scan_on_every_change_to_the_android_sources(self):
         with open(os.path.join(REPO, ".github", "workflows", "strings.yml"), encoding="utf-8") as f:
             workflow = f.read()
-        sources = os.path.relpath(os.path.join(REPO, "android", "app", "src", "main", "kotlin"), REPO).replace(os.sep, "/")
         triggers = re.findall(r"paths: \[(.*)\]", workflow)
         self.assertEqual(len(triggers), 2, "the push and pull_request paths weren't found")
-        for paths in triggers:
-            self.assertIn(f'"{sources}/**"', paths, f"a change to {sources} doesn't run the strings checks")
+        for module in ("app", "voice"):
+            sources = os.path.relpath(os.path.join(REPO, "android", module, "src", "main", "kotlin"), REPO).replace(os.sep, "/")
+            for paths in triggers:
+                self.assertIn(f'"{sources}/**"', paths, f"a change to {sources} doesn't run the strings checks")
 
     def test_every_kept_literal_is_still_in_its_file(self):
         with open(android_literals.KEPT, encoding="utf-8") as f:
             kept = json.load(f)
         for rel, bodies in kept.items():
-            with open(os.path.join(android_literals.SOURCES, rel), encoding="utf-8") as f:
+            with open(android_literals.path_of(rel), encoding="utf-8") as f:
                 found = {b for _, _, b in android_literals.literals(f.read())}
             for body, why in bodies.items():
                 self.assertTrue(why, f"{rel}: {body!r} has no reason")

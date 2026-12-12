@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">Kijelentkeztél a KIFF-ből. Jelentkezz be újra.</string>
     <string name="error_slow_down">Túl gyakran kérdeztük a KIFF-et; lassítunk.</string>
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
+    <string name="export_device_not_saved">Ez az eszköz (%1$s) nem tudta menteni a fájlokat.</string>
     <string name="export_download_about">A csevegéseid és jegyzeteid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.</string>
     <string name="export_download_failed">Nem sikerült előkészíteni az adataidat.</string>
     <string name="export_download_gone">Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Adatvédelmi szabályzat</string>
     <string name="settings_read_alerts">Riasztási beállítások beolvasása</string>
     <string name="settings_refunds_answered_maria">Ügyfélszolgálati válaszok: válasz neki: maria@…</string>
+    <string name="settings_saved_signins_add">Bejelentkezés hozzáadása</string>
+    <string name="settings_saved_signins_cleared">Megváltozott a telefon képernyőzára, ujjlenyomatai vagy arca, ezért a mentett bejelentkezéseid törlődtek. Mentsd el őket újra, hogy a telefonodról tölthesd ki őket.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s mentve ezen a telefonon</item>
+        <item quantity="other">%1$s mentve ezen a telefonon</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Az itt mentett bejelentkezés ezen a telefonon marad. Soha nem kerül szerverre, és soha nem kerül biztonsági mentésbe.</string>
+    <string name="settings_saved_signins_lead_fill">Amikor egy taf a Chrome-odban pontosan azon a webhelyen bejelentkezéshez ér, a telefonodról kitöltheted az ujjlenyomatoddal vagy az arcoddal. Ezt a listát egyetlen taf sem látja soha.</string>
+    <string name="settings_saved_signins_lead_short">Csak ezen a telefonon. Ezt a listát egyetlen taf sem látja soha.</string>
+    <string name="settings_saved_signins_none">Még nincs mentett bejelentkezés.</string>
+    <string name="settings_saved_signins_password">Jelszó</string>
+    <string name="settings_saved_signins_password_hint">Mentés után soha többé nem jelenik meg: csak kitöltésre kerül.</string>
+    <string name="settings_saved_signins_prompt">Bejelentkezés mentése</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s számára, csak ezen a telefonon</string>
+    <string name="settings_saved_signins_remove">Eltávolítás</string>
+    <string name="settings_saved_signins_remove_body">Taf többé nem töltheti ki erről a telefonról. Újra elmentheted.</string>
+    <string name="settings_saved_signins_remove_title">Eltávolítod a(z) %1$s bejelentkezését?</string>
+    <string name="settings_saved_signins_save">Mentés</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s mentve</item>
+        <item quantity="other">%1$s mentve</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Mentve: %1$s</string>
+    <string name="settings_saved_signins_site">Webhely</string>
+    <string name="settings_saved_signins_site_hint">Csak %1$s. Nem %2$s, és nem is annak más címei.</string>
+    <string name="settings_saved_signins_site_invalid">Ezt a webhelyet ez a telefon nem tudja kitölteni. Írd be a címét úgy, ahogy a Chrome mutatja.</string>
+    <string name="settings_saved_signins_site_replaces">Már mentettél bejelentkezést a(z) %1$s számára. Ha ezt mented, felváltja azt.</string>
+    <string name="settings_saved_signins_title">Mentett bejelentkezések</string>
+    <string name="settings_saved_signins_username">Felhasználónév vagy e-mail</string>
     <string name="settings_search_time_zones">Időzónák keresése</string>
     <string name="settings_show_suggestions">Javaslatok megjelenítése</string>
     <string name="settings_sign_in_again_confirm_body_device">Ez az eszköz (%1$s) előbb kijelentkezik a KIFF-ből, aztán újra bejelentkezel a böngésződben.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Kijelentkeztél ezen az órán. A telefonod bejelentkezve marad.</string>
     <string name="watch_stopped_at_limit">Leállt a(z) %1$s korlátnál. Az elhangzottak lent vannak.</string>
     <string name="watch_swipe_settings">Húzd balra a beállításaiért</string>
+    <string name="watch_talk_line">A hangod a tafs cloudon át jut el a Microsoft Azure-hoz az EU-ban.</string>
     <string name="watch_tap_start">Koppints az Indításra, majd beszélj. A szavaid beszéd közben itt jelennek meg.</string>
     <string name="watch_timing">Figyelés %1$s ms · nyugta %2$s ms · eredmény %3$s ms</string>
     <string name="watch_transcribing">Szöveggé alakítás a telefonodon…</string>

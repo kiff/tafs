@@ -66,7 +66,7 @@ class VoiceLoudness {
   }
 
   // The voice's level as it came and as it played, 0 to 32768, while it spoke: the `mic` message's voice_rms, voice_peak,
-  // loud_rms and loud_peak. Android sends no `mic` message yet, so they're kept for it, unread, until it does.
+  // loud_rms and loud_peak (AndroidVoiceAudio.counts).
   val voiceRms: Int get() = whole(rms(voiceSquares))
   val voicePeak: Int get() = whole(voiceTop)
   val loudRms: Int get() = whole(rms(loudSquares))

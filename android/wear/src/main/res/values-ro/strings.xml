@@ -50,6 +50,18 @@
     <string name="taf_halt_title">Opriți</string>
     <string name="taf_pause">Întrerupeți</string>
     <string name="taf_state_halted">Oprit</string>
+    <string name="voice_bubble_label">Vorbește cu %1$s</string>
+    <string name="voice_bubble_talk">Vorbiți</string>
+    <string name="voice_call_connecting">Se conectează…</string>
+    <string name="voice_call_end_call">Încheiați apelul</string>
+    <string name="voice_call_ended">Apelul s-a încheiat.</string>
+    <string name="voice_call_ended_credits">Apelul s-a încheiat: minutele de voce și creditele dvs. s-au epuizat.</string>
+    <string name="voice_call_ended_limit">Apelul a atins limita de timp.</string>
+    <string name="voice_call_listening">Ascultă…</string>
+    <string name="voice_call_mic_refused">tafs nu poate folosi microfonul. Pentru a vorbi cu taful dvs., permiteți-l din setările dispozitivului.</string>
+    <string name="voice_call_speaking">Vorbește…</string>
+    <string name="voice_call_thinking">Se gândește…</string>
+    <string name="voice_minutes_out">Nu mai sunt minute de voce astăzi.</string>
     <string name="watch_all_chats">Toate conversațiile</string>
     <string name="watch_all_your_tafs">Toate tafurile dvs.</string>
     <string name="watch_already_answered">S-a răspuns deja sau s-a încheiat.</string>
@@ -165,6 +177,7 @@
     <string name="watch_signed_out_here">Deconectat pe acest ceas. Telefonul rămâne conectat.</string>
     <string name="watch_stopped_at_limit">Oprit la limita de %1$s. Ce s-a auzit este mai jos.</string>
     <string name="watch_swipe_settings">Glisați la stânga pentru setările sale</string>
+    <string name="watch_talk_line">Vocea dvs. ajunge prin tafs cloud la Microsoft Azure în UE.</string>
     <string name="watch_tap_start">Atingeți Pornire, apoi vorbiți. Cuvintele dvs. apar aici pe măsură ce vorbiți.</string>
     <string name="watch_timing">Ascultare %1$s ms · chitanță %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Se transformă în text pe telefon…</string>

@@ -119,6 +119,12 @@ fun SettingsSheet(
   onFiles: () -> Unit = {},
   /** Account › Chrome: shown only once planque lists Chromes (`AppState.chromes`), read when Account opens. */
   onChromes: () -> Unit = {},
+  /**
+   * Account › Saved sign-ins: how many this phone keeps (never which sites), or null for no row, which is while sealed fill
+   * is off or planque offers no Chromes (design/saved-signins-mockup frame 1).
+   */
+  savedSignIns: Int? = null,
+  onSavedSignIns: () -> Unit = {},
   onLoadChromes: () -> Unit = {},
   /** Account › Sign-in: read when Account opens and when the app comes back (from KIFF's page), and turned off from here. */
   onLoadCodeSignIn: () -> Unit = {},
@@ -179,6 +185,10 @@ fun SettingsSheet(
             Action(Words.Settings.Devices.title, Theme.ink, onDevices)
             // planque's switch decides: no row while it doesn't offer Chromes.
             if (state.chromes != null) Action(Words.Chrome.title, Theme.ink, onChromes)
+            savedSignIns?.let { n ->
+              val title = Words.Settings.SavedSignins.title
+              Action(if (n > 0) "$title · ${Words.Settings.SavedSignins.count(count = n)}" else title, Theme.ink, onSavedSignIns)
+            }
             Action(ConnectAppsWords.TITLE, Theme.ink, onConnectApps)
             // Files, behind its switch: nothing here while it's off.
             FilesAccountRow(onFiles)
@@ -251,7 +261,18 @@ fun SettingsSheet(
           }
           // Voice: on while consent A is given; off withdraws it at tafs cloud, which ends a call at once (docs/voice.md).
           if (state.mode == Mode.kiff && voice != null && voiceUi?.talkable == true) {
-            Section(Words.Account.Voice.title) {
+            // Opened from a watch's "Open on phone" (account/voice): consent A's sheet is asked once, as soon as its read is here
+            // (the focus goes once the section is scrolled to, which can be before the read arrives).
+            var askVoice by remember { mutableStateOf(false) }
+            LaunchedEffect(focus) { if (focus == AppRoute.AccountVoice) askVoice = true }
+            val voiceRead = voiceUi.read
+            LaunchedEffect(askVoice, voiceRead) {
+              if (askVoice && voiceRead != null) {
+                if (!voiceRead.given) voice.askFromAccount()
+                askVoice = false
+              }
+            }
+            Section(Words.Account.Voice.title, at(AppRoute.AccountVoice)) {
               AccountSwitch(Words.Account.Voice.switch, Words.Account.Voice.about, voiceUi.read?.given == true, !voiceUi.busy) { on ->
                 if (on) voice.askFromAccount() else voiceScope.launch { voice.withdraw() }
               }

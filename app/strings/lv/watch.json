@@ -114,6 +114,7 @@
   "watch.signed_out_here": "Izrakstījies šajā pulkstenī. Tālrunis paliek pierakstījies.",
   "watch.stopped_at_limit": "Apturēts pie {limit} ierobežojuma. Dzirdētais ir zemāk.",
   "watch.swipe_settings": "Pavelc pa kreisi, lai redzētu iestatījumus",
+  "watch.talk_line": "Tava balss caur tafs cloud tiek nosūtīta uz Microsoft Azure Eiropas Savienībā.",
   "watch.tap_start": "Pieskaries “Sākt”, tad runā. Tavi vārdi parādās šeit, kamēr runā.",
   "watch.timing": "Klausīšanās {listen} ms · saņemšana {receipt} ms · rezultāts {result} ms",
   "watch.transcribing": "Pārvērš tekstā tavā tālrunī…",

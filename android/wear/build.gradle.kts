@@ -33,10 +33,10 @@ android {
     // Its own band under the phone's package (docs/watch-wear.md, Versions): Play wants every versionCode on the listing unique
     // across the phone's and the watch's builds, and the phone counts up by one from 1, so the watch counts up by one from
     // 400,000,001 and the two never meet.
-    versionCode = 400_000_017
+    versionCode = 400_000_018
     // "-test": an internal build for a test on a real watch, with the timing readout (below). A build for production has a
     // plain name, so it never shows it.
-    versionName = "0.4.12"
+    versionName = "0.4.13"
   }
 
   buildTypes {
@@ -96,6 +96,8 @@ kotlin {
 
 dependencies {
   implementation(project(":watchlink"))
+  // Talk from the wrist (docs/watch-wear.md, Talk): the phone's own call session, carried on the watch.
+  implementation(project(":voice"))
 
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)

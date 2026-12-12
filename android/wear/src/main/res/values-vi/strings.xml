@@ -48,6 +48,18 @@
     <string name="taf_halt_title">Đóng băng</string>
     <string name="taf_pause">Tạm dừng</string>
     <string name="taf_state_halted">Đã đóng băng</string>
+    <string name="voice_bubble_label">Nói chuyện với %1$s</string>
+    <string name="voice_bubble_talk">Nói chuyện</string>
+    <string name="voice_call_connecting">Đang kết nối…</string>
+    <string name="voice_call_end_call">Kết thúc cuộc gọi</string>
+    <string name="voice_call_ended">Cuộc gọi đã kết thúc.</string>
+    <string name="voice_call_ended_credits">Cuộc gọi đã kết thúc: phút thoại và tín dụng của bạn đã hết.</string>
+    <string name="voice_call_ended_limit">Cuộc gọi đã đạt giới hạn thời gian.</string>
+    <string name="voice_call_listening">Đang nghe…</string>
+    <string name="voice_call_mic_refused">tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.</string>
+    <string name="voice_call_speaking">Đang nói…</string>
+    <string name="voice_call_thinking">Đang suy nghĩ…</string>
+    <string name="voice_minutes_out">Hôm nay đã hết phút thoại.</string>
     <string name="watch_all_chats">Mọi cuộc trò chuyện</string>
     <string name="watch_all_your_tafs">Mọi taf của bạn</string>
     <string name="watch_already_answered">Đã được trả lời, hoặc đã kết thúc.</string>
@@ -153,6 +165,7 @@
     <string name="watch_signed_out_here">Đã đăng xuất trên đồng hồ này. Điện thoại của bạn vẫn đăng nhập.</string>
     <string name="watch_stopped_at_limit">Đã dừng ở giới hạn %1$s. Nội dung nghe được ở bên dưới.</string>
     <string name="watch_swipe_settings">Vuốt trái để xem cài đặt của nó</string>
+    <string name="watch_talk_line">Giọng nói của bạn được gửi qua tafs cloud đến Microsoft Azure ở EU.</string>
     <string name="watch_tap_start">Chạm Bắt đầu, rồi nói. Lời của bạn hiện ở đây khi bạn nói.</string>
     <string name="watch_timing">Nghe %1$s ms · biên nhận %2$s ms · kết quả %3$s ms</string>
     <string name="watch_transcribing">Đang chuyển thành văn bản trên điện thoại của bạn…</string>

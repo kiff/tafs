@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Запри</string>
     <string name="taf_pause">Паузирај</string>
     <string name="taf_state_halted">Запрен</string>
+    <string name="voice_bubble_label">Гласовен повик: %1$s</string>
+    <string name="voice_bubble_talk">Зборувај</string>
+    <string name="voice_call_connecting">Се поврзува…</string>
+    <string name="voice_call_end_call">Заврши повик</string>
+    <string name="voice_call_ended">Повикот заврши.</string>
+    <string name="voice_call_ended_credits">Повикот заврши: твоите гласовни минути и кредити се потрошија.</string>
+    <string name="voice_call_ended_limit">Повикот го достигна својот временски лимит.</string>
+    <string name="voice_call_listening">Слуша…</string>
+    <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
+    <string name="voice_call_speaking">Зборува…</string>
+    <string name="voice_call_thinking">Размислува…</string>
+    <string name="voice_minutes_out">Денес не останаа гласовни минути.</string>
     <string name="watch_all_chats">Сите разговори</string>
     <string name="watch_all_your_tafs">Сите твои tafови</string>
     <string name="watch_already_answered">Веќе е одговорено, или заврши.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Одјавен на овој часовник. Твојот телефон останува најавен.</string>
     <string name="watch_stopped_at_limit">Запре на ограничувањето од %1$s. Она што се слушна е подолу.</string>
     <string name="watch_swipe_settings">Повлечи налево за неговите поставки</string>
+    <string name="watch_talk_line">Твојот глас оди преку tafs cloud во Microsoft Azure во Европската Унија.</string>
     <string name="watch_tap_start">Допри Започни, па зборувај. Твоите зборови се прикажуваат тука додека зборуваш.</string>
     <string name="watch_timing">Слушање %1$s ms · признаница %2$s ms · резултат %3$s ms</string>
     <string name="watch_transcribing">Го претворам во текст на твојот телефон…</string>

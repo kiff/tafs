@@ -48,6 +48,18 @@
     <string name="taf_halt_title">凍結</string>
     <string name="taf_pause">暫停</string>
     <string name="taf_state_halted">已凍結</string>
+    <string name="voice_bubble_label">和 %1$s 說話</string>
+    <string name="voice_bubble_talk">說話</string>
+    <string name="voice_call_connecting">正在連線…</string>
+    <string name="voice_call_end_call">結束通話</string>
+    <string name="voice_call_ended">通話已結束。</string>
+    <string name="voice_call_ended_credits">通話已結束：您的語音分鐘數和點數已用完。</string>
+    <string name="voice_call_ended_limit">通話已達時間上限。</string>
+    <string name="voice_call_listening">正在聆聽…</string>
+    <string name="voice_call_mic_refused">tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。</string>
+    <string name="voice_call_speaking">正在說話…</string>
+    <string name="voice_call_thinking">正在思考…</string>
+    <string name="voice_minutes_out">今天的語音分鐘數已用完。</string>
     <string name="watch_all_chats">所有對話</string>
     <string name="watch_all_your_tafs">您的所有 taf</string>
     <string name="watch_already_answered">已經回覆過，或已結束。</string>
@@ -153,6 +165,7 @@
     <string name="watch_signed_out_here">已在這支手錶上登出。您的手機仍保持登入。</string>
     <string name="watch_stopped_at_limit">已在 %1$s 上限停止。聽到的內容在下方。</string>
     <string name="watch_swipe_settings">向左滑動以查看它的設定</string>
+    <string name="watch_talk_line">您的聲音會經由 tafs cloud 傳送到位於歐盟的 Microsoft Azure。</string>
     <string name="watch_tap_start">輕點「開始」，然後說話。您說的話會在說話時顯示在這裡。</string>
     <string name="watch_timing">聆聽 %1$s 毫秒 · 收據 %2$s 毫秒 · 結果 %3$s 毫秒</string>
     <string name="watch_transcribing">正在您的手機上轉成文字…</string>

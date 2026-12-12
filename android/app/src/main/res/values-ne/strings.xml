@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">KIFF बाट साइन आउट भयो। फेरि साइन इन गर्नुहोस्।</string>
     <string name="error_slow_down">KIFF लाई धेरै पटक सोधियो; ढिलो गरिँदैछ।</string>
     <string name="error_youre_signed_out">तपाईं साइन आउट हुनुभएको छ। फेरि साइन इन गर्नुहोस्।</string>
+    <string name="export_device_not_saved">यो %1$s ले फाइल सुरक्षित गर्न सकेन।</string>
     <string name="export_download_about">तपाईंका च्याट र टिपोट, तपाईंका स्वीकृति र उपकरणहरू, र खाताका taf, Card र जडानमध्ये तपाईंको भूमिकाले देख्न दिने सबै, एउटै डाउनलोडमा।</string>
     <string name="export_download_failed">तपाईंको डेटा तयार गर्न सकिएन।</string>
     <string name="export_download_gone">यो डाउनलोड अब राखिएको छैन। मेरो डेटा डाउनलोड गर्नुहोस् बाट नयाँ सुरु गर्नुहोस्।</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">गोपनीयता नीति</string>
     <string name="settings_read_alerts">सूचनाका विकल्प पढ्नुहोस्</string>
     <string name="settings_refunds_answered_maria">सहायता जवाफ maria@… लाई जवाफ दिइयो</string>
+    <string name="settings_saved_signins_add">साइन-इन थप्नुहोस्</string>
+    <string name="settings_saved_signins_cleared">यो फोनको स्क्रिन लक, औँठाछाप वा अनुहार परिवर्तन भयो, त्यसैले तपाईंका सुरक्षित गरिएका साइन-इनहरू हटाइए। फोनबाट भर्न तिनलाई फेरि सुरक्षित गर्नुहोस्।</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">यो फोनमा %1$s सुरक्षित</item>
+        <item quantity="other">यो फोनमा %1$s सुरक्षित</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">तपाईंले यहाँ सुरक्षित गर्नुभएको साइन-इन यही फोनमा रहन्छ। यो कहिल्यै सर्भरमा पठाइँदैन र कहिल्यै ब्याकअपमा राखिँदैन।</string>
+    <string name="settings_saved_signins_lead_fill">तपाईंको Chrome मा कुनै taf ठ्याक्कै त्यही साइटको साइन-इनमा पुग्दा तपाईं औँठाछाप वा अनुहारले फोनबाट भर्न सक्नुहुन्छ। कुनै पनि taf ले यो सूची कहिल्यै देख्दैन।</string>
+    <string name="settings_saved_signins_lead_short">यही फोनमा मात्र। कुनै पनि taf ले यो सूची कहिल्यै देख्दैन।</string>
+    <string name="settings_saved_signins_none">अहिलेसम्म कुनै साइन-इन सुरक्षित गरिएको छैन।</string>
+    <string name="settings_saved_signins_password">पासवर्ड</string>
+    <string name="settings_saved_signins_password_hint">सुरक्षित गरेपछि यो फेरि कहिल्यै देखाइँदैन: भर्न मात्र प्रयोग हुन्छ।</string>
+    <string name="settings_saved_signins_prompt">यो साइन-इन सुरक्षित गर्नुहोस्</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s का लागि, यही फोनमा मात्र</string>
+    <string name="settings_saved_signins_remove">हटाउनुहोस्</string>
+    <string name="settings_saved_signins_remove_body">कुनै taf ले अब यो फोनबाट यसलाई भर्न सक्दैन। तपाईं यसलाई फेरि सुरक्षित गर्न सक्नुहुन्छ।</string>
+    <string name="settings_saved_signins_remove_title">%1$s को साइन-इन हटाउने हो?</string>
+    <string name="settings_saved_signins_save">सुरक्षित गर्नुहोस्</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s सुरक्षित</item>
+        <item quantity="other">%1$s सुरक्षित</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s मा सुरक्षित गरिएको</string>
+    <string name="settings_saved_signins_site">साइट</string>
+    <string name="settings_saved_signins_site_hint">%1$s मात्र। %2$s वा यसका अन्य ठेगानाहरू होइनन्।</string>
+    <string name="settings_saved_signins_site_invalid">यो फोनले भर्न सक्ने साइट होइन। Chrome मा देखिए जस्तै ठेगाना टाइप गर्नुहोस्।</string>
+    <string name="settings_saved_signins_site_replaces">तपाईंले %1$s का लागि पहिले नै साइन-इन सुरक्षित गर्नुभएको छ। यो सुरक्षित गर्दा त्यो प्रतिस्थापित हुन्छ।</string>
+    <string name="settings_saved_signins_title">सुरक्षित गरिएका साइन-इनहरू</string>
+    <string name="settings_saved_signins_username">प्रयोगकर्ता नाम वा इमेल</string>
     <string name="settings_search_time_zones">समय क्षेत्र खोज्नुहोस्</string>
     <string name="settings_show_suggestions">सुझाव देखाउनुहोस्</string>
     <string name="settings_sign_in_again_confirm_body_device">यो %1$s पहिले KIFF बाट साइन आउट हुन्छ, त्यसपछि तपाईं ब्राउजरमा फेरि साइन इन गर्नुहुन्छ।</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">यो घडीमा साइन आउट भयो। तपाईंको फोन साइन इन रहन्छ।</string>
     <string name="watch_stopped_at_limit">%1$s सीमामा रोकियो। सुनिएको तल छ।</string>
     <string name="watch_swipe_settings">यसका सेटिङका लागि बायाँतिर स्वाइप गर्नुहोस्</string>
+    <string name="watch_talk_line">तपाईंको आवाज tafs cloud हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छ।</string>
     <string name="watch_tap_start">सुरु गर्नुहोस् ट्याप गरेर बोल्नुहोस्। तपाईंले बोल्दा शब्दहरू यहाँ देखिन्छन्।</string>
     <string name="watch_timing">सुन्ने %1$s ms · रसिद %2$s ms · नतिजा %3$s ms</string>
     <string name="watch_transcribing">तपाईंको फोनमा पाठमा बदलिँदैछ…</string>

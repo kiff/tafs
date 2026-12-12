@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Կանգնեցրեք</string>
     <string name="taf_pause">Դադարեցրեք</string>
     <string name="taf_state_halted">Կանգնեցված է</string>
+    <string name="voice_bubble_label">Խոսել՝ %1$s</string>
+    <string name="voice_bubble_talk">Խոսել</string>
+    <string name="voice_call_connecting">Միանում է…</string>
+    <string name="voice_call_end_call">Ավարտել զանգը</string>
+    <string name="voice_call_ended">Զանգն ավարտվեց։</string>
+    <string name="voice_call_ended_credits">Զանգն ավարտվեց․ ձեր ձայնային րոպեներն ու կրեդիտները սպառվեցին։</string>
+    <string name="voice_call_ended_limit">Զանգը հասավ իր ժամանակի սահմանաչափին։</string>
+    <string name="voice_call_listening">Լսում է…</string>
+    <string name="voice_call_mic_refused">tafs-ը չի կարող օգտագործել խոսափողը։ Ձեր taf-ի հետ խոսելու համար թույլ տվեք այն ձեր սարքի կարգավորումներում։</string>
+    <string name="voice_call_speaking">Խոսում է…</string>
+    <string name="voice_call_thinking">Մտածում է…</string>
+    <string name="voice_minutes_out">Այսօր ձայնային րոպեներ չեն մնացել։</string>
     <string name="watch_all_chats">Բոլոր զրույցները</string>
     <string name="watch_all_your_tafs">Ձեր բոլոր taf-երը</string>
     <string name="watch_already_answered">Արդեն պատասխանել են, կամ ավարտվել է։</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Այս ժամացույցից դուրս եկաք։ Ձեր հեռախոսը մնում է մուտք գործած։</string>
     <string name="watch_stopped_at_limit">Կանգնեց %1$s սահմանին։ Լսվածը ներքևում է։</string>
     <string name="watch_swipe_settings">Սահեցրեք ձախ՝ նրա կարգավորումների համար</string>
+    <string name="watch_talk_line">Ձեր ձայնը tafs cloud-ի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։</string>
     <string name="watch_tap_start">Հպեք «Սկսել», ապա խոսեք։ Ձեր բառերը երևում են այստեղ խոսելիս։</string>
     <string name="watch_timing">Լսում %1$s մվ · անդորրագիր %2$s մվ · արդյունք %3$s մվ</string>
     <string name="watch_transcribing">Վերածվում է տեքստի ձեր հեռախոսում…</string>

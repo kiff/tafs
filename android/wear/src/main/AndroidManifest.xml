@@ -6,6 +6,9 @@
 
     <!-- Ask tafs: the watch's own speech recognizer turns words into text on the watch; only the text goes to the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Talk from the wrist (docs/watch-wear.md, Talk, off): the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile
+         data or through the phone's, with the one ticket the phone started the call with. Nothing else of the watch's goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- A result's notification, on the watch (Wear OS 4 and later ask for it). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 

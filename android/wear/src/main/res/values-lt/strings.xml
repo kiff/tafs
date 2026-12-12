@@ -51,6 +51,18 @@
     <string name="taf_halt_title">Sustabdyti</string>
     <string name="taf_pause">Pristabdyti</string>
     <string name="taf_state_halted">Sustabdyta</string>
+    <string name="voice_bubble_label">Balso skambutis: %1$s</string>
+    <string name="voice_bubble_talk">Kalbėti</string>
+    <string name="voice_call_connecting">Jungiamasi…</string>
+    <string name="voice_call_end_call">Baigti skambutį</string>
+    <string name="voice_call_ended">Skambutis baigėsi.</string>
+    <string name="voice_call_ended_credits">Skambutis baigėsi: baigėsi jūsų balso minutės ir kreditai.</string>
+    <string name="voice_call_ended_limit">Skambutis pasiekė savo laiko limitą.</string>
+    <string name="voice_call_listening">Klausosi…</string>
+    <string name="voice_call_mic_refused">tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.</string>
+    <string name="voice_call_speaking">Kalba…</string>
+    <string name="voice_call_thinking">Galvoja…</string>
+    <string name="voice_minutes_out">Šiandien balso minučių nebeliko.</string>
     <string name="watch_all_chats">Visi pokalbiai</string>
     <string name="watch_all_your_tafs">Visi jūsų taf</string>
     <string name="watch_already_answered">Jau atsakyta arba baigėsi.</string>
@@ -171,6 +183,7 @@
     <string name="watch_signed_out_here">Atsijungta šiame laikrodyje. Telefonas lieka prisijungęs.</string>
     <string name="watch_stopped_at_limit">Sustabdyta ties %1$s riba. Tai, kas išgirsta, yra žemiau.</string>
     <string name="watch_swipe_settings">Braukite kairėn – jo nustatymai</string>
+    <string name="watch_talk_line">Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje.</string>
     <string name="watch_tap_start">Palieskite „Pradėti“ ir kalbėkite. Jūsų žodžiai čia rodomi kalbant.</string>
     <string name="watch_timing">Klausymas %1$s ms · gavimas %2$s ms · rezultatas %3$s ms</string>
     <string name="watch_transcribing">Telefone verčiama tekstu…</string>

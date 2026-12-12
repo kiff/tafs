@@ -12,8 +12,8 @@ android {
     applicationId = "dev.kiff.tafs"
     minSdk = 30
     targetSdk = 37
-    versionCode = 186
-    versionName = "1.86.0"
+    versionCode = 187
+    versionName = "1.87.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -97,6 +97,7 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   // The Wear OS watch's requests (docs/watch-wear.md): the messages both apps share, and the Data Layer they arrive on.
   implementation(project(":watchlink"))
+  implementation(project(":voice"))
   implementation(libs.play.services.wearable)
   // An expedited job keeps an ask's answer for the watch, outside Firebase's few seconds (docs/watch-wear.md).
   implementation(libs.androidx.work.runtime.ktx)

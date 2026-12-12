@@ -1,5 +1,6 @@
 package bot.tafs.app.kiff
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
@@ -37,8 +38,22 @@ sealed interface RelayEvent {
   data class Ended(val reason: String) : RelayEvent
 }
 
+/**
+ * What a call's microphone, socket and player did so far, as whole numbers only: no audio and no words (the `mic` message).
+ * [processed] is 1 while the platform's echo cancelling is on; [peak] the loudest sample sent, 0 to 32768 (none while muted, as only silence is sent); the last four the
+ * voice's level while it spoke, 0 to 32768, as the relay sent it and as it played ([VoiceLoudness]).
+ */
+data class MicCounts(
+  val buffers: Long = 0, val converted: Long = 0, val failed: Long = 0, val bytes: Long = 0, val channels: Long = 0,
+  val rate: Long = 0, val sent: Long = 0, val sendFailed: Long = 0, val processed: Long = 1, val peak: Long = 0,
+  val played: Long = 0, val playDropped: Long = 0, val voiceRms: Long = 0, val voicePeak: Long = 0, val loudRms: Long = 0,
+  val loudPeak: Long = 0,
+)
+
 /** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
 object VoiceRelay {
+  private val json = Json { ignoreUnknownKeys = true }
+
   /** 16-bit PCM, mono, at 24 kHz, both ways. */
   const val SAMPLE_RATE = 24_000
 
@@ -54,12 +69,15 @@ object VoiceRelay {
    */
   const val OPEN_WITHIN_MS = 30_000L
 
+  /** How often an open call's own counts go to the relay (`mic`). */
+  const val MIC_EVERY_MS = 5_000L
+
   /** The pause before the one redial, when the first socket fails before it opens. */
   const val REDIAL_AFTER_MS = 1_000L
 
   /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at (the session ends the call on it). */
   fun read(text: String): RelayEvent? {
-    val o = runCatching { KiffClient.json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+    val o = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
     fun s(key: String) = runCatching { o[key]?.jsonPrimitive?.content }.getOrNull().orEmpty()
     return when (s("type")) {
       "state" -> s("state").takeIf { it.isNotBlank() }?.let {
@@ -91,6 +109,30 @@ object VoiceRelay {
 
   /** The person turned their microphone off ([on] true) or on again: the relay then keeps a muted call past its 30 s of quiet. */
   fun mute(on: Boolean): String = message(buildJsonObject { put("type", "mute"); put("on", on) })
+
+  /**
+   * The `mic` message: the call's own counts, each a whole number from 0 to 2^31 − 1, in the contract's keys, so the relay's
+   * end-of-call line says whether the microphone heard and sent, whether the speaker played the taf, and how loud.
+   */
+  fun mic(c: MicCounts): String = message(buildJsonObject {
+    put("type", "mic")
+    listOf(
+      "buffers" to c.buffers, "converted" to c.converted, "failed" to c.failed, "bytes" to c.bytes, "channels" to c.channels,
+      "rate" to c.rate, "sent" to c.sent, "send_failed" to c.sendFailed, "processed" to c.processed, "peak" to c.peak,
+      "played" to c.played, "play_dropped" to c.playDropped, "voice_rms" to c.voiceRms, "voice_peak" to c.voicePeak,
+      "loud_rms" to c.loudRms, "loud_peak" to c.loudPeak,
+    ).forEach { (k, v) -> put(k, v.coerceIn(0L, Int.MAX_VALUE.toLong())) }
+  })
+
+  /** The loudest of the first [length] bytes' 16-bit samples, 0 to 32768. */
+  fun loudest(pcm: ByteArray, length: Int = pcm.size): Long {
+    var top = 0
+    for (i in 0 until length / 2) {
+      val v = ((pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)).toShort().toInt()
+      top = maxOf(top, kotlin.math.abs(v))
+    }
+    return top.toLong()
+  }
 
   /** Recorded PCM as the socket takes it: frames of at most [MAX_FRAME_BYTES], each an even size (a trailing odd byte is dropped). */
   fun frames(pcm: ByteArray, length: Int = pcm.size): List<ByteArray> {

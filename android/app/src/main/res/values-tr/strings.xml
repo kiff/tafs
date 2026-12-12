@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">KIFF\'te oturum kapatıldı. Tekrar oturum açın.</string>
     <string name="error_slow_down">KIFF\'e çok sık soruldu; yavaşlanıyor.</string>
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
+    <string name="export_device_not_saved">Bu %1$s dosyaları kaydedemedi.</string>
     <string name="export_download_about">Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
     <string name="export_download_failed">Verileriniz hazırlanamadı.</string>
     <string name="export_download_gone">Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Gizlilik politikası</string>
     <string name="settings_read_alerts">Uyarı seçeneklerini oku</string>
     <string name="settings_refunds_answered_maria">Destek yanıtları yanıtlandı maria@…</string>
+    <string name="settings_saved_signins_add">Giriş bilgisi ekle</string>
+    <string name="settings_saved_signins_cleared">Bu telefonun ekran kilidi, parmak izleri veya yüzü değişti, bu yüzden kayıtlı giriş bilgileriniz kaldırıldı. Telefonunuzdan doldurmak için onları yeniden kaydedin.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Bu telefonda %1$s kayıtlı</item>
+        <item quantity="other">Bu telefonda %1$s kayıtlı</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Buraya kaydettiğiniz giriş bilgisi bu telefonda kalır. Asla bir sunucuya gönderilmez ve asla bir yedekte tutulmaz.</string>
+    <string name="settings_saved_signins_lead_fill">Bir taf Chrome\'unuzda tam o sitedeki bir girişe ulaştığında, onu telefonunuzdan parmak izinizle veya yüzünüzle doldurabilirsiniz. Hiçbir taf bu listeyi asla görmez.</string>
+    <string name="settings_saved_signins_lead_short">Yalnızca bu telefonda. Hiçbir taf bu listeyi asla görmez.</string>
+    <string name="settings_saved_signins_none">Henüz kayıtlı giriş bilgisi yok.</string>
+    <string name="settings_saved_signins_password">Parola</string>
+    <string name="settings_saved_signins_password_hint">Kaydedildikten sonra bir daha asla gösterilmez: yalnızca doldurulur.</string>
+    <string name="settings_saved_signins_prompt">Bu giriş bilgisini kaydet</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s için, yalnızca bu telefonda</string>
+    <string name="settings_saved_signins_remove">Kaldır</string>
+    <string name="settings_saved_signins_remove_body">Bir taf artık bunu bu telefondan dolduramaz. Yeniden kaydedebilirsiniz.</string>
+    <string name="settings_saved_signins_remove_title">%1$s için giriş bilgisi kaldırılsın mı?</string>
+    <string name="settings_saved_signins_save">Kaydet</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s kayıtlı</item>
+        <item quantity="other">%1$s kayıtlı</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s tarihinde kaydedildi</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Yalnızca %1$s. %2$s veya diğer adresleri değil.</string>
+    <string name="settings_saved_signins_site_invalid">Bu, bu telefonun doldurabileceği bir site değil. Adresini Chrome\'da göründüğü gibi yazın.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s için zaten bir giriş bilgisi kaydettiniz. Bunu kaydetmek onun yerini alır.</string>
+    <string name="settings_saved_signins_title">Kayıtlı giriş bilgileri</string>
+    <string name="settings_saved_signins_username">Kullanıcı adı veya e-posta</string>
     <string name="settings_search_time_zones">Saat dilimlerinde ara</string>
     <string name="settings_show_suggestions">Önerileri göster</string>
     <string name="settings_sign_in_again_confirm_body_device">Bu %1$s önce KIFF\'ten çıkış yapar, sonra tarayıcınızda tekrar oturum açarsınız.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Bu saatte oturum kapatıldı. Telefonunuzda oturum açık kalır.</string>
     <string name="watch_stopped_at_limit">%1$s sınırında durdu. Duyulanlar aşağıda.</string>
     <string name="watch_swipe_settings">Ayarları için sola kaydırın</string>
+    <string name="watch_talk_line">Sesiniz tafs cloud üzerinden AB\'deki Microsoft Azure\'a gider.</string>
     <string name="watch_tap_start">Başlat\'a dokunun, sonra konuşun. Sözleriniz konuştukça burada görünür.</string>
     <string name="watch_timing">Dinleme %1$s ms · makbuz %2$s ms · sonuç %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda metne dönüştürülüyor…</string>

@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Halt</string>
     <string name="taf_pause">Pause</string>
     <string name="taf_state_halted">Halted</string>
+    <string name="voice_bubble_label">Talk to %1$s</string>
+    <string name="voice_bubble_talk">Talk</string>
+    <string name="voice_call_connecting">Connecting…</string>
+    <string name="voice_call_end_call">End call</string>
+    <string name="voice_call_ended">The call ended.</string>
+    <string name="voice_call_ended_credits">The call ended: your voice minutes and credits ran out.</string>
+    <string name="voice_call_ended_limit">The call reached its time limit.</string>
+    <string name="voice_call_listening">Listening…</string>
+    <string name="voice_call_mic_refused">tafs can\'t use the microphone. To talk to your taf, allow it in your device\'s settings.</string>
+    <string name="voice_call_speaking">Speaking…</string>
+    <string name="voice_call_thinking">Thinking…</string>
+    <string name="voice_minutes_out">No voice minutes left today.</string>
     <string name="watch_all_chats">All chats</string>
     <string name="watch_all_your_tafs">All your tafs</string>
     <string name="watch_already_answered">Already answered, or it ended.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Signed out on this watch. Your phone stays signed in.</string>
     <string name="watch_stopped_at_limit">Stopped at the %1$s limit. What was heard is below.</string>
     <string name="watch_swipe_settings">Swipe left for its settings</string>
+    <string name="watch_talk_line">Your voice goes through tafs cloud to Microsoft Azure in the EU.</string>
     <string name="watch_tap_start">Tap Start, then speak. Your words show here as you talk.</string>
     <string name="watch_timing">Listen %1$s ms · receipt %2$s ms · result %3$s ms</string>
     <string name="watch_transcribing">Turning it into text on your phone…</string>

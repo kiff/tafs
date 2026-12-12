@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Спиране</string>
     <string name="taf_pause">Пауза</string>
     <string name="taf_state_halted">Спряно</string>
+    <string name="voice_bubble_label">Говорете с %1$s</string>
+    <string name="voice_bubble_talk">Разговор</string>
+    <string name="voice_call_connecting">Свързване…</string>
+    <string name="voice_call_end_call">Край на разговора</string>
+    <string name="voice_call_ended">Разговорът приключи.</string>
+    <string name="voice_call_ended_credits">Разговорът приключи: гласовите ви минути и кредити свършиха.</string>
+    <string name="voice_call_ended_limit">Разговорът достигна лимита си на време.</string>
+    <string name="voice_call_listening">Слуша…</string>
+    <string name="voice_call_mic_refused">tafs не може да използва микрофона. За да говорите с вашия taf, разрешете го в настройките на устройството си.</string>
+    <string name="voice_call_speaking">Говори…</string>
+    <string name="voice_call_thinking">Мисли…</string>
+    <string name="voice_minutes_out">Днес не остават гласови минути.</string>
     <string name="watch_all_chats">Всички чатове</string>
     <string name="watch_all_your_tafs">Всички ваши tafs</string>
     <string name="watch_already_answered">Вече е отговорено или е приключило.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Излязохте на този часовник. Телефонът ви остава влязъл.</string>
     <string name="watch_stopped_at_limit">Спряно при лимита от %1$s. Чутото е по-долу.</string>
     <string name="watch_swipe_settings">Плъзнете наляво за настройките му</string>
+    <string name="watch_talk_line">Гласът ви минава през tafs cloud до Microsoft Azure в ЕС.</string>
     <string name="watch_tap_start">Докоснете „Старт“ и говорете. Думите ви се появяват тук, докато говорите.</string>
     <string name="watch_timing">Слушане %1$s ms · разписка %2$s ms · резултат %3$s ms</string>
     <string name="watch_transcribing">Превръщане в текст на телефона ви…</string>

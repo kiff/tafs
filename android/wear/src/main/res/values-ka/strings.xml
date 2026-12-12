@@ -49,6 +49,18 @@
     <string name="taf_halt_title">გააჩერეთ</string>
     <string name="taf_pause">დააპაუზეთ</string>
     <string name="taf_state_halted">გაჩერებულია</string>
+    <string name="voice_bubble_label">საუბარი: %1$s</string>
+    <string name="voice_bubble_talk">საუბარი</string>
+    <string name="voice_call_connecting">უკავშირდება…</string>
+    <string name="voice_call_end_call">ზარის დასრულება</string>
+    <string name="voice_call_ended">ზარი დასრულდა.</string>
+    <string name="voice_call_ended_credits">ზარი დასრულდა: თქვენი ხმოვანი წუთები და კრედიტები ამოიწურა.</string>
+    <string name="voice_call_ended_limit">ზარმა თავის დროის ლიმიტს მიაღწია.</string>
+    <string name="voice_call_listening">უსმენს…</string>
+    <string name="voice_call_mic_refused">tafs-ს არ შეუძლია მიკროფონის გამოყენება. თქვენს taf-თან სასაუბროდ, დაუშვით ის მოწყობილობის პარამეტრებში.</string>
+    <string name="voice_call_speaking">საუბრობს…</string>
+    <string name="voice_call_thinking">ფიქრობს…</string>
+    <string name="voice_minutes_out">დღეს ხმოვანი წუთები აღარ დარჩა.</string>
     <string name="watch_all_chats">ყველა ჩატი</string>
     <string name="watch_all_your_tafs">თქვენი ყველა taf</string>
     <string name="watch_already_answered">უკვე უპასუხეს, ან დასრულდა.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">ამ საათზე გამოხვედით. თქვენი ტელეფონი შესული რჩება.</string>
     <string name="watch_stopped_at_limit">შეჩერდა %1$s ლიმიტზე. მოსმენილი ქვემოთაა.</string>
     <string name="watch_swipe_settings">გადაიტანეთ მარცხნივ მისი პარამეტრებისთვის</string>
+    <string name="watch_talk_line">თქვენი ხმა tafs cloud-ის გავლით იგზავნება Microsoft Azure-ში ევროკავშირში.</string>
     <string name="watch_tap_start">შეეხეთ „დაწყებას“, შემდეგ ისაუბრეთ. თქვენი სიტყვები აქ ჩანს საუბრისას.</string>
     <string name="watch_timing">მოსმენა %1$s მწ · ქვითარი %2$s მწ · შედეგი %3$s მწ</string>
     <string name="watch_transcribing">იქცევა ტექსტად თქვენს ტელეფონზე…</string>

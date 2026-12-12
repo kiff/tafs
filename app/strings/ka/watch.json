@@ -109,6 +109,7 @@
   "watch.signed_out_here": "ამ საათზე გამოხვედით. თქვენი ტელეფონი შესული რჩება.",
   "watch.stopped_at_limit": "შეჩერდა {limit} ლიმიტზე. მოსმენილი ქვემოთაა.",
   "watch.swipe_settings": "გადაიტანეთ მარცხნივ მისი პარამეტრებისთვის",
+  "watch.talk_line": "თქვენი ხმა tafs cloud-ის გავლით იგზავნება Microsoft Azure-ში ევროკავშირში.",
   "watch.tap_start": "შეეხეთ „დაწყებას“, შემდეგ ისაუბრეთ. თქვენი სიტყვები აქ ჩანს საუბრისას.",
   "watch.timing": "მოსმენა {listen} მწ · ქვითარი {receipt} მწ · შედეგი {result} მწ",
   "watch.transcribing": "იქცევა ტექსტად თქვენს ტელეფონზე…",

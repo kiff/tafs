@@ -32,12 +32,13 @@ class WearRelayService : WearableListenerService() {
     val failed = { WatchLink.encodeReply(bot.tafs.watchlink.WatchReply.Failed(bot.tafs.app.model.Words.Watch.openOnPhone)) }
     scope.launch {
       // Only a watch connected to this phone now: the Data Layer names the node it came from, and it must be one of them.
-      val connected = runCatching { Wearable.getNodeClient(this@WearRelayService).connectedNodes.await().any { it.id == nodeId } }.getOrDefault(false)
+      val node = runCatching { Wearable.getNodeClient(this@WearRelayService).connectedNodes.await().firstOrNull { it.id == nodeId } }.getOrNull()
+      val connected = node != null
       // Not connected now is answered as a path this phone doesn't serve: the watch's words are the same (Open on phone), and
       // a new reason would be one an older watch can't read. In logs, UNKNOWN_PATH from here means "not a connected node".
       val (reply, mark) = if (!connected) bot.tafs.watchlink.WatchReply.Refused(bot.tafs.watchlink.NotAccepted.UNKNOWN_PATH) to null
       else runCatching {
-        WatchRelay(model = { app.restoredModel(onScreen = false) }, floor = floor, voice = voice(), transcriber = OnDeviceTranscriber(applicationContext), background = app.background, chats = app.watchChats)
+        WatchRelay(model = { app.restoredModel(onScreen = false) }, floor = floor, voice = voice(), transcriber = OnDeviceTranscriber(applicationContext), background = app.background, chats = app.watchChats, near = node?.isNearby == true)
           .answerMarked(path, request)
       }
         .getOrElse { bot.tafs.watchlink.WatchReply.Failed(bot.tafs.app.model.Words.Watch.openOnPhone) to null }
