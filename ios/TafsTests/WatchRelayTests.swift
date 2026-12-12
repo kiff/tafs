@@ -79,7 +79,14 @@ final class WatchRelayTests: XCTestCase {
             return WatchAccount(email: "owner@example.com", account: "Shop", plan: "Starter")
         }
         /// Nothing was read, refused, halted or sent to Coach.
-        var untouched: Bool { reads == 0 && refused.isEmpty && halted.isEmpty && coached.isEmpty }
+        var untouched: Bool { reads == 0 && refused.isEmpty && halted.isEmpty && coached.isEmpty && called.isEmpty }
+        /// The tafs a call was started for from the wrist.
+        var called: [String] = []
+        func voiceStart(taf: String) async -> WatchReply {
+            called.append(taf)
+            return KeptWatchReading.voiceReply(VoiceStart(call: "call_1", url: "wss://voice.test/v1/call", ticket: "tk_secret",
+                                                          voiceSession: "vs_secret", maxSeconds: 600))
+        }
     }
 
     private func send(_ request: WatchRequest, reading: Reading) async -> WatchReply {
@@ -236,6 +243,69 @@ final class WatchRelayTests: XCTestCase {
         XCTAssertFalse(WatchRequest.Kind.needsYou.carriesMark)
         XCTAssertFalse(WatchRequest.Kind.transcribe.carriesMark)
         XCTAssertTrue([WatchRequest.Kind.refuse, .halt, .haltAll, .coach, .coachSend, .inboxMark].allSatisfy(\.carriesMark))
+    }
+
+    /// Talk from the wrist (`design/watch-talk-mockup`, phone near): a call is the person's act, so it goes only under this
+    /// sign-in's mark, only for a named taf, and the answer is that one call's ticket.
+    func testAWristCallGoesOnlyUnderThisSignInsMarkAndAnswersOneCall() async {
+        WatchRelay.talkOnForTests = true
+        defer { WatchRelay.talkOnForTests = false }
+        let reading = Reading(at: now)
+        let mark = WatchMark.make()
+        reading.mark = mark
+        XCTAssertTrue(WatchRequest.Kind.voiceStart.carriesMark)
+        let none = await send(WatchRequest(.voiceStart, made: now), reading: reading)
+        XCTAssertEqual(none.outcome, .refused, "no taf named: nothing")
+        var other = WatchRequest(.voiceStart, made: now, taf: "taf_cloud_1")
+        other.mark = WatchMark.make()
+        let refused = await send(other, reading: reading)
+        XCTAssertEqual(refused.outcome, .signedOut)
+        XCTAssertTrue(reading.called.isEmpty, "no call under another sign-in")
+        var mine = WatchRequest(.voiceStart, made: now, taf: "taf_cloud_1")
+        mine.mark = mark
+        let reply = await send(mine, reading: reading)
+        XCTAssertEqual(reading.called, ["taf_cloud_1"])
+        XCTAssertEqual(reply.outcome, .ok)
+        XCTAssertEqual(reply.voiceCall?.call, "call_1")
+        XCTAssertEqual(reply.mark, mark)
+        var late = WatchRequest(.voiceStart, made: now.addingTimeInterval(-3600), taf: "taf_cloud_1")
+        late.mark = mark
+        let stale = await send(late, reading: reading)
+        XCTAssertEqual(stale.outcome, .stale, "a call asked for long ago is never started late")
+        XCTAssertEqual(reading.called.count, 1)
+    }
+
+    /// Talk from the wrist is off until the voice DPIA names the watch: the phone starts no call for it, whatever it asks.
+    func testWhileWristTalkIsOffThePhoneStartsNoCall() async {
+        XCTAssertFalse(WatchTalkSwitch.on, "off until the owner signs the DPIA's watch amendment")
+        let reading = Reading(at: now)
+        let reply = await send(WatchRequest(.voiceStart, made: now, taf: "taf_cloud_1"), reading: reading)
+        XCTAssertEqual(reply.outcome, .notYet)
+        XCTAssertTrue(reading.called.isEmpty)
+        let page = try? String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("TafsWatch/TafPage.swift"), encoding: .utf8)
+        XCTAssertTrue(page?.contains("if WatchTalkSwitch.on, !page.halted { WatchTalkButton(") == true, "and the watch draws no Talk")
+    }
+
+    /// What goes to the wrist from a call's start: the relay's address, the ticket, the call's session and its limit, nothing
+    /// else, and never the ticket or session in a description; a start that can't be dialled goes as a failure.
+    func testTheWristGetsOnlyTheRelaysPartOfAStart() throws {
+        let start = VoiceStart(call: "call_1", url: "wss://voice.test/v1/call", ticket: "tk_secret", voiceSession: "vs_secret",
+                               maxSeconds: 600, dayLeftSeconds: 1800)
+        let reply = KeptWatchReading.voiceReply(start)
+        XCTAssertEqual(reply.outcome, .ok)
+        let call = try XCTUnwrap(reply.voiceCall)
+        let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(call)) as? [String: Any]).keys
+        XCTAssertEqual(Set(keys), ["call", "url", "ticket", "voice_session", "max_seconds"])
+        XCTAssertFalse(call.description.contains("tk_secret") || call.description.contains("vs_secret"))
+        XCTAssertEqual(KeptWatchReading.voiceReply(VoiceStart(call: "c", url: "https://voice.test", ticket: "t", voiceSession: "v",
+                                                              maxSeconds: 600)).outcome, .failed, "only a wss:// relay is dialled")
+        XCTAssertEqual(KeptWatchReading.voiceReply(VoiceStart(call: "c", url: "wss://voice.test", ticket: "", voiceSession: "v",
+                                                              maxSeconds: 600)).outcome, .failed)
+        XCTAssertNil(KeptWatchReading.voiceReply(VoiceStart()).voiceCall)
+        // Round trip, as the link carries it.
+        let back = try JSONDecoder().decode(WatchReply.self, from: JSONEncoder().encode(reply))
+        XCTAssertEqual(back.voiceCall, call)
     }
 
     /// The phone's mark: new at each sign-in, made for a session from before marks, gone at sign-out, and never anything

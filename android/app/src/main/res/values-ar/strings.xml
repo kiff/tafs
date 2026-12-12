@@ -906,7 +906,7 @@
     <string name="chrome_replace_title">يستبدل</string>
     <string name="chrome_replace_unpairs">يُلغى إقران %1$s بمجرد إقران هذا.</string>
     <string name="chrome_shot_failed">تعذّر تحميل الصورة.</string>
-    <string name="chrome_shot_kept">تُحفظ ٣٠ يومًا ثم تُحذف.</string>
+    <string name="chrome_shot_kept">تُحفظ 30 يومًا ثم تُحذف.</string>
     <string name="chrome_shot_none">لا توجد صورة محفوظة لهذه الخطوة.</string>
     <string name="chrome_shot_open">عرض الصفحة قبل هذه الخطوة</string>
     <string name="chrome_shot_title">قبل هذه الخطوة</string>
@@ -1770,15 +1770,18 @@
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
+    <string name="export_download_gone">لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي».</string>
     <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
     <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة.</string>
+    <string name="export_download_not_saved">لم يتم حفظ بياناتك: تعذّر على هذا الجهاز (%1$s) حفظ الملف. حرّر بعض المساحة أو اختر مكانًا آخر، ثم حاول مرة أخرى.</string>
     <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
     <string name="export_download_ready">جاهز · %1$s</string>
     <string name="export_download_row">تنزيل بياناتي</string>
+    <string name="export_download_stopped">لم يتم تنزيل بياناتك. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="export_kiff_export">الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$s.</string>
     <string name="export_not_exported">لم يتم تصدير محادثاتك. %1$s</string>
     <string name="export_not_offered">تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.</string>
-    <string name="export_own_chats_each_taf_coach">محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك، كملف مقروء وبصيغة JSON. لا يستطيع تصديرها غيرك.</string>
+    <string name="export_own_chats_each_taf_coach">محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك. ومعها ما تُبقيه tafs محدّثًا ويمكنك رؤيته، مثل حجز أو عرض سعر، ولكل taf تديره، الحالات التي احتفظت بها أبوابه. كل ذلك كملف مقروء وبصيغة JSON. لا يستطيع تصدير محادثاتك غيرك.</string>
     <string name="export_preparing">جارٍ تجهيز محادثاتك…</string>
     <string name="export_ready_share_again">جاهز: %1$s. شارك مرة أخرى</string>
     <string name="export_row">تصدير محادثاتي</string>
@@ -2854,6 +2857,8 @@
     <string name="settings_delete_account_connections_left">حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. %1$s</string>
     <string name="settings_delete_account_deleting">جارٍ الحذف…</string>
     <string name="settings_delete_account_download_first">لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل.</string>
+    <string name="settings_delete_account_elsewhere">لا يحذف هذا الـMac الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك.</string>
+    <string name="settings_delete_account_elsewhere_computer">لا يحذف هذا الحاسوب الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك.</string>
     <string name="settings_delete_account_export_first">لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.</string>
     <string name="settings_delete_account_goes_cards">الـ Cards والمفاتيح</string>
     <string name="settings_delete_account_goes_records">سجلات KIFF، بعد 30 يومًا</string>

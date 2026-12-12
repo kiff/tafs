@@ -1,0 +1,1 @@
+- **The public-text check finds a name inside a longer hyphenated word** (scripts): "<name>-like" or "pre-<name>" is that name, as a file's path already was, so text that passes the check here isn't refused later for the same word.

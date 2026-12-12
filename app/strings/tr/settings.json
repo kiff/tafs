@@ -16,6 +16,8 @@
   "settings.delete_account.connections_left": "tafs'larınız silindi ama bağlantılarınız henüz silinmedi. {why}",
   "settings.delete_account.deleting": "Siliniyor…",
   "settings.delete_account.download_first": "Hesap silindikten sonra verileriniz indirilemez. Bu indirmede olmayan her şey için kiff.dev/privacy adresindeki gizlilik iletişim adresine yazın.",
+  "settings.delete_account.elsewhere": "Bu Mac hesap silmez. Hesabınızı silmek için tafs'ı telefonunuzda, iPad'inizde ya da bir Windows bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz.",
+  "settings.delete_account.elsewhere_computer": "Bu bilgisayar hesap silmez. Hesabınızı silmek için tafs'ı telefonunuzda, iPad'inizde ya da bir Windows bilgisayarda açın, ardından: Hesap › Hesabı sil. Orada önce verilerinizin bir kopyasını kaydedebilirsiniz.",
   "settings.delete_account.export_first": "Hesap silindikten sonra sohbetleriniz ve notlarınız dışa aktarılamaz.",
   "settings.delete_account.goes_cards": "Card'lar ve anahtarlar",
   "settings.delete_account.goes_records": "KIFF kayıtları, 30 gün sonra",

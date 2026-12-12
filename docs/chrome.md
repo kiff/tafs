@@ -450,7 +450,8 @@ error = {code, detail?}      // detail never carries page text
     and in the page any card field on it counts as paying, in the field's own form or in none (a typed Enter is
     refused wherever `press Enter` would be, and on a page that takes a card). It's never typed as a character, which the
     field would drop. A line break anywhere else in a
-    one-line field is refused (`bad_step`). A text area keeps it as text.
+    one-line field is refused (`bad_step`). A text area keeps it as text: its keys go as the character (`\n`), never as
+    `Enter`, so the step submits nothing and runs under the fence, as any fill there does.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
@@ -960,7 +961,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
      with `aria-haspopup` only with no price and no write's markup, and controlling no form, submit or dialog;
   3. `act: "page"`: a pagination control that is a link (as in 1), or a button **outside any form** whose markup says it
      only shows what's already on the page: a tab of a `tablist` with its `tabpanel`, or a disclosure
-     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog. A plain
+     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog (an
+     `aria-controls` id is looked up in the element's own root first, so a disclosure inside an open shadow root, a help
+     page's question built as a web component, finds its part). A plain
      "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
 - **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
   refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
@@ -1061,7 +1064,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
     `type=submit`, an `<input type=submit>` or `type=image`, inside the form or naming it with `form=`), or a control
     whose own words are a refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in,
     send, book…), whatever its type;
-  - any `press` of Enter, and a line break typed key by key;
+  - any `press` of Enter, and a line break typed key by key into a one-line field (in a textarea it's text, typed as
+    the character it is, so a step there leaves `submits` out);
   - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
     birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request
     would carry it. A search or filter box isn't one.

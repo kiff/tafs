@@ -83,11 +83,11 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, PairError, subscribeOf } from "./doors/install-door.js";
+import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
@@ -238,6 +238,8 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/tafs/{id}/versions/{n}/trial  {input?}: a trial of version n, its writes decided by KIFF, nothing sent
  *   GET  /v1/tafs/{id}/trials/{run}     a trial so far: its run and what KIFF decided for each write
  *   POST /v1/tafs/{id}/versions/{n}/live   make version n live, once its Card revision is confirmed in KIFF
+ *   POST /v1/tafs/{id}/versions/{n}/door   {door: {grant, channel, subscribe, …}}: the live version's Slack door set up again
+ *                                         (door_missing, subscription_missing), the same signed pair as an install's, nothing else changed
  *   POST /v1/tafs/{id}/versions/{n}/try    the KIFF draft to confirm as version n's trial Card (kiff/tafs#173)
  *   PUT  /v1/tafs/{id}/trial            {n, draft}: open the trial, once KIFF has that draft trying
  *   GET  /v1/tafs/{id}/trial            the open trial, or none
@@ -274,6 +276,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *                                       or {kind: "api", draft_id, draft}: a door from another application and its first key, signed, from the draft Coach made and tafs cloud keeps, once (TAFS_API_DOORS)
  *   PATCH /v1/tafs/{id}/doors/{door}    {open}
  *   DELETE /v1/tafs/{id}/doors/{door}
+ *   POST /v1/tafs/{id}/doors/{door}/check  a Slack door made at install: whether its Slack app is in the channel now (Check again)
  *   POST /v1/tafs/{id}/doors/{door}/keys  {id, name?}: pair a sender; an api door's: {name}, a new key, signed (its DELETE revokes, signed)
  *   DELETE /v1/tafs/{id}/doors/{door}/keys/{key}
  *   POST /v1/tafs/{id}/doors/knocks/{knock}  {action: do | pair | ignore, say?}
@@ -4037,6 +4040,13 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const kept = deps.coach ? await deps.coach.get(continuedKey(me.tenantID, r!.session.id)).catch(() => undefined) as { at?: unknown } | undefined : undefined;
     return [r!.session.id, typeof kept?.at === "string" ? kept.at : undefined] as const;
   })));
+  // A run's line before its tool calls is a note while the run still goes: only its status says whether it's the run's
+  // message. Asked once for the whole read, for at most NOTE_STATUS_READS runs (noteStatusReads), whatever it holds.
+  const going = new Set<string>();
+  await Promise.all([...noteStatusReads(read.flatMap((r) => (r ? [r.events] : [])))].map(async (run) => {
+    const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
+    if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
+  }));
   for (const r of read) {
     if (!r) continue;
     agreements.set(r.session.id, rulesAgreement(r.events));
@@ -4070,7 +4080,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }));
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
-    const lines = preToolLines(r.events);
+    // A run still working may yet answer: only its status says whether a note its calls followed is its message.
+    const lines = preToolLines(r.events, going);
     for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
     // the tools it called, in order, and when it last wrote. The app's live block sits there too,
@@ -5179,9 +5190,17 @@ async function refuseSplitApprovals(event: HTTPEvent, me: KIFFIdentity, taf: Taf
 const PRECHECK_KEPT_MS = 24 * 3600_000;
 /** How long the chat's read waits for the check: past it, the card is drawn as before, and the tap checks again. */
 const PRECHECK_MS = 2500;
+/** A card's showing: its id, then the run and the place in the chat it was shown at. */
+const showingOf = (component: string, c: ThreadComponent): string => `${component}#${c.run}#${c.seq}`;
+/**
+ * Per draft version and the card's showing (its chat, id, run and place in it): never the draft alone. Coach shows a new
+ * approval over the same draft once the owner has answered what the check asked (agreed to the rules, say), and the
+ * check reads that answer, so a showing is checked afresh. Keyed by the draft alone, the refusal kept from the first
+ * showing was drawn on the next one, and Coach was told nothing: the phone had nothing to approve, and Coach waited.
+ */
 const precheckKeys = {
-  claim: (tenant: string, draft: string, version: string) => `${tenant}#draft-precheck#${draft}#${version}`,
-  told: (tenant: string, draft: string, version: string) => `${tenant}#draft-precheck-told#${draft}#${version}`,
+  claim: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck#${draft}#${version}#${session}#${showing}`,
+  told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
 };
 /** A refusal Coach was told on a chat's read: its answer, so every phone draws the card as answered. */
 interface PrecheckTold { answer: string; at: string; note?: string }
@@ -5229,10 +5248,11 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
  * approved a Card that Approve then refused, and approved the redraft, two Card approvals for one app). The check is
  * Approve's own (approval.ts checkDraft), read with this phone's planque proof and the grants the read has already. A
  * refusal a new draft mends (REDRAFT_CODES) is Coach's to hear now, as the person's answer to the card, as a tap would
- * have given it: the card is drawn answered, never with Approve, and Coach drafts again. Once per draft version, across
- * phones and reads (a claim, then the answer kept). Anything else draws the card as before, and the tap checks it again:
+ * have given it: the card is drawn answered, never with Approve, and Coach drafts again. Once per draft version and showing,
+ * across phones and reads (a claim, then the answer kept). Anything else draws the card as before, and the tap checks it again:
  * a draft that passes, a refusal Coach can't mend with a redraft, a read past its time, or a person whose role can't
  * manage Cards or who hasn't agreed to AI use (Coach would take a turn on the answer). The log has the code only.
+ * Once per showing of the card, too: an approval shown again over the same draft is checked afresh (precheckKeys).
  */
 async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, ask: { grant: string; draft: string; version: string },
   grants: Awaited<ReturnType<typeof readGrants>>, deps: Deps, noApp = false): Promise<CardAnswer | undefined> {
@@ -5243,8 +5263,8 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   const lang = langOf(event);
   const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
-  const claim = precheckKeys.claim(me.tenantID, ask.draft, ask.version);
-  const toldKey = precheckKeys.told(me.tenantID, ask.draft, ask.version);
+  const claim = precheckKeys.claim(me.tenantID, ask.draft, ask.version, c.session, showingOf(component, c));
+  const toldKey = precheckKeys.told(me.tenantID, ask.draft, ask.version, c.session, showingOf(component, c));
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
   if (!(await deps.coach.once(claim, kept).catch(() => false))) {
     // Checked already (another phone, an earlier read), or being checked: drawn answered once Coach was told.
@@ -5343,9 +5363,15 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
   return shown(told);
 }
 
+/**
+ * Keyed by the card's showing (its id, run and place in the chat), never its id alone: Coach names its cards and may show
+ * one again under the same id after it was answered, and that showing is a new card (threadItems). Keyed by the id, the
+ * claim the first showing took would draw the next one answered with the first one's "Rules first", and tell Coach
+ * nothing, as the precheck's draft-only key did (precheckKeys).
+ */
 const rulesFirstKeys = {
-  claim: (tenant: string, session: string, component: string) => `${tenant}#rules-first#${session}#${component}`,
-  told: (tenant: string, session: string, component: string) => `${tenant}#rules-first-told#${session}#${component}`,
+  claim: (tenant: string, session: string, showing: string) => `${tenant}#rules-first#${session}#${showing}`,
+  told: (tenant: string, session: string, showing: string) => `${tenant}#rules-first-told#${session}#${showing}`,
 };
 
 /**
@@ -5355,6 +5381,7 @@ const rulesFirstKeys = {
  * the chat already read, so a slow read of the draft can't let the card through (22 Nov: no precheck line, the card drawn
  * with Approve, the tap refused). Once per card, across phones and reads (a claim, then the answer kept), as the precheck
  * is; a person whose role can't manage Cards or who hasn't agreed to AI use sees the card as before, and the tap refuses it.
+ * A card shown again under the same id is another card: checked afresh, and Coach told again (rulesFirstKeys).
  */
 async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, notice: string, grant: ApprovalGrant, deps: Deps): Promise<CardAnswer | undefined> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
@@ -5364,8 +5391,8 @@ async function rulesFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Threa
   const lang = langOf(event);
   const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
-  const claim = rulesFirstKeys.claim(me.tenantID, c.session, component);
-  const toldKey = rulesFirstKeys.told(me.tenantID, c.session, component);
+  const claim = rulesFirstKeys.claim(me.tenantID, c.session, showingOf(component, c));
+  const toldKey = rulesFirstKeys.told(me.tenantID, c.session, showingOf(component, c));
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
   if (!(await deps.coach.once(claim, kept).catch(() => false))) {
     const told = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
@@ -5798,7 +5825,7 @@ export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<s
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
     const listed = await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, EXPORT.sessionsPerTaf, mine, true));
     // An export is complete or it isn't given: a list at the cap may have left chats out.
-    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`);
+    if (listed.length >= EXPORT.sessionsPerTaf) throw new HTTPError(503, `more than ${EXPORT.sessionsPerTaf} chats with one taf to export at once; ask KIFF's support`, { code: "export_too_many_chats" });
     const sessions = listed.filter((s): s is Session & { kind: "chat" | "trial" } => (s.kind === "chat" || s.kind === "trial") && s.owner === mine);
     // The taf's items as kept, each with its earlier versions, only for someone who can list the taf (its page's gate,
     // as itemsRoute has it): never a taf the person can't open. One written while the taf could read someone else's
@@ -7561,6 +7588,19 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await tellCoachLive(me, taf, n, deps);
     return { live: n, went_back: true };
   }
+  if (sub === "door") {
+    // Setup's step for a Slack door whose links stopped short (door_missing, subscription_missing): the same signed pair
+    // as an install's, for the live version, with nothing else changed: no new version, no switch, no Cards. Checked as
+    // the install checks it (the pair, this request's signature as the person's approval key, the taf's own Slack bot,
+    // the channel free), then planque's subscription forwarded and the door made or mended.
+    approvingSession(event, me, "door");
+    if (!version.live) throw new HTTPError(409, "set up the door of the version that's live", { code: "door_not_live_version" });
+    if (parseBody(event).door === undefined) throw new HTTPError(400, "say the door: {door: {grant, channel, subscribe}}", { code: "door_pair_invalid" });
+    const pair = await doorPairChecked(event, me, taf, n, deps, true);
+    const door = await doorAtInstall(event, me, taf, pair!.pair, pair!.grants, deps);
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    return { live: n, door };
+  }
   if (sub === "live") {
     approvingSession(event, me, "live");
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
@@ -8251,7 +8291,7 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
  * connection (subscribeOf); the connection is this taf's own Slack bot, as planque lists it with the phone's read proof;
  * and KIFF says the install's signature is this person's approval key. Undefined for an install with no door.
  */
-async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
+async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, repair = false): Promise<{ pair: DoorPair; grants: ApprovalGrant[] } | undefined> {
   const body = parseBody(event);
   if (body.door === undefined) return undefined;
   if (!deps.planqueBase || !deps.doors) throw new HTTPError(503, "Connect apps isn't set up here");
@@ -8285,7 +8325,7 @@ async function doorPairChecked(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
       if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
       return approvalFailure(err);
     });
-    console.log(JSON.stringify({ event: "version_install", signed: true, door: true, taf: taf.id, n }));
+    console.log(JSON.stringify({ event: repair ? "door_set_up_again" : "version_install", signed: true, door: true, taf: taf.id, n }));
     return { pair, grants };
   } catch (err) {
     if (err instanceof PairError) {
@@ -10871,6 +10911,8 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
+  // Export my chats past its cap: what happened and what to do, in the person's words, so no app says "check your connection".
+  if (code === "export_too_many_chats") return { ...err.extra, words: wordsIn(langOf(event)).chats_export_too_many };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
   // A voice call's start says its own sentence for it (voice.ts, `line`): a call's no_plan is said as a call's, never as the runs'.
   if (typeof err.extra?.line === "string") return { ...err.extra, words: err.extra.line };
@@ -11061,7 +11103,7 @@ export function heldLine(text: string): boolean {
  * `tool_call` events only until the run ends, and its `called` ones after. Either one follows a note, so a run read
  * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat).
  */
-export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
   const pending = new Map<string, string>(); // run → its latest message, while nothing has followed it
   const called = new Map<string, string[]>(); // run → messages its calls followed, nothing shown since
@@ -11080,8 +11122,51 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     const text = (e.body as { text?: unknown } | undefined)?.text;
     if (e.kind === "agent_message" && typeof text === "string" && text.trim()) pending.set(e.run, `${e.run}.${e.seq}`);
   }
-  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out).
+  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
+  // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
+  // still working (`going`) may yet write its answer, so its note is a note: a thread read mid-run never shows it as a
+  // message (a test on Android, 12 Dec: "Monday is 2026-12-14." between "Create item" and the answer).
+  for (const [run, ids] of called) if (going.has(run)) for (const id of ids) out.add(id);
   return out;
+}
+
+/** How many runs one thread read asks kiff/agents about, across every session it reads: the newest that may still be going. */
+export const NOTE_STATUS_READS = 5;
+
+type NoteEvent = { run: string; seq: number; kind: string; time?: string; body?: unknown };
+
+/**
+ * The runs whose last words are a note their calls followed, with nothing after, and that may still be going: the only
+ * ones whose status decides it, newest first. A run's calls are `tool_call` events only until it ends (`called` after),
+ * so a run whose calls are all `called` has ended, and its note is its message with no read.
+ */
+export function trailingNoteRuns(events: ReadonlyArray<NoteEvent>): string[] {
+  // A note that counts as one only when its run is still going: the difference between every run going and none.
+  const kept = preToolLines(events);
+  const last = new Map<string, number>(); // run → where its latest tool_call is, for a run with one
+  events.forEach((e, i) => { if (e.kind === "tool_call") last.set(e.run, i); });
+  const runs = new Set<string>();
+  for (const id of preToolLines(events, new Set(events.map((e) => e.run)))) {
+    const run = id.slice(0, id.lastIndexOf("."));
+    if (!kept.has(id) && last.has(run)) runs.add(run);
+  }
+  return [...runs].sort((a, b) => last.get(b)! - last.get(a)!);
+}
+
+/**
+ * Which runs one thread read asks about, across every session it reads: at most NOTE_STATUS_READS in all, the newest
+ * by their latest call. An older one keeps today's answer, its note as its message.
+ */
+export function noteStatusReads(sessions: ReadonlyArray<ReadonlyArray<NoteEvent>>): Set<string> {
+  const at = (events: ReadonlyArray<NoteEvent>, run: string) => {
+    let t = -Infinity;
+    for (const e of events) if (e.run === run && e.kind === "tool_call") t = Math.max(t, Date.parse(e.time ?? "") || -Infinity);
+    return t;
+  };
+  const all = sessions.flatMap((events, s) => trailingNoteRuns(events).map((run, i) => ({ run, at: at(events, run), s, i })));
+  // Newest call first; with no readable time, a session's own order (its newest first).
+  all.sort((a, b) => (b.at - a.at) || (a.s - b.s) || (a.i - b.i));
+  return new Set(all.slice(0, NOTE_STATUS_READS).map((x) => x.run));
 }
 
 /**
@@ -11346,8 +11431,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
-    const failed = plain ? { failed: true as const, why: plain } : failedStep(r.text);
-    keepWhy(id, failed.why, plain ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
+    // A step planque refused because the person's paired Chrome isn't connected, with nothing sent: by planque's code,
+    // which KIFF's gateway passes on only for a planque connection's own refusal (never a vendor's or a page's words),
+    // the step says tafs cloud's line for the person; planque's own, written for the taf, is kept for Coach and the log.
+    const chromeOff = r.code === CHROME_OFFLINE ? wordsIn(lang).step_chrome_offline : undefined;
+    const failed = chromeOff ? { failed: true as const, why: chromeOff } : plain ? { failed: true as const, why: plain } : failedStep(r.text);
+    keepWhy(id, failed.why, plain || chromeOff ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
     const event = sse("step", { call_id: id, status, ...failed });
     if (!id) return event;
     heldFailures.set(id, event);
@@ -16430,6 +16519,20 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
+  if (parts.length === 6 && method === "POST" && a && b === "check") {
+    // Setup's Check again on a Slack door made at install: whether the Slack app is in the channel now, read from planque's
+    // channel list with the phone's read proof, so the person needn't wait for a message to find out. It changes only the
+    // door's link, never the door, its subscription or anything signed.
+    const door = (await doorsOf(ctx.doors.store, me.tenantID, taf.id)).find((d) => d.id === a);
+    if (!door) throw new HTTPError(404, "no such door");
+    if (door.kind !== "slack" || !door.link || !door.grant || !door.channel) throw new HTTPError(409, "only a Slack door made at install is checked again", { code: "door_not_checked" });
+    if (!deps.planqueBase) throw new HTTPError(503, "Connect apps isn't set up here");
+    const member = await memberNow(deps.fetch ?? fetch, { base: deps.planqueBase, tenant: me.tenantID }, door.grant, door.channel, event.headers?.["planque-device-signature"] ?? "");
+    const link = linkAfterCheck(door.link, member);
+    if (link !== door.link) await changeDoors(ctx.doors.store, me.tenantID, taf.id, (now) => now.map((d) => d.id === door.id ? { ...d, link } : d));
+    console.log(JSON.stringify({ event: "door_checked_again", taf: taf.id, from: door.link, link }));
+    return { id: door.id, link };
+  }
   if (parts.length === 6 && method === "POST" && a && b === "keys") {
     // Pairing a sender is the person's own tap, as pairing one from a knock is.
     if (await driving(me, deps)) throw answerIsYours("a pairing");

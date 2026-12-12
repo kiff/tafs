@@ -16,6 +16,8 @@
   "settings.delete_account.connections_left": "Your tafs are erased, but your connections aren't yet. {why}",
   "settings.delete_account.deleting": "Deleting…",
   "settings.delete_account.download_first": "Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
+  "settings.delete_account.elsewhere": "This Mac doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.",
+  "settings.delete_account.elsewhere_computer": "This computer doesn't delete accounts. To delete yours, open tafs on your phone, iPad, or a Windows computer, then Account › Delete account. You can save a copy of your data there first.",
   "settings.delete_account.export_first": "Your chats and notes can't be exported once the account is deleted.",
   "settings.delete_account.goes_cards": "Cards and keys",
   "settings.delete_account.goes_records": "KIFF records, after 30 days",

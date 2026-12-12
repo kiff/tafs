@@ -1,0 +1,37 @@
+{
+  "about": "A real ask: run a taf now, once, outside its schedule. Coach hands it the task with taf_task in its live chat and says what started; the run's result comes back to Coach when it ends. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": [
+      {
+        "id": "t_price",
+        "name": "Shop price check",
+        "job": "Check the shop's prices each morning.",
+        "kiff_agent": "price"
+      }
+    ]
+  },
+  "turns": [
+    {
+      "owner": "Run Shop price check now, please.",
+      "text": "Starting it.",
+      "calls": [
+        {
+          "tool": "taf_task",
+          "input": {
+            "taf": "Shop price check",
+            "text": "Check the shop's prices now."
+          },
+          "result": {
+            "taf": "Shop price check",
+            "run": "run2",
+            "chat": "sess1",
+            "status": "PENDING",
+            "result": "comes back to you when the run ends: don't poll"
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}

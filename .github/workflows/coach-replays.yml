@@ -1,0 +1,53 @@
+name: Coach replays
+
+# Coach's real asks, replayed every 2 hours on main with no model and no account: each file in contracts/coach-replays
+# is one chat, and every tafs cloud call in it is sent again, in order, through the real /v1/mcp handler on a test store
+# and must be answered as recorded (runtime/test/coach-replay.test.ts). The same tests run on every runtime pull request;
+# this run also catches a case added since, or a change from another area that moves an answer. Its summary lists each
+# case and how it went; a failed case fails the run. Nothing is sent, granted or paid: there's no network but the runner's.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every 2 hours, off the release hours' minute 0.
+    - cron: "37 */2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coach-replays
+  cancel-in-progress: false
+
+jobs:
+  replays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: runtime
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: runtime/package-lock.json
+      - run: npm ci
+      - name: Replay every case through /v1/mcp
+        run: |
+          status=0
+          npx vitest run test/coach-replay.test.ts --reporter=verbose 2>&1 | tee "$RUNNER_TEMP/replays.txt" || status=$?
+          {
+            echo "### Coach replays on ${GITHUB_SHA:0:9}"
+            echo
+            echo "Cases: $(ls ../contracts/coach-replays/*.json | wc -l | tr -d ' ')"
+            echo
+            echo '```'
+            grep -E '✓|×|Tests ' "$RUNNER_TEMP/replays.txt" | sed 's/^ *//' | head -200
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
