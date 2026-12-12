@@ -2415,6 +2415,8 @@ final class AppModel: ObservableObject {
         // Voice is a section of Settings: Account opens, and consent A's sheet with it while consent isn't given (the
         // watch's "Open on phone" after tafs cloud's `consent_a`). Given already, Settings shows its switch on.
         case .accountVoice:
+            // Voice is a KIFF account's: elsewhere (the sample, a device with no account) it opens nothing, as People does.
+            guard kiff else { return false }
             requestedTab = .account
             voice.askFromAccount()
         case .accountPeople: return openAccount(.people, when: kiff)
