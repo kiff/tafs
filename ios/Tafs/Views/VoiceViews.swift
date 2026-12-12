@@ -93,11 +93,11 @@ struct VoiceSurfaces: ViewModifier {
 struct VoiceCallBar: View {
     @ObservedObject var voice: VoiceCalls
 
-    /// The bar's low-credit line: whole minutes left, rounded up; under a minute, its own line.
+    /// The bar's low-credit line: whole minutes left, rounded down as on Android (never more time than is left); under a minute, its own line.
     static func lowCredit(endsAt: Date, now: Date) -> String {
         let left = endsAt.timeIntervalSince(now)
         guard left >= 60 else { return Words.Voice.Call.lowCreditLast }
-        return Words.Voice.Call.lowCreditBar(count: Int((left / 60).rounded(.up)))
+        return Words.Voice.Call.lowCreditBar(count: Int((left / 60).rounded(.down)))
     }
 
     /// The call's green: the time and what the call is doing.
@@ -235,11 +235,11 @@ struct VoiceCallScreen: View {
     /// The call's raised surface: the chevron's circle and Mute's (the mockup's `.callbar .mute`).
     static let panel = Color(hex: 0x2A2E3A)
 
-    /// The low-credit line: whole minutes left, rounded up, with what a minute costs; under a minute, its own line.
+    /// The low-credit line: whole minutes left, rounded down as on Android, with what a minute costs; under a minute, its own line.
     static func lowCredit(endsAt: Date, rate: Int?, now: Date) -> String {
         let left = endsAt.timeIntervalSince(now)
         guard left >= 60 else { return Words.Voice.Call.lowCreditLast }
-        let minutes = Int((left / 60).rounded(.up))
+        let minutes = Int((left / 60).rounded(.down))
         guard let rate else { return Words.Voice.Call.lowCreditBar(count: minutes) }
         return Words.Voice.Call.lowCredit(count: minutes, credits: Words.number(rate))
     }

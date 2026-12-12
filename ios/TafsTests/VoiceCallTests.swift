@@ -502,16 +502,16 @@ final class VoiceCallTests: XCTestCase {
 
     /// The nudge and credits drawn (`design/call-stays-alive-mockup`): "Still there?" with Keep going and Don't ask again on
     /// the call screen, "Still there?" in the bar and the Live Activity, and the low-credit line counting down whole minutes,
-    /// rounded up, with its own line under a minute. Muted, the screen says the taf can't hear; with no output name, Audio.
+    /// rounded down as on Android, with its own line under a minute. Muted, the screen says the taf can't hear; with no output name, Audio.
     func testTheNudgeAndLowCreditAreDrawn() throws {
         let now = Date()
-        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(110), now: now), Words.Voice.Call.lowCreditBar(count: 2))
-        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(61), now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(110), now: now), Words.Voice.Call.lowCreditBar(count: 1))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(120), now: now), Words.Voice.Call.lowCreditBar(count: 2))
         XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(60), now: now), Words.Voice.Call.lowCreditBar(count: 1))
         XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(59), now: now), Words.Voice.Call.lowCreditLast)
-        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: 2, now: now),
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(130), rate: 2, now: now),
                        Words.Voice.Call.lowCredit(count: 2, credits: Words.number(2)))
-        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: nil, now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: nil, now: now), Words.Voice.Call.lowCreditBar(count: 1), "rounded down, as Android: never more time than is left")
         XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(10), rate: 2, now: now), Words.Voice.Call.lowCreditLast)
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
         XCTAssertTrue(views.contains("if state.nudging, !state.over {"), "the nudge on the call screen")
