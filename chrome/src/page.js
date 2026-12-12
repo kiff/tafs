@@ -802,17 +802,30 @@
     }
   }
 
+  /** Whether link [el] writes by its markup or address (`writingLink`); an address that can't be read is a write, to be safe. */
+  function writesByMarkup(el) {
+    try {
+      return writingLink(el, new URL(el.href));
+    } catch {
+      return true;
+    }
+  }
+
   function linksOf(controls) {
     const out = [];
     for (const el of document.querySelectorAll("a[href]")) {
       if (out.length >= MAX_LINKS) break;
       if (!visible(el)) continue;
       if (el.matches(CONTROLS)) continue; // already a control
-      if (actsAsControl(el)) {
+      // A link whose markup or address says it writes (`writingLink`: a download, a ping, Rails' or htmx's verb, a token in its
+      // query) is a control that submits, never a link: a click on it sends, so the guard, the send fence and the full scope's
+      // named-site check read it as a write, as planque's structured read does.
+      const writes = writesByMarkup(el);
+      if (writes || actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
         const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
-        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
+        const control = { ref, label: M.maskText(named), submits: writes || submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
@@ -1361,6 +1374,15 @@
     return (sites || []).some((s) => typeof s === "string" && (host === s || host.endsWith("." + s)));
   }
 
+  /** Whether the pattern [source] finds [host]; a pattern this page can't read finds every host, so it's refused, never let by. */
+  function matches(source, host) {
+    try {
+      return new RegExp(source).test(host);
+    } catch {
+      return true;
+    }
+  }
+
   /**
    * Why the run's fence would refuse [url], with the very code the service worker's `refuseURL` gives (sites.js), in its order,
    * or null: `fence` is {granted, allowed, sensitive, labels, never, local} (runner.js `fenceOf`). Not https, or user info: `bad_url`;
@@ -1378,6 +1400,14 @@
     if ([...host].some((c) => c.charCodeAt(0) > 0x7f)) return "bad_url";
     if (host === "localhost" || !host.includes(".") || (fence.local || []).some((s) => host.endsWith(s))) return "address_private";
     if (within(host, fence.never)) return "site_blocked";
+    if (fence.full) {
+      // The owner's full scope (`refuseURL` with `full`): never a sign-in, console or our own page; a named-only site (a person's
+      // mail, files or messages, health, government, sensitive, or a host with one of their labels) only where the Card names it.
+      if (within(host, fence.neverFull)) return "site_blocked";
+      const namedOnly = within(host, fence.namedOnly) || matches(fence.labels, host) || matches(fence.namedLabels, host);
+      if (namedOnly && !within(host, fence.granted)) return "site_not_named";
+      return null;
+    }
     if (!within(host, fence.granted)) return "site_not_listed";
     let labelled = false;
     try {

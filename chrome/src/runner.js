@@ -8,7 +8,7 @@
 // pauses the run.
 
 import { RUN_STATES } from "./runstate.js";
-import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, sensitive, hostOf } from "./sites.js";
+import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, sensitive, hostOf, FULL, NAMED_ONLY_LABELS_URLS } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
 import { emptyRead, newLoads, noteLoad, pageLoads, refusedOfLoads } from "./refused.js";
 
@@ -26,11 +26,11 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse, mismatch, submitting, formRefusal } from "./guard.js";
+import { refuse, mismatch, submitting, formRefusal, writeKind } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { installPrivacyControl, removePrivacyControl } from "./gpc.js";
 import { randomId } from "./crypto.js";
-import { Nonces, checkAllowances, checkSites } from "./protocol.js";
+import { Nonces, checkAllowances, checkSites, checkFullSites } from "./protocol.js";
 import { checkReleaseV2, openAll } from "./seal.js";
 import { addMarks, newMarks } from "./sealmarks.js";
 
@@ -54,7 +54,9 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 17 + SENSITIVE_LABELS_URLS.length;
+// The last NAMED_ONLY_LABELS_URLS.length ids are a full-scope run's only (`fence`): the labels that name a health or government site.
+export const FENCE_RULES = 17 + SENSITIVE_LABELS_URLS.length + NAMED_ONLY_LABELS_URLS.length;
+const NAMED_LABEL_RULES = NAMED_ONLY_LABELS_URLS.map((_, i) => 17 + SENSITIVE_LABELS_URLS.length + i);
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
@@ -95,13 +97,19 @@ const TREE_REF = /^e(\d+(\.\d+)*)?(t\d+)?$/;
 const USER_INFO = "^https?://[^/?#]*@";
 
 /** Why the run's fence refuses [url], as `refuseURL` says it: `site_blocked` for a sensitive site or Chrome's own pages. */
-const offWhy = (run, url) => (refuseURL(url, run.sites, run.allowed) || { code: "site_not_listed" }).code;
+const offWhy = (run, url) => (refuseURL(url, run.sites, run.allowed, run.full) || { code: "site_not_listed" }).code;
 
 /** What the fence lets a tab reach, for page.js's check before an act (`offFence`): the same lists `Runner.fence` gives Chrome. */
 function fenceOf(run) {
   const { granted, allowed } = fenceDomains(run.sites, run.allowed);
-  return { granted, allowed, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES] };
+  const fence = { granted, allowed, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES] };
+  if (!run.full) return fence;
+  // The full scope (`refuseURL` with `full`): any public site, but never `neverFull`'s, and the named-only ones only where named.
+  return { ...fence, full: true, neverFull: [...FULL.ours, ...FULL.signIn], namedOnly: namedOnlyDomains(), namedLabels: FULL.labels.source };
 }
+
+/** The domains a full-scope run opens only where the Card names them (sites.js `namedOnly`), the sensitive sites among them. */
+const namedOnlyDomains = () => [...FULL.personal, ...FULL.health, ...FULL.government, ...SENSITIVE.sites];
 /** Chrome's own User-Agent, then `KIFF_USER`, once. */
 export const agentUA = (ua) => {
   const own = String(ua || "").replace(/\s*KIFF-User\/\S+(?: \([^)]*\))?/g, "").trim();
@@ -396,7 +404,7 @@ export class Runner {
       const loads = run && run.loads.get(d.tabId);
       if (loads) loads.pending = null;
       if (!run || isBlank(d.url)) return;
-      if (refuseURL(d.url, run.sites, run.allowed)) {
+      if (refuseURL(d.url, run.sites, run.allowed, run.full)) {
         // A tab of the person's that joined the run is never sent anywhere: Chrome's fence blocks the request, and the page they
         // had stays (a block in the run's own act is recorded once, by onErrorOccurred). A tab of the run's own goes to its blank
         // page when the run's own work headed off its sites (an act, its back, a pop-up's first page), and that is recorded as the
@@ -420,7 +428,7 @@ export class Runner {
       const run = this.runOfTab(d.tabId);
       if (!run) return;
       committedLoads(run, d);
-      const off = !isBlank(d.url) && refuseURL(d.url, run.sites, run.allowed);
+      const off = !isBlank(d.url) && refuseURL(d.url, run.sites, run.allowed, run.full);
       if (run.joined.has(d.tabId)) {
         // A tab of the person's that joined the run is never moved by the extension. Only the run's own act, while it waits for its
         // page (`stepping`), may take it to another page, on the run's sites. Any other commit there is the person's (their Back or
@@ -494,7 +502,7 @@ export class Runner {
     c.webNavigation.onCreatedNavigationTarget.addListener((d) => {
       const run = this.runOfTab(d.sourceTabId);
       if (!run) return;
-      if (refuseURL(d.url, run.sites, run.allowed)) {
+      if (refuseURL(d.url, run.sites, run.allowed, run.full)) {
         c.tabs.remove(d.tabId);
         this.record(run, { op: "open", url: bareURL(d.url), error: offWhy(run, d.url) });
         return;
@@ -576,7 +584,7 @@ export class Runner {
     if (!dnr) return;
     const gpc = await this.gpcOf(run);
     if (dnr.isRegexSupported && this.labelsHeld === undefined) {
-      const said = await Promise.all([USER_INFO, ...SENSITIVE_LABELS_URLS].map((regex) => Promise.resolve(dnr.isRegexSupported({ regex })).catch(() => null)));
+      const said = await Promise.all([USER_INFO, ...SENSITIVE_LABELS_URLS, ...NAMED_ONLY_LABELS_URLS].map((regex) => Promise.resolve(dnr.isRegexSupported({ regex })).catch(() => null)));
       this.labelsHeld = said.every((x) => x && x.isSupported);
     }
     if (this.labelsHeld === false) throw Object.assign(new Error("Chrome can't hold the sensitive-site pattern"), { code: "browser_unavailable" });
@@ -584,11 +592,21 @@ export class Runner {
     const frames = ["main_frame", "sub_frame"];
     const on = { tabIds: [tabId], resourceTypes: frames };
     const { granted, allowed } = fenceDomains(run.sites, run.allowed);
-    const rules = [{ id: ids[0], priority: 1, action: { type: "block" }, condition: on }];
-    if (granted.length) rules.push({ id: ids[1], priority: 2, action: { type: "allow" }, condition: { ...on, requestDomains: granted } });
-    rules.push({ id: ids[2], priority: 3, action: { type: "block" }, condition: { ...on, requestDomains: [...SENSITIVE.sites] } });
-    if (allowed.length) rules.push({ id: ids[3], priority: 4, action: { type: "allow" }, condition: { ...on, requestDomains: allowed } });
-    rules.push({ id: ids[4], priority: 5, action: { type: "block" }, condition: { ...on, requestDomains: [...NEVER_OPENED] } });
+    const rules = [];
+    if (!run.full) {
+      rules.push({ id: ids[0], priority: 1, action: { type: "block" }, condition: on });
+      if (granted.length) rules.push({ id: ids[1], priority: 2, action: { type: "allow" }, condition: { ...on, requestDomains: granted } });
+      rules.push({ id: ids[2], priority: 3, action: { type: "block" }, condition: { ...on, requestDomains: [...SENSITIVE.sites] } });
+    } else {
+      // The full scope (docs/chrome.md, "Full scope"): no block-all. The named-only sites and labels are blocked (3), the Card's
+      // named sites lift them (4), and sign-in and console pages and our own sites are blocked above any allow (5).
+      rules.push({ id: ids[2], priority: 3, action: { type: "block" }, condition: { ...on, requestDomains: namedOnlyDomains() } });
+      NAMED_LABEL_RULES.forEach((at, i) => rules.push({ id: ids[at], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter: NAMED_ONLY_LABELS_URLS[i] } }));
+      if (granted.length) rules.push({ id: ids[1], priority: 4, action: { type: "allow" }, condition: { ...on, requestDomains: granted } });
+    }
+    // The phone's one-site allowance is a listed grant's: under the full scope a sensitive site opens only where it's named.
+    if (allowed.length && !run.full) rules.push({ id: ids[3], priority: 4, action: { type: "allow" }, condition: { ...on, requestDomains: allowed } });
+    rules.push({ id: ids[4], priority: 5, action: { type: "block" }, condition: { ...on, requestDomains: run.full ? [...NEVER_OPENED, ...FULL.ours, ...FULL.signIn] : [...NEVER_OPENED] } });
     rules.push({ id: ids[5], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: "^http://" } });
     rules.push({ id: ids[6], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: USER_INFO } });
     SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[10 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
@@ -953,7 +971,7 @@ export class Runner {
     const tab = await this.chrome.tabs.get(t.tab).catch(() => null);
     const url = tab ? tab.url || "" : "";
     if (!tab || !t.url || !sameAddress(url, t.url)) return "moved";
-    if (refuseURL(url, run.sites, run.allowed) || sensitive(hostOf(url))) return "site";
+    if (refuseURL(url, run.sites, run.allowed, run.full) || sensitive(hostOf(url))) return "site";
     const kind = await this.inTab(t.tab, () => globalThis.TafsPage.pageKind()).catch(() => null);
     if (!kind) return "unread";
     if (kind.filledPassword) return "signed_in";
@@ -1395,7 +1413,11 @@ export class Runner {
     if (!run) {
       // The grant's sites, as the paired phone signed them when the owner approved the grant: never planque's word alone.
       if (!(await checkSites(step, this.paired()))) return { error: { code: "bad_step", detail: "the sites aren't the phone's" } };
+      // The owner's full scope, as the phone signed it (v2): any public site, the named sites with their kinds of write.
+      const named = await checkFullSites(step, this.paired());
       run = {
+        full: named !== null,
+        named: named ? new Map(named.map((n) => [n.site, n.acts])) : null,
         id: step.run,
         taf: String(step.taf || "").slice(0, 60),
         grant: typeof step.grant === "string" ? step.grant : "",
@@ -1624,7 +1646,7 @@ export class Runner {
       return { error: { code: "bad_step", detail: "the field or button isn't in the read" } };
     }
     const tab = await this.chrome.tabs.get(run.tab);
-    const refused = refuseURL(tab.url || "", run.sites, run.allowed);
+    const refused = refuseURL(tab.url || "", run.sites, run.allowed, run.full);
     if (refused) return { error: { code: refused.code } };
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
@@ -1739,7 +1761,7 @@ export class Runner {
   }
 
   async open(run, url) {
-    const refused = refuseURL(url, run.sites, run.allowed);
+    const refused = refuseURL(url, run.sites, run.allowed, run.full);
     if (refused) return { error: { code: refused.code } };
     const c = this.chrome;
     // The run had a tab and the person took it (their own move in it): its next page goes in a fresh tab of its own, in its
@@ -1843,11 +1865,11 @@ export class Runner {
     if (this.tabRun.has(front.tabId)) return null;
     const tab = await this.chrome.tabs.get(front.tabId).catch(() => null);
     const off = Array.isArray(front.off) ? front.off : [];
-    if (joinRefusal(tab, { windowId: front.windowId, sites: run.sites, allowed: run.allowed, off })) return null;
+    if (joinRefusal(tab, { windowId: front.windowId, sites: run.sites, allowed: run.allowed, full: run.full, off })) return null;
     // It joins only to be read where it is: a first open of any other address never navigates it away (a taf that didn't know
     // which page "this page" was sent the person's article to the site's home). The run opens its own tab instead.
     if (!sameAddress(tab.url, url)) return null;
-    if (joinedRefusal({ ...tab, url }, { sites: run.sites, allowed: run.allowed, off })) return null;
+    if (joinedRefusal({ ...tab, url }, { sites: run.sites, allowed: run.allowed, full: run.full, off })) return null;
     // A tab in a group of the person's own stays there: the run never takes it out of it.
     if (typeof tab.groupId === "number" && tab.groupId !== -1 && tab.groupId !== (await this.tafGroup(doneKey(run), front.windowId))) return null;
     return { windowId: front.windowId, tabId: tab.id, own: false, joined: true };
@@ -1863,7 +1885,7 @@ export class Runner {
     const tab = await this.chrome.tabs.get(tabId).catch(() => null);
     if (!tab) return "no_page";
     const off = this.panel && this.panel.off ? await Promise.resolve().then(() => this.panel.off()).catch(() => []) : [];
-    const rules = { sites: run.sites, allowed: run.allowed, off: Array.isArray(off) ? off : [] };
+    const rules = { sites: run.sites, allowed: run.allowed, full: run.full, off: Array.isArray(off) ? off : [] };
     const refused = joinedRefusal(tab, rules) || (url != null ? joinedRefusal({ ...tab, url }, rules) : null);
     if (refused) return refused;
     // Only a page the run's work reached in it, from the one it joined at: never one the person had before (a `back` Chrome took
@@ -2071,7 +2093,7 @@ export class Runner {
     if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
-    const refused = refuseURL(tab.url || "", run.sites, run.allowed);
+    const refused = refuseURL(tab.url || "", run.sites, run.allowed, run.full);
     if (refused) return { error: { code: refused.code } };
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
@@ -2174,7 +2196,7 @@ export class Runner {
     const trail = [...(run.trail.get(tabId) || [])];
     if (trail.length < 2) return { error: { code: "no_back" } };
     const want = trail[trail.length - 2];
-    if (refuseURL(want, run.sites, run.allowed)) return { error: { code: "no_back" } };
+    if (refuseURL(want, run.sites, run.allowed, run.full)) return { error: { code: "no_back" } };
     const from = await c.tabs.get(tabId).catch(() => null);
     run.backing = tabId;
     try {
@@ -2209,6 +2231,9 @@ export class Runner {
     // was shown is what acts.
     const off = mismatch(page, step.act);
     if (off) return { error: { code: off.code } };
+    // The owner's full scope: a write runs only on a site the Card names for that kind (`notNamed`), as planque holds it.
+    const unnamed = this.notNamed(run, page, writeKind(page, step.act));
+    if (unnamed) return { error: unnamed };
     // A run that went on by itself never touches what the person filled, and its next step submits nothing: it pauses again.
     if (this.heldField(run, page, step.act)) {
       run.paused = "owner";
@@ -2229,7 +2254,7 @@ export class Runner {
     // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's
     // address through, and that address is never one the run may reach.
     if (step.act.form && typeof step.act.form.action === "string") {
-      const off = refuseURL(step.act.form.action, run.sites, run.allowed);
+      const off = refuseURL(step.act.form.action, run.sites, run.allowed, run.full);
       if (off) return { error: { code: off.code } };
     }
     // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
@@ -2342,6 +2367,21 @@ export class Runner {
    * origin, read and fields again before typing any), under the send fence: a page that sends on their input fails the step
    * (`sent_data`). No answer, error, log or record carries a value; what this worker held of them is dropped at once.
    */
+  /**
+   * Why a write of [kind] (guard.js `writeKind`) can't run on [page] under the owner's full scope, or null: `site_not_named`,
+   * its detail the host and kind, when no site the phone signed (v2) names that host for that kind. planque holds the same step
+   * first and offers the owner's one tap; this is the extension's own gate behind it.
+   * A run that isn't full-scope, and an act that writes nothing, are never refused here.
+   */
+  notNamed(run, page, kind) {
+    if (!run.full || !kind) return null;
+    const host = hostOf(page.url || "");
+    for (const [site, acts] of run.named || []) {
+      if (host && (host === site || host.endsWith("." + site)) && acts.includes(kind)) return null;
+    }
+    return { code: "site_not_named", detail: (host || "this page") + " isn't named for " + kind };
+  }
+
   async fillSealed(run, step, page) {
     const pairing = this.paired();
     const key = this.sealedFill ? this.sealKey() : null;
@@ -2356,6 +2396,9 @@ export class Runner {
     }
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
+    // The phone's sealed fill signs in: under the full scope only on a site the Card names for signing in.
+    const unnamed = this.notNamed(run, page, "sign_in");
+    if (unnamed) return { error: unnamed };
     const tab = await this.chrome.tabs.get(run.tab).catch(() => null);
     const origin = originOf(tab && tab.url);
     if (!origin || !step.release || step.release.origin !== origin) return { error: { code: "seal_origin" } };
@@ -2421,7 +2464,7 @@ export class Runner {
     if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
-    const refused = refuseURL(tab.url || "", run.sites, run.allowed);
+    const refused = refuseURL(tab.url || "", run.sites, run.allowed, run.full);
     if (refused) return { error: { code: refused.code } };
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
@@ -2468,7 +2511,7 @@ export class Runner {
     if (theirs) return { error: { code: theirs } };
     const tabId = run.tab;
     const before = await this.chrome.tabs.get(tabId).catch(() => null);
-    if (!before || refuseURL(before.url || "", run.sites, run.allowed)) return { error: { code: "off_site" } };
+    if (!before || refuseURL(before.url || "", run.sites, run.allowed, run.full)) return { error: { code: "off_site" } };
     run.stepping = tabId;
     run.stepError = null;
     let fence = null;
@@ -2537,7 +2580,7 @@ export class Runner {
     }
     // The mark's own request is let through the hold at a priority above the tab's fence, so it must be one the fence lets through
     // itself: refused as `refuseURL` refuses it, it's refused here, before anything runs.
-    const refused = refuseURL(u.href, run.sites, run.allowed);
+    const refused = refuseURL(u.href, run.sites, run.allowed, run.full);
     if (refused) return refusal(refused.code);
     const host = u.hostname.toLowerCase();
     const port = u.port; // "" for https' own 443, as URL gives it

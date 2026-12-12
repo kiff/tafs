@@ -164,6 +164,8 @@ export interface VoiceCall {
   max_reason?: "credits" | "day" | "time";
   /** The credits a minute past the included minutes, as KIFF gave them at the start. */
   rate?: number;
+  /** The plan's included voice seconds left this period when the call started, as KIFF gave them (used first). */
+  included?: number;
   /** KIFF won't extend the hold again (the credits' last, or a refusal): the call ends at max_seconds. */
   last?: true;
   expires_at: string;
@@ -572,6 +574,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     ...(me.accountKind ? { kind: me.accountKind } : {}),
     state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
     ...(hold.credits_per_minute ? { rate: hold.credits_per_minute } : {}), ...(hold.max_seconds < others ? { last: true as const } : {}),
+    included: hold.included_seconds_left,
     ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
   await deps.store.put(keys.call(me.tenantID, call), record, expires);
@@ -903,7 +906,10 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
       }
       if (held === "unavailable") throw new VoiceRefusal(503, "voice_busy", "try the check again");
       const after = next.max_seconds - seconds < VOICE.extendBelowSeconds && !next.last ? await extendCall(deps, next, now) : next;
-      return { left_seconds: Math.max(0, after.max_seconds - seconds), seconds, more: !after.last, ...(after.rate ? { credits_per_minute: after.rate } : {}) };
+      // The included seconds are used first, so what's left of them is the start's less the seconds counted: the call
+      // screen's minutes line follows it, and turns to the credits line at 0.
+      const included = typeof after.included === "number" ? { included_seconds_left: Math.max(0, after.included - seconds) } : {};
+      return { left_seconds: Math.max(0, after.max_seconds - seconds), seconds, more: !after.last, ...(after.rate ? { credits_per_minute: after.rate } : {}), ...included };
     }
   }
   throw new VoiceRefusal(503, "voice_busy", "try the check again");
