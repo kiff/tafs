@@ -2120,8 +2120,8 @@ Chrome line says so (`connections.ts` `chromeLine`), and a-browser-taf (version 
 Chrome only:
 - **No site question.** The taf reads any site but the blocked kinds, so reading is never listed.
 - **The named sites** are the hosts the job writes on, from the owner's words and Coach's plan, sent as
-  `browser.sites`, each with its kinds in `browser.acts` (`sign_in`, `submit`, `upload`; `[]` for a mail, health,
-  government, sign-in or admin console site it only reads). A job that only reads names none. A purchase is no site kind: the Card and the pay
+  `browser.sites`, each with its kinds in `browser.acts` (`sign_in`, `submit`, `upload`; `[]` for a mail, health or
+  government site it only reads; a sign-in, account or console page never opens, named or not). A job that only reads names none. A purchase is no site kind: the Card and the pay
   steps hold it.
 - **Never a scope:** Coach never asks for or sends `full`. Only the owner's approval on the phone signs it.
 - Without the mark (one Chrome unmarked included), and always in the hosted browser, the sites listed are all a taf
