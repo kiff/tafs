@@ -339,6 +339,7 @@
     "chat.working_on",
     "chrome.held_in",
     "chrome.title",
+    "chrome_full.kind_uploads",
     "coach.details_closed",
     "coach.details_open",
     "coach.plan_title",
