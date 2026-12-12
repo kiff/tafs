@@ -40,6 +40,8 @@ final class BrowserWaysTests: XCTestCase {
         XCTAssertTrue(view.contains("Words.Connect.V2.moreSites(count: apps.savedSignIns.count - Self.sitesShown)"))
         // "and {count} more" is a button that opens the rest in place (connections v2), never plain text.
         XCTAssertTrue(view.contains("Button { allSites = true } label: {"))
+        // Manage is a quiet pill sized to its word, with room inside its outline (the mockup's 12), never touching it.
+        XCTAssertTrue(view.contains("Button(Words.Connect.Apps.manage, action: act).buttonStyle(OutlineButtonStyle(inset: 12)).fixedSize()"))
         let eight = Array(1...8)
         XCTAssertEqual(BrowserWaysSections.shown(eight, all: false), [1, 2, 3, 4, 5, 6])
         XCTAssertEqual(BrowserWaysSections.shown(eight, all: true), eight, "every site, once opened")

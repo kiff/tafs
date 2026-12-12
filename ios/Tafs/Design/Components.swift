@@ -177,29 +177,35 @@ struct PrimaryLook: ButtonStyle {
 /// The app's outlined button. Drivable, as `PrimaryButtonStyle`.
 struct OutlineButtonStyle: PrimitiveButtonStyle {
     var color: Color = Theme.ink
+    /// Room on each side of the label, inside the outline: none for a full-width button; a button sized to its label
+    /// (`.fixedSize()`) needs some, or its words touch the outline (the mockups' quiet pill, 12).
+    var inset: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
-        DriveButton(inner: OutlineLook(color: color)).makeBody(configuration: configuration)
+        DriveButton(inner: OutlineLook(color: color, inset: inset)).makeBody(configuration: configuration)
     }
 }
 
 /// How the outlined button looks.
 struct OutlineLook: ButtonStyle {
     var color: Color = Theme.ink
+    var inset: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
-        StyledLabel(configuration: configuration, color: color)
+        StyledLabel(configuration: configuration, color: color, inset: inset)
     }
 
     private struct StyledLabel: View {
         let configuration: Configuration
         let color: Color
+        let inset: CGFloat
         @Environment(\.isEnabled) private var isEnabled
         @State private var hovered = false
 
         var body: some View {
             configuration.label
                 .scaledFont(15, weight: .medium)
+                .padding(.horizontal, inset)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundColor(color)
                 .background(Theme.ink.opacity(Hover.outlineOpacity(pressed: configuration.isPressed, hovered: hovered && isEnabled)))
