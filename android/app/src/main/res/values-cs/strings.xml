@@ -783,7 +783,7 @@
     <string name="chrome_code_title">Zadejte tento kód v Chromu</string>
     <string name="chrome_confirm">Spárovat</string>
     <string name="chrome_expired">Platnost kódu vypršela, takže se nic nespárovalo. Začněte znovu.</string>
-    <string name="chrome_footer">Vaše tafy mohou spárovaný Chrome používat jen na webech, které uvádí připojení, a riskantní kroky schvalujete zde.</string>
+    <string name="chrome_footer">Vaše tafy mohou spárovaný Chrome používat na webech, které uvádí připojení, nebo na jakémkoli veřejném webu, jakmile to zde schválíte, vždy v mezích své Card. Riskantní kroky schvalujete zde.</string>
     <string name="chrome_held_basket">V košíku</string>
     <string name="chrome_held_in">V prohlížeči %1$s</string>
     <string name="chrome_held_page">Na stránce</string>

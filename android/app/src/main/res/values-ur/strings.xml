@@ -717,7 +717,7 @@
     <string name="chrome_code_title">یہ کوڈ Chrome میں ٹائپ کریں</string>
     <string name="chrome_confirm">جوڑیں</string>
     <string name="chrome_expired">کوڈ کی مدت ختم ہو گئی، اس لیے کچھ نہیں جوڑا گیا۔ دوبارہ شروع کریں۔</string>
-    <string name="chrome_footer">آپ کے tafs جوڑا ہوا Chrome صرف انہی سائٹس پر استعمال کر سکتے ہیں جو کنکشن میں درج ہوں، اور خطرناک مراحل آپ یہاں منظور کرتے ہیں۔</string>
+    <string name="chrome_footer">آپ کے tafs جوڑا ہوا Chrome کنکشن میں درج سائٹس پر، یا آپ کے یہاں منظوری دینے کے بعد کسی بھی عوامی سائٹ پر، ہمیشہ اپنے Card کے اندر استعمال کر سکتے ہیں۔ خطرناک مراحل آپ یہاں منظور کرتے ہیں۔</string>
     <string name="chrome_held_basket">ٹوکری میں</string>
     <string name="chrome_held_in">%1$s میں</string>
     <string name="chrome_held_page">صفحے پر</string>

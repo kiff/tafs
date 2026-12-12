@@ -750,7 +750,7 @@
     <string name="chrome_code_title">Ievadi šo kodu pārlūkā Chrome</string>
     <string name="chrome_confirm">Savienot pārī</string>
     <string name="chrome_expired">Koda derīgums beidzās, tāpēc nekas netika savienots pārī. Sāc no jauna.</string>
-    <string name="chrome_footer">Tavi taf var izmantot savienoto Chrome tikai savienojumā norādītajās vietnēs, un riskantus soļus tu apstiprini šeit.</string>
+    <string name="chrome_footer">Tavi taf var izmantot savienoto Chrome savienojumā norādītajās vietnēs vai, kad to šeit apstiprināsi, jebkurā publiskā vietnē, vienmēr savas Card robežās. Riskantus soļus tu apstiprini šeit.</string>
     <string name="chrome_held_basket">Grozā</string>
     <string name="chrome_held_in">Pārlūkā: %1$s</string>
     <string name="chrome_held_page">Lapā</string>

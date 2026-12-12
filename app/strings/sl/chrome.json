@@ -4,7 +4,7 @@
   "chrome.code_title": "Vnesite to kodo v Chromu",
   "chrome.confirm": "Seznani",
   "chrome.expired": "Koda je potekla, zato ni bilo nič seznanjeno. Začnite znova.",
-  "chrome.footer": "Vaši tafi lahko seznanjeni Chrome uporabljajo samo na spletnih mestih, ki jih navaja povezava, tvegane korake pa odobrite tukaj.",
+  "chrome.footer": "Vaši tafi lahko seznanjeni Chrome uporabljajo na spletnih mestih, ki jih navaja povezava, ali na katerem koli javnem spletnem mestu, ko to odobrite tukaj, vedno v mejah svoje Card. Tvegane korake odobrite tukaj.",
   "chrome.held_basket": "V košarici",
   "chrome.held_in": "V brskalniku: {name}",
   "chrome.held_page": "Na strani",

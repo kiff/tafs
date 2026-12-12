@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Sisesta see kood Chrome\'is</string>
     <string name="chrome_confirm">Seo</string>
     <string name="chrome_expired">Kood aegus, seega midagi ei seotud. Alusta uuesti.</string>
-    <string name="chrome_footer">Sinu tafid saavad seotud Chrome\'i kasutada ainult ühenduses loetletud saitidel ja riskantsed sammud kinnitad sina siin.</string>
+    <string name="chrome_footer">Sinu tafid saavad seotud Chrome\'i kasutada ühenduses loetletud saitidel või, kui sa selle siin kinnitad, mis tahes avalikul saidil, alati oma Cardi piires. Riskantsed sammud kinnitad sina siin.</string>
     <string name="chrome_held_basket">Ostukorvis</string>
     <string name="chrome_held_in">Brauseris: %1$s</string>
     <string name="chrome_held_page">Lehel</string>

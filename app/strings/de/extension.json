@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Scannen geht nicht? Code zum Eingeben zeigen",
   "extension.pair_title": "Dieses Chrome mit deinem Handy koppeln",
   "extension.pair_waiting": "Bestätige jetzt auf deinem Handy.",
-  "extension.paired_body": "Deine tafs können dieses Chrome nur auf den Websites nutzen, die eine Verbindung nennt. Riskante Schritte genehmigst du am Handy.",
+  "extension.paired_body": "Deine tafs können dieses Chrome auf den Websites nutzen, die eine Verbindung nennt, oder auf jeder öffentlichen Website, sobald du es am Handy genehmigst, immer innerhalb ihrer Card. Riskante Schritte genehmigst du am Handy.",
   "extension.paired_title": "Gekoppelt als {name}",
   "extension.paused_failures": "Pausiert, nachdem drei Schritte nacheinander nicht geklappt haben.",
   "extension.paused_no_progress": "Pausiert: derselbe Schritt hat zweimal hintereinander nichts verändert.",

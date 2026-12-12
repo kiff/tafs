@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Escriu aquest codi a Chrome</string>
     <string name="chrome_confirm">Aparella</string>
     <string name="chrome_expired">El codi ha caducat, així que no s\'ha aparellat res. Torna a començar.</string>
-    <string name="chrome_footer">Els teus taf només poden utilitzar un Chrome aparellat als llocs que una connexió enumera, i tu aproves aquí els passos arriscats.</string>
+    <string name="chrome_footer">Els teus taf poden utilitzar un Chrome aparellat als llocs que una connexió enumera, o a qualsevol lloc públic un cop ho aprovis aquí, sempre dins de la seva Card. Tu aproves aquí els passos arriscats.</string>
     <string name="chrome_held_basket">A la cistella</string>
     <string name="chrome_held_in">A %1$s</string>
     <string name="chrome_held_page">A la pàgina</string>

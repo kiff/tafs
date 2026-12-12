@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Enviando…" },
   "pair_title": { "message": "Associe este Chrome ao celular" },
   "pair_waiting": { "message": "Agora confirme no celular." },
-  "paired_body": { "message": "Seus tafs só podem usar este Chrome nos sites que uma conexão indica. Você aprova os passos arriscados no celular." },
+  "paired_body": { "message": "Seus tafs podem usar este Chrome nos sites que uma conexão indica, ou em qualquer site público depois que você aprovar no celular, sempre dentro do Card deles. Você aprova os passos arriscados no celular." },
   "paired_title": { "message": "Associado como $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausar" },
   "paused_failures": { "message": "Em pausa depois que três passos seguidos falharam." },

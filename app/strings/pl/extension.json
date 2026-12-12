@@ -109,7 +109,7 @@
   "extension.pair_qr_typed_button": "Nie możesz zeskanować? Pokaż kod do wpisania",
   "extension.pair_title": "Powiąż ten Chrome z telefonem",
   "extension.pair_waiting": "Teraz potwierdź na telefonie.",
-  "extension.paired_body": "Twoje tafs mogą używać tego Chrome tylko na witrynach, które wskazuje połączenie. Ryzykowne kroki zatwierdzasz na telefonie.",
+  "extension.paired_body": "Twoje tafs mogą używać tego Chrome na witrynach, które wskazuje połączenie, lub na dowolnej publicznej witrynie, gdy zatwierdzisz to na telefonie, zawsze w granicach swojej Card. Ryzykowne kroki zatwierdzasz na telefonie.",
   "extension.paired_title": "Powiązano jako {name}",
   "extension.paused_failures": "Wstrzymano po trzech nieudanych krokach z rzędu.",
   "extension.paused_no_progress": "Wstrzymano: ten sam krok dwa razy z rzędu nic nie zmienił.",

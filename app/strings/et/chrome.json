@@ -4,7 +4,7 @@
   "chrome.code_title": "Sisesta see kood Chrome'is",
   "chrome.confirm": "Seo",
   "chrome.expired": "Kood aegus, seega midagi ei seotud. Alusta uuesti.",
-  "chrome.footer": "Sinu tafid saavad seotud Chrome'i kasutada ainult ühenduses loetletud saitidel ja riskantsed sammud kinnitad sina siin.",
+  "chrome.footer": "Sinu tafid saavad seotud Chrome'i kasutada ühenduses loetletud saitidel või, kui sa selle siin kinnitad, mis tahes avalikul saidil, alati oma Cardi piires. Riskantsed sammud kinnitad sina siin.",
   "chrome.held_basket": "Ostukorvis",
   "chrome.held_in": "Brauseris: {name}",
   "chrome.held_page": "Lehel",

@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Po dërgohet…" },
   "pair_title": { "message": "Çiftoni këtë Chrome me telefonin tuaj" },
   "pair_waiting": { "message": "Tani konfirmoni në telefon." },
-  "paired_body": { "message": "Tafs tuaj mund ta përdorin këtë Chrome vetëm në faqet që rendit një lidhje. Hapat e rrezikshëm i miratoni në telefon." },
+  "paired_body": { "message": "Tafs tuaj mund ta përdorin këtë Chrome në faqet që rendit një lidhje, ose në çdo faqe publike pasi ta miratoni në telefon, gjithmonë brenda Card-it të tyre. Hapat e rrezikshëm i miratoni në telefon." },
   "paired_title": { "message": "U çiftua si $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pezulloni" },
   "paused_failures": { "message": "Pezulluar pas tri hapash radhazi që nuk funksionuan." },

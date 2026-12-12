@@ -4,7 +4,7 @@
   "chrome.code_title": "Nhập mã này trong Chrome",
   "chrome.confirm": "Ghép đôi",
   "chrome.expired": "Mã đã hết hạn nên chưa có gì được ghép đôi. Hãy bắt đầu lại.",
-  "chrome.footer": "Các tafs của bạn chỉ dùng Chrome đã ghép đôi trên các trang mà một kết nối liệt kê, và bạn phê duyệt các bước rủi ro tại đây.",
+  "chrome.footer": "Các tafs của bạn dùng được Chrome đã ghép đôi trên các trang mà một kết nối liệt kê, hoặc trên bất kỳ trang công khai nào sau khi bạn phê duyệt tại đây, luôn trong giới hạn Card của chúng. Bạn phê duyệt các bước rủi ro tại đây.",
   "chrome.held_basket": "Trong giỏ hàng",
   "chrome.held_in": "Trong {name}",
   "chrome.held_page": "Trên trang",

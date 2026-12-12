@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Nem tudod beolvasni? Beírható kód megjelenítése",
   "extension.pair_title": "Párosítsd ezt a Chrome-ot a telefonoddal",
   "extension.pair_waiting": "Most erősítsd meg a telefonodon.",
-  "extension.paired_body": "A tafjaid ezt a Chrome-ot csak azokon az oldalakon használhatják, amelyeket egy kapcsolat felsorol. A kockázatos lépéseket a telefonodon hagyod jóvá.",
+  "extension.paired_body": "A tafjaid ezt a Chrome-ot a kapcsolatban felsorolt oldalakon, vagy miután a telefonodon jóváhagyod, bármely nyilvános oldalon használhatják, mindig a Cardjuk keretein belül. A kockázatos lépéseket a telefonodon hagyod jóvá.",
   "extension.paired_title": "Párosítva mint {name}",
   "extension.paused_failures": "Szüneteltetve három egymás utáni sikertelen lépés után.",
   "extension.paused_no_progress": "Szüneteltetve: ugyanaz a lépés kétszer egymás után sem változtatott semmit.",

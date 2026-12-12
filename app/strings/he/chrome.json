@@ -4,7 +4,7 @@
   "chrome.code_title": "הקלדת הקוד הזה ב-Chrome",
   "chrome.confirm": "צימוד",
   "chrome.expired": "תוקף הקוד פג, ולכן שום דבר לא הוצמד. יש להתחיל מחדש.",
-  "chrome.footer": "ה-taf שלך יכולים להשתמש ב-Chrome מוצמד רק באתרים שחיבור מפרט, ואתה מאשר כאן צעדים מסוכנים.",
+  "chrome.footer": "ה-taf שלך יכולים להשתמש ב-Chrome מוצמד באתרים שחיבור מפרט, או בכל אתר ציבורי אחרי שתאשר זאת כאן, תמיד בתוך ה-Card שלהם. צעדים מסוכנים אתה מאשר כאן.",
   "chrome.held_basket": "בסל",
   "chrome.held_in": "ב-{name}",
   "chrome.held_page": "בדף",

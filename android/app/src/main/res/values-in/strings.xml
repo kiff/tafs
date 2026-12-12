@@ -684,7 +684,7 @@
     <string name="chrome_code_title">Ketik kode ini di Chrome</string>
     <string name="chrome_confirm">Pasangkan</string>
     <string name="chrome_expired">Kode kedaluwarsa, jadi tidak ada yang dipasangkan. Mulai lagi.</string>
-    <string name="chrome_footer">tafs Anda hanya dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, dan Anda menyetujui langkah berisiko di sini.</string>
+    <string name="chrome_footer">tafs Anda dapat memakai Chrome yang dipasangkan di situs yang tercantum pada sebuah koneksi, atau di situs publik mana pun setelah Anda menyetujuinya di sini, selalu dalam batas Card-nya. Langkah berisiko Anda setujui di sini.</string>
     <string name="chrome_held_basket">Di keranjang</string>
     <string name="chrome_held_in">Di %1$s</string>
     <string name="chrome_held_page">Di halaman</string>

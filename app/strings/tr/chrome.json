@@ -4,7 +4,7 @@
   "chrome.code_title": "Bu kodu Chrome'a yazın",
   "chrome.confirm": "Eşleştir",
   "chrome.expired": "Kodun süresi doldu, bu yüzden hiçbir şey eşleştirilmedi. Baştan başlayın.",
-  "chrome.footer": "tafs'larınız eşleştirilmiş bir Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir ve riskli adımları burada onaylarsınız.",
+  "chrome.footer": "tafs'larınız eşleştirilmiş bir Chrome'u bir bağlantının listelediği sitelerde ya da burada onayladığınızda herhangi bir herkese açık sitede, her zaman Card'ları içinde kullanabilir. Riskli adımları burada onaylarsınız.",
   "chrome.held_basket": "Sepette",
   "chrome.held_in": "Şurada: {name}",
   "chrome.held_page": "Sayfada",

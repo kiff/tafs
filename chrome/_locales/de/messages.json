@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Wird gesendet…" },
   "pair_title": { "message": "Dieses Chrome mit deinem Handy koppeln" },
   "pair_waiting": { "message": "Bestätige jetzt auf deinem Handy." },
-  "paired_body": { "message": "Deine tafs können dieses Chrome nur auf den Websites nutzen, die eine Verbindung nennt. Riskante Schritte genehmigst du am Handy." },
+  "paired_body": { "message": "Deine tafs können dieses Chrome auf den Websites nutzen, die eine Verbindung nennt, oder auf jeder öffentlichen Website, sobald du es am Handy genehmigst, immer innerhalb ihrer Card. Riskante Schritte genehmigst du am Handy." },
   "paired_title": { "message": "Gekoppelt als $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausieren" },
   "paused_failures": { "message": "Pausiert, nachdem drei Schritte nacheinander nicht geklappt haben." },

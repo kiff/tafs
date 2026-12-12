@@ -750,7 +750,7 @@
     <string name="chrome_code_title">הקלדת הקוד הזה ב-Chrome</string>
     <string name="chrome_confirm">צימוד</string>
     <string name="chrome_expired">תוקף הקוד פג, ולכן שום דבר לא הוצמד. יש להתחיל מחדש.</string>
-    <string name="chrome_footer">ה-taf שלך יכולים להשתמש ב-Chrome מוצמד רק באתרים שחיבור מפרט, ואתה מאשר כאן צעדים מסוכנים.</string>
+    <string name="chrome_footer">ה-taf שלך יכולים להשתמש ב-Chrome מוצמד באתרים שחיבור מפרט, או בכל אתר ציבורי אחרי שתאשר זאת כאן, תמיד בתוך ה-Card שלהם. צעדים מסוכנים אתה מאשר כאן.</string>
     <string name="chrome_held_basket">בסל</string>
     <string name="chrome_held_in">ב-%1$s</string>
     <string name="chrome_held_page">בדף</string>

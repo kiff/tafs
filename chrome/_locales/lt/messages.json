@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Siunčiama…" },
   "pair_title": { "message": "Susiekite šį „Chrome“ su telefonu" },
   "pair_waiting": { "message": "Dabar patvirtinkite telefone." },
-  "paired_body": { "message": "Jūsų tafs gali naudoti šį „Chrome“ tik svetainėse, kurias nurodo ryšys. Rizikingus žingsnius patvirtinate telefone." },
+  "paired_body": { "message": "Jūsų tafs gali naudoti šį „Chrome“ svetainėse, kurias nurodo ryšys, arba, kai tai patvirtinsite telefone, bet kurioje viešoje svetainėje, visada savo Card ribose. Rizikingus žingsnius patvirtinate telefone." },
   "paired_title": { "message": "Susieta kaip $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pristabdyti" },
   "paused_failures": { "message": "Pristabdyta po trijų iš eilės nepavykusių žingsnių." },

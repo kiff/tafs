@@ -717,7 +717,7 @@
     <string name="chrome_code_title">यह कोड Chrome में टाइप करें</string>
     <string name="chrome_confirm">जोड़ी बनाएँ</string>
     <string name="chrome_expired">कोड की अवधि खत्म हो गई, इसलिए कुछ जोड़ा नहीं गया। फिर शुरू करें।</string>
-    <string name="chrome_footer">आपके taf जुड़े हुए Chrome का उपयोग केवल उन साइटों पर कर सकते हैं जो कनेक्शन सूचीबद्ध करता है, और जोखिम वाले कदम आप यहाँ मंज़ूर करते हैं।</string>
+    <string name="chrome_footer">आपके taf जुड़े हुए Chrome का उपयोग कनेक्शन में सूचीबद्ध साइटों पर, या आपके यहाँ मंज़ूरी देने के बाद किसी भी सार्वजनिक साइट पर कर सकते हैं, हमेशा अपने Card के भीतर। जोखिम वाले कदम आप यहाँ मंज़ूर करते हैं।</string>
     <string name="chrome_held_basket">बास्केट में</string>
     <string name="chrome_held_in">%1$s में</string>
     <string name="chrome_held_page">पृष्ठ पर</string>

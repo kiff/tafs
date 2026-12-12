@@ -750,7 +750,7 @@
     <string name="chrome_code_title">Upišite ovaj kôd u Chromeu</string>
     <string name="chrome_confirm">Uparite</string>
     <string name="chrome_expired">Kôd je istekao pa ništa nije upareno. Počnite ispočetka.</string>
-    <string name="chrome_footer">Vaši tafovi mogu koristiti upareni Chrome samo na stranicama koje navodi veza, a rizične korake odobravate ovdje.</string>
+    <string name="chrome_footer">Vaši tafovi mogu koristiti upareni Chrome na stranicama koje navodi veza, ili na bilo kojoj javnoj stranici nakon što to odobrite ovdje, uvijek unutar svoje Card. Rizične korake odobravate ovdje.</string>
     <string name="chrome_held_basket">U košarici</string>
     <string name="chrome_held_in">U: %1$s</string>
     <string name="chrome_held_page">Na stranici</string>

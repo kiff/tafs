@@ -1,7 +1,7 @@
 {
   "chrome.code_body": "No Chrome, abra a extensão tafs e digite este código. Ele vale por 10 minutos.",
   "chrome.code_title": "Digite este código no Chrome",
-  "chrome.footer": "Seus tafs só podem usar um Chrome associado nos sites que uma conexão indica, e você aprova aqui os passos arriscados.",
+  "chrome.footer": "Seus tafs podem usar um Chrome associado nos sites que uma conexão indica, ou em qualquer site público depois que você aprovar aqui, sempre dentro do Card deles. Você aprova aqui os passos arriscados.",
   "chrome.held_basket": "No carrinho",
   "chrome.only_yours": "Associe apenas um Chrome em um computador que esteja à sua frente.",
   "chrome.pair_code_gone": "O Chrome não mostra mais esse código. Mostre um novo e escaneie.",

@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Lukt scannen niet? Toon een code om te typen",
   "extension.pair_title": "Deze Chrome aan je telefoon koppelen",
   "extension.pair_waiting": "Bevestig nu op je telefoon.",
-  "extension.paired_body": "Je tafs kunnen deze Chrome alleen gebruiken op de sites die een koppeling noemt. Riskante stappen keur je goed op je telefoon.",
+  "extension.paired_body": "Je tafs kunnen deze Chrome gebruiken op de sites die een koppeling noemt, of op elke openbare site zodra je het op je telefoon goedkeurt, altijd binnen hun Card. Riskante stappen keur je goed op je telefoon.",
   "extension.paired_title": "Gekoppeld als {name}",
   "extension.paused_failures": "Gepauzeerd nadat drie stappen achter elkaar niet lukten.",
   "extension.paused_no_progress": "Gepauzeerd: dezelfde stap veranderde twee keer achter elkaar niets.",

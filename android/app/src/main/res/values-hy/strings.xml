@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Մուտքագրեք այս կոդը Chrome-ում</string>
     <string name="chrome_confirm">Զուգակցեք</string>
     <string name="chrome_expired">Կոդի ժամկետը լրացավ, ուստի ոչինչ չզուգակցվեց։ Սկսեք նորից։</string>
-    <string name="chrome_footer">Ձեր tafs-ը կարող է օգտագործել զուգակցված Chrome-ը միայն այն կայքերում, որոնք նշված են կապի մեջ, իսկ վտանգավոր քայլերը դուք հաստատում եք այստեղ։</string>
+    <string name="chrome_footer">Ձեր tafs-ը կարող է օգտագործել զուգակցված Chrome-ը կապի մեջ նշված կայքերում կամ, երբ այստեղ հաստատեք, ցանկացած հանրային կայքում՝ միշտ իր Card-ի սահմաններում։ Վտանգավոր քայլերը դուք հաստատում եք այստեղ։</string>
     <string name="chrome_held_basket">Զամբյուղում</string>
     <string name="chrome_held_in">%1$s-ում</string>
     <string name="chrome_held_page">Էջում</string>

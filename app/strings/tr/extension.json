@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Tarayamıyor musunuz? Yazılacak kodu göster",
   "extension.pair_title": "Bu Chrome'u telefonunuzla eşleştirin",
   "extension.pair_waiting": "Şimdi telefonunuzda onaylayın.",
-  "extension.paired_body": "tafs'larınız bu Chrome'u yalnızca bir bağlantının listelediği sitelerde kullanabilir. Riskli adımları telefonunuzda onaylarsınız.",
+  "extension.paired_body": "tafs'larınız bu Chrome'u bir bağlantının listelediği sitelerde ya da telefonunuzda onayladığınızda herhangi bir herkese açık sitede, her zaman Card'ları içinde kullanabilir. Riskli adımları telefonunuzda onaylarsınız.",
   "extension.paired_title": "{name} olarak eşleştirildi",
   "extension.paused_failures": "Art arda üç adım işe yaramayınca duraklatıldı.",
   "extension.paused_no_progress": "Duraklatıldı: aynı adım art arda iki kez hiçbir şeyi değiştirmedi.",

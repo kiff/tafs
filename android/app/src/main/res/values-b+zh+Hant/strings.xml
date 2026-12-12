@@ -684,7 +684,7 @@
     <string name="chrome_code_title">在 Chrome 中輸入此代碼</string>
     <string name="chrome_confirm">配對</string>
     <string name="chrome_expired">代碼已過期，因此未配對任何項目。請重新開始。</string>
-    <string name="chrome_footer">您的 taf 只能在連線所列出的網站上使用已配對的 Chrome，而高風險的步驟由您在這裡核准。</string>
+    <string name="chrome_footer">您的 taf 可在連線所列出的網站上使用已配對的 Chrome，或在您於此核准後，於任何公開網站上使用，且始終在其 Card 範圍內。高風險的步驟由您在這裡核准。</string>
     <string name="chrome_held_basket">在購物車中</string>
     <string name="chrome_held_in">在 %1$s 中</string>
     <string name="chrome_held_page">在頁面上</string>

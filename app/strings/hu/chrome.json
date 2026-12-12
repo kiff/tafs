@@ -4,7 +4,7 @@
   "chrome.code_title": "Írd be ezt a kódot a Chrome-ban",
   "chrome.confirm": "Párosítás",
   "chrome.expired": "A kód lejárt, így semmi sem lett párosítva. Kezdd újra.",
-  "chrome.footer": "A tafjaid egy párosított Chrome-ot csak a kapcsolatban felsorolt webhelyeken használhatnak, a kockázatos lépéseket pedig itt hagyod jóvá.",
+  "chrome.footer": "A tafjaid egy párosított Chrome-ot a kapcsolatban felsorolt webhelyeken, vagy miután itt jóváhagyod, bármely nyilvános webhelyen használhatnak, mindig a Cardjuk keretein belül. A kockázatos lépéseket itt hagyod jóvá.",
   "chrome.held_basket": "A kosárban",
   "chrome.held_in": "Böngésző: {name}",
   "chrome.held_page": "Az oldalon",

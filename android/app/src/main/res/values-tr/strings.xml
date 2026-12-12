@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Bu kodu Chrome\'a yazın</string>
     <string name="chrome_confirm">Eşleştir</string>
     <string name="chrome_expired">Kodun süresi doldu, bu yüzden hiçbir şey eşleştirilmedi. Baştan başlayın.</string>
-    <string name="chrome_footer">tafs\'larınız eşleştirilmiş bir Chrome\'u yalnızca bir bağlantının listelediği sitelerde kullanabilir ve riskli adımları burada onaylarsınız.</string>
+    <string name="chrome_footer">tafs\'larınız eşleştirilmiş bir Chrome\'u bir bağlantının listelediği sitelerde ya da burada onayladığınızda herhangi bir herkese açık sitede, her zaman Card\'ları içinde kullanabilir. Riskli adımları burada onaylarsınız.</string>
     <string name="chrome_held_basket">Sepette</string>
     <string name="chrome_held_in">Şurada: %1$s</string>
     <string name="chrome_held_page">Sayfada</string>

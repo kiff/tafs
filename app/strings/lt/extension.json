@@ -106,7 +106,7 @@
   "extension.pair_qr_typed_button": "Negalite nuskaityti? Rodyti įvedamą kodą",
   "extension.pair_title": "Susiekite šį „Chrome“ su telefonu",
   "extension.pair_waiting": "Dabar patvirtinkite telefone.",
-  "extension.paired_body": "Jūsų tafs gali naudoti šį „Chrome“ tik svetainėse, kurias nurodo ryšys. Rizikingus žingsnius patvirtinate telefone.",
+  "extension.paired_body": "Jūsų tafs gali naudoti šį „Chrome“ svetainėse, kurias nurodo ryšys, arba, kai tai patvirtinsite telefone, bet kurioje viešoje svetainėje, visada savo Card ribose. Rizikingus žingsnius patvirtinate telefone.",
   "extension.paired_title": "Susieta kaip {name}",
   "extension.paused_failures": "Pristabdyta po trijų iš eilės nepavykusių žingsnių.",
   "extension.paused_no_progress": "Pristabdyta: tas pats žingsnis du kartus iš eilės nieko nepakeitė.",

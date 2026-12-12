@@ -717,7 +717,7 @@
     <string name="chrome_code_title">აკრიფეთ ეს კოდი Chrome-ში</string>
     <string name="chrome_confirm">დააწყვილეთ</string>
     <string name="chrome_expired">კოდის ვადა ამოიწურა, ამიტომ არაფერი დაწყვილდა. დაიწყეთ თავიდან.</string>
-    <string name="chrome_footer">თქვენს tafs-ს დაწყვილებული Chrome შეუძლია გამოიყენოს მხოლოდ იმ საიტებზე, რომლებსაც კავშირი ჩამოთვლის, ხოლო სარისკო ნაბიჯებს აქ ამტკიცებთ.</string>
+    <string name="chrome_footer">თქვენს tafs-ს დაწყვილებული Chrome შეუძლია გამოიყენოს იმ საიტებზე, რომლებსაც კავშირი ჩამოთვლის, ან ნებისმიერ საჯარო საიტზე, როცა ამას აქ დაამტკიცებთ, ყოველთვის თავისი Card-ის ფარგლებში. სარისკო ნაბიჯებს აქ ამტკიცებთ.</string>
     <string name="chrome_held_basket">კალათაში</string>
     <string name="chrome_held_in">აქ: %1$s</string>
     <string name="chrome_held_page">გვერდზე</string>

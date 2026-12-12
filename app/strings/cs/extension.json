@@ -106,7 +106,7 @@
   "extension.pair_qr_typed_button": "Nejde naskenovat? Zobrazit kód k zadání",
   "extension.pair_title": "Spárujte tento Chrome s telefonem",
   "extension.pair_waiting": "Nyní potvrďte v telefonu.",
-  "extension.paired_body": "Vaše tafy mohou tento Chrome používat jen na stránkách, které uvádí připojení. Riskantní kroky schvalujete v telefonu.",
+  "extension.paired_body": "Vaše tafy mohou tento Chrome používat na stránkách, které uvádí připojení, nebo na jakémkoli veřejném webu, jakmile to schválíte v telefonu, vždy v mezích své Card. Riskantní kroky schvalujete v telefonu.",
   "extension.paired_title": "Spárováno jako {name}",
   "extension.paused_failures": "Pozastaveno po třech nepovedených krocích za sebou.",
   "extension.paused_no_progress": "Pozastaveno: stejný krok dvakrát za sebou nic nezměnil.",

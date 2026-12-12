@@ -106,7 +106,7 @@
   "extension.pair_qr_typed_button": "אי אפשר לסרוק? הצגת קוד להקלדה",
   "extension.pair_title": "צמד את ה-Chrome הזה לטלפון שלך",
   "extension.pair_waiting": "עכשיו אשר בטלפון.",
-  "extension.paired_body": "ה-tafs שלך יכולים להשתמש ב-Chrome הזה רק באתרים שחיבור מפרט. צעדים מסוכנים אתה מאשר בטלפון.",
+  "extension.paired_body": "ה-tafs שלך יכולים להשתמש ב-Chrome הזה באתרים שחיבור מפרט, או בכל אתר ציבורי אחרי שתאשר זאת בטלפון, תמיד בתוך ה-Card שלהם. צעדים מסוכנים אתה מאשר בטלפון.",
   "extension.paired_title": "צומד בשם {name}",
   "extension.paused_failures": "מושהה אחרי שלושה צעדים רצופים שלא הצליחו.",
   "extension.paused_no_progress": "מושהה: אותו צעד לא שינה דבר פעמיים ברציפות.",

@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "No pots escanejar? Mostra un codi per escriure",
   "extension.pair_title": "Aparella aquest Chrome amb el teu telèfon",
   "extension.pair_waiting": "Ara confirma-ho al telèfon.",
-  "extension.paired_body": "Els teus taf només poden fer servir aquest Chrome als llocs que enumera una connexió. Els passos arriscats els aproves al telèfon.",
+  "extension.paired_body": "Els teus taf poden fer servir aquest Chrome als llocs que enumera una connexió, o a qualsevol lloc públic un cop ho aprovis al telèfon, sempre dins de la seva Card. Els passos arriscats els aproves al telèfon.",
   "extension.paired_title": "Aparellat com a {name}",
   "extension.paused_failures": "En pausa després de tres passos seguits que no han funcionat.",
   "extension.paused_no_progress": "En pausa: el mateix pas no ha canviat res dues vegades seguides.",

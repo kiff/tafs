@@ -4,7 +4,7 @@
   "chrome.code_title": "Shkruani këtë kod në Chrome",
   "chrome.confirm": "Çiftoni",
   "chrome.expired": "Kodi skadoi, ndaj asgjë nuk u çiftua. Filloni sërish.",
-  "chrome.footer": "tafs-i juaj mund ta përdorë një Chrome të çiftuar vetëm në sajtet që rendit një lidhje, dhe hapat e rrezikshëm i miratoni këtu.",
+  "chrome.footer": "tafs-i juaj mund ta përdorë një Chrome të çiftuar në sajtet që rendit një lidhje, ose në çdo sajt publik pasi ta miratoni këtu, gjithmonë brenda Card-it të tij. Hapat e rrezikshëm i miratoni këtu.",
   "chrome.held_basket": "Në shportë",
   "chrome.held_in": "Në: {name}",
   "chrome.held_page": "Në faqe",

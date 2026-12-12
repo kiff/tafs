@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Nuk mund të skanoni? Shfaq një kod për ta shkruar",
   "extension.pair_title": "Çiftoni këtë Chrome me telefonin tuaj",
   "extension.pair_waiting": "Tani konfirmoni në telefon.",
-  "extension.paired_body": "Tafs tuaj mund ta përdorin këtë Chrome vetëm në faqet që rendit një lidhje. Hapat e rrezikshëm i miratoni në telefon.",
+  "extension.paired_body": "Tafs tuaj mund ta përdorin këtë Chrome në faqet që rendit një lidhje, ose në çdo faqe publike pasi ta miratoni në telefon, gjithmonë brenda Card-it të tyre. Hapat e rrezikshëm i miratoni në telefon.",
   "extension.paired_title": "U çiftua si {name}",
   "extension.paused_failures": "Pezulluar pas tri hapash radhazi që nuk funksionuan.",
   "extension.paused_no_progress": "Pezulluar: i njëjti hap nuk ndryshoi asgjë dy herë radhazi.",

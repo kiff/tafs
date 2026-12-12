@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Se trimite…" },
   "pair_title": { "message": "Asociați acest Chrome cu telefonul" },
   "pair_waiting": { "message": "Acum confirmați pe telefon." },
-  "paired_body": { "message": "tafs-urile dvs. pot folosi acest Chrome doar pe site-urile pe care le listează o conexiune. Aprobați pașii riscanți pe telefon." },
+  "paired_body": { "message": "tafs-urile dvs. pot folosi acest Chrome pe site-urile pe care le listează o conexiune sau pe orice site public după ce aprobați pe telefon, mereu în limitele Card-ului lor. Aprobați pașii riscanți pe telefon." },
   "paired_title": { "message": "Asociat ca $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Întrerupeți" },
   "paused_failures": { "message": "Întrerupt după trei pași la rând care nu au mers." },

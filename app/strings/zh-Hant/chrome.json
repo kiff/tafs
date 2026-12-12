@@ -4,7 +4,7 @@
   "chrome.code_title": "在 Chrome 中輸入此代碼",
   "chrome.confirm": "配對",
   "chrome.expired": "代碼已過期，因此未配對任何項目。請重新開始。",
-  "chrome.footer": "您的 taf 只能在連線所列出的網站上使用已配對的 Chrome，而高風險的步驟由您在這裡核准。",
+  "chrome.footer": "您的 taf 可在連線所列出的網站上使用已配對的 Chrome，或在您於此核准後，於任何公開網站上使用，且始終在其 Card 範圍內。高風險的步驟由您在這裡核准。",
   "chrome.held_basket": "在購物車中",
   "chrome.held_in": "在 {name} 中",
   "chrome.held_page": "在頁面上",

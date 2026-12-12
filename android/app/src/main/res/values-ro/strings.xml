@@ -750,7 +750,7 @@
     <string name="chrome_code_title">Introduceți acest cod în Chrome</string>
     <string name="chrome_confirm">Asociați</string>
     <string name="chrome_expired">Codul a expirat, așa că nu s-a asociat nimic. Începeți din nou.</string>
-    <string name="chrome_footer">Tafurile dvs. pot folosi un Chrome asociat doar pe site-urile pe care le listează o conexiune, iar pașii riscanți îi aprobați aici.</string>
+    <string name="chrome_footer">Tafurile dvs. pot folosi un Chrome asociat pe site-urile pe care le listează o conexiune sau pe orice site public după ce aprobați aici, mereu în limitele Card-ului lor. Pașii riscanți îi aprobați aici.</string>
     <string name="chrome_held_basket">În coș</string>
     <string name="chrome_held_in">În browserul %1$s</string>
     <string name="chrome_held_page">Pe pagină</string>

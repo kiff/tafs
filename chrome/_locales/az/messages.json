@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Göndərilir…" },
   "pair_title": { "message": "Bu Chrome-u telefonunuzla cütləşdirin" },
   "pair_waiting": { "message": "İndi telefonunuzda təsdiq edin." },
-  "paired_body": { "message": "tafs-larınız bu Chrome-dan yalnız bir bağlantının sadaladığı saytlarda istifadə edə bilər. Riskli addımları telefonunuzda təsdiq edirsiniz." },
+  "paired_body": { "message": "tafs-larınız bu Chrome-dan bir bağlantının sadaladığı saytlarda, yaxud telefonunuzda təsdiqlədikdən sonra istənilən ictimai saytda, həmişə öz Card-ı daxilində istifadə edə bilər. Riskli addımları telefonunuzda təsdiq edirsiniz." },
   "paired_title": { "message": "$NAME$ kimi cütləşdirildi", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Fasilə verin" },
   "paused_failures": { "message": "Ardıcıl üç addım alınmadığı üçün fasilə verildi." },

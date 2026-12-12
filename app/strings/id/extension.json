@@ -100,7 +100,7 @@
   "extension.pair_qr_typed_button": "Tidak bisa memindai? Tampilkan kode untuk diketik",
   "extension.pair_title": "Pasangkan Chrome ini dengan ponsel Anda",
   "extension.pair_waiting": "Sekarang konfirmasi di ponsel Anda.",
-  "extension.paired_body": "taf Anda hanya bisa memakai Chrome ini di situs yang tercantum dalam sebuah koneksi. Langkah berisiko Anda setujui di ponsel.",
+  "extension.paired_body": "taf Anda bisa memakai Chrome ini di situs yang tercantum dalam sebuah koneksi, atau di situs publik mana pun setelah Anda menyetujuinya di ponsel, selalu dalam batas Card-nya. Langkah berisiko Anda setujui di ponsel.",
   "extension.paired_title": "Dipasangkan sebagai {name}",
   "extension.paused_failures": "Dijeda setelah tiga langkah berturut-turut gagal.",
   "extension.paused_no_progress": "Dijeda: langkah yang sama tidak mengubah apa pun dua kali berturut-turut.",

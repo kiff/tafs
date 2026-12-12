@@ -156,7 +156,7 @@
   "pair_sending": { "message": "שולח…" },
   "pair_title": { "message": "צמד את ה-Chrome הזה לטלפון שלך" },
   "pair_waiting": { "message": "עכשיו אשר בטלפון." },
-  "paired_body": { "message": "ה-tafs שלך יכולים להשתמש ב-Chrome הזה רק באתרים שחיבור מפרט. צעדים מסוכנים אתה מאשר בטלפון." },
+  "paired_body": { "message": "ה-tafs שלך יכולים להשתמש ב-Chrome הזה באתרים שחיבור מפרט, או בכל אתר ציבורי אחרי שתאשר זאת בטלפון, תמיד בתוך ה-Card שלהם. צעדים מסוכנים אתה מאשר בטלפון." },
   "paired_title": { "message": "צומד בשם $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "השהיה" },
   "paused_failures": { "message": "מושהה אחרי שלושה צעדים רצופים שלא הצליחו." },

@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Írd be ezt a kódot a Chrome-ban</string>
     <string name="chrome_confirm">Párosítás</string>
     <string name="chrome_expired">A kód lejárt, így semmi sem lett párosítva. Kezdd újra.</string>
-    <string name="chrome_footer">A tafjaid egy párosított Chrome-ot csak a kapcsolatban felsorolt webhelyeken használhatnak, a kockázatos lépéseket pedig itt hagyod jóvá.</string>
+    <string name="chrome_footer">A tafjaid egy párosított Chrome-ot a kapcsolatban felsorolt webhelyeken, vagy miután itt jóváhagyod, bármely nyilvános webhelyen használhatnak, mindig a Cardjuk keretein belül. A kockázatos lépéseket itt hagyod jóvá.</string>
     <string name="chrome_held_basket">A kosárban</string>
     <string name="chrome_held_in">Böngésző: %1$s</string>
     <string name="chrome_held_page">Az oldalon</string>

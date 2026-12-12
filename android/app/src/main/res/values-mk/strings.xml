@@ -717,7 +717,7 @@
     <string name="chrome_code_title">Впиши го овој код во Chrome</string>
     <string name="chrome_confirm">Спари</string>
     <string name="chrome_expired">Кодот истече, па ништо не е спарено. Почни одново.</string>
-    <string name="chrome_footer">Твоите tafови можат да користат спарен Chrome само на сајтовите што ги наведува некоја врска, а ризичните чекори ги одобруваш тука.</string>
+    <string name="chrome_footer">Твоите tafови можат да користат спарен Chrome на сајтовите што ги наведува некоја врска, или на кој било јавен сајт откако ќе одобриш тука, секогаш во рамките на својата Card. Ризичните чекори ги одобруваш тука.</string>
     <string name="chrome_held_basket">Во кошничката</string>
     <string name="chrome_held_in">Во %1$s</string>
     <string name="chrome_held_page">На страницата</string>

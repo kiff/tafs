@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Skan edə bilmirsiniz? Yazmaq üçün kod göstərin",
   "extension.pair_title": "Bu Chrome-u telefonunuzla cütləşdirin",
   "extension.pair_waiting": "İndi telefonunuzda təsdiq edin.",
-  "extension.paired_body": "tafs-larınız bu Chrome-dan yalnız bir bağlantının sadaladığı saytlarda istifadə edə bilər. Riskli addımları telefonunuzda təsdiq edirsiniz.",
+  "extension.paired_body": "tafs-larınız bu Chrome-dan bir bağlantının sadaladığı saytlarda, yaxud telefonunuzda təsdiqlədikdən sonra istənilən ictimai saytda, həmişə öz Card-ı daxilində istifadə edə bilər. Riskli addımları telefonunuzda təsdiq edirsiniz.",
   "extension.paired_title": "{name} kimi cütləşdirildi",
   "extension.paused_failures": "Ardıcıl üç addım alınmadığı üçün fasilə verildi.",
   "extension.paused_no_progress": "Fasilədədir: eyni addım ardıcıl iki dəfə heç nəyi dəyişmədi.",

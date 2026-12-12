@@ -156,7 +156,7 @@
   "pair_sending": { "message": "Enviando…" },
   "pair_title": { "message": "Vincula este Chrome con tu teléfono" },
   "pair_waiting": { "message": "Ahora confirma en tu teléfono." },
-  "paired_body": { "message": "Tus tafs solo pueden usar este Chrome en los sitios que indica una conexión. Tú apruebas los pasos arriesgados en tu teléfono." },
+  "paired_body": { "message": "Tus tafs pueden usar este Chrome en los sitios que indica una conexión, o en cualquier sitio público una vez que lo apruebes en tu teléfono, siempre dentro de su Card. Tú apruebas los pasos arriesgados en tu teléfono." },
   "paired_title": { "message": "Vinculado como $NAME$", "placeholders": { "name": { "content": "$1" } } },
   "pause": { "message": "Pausar" },
   "paused_failures": { "message": "En pausa porque tres pasos seguidos no funcionaron." },

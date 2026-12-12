@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Non riesci a scansionare? Mostra un codice da inserire",
   "extension.pair_title": "Associa questo Chrome al telefono",
   "extension.pair_waiting": "Ora conferma sul telefono.",
-  "extension.paired_body": "I tuoi tafs possono usare questo Chrome solo sui siti indicati da un collegamento. I passaggi rischiosi li approvi sul telefono.",
+  "extension.paired_body": "I tuoi tafs possono usare questo Chrome sui siti indicati da un collegamento, o su qualsiasi sito pubblico dopo che lo approvi sul telefono, sempre entro la loro Card. I passaggi rischiosi li approvi sul telefono.",
   "extension.paired_title": "Associato come {name}",
   "extension.paused_failures": "In pausa dopo tre passaggi di fila non riusciti.",
   "extension.paused_no_progress": "In pausa: lo stesso passaggio non ha cambiato nulla due volte di fila.",

@@ -4,7 +4,7 @@
   "chrome.code_title": "Ievadi šo kodu pārlūkā Chrome",
   "chrome.confirm": "Savienot pārī",
   "chrome.expired": "Koda derīgums beidzās, tāpēc nekas netika savienots pārī. Sāc no jauna.",
-  "chrome.footer": "Tavi taf var izmantot savienoto Chrome tikai savienojumā norādītajās vietnēs, un riskantus soļus tu apstiprini šeit.",
+  "chrome.footer": "Tavi taf var izmantot savienoto Chrome savienojumā norādītajās vietnēs vai, kad to šeit apstiprināsi, jebkurā publiskā vietnē, vienmēr savas Card robežās. Riskantus soļus tu apstiprini šeit.",
   "chrome.held_basket": "Grozā",
   "chrome.held_in": "Pārlūkā: {name}",
   "chrome.held_page": "Lapā",

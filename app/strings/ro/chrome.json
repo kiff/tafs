@@ -4,7 +4,7 @@
   "chrome.code_title": "Introduceți acest cod în Chrome",
   "chrome.confirm": "Asociați",
   "chrome.expired": "Codul a expirat, așa că nu s-a asociat nimic. Începeți din nou.",
-  "chrome.footer": "Tafurile dvs. pot folosi un Chrome asociat doar pe site-urile pe care le listează o conexiune, iar pașii riscanți îi aprobați aici.",
+  "chrome.footer": "Tafurile dvs. pot folosi un Chrome asociat pe site-urile pe care le listează o conexiune sau pe orice site public după ce aprobați aici, mereu în limitele Card-ului lor. Pașii riscanți îi aprobați aici.",
   "chrome.held_basket": "În coș",
   "chrome.held_in": "În browserul {name}",
   "chrome.held_page": "Pe pagină",

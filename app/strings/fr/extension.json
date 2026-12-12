@@ -103,7 +103,7 @@
   "extension.pair_qr_typed_button": "Impossible de scanner ? Afficher un code à saisir",
   "extension.pair_title": "Associer ce Chrome à votre téléphone",
   "extension.pair_waiting": "Confirmez maintenant sur votre téléphone.",
-  "extension.paired_body": "Vos tafs ne peuvent utiliser ce Chrome que sur les sites qu'une connexion indique. Vous approuvez les étapes risquées sur votre téléphone.",
+  "extension.paired_body": "Vos tafs peuvent utiliser ce Chrome sur les sites qu'une connexion indique, ou sur n'importe quel site public une fois que vous l'approuvez sur votre téléphone, toujours dans les limites de leur Card. Vous approuvez les étapes risquées sur votre téléphone.",
   "extension.paired_title": "Associé en tant que {name}",
   "extension.paused_failures": "En pause après trois étapes de suite qui n'ont pas marché.",
   "extension.paused_no_progress": "En pause : la même étape n'a rien changé deux fois de suite.",
