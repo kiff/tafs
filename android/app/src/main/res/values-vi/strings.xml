@@ -2586,6 +2586,33 @@
     <string name="settings_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="settings_read_alerts">Đọc lựa chọn thông báo</string>
     <string name="settings_refunds_answered_maria">Phản hồi hỗ trợ đã trả lời maria@…</string>
+    <string name="settings_saved_signins_add">Thêm thông tin đăng nhập</string>
+    <string name="settings_saved_signins_cleared">Khóa màn hình, vân tay hoặc khuôn mặt trên điện thoại này đã thay đổi, nên thông tin đăng nhập đã lưu của bạn đã bị gỡ. Hãy lưu lại để điền chúng từ điện thoại.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">Đã lưu %1$s trên điện thoại này</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Thông tin đăng nhập bạn lưu ở đây chỉ nằm trên điện thoại này. Thông tin này không bao giờ được gửi lên máy chủ và không bao giờ được giữ trong bản sao lưu.</string>
+    <string name="settings_saved_signins_lead_fill">Khi một taf đến phần đăng nhập trên đúng trang web đó trong Chrome của bạn, bạn có thể điền từ điện thoại bằng vân tay hoặc khuôn mặt. Không taf nào thấy danh sách này.</string>
+    <string name="settings_saved_signins_lead_short">Chỉ trên điện thoại này. Không taf nào thấy danh sách này.</string>
+    <string name="settings_saved_signins_none">Chưa có thông tin đăng nhập nào được lưu.</string>
+    <string name="settings_saved_signins_password">Mật khẩu</string>
+    <string name="settings_saved_signins_password_hint">Sau khi lưu, mật khẩu không bao giờ hiển thị lại: chỉ được điền.</string>
+    <string name="settings_saved_signins_prompt">Lưu thông tin đăng nhập này</string>
+    <string name="settings_saved_signins_prompt_sub">Cho %1$s, chỉ trên điện thoại này</string>
+    <string name="settings_saved_signins_remove">Gỡ</string>
+    <string name="settings_saved_signins_remove_body">Taf không thể điền thông tin này từ điện thoại này nữa. Bạn có thể lưu lại.</string>
+    <string name="settings_saved_signins_remove_title">Gỡ thông tin đăng nhập cho %1$s?</string>
+    <string name="settings_saved_signins_save">Lưu</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">Đã lưu %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Đã lưu %1$s</string>
+    <string name="settings_saved_signins_site">Trang web</string>
+    <string name="settings_saved_signins_site_hint">Chỉ %1$s. Không phải %2$s hay các địa chỉ khác của nó.</string>
+    <string name="settings_saved_signins_site_invalid">Đây không phải trang web mà điện thoại này có thể điền. Hãy nhập địa chỉ đúng như Chrome hiển thị.</string>
+    <string name="settings_saved_signins_site_replaces">Bạn đã lưu thông tin đăng nhập cho %1$s. Lưu thông tin này sẽ thay thế thông tin cũ.</string>
+    <string name="settings_saved_signins_title">Thông tin đăng nhập đã lưu</string>
+    <string name="settings_saved_signins_username">Tên người dùng hoặc email</string>
     <string name="settings_search_time_zones">Tìm múi giờ</string>
     <string name="settings_show_suggestions">Hiện gợi ý</string>
     <string name="settings_sign_in_again_confirm_body_device">%1$s này sẽ đăng xuất khỏi KIFF trước, rồi bạn đăng nhập lại trong trình duyệt.</string>

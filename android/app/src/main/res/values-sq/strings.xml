@@ -2658,6 +2658,35 @@
     <string name="settings_privacy_policy">Politika e privatësisë</string>
     <string name="settings_read_alerts">Lexoni zgjedhjet e njoftimeve</string>
     <string name="settings_refunds_answered_maria">Përgjigjet e mbështetjes u përgjigjën maria@…</string>
+    <string name="settings_saved_signins_add">Shtoni një hyrje</string>
+    <string name="settings_saved_signins_cleared">Kyçja e ekranit, gjurmët e gishtave ose fytyra e këtij telefoni ndryshuan, prandaj hyrjet tuaja të ruajtura u hoqën. Ruajini përsëri për t\'i plotësuar nga telefoni juaj.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s e ruajtur në këtë telefon</item>
+        <item quantity="other">%1$s të ruajtura në këtë telefon</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Një hyrje që ruani këtu mbetet në këtë telefon. Nuk dërgohet kurrë në një server dhe nuk mbahet kurrë në një kopje rezervë.</string>
+    <string name="settings_saved_signins_lead_fill">Kur një taf arrin te një hyrje pikërisht në atë sajt në Chrome-in tuaj, mund ta plotësoni nga telefoni me gjurmën e gishtit ose fytyrën. Asnjë taf nuk e sheh kurrë këtë listë.</string>
+    <string name="settings_saved_signins_lead_short">Vetëm në këtë telefon. Asnjë taf nuk e sheh kurrë këtë listë.</string>
+    <string name="settings_saved_signins_none">Ende nuk ka hyrje të ruajtura.</string>
+    <string name="settings_saved_signins_password">Fjalëkalimi</string>
+    <string name="settings_saved_signins_password_hint">Pasi ruhet, nuk shfaqet më kurrë: vetëm plotësohet.</string>
+    <string name="settings_saved_signins_prompt">Ruajeni këtë hyrje</string>
+    <string name="settings_saved_signins_prompt_sub">Për %1$s, vetëm në këtë telefon</string>
+    <string name="settings_saved_signins_remove">Hiqeni</string>
+    <string name="settings_saved_signins_remove_body">Një taf nuk mund ta plotësojë më nga ky telefon. Mund ta ruani përsëri.</string>
+    <string name="settings_saved_signins_remove_title">Të hiqet hyrja për %1$s?</string>
+    <string name="settings_saved_signins_save">Ruajeni</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s e ruajtur</item>
+        <item quantity="other">%1$s të ruajtura</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Ruajtur më %1$s</string>
+    <string name="settings_saved_signins_site">Sajti</string>
+    <string name="settings_saved_signins_site_hint">Vetëm %1$s. Jo %2$s as adresat e tjera të tij.</string>
+    <string name="settings_saved_signins_site_invalid">Ky nuk është sajt që ky telefon mund ta plotësojë. Shkruani adresën siç shfaqet në Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Keni ruajtur tashmë një hyrje për %1$s. Ruajtja e kësaj e zëvendëson.</string>
+    <string name="settings_saved_signins_title">Hyrjet e ruajtura</string>
+    <string name="settings_saved_signins_username">Emri i përdoruesit ose email-i</string>
     <string name="settings_search_time_zones">Kërkoni zona kohore</string>
     <string name="settings_show_suggestions">Shfaqni sugjerime</string>
     <string name="settings_sign_in_again_confirm_body_device">Kjo pajisje (%1$s) del fillimisht nga KIFF, pastaj hyni sërish në shfletuesin tuaj.</string>

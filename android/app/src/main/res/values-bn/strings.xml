@@ -2658,6 +2658,35 @@
     <string name="settings_privacy_policy">গোপনীয়তা নীতি</string>
     <string name="settings_read_alerts">অ্যালার্টের পছন্দ পড়ুন</string>
     <string name="settings_refunds_answered_maria">সাপোর্ট উত্তর maria@…-কে উত্তর দিয়েছে</string>
+    <string name="settings_saved_signins_add">একটি সাইন-ইন যোগ করুন</string>
+    <string name="settings_saved_signins_cleared">এই ফোনের স্ক্রিন লক, আঙুলের ছাপ বা মুখ বদলেছে, তাই আপনার সংরক্ষিত সাইন-ইনগুলো সরানো হয়েছে। ফোন থেকে পূরণ করতে সেগুলো আবার সংরক্ষণ করুন।</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">এই ফোনে %1$sটি সংরক্ষিত</item>
+        <item quantity="other">এই ফোনে %1$sটি সংরক্ষিত</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">এখানে আপনি যে সাইন-ইন সংরক্ষণ করেন তা এই ফোনেই থাকে। এটি কখনো কোনো সার্ভারে পাঠানো হয় না এবং কখনো কোনো ব্যাকআপে রাখা হয় না।</string>
+    <string name="settings_saved_signins_lead_fill">আপনার Chrome-এ কোনো taf ঠিক সেই সাইটের সাইন-ইনে পৌঁছালে আপনি আঙুলের ছাপ বা মুখ দিয়ে ফোন থেকে তা পূরণ করতে পারেন। কোনো taf কখনো এই তালিকা দেখে না।</string>
+    <string name="settings_saved_signins_lead_short">শুধু এই ফোনে। কোনো taf কখনো এই তালিকা দেখে না।</string>
+    <string name="settings_saved_signins_none">এখনো কোনো সংরক্ষিত সাইন-ইন নেই।</string>
+    <string name="settings_saved_signins_password">পাসওয়ার্ড</string>
+    <string name="settings_saved_signins_password_hint">সংরক্ষণের পর এটি আর কখনো দেখানো হয় না: শুধু পূরণ করা হয়।</string>
+    <string name="settings_saved_signins_prompt">এই সাইন-ইন সংরক্ষণ করুন</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s-এর জন্য, শুধু এই ফোনে</string>
+    <string name="settings_saved_signins_remove">সরান</string>
+    <string name="settings_saved_signins_remove_body">কোনো taf আর এই ফোন থেকে এটি পূরণ করতে পারবে না। আপনি আবার এটি সংরক্ষণ করতে পারেন।</string>
+    <string name="settings_saved_signins_remove_title">%1$s-এর সাইন-ইন সরাবেন?</string>
+    <string name="settings_saved_signins_save">সংরক্ষণ করুন</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$sটি সংরক্ষিত</item>
+        <item quantity="other">%1$sটি সংরক্ষিত</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s তারিখে সংরক্ষিত</string>
+    <string name="settings_saved_signins_site">সাইট</string>
+    <string name="settings_saved_signins_site_hint">শুধু %1$s। %2$s বা এর অন্য ঠিকানাগুলো নয়।</string>
+    <string name="settings_saved_signins_site_invalid">এটি এমন কোনো সাইট নয় যা এই ফোন পূরণ করতে পারে। Chrome-এ যেমন দেখায় ঠিক তেমন করে ঠিকানাটি লিখুন।</string>
+    <string name="settings_saved_signins_site_replaces">আপনি ইতিমধ্যে %1$s-এর জন্য একটি সাইন-ইন সংরক্ষণ করেছেন। এটি সংরক্ষণ করলে সেটি বদলে যাবে।</string>
+    <string name="settings_saved_signins_title">সংরক্ষিত সাইন-ইন</string>
+    <string name="settings_saved_signins_username">ব্যবহারকারীর নাম বা ইমেল</string>
     <string name="settings_search_time_zones">সময় অঞ্চল খুঁজুন</string>
     <string name="settings_show_suggestions">পরামর্শ দেখান</string>
     <string name="settings_sign_in_again_confirm_body_device">এই %1$s আগে KIFF থেকে সাইন আউট করে, তারপর আপনি আপনার ব্রাউজারে আবার সাইন ইন করেন।</string>

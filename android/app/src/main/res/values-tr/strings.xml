@@ -2658,6 +2658,35 @@
     <string name="settings_privacy_policy">Gizlilik politikası</string>
     <string name="settings_read_alerts">Uyarı seçeneklerini oku</string>
     <string name="settings_refunds_answered_maria">Destek yanıtları yanıtlandı maria@…</string>
+    <string name="settings_saved_signins_add">Giriş bilgisi ekle</string>
+    <string name="settings_saved_signins_cleared">Bu telefonun ekran kilidi, parmak izleri veya yüzü değişti, bu yüzden kayıtlı giriş bilgileriniz kaldırıldı. Telefonunuzdan doldurmak için onları yeniden kaydedin.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Bu telefonda %1$s kayıtlı</item>
+        <item quantity="other">Bu telefonda %1$s kayıtlı</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Buraya kaydettiğiniz giriş bilgisi bu telefonda kalır. Asla bir sunucuya gönderilmez ve asla bir yedekte tutulmaz.</string>
+    <string name="settings_saved_signins_lead_fill">Bir taf Chrome\'unuzda tam o sitedeki bir girişe ulaştığında, onu telefonunuzdan parmak izinizle veya yüzünüzle doldurabilirsiniz. Hiçbir taf bu listeyi asla görmez.</string>
+    <string name="settings_saved_signins_lead_short">Yalnızca bu telefonda. Hiçbir taf bu listeyi asla görmez.</string>
+    <string name="settings_saved_signins_none">Henüz kayıtlı giriş bilgisi yok.</string>
+    <string name="settings_saved_signins_password">Parola</string>
+    <string name="settings_saved_signins_password_hint">Kaydedildikten sonra bir daha asla gösterilmez: yalnızca doldurulur.</string>
+    <string name="settings_saved_signins_prompt">Bu giriş bilgisini kaydet</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s için, yalnızca bu telefonda</string>
+    <string name="settings_saved_signins_remove">Kaldır</string>
+    <string name="settings_saved_signins_remove_body">Bir taf artık bunu bu telefondan dolduramaz. Yeniden kaydedebilirsiniz.</string>
+    <string name="settings_saved_signins_remove_title">%1$s için giriş bilgisi kaldırılsın mı?</string>
+    <string name="settings_saved_signins_save">Kaydet</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s kayıtlı</item>
+        <item quantity="other">%1$s kayıtlı</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s tarihinde kaydedildi</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Yalnızca %1$s. %2$s veya diğer adresleri değil.</string>
+    <string name="settings_saved_signins_site_invalid">Bu, bu telefonun doldurabileceği bir site değil. Adresini Chrome\'da göründüğü gibi yazın.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s için zaten bir giriş bilgisi kaydettiniz. Bunu kaydetmek onun yerini alır.</string>
+    <string name="settings_saved_signins_title">Kayıtlı giriş bilgileri</string>
+    <string name="settings_saved_signins_username">Kullanıcı adı veya e-posta</string>
     <string name="settings_search_time_zones">Saat dilimlerinde ara</string>
     <string name="settings_show_suggestions">Önerileri göster</string>
     <string name="settings_sign_in_again_confirm_body_device">Bu %1$s önce KIFF\'ten çıkış yapar, sonra tarayıcınızda tekrar oturum açarsınız.</string>

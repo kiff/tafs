@@ -666646,10 +666646,262 @@
     "settings.saved_signins.add": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة بيانات تسجيل دخول"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş əlavə edin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавяне на вход"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি সাইন-ইন যোগ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afegeix un inici de sessió"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat přihlášení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung hinzufügen"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Add a sign-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un inicio de sesión"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisa sisselogimine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un identifiant"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוספת פרטי התחברות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन-इन जोड़ें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte prijavu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezés hozzáadása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելացնել մուտքի տվյալներ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan info masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン情報を追加"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შესვლის მონაცემების დამატება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ថែមការចូលគណនី"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 정보 추가"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພີ່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridėti prisijungimą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievienot pierakstīšanos"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додај најава"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэвтрэх мэдээлэл нэмэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन-इन थप्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanmelding toevoegen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj dane logowania"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar um início de sessão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar um login"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adăugați o autentificare"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pridať prihlásenie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj prijavo"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shtoni një hyrje"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodajte prijavu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มข้อมูลการลงชื่อเข้าใช้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş goşuň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş bilgisi ekle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائن اِن شامل کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm thông tin đăng nhập"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增登入資訊"
           }
         }
       }
@@ -666657,10 +666909,338 @@
     "settings.saved_signins.cleared": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّر قفل الشاشة أو بصمات الأصابع أو الوجه على هذا الهاتف، لذا أُزيلت بيانات تسجيل الدخول المحفوظة. احفظها مرة أخرى لتملأها من هاتفك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonun ekran kilidi, barmaq izləri və ya üzü dəyişdi, buna görə yadda saxlanmış girişləriniz silindi. Onları telefonunuzdan doldurmaq üçün yenidən yadda saxlayın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заключването на екрана, пръстовите отпечатъци или лицето на този телефон се промениха, затова запазените ви входове бяха премахнати. Запазете ги отново, за да ги попълвате от телефона си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফোনের স্ক্রিন লক, আঙুলের ছাপ বা মুখ বদলেছে, তাই আপনার সংরক্ষিত সাইন-ইনগুলো সরানো হয়েছে। ফোন থেকে পূরণ করতে সেগুলো আবার সংরক্ষণ করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueig de pantalla, les empremtes o la cara d'aquest telèfon han canviat, així que s'han eliminat els teus inicis de sessió desats. Torna a desar-los per omplir-los des del telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zámek obrazovky, otisky prstů nebo obličej v tomto telefonu se změnily, proto byla vaše uložená přihlášení odstraněna. Uložte je znovu, abyste je mohli vyplňovat z telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displaysperre, Fingerabdrücke oder Gesicht dieses Telefons haben sich geändert, deshalb wurden deine gespeicherten Anmeldungen entfernt. Speichere sie erneut, um sie von deinem Telefon aus einzutragen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "This phone's screen lock, fingerprints or face changed, so your saved sign-ins were removed. Save them again to fill them from your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bloqueo de pantalla, las huellas o la cara de este teléfono han cambiado, así que se han quitado tus inicios de sesión guardados. Vuelve a guardarlos para rellenarlos desde tu teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selle telefoni ekraanilukk, sõrmejäljed või nägu muutusid, seega eemaldati sinu salvestatud sisselogimised. Salvesta need uuesti, et neid telefonist täita."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le verrouillage d'écran, les empreintes digitales ou le visage de ce téléphone ont changé, vos identifiants enregistrés ont donc été supprimés. Enregistrez-les à nouveau pour les remplir depuis votre téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעילת המסך, טביעות האצבע או הפנים בטלפון הזה השתנו, ולכן פרטי ההתחברות השמורים שלך הוסרו. אפשר לשמור אותם שוב כדי למלא אותם מהטלפון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस फ़ोन का स्क्रीन लॉक, फ़िंगरप्रिंट या चेहरा बदल गया, इसलिए आपके सहेजे गए साइन-इन हटा दिए गए। फ़ोन से भरने के लिए उन्हें फिर से सहेजें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaključavanje zaslona, otisci prstiju ili lice na ovom telefonu promijenili su se, pa su vaše spremljene prijave uklonjene. Ponovno ih spremite da biste ih ispunjavali s telefona."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Megváltozott a telefon képernyőzára, ujjlenyomatai vagy arca, ezért a mentett bejelentkezéseid törlődtek. Mentsd el őket újra, hogy a telefonodról tölthesd ki őket."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հեռախոսի էկրանի կողպումը, մատնահետքերը կամ դեմքը փոխվել են, ուստի ձեր պահված մուտքի տվյալները հեռացվել են։ Պահեք դրանք նորից՝ հեռախոսից լրացնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci layar, sidik jari, atau wajah di ponsel ini berubah, jadi info masuk tersimpan Anda dihapus. Simpan lagi untuk mengisinya dari ponsel Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il blocco schermo, le impronte o il volto di questo telefono sono cambiati, quindi i tuoi accessi salvati sono stati rimossi. Salvali di nuovo per compilarli dal telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンの画面ロック、指紋、または顔が変更されたため、保存したサインイン情報は削除されました。スマートフォンから入力するには、もう一度保存してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ტელეფონის ეკრანის ჩაკეტვა, თითის ანაბეჭდები ან სახე შეიცვალა, ამიტომ თქვენი შენახული შესვლის მონაცემები წაიშალა. შეინახეთ ისინი ხელახლა, რომ ტელეფონიდან შეავსოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចាក់សោអេក្រង់ ស្នាមម្រាមដៃ ឬមុខនៅលើទូរសព្ទនេះបានផ្លាស់ប្ដូរ ដូច្នេះការចូលគណនីដែលអ្នកបានរក្សាទុកត្រូវបានដកចេញ។ រក្សាទុកវាម្ដងទៀត ដើម្បីបំពេញពីទូរសព្ទរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰의 화면 잠금, 지문 또는 얼굴이 바뀌어 저장된 로그인 정보가 삭제되었습니다. 휴대폰에서 입력하려면 다시 저장하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການລັອກໜ້າຈໍ, ລາຍນິ້ວມື ຫຼື ໃບໜ້າໃນໂທລະສັບນີ້ປ່ຽນໄປ, ສະນັ້ນຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ທ່ານບັນທຶກໄວ້ຈຶ່ງຖືກລຶບອອກ. ບັນທຶກອີກຄັ້ງເພື່ອຕື່ມຈາກໂທລະສັບຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasikeitė šio telefono ekrano užraktas, piršto atspaudai arba veidas, todėl jūsų išsaugoti prisijungimai pašalinti. Išsaugokite juos iš naujo, kad galėtumėte juos įrašyti iš telefono."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī tālruņa ekrāna bloķēšana, pirkstu nospiedumi vai seja mainījās, tāpēc tavi saglabātie pierakstīšanās dati tika noņemti. Saglabā tos vēlreiz, lai aizpildītu tos no tālruņa."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заклучувањето на екранот, отпечатоците од прсти или лицето на овој телефон се променија, па твоите зачувани најави се отстранети. Зачувај ги повторно за да ги пополнуваш од телефонот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ утасны дэлгэцийн түгжээ, хурууны хээ эсвэл царай өөрчлөгдсөн тул таны хадгалсан нэвтрэх мэдээллийг хаслаа. Утаснаасаа бөглөхийн тулд дахин хадгална уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो फोनको स्क्रिन लक, औँठाछाप वा अनुहार परिवर्तन भयो, त्यसैले तपाईंका सुरक्षित गरिएका साइन-इनहरू हटाइए। फोनबाट भर्न तिनलाई फेरि सुरक्षित गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De schermvergrendeling, vingerafdrukken of het gezicht van deze telefoon zijn gewijzigd, dus je opgeslagen aanmeldingen zijn verwijderd. Sla ze opnieuw op om ze vanaf je telefoon in te vullen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokada ekranu, odciski palców lub twarz na tym telefonie się zmieniły, więc Twoje zapisane dane logowania zostały usunięte. Zapisz je ponownie, aby wypełniać je z telefonu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O bloqueio de ecrã, as impressões digitais ou o rosto deste telefone mudaram, por isso os seus inícios de sessão guardados foram removidos. Guarde-os novamente para os preencher a partir do telefone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O bloqueio de tela, as digitais ou o rosto deste telefone mudaram, então seus logins salvos foram removidos. Salve-os de novo para preenchê-los pelo seu telefone."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocarea ecranului, amprentele sau fața acestui telefon s-au schimbat, așa că autentificările dvs. salvate au fost eliminate. Salvați-le din nou pentru a le completa de pe telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zámka obrazovky, odtlačky prstov alebo tvár v tomto telefóne sa zmenili, preto boli vaše uložené prihlásenia odstránené. Uložte ich znova, aby ste ich mohli vypĺňať z telefónu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaklepanje zaslona, prstni odtisi ali obraz v tem telefonu so se spremenili, zato so bile vaše shranjene prijave odstranjene. Znova jih shranite, da jih boste lahko izpolnjevali iz telefona."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kyçja e ekranit, gjurmët e gishtave ose fytyra e këtij telefoni ndryshuan, prandaj hyrjet tuaja të ruajtura u hoqën. Ruajini përsëri për t'i plotësuar nga telefoni juaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaključavanje ekrana, otisci prstiju ili lice na ovom telefonu su se promenili, pa su vaše sačuvane prijave uklonjene. Ponovo ih sačuvajte da biste ih popunjavali sa telefona."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การล็อกหน้าจอ ลายนิ้วมือ หรือใบหน้าของโทรศัพท์เครื่องนี้เปลี่ยนไป ข้อมูลการลงชื่อเข้าใช้ที่คุณบันทึกไว้จึงถูกนำออก บันทึกอีกครั้งเพื่อกรอกจากโทรศัพท์ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonyň ekran gulpy, barmak yzlary ýa-da ýüzi üýtgedi, şonuň üçin ýatda saklanan girişleriňiz aýryldy. Olary telefonyňyzdan doldurmak üçin täzeden ýatda saklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonun ekran kilidi, parmak izleri veya yüzü değişti, bu yüzden kayıtlı giriş bilgileriniz kaldırıldı. Telefonunuzdan doldurmak için onları yeniden kaydedin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فون کا اسکرین لاک، فنگر پرنٹس یا چہرہ بدل گیا، اس لیے آپ کے محفوظ کردہ سائن اِن ہٹا دیے گئے۔ فون سے بھرنے کے لیے انہیں دوبارہ محفوظ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa màn hình, vân tay hoặc khuôn mặt trên điện thoại này đã thay đổi, nên thông tin đăng nhập đã lưu của bạn đã bị gỡ. Hãy lưu lại để điền chúng từ điện thoại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部手機的螢幕鎖定、指紋或臉部已變更，因此您儲存的登入資訊已移除。請重新儲存，才能從手機填入。"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|few": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo v tomto telefonu: %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno na ovom telefonu: %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiame telefone išsaugota: %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane na tym telefonie: %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate pe acest telefon: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené v tomto telefóne: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno v tem telefonu: %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano na ovom telefonu: %1$@"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|many": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane na tym telefonie: %1$@"
           }
         }
       }
@@ -666668,10 +667248,214 @@
     "settings.saved_signins.count|one": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda yadda saxlanılıb: %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазени на този телефон: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফোনে %1$@টি সংরক্ষিত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ desat en aquest telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo v tomto telefonu: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ auf diesem Telefon gespeichert"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ saved on this phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardado en este teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvestatud selles telefonis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enregistré sur ce téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים בטלפון הזה: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस फ़ोन पर %1$@ सहेजे गए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno na ovom telefonu: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mentve ezen a telefonon"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հեռախոսում պահված է՝ %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvato su questo telefono"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ტელეფონზე შენახულია %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiame telefone išsaugota: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti šajā tālrunī: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувани на овој телефон: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ утсанд хадгалсан: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो फोनमा %1$@ सुरक्षित"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ opgeslagen op deze telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane na tym telefonie: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardado neste telefone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvo neste telefone"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate pe acest telefon: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené v tomto telefóne: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno v tem telefonu: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ e ruajtur në këtë telefon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano na ovom telefonu: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda ýatda saklandy: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda %1$@ kayıtlı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فون پر محفوظ: %1$@"
           }
         }
       }
@@ -666679,10 +667463,302 @@
     "settings.saved_signins.count|other": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda yadda saxlanılıb: %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазени на този телефон: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ফোনে %1$@টি সংরক্ষিত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ desats en aquest telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo v tomto telefonu: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ auf diesem Telefon gespeichert"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ saved on this phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardados en este teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvestatud selles telefonis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enregistrés sur ce téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים בטלפון הזה: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस फ़ोन पर %1$@ सहेजे गए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno na ovom telefonu: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mentve ezen a telefonon"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս հեռախոսում պահված է՝ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tersimpan di ponsel ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvati su questo telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンに%1$@件保存済み"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ტელეფონზე შენახულია %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានរក្សាទុក %1$@ នៅលើទូរសព្ទនេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에 %1$@개 저장됨"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນທຶກໄວ້ໃນໂທລະສັບນີ້ %1$@ ລາຍການ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiame telefone išsaugota: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti šajā tālrunī: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувани на овој телефон: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ утсанд хадгалсан: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो फोनमा %1$@ सुरक्षित"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ opgeslagen op deze telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane na tym telefonie: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardados neste telefone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvos neste telefone"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate pe acest telefon: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené v tomto telefóne: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno v tem telefonu: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ të ruajtura në këtë telefon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano na ovom telefonu: %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกไว้ในโทรศัพท์เครื่องนี้ %1$@ รายการ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda ýatda saklandy: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda %1$@ kayıtlı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس فون پر محفوظ: %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu %1$@ trên điện thoại này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在這部手機儲存 %1$@ 筆"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|two": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים בטלפון הזה: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno v tem telefonu: %1$@"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.count|zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة على هذا الهاتف: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti šajā tālrunī: %1$@"
           }
         }
       }
@@ -666690,10 +667766,262 @@
     "settings.saved_signins.lead": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات تسجيل الدخول التي تحفظها هنا تبقى على هذا الهاتف. لا تُرسل أبدًا إلى خادم ولا تُحفظ أبدًا في نسخة احتياطية."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada yadda saxladığınız giriş bu telefonda qalır. O, heç vaxt serverə göndərilmir və heç vaxt ehtiyat nüsxədə saxlanılmır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вход, който запазите тук, остава на този телефон. Никога не се изпраща към сървър и никога не се пази в резервно копие."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে আপনি যে সাইন-ইন সংরক্ষণ করেন তা এই ফোনেই থাকে। এটি কখনো কোনো সার্ভারে পাঠানো হয় না এবং কখনো কোনো ব্যাকআপে রাখা হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un inici de sessió que desis aquí es queda en aquest telèfon. Mai no s'envia a cap servidor ni es conserva en cap còpia de seguretat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlášení, které zde uložíte, zůstane v tomto telefonu. Nikdy se neodesílá na server ani neukládá do zálohy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Anmeldung, die du hier speicherst, bleibt auf diesem Telefon. Sie wird nie an einen Server gesendet und nie in einer Sicherung aufbewahrt."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A sign-in you save here stays on this phone. It's never sent to a server and never kept in a backup."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un inicio de sesión que guardas aquí se queda en este teléfono. Nunca se envía a un servidor ni se guarda en una copia de seguridad."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siia salvestatud sisselogimine jääb sellesse telefoni. Seda ei saadeta kunagi serverisse ega hoita varukoopias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un identifiant que vous enregistrez ici reste sur ce téléphone. Il n'est jamais envoyé à un serveur ni conservé dans une sauvegarde."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרטי התחברות שנשמרים כאן נשארים בטלפון הזה. הם אף פעם לא נשלחים לשרת ואף פעם לא נשמרים בגיבוי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ सहेजा गया साइन-इन इसी फ़ोन पर रहता है। इसे कभी किसी सर्वर पर नहीं भेजा जाता और कभी किसी बैकअप में नहीं रखा जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijava koju ovdje spremite ostaje na ovom telefonu. Nikad se ne šalje na poslužitelj i nikad se ne čuva u sigurnosnoj kopiji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az itt mentett bejelentkezés ezen a telefonon marad. Soha nem kerül szerverre, és soha nem kerül biztonsági mentésbe."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այստեղ պահված մուտքի տվյալները մնում են այս հեռախոսում։ Դրանք երբեք չեն ուղարկվում սերվեր և երբեք չեն պահվում պահուստային պատճենում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info masuk yang Anda simpan di sini tetap di ponsel ini. Info ini tidak pernah dikirim ke server dan tidak pernah disimpan di cadangan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un accesso che salvi qui resta su questo telefono. Non viene mai inviato a un server né conservato in un backup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで保存したサインイン情報は、このスマートフォンにのみ残ります。サーバーに送信されることも、バックアップに保存されることもありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აქ შენახული შესვლის მონაცემები ამ ტელეფონზე რჩება. ისინი არასდროს იგზავნება სერვერზე და არასდროს ინახება სარეზერვო ასლში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលគណនីដែលអ្នករក្សាទុកនៅទីនេះ នៅតែលើទូរសព្ទនេះ។ វាមិនដែលត្រូវបានផ្ញើទៅម៉ាស៊ីនមេ ហើយមិនដែលត្រូវបានរក្សាទុកក្នុងការបម្រុងទុកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에 저장한 로그인 정보는 이 휴대폰에만 남습니다. 서버로 전송되지 않으며 백업에도 보관되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ທ່ານບັນທຶກຢູ່ນີ້ຈະຢູ່ໃນໂທລະສັບນີ້. ມັນບໍ່ເຄີຍຖືກສົ່ງໄປຫາເຊີບເວີ ແລະ ບໍ່ເຄີຍຖືກເກັບໄວ້ໃນການສຳຮອງຂໍ້ມູນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čia išsaugotas prisijungimas lieka šiame telefone. Jis niekada nesiunčiamas į serverį ir nesaugomas atsarginėje kopijoje."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šeit saglabātā pierakstīšanās paliek šajā tālrunī. Tā nekad netiek sūtīta uz serveri un netiek glabāta dublējumā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Најавата што ја зачуваш тука останува на овој телефон. Никогаш не се испраќа на сервер и никогаш не се чува во резервна копија."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энд хадгалсан нэвтрэх мэдээлэл энэ утсанд үлдэнэ. Хэзээ ч сервер рүү илгээгдэхгүй, нөөцөд хэзээ ч хадгалагдахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले यहाँ सुरक्षित गर्नुभएको साइन-इन यही फोनमा रहन्छ। यो कहिल्यै सर्भरमा पठाइँदैन र कहिल्यै ब्याकअपमा राखिँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een aanmelding die je hier opslaat, blijft op deze telefoon. Ze wordt nooit naar een server gestuurd en nooit in een back-up bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane logowania zapisane tutaj zostają na tym telefonie. Nigdy nie są wysyłane na serwer ani przechowywane w kopii zapasowej."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um início de sessão que guarda aqui fica neste telefone. Nunca é enviado para um servidor nem guardado numa cópia de segurança."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um login que você salva aqui fica neste telefone. Ele nunca é enviado a um servidor nem guardado em um backup."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O autentificare pe care o salvați aici rămâne pe acest telefon. Nu este trimisă niciodată la un server și nu este păstrată niciodată într-o copie de rezervă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prihlásenie, ktoré tu uložíte, zostane v tomto telefóne. Nikdy sa neodosiela na server ani neukladá do zálohy."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijava, ki jo shranite tukaj, ostane v tem telefonu. Nikoli se ne pošlje na strežnik in nikoli ne hrani v varnostni kopiji."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një hyrje që ruani këtu mbetet në këtë telefon. Nuk dërgohet kurrë në një server dhe nuk mbahet kurrë në një kopje rezervë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijava koju ovde sačuvate ostaje na ovom telefonu. Nikad se ne šalje na server i nikad se ne čuva u rezervnoj kopiji."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อมูลการลงชื่อเข้าใช้ที่คุณบันทึกที่นี่จะอยู่ในโทรศัพท์เครื่องนี้ ไม่มีการส่งไปยังเซิร์ฟเวอร์และไม่มีการเก็บไว้ในข้อมูลสำรอง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýerde ýatda saklan girişiňiz bu telefonda galýar. Ol hiç haçan serwere iberilmeýär we hiç haçan ätiýaçlyk nusgada saklanmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buraya kaydettiğiniz giriş bilgisi bu telefonda kalır. Asla bir sunucuya gönderilmez ve asla bir yedekte tutulmaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہاں محفوظ کیا گیا سائن اِن اسی فون پر رہتا ہے۔ اسے کبھی کسی سرور پر نہیں بھیجا جاتا اور کبھی کسی بیک اپ میں نہیں رکھا جاتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông tin đăng nhập bạn lưu ở đây chỉ nằm trên điện thoại này. Thông tin này không bao giờ được gửi lên máy chủ và không bao giờ được giữ trong bản sao lưu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您在這裡儲存的登入資訊只會留在這部手機上，絕不會傳送到伺服器，也絕不會保留在備份中。"
           }
         }
       }
@@ -666701,10 +668029,262 @@
     "settings.saved_signins.lead_fill": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يصل taf إلى تسجيل دخول على ذلك الموقع نفسه في Chrome لديك، يمكنك ملؤه من هاتفك ببصمة إصبعك أو وجهك. لا يرى أي taf هذه القائمة أبدًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf Chrome-unuzda məhz həmin saytdakı girişə çatanda onu telefonunuzdan barmaq iziniz və ya üzünüzlə doldura bilərsiniz. Heç bir taf bu siyahını heç vaxt görmür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Когато taf стигне до вход точно на този сайт във вашия Chrome, можете да го попълните от телефона си с пръстовия си отпечатък или лицето си. Никой taf никога не вижда този списък."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome-এ কোনো taf ঠিক সেই সাইটের সাইন-ইনে পৌঁছালে আপনি আঙুলের ছাপ বা মুখ দিয়ে ফোন থেকে তা পূরণ করতে পারেন। কোনো taf কখনো এই তালিকা দেখে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quan un taf arriba a un inici de sessió en aquest mateix lloc al teu Chrome, el pots omplir des del telèfon amb l'empremta o la cara. Cap taf no veu mai aquesta llista."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když taf ve vašem Chromu narazí na přihlášení přesně na tomto webu, můžete ho z telefonu vyplnit otiskem prstu nebo obličejem. Žádný taf tento seznam nikdy nevidí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreicht ein taf in deinem Chrome eine Anmeldung auf genau dieser Website, kannst du sie mit deinem Fingerabdruck oder Gesicht von deinem Telefon aus eintragen. Kein taf sieht diese Liste je."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "When a taf reaches a sign-in on that exact site in your Chrome, you can fill it from your phone with your fingerprint or face. No taf ever sees this list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un taf llega a un inicio de sesión en ese sitio exacto en tu Chrome, puedes rellenarlo desde tu teléfono con tu huella o tu cara. Ningún taf ve nunca esta lista."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kui taf jõuab sinu Chrome'is täpselt sellel saidil sisselogimiseni, saad selle telefonist täita sõrmejälje või näoga. Ükski taf ei näe seda loendit kunagi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un taf arrive à une connexion sur ce site précis dans votre Chrome, vous pouvez la remplir depuis votre téléphone avec votre empreinte digitale ou votre visage. Aucun taf ne voit jamais cette liste."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כש-taf מגיע להתחברות באותו אתר בדיוק ב-Chrome שלך, אפשר למלא אותה מהטלפון בעזרת טביעת האצבע או הפנים. אף taf לא רואה את הרשימה הזו אף פעם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब कोई taf आपके Chrome में ठीक उसी साइट के साइन-इन तक पहुँचता है, तो आप उसे अपने फ़िंगरप्रिंट या चेहरे से फ़ोन से भर सकते हैं। कोई taf यह सूची कभी नहीं देखता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf u vašem Chromeu dođe do prijave upravo na toj web-stranici, možete je ispuniti s telefona otiskom prsta ili licem. Nijedan taf nikad ne vidi ovaj popis."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amikor egy taf a Chrome-odban pontosan azon a webhelyen bejelentkezéshez ér, a telefonodról kitöltheted az ujjlenyomatoddal vagy az arcoddal. Ezt a listát egyetlen taf sem látja soha."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Երբ taf-ը ձեր Chrome-ում հասնում է հենց այդ կայքի մուտքին, կարող եք այն լրացնել հեռախոսից՝ մատնահետքով կամ դեմքով։ Ոչ մի taf երբեք չի տեսնում այս ցանկը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat taf mencapai halaman masuk di situs yang persis sama di Chrome Anda, Anda dapat mengisinya dari ponsel dengan sidik jari atau wajah Anda. Tidak ada taf yang pernah melihat daftar ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un taf arriva a un accesso proprio su quel sito nel tuo Chrome, puoi compilarlo dal telefono con l'impronta o il volto. Nessun taf vede mai questo elenco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafがあなたのChromeでまさにそのサイトのサインインに達したら、指紋または顔でスマートフォンから入力できます。tafがこの一覧を見ることはありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როცა taf თქვენს Chrome-ში ზუსტად იმ საიტის შესვლის გვერდს მიაღწევს, შეგიძლიათ ტელეფონიდან შეავსოთ თითის ანაბეჭდით ან სახით. ამ სიას ვერცერთი taf ვერასდროს ხედავს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅពេល taf មកដល់ការចូលគណនីនៅលើគេហទំព័រនោះផ្ទាល់ក្នុង Chrome របស់អ្នក អ្នកអាចបំពេញវាពីទូរសព្ទដោយស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។ គ្មាន taf ណាឃើញបញ្ជីនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 내 Chrome에서 바로 그 사이트의 로그인 화면에 이르면 지문 또는 얼굴로 휴대폰에서 입력할 수 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເມື່ອ taf ໄປຮອດໜ້າເຂົ້າສູ່ລະບົບຂອງເວັບໄຊນັ້ນແທ້ໆໃນ Chrome ຂອງທ່ານ, ທ່ານສາມາດຕື່ມຈາກໂທລະສັບດ້ວຍລາຍນິ້ວມື ຫຼື ໃບໜ້າ. ບໍ່ມີ taf ໃດເຫັນລາຍການນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kai taf jūsų Chrome naršyklėje pasiekia prisijungimą būtent toje svetainėje, galite jį įrašyti iš telefono piršto atspaudu arba veidu. Joks taf niekada nemato šio sąrašo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf tavā Chrome nonāk līdz pierakstīšanās vietai tieši šajā vietnē, vari to aizpildīt no tālruņa ar pirksta nospiedumu vai seju. Neviens taf nekad neredz šo sarakstu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кога taf ќе стигне до најава токму на тој сајт во твојот Chrome, можеш да ја пополниш од телефонот со отпечаток од прст или лице. Ниеден taf никогаш не ја гледа оваа листа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf таны Chrome дээр яг тэр сайтын нэвтрэх хэсэгт хүрэхэд та хурууны хээ эсвэл царайгаараа утаснаасаа бөглөж болно. Ямар ч taf энэ жагсаалтыг хэзээ ч харахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको Chrome मा कुनै taf ठ्याक्कै त्यही साइटको साइन-इनमा पुग्दा तपाईं औँठाछाप वा अनुहारले फोनबाट भर्न सक्नुहुन्छ। कुनै पनि taf ले यो सूची कहिल्यै देख्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als een taf in je Chrome bij een aanmelding op precies die site komt, kun je die vanaf je telefoon invullen met je vingerafdruk of gezicht. Geen enkel taf ziet deze lijst ooit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy taf dotrze do logowania na dokładnie tej stronie w Twoim Chrome, możesz wypełnić je z telefonu odciskiem palca albo twarzą. Żaden taf nigdy nie widzi tej listy."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf chega a um início de sessão nesse site exato no seu Chrome, pode preenchê-lo a partir do telefone com a impressão digital ou o rosto. Nenhum taf vê alguma vez esta lista."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um taf chega a um login nesse site exato no seu Chrome, você pode preenchê-lo pelo seu telefone com a sua digital ou o seu rosto. Nenhum taf jamais vê esta lista."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Când un taf ajunge la o autentificare pe exact acel site în Chrome-ul dvs., o puteți completa de pe telefon cu amprenta sau fața. Niciun taf nu vede vreodată această listă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď taf vo vašom Chrome narazí na prihlásenie presne na tomto webe, môžete ho z telefónu vyplniť odtlačkom prsta alebo tvárou. Žiadny taf tento zoznam nikdy nevidí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko taf v vašem Chromu pride do prijave na točno tem spletnem mestu, jo lahko iz telefona izpolnite s prstnim odtisom ali obrazom. Noben taf tega seznama nikoli ne vidi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kur një taf arrin te një hyrje pikërisht në atë sajt në Chrome-in tuaj, mund ta plotësoni nga telefoni me gjurmën e gishtit ose fytyrën. Asnjë taf nuk e sheh kurrë këtë listë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad taf u vašem Chrome-u dođe do prijave baš na tom sajtu, možete je popuniti sa telefona otiskom prsta ili licem. Nijedan taf nikad ne vidi ovu listu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อ taf ไปถึงหน้าลงชื่อเข้าใช้บนเว็บไซต์นั้นตรงตัวใน Chrome ของคุณ คุณสามารถกรอกจากโทรศัพท์ด้วยลายนิ้วมือหรือใบหน้าได้ ไม่มี taf ใดเห็นรายการนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf Chrome-yňyzda edil şol saýtdaky girişe ýetende, ony telefonyňyzdan barmak yzyňyz ýa-da ýüzüňiz bilen dolduryp bilersiňiz. Hiç bir taf bu sanawy hiç haçan görmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf Chrome'unuzda tam o sitedeki bir girişe ulaştığında, onu telefonunuzdan parmak izinizle veya yüzünüzle doldurabilirsiniz. Hiçbir taf bu listeyi asla görmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب کوئی taf آپ کے Chrome میں عین اسی سائٹ کے سائن اِن تک پہنچتا ہے تو آپ اسے اپنے فنگر پرنٹ یا چہرے سے فون سے بھر سکتے ہیں۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi một taf đến phần đăng nhập trên đúng trang web đó trong Chrome của bạn, bạn có thể điền từ điện thoại bằng vân tay hoặc khuôn mặt. Không taf nào thấy danh sách này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當 taf 在您的 Chrome 中來到該網站本身的登入畫面時，您可以用指紋或臉部從手機填入。任何 taf 都看不到這份清單。"
           }
         }
       }
@@ -666712,10 +668292,262 @@
     "settings.saved_signins.lead_short": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على هذا الهاتف فقط. لا يرى أي taf هذه القائمة أبدًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu telefonda. Heç bir taf bu siyahını heç vaxt görmür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само на този телефон. Никой taf никога не вижда този списък."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু এই ফোনে। কোনো taf কখনো এই তালিকা দেখে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Només en aquest telèfon. Cap taf no veu mai aquesta llista."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen v tomto telefonu. Žádný taf tento seznam nikdy nevidí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur auf diesem Telefon. Kein taf sieht diese Liste je."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "On this phone only. No taf ever sees this list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo en este teléfono. Ningún taf ve nunca esta lista."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult selles telefonis. Ükski taf ei näe seda loendit kunagi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur ce téléphone uniquement. Aucun taf ne voit jamais cette liste."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רק בטלפון הזה. אף taf לא רואה את הרשימה הזו אף פעם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ इसी फ़ोन पर। कोई taf यह सूची कभी नहीं देखता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo na ovom telefonu. Nijedan taf nikad ne vidi ovaj popis."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak ezen a telefonon. Ezt a listát egyetlen taf sem látja soha."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն այս հեռախոսում։ Ոչ մի taf երբեք չի տեսնում այս ցանկը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya di ponsel ini. Tidak ada taf yang pernah melihat daftar ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo su questo telefono. Nessun taf vede mai questo elenco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンのみ。tafがこの一覧を見ることはありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ ამ ტელეფონზე. ამ სიას ვერცერთი taf ვერასდროს ხედავს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តែនៅលើទូរសព្ទនេះប៉ុណ្ណោះ។ គ្មាន taf ណាឃើញបញ្ជីនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에만 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃນໂທລະສັບນີ້ເທົ່ານັ້ນ. ບໍ່ມີ taf ໃດເຫັນລາຍການນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik šiame telefone. Joks taf niekada nemato šio sąrašo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikai šajā tālrunī. Neviens taf nekad neredz šo sarakstu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само на овој телефон. Ниеден taf никогаш не ја гледа оваа листа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн энэ утсанд. Ямар ч taf энэ жагсаалтыг хэзээ ч харахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यही फोनमा मात्र। कुनै पनि taf ले यो सूची कहिल्यै देख्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen op deze telefoon. Geen enkel taf ziet deze lijst ooit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko na tym telefonie. Żaden taf nigdy nie widzi tej listy."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas neste telefone. Nenhum taf vê alguma vez esta lista."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só neste telefone. Nenhum taf jamais vê esta lista."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doar pe acest telefon. Niciun taf nu vede vreodată această listă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Len v tomto telefóne. Žiadny taf tento zoznam nikdy nevidí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo v tem telefonu. Noben taf tega seznama nikoli ne vidi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vetëm në këtë telefon. Asnjë taf nuk e sheh kurrë këtë listë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo na ovom telefonu. Nijedan taf nikad ne vidi ovu listu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ในโทรศัพท์เครื่องนี้เท่านั้น ไม่มี taf ใดเห็นรายการนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diňe bu telefonda. Hiç bir taf bu sanawy hiç haçan görmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu telefonda. Hiçbir taf bu listeyi asla görmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف اسی فون پر۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ trên điện thoại này. Không taf nào thấy danh sách này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅限這部手機。任何 taf 都看不到這份清單。"
           }
         }
       }
@@ -666723,10 +668555,262 @@
     "settings.saved_signins.none": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد بيانات تسجيل دخول محفوظة بعد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hələ yadda saxlanmış giriş yoxdur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Още няма запазени входове."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখনো কোনো সংরক্ষিত সাইন-ইন নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara no hi ha cap inici de sessió desat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádná uložená přihlášení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine gespeicherten Anmeldungen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No saved sign-ins yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay inicios de sesión guardados."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvestatud sisselogimisi veel pole."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun identifiant enregistré pour l'instant."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין פרטי התחברות שמורים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी तक कोई सहेजा गया साइन-इन नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema spremljenih prijava."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nincs mentett bejelentkezés."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված մուտքի տվյալներ դեռ չկան։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada info masuk tersimpan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun accesso salvato per ora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したサインイン情報はまだありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახული შესვლის მონაცემები ჯერ არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់មានការចូលគណនីដែលបានរក្សាទុកនៅឡើយទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 저장된 로그인 정보가 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ມີຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugotų prisijungimų dar nėra."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabātu pierakstīšanās datu vēl nav."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сè уште нема зачувани најави."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан нэвтрэх мэдээлэл хараахан алга."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अहिलेसम्म कुनै साइन-इन सुरक्षित गरिएको छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen opgeslagen aanmeldingen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma jeszcze zapisanych danych logowania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há inícios de sessão guardados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum login salvo ainda."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio autentificare salvată încă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ žiadne uložené prihlásenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjenih prijav še ni."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende nuk ka hyrje të ruajtura."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema sačuvanih prijava."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entek ýatda saklanan giriş ýok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kayıtlı giriş bilgisi yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی کوئی محفوظ کردہ سائن اِن نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có thông tin đăng nhập nào được lưu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未儲存任何登入資訊。"
           }
         }
       }
@@ -666734,10 +668818,262 @@
     "settings.saved_signins.password": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمة المرور"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Парола"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসওয়ার্ড"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrasenya"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Password"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contraseña"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parool"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סיסמה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lozinka"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelszó"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գաղտնաբառ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata sandi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola d'accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワード"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პაროლი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ពាក្យសម្ងាត់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비밀번호"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລະຫັດຜ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slaptažodis"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parole"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лозинка"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нууц үг"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtwoord"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasło"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palavra-passe"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palavra-passe"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parolă"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heslo"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geslo"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjalëkalimi"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lozinka"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รหัสผ่าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاس ورڈ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mật khẩu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密碼"
           }
         }
       }
@@ -666745,10 +669081,262 @@
     "settings.saved_signins.password_hint": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد حفظها لا تُعرض أبدًا مرة أخرى، بل تُملأ فقط."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yadda saxlandıqdan sonra bir daha heç vaxt göstərilmir: yalnız doldurulur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "След като бъде запазена, тя никога повече не се показва: само се попълва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষণের পর এটি আর কখনো দেখানো হয় না: শুধু পূরণ করা হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cop desada, no es torna a mostrar mai: només s'omple."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po uložení se už nikdy nezobrazí: jen se vyplní."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Speichern wird es nie wieder angezeigt: nur eingetragen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "After it's saved, it's never shown again: only filled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez guardada, no se vuelve a mostrar nunca: solo se rellena."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pärast salvestamist seda enam kunagi ei näidata: ainult täidetakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois enregistré, il n'est plus jamais affiché : seulement rempli."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אחרי השמירה היא לא מוצגת שוב אף פעם: רק ממולאת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजे जाने के बाद यह फिर कभी नहीं दिखाया जाता: सिर्फ़ भरा जाता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakon spremanja više se nikad ne prikazuje: samo se ispunjava."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentés után soha többé nem jelenik meg: csak kitöltésre kerül."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահելուց հետո այն այլևս երբեք չի ցուցադրվում՝ միայն լրացվում է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah disimpan, kata sandi tidak pernah ditampilkan lagi: hanya diisikan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una volta salvata, non viene più mostrata: viene solo compilata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存後は二度と表示されず、入力にのみ使われます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახვის შემდეგ აღარასდროს გამოჩნდება: მხოლოდ შეივსება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បន្ទាប់ពីរក្សាទុក វានឹងមិនបង្ហាញម្ដងទៀតទេ៖ គ្រាន់តែបំពេញប៉ុណ្ណោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장한 뒤에는 다시 표시되지 않고 입력만 됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຫຼັງຈາກບັນທຶກແລ້ວ ມັນຈະບໍ່ສະແດງອີກ: ໃຊ້ຕື່ມເທົ່ານັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugotas jis daugiau niekada nerodomas: tik įrašomas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pēc saglabāšanas tā vairs nekad netiek rādīta: tikai aizpildīta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откако ќе се зачува, никогаш повеќе не се прикажува: само се пополнува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсны дараа дахин хэзээ ч харагдахгүй: зөвхөн бөглөгдөнө."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षित गरेपछि यो फेरि कहिल्यै देखाइँदैन: भर्न मात्र प्रयोग हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na het opslaan wordt het nooit meer getoond: alleen ingevuld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po zapisaniu nigdy nie jest już wyświetlane: tylko wpisywane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de guardada, nunca mais é mostrada: só é preenchida."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de salva, ela nunca mais é mostrada: só preenchida."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După ce este salvată, nu mai este afișată niciodată: doar completată."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po uložení sa už nikdy nezobrazí: len sa vyplní."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ko je shranjeno, se nikoli več ne prikaže: samo izpolni se."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasi ruhet, nuk shfaqet më kurrë: vetëm plotësohet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad se sačuva, više se nikad ne prikazuje: samo se popunjava."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อบันทึกแล้วจะไม่แสดงอีกเลย ใช้กรอกเท่านั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýatda saklanandan soň ol hiç haçan görkezilmeýär: diňe doldurylýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedildikten sonra bir daha asla gösterilmez: yalnızca doldurulur."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ ہونے کے بعد یہ پھر کبھی نہیں دکھایا جاتا: صرف بھرا جاتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau khi lưu, mật khẩu không bao giờ hiển thị lại: chỉ được điền."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存後就不會再顯示，只會用於填入。"
           }
         }
       }
@@ -666756,10 +669344,262 @@
     "settings.saved_signins.prompt": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ بيانات تسجيل الدخول هذه"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu girişi yadda saxlayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазване на този вход"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সাইন-ইন সংরক্ষণ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desa aquest inici de sessió"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit toto přihlášení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Anmeldung speichern"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save this sign-in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar este inicio de sesión"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvesta see sisselogimine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer cet identifiant"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירת פרטי ההתחברות האלה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह साइन-इन सहेजें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremite ovu prijavu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezés mentése"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահել այս մուտքի տվյալները"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan info masuk ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva questo accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このサインイン情報を保存"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ შესვლის მონაცემების შენახვა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រក្សាទុកការចូលគណនីនេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 로그인 정보 저장"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນທຶກຂໍ້ມູນເຂົ້າສູ່ລະບົບນີ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugoti šį prisijungimą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāt šo pierakstīšanos"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувај ја оваа најава"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нэвтрэх мэдээллийг хадгалах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो साइन-इन सुरक्षित गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze aanmelding opslaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz te dane logowania"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar este início de sessão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar este login"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvați această autentificare"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť toto prihlásenie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrani to prijavo"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruajeni këtë hyrje"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvajte ovu prijavu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกข้อมูลการลงชื่อเข้าใช้นี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu girişi ýatda saklaň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu giriş bilgisini kaydet"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ سائن اِن محفوظ کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu thông tin đăng nhập này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存這筆登入資訊"
           }
         }
       }
@@ -666767,10 +669607,262 @@
     "settings.saved_signins.prompt_sub": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لـ %1$@، على هذا الهاتف فقط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçün, yalnız bu telefonda"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За %1$@, само на този телефон"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এর জন্য, শুধু এই ফোনে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per a %1$@, només en aquest telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro %1$@, jen v tomto telefonu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %1$@, nur auf diesem Telefon"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "For %1$@, on this phone only"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$@, solo en este teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saidile %1$@, ainult selles telefonis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$@, sur ce téléphone uniquement"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עבור %1$@, רק בטלפון הזה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ के लिए, सिर्फ़ इसी फ़ोन पर"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za %1$@, samo na ovom telefonu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ számára, csak ezen a telefonon"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ի համար, միայն այս հեռախոսում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk %1$@, hanya di ponsel ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per %1$@, solo su questo telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@用、このスマートフォンのみ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ისთვის, მხოლოდ ამ ტელეფონზე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សម្រាប់ %1$@ តែនៅលើទូរសព្ទនេះប៉ុណ្ណោះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@용, 이 휴대폰에만"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສຳລັບ %1$@, ໃນໂທລະສັບນີ້ເທົ່ານັ້ນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svetainei %1$@, tik šiame telefone"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vietnei %1$@, tikai šajā tālrunī"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За %1$@, само на овој телефон"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-д, зөвхөн энэ утсанд"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ का लागि, यही फोनमा मात्र"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor %1$@, alleen op deze telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dla %1$@, tylko na tym telefonie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$@, apenas neste telefone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para %1$@, só neste telefone"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru %1$@, doar pe acest telefon"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre %1$@, len v tomto telefóne"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za %1$@, samo v tem telefonu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për %1$@, vetëm në këtë telefon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za %1$@, samo na ovom telefonu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สำหรับ %1$@ ในโทรศัพท์เครื่องนี้เท่านั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçin, diňe bu telefonda"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ için, yalnızca bu telefonda"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کے لیے، صرف اسی فون پر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho %1$@, chỉ trên điện thoại này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於 %1$@，僅限這部手機"
           }
         }
       }
@@ -666778,10 +669870,262 @@
     "settings.saved_signins.remove": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Премахване"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সরান"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstranit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Remove"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eemalda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הסרה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हटाएँ"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uklonite"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eltávolítás"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հեռացնել"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოღება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដកចេញ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລຶບອອກ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pašalinti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noņemt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отстрани"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хасах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हटाउनुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijderen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminați"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstrániť"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstrani"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiqeni"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uklonite"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นำออก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aýyryň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldır"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہٹائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
           }
         }
       }
@@ -666789,10 +670133,262 @@
     "settings.saved_signins.remove_body": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لن يتمكن أي taf من ملئها من هذا الهاتف بعد الآن. يمكنك حفظها مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf artıq onu bu telefondan doldura bilməz. Onu yenidən yadda saxlaya bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf вече не може да го попълва от този телефон. Можете да го запазите отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনো taf আর এই ফোন থেকে এটি পূরণ করতে পারবে না। আপনি আবার এটি সংরক্ষণ করতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un taf ja no el pot omplir des d'aquest telèfon. El pots tornar a desar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf ho z tohoto telefonu už nemůže vyplnit. Můžete ho uložit znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein taf kann sie von diesem Telefon aus nicht mehr eintragen. Du kannst sie erneut speichern."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A taf can't fill it from this phone any more. You can save it again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un taf ya no puede rellenarlo desde este teléfono. Puedes volver a guardarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf ei saa seda enam sellest telefonist täita. Saad selle uuesti salvestada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un taf ne peut plus le remplir depuis ce téléphone. Vous pouvez l'enregistrer à nouveau."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf כבר לא יכול למלא אותם מהטלפון הזה. אפשר לשמור אותם שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई taf अब इसे इस फ़ोन से नहीं भर सकता। आप इसे फिर से सहेज सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf je više ne može ispuniti s ovog telefona. Možete je ponovno spremiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf többé nem töltheti ki erről a telefonról. Újra elmentheted."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-ն այլևս չի կարող դրանք լրացնել այս հեռախոսից։ Կարող եք նորից պահել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf tidak dapat lagi mengisinya dari ponsel ini. Anda dapat menyimpannya lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un taf non può più compilarlo da questo telefono. Puoi salvarlo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafはこのスマートフォンから入力できなくなります。もう一度保存することもできます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ვეღარ შეავსებს მათ ამ ტელეფონიდან. შეგიძლიათ ხელახლა შეინახოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf មិនអាចបំពេញវាពីទូរសព្ទនេះទៀតទេ។ អ្នកអាចរក្សាទុកវាម្ដងទៀតបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 더 이상 이 휴대폰에서 입력할 수 없습니다. 다시 저장할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ຈະບໍ່ສາມາດຕື່ມມັນຈາກໂທລະສັບນີ້ໄດ້ອີກ. ທ່ານສາມາດບັນທຶກມັນອີກຄັ້ງໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf nebegalės jo įrašyti iš šio telefono. Galite jį išsaugoti iš naujo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf to vairs nevar aizpildīt no šī tālruņa. Vari to saglabāt vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf повеќе не може да ја пополни од овој телефон. Можеш повторно да ја зачуваш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf үүнийг энэ утаснаас дахин бөглөж чадахгүй. Та дахин хадгалж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै taf ले अब यो फोनबाट यसलाई भर्न सक्दैन। तपाईं यसलाई फेरि सुरक्षित गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een taf kan deze aanmelding niet meer vanaf deze telefoon invullen. Je kunt haar opnieuw opslaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf nie może ich już wypełnić z tego telefonu. Możesz zapisać je ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um taf deixa de o poder preencher a partir deste telefone. Pode guardá-lo novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um taf não pode mais preenchê-lo por este telefone. Você pode salvá-lo de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un taf nu o mai poate completa de pe acest telefon. O puteți salva din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf ho z tohto telefónu už nemôže vyplniť. Môžete ho uložiť znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf je iz tega telefona ne more več izpolniti. Znova jo lahko shranite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një taf nuk mund ta plotësojë më nga ky telefon. Mund ta ruani përsëri."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf više ne može da je popuni sa ovog telefona. Možete je ponovo sačuvati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf จะกรอกข้อมูลนี้จากโทรศัพท์เครื่องนี้ไม่ได้อีก คุณบันทึกใหม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf ony indi bu telefondan doldurup bilmeýär. Ony täzeden ýatda saklap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf artık bunu bu telefondan dolduramaz. Yeniden kaydedebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوئی taf اب اسے اس فون سے نہیں بھر سکتا۔ آپ اسے دوبارہ محفوظ کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf không thể điền thông tin này từ điện thoại này nữa. Bạn có thể lưu lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf 將無法再從這部手機填入。您可以重新儲存。"
           }
         }
       }
@@ -666800,10 +670396,262 @@
     "settings.saved_signins.remove_title": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إزالة بيانات تسجيل الدخول إلى %1$@؟"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçün giriş silinsin?"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да се премахне ли входът за %1$@?"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এর সাইন-ইন সরাবেন?"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vols treure l'inici de sessió de %1$@?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstranit přihlášení pro %1$@?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anmeldung für %1$@ entfernen?"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Remove the sign-in for %1$@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Quitar el inicio de sesión de %1$@?"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas eemaldada saidi %1$@ sisselogimine?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer l'identifiant pour %1$@ ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להסיר את פרטי ההתחברות של %1$@?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ का साइन-इन हटाएँ?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukloniti prijavu za %1$@?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eltávolítod a(z) %1$@ bejelentkezését?"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հեռացնե՞լ %1$@-ի մուտքի տվյալները"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapus info masuk untuk %1$@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovere l'accesso per %1$@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のサインイン情報を削除しますか？"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამოვიღო %1$@-ის შესვლის მონაცემები?"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដកចេញការចូលគណនីសម្រាប់ %1$@ ឬ?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 로그인 정보를 제거할까요?"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລຶບຂໍ້ມູນເຂົ້າສູ່ລະບົບສຳລັບ %1$@ ອອກບໍ?"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pašalinti svetainės %1$@ prisijungimą?"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noņemt vietnes %1$@ pierakstīšanos?"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да се отстрани најавата за %1$@?"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ийн нэвтрэх мэдээллийг хасах уу?"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ को साइन-इन हटाउने हो?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De aanmelding voor %1$@ verwijderen?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunąć dane logowania do %1$@?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover o início de sessão de %1$@?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover o login de %1$@?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminați autentificarea pentru %1$@?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odstrániť prihlásenie pre %1$@?"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Želite odstraniti prijavo za %1$@?"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të hiqet hyrja për %1$@?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukloniti prijavu za %1$@?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นำข้อมูลการลงชื่อเข้าใช้สำหรับ %1$@ ออกไหม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçin giriş aýrylsynmy?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ için giriş bilgisi kaldırılsın mı?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کا سائن اِن ہٹائیں؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gỡ thông tin đăng nhập cho %1$@?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要移除 %1$@ 的登入資訊嗎？"
           }
         }
       }
@@ -666811,10 +670659,338 @@
     "settings.saved_signins.save": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yadda saxlayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазване"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষণ করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvesta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמירה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremite"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահել"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახვა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រក្សាទុក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນທຶກ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugoti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувај"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षित गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opslaan"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisz"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvați"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložiť"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrani"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruajeni"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvajte"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýatda saklaň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|few": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo: %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno: %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugota: %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane: %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno: %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano: %1$@"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|many": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane: %1$@"
           }
         }
       }
@@ -666822,10 +670998,214 @@
     "settings.saved_signins.saved_count|one": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yadda saxlanılıb: %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазени: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@টি সংরক্ষিত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ desat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gespeichert"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardado"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvestatud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enregistré"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ सहेजे गए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mentve"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված է՝ %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvato"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახულია %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugota: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувани: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ सुरक्षित"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ opgeslagen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ e ruajtur"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýatda saklandy: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kayıtlı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ: %1$@"
           }
         }
       }
@@ -666833,10 +671213,302 @@
     "settings.saved_signins.saved_count|other": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yadda saxlanılıb: %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазени: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@টি সংরক্ষিত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ desats"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gespeichert"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardados"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvestatud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enregistrés"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ सहेजे गए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mentve"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված է՝ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tersimpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@件保存済み"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახულია %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានរក្សាទុក %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@개 저장됨"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນທຶກແລ້ວ %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugota: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувани: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ सुरक्षित"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ opgeslagen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ guardados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ salvos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ të ruajtura"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano: %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกไว้ %1$@ รายการ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýatda saklandy: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kayıtlı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ: %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存 %1$@ 筆"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|two": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שמורים: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno: %1$@"
+          }
+        }
+      }
+    },
+    "settings.saved_signins.saved_count|zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحفوظة: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāti: %1$@"
           }
         }
       }
@@ -666844,10 +671516,262 @@
     "settings.saved_signins.saved_on": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظت في %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tarixində yadda saxlanılıb"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазен на %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ তারিখে সংরক্ষিত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desat el %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uloženo %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeichert am %1$@"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Saved %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado el %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvestatud %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré le %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נשמר ב-%1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ को सहेजा गया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljeno %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentve: %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված է %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disimpan %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvato il %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に保存"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახულია %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានរក្សាទុក %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 저장됨"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບັນທຶກເມື່ອ %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugota %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāts %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувана на %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-нд хадгалсан"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा सुरक्षित गरिएको"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opgeslagen op %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisano %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado a %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvo em %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvată pe %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjeno %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruajtur më %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvano %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกเมื่อ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ senesinde ýatda saklandy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tarihinde kaydedildi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کو محفوظ کیا گیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存於 %1$@"
           }
         }
       }
@@ -666855,10 +671779,262 @@
     "settings.saved_signins.site": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموقع"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayt"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইট"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lloc"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Site"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitio"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sait"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אתר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइट"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web-stranica"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webhely"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կայք"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Situs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイト"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საიტი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គេហទំព័រ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이트"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເວັບໄຊ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svetainė"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vietne"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сајт"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइट"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spletno mesto"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sajti"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sajt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เว็บไซต์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saýt"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Site"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائٹ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網站"
           }
         }
       }
@@ -666866,10 +672042,262 @@
     "settings.saved_signins.site_hint": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ فقط، وليس %2$@ أو عناوينه الأخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız %1$@. %2$@ və ya onun digər ünvanları deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само %1$@. Не %2$@ и не другите му адреси."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু %1$@। %2$@ বা এর অন্য ঠিকানাগুলো নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Només %1$@. Ni %2$@ ni les seves altres adreces."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen %1$@. Ne %2$@ ani jeho jiné adresy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur %1$@. Weder %2$@ noch dessen andere Adressen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Only %1$@. Not %2$@ or its other addresses."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %1$@. Ni %2$@ ni sus otras direcciones."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult %1$@. Mitte %2$@ ega selle muud aadressid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uniquement %1$@. Ni %2$@ ni ses autres adresses."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רק %1$@. לא %2$@ ולא הכתובות האחרות שלו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ %1$@। %2$@ या उसके दूसरे पते नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo %1$@. Ne %2$@ ni njegove druge adrese."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak %1$@. Nem %2$@, és nem is annak más címei."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն %1$@։ Ոչ %2$@, ոչ էլ նրա մյուս հասցեները։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya %1$@. Bukan %2$@ atau alamat lainnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %1$@. Non %2$@ né i suoi altri indirizzi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のみ。%2$@やその他のアドレスは対象外です。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ %1$@. არა %2$@ ან მისი სხვა მისამართები."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តែ %1$@ ប៉ុណ្ណោះ។ មិនមែន %2$@ ឬអាសយដ្ឋានផ្សេងទៀតរបស់វាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@만 해당됩니다. %2$@ 또는 그 밖의 주소는 해당되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ເທົ່ານັ້ນ. ບໍ່ແມ່ນ %2$@ ຫຼື ທີ່ຢູ່ອື່ນຂອງມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik %1$@. Ne %2$@ ir ne kiti jos adresai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikai %1$@. Ne %2$@ un ne tās citas adreses."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само %1$@. Не %2$@ ниту неговите други адреси."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн %1$@. %2$@ болон түүний бусад хаяг биш."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मात्र। %2$@ वा यसका अन्य ठेगानाहरू होइनन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen %1$@. Niet %2$@ of de andere adressen ervan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko %1$@. Nie %2$@ ani jej inne adresy."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apenas %1$@. Não %2$@ nem os seus outros endereços."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só %1$@. Não %2$@ nem os outros endereços dele."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doar %1$@. Nu %2$@ și nici celelalte adrese ale sale."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Len %1$@. Nie %2$@ ani jeho iné adresy."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo %1$@. Ne %2$@ in ne njegovi drugi naslovi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vetëm %1$@. Jo %2$@ as adresat e tjera të tij."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo %1$@. Ne %2$@ ni njegove druge adrese."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เฉพาะ %1$@ ไม่รวม %2$@ หรือที่อยู่อื่นของเว็บไซต์นั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diňe %1$@. %2$@ ýa-da onuň beýleki salgylary däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca %1$@. %2$@ veya diğer adresleri değil."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف %1$@۔ %2$@ یا اس کے دوسرے پتے نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ %1$@. Không phải %2$@ hay các địa chỉ khác của nó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅限 %1$@，不包括 %2$@ 或其他網址。"
           }
         }
       }
@@ -666877,10 +672305,262 @@
     "settings.saved_signins.site_invalid": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس موقعًا يمكن لهذا الهاتف ملؤه. اكتب عنوانه كما يظهر في Chrome."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, bu telefonun doldura biləcəyi sayt deyil. Ünvanı Chrome-da göründüyü kimi yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това не е сайт, който този телефон може да попълва. Въведете адреса му така, както се показва в Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি এমন কোনো সাইট নয় যা এই ফোন পূরণ করতে পারে। Chrome-এ যেমন দেখায় ঠিক তেমন করে ঠিকানাটি লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No és un lloc que aquest telèfon pugui omplir. Escriu-ne l'adreça tal com surt al Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento web tento telefon vyplnit nemůže. Zadejte adresu tak, jak ji zobrazuje Chrome."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Website, auf der dieses Telefon eintragen kann. Gib ihre Adresse so ein, wie Chrome sie anzeigt."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "That isn't a site this phone can fill. Type its address as it shows in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese no es un sitio que este teléfono pueda rellenar. Escribe su dirección tal como aparece en Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda saiti ei saa see telefon täita. Sisesta aadress nii, nagu Chrome seda näitab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n'est pas un site que ce téléphone peut remplir. Saisissez son adresse telle qu'elle s'affiche dans Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה לא אתר שהטלפון הזה יכול למלא. יש להקליד את הכתובת כפי שהיא מופיעה ב-Chrome."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह ऐसी साइट नहीं है जिसे यह फ़ोन भर सके। पता वैसे ही लिखें जैसा Chrome में दिखता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nije web-stranica koju ovaj telefon može ispuniti. Upišite njezinu adresu kako je prikazuje Chrome."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a webhelyet ez a telefon nem tudja kitölteni. Írd be a címét úgy, ahogy a Chrome mutatja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա այն կայքը չէ, որը այս հեռախոսը կարող է լրացնել։ Մուտքագրեք հասցեն այնպես, ինչպես այն ցուցադրվում է Chrome-ում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itu bukan situs yang dapat diisi ponsel ini. Ketik alamatnya seperti yang ditampilkan di Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un sito che questo telefono può compilare. Scrivi l'indirizzo come appare in Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスマートフォンで入力できるサイトではありません。Chromeに表示されているとおりにアドレスを入力してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს არ არის საიტი, რომელსაც ეს ტელეფონი შეავსებს. შეიყვანეთ მისამართი ისე, როგორც Chrome-ში ჩანს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះមិនមែនជាគេហទំព័រដែលទូរសព្ទនេះអាចបំពេញបានទេ។ វាយអាសយដ្ឋានឱ្យដូចដែលបង្ហាញក្នុង Chrome។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 휴대폰에서 입력할 수 있는 사이트가 아닙니다. Chrome에 표시되는 대로 주소를 입력하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ນີ້ບໍ່ແມ່ນເວັບໄຊທີ່ໂທລະສັບນີ້ຕື່ມໄດ້. ພິມທີ່ຢູ່ໃຫ້ຕົງກັບທີ່ສະແດງໃນ Chrome."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai ne svetainė, kurioje šis telefonas gali įrašyti duomenis. Įveskite adresą taip, kaip jis rodomas Chrome."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo vietni šis tālrunis nevar aizpildīt. Ieraksti adresi tā, kā to rāda Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова не е сајт што овој телефон може да го пополни. Внеси ја адресата како што ја прикажува Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ утас бөглөж чадах сайт биш байна. Хаягийг Chrome дээр харагдаж буйгаар нь бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो फोनले भर्न सक्ने साइट होइन। Chrome मा देखिए जस्तै ठेगाना टाइप गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dat is geen site die deze telefoon kan invullen. Typ het adres zoals Chrome het toont."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest strona, którą ten telefon może wypełnić. Wpisz jej adres tak, jak wyświetla go Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este não é um site que este telefone possa preencher. Escreva o endereço tal como aparece no Chrome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse não é um site que este telefone possa preencher. Digite o endereço como ele aparece no Chrome."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesta nu este un site pe care acest telefon îl poate completa. Introduceți adresa așa cum apare în Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento web tento telefón vyplniť nemôže. Zadajte adresu tak, ako ju zobrazuje Chrome."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tega spletnega mesta ta telefon ne more izpolniti. Vnesite naslov tako, kot ga prikaže Chrome."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky nuk është sajt që ky telefon mund ta plotësojë. Shkruani adresën siç shfaqet në Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nije sajt koji ovaj telefon može da popuni. Unesite adresu onako kako je prikazuje Chrome."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่ไม่ใช่เว็บไซต์ที่โทรศัพท์เครื่องนี้กรอกได้ พิมพ์ที่อยู่ให้ตรงกับที่แสดงใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonyň doldurup bilýän saýty däl. Salgysyny Chrome-da görkezilişi ýaly ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, bu telefonun doldurabileceği bir site değil. Adresini Chrome'da göründüğü gibi yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ ایسی سائٹ نہیں جسے یہ فون بھر سکے۔ پتہ ویسے ہی لکھیں جیسے Chrome میں دکھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây không phải trang web mà điện thoại này có thể điền. Hãy nhập địa chỉ đúng như Chrome hiển thị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是這部手機可以填入的網站。請依 Chrome 顯示的網址輸入。"
           }
         }
       }
@@ -666888,10 +672568,262 @@
     "settings.saved_signins.site_replaces": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد حفظت بالفعل بيانات تسجيل دخول لـ %1$@. حفظ هذه يحل محلها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçün artıq giriş yadda saxlamısınız. Bunu yadda saxlamaq onu əvəz edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вече сте запазили вход за %1$@. Запазването на този го заменя."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি ইতিমধ্যে %1$@-এর জন্য একটি সাইন-ইন সংরক্ষণ করেছেন। এটি সংরক্ষণ করলে সেটি বদলে যাবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja has desat un inici de sessió per a %1$@. Si deses aquest, el substitueix."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro %1$@ už máte přihlášení uložené. Uložením tohoto ho nahradíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast bereits eine Anmeldung für %1$@ gespeichert. Wenn du diese speicherst, ersetzt sie die alte."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "You already saved a sign-in for %1$@. Saving this one replaces it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya guardaste un inicio de sesión para %1$@. Si guardas este, lo sustituye."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oled saidile %1$@ juba sisselogimise salvestanud. Selle salvestamine asendab eelmise."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez déjà enregistré un identifiant pour %1$@. Enregistrer celui-ci le remplace."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבר שמרת פרטי התחברות עבור %1$@. שמירה של אלה תחליף אותם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप %1$@ के लिए पहले ही एक साइन-इन सहेज चुके हैं। इसे सहेजने पर वह बदल जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Već ste spremili prijavu za %1$@. Spremanjem ove ona se zamjenjuje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Már mentettél bejelentkezést a(z) %1$@ számára. Ha ezt mented, felváltja azt."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ի համար արդեն պահել եք մուտքի տվյալներ։ Սրա պահելը կփոխարինի դրանք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda sudah menyimpan info masuk untuk %1$@. Menyimpan yang ini akan menggantikannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già salvato un accesso per %1$@. Salvando questo, lo sostituisci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@のサインイン情報はすでに保存されています。これを保存すると置き換わります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ისთვის შესვლის მონაცემები უკვე შენახული გაქვთ. ამის შენახვა ძველს ჩაანაცვლებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកបានរក្សាទុកការចូលគណនីសម្រាប់ %1$@ រួចហើយ។ ការរក្សាទុកនេះនឹងជំនួសវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 로그인 정보가 이미 저장되어 있습니다. 이것을 저장하면 기존 정보가 바뀝니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານໄດ້ບັນທຶກຂໍ້ມູນເຂົ້າສູ່ລະບົບສຳລັບ %1$@ ໄວ້ແລ້ວ. ການບັນທຶກອັນນີ້ຈະແທນທີ່ອັນເກົ່າ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jau išsaugojote svetainės %1$@ prisijungimą. Išsaugojus šį, jis bus pakeistas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu jau saglabāji pierakstīšanos vietnei %1$@. Saglabājot šo, tā tiks aizstāta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Веќе зачува најава за %1$@. Со зачувување на оваа таа се заменува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та %1$@-д нэвтрэх мэдээлэл аль хэдийн хадгалсан. Үүнийг хадгалбал хуучныг нь орлоно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले %1$@ का लागि पहिले नै साइन-इन सुरक्षित गर्नुभएको छ। यो सुरक्षित गर्दा त्यो प्रतिस्थापित हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt al een aanmelding voor %1$@ opgeslagen. Als je deze opslaat, vervangt ze die."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz już zapisane dane logowania do %1$@. Zapisanie tych je zastąpi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já guardou um início de sessão para %1$@. Guardar este substitui-o."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já salvou um login para %1$@. Salvar este substitui o anterior."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ați salvat deja o autentificare pentru %1$@. Dacă o salvați pe aceasta, o înlocuiește."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre %1$@ už máte uložené prihlásenie. Uložením tohto ho nahradíte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za %1$@ ste prijavo že shranili. Če shranite to, jo zamenja."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keni ruajtur tashmë një hyrje për %1$@. Ruajtja e kësaj e zëvendëson."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Već ste sačuvali prijavu za %1$@. Čuvanjem ove ona se zamenjuje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณบันทึกข้อมูลการลงชื่อเข้าใช้สำหรับ %1$@ ไว้แล้ว การบันทึกรายการนี้จะแทนที่รายการเดิม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçin eýýäm giriş ýatda sakladyňyz. Muny ýatda saklamak ony çalyşýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ için zaten bir giriş bilgisi kaydettiniz. Bunu kaydetmek onun yerini alır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ %1$@ کے لیے پہلے ہی ایک سائن اِن محفوظ کر چکے ہیں۔ اسے محفوظ کرنے سے وہ بدل جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã lưu thông tin đăng nhập cho %1$@. Lưu thông tin này sẽ thay thế thông tin cũ."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您已儲存 %1$@ 的登入資訊。儲存這筆會取代原有的資訊。"
           }
         }
       }
@@ -666899,10 +672831,262 @@
     "settings.saved_signins.title": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات تسجيل الدخول المحفوظة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yadda saxlanmış girişlər"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазени входове"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষিত সাইন-ইন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicis de sessió desats"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložená přihlášení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherte Anmeldungen"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Saved sign-ins"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicios de sesión guardados"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvestatud sisselogimised"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiants enregistrés"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פרטי התחברות שמורים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजे गए साइन-इन"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljene prijave"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mentett bejelentkezések"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված մուտքի տվյալներ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info masuk tersimpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessi salvati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したサインイン情報"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შენახული შესვლის მონაცემები"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការចូលគណនីដែលបានរក្សាទុក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장된 로그인 정보"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsaugoti prisijungimai"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabātās pierakstīšanās"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зачувани најави"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хадгалсан нэвтрэх мэдээлэл"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षित गरिएका साइन-इनहरू"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opgeslagen aanmeldingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisane dane logowania"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inícios de sessão guardados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logins salvos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentificări salvate"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uložené prihlásenia"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shranjene prijave"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hyrjet e ruajtura"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvane prijave"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýatda saklanan girişler"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı giriş bilgileri"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ کردہ سائن اِن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông tin đăng nhập đã lưu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存的登入資訊"
           }
         }
       }
@@ -666910,10 +673094,262 @@
     "settings.saved_signins.username": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسم المستخدم أو البريد الإلكتروني"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstifadəçi adı və ya e-poçt"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потребителско име или имейл"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যবহারকারীর নাম বা ইমেল"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom d'usuari o correu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uživatelské jméno nebo e-mail"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzername oder E-Mail"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Username or email"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuario o correo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasutajanimi või e-post"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom d'utilisateur ou e-mail"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שם משתמש או אימייל"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उपयोगकर्ता नाम या ईमेल"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korisničko ime ili e-pošta"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felhasználónév vagy e-mail"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Օգտանուն կամ էլ. փոստ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nama pengguna atau email"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome utente o email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ユーザー名またはメール"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მომხმარებლის სახელი ან ელფოსტა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자 이름 또는 이메일"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຊື່ຜູ້ໃຊ້ ຫຼື ອີເມວ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naudotojo vardas arba el. paštas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lietotājvārds vai e-pasts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Корисничко име или е-пошта"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэрэглэгчийн нэр эсвэл имэйл"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रयोगकर्ता नाम वा इमेल"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikersnaam of e-mail"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazwa użytkownika lub e-mail"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome de utilizador ou email"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome de utilizador ou email"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nume de utilizator sau e-mail"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Používateľské meno alebo e-mail"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uporabniško ime ali e-pošta"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emri i përdoruesit ose email-i"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korisničko ime ili e-pošta"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชื่อผู้ใช้หรืออีเมล"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulanyjy ady ýa-da email"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanıcı adı veya e-posta"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صارف نام یا ای میل"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên người dùng hoặc email"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用者名稱或電子郵件"
           }
         }
       }

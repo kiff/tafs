@@ -2658,6 +2658,35 @@
     <string name="settings_privacy_policy">Политика за поверителност</string>
     <string name="settings_read_alerts">Четене на избора за известия</string>
     <string name="settings_refunds_answered_maria">Отговори на поддръжката отговори на maria@…</string>
+    <string name="settings_saved_signins_add">Добавяне на вход</string>
+    <string name="settings_saved_signins_cleared">Заключването на екрана, пръстовите отпечатъци или лицето на този телефон се промениха, затова запазените ви входове бяха премахнати. Запазете ги отново, за да ги попълвате от телефона си.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Запазени на този телефон: %1$s</item>
+        <item quantity="other">Запазени на този телефон: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Вход, който запазите тук, остава на този телефон. Никога не се изпраща към сървър и никога не се пази в резервно копие.</string>
+    <string name="settings_saved_signins_lead_fill">Когато taf стигне до вход точно на този сайт във вашия Chrome, можете да го попълните от телефона си с пръстовия си отпечатък или лицето си. Никой taf никога не вижда този списък.</string>
+    <string name="settings_saved_signins_lead_short">Само на този телефон. Никой taf никога не вижда този списък.</string>
+    <string name="settings_saved_signins_none">Още няма запазени входове.</string>
+    <string name="settings_saved_signins_password">Парола</string>
+    <string name="settings_saved_signins_password_hint">След като бъде запазена, тя никога повече не се показва: само се попълва.</string>
+    <string name="settings_saved_signins_prompt">Запазване на този вход</string>
+    <string name="settings_saved_signins_prompt_sub">За %1$s, само на този телефон</string>
+    <string name="settings_saved_signins_remove">Премахване</string>
+    <string name="settings_saved_signins_remove_body">Taf вече не може да го попълва от този телефон. Можете да го запазите отново.</string>
+    <string name="settings_saved_signins_remove_title">Да се премахне ли входът за %1$s?</string>
+    <string name="settings_saved_signins_save">Запазване</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Запазени: %1$s</item>
+        <item quantity="other">Запазени: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Запазен на %1$s</string>
+    <string name="settings_saved_signins_site">Сайт</string>
+    <string name="settings_saved_signins_site_hint">Само %1$s. Не %2$s и не другите му адреси.</string>
+    <string name="settings_saved_signins_site_invalid">Това не е сайт, който този телефон може да попълва. Въведете адреса му така, както се показва в Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Вече сте запазили вход за %1$s. Запазването на този го заменя.</string>
+    <string name="settings_saved_signins_title">Запазени входове</string>
+    <string name="settings_saved_signins_username">Потребителско име или имейл</string>
     <string name="settings_search_time_zones">Търсене на часови зони</string>
     <string name="settings_show_suggestions">Показване на предложения</string>
     <string name="settings_sign_in_again_confirm_body_device">Този %1$s първо излиза от KIFF, после влизате отново в браузъра.</string>

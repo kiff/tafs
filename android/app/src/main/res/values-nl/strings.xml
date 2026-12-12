@@ -2658,6 +2658,35 @@
     <string name="settings_privacy_policy">Privacybeleid</string>
     <string name="settings_read_alerts">Meldingskeuzes lezen</string>
     <string name="settings_refunds_answered_maria">Supportantwoorden heeft maria@… geantwoord</string>
+    <string name="settings_saved_signins_add">Aanmelding toevoegen</string>
+    <string name="settings_saved_signins_cleared">De schermvergrendeling, vingerafdrukken of het gezicht van deze telefoon zijn gewijzigd, dus je opgeslagen aanmeldingen zijn verwijderd. Sla ze opnieuw op om ze vanaf je telefoon in te vullen.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s opgeslagen op deze telefoon</item>
+        <item quantity="other">%1$s opgeslagen op deze telefoon</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Een aanmelding die je hier opslaat, blijft op deze telefoon. Ze wordt nooit naar een server gestuurd en nooit in een back-up bewaard.</string>
+    <string name="settings_saved_signins_lead_fill">Als een taf in je Chrome bij een aanmelding op precies die site komt, kun je die vanaf je telefoon invullen met je vingerafdruk of gezicht. Geen enkel taf ziet deze lijst ooit.</string>
+    <string name="settings_saved_signins_lead_short">Alleen op deze telefoon. Geen enkel taf ziet deze lijst ooit.</string>
+    <string name="settings_saved_signins_none">Nog geen opgeslagen aanmeldingen.</string>
+    <string name="settings_saved_signins_password">Wachtwoord</string>
+    <string name="settings_saved_signins_password_hint">Na het opslaan wordt het nooit meer getoond: alleen ingevuld.</string>
+    <string name="settings_saved_signins_prompt">Deze aanmelding opslaan</string>
+    <string name="settings_saved_signins_prompt_sub">Voor %1$s, alleen op deze telefoon</string>
+    <string name="settings_saved_signins_remove">Verwijderen</string>
+    <string name="settings_saved_signins_remove_body">Een taf kan deze aanmelding niet meer vanaf deze telefoon invullen. Je kunt haar opnieuw opslaan.</string>
+    <string name="settings_saved_signins_remove_title">De aanmelding voor %1$s verwijderen?</string>
+    <string name="settings_saved_signins_save">Opslaan</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s opgeslagen</item>
+        <item quantity="other">%1$s opgeslagen</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Opgeslagen op %1$s</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Alleen %1$s. Niet %2$s of de andere adressen ervan.</string>
+    <string name="settings_saved_signins_site_invalid">Dat is geen site die deze telefoon kan invullen. Typ het adres zoals Chrome het toont.</string>
+    <string name="settings_saved_signins_site_replaces">Je hebt al een aanmelding voor %1$s opgeslagen. Als je deze opslaat, vervangt ze die.</string>
+    <string name="settings_saved_signins_title">Opgeslagen aanmeldingen</string>
+    <string name="settings_saved_signins_username">Gebruikersnaam of e-mail</string>
     <string name="settings_search_time_zones">Tijdzones zoeken</string>
     <string name="settings_show_suggestions">Suggesties tonen</string>
     <string name="settings_sign_in_again_confirm_body_device">Deze %1$s logt eerst uit bij KIFF, daarna log je opnieuw in via je browser.</string>
