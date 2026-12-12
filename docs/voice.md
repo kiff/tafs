@@ -299,7 +299,7 @@ speech model's languages, and the Speech to text locales):
      sending or running, and the voice asks, in its own words and the person's language, whether they'd like to go on.
      30 s with no answer (`TIMING.nudgeWaitMs`) ends the call as `quiet`. Anything they say keeps it. Asked to stop
      reminding them, the voice calls its fifth tool, `reminders_off`: no nudge comes again in the call, and only
-     15 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`).
+     3 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`).
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
      ends as `credits`.

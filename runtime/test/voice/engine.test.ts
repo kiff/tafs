@@ -463,17 +463,18 @@ test("an answer to the nudge keeps the call going, and a later silence nudges ag
   assert.deepEqual(t.ended, []);
 });
 
-test("reminders_off: no nudge comes again in the call, and only 15 minutes of complete quiet end it", async () => {
+test("reminders_off: no nudge comes again in the call, and only 3 minutes of complete quiet end it", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
   t.turn("Stop asking me if I'm still here");
   t.tool("reminders_off");
   assert.equal(t.toolOutputs().at(-1)!.status, "accepted");
   assert.ok(t.logs.includes("reminders_off"));
-  await vi.advanceTimersByTimeAsync(10 * 60000);
+  // The edge: no end at 2 minutes 59, the end at 3 minutes.
+  await vi.advanceTimersByTimeAsync(3 * 60000 - 1000);
   assert.ok(!t.logs.includes("nudge"));
   assert.deepEqual(t.ended, []);
-  await vi.advanceTimersByTimeAsync(5 * 60000 + 1000);
+  await vi.advanceTimersByTimeAsync(1300);
   assert.deepEqual(t.ended, ["quiet"]);
   assert.ok(t.logs.includes("ended:quiet:floor"));
 });
