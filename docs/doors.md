@@ -223,7 +223,7 @@ the person's language; once lapsed, **404** `{code: "draft_lapsed", words}`, "Th
 apps show `words` as sent. A used draft makes nothing if sent again: approving it answers the same **410**
 `draft_used`, with its door and the words.
 
-**Making one and its keys** (`TAFS_API_DOORS` on: `on` for every account, or a comma-separated list of the accounts it's on for, a test account first; off for the account, `POST …/doors` with `kind: "api"` is 400, Coach's `taf_door_api` drafts nothing, and the caller's routes answer 404): each step is checked
+**Making one and its keys** (`TAFS_API_DOORS` on: `on` for every account, or the accounts it's on for joined with `+` (or `;`), a test account first; never commas, which `infra/aws.sh` refuses, since it passes the environment to Lambda as a comma-separated list; off for the account, `POST …/doors` with `kind: "api"` is 400, Coach's `taf_door_api` drafts nothing, and the caller's routes answer 404): each step is checked
 with KIFF as a taf's removal is (`POST /v1/me/device-signature`, the approval key behind the fingerprint, each signature
 taken once), and is 403 unsigned (`signature_missing`) or signed with the device key (`critical_key_required`, in the
 door's own words):

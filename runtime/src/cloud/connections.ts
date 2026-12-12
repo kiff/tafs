@@ -70,6 +70,13 @@ export interface AccountChromes {
   names: string[];
   /** Each Chrome's planque id beside its name, once planque sends them; absent while it sends names only. */
   ids?: Array<{ chrome_id: string; name: string }>;
+  /**
+   * The paired Chromes are limited by the Card, not by a list of sites: set only while planque marks every named one
+   * `card_limits: true` (its switch for the paired Chrome's Card limits). Then the taf reads any site but the blocked
+   * kinds, and Coach names only the sites its writes happen on. Absent, as with one unmarked Chrome, the sites listed
+   * are all it opens, as before.
+   */
+  card_limits?: true;
 }
 
 /** At most this many Chromes are named. */
@@ -170,7 +177,8 @@ function chromesOf(rows: Record<string, unknown>[]): AccountChromes {
   const named = rows.filter((c) => line(c && c.name, 40)).slice(0, MAX_CHROMES);
   const names = named.map((c) => line(c.name, 40));
   const ids = named.map((c) => ({ chrome_id: typeof c.chrome_id === "string" ? c.chrome_id : "", name: line(c.name, 40) }));
-  return { names, ...(named.length && ids.every((c) => /^chr_[A-Za-z0-9_-]{1,64}$/.test(c.chrome_id)) ? { ids } : {}) };
+  const limits = named.length > 0 && named.every((c) => c.card_limits === true);
+  return { names, ...(named.length && ids.every((c) => /^chr_[A-Za-z0-9_-]{1,64}$/.test(c.chrome_id)) ? { ids } : {}), ...(limits ? { card_limits: true as const } : {}) };
 }
 
 /**
@@ -304,13 +312,12 @@ export function qontoLine(): string[] {
 
 /**
  * The line about the owner's own Chrome, while planque offers a taf in one: the paired Chromes by name, or that none
- * is paired yet. None while it isn't offered (`connect-an-app`'s browser lines read it; a-browser-taf).
+ * is paired yet, and whether the Card limits them (`card_limits`) instead of a list of sites. None while it isn't offered (`connect-an-app`'s browser lines read it; a-browser-taf).
  */
 export function chromeLine(chromes: AccountChromes | undefined): string[] {
   if (!chromes) return [];
-  return [chromes.names.length > 0
-    ? `- Chrome: paired: ${chromes.names.join(", ")}`
-    : "- Chrome: offered, none paired yet"];
+  if (!chromes.names.length) return ["- Chrome: offered, none paired yet"];
+  return [`- Chrome: paired: ${chromes.names.join(", ")}${chromes.card_limits ? "; the Card limits it: name only the sites its writes happen on" : ""}`];
 }
 
 /**
