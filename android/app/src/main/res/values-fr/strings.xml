@@ -1564,9 +1564,11 @@
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
     <string name="export_download_kept">Le téléchargement est conservé 24 heures. Un nouveau le remplace.</string>
     <string name="export_download_leave">Vous pouvez quitter cet écran. Vous le retrouverez ici quand ce sera prêt.</string>
+    <string name="export_download_not_saved">Vos données n\'ont pas été enregistrées : %2$s n\'a pas pu enregistrer le fichier. Libérez de l\'espace ou choisissez un autre emplacement, puis réessayez.</string>
     <string name="export_download_preparing">Préparation de vos données…</string>
     <string name="export_download_ready">Prêt · %1$s</string>
     <string name="export_download_row">Télécharger mes données</string>
+    <string name="export_download_stopped">Vos données n\'ont pas été téléchargées. Vérifiez votre connexion et réessayez.</string>
     <string name="export_kiff_export">Les Cards, les décisions et les registres sont dans l\'export de KIFF. Un administrateur le télécharge sur %1$s.</string>
     <string name="export_not_exported">Vos chats n\'ont pas été exportés. %1$s</string>
     <string name="export_not_offered">Les fichiers n\'ont pas pu être enregistrés sur ce téléphone. Libérez de l\'espace, puis réessayez.</string>

@@ -1564,9 +1564,11 @@
     <string name="export_download_failed">Non è stato possibile preparare i tuoi dati.</string>
     <string name="export_download_kept">Il download viene conservato per 24 ore. Uno nuovo lo sostituisce.</string>
     <string name="export_download_leave">Puoi lasciare questa schermata. Quando sarà pronto, lo troverai qui.</string>
+    <string name="export_download_not_saved">I tuoi dati non sono stati salvati: questo %1$s non è riuscito a salvare il file. Libera un po\' di spazio o scegli un\'altra posizione, poi riprova.</string>
     <string name="export_download_preparing">Preparazione dei tuoi dati…</string>
     <string name="export_download_ready">Pronto · %1$s</string>
     <string name="export_download_row">Scarica i miei dati</string>
+    <string name="export_download_stopped">I tuoi dati non sono stati scaricati. Controlla la connessione e riprova.</string>
     <string name="export_kiff_export">Card, decisioni e registri sono nell\'esportazione di KIFF. Un amministratore la scarica su %1$s.</string>
     <string name="export_not_exported">Le tue chat non sono state esportate. %1$s</string>
     <string name="export_not_offered">Non è stato possibile salvare i file su questo telefono. Libera un po\' di spazio, poi riprova.</string>
