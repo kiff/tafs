@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Has cerrado sesión. Tienes que volver a iniciar sesión.</string>
     <string name="export_download_about">Tus chats y notas, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga.</string>
     <string name="export_download_failed">No se han podido preparar tus datos.</string>
+    <string name="export_download_gone">Esta descarga ya no se guarda. Empieza una nueva desde Descargar mis datos.</string>
     <string name="export_download_kept">La descarga se guarda 24 horas. Una nueva la sustituye.</string>
     <string name="export_download_leave">Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo.</string>
     <string name="export_download_preparing">Preparando tus datos…</string>

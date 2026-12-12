@@ -1510,6 +1510,7 @@
     <string name="error_youre_signed_out">您已登出。請重新登入。</string>
     <string name="export_download_about">您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。</string>
     <string name="export_download_failed">無法準備您的資料。</string>
+    <string name="export_download_gone">這個下載內容已不再保留。請從「下載我的資料」重新開始。</string>
     <string name="export_download_kept">下載內容會保留 24 小時，新的下載會取代它。</string>
     <string name="export_download_leave">您可以離開這個畫面。準備好後會顯示在這裡。</string>
     <string name="export_download_preparing">正在準備您的資料…</string>

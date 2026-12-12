@@ -1,6 +1,7 @@
 {
   "export.download_about": "Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.",
   "export.download_failed": "Datele nu au putut fi pregătite.",
+  "export.download_gone": "Această descărcare nu mai este păstrată. Începeți una nouă din Descărcați datele mele.",
   "export.download_kept": "Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.",
   "export.download_leave": "Puteți părăsi acest ecran. Când e gata, îl găsiți aici.",
   "export.download_preparing": "Se pregătesc datele…",

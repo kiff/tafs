@@ -1770,6 +1770,7 @@
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
     <string name="export_download_failed">تعذّر تجهيز بياناتك.</string>
+    <string name="export_download_gone">لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي».</string>
     <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
     <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. ستجدها هنا عندما تصبح جاهزة.</string>
     <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>

@@ -1,6 +1,7 @@
 {
   "export.download_about": "Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.",
   "export.download_failed": "Të dhënat tuaja nuk mund të përgatiteshin.",
+  "export.download_gone": "Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia.",
   "export.download_kept": "Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.",
   "export.download_leave": "Mund ta lini këtë ekran. Kur të jetë gati, do ta gjeni këtu.",
   "export.download_preparing": "Po përgatiten të dhënat tuaja…",

@@ -387555,6 +387555,269 @@
         }
       }
     },
+    "export.download_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا التنزيل محفوظًا. ابدأ تنزيلًا جديدًا من «تنزيل بياناتي»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu endirmə artıq saxlanılmır. Yenisini buradan başladın: «Məlumatlarımı endir»."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това изтегляне вече не се пази. Започнете ново от „Изтегляне на моите данни“."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডাউনলোডটি আর রাখা নেই। «আমার ডেটা ডাউনলোড করুন» থেকে নতুন একটি শুরু করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta baixada ja no es conserva. Comença'n una de nova des de «Baixa les meves dades»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento stažený soubor už není k dispozici. Nové stažení spustíte přes Stáhnout moje data."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This download is no longer kept. Start a new one from Download my data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta descarga ya no se guarda. Empieza una nueva desde Descargar mis datos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce téléchargement n'est plus conservé. Lancez-en un nouveau depuis Télécharger mes données."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי»."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डाउनलोड अब नहीं रखा गया है। मेरा डेटा डाउनलोड करें से नया शुरू करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo se preuzimanje više ne čuva. Pokrenite novo putem Preuzmi moje podatke."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a letöltést már nem őrizzük meg. Újat itt indíthatsz: Adataim letöltése."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unduhan ini tidak disimpan lagi. Mulai yang baru dari Unduh data saya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo download non è più conservato. Avviane uno nuovo da Scarica i miei dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このダウンロードはもう保存されていません。「データをダウンロード」から新しく始めてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ჩამოტვირთვა აღარ ინახება. ახალი დაიწყეთ აქედან: „ჩემი მონაცემების ჩამოტვირთვა“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការទាញយកនេះលែងត្រូវបានរក្សាទុកទៀតហើយ។ ចាប់ផ្តើមថ្មីពី «ទាញយកទិន្នន័យរបស់ខ្ញុំ»។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 다운로드는 더 이상 보관되지 않습니다. 내 데이터 다운로드에서 새로 시작하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການດາວໂຫຼດນີ້ບໍ່ໄດ້ຖືກເກັບໄວ້ອີກແລ້ວ. ເລີ່ມໃໝ່ຈາກ «ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ»."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī lejupielāde vairs netiek glabāta. Sāc jaunu ar “Lejupielādēt manus datus”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова преземање повеќе не се чува. Започни ново од Преземи ги моите податоци."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ татсан файл хадгалагдахаа больсон. Миний өгөгдлийг татах хэсгээс шинээр эхлүүлнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो डाउनलोड अब राखिएको छैन। मेरो डेटा डाउनलोड गर्नुहोस् बाट नयाँ सुरु गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze download wordt niet meer bewaard. Start een nieuwe via Mijn gegevens downloaden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta transferência já não está guardada. Inicie uma nova em Transferir os meus dados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este download não fica mais guardado. Comece um novo em Baixar meus dados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această descărcare nu mai este păstrată. Începeți una nouă din Descărcați datele mele."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento stiahnutý súbor už nie je k dispozícii. Nové stiahnutie spustíte cez Stiahnuť moje údaje."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prenos se ne hrani več. Novega začnite v Prenesi moje podatke."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo preuzimanje se više ne čuva. Pokrenite novo preko Preuzmi moje podatke."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu indirme artık saklanmıyor. Yenisini buradan başlatın: Verilerimi indir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ ڈاؤن لوڈ اب نہیں رکھا گیا۔ میرا ڈیٹا ڈاؤن لوڈ کریں سے نیا شروع کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản tải xuống này không còn được giữ. Hãy bắt đầu bản mới từ Tải xuống dữ liệu của tôi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個下載內容已不再保留。請從「下載我的資料」重新開始。"
+          }
+        }
+      }
+    },
     "export.download_kept": {
       "extractionState": "manual",
       "localizations": {

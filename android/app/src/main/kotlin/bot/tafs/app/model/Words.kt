@@ -1622,6 +1622,7 @@ object Words {
   object Export {
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
+    val downloadGone: String get() = Res.s(R.string.export_download_gone)
     val downloadKept: String get() = Res.s(R.string.export_download_kept)
     val downloadLeave: String get() = Res.s(R.string.export_download_leave)
     val downloadPreparing: String get() = Res.s(R.string.export_download_preparing)

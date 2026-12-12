@@ -1,6 +1,7 @@
 {
   "export.download_about": "Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə.",
   "export.download_failed": "Məlumatlarınızı hazırlamaq mümkün olmadı.",
+  "export.download_gone": "Bu endirmə artıq saxlanılmır. Yenisini buradan başladın: «Məlumatlarımı endir».",
   "export.download_kept": "Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir.",
   "export.download_leave": "Bu ekranı tərk edə bilərsiniz. Hazır olanda burada olacaq.",
   "export.download_preparing": "Məlumatlarınız hazırlanır…",

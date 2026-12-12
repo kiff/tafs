@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Sei disconnesso. Accedi di nuovo.</string>
     <string name="export_download_about">Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell\'account, in un unico download.</string>
     <string name="export_download_failed">Non è stato possibile preparare i tuoi dati.</string>
+    <string name="export_download_gone">Questo download non è più conservato. Avviane uno nuovo da Scarica i miei dati.</string>
     <string name="export_download_kept">Il download viene conservato per 24 ore. Uno nuovo lo sostituisce.</string>
     <string name="export_download_leave">Puoi lasciare questa schermata. Quando sarà pronto, lo troverai qui.</string>
     <string name="export_download_preparing">Preparazione dei tuoi dati…</string>

@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="export_download_about">Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։</string>
     <string name="export_download_failed">Չհաջողվեց պատրաստել ձեր տվյալները։</string>
+    <string name="export_download_gone">Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։</string>
     <string name="export_download_kept">Ներբեռնումը պահվում է 24 ժամ։ Նոր ներբեռնումը փոխարինում է այն։</string>
     <string name="export_download_leave">Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, այն այստեղ կլինի։</string>
     <string name="export_download_preparing">Ձեր տվյալները պատրաստվում են…</string>
