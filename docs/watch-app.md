@@ -619,6 +619,25 @@ Apple Watch before the iOS PR.
 the relay's `ask` and `asks`, the watch's microphone-first home and result card, Hear, the complication. The entry by
 the Action button comes after, if verified.
 
+## Talk (phone near)
+
+From `design/watch-talk-mockup` (owner-validated 12 Dec, frames 4, 5, 9 and 10), as Wear OS's:
+
+- **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot-calling`, the approved
+  still, byte for byte), never on a halted taf.
+- **How a call starts:** the watch asks the phone (`voice_start`, the taf's id, under the watch's account mark). The
+  phone starts the call with its own session, only for a taf it lists and only with consent A in force, and answers
+  with that call's `call`, `url`, `ticket`, `voice_session` and `max_seconds` (`WatchVoiceCall`), never its own session
+  or key. Then the watch asks for the microphone, and dials tafs cloud's relay itself (`VoiceSession`, shared with the
+  iPhone, with the watch's own audio session: `.voiceChat`, no voice-processing switch).
+- **What the watch keeps:** nothing. The ticket and the call's session live in memory for that call and go at End;
+  `WatchTalkTests` pins that `WatchTalk.swift` writes nothing down or logs.
+- **A call that can't start:** the phone's own words (no minutes, consent not given, Talk off), or why the phone
+  couldn't be asked, and nothing is recorded. Leaving the call screen ends the call.
+- **Not built yet:** the watch's own sign-in for calls with the phone away (it waits on its own security read and the
+  owner's yes), the Smart Stack widget and complication of pinned tafs, the link line ("On the watch's Wi-Fi"), and
+  "Tell me when I can call". Their words come as one watch Talk set, shared with Wear OS.
+
 ## The illustration
 
 Needs you with nothing waiting shows the approved board 11 (`AllClearArt`): a calm check in a green

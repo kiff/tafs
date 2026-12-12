@@ -465,13 +465,19 @@ final class PhoneVoiceAudio: VoiceAudio {
         do {
             // `.videoChat`, not `.voiceChat`: the same echo cancelling and noise suppression, made for the loudspeaker. The
             // owner's iPad played the voice at about 4 where YouTube is 10 at full volume (11 Dec).
+            #if os(watchOS)
+            // The wrist (Talk from the watch): a voice call's mode, routed by the system to the watch or its earbuds.
+            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
+            processed = false
+            #else
             try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
+            processed = true
+            #endif
             try session.setActive(true)
             self.onPCM = onPCM
             counts = VoiceMicCounts()
-            processed = true
             engine.attach(player)
-            guard capture(processed: true) else {
+            guard capture(processed: processed) else {
                 stop()
                 return false
             }
@@ -491,12 +497,14 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// after the switch, the input joined to the graph through the muted sink, and each buffer converted to the wire.
     private func capture(processed: Bool) -> Bool {
         let input = engine.inputNode
+        #if os(iOS)
         try? input.setVoiceProcessingEnabled(processed)
         // The voice unit turns other apps' audio down while the mic hears: kept at its least. The taf's own voice plays
         // through the voice unit's output, which this doesn't change.
         if processed, #available(iOS 17.0, *) {
             input.voiceProcessingOtherAudioDuckingConfiguration = .init(enableAdvancedDucking: false, duckingLevel: .min)
         }
+        #endif
         // The switch changes the output's format too, so the speaker's side is joined only now, never before it: a player
         // joined before voice processing went on played nothing on an iPad (1.3's calls of 11 Dec, the taf never heard).
         let output = engine.outputNode.inputFormat(forBus: 0)

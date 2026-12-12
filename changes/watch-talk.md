@@ -1,0 +1,1 @@
+- Apple Watch: Talk with a taf from its page, with the iPhone near: the phone starts the call and hands the watch only that call's ticket, and the watch carries the call on its own speaker or earbuds ([docs/watch-app.md](docs/watch-app.md)).
