@@ -196,6 +196,17 @@ enum VoiceRelay {
         }
     }
 
+    /// The types this build reads. Any other type, in a well-formed message, is one the relay added after this build: it's
+    /// left alone, so a new message can never end a call on an older app.
+    static let knownTypes: Set<String> = ["state", "words", "note", "sent", "cancelled", "held", "flush", "ended"]
+
+    /// A well-formed message (a JSON object with a type) of a type this build doesn't read.
+    static func isNewType(_ text: String) -> Bool {
+        guard let data = text.data(using: .utf8), let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let type = o["type"] as? String, !type.isEmpty else { return false }
+        return !knownTypes.contains(type)
+    }
+
     /// The first message: the start's one-time ticket and the call's session.
     static func hello(_ start: VoiceStart) -> String { message(["type": "hello", "ticket": start.ticket, "voice_session": start.voiceSession]) }
 

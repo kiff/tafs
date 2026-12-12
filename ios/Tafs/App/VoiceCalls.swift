@@ -66,7 +66,15 @@ final class VoiceCalls: ObservableObject {
         self.audio = audio
         self.microphone = microphone
         self.language = language
+        #if !targetEnvironment(macCatalyst)
+        // The Live Activity's Mute and End act on this call, in the app (`CallMuteIntent`, `CallEndIntent`).
+        CallActivityControl.mute = { [weak self] on in self?.mute(on) }
+        CallActivityControl.end = { [weak self] in self?.hangUp(); self?.close() }
+        #endif
     }
+
+    /// The call's Live Activity on the lock screen and in the Dynamic Island, kept in line with the call.
+    let activity = CallLiveActivity()
 
     /// Talk shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole.
     var talkable: Bool { guard let read, read.on else { return false }; return read.given || read.drawable }
@@ -186,6 +194,7 @@ final class VoiceCalls: ObservableObject {
         guard let call, !call.state.over else { return }
         session?.mute(on)
         muted = on
+        activity.show(self)
     }
 
     /// The person's hang-up, or leaving the call.
@@ -211,6 +220,7 @@ final class VoiceCalls: ObservableObject {
         let wasOver = call?.state.over == true
         call?.state = state
         if openedAt == nil, state.phase == .open { openedAt = Date() }
+        activity.show(self)
         if !state.over, state.sent.count > sentTold {
             sentTold = state.sent.count
             onSent?(cloudID)
@@ -229,6 +239,7 @@ final class VoiceCalls: ObservableObject {
         guard let call, call.state.over else { return }
         session = nil
         self.call = nil
+        activity.end()
         hungUp = false
         small = false
         muted = false
@@ -250,6 +261,7 @@ final class VoiceCalls: ObservableObject {
         error = nil
         errorTaf = nil
         call = nil
+        activity.end()
         small = false
         muted = false
         openedAt = nil

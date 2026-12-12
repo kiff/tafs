@@ -1773,7 +1773,7 @@
     <string name="home_opens_plan">Otvara %1$s.</string>
     <string name="home_other_agents">Drugi agenti s Cardovima</string>
     <string name="home_overview_column_card">CARD</string>
-    <string name="home_overview_column_last_result">Poslednji REZULTAT</string>
+    <string name="home_overview_column_last_result">POSLEDNJI REZULTAT</string>
     <string name="home_overview_column_now">SADA</string>
     <string name="home_overview_column_taf">TAF</string>
     <string name="home_overview_each_line_opens">Svaki red otvara taf.</string>

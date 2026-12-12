@@ -622,7 +622,7 @@ jobs:
               -only-testing:TafsUITests/ListTapUITests \
               -only-testing:TafsUITests/PlanScreenUITests \
               -only-testing:TafsUITests/LanguageSwitchUITests \
-              -only-testing:TafsUITests/VoiceCallSmallUITests/testLeavingTheChatEndsASmallCall \
+              -only-testing:TafsUITests/VoiceCallSmallUITests/testLeavingTheChatKeepsASmallCall \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }
