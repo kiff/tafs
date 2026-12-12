@@ -255,6 +255,8 @@ export class RelayCall {
     } catch { /* not a message */ }
     if (type === "stop") this.engine.appStop();
     else if (type === "hangup") void this.end("hangup");
+    else if (type === "keep_going") this.engine.appKeepGoing();
+    else if (type === "reminders_off") this.engine.appRemindersOff();
   }
 
   onClose(): void {
@@ -362,6 +364,7 @@ export class RelayCall {
       if (left_seconds <= 0) return void this.end(reason);
       this.until(left_seconds, reason);
       this.engine?.credits(left_seconds, more ?? true, credits_per_minute);
+      if (answer.included_seconds_left !== undefined) this.engine?.included(answer.included_seconds_left);
       this.facts(seconds, left_seconds, more ?? true, credits_per_minute);
     } catch (err) {
       if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
