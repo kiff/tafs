@@ -1714,7 +1714,9 @@ with the words from tafs#3044 (`onboard_*`, `page_send_optional`).
 - **Focus:** each step's heading takes the focus, never a button, so an Enter typed elsewhere allows nothing.
 - **After it:** the page question no longer comes up by itself in Coach: the walkthrough asked it. Its banner stays, and
   says that sending the page is optional and that a taf doesn't need it (`page_send_optional`).
-- **Home with no taf yet:** the same two next steps stay under "No taf works in this Chrome yet." until a taf works here.
+- **Home with no taf yet:** the same two next steps stay under "No taf works in this Chrome yet." until a taf works here. That line
+  never shows while a run works here, listed or not (`noTafShown`). A run whose taf the panel's list doesn't have yet (the list
+  was read before tafs cloud had the taf's agent) reads the list again, once a run (`runsOfNoListedTaf`).
 - **Tests:** `test/firstrun.test.js`, and `e2e/firstrun.e2e.test.js` in the real panel: after pairing, the three steps
   with the focus on each heading, Done kept across a new panel, Settings opening it again with the page step left out once
   allowed, and an unpair showing it again on the next pairing.
