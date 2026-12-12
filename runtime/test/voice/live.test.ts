@@ -65,11 +65,11 @@ const HEARD: Record<string, string | undefined> = {
   ur: "ur-IN,en-US,fr-FR,es-ES,de-DE,it-IT",
 };
 
-test("the session: the four tools, audio only, the transcription's languages from the app's language", () => {
+test("the session: the five tools, audio only, the transcription's languages from the app's language", () => {
   const c = liveConfig({ host: "kiff-voice.services.ai.azure.com" });
   assert.ok(typeof c !== "string");
   const s = liveSession(c, "pt-BR").session as Record<string, any>;
-  assert.deepEqual(TOOLS.map((t) => t.name), ["send_to_taf", "wait_for_more", "stop", "hear_result"]);
+  assert.deepEqual(TOOLS.map((t) => t.name), ["send_to_taf", "wait_for_more", "stop", "hear_result", "reminders_off"]);
   assert.deepEqual(s.modalities, ["audio"]);
   assert.equal(s.input_audio_transcription.model, "azure-speech");
   assert.equal(s.input_audio_transcription.language, "pt-BR,en-US,fr-FR,es-ES,de-DE,it-IT");

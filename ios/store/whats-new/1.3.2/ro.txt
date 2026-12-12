@@ -1,0 +1,34 @@
+În fiecare zi se adună aceleași sarcini. Un tichet lăsat peste noapte devine un client supărat. Un potențial client care așteaptă o zi cumpără în altă parte. Un colet întârziat despre care nu spune nimeni nimic devine o cerere de rambursare.
+
+Cu tafs, predați aceste sarcini. Descrieți-i lui Coach sarcina în cuvintele dumneavoastră sau alegeți una gata făcută. Coach, asistentul AI din tafs, vă conectează aplicațiile și construiește un taf: un agent AI, sau coleg AI, care face acea sarcină în fiecare zi, ca să vă petreceți timpul cu munca ce vă place cu adevărat.
+
+DE CE ÎL PUTEȚI LĂSA
+Fiecare taf lucrează în limitele unui Card pe care îl semnați: ce face singur, ce vă întreabă mai întâi și ce nu face niciodată. Fiecare acțiune este verificată de KIFF în raport cu Cardul său, în afara AI-ului, înainte să ajungă la aplicațiile dumneavoastră. Niciun truc prin e-mail și niciun prompt ingenios nu îl pot împinge dincolo de limitele dumneavoastră. Orice acțiune mare așteaptă „da”-ul dumneavoastră, cu Face ID sau Touch ID. Lipsa unui răspuns înseamnă nu.
+
+SARCINI PE CARE LE PUTEȚI PREDA DE AZI
+• Niciun tichet nu așteaptă: confirmă fiecare tichet de asistență în aceeași zi și vă transmite tot ce promite bani.
+• Nu mai pierdeți clienți potențiali din cauza unui răspuns lent: transformă fiecare formular nou completat într-o oportunitate și trimite un prim răspuns în decurs de o oră.
+• Anunțați clienții înainte să întrebe: îi avertizează când un colet întârzie. Retrimiterile așteaptă „da”-ul dumneavoastră.
+• Păstrați clienții care renunță: oferă ce permite Cardul dumneavoastră, iar orice în plus vă așteaptă pe dumneavoastră.
+Urmează și altele: răspunsuri la întrebări despre comenzi din magazinul dumneavoastră, aplicații pentru colegii noi și retragerea lor celor care pleacă, rezervări și chitanțe. Fiecare limită o puteți schimba.
+
+CE VEDEȚI
+• Vă așteaptă: ce așteaptă „da”-ul dumneavoastră.
+• Jurnal: tot ce au făcut tafurile dumneavoastră, cele mai noi primele, cu o chitanță pentru fiecare acțiune care a trecut.
+• Conversație: întrebați un taf ce a făcut sau spuneți-i ce să facă altfel și urmăriți-i munca pe măsură ce lucrează.
+• Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
+
+NOUTĂȚI ÎN 1.3.2
+• Vorbiți cu un taf: atingeți Vorbiți în chatul lui și spuneți ce vă trebuie, iar el vă răspunde cu voce tare. Tot apelul rămâne scris în chat. Vocea nu poate aproba, refuza sau plăti. Apelurile vocale vin cu un plan.
+• Minimizați un apel: devine o bară deasupra chatului tafului, cu Dezactivează microfonul și Încheiați apelul. Dacă ieșiți din chat, apelul se încheie.
+• Descărcați datele mele spune de ce o descărcare s-a oprit, nu a putut fi salvată sau nu mai este păstrată și ce puteți face în continuare.
+
+NOUTĂȚI ÎN 1.3
+• Coach începe conversația: spuneți-i sarcina în cuvintele dumneavoastră încă de la început, iar ce îi trebuie vă cere mai târziu, într-o singură aprobare.
+• Descărcați datele mele: o atingere în Cont sau înainte de Ștergeți contul pregătește o descărcare a conversațiilor, notițelor, aprobărilor și dispozitivelor dumneavoastră, plus ce vă lasă rolul să vedeți din taf-urile dumneavoastră. Se păstrează 24 de ore.
+• Elementele unui taf arată întâi ce conțin. Atingeți unul ca să-l deschideți complet.
+• Un pas care nu a fost făcut spune de ce.
+• Rândul fiecărui taf arată ce face: lucrează, vă așteaptă sau stă.
+• Într-un chat, datele și orele pe care vi le dă un taf urmează fusul orar al dispozitivului dumneavoastră.
+• Un taf fără aplicație care doar ține elemente poate fi aprobat.
+• Rândurile în arabă, ebraică și urdu care încep cu un cuvânt latin se citesc acum de la dreapta la stânga.

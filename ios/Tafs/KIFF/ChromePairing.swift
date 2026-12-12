@@ -19,6 +19,15 @@ enum ChromePairing {
     static let phoneProofLabel = "tafs-chrome/phone/v1"
     /// What the phone signs when the owner approves a browser grant: its sites, and each sensitive site allowed by name.
     static let sitesLabel = "tafs-chrome/sites/v1"
+    /// The Card-limits statement (docs/chrome.md, "Crypto"): `{chrome_id, grant, scope: "full", sites: [{site, acts}]}`. `full` lets
+    /// the taf open and read any public site but the blocked ones; `sites` are the Card's named sites, each with the kinds of write
+    /// it may do there. v1 stays for a listed grant.
+    static let sitesV2Label = "tafs-chrome/sites/v2"
+    /// The kinds of write a named site allows, read from the page's markup only: a file field (`upload`), a password field
+    /// (`sign_in`), and every other write (`submit`).
+    static let siteActs: Set<String> = ["sign_in", "submit", "upload"]
+    /// A named site and its kinds of write.
+    struct NamedSite: Equatable { let site: String; let acts: [String] }
     static let sensitiveLabel = "tafs-chrome/sensitive/v1"
 
     /// A new secret, from the system's random source.
@@ -139,6 +148,24 @@ enum ChromePairing {
     /// `{chrome_id, grant, sites}`. The extension runs a step only on sites inside them (`protocol.checkSites`).
     static func sitesBytes(chromeID: String, grant: String, sites: [String]) throws -> Data {
         try labelled(sitesLabel, .object(["chrome_id": .string(chromeID), "grant": .string(grant), "sites": .array(sites.map { .string($0) })]))
+    }
+
+    /// The bytes of a full statement: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope: "full", sites}`, the sites sorted by name, each
+    /// once, each with a sorted, unique set of the three kinds; an empty set names the site to read only (mail, health, government),
+    /// never to write there. It may name no site, for a job that only reads. Anything
+    /// else (a site twice, an unknown kind or one twice, no Chrome or grant) is refused: nothing is signed that the extension can't read
+    /// exactly.
+    static func fullSitesBytes(chromeID: String, grant: String, sites: [NamedSite]) throws -> Data {
+        let names = sites.map(\.site)
+        guard !chromeID.isEmpty, !grant.isEmpty, Set(names).count == names.count, !names.contains(where: \.isEmpty),
+              sites.allSatisfy({ Set($0.acts).count == $0.acts.count && Set($0.acts).isSubset(of: siteActs) }) else {
+            throw PlanqueClient.PlanqueError.digestMismatch
+        }
+        let named: [JCS.Value] = sites.sorted { $0.site < $1.site }.map {
+            .object(["site": .string($0.site), "acts": .array($0.acts.sorted().map { .string($0) })])
+        }
+        return try labelled(sitesV2Label, .object(["chrome_id": .string(chromeID), "grant": .string(grant), "scope": .string("full"),
+                                                   "sites": .array(named)]))
     }
 
     /// The bytes the phone signs to allow one sensitive site for one grant on one paired Chrome: label ‖ 0x00 ‖ JCS of

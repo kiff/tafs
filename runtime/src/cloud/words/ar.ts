@@ -79,7 +79,6 @@ export const ar: Partial<Words> = {
   approval_rules_required: "صاغ Coach هذا دون أن يعرض عليك القواعد لتوافق عليها. لم تتم الموافقة على أي شيء. يعرض عليك Coach القواعد أولًا.",
   approval_rules_first: "القواعد أولًا: وافق عليها، ثم يعرض Coach الموافقة.",
   setup_versions_live: (live, earlier) => `الإصدار ${live} قيد التشغيل · ${earlier} سابقة`,
-  approval_on_demand: (vendor, tool) => `أُعدّ ${vendor} اليوم، لذا يجب أن يسألك كل تغيير أولًا؛ هذه الـ Card ستسمح بتشغيل "${tool}" دون سؤال. لم تتم الموافقة على أي شيء. يصوغها Coach مرة أخرى.`,
   approval_critical_key: "هذا يوسّع ما يمكن للـ taf فعله، لذا يتطلب بصمتك. لم تتم الموافقة على أي شيء؛ وافق مرة أخرى ببصمتك.",
   approval_drive_key: "السماح لـ Coach بقيادة التطبيق يتطلب بصمتك. لم يبدأ أي شيء؛ وافق مرة أخرى ببصمتك.",
   approval_window_closed: "انتهت نافذة موافقتك. لم تتم الموافقة على أي شيء؛ وافق مرة أخرى ببصمتك.",

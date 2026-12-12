@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, muteOf, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, cachedToken, managedIdentityToken, MAX_AUDIO, muteOf, OPT_IN_TO_APP, TOKENS_EVERY_MS, WARM_AHEAD_MS, warmTokens, micCounts, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -150,6 +150,64 @@ test("the managed identity's token gives up with identity_timeout, and an unreac
   await assert.rejects(managedIdentityToken("api://relay", env, refused, 30), { message: "identity_403" });
 });
 
+/** The relay's nudge and low-credit messages as an app gets them, recorded below and written into the contract. */
+const drawn: unknown[] = [];
+
+// work#907, as approved: the nudge and the low-credit line are drawn as well as said. The app is told of a nudge and of
+// its answer, and its Keep going ({type: keep_going}) and "Don't ask again this call" ({type: reminders_off}) reach the
+// call's engine; the low-credit line comes once, from the check's answer.
+const helloReads = JSON.stringify({ type: "hello", ticket: "tk", voice_session: "vs", reads: ["nudge", "minutes", "low_credit"] });
+
+test("the app is told of a nudge and the low credits, and its Keep going and reminders off reach the call", async () => {
+  const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ left_seconds: 100, seconds: 1, more: false, credits_per_minute: 20, included_seconds_left: 0 }), { status: 200 }) });
+  const r = await relay({ apis, timing: { checkMs: 100, nudgeQuietMs: 300, nudgeWaitMs: 60000 } });
+  r.ws.send(helloReads);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  const of = (type: string) => r.got.filter((m) => (m as { type?: string }).type === type);
+  await until(() => of("low_credit").length > 0);
+  assert.deepEqual(of("low_credit"), [{ type: "low_credit", left_seconds: 100, credits_per_minute: 20 }]);
+  // The included minutes, from the check: none left, so the app's line is the credits line.
+  await until(() => of("minutes").length > 0);
+  assert.deepEqual(of("minutes"), [{ type: "minutes", included_seconds_left: 0 }]);
+  await until(() => of("nudge").length === 1);
+  assert.deepEqual(of("nudge"), [{ type: "nudge", on: true }]);
+  r.ws.send(JSON.stringify({ type: "keep_going" }));
+  await until(() => of("nudge").length === 2);
+  assert.deepEqual(of("nudge")[1], { type: "nudge", on: false });
+  await until(() => of("nudge").length === 3);
+  r.ws.send(JSON.stringify({ type: "reminders_off" }));
+  await until(() => of("nudge").length === 4);
+  assert.deepEqual(of("nudge")[3], { type: "nudge", on: false });
+  // No nudge comes again after reminders off.
+  await new Promise((ok) => setTimeout(ok, 700));
+  assert.equal(of("nudge").length, 4);
+  drawn.push(...of("nudge").slice(0, 2), of("low_credit")[0], of("minutes")[0]);
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => of("ended").length > 0);
+});
+
+// Every app installed before these messages ends the call on a type it doesn't know: a hello that doesn't list them (or
+// lists other names) gets none of the three, the voice still says them, and the app's Keep going and reminders off are
+// taken all the same.
+test("an app whose hello doesn't list them is sent no nudge, minutes or low-credit message, and the call goes on", async () => {
+  for (const h of [hello, JSON.stringify({ type: "hello", ticket: "tk", voice_session: "vs", reads: ["state", 3, "NUDGE"] }), JSON.stringify({ type: "hello", ticket: "tk", voice_session: "vs", reads: "nudge" })]) {
+    const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ left_seconds: 100, seconds: 1, more: false, credits_per_minute: 20, included_seconds_left: 30 }), { status: 200 }) });
+    const r = await relay({ apis, timing: { checkMs: 100, nudgeQuietMs: 300, nudgeWaitMs: 60000 } });
+    r.ws.send(h);
+    await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+    // Several checks and a nudge's quiet go by: the voice said them, the app was sent none.
+    await until(() => r.logs.some((l) => l.event === "nudge"));
+    await new Promise((ok) => setTimeout(ok, 400));
+    const types = r.got.map((m) => (m as { type?: string }).type);
+    assert.deepEqual(types.filter((t) => t && OPT_IN_TO_APP.has(t)), []);
+    r.ws.send(JSON.stringify({ type: "reminders_off" }));
+    await until(() => r.logs.some((l) => l.event === "app:reminders_off"));
+    assert.equal(r.got.some((m) => (m as { type?: string }).type === "ended"), false);
+    r.ws.send(JSON.stringify({ type: "hangup" }));
+    await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+  }
+});
+
 test("a call: redeemed with the relay's token, Voice Live opened with its own, the session set, audio through, a spoken send with the call's credential, then the hang-up", async () => {
   // The call's own send window, so the contract shows what an app gets.
   const r = await relay({ timing: { helloMs: 200, checkMs: 100 } });
@@ -190,10 +248,12 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and {type: mute, on: true | false} when the person turns their microphone off or on (the app sends silence frames while muted, never none; muted, quiet ends the call only after 5 minutes from the mute, not 30 s, and the call's own limits stay), and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample, and its player's played and play_dropped buffers, and the voice's level while it spoke, 0 to 32768, as sent (voice_rms, voice_peak) and as played (loud_rms, loud_peak)), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
-    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }, { type: "mute", on: true }, { type: "mute", on: false }],
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and {type: mute, on: true | false} when the person turns their microphone off or on (the app sends silence frames while muted, never none; muted, quiet ends the call only after 5 minutes from the mute, not 30 s, and the call's own limits stay), and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 1 or 0, peak as the loudest sample, and its player's played and play_dropped buffers, and the voice's level while it spoke, 0 to 32768, as sent (voice_rms, voice_peak) and as played (loud_rms, loud_peak)), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. Drawn as well as said (`drawn_from_relay`), sent only to an app whose hello lists them in `reads` (an app that doesn't know a type ends the call on it, so an app without `reads` gets none of these; the voice still says them): {type: nudge, on: true} when the voice asks whether to go on, and on: false once it's answered (anything heard, the app's {type: keep_going}, or {type: reminders_off}, after which no nudge comes and 3 minutes of complete quiet end the call); {type: low_credit, left_seconds, credits_per_minute} once, when the voice says the credits pay for under 2 more minutes (no rate sent, no credits_per_minute; the app counts left_seconds down itself, and the end still comes as `ended`); {type: minutes, included_seconds_left} from the checks, when the whole minute changes and at 0, for the call screen's minutes line, which turns to the credits line at 0. The app decides nothing, masks nothing and holds no key.", {
+    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }, { type: "mute", on: true }, { type: "mute", on: false }, { type: "keep_going" }, { type: "reminders_off" }, { type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>", reads: ["nudge", "minutes", "low_credit"] }],
     from_relay: fromRelay,
+    drawn_from_relay: drawn,
   });
+  assert.equal(drawn.length, 4, "the drawn messages were recorded by the test before this one");
 });
 
 test("a check refused for a withdrawn consent ends the call with that reason", async () => {
@@ -317,6 +377,24 @@ test("a call capped by its minutes and credits ends saying so", async () => {
   await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
   assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "credits");
   assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
+});
+
+test("a call goes on past its first hold while tafs cloud extends it, and ends as credits when they run out, saying so first", async () => {
+  // The first hold is 1 s; each check says 2 s more may come, until the credits' last minute, then none.
+  const apis = fakeAPIs({
+    redeemed: { max_seconds: 1, max_reason: "time" },
+    check: (n) => new Response(JSON.stringify(n < 8 ? { left_seconds: 2, more: true, credits_per_minute: 20 } : n < 10 ? { left_seconds: 1, more: false, credits_per_minute: 20 } : { left_seconds: 0, more: false }), { status: 200 }),
+  });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 150 } });
+  r.ws.send(hello);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  assert.ok(!r.got.some((m) => (m as { type?: string }).type === "ended"), "the call ended at its first hold");
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "credits");
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
+  assert.ok(r.logs.some((l) => l.event === "low_credit"), "the low-credit line wasn't said");
+  // Each check's count runs past the first hold's 1 s.
+  assert.ok(apis.calls.filter((c) => c.path.endsWith("/check")).some((c) => Number(c.body.seconds) > 1));
 });
 
 test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
@@ -492,8 +570,8 @@ test("the app's mute is read only as {type: mute, on: boolean}; anything else ch
     JSON.stringify({ type: "unmute", on: true }), "null", "mute", "{"]) assert.equal(muteOf(text), undefined, text);
 });
 
-test("a mute sent before the voice opens is kept, and the call starts muted: no quiet end at 30 s", async () => {
-  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, idleMs: 300, mutedQuietMs: 1200 } });
+test("a mute sent before the voice opens is kept, and the call starts muted: no nudge at a minute", async () => {
+  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, nudgeQuietMs: 300, nudgeWaitMs: 300, mutedQuietMs: 1200 } });
   r.ws.send(hello);
   r.ws.send(JSON.stringify({ type: "mute", on: true }));
   await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
