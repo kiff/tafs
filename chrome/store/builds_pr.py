@@ -51,6 +51,24 @@ def listed(text, line):
     return any(l.split() == want for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#"))
 
 
+def left_by_a_stopped_run(compare, line):
+    """Whether planque's compare of main with the branch shows only what a stopped run leaves: nothing yet, or this one line
+    added to the list (with the list's last line given its newline). Anything else on the branch isn't CI's to open."""
+    files = compare.get("files")
+    if files is None:
+        return False
+    if not files:
+        return True
+    if len(files) != 1 or files[0].get("filename") != LIST or files[0].get("status") != "modified":
+        return False
+    patch = files[0].get("patch") or ""
+    removed = [l[1:] for l in patch.splitlines() if l.startswith("-")]
+    added = [l[1:] for l in patch.splitlines() if l.startswith("+")]
+    if not added or added[-1].split() != line.split():
+        return False
+    return added[:-1] == removed and len(removed) <= 1
+
+
 def body(line, version, commit):
     return f"""**Chrome {version} pairs and connects: its builds line.**
 
@@ -90,6 +108,14 @@ def run(api, line, version, commit, out=print):
         if prs:
             out(f"planque's branch {branch} already has its pull request: {prs[0].get('html_url')}")
             return 0
+        status, compare = api("GET", f"/repos/{REPO}/compare/main...{branch}")
+        if status != 200 or compare is None:
+            out(f"::error::planque's branch {branch} couldn't be compared with main (HTTP {status})")
+            return 1
+        if not left_by_a_stopped_run(compare, line):
+            out(f"::error::planque's branch {branch} has no pull request and holds more than a stopped run leaves: "
+                f"it isn't opened under CI's name. A person reads the branch, and deletes it for a run to start again")
+            return 1
         out(f"planque's branch {branch} is there with no pull request: a run stopped partway, and this one finishes it")
         status, on = api("GET", f"/repos/{REPO}/contents/{LIST}?ref={branch}")
         if status != 200 or not on:
@@ -140,7 +166,7 @@ def run(api, line, version, commit, out=print):
 def main():
     line, version, commit = os.environ["LINE"].strip(), os.environ["VERSION"].strip(), os.environ["COMMIT"].strip()
     # Chrome's own version form (one to four numbers), before it names a planque branch.
-    if not re.fullmatch(r"\d+(\.\d+){0,3}", version):
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+){0,3}", version):
         print(f"::error::not a Chrome version: {version!r}")
         return 1
     if len(line.split()) < 2 or line.split()[1] != version:
