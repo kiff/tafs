@@ -474,7 +474,7 @@ export const vi: Words = {
   picked_how: "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.",
   products_kind_label: "Sản phẩm",
   products_lowest_found: "Rẻ nhất tìm được",
-  products_shops_picked_from: "Cửa hàng được chọn",
+  products_shops_picked_from: "Cửa hàng đã so sánh",
   products_prices_as_of: "Giá tính đến",
   products_ask_about_it: "Hỏi về sản phẩm này",
   products_search_again: "Tìm lại",

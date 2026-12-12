@@ -478,7 +478,7 @@ export const ko: Words = {
   picked_how: "응답한 쇼핑몰 중에서 요청에 맞춰 골랐습니다: 배송비를 포함한 가격, 배송 기간, 반품, 요청하신 조건. 선택되려고 돈을 내는 쇼핑몰은 없습니다.",
   products_kind_label: "상품",
   products_lowest_found: "찾은 최저가",
-  products_shops_picked_from: "고른 쇼핑몰",
+  products_shops_picked_from: "비교한 쇼핑몰",
   products_prices_as_of: "가격 기준 시점",
   products_ask_about_it: "이 상품에 대해 묻기",
   products_search_again: "다시 검색",

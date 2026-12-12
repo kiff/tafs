@@ -481,7 +481,7 @@ export const ja: Words = {
   picked_how: "回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。",
   products_kind_label: "商品",
   products_lowest_found: "見つかった最安値",
-  products_shops_picked_from: "選んだショップ",
+  products_shops_picked_from: "比較したショップ",
   products_prices_as_of: "価格の時点",
   products_ask_about_it: "これについて聞く",
   products_search_again: "もう一度探す",

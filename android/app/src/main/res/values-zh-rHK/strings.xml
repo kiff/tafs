@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">重新搜尋</string>
     <string name="commerce_seller_unstated">商店未說明賣家是誰</string>
     <string name="commerce_shop_late">%1$s 未及時回覆，所以不在這份清單中。</string>
-    <string name="commerce_shops_picked_from">選自的商店</string>
+    <string name="commerce_shops_picked_from">比較的商店</string>
     <string name="commerce_show_more">再顯示 %1$s 項</string>
     <string name="commerce_still_checking">仍在檢查 %1$s…</string>
     <string name="commerce_unit_item">件</string>

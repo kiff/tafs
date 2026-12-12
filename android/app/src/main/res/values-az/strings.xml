@@ -1041,7 +1041,7 @@
     <string name="commerce_search_again">Yenidən axtar</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
     <string name="commerce_shop_late">%1$s vaxtında cavab vermədiyi üçün bu siyahıda yoxdur.</string>
-    <string name="commerce_shops_picked_from">Seçim edilən mağazalar</string>
+    <string name="commerce_shops_picked_from">Müqayisə edilən mağazalar</string>
     <string name="commerce_show_more">Daha %1$s göstər</string>
     <string name="commerce_still_checking">Hələ yoxlanılır: %1$s…</string>
     <string name="commerce_unit_item">ədəd</string>

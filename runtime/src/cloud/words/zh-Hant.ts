@@ -474,7 +474,7 @@ export const zhHant: Words = {
   picked_how: "從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。",
   products_kind_label: "商品",
   products_lowest_found: "找到的最低價",
-  products_shops_picked_from: "選自的商店",
+  products_shops_picked_from: "比較的商店",
   products_prices_as_of: "價格時間",
   products_ask_about_it: "詢問這項商品",
   products_search_again: "重新搜尋",

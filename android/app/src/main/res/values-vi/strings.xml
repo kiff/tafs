@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">Tìm lại</string>
     <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
     <string name="commerce_shop_late">%1$s không trả lời kịp nên không có trong danh sách này.</string>
-    <string name="commerce_shops_picked_from">Cửa hàng được chọn</string>
+    <string name="commerce_shops_picked_from">Cửa hàng đã so sánh</string>
     <string name="commerce_show_more">Hiện thêm %1$s</string>
     <string name="commerce_still_checking">Vẫn đang kiểm tra %1$s…</string>
     <string name="commerce_unit_item">cái</string>

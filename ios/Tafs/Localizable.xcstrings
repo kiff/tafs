@@ -249817,7 +249817,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günstigstes gefunden"
+            "value": "Niedrigster gefundener Preis"
           }
         },
         "en": {
@@ -256498,7 +256498,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçim edilən mağazalar"
+            "value": "Müqayisə edilən mağazalar"
           }
         },
         "bg": {
@@ -256516,7 +256516,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Botigues triades"
+            "value": "Botigues comparades"
           }
         },
         "cs": {
@@ -256540,7 +256540,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiendas elegidas"
+            "value": "Tiendas comparadas"
           }
         },
         "et": {
@@ -256552,7 +256552,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boutiques retenues"
+            "value": "Boutiques comparées"
           }
         },
         "he": {
@@ -256588,19 +256588,19 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toko yang dipilih"
+            "value": "Toko yang dibandingkan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Negozi scelti"
+            "value": "Negozi confrontati"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "選んだショップ"
+            "value": "比較したショップ"
           }
         },
         "ka": {
@@ -256618,13 +256618,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "고른 쇼핑몰"
+            "value": "비교한 쇼핑몰"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຮ້ານທີ່ເລືອກມາ"
+            "value": "ຮ້ານທີ່ປຽບທຽບ"
           }
         },
         "lt": {
@@ -256648,19 +256648,19 @@
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сонгосон дэлгүүрүүд"
+            "value": "Харьцуулсан дэлгүүрүүд"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "छानिएका पसलहरू"
+            "value": "तुलना गरिएका पसलहरू"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gekozen uit winkels"
+            "value": "Vergeleken winkels"
           }
         },
         "pl": {
@@ -256672,13 +256672,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lojas escolhidas"
+            "value": "Lojas comparadas"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lojas escolhidas"
+            "value": "Lojas comparadas"
           }
         },
         "ro": {
@@ -256714,19 +256714,19 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ร้านที่เลือกมา"
+            "value": "ร้านที่เปรียบเทียบ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saýlanan dükanlar"
+            "value": "Deňeşdirilen dükanlar"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seçilen mağazalar"
+            "value": "Karşılaştırılan mağazalar"
           }
         },
         "ur": {
@@ -256738,13 +256738,13 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cửa hàng được chọn"
+            "value": "Cửa hàng đã so sánh"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選自的商店"
+            "value": "比較的商店"
           }
         }
       }

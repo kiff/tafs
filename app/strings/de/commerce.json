@@ -25,7 +25,7 @@
     "other": "max. {count} Tage"
   },
   "commerce.found": "{count} gefunden",
-  "commerce.lowest_found": "Günstigstes gefunden",
+  "commerce.lowest_found": "Niedrigster gefundener Preis",
   "commerce.no_answer": "Keine rechtzeitige Antwort",
   "commerce.not_stated": "Vom Shop nicht angegeben",
   "commerce.pay_in_chrome.body": "Die Kasse ist in deinem Chrome geöffnet und ausgefüllt. Dort siehst du die Bedingungen des Shops und bezahlst mit deiner eigenen Karte. Der taf macht weiter, sobald du bezahlt hast.",

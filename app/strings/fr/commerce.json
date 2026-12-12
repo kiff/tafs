@@ -54,7 +54,7 @@
   "commerce.search_again": "Chercher à nouveau",
   "commerce.seller_unstated": "La boutique n'a pas indiqué qui vend cet article",
   "commerce.shop_late": "{shop} n'a pas répondu à temps, et n'est donc pas dans cette liste.",
-  "commerce.shops_picked_from": "Boutiques retenues",
+  "commerce.shops_picked_from": "Boutiques comparées",
   "commerce.show_more": "Afficher {count} de plus",
   "commerce.still_checking": "Vérification de {shops} en cours…",
   "commerce.unit.item": "article",

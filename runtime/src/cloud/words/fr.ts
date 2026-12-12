@@ -480,7 +480,7 @@ export const fr: Words = {
   picked_how: "Choisis parmi les boutiques qui ont répondu, selon votre demande : prix livraison comprise, délai de livraison, retours et ce que vous avez demandé. Aucune boutique ne paie pour être choisie.",
   products_kind_label: "Produits",
   products_lowest_found: "Le moins cher trouvé",
-  products_shops_picked_from: "Boutiques retenues",
+  products_shops_picked_from: "Boutiques comparées",
   products_prices_as_of: "Prix relevés le",
   products_ask_about_it: "Poser une question",
   products_search_again: "Chercher à nouveau",

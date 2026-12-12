@@ -474,7 +474,7 @@ export const th: Words = {
   picked_how: "เลือกจากร้านที่ตอบกลับ ตามคำขอของคุณ: ราคารวมค่าจัดส่ง ระยะเวลาจัดส่ง การคืนสินค้า และสิ่งที่คุณขอ ไม่มีร้านใดจ่ายเงินเพื่อให้ถูกเลือก",
   products_kind_label: "สินค้า",
   products_lowest_found: "ถูกที่สุดที่พบ",
-  products_shops_picked_from: "ร้านที่เลือกมา",
+  products_shops_picked_from: "ร้านที่เปรียบเทียบ",
   products_prices_as_of: "ราคา ณ",
   products_ask_about_it: "ถามเกี่ยวกับสิ่งนี้",
   products_search_again: "ค้นหาอีกครั้ง",

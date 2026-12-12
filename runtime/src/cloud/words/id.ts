@@ -474,7 +474,7 @@ export const id: Words = {
   picked_how: "Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih.",
   products_kind_label: "Produk",
   products_lowest_found: "Termurah yang ditemukan",
-  products_shops_picked_from: "Toko yang dipilih",
+  products_shops_picked_from: "Toko yang dibandingkan",
   products_prices_as_of: "Harga per",
   products_ask_about_it: "Tanyakan tentang ini",
   products_search_again: "Cari lagi",

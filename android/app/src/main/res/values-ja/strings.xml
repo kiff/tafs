@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">もう一度探す</string>
     <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
     <string name="commerce_shop_late">%1$s は時間内に回答がなかったため、この一覧には含まれていません。</string>
-    <string name="commerce_shops_picked_from">選んだショップ</string>
+    <string name="commerce_shops_picked_from">比較したショップ</string>
     <string name="commerce_show_more">さらに%1$s件を表示</string>
     <string name="commerce_still_checking">%1$sを確認中…</string>
     <string name="commerce_unit_item">個</string>

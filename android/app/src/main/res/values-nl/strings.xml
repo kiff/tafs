@@ -1041,7 +1041,7 @@
     <string name="commerce_search_again">Opnieuw zoeken</string>
     <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
     <string name="commerce_shop_late">%1$s antwoordde niet op tijd en staat dus niet in deze lijst.</string>
-    <string name="commerce_shops_picked_from">Gekozen uit winkels</string>
+    <string name="commerce_shops_picked_from">Vergeleken winkels</string>
     <string name="commerce_show_more">Nog %1$s tonen</string>
     <string name="commerce_still_checking">Controleert %1$s nog…</string>
     <string name="commerce_unit_item">stuk</string>

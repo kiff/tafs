@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">Cari lagi</string>
     <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
     <string name="commerce_shop_late">%1$s tidak menjawab tepat waktu, jadi tidak ada di daftar ini.</string>
-    <string name="commerce_shops_picked_from">Toko yang dipilih</string>
+    <string name="commerce_shops_picked_from">Toko yang dibandingkan</string>
     <string name="commerce_show_more">Tampilkan %1$s lagi</string>
     <string name="commerce_still_checking">Masih memeriksa %1$s…</string>
     <string name="commerce_unit_item">buah</string>

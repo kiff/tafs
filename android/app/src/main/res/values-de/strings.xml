@@ -1012,7 +1012,7 @@
         <item quantity="other">max. %1$s Tage</item>
     </plurals>
     <string name="commerce_found">%1$s gefunden</string>
-    <string name="commerce_lowest_found">Günstigstes gefunden</string>
+    <string name="commerce_lowest_found">Niedrigster gefundener Preis</string>
     <string name="commerce_no_answer">Keine rechtzeitige Antwort</string>
     <string name="commerce_not_stated">Vom Shop nicht angegeben</string>
     <string name="commerce_pay_in_chrome_body">Die Kasse ist in deinem Chrome geöffnet und ausgefüllt. Dort siehst du die Bedingungen des Shops und bezahlst mit deiner eigenen Karte. Der taf macht weiter, sobald du bezahlt hast.</string>

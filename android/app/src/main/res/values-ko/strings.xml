@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">다시 검색</string>
     <string name="commerce_seller_unstated">판매자를 밝히지 않은 상점입니다</string>
     <string name="commerce_shop_late">%1$s은(는) 제때 응답하지 않아 이 목록에 없습니다.</string>
-    <string name="commerce_shops_picked_from">고른 쇼핑몰</string>
+    <string name="commerce_shops_picked_from">비교한 쇼핑몰</string>
     <string name="commerce_show_more">%1$s개 더 보기</string>
     <string name="commerce_still_checking">%1$s 확인 중…</string>
     <string name="commerce_unit_item">개</string>

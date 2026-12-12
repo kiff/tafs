@@ -1041,7 +1041,7 @@
     <string name="commerce_search_again">Täzeden gözle</string>
     <string name="commerce_seller_unstated">Dükan muny kimiň satýandygyny görkezmedi</string>
     <string name="commerce_shop_late">%1$s wagtynda jogap bermänsoň, bu sanawda ýok.</string>
-    <string name="commerce_shops_picked_from">Saýlanan dükanlar</string>
+    <string name="commerce_shops_picked_from">Deňeşdirilen dükanlar</string>
     <string name="commerce_show_more">Ýene %1$s görkez</string>
     <string name="commerce_still_checking">Heniz barlanýar: %1$s…</string>
     <string name="commerce_unit_item">sany</string>

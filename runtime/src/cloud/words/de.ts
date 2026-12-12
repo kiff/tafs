@@ -479,7 +479,7 @@ export const de: Words = {
   item_kind_label: "Element",
   picked_how: "Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden.",
   products_kind_label: "Produkte",
-  products_lowest_found: "Günstigstes gefunden",
+  products_lowest_found: "Niedrigster gefundener Preis",
   products_shops_picked_from: "Shops, aus denen gewählt wurde",
   products_prices_as_of: "Preise vom",
   products_ask_about_it: "Danach fragen",

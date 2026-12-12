@@ -48,7 +48,7 @@
   "commerce.search_again": "もう一度探す",
   "commerce.seller_unstated": "販売者がショップに記載されていません",
   "commerce.shop_late": "{shop} は時間内に回答がなかったため、この一覧には含まれていません。",
-  "commerce.shops_picked_from": "選んだショップ",
+  "commerce.shops_picked_from": "比較したショップ",
   "commerce.show_more": "さらに{count}件を表示",
   "commerce.still_checking": "{shops}を確認中…",
   "commerce.unit.item": "個",

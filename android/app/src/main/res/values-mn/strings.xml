@@ -1041,7 +1041,7 @@
     <string name="commerce_search_again">Дахин хайх</string>
     <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
     <string name="commerce_shop_late">%1$s цагтаа хариу өгөөгүй тул энэ жагсаалтад алга.</string>
-    <string name="commerce_shops_picked_from">Сонгосон дэлгүүрүүд</string>
+    <string name="commerce_shops_picked_from">Харьцуулсан дэлгүүрүүд</string>
     <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>
     <string name="commerce_still_checking">Шалгаж байна: %1$s…</string>
     <string name="commerce_unit_item">ширхэг</string>

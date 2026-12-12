@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">ຄົ້ນຫາອີກຄັ້ງ</string>
     <string name="commerce_seller_unstated">ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ</string>
     <string name="commerce_shop_late">%1$s ຕອບກັບບໍ່ທັນເວລາ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການນີ້.</string>
-    <string name="commerce_shops_picked_from">ຮ້ານທີ່ເລືອກມາ</string>
+    <string name="commerce_shops_picked_from">ຮ້ານທີ່ປຽບທຽບ</string>
     <string name="commerce_show_more">ສະແດງອີກ %1$s ລາຍການ</string>
     <string name="commerce_still_checking">ຍັງກວດສອບ %1$s ຢູ່…</string>
     <string name="commerce_unit_item">ອັນ</string>

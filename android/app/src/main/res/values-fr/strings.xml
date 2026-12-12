@@ -1041,7 +1041,7 @@
     <string name="commerce_search_again">Chercher à nouveau</string>
     <string name="commerce_seller_unstated">La boutique n\'a pas indiqué qui vend cet article</string>
     <string name="commerce_shop_late">%1$s n\'a pas répondu à temps, et n\'est donc pas dans cette liste.</string>
-    <string name="commerce_shops_picked_from">Boutiques retenues</string>
+    <string name="commerce_shops_picked_from">Boutiques comparées</string>
     <string name="commerce_show_more">Afficher %1$s de plus</string>
     <string name="commerce_still_checking">Vérification de %1$s en cours…</string>
     <string name="commerce_unit_item">article</string>

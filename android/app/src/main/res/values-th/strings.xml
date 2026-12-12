@@ -1002,7 +1002,7 @@
     <string name="commerce_search_again">ค้นหาอีกครั้ง</string>
     <string name="commerce_seller_unstated">ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย</string>
     <string name="commerce_shop_late">%1$s ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้</string>
-    <string name="commerce_shops_picked_from">ร้านที่เลือกมา</string>
+    <string name="commerce_shops_picked_from">ร้านที่เปรียบเทียบ</string>
     <string name="commerce_show_more">แสดงอีก %1$s รายการ</string>
     <string name="commerce_still_checking">ยังตรวจสอบ %1$s อยู่…</string>
     <string name="commerce_unit_item">ชิ้น</string>

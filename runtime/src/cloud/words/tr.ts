@@ -474,7 +474,7 @@ export const tr: Words = {
   picked_how: "İsteğinize göre, yanıt veren mağazalardan seçildi: kargo dahil fiyat, teslimat süresi, iade ve istedikleriniz. Hiçbir mağaza seçilmek için ödeme yapmaz.",
   products_kind_label: "Ürünler",
   products_lowest_found: "Bulunan en düşük",
-  products_shops_picked_from: "Seçilen mağazalar",
+  products_shops_picked_from: "Karşılaştırılan mağazalar",
   products_prices_as_of: "Fiyatların tarihi",
   products_ask_about_it: "Bunu sor",
   products_search_again: "Yeniden ara",
