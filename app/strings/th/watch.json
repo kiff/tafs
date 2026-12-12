@@ -104,6 +104,7 @@
   "watch.signed_out_here": "ออกจากระบบบนนาฬิกาเรือนนี้แล้ว โทรศัพท์ของคุณยังเข้าสู่ระบบอยู่",
   "watch.stopped_at_limit": "หยุดที่ขีดจำกัด {limit} สิ่งที่ได้ยินอยู่ด้านล่าง",
   "watch.swipe_settings": "ปัดซ้ายเพื่อดูการตั้งค่าของมัน",
+  "watch.talk_line": "เสียงของคุณจะถูกส่งผ่าน tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป",
   "watch.tap_start": "แตะเริ่ม แล้วพูด ถ้อยคำของคุณจะแสดงที่นี่ขณะที่คุณพูด",
   "watch.timing": "ฟัง {listen} ms · ใบเสร็จ {receipt} ms · ผลลัพธ์ {result} ms",
   "watch.transcribing": "กำลังแปลงเป็นข้อความบนโทรศัพท์ของคุณ…",

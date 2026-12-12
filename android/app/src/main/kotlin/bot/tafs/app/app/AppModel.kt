@@ -3890,6 +3890,9 @@ class AppModel(
       AppRoute.Coach -> s.mayUseCoach
       AppRoute.HaltAll -> s.showsAccountHalt
       AppRoute.AccountPeople, AppRoute.AccountDevices, AppRoute.AccountApps, AppRoute.AccountAlerts, AppRoute.AccountTimeZone -> signedIn
+      // Account's Voice, where consent A is given: a watch's "Open on phone" when tafs cloud answered its call's start with
+      // consent_a (docs/watch-wear.md). Only signed in with KIFF, where Talk is.
+      AppRoute.AccountVoice -> signedIn
       AppRoute.AccountUsageRequests -> signedIn && (s.usage?.let { bot.tafs.app.model.UsageWords.asks(it) != null } ?: true)
       AppRoute.Taf, AppRoute.TafActivity, AppRoute.TafCard, AppRoute.TafSetup, AppRoute.TafMemory -> true
       AppRoute.TafSetupStartsWhen, AppRoute.TafSetupResultsGoTo, AppRoute.TafShare -> tafSignedIn

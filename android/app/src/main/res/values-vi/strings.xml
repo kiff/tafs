@@ -3214,6 +3214,7 @@
     <string name="watch_signed_out_here">Đã đăng xuất trên đồng hồ này. Điện thoại của bạn vẫn đăng nhập.</string>
     <string name="watch_stopped_at_limit">Đã dừng ở giới hạn %1$s. Nội dung nghe được ở bên dưới.</string>
     <string name="watch_swipe_settings">Vuốt trái để xem cài đặt của nó</string>
+    <string name="watch_talk_line">Giọng nói của bạn được gửi qua tafs cloud đến Microsoft Azure ở EU.</string>
     <string name="watch_tap_start">Chạm Bắt đầu, rồi nói. Lời của bạn hiện ở đây khi bạn nói.</string>
     <string name="watch_timing">Nghe %1$s ms · biên nhận %2$s ms · kết quả %3$s ms</string>
     <string name="watch_transcribing">Đang chuyển thành văn bản trên điện thoại của bạn…</string>

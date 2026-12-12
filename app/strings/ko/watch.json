@@ -104,6 +104,7 @@
   "watch.signed_out_here": "이 워치에서 로그아웃했습니다. 휴대폰은 로그인 상태로 유지됩니다.",
   "watch.stopped_at_limit": "제한 시간 {limit}에 멈췄습니다. 들은 내용은 아래에 있습니다.",
   "watch.swipe_settings": "왼쪽으로 밀어 설정 보기",
+  "watch.talk_line": "내 목소리는 tafs cloud를 거쳐 EU에 있는 Microsoft Azure로 전송됩니다.",
   "watch.tap_start": "시작을 탭한 후 말하세요. 말하는 동안 내 말이 여기에 표시됩니다.",
   "watch.timing": "듣기 {listen}ms · 영수증 {receipt}ms · 결과 {result}ms",
   "watch.transcribing": "휴대폰에서 텍스트로 변환하는 중…",

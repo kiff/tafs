@@ -245,7 +245,8 @@ fun TafDetailView(
         // The account's screens and the tabs, which the root opens.
         AppRoute.Tafs, AppRoute.NeedsYou, AppRoute.Record, AppRoute.Calendar, AppRoute.Coach, AppRoute.HaltAll, AppRoute.Account,
         AppRoute.AccountPeople, AppRoute.AccountDevices, AppRoute.AccountApps, AppRoute.AccountUsage, AppRoute.AccountUsageRequests,
-        AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme, AppRoute.AccountDelete -> Unit
+        AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme, AppRoute.AccountVoice,
+        AppRoute.AccountDelete -> Unit
       }
     }
     var activitySelection by rememberSaveable(taf.id) { mutableStateOf("") }

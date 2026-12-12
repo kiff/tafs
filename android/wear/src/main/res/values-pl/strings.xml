@@ -51,6 +51,18 @@
     <string name="taf_halt_title">Zablokuj</string>
     <string name="taf_pause">Wstrzymaj</string>
     <string name="taf_state_halted">Zablokowane</string>
+    <string name="voice_bubble_label">Rozmowa: %1$s</string>
+    <string name="voice_bubble_talk">Mów</string>
+    <string name="voice_call_connecting">Łączenie…</string>
+    <string name="voice_call_end_call">Zakończ rozmowę</string>
+    <string name="voice_call_ended">Rozmowa się zakończyła.</string>
+    <string name="voice_call_ended_credits">Rozmowa się zakończyła: skończyły się Twoje minuty głosowe i kredyty.</string>
+    <string name="voice_call_ended_limit">Rozmowa osiągnęła swój limit czasu.</string>
+    <string name="voice_call_listening">Słucha…</string>
+    <string name="voice_call_mic_refused">tafs nie może używać mikrofonu. Aby rozmawiać ze swoim tafem, zezwól na to w ustawieniach urządzenia.</string>
+    <string name="voice_call_speaking">Mówi…</string>
+    <string name="voice_call_thinking">Myśli…</string>
+    <string name="voice_minutes_out">Na dziś nie zostały już minuty głosowe.</string>
     <string name="watch_all_chats">Wszystkie czaty</string>
     <string name="watch_all_your_tafs">Wszystkie Twoje tafs</string>
     <string name="watch_already_answered">Już odpowiedziano albo zakończono.</string>
@@ -171,6 +183,7 @@
     <string name="watch_signed_out_here">Wylogowano na tym zegarku. Telefon pozostaje zalogowany.</string>
     <string name="watch_stopped_at_limit">Zatrzymano na limicie %1$s. To, co usłyszano, jest poniżej.</string>
     <string name="watch_swipe_settings">Przesuń w lewo, by zobaczyć ustawienia</string>
+    <string name="watch_talk_line">Twój głos trafia przez tafs cloud do Microsoft Azure w UE.</string>
     <string name="watch_tap_start">Dotknij Start i mów. Twoje słowa pojawiają się tu na bieżąco.</string>
     <string name="watch_timing">Słuchanie %1$s ms · potwierdzenie %2$s ms · wynik %3$s ms</string>
     <string name="watch_transcribing">Telefon zamienia to na tekst…</string>

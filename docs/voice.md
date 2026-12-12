@@ -207,6 +207,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ## A call
 
+On Android, the call's session (`VoiceSession`, `VoiceRelay`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`, `VoiceLoudness`,
+`VoiceStart`) is one shared module, `android/voice`, which the phone and the Wear OS watch both carry, so a call from the
+wrist runs the phone's own code. The watch's call (built, off) is started by the phone and dialled by the watch: see
+docs/watch-wear.md, "Talk from the wrist".
+
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
    which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds

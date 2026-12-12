@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Bloquer</string>
     <string name="taf_pause">Mettre en pause</string>
     <string name="taf_state_halted">Bloqué</string>
+    <string name="voice_bubble_label">Parler à %1$s</string>
+    <string name="voice_bubble_talk">Parler</string>
+    <string name="voice_call_connecting">Connexion…</string>
+    <string name="voice_call_end_call">Terminer l’appel</string>
+    <string name="voice_call_ended">L\'appel est terminé.</string>
+    <string name="voice_call_ended_credits">L\'appel est terminé : vos minutes de voix et vos crédits sont épuisés.</string>
+    <string name="voice_call_ended_limit">L\'appel a atteint sa durée maximale.</string>
+    <string name="voice_call_listening">À l’écoute…</string>
+    <string name="voice_call_mic_refused">tafs ne peut pas utiliser le micro. Pour parler à votre taf, autorisez-le dans les réglages de votre appareil.</string>
+    <string name="voice_call_speaking">Parle…</string>
+    <string name="voice_call_thinking">Réfléchit…</string>
+    <string name="voice_minutes_out">Plus de minutes de voix aujourd\'hui.</string>
     <string name="watch_all_chats">Tous les chats</string>
     <string name="watch_all_your_tafs">Tous vos tafs</string>
     <string name="watch_already_answered">Déjà répondu, ou terminé.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Déconnecté de cette montre. Votre téléphone reste connecté.</string>
     <string name="watch_stopped_at_limit">Arrêté à la limite de %1$s. Ce qui a été entendu est ci-dessous.</string>
     <string name="watch_swipe_settings">Balayez vers la gauche pour ses réglages</string>
+    <string name="watch_talk_line">Votre voix passe par tafs cloud jusqu\'à Microsoft Azure dans l\'UE.</string>
     <string name="watch_tap_start">Touchez Démarrer, puis parlez. Vos mots s\'affichent ici pendant que vous parlez.</string>
     <string name="watch_timing">Écoute %1$s ms · accusé %2$s ms · résultat %3$s ms</string>
     <string name="watch_transcribing">Votre téléphone le transforme en texte…</string>

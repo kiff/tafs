@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Auf dieser Uhr abgemeldet. Dein Handy bleibt angemeldet.",
   "watch.stopped_at_limit": "Bei {limit} gestoppt. Das Gehörte steht unten.",
   "watch.swipe_settings": "Nach links wischen für seine Einstellungen",
+  "watch.talk_line": "Deine Stimme geht über tafs cloud an Microsoft Azure in der EU.",
   "watch.tap_start": "Tippe auf Starten und sprich. Deine Worte erscheinen hier, während du sprichst.",
   "watch.timing": "Zuhören {listen} ms · Bestätigung {receipt} ms · Ergebnis {result} ms",
   "watch.transcribing": "Dein Handy macht Text daraus…",

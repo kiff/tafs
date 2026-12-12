@@ -3214,6 +3214,7 @@
     <string name="watch_signed_out_here">ອອກຈາກລະບົບໃນໂມງນີ້ແລ້ວ. ໂທລະສັບຂອງທ່ານຍັງເຂົ້າສູ່ລະບົບຢູ່.</string>
     <string name="watch_stopped_at_limit">ຢຸດທີ່ຂີດຈຳກັດ %1$s. ສິ່ງທີ່ໄດ້ຍິນຢູ່ລຸ່ມນີ້.</string>
     <string name="watch_swipe_settings">ປັດຊ້າຍເພື່ອເບິ່ງການຕັ້ງຄ່າຂອງມັນ</string>
+    <string name="watch_talk_line">ສຽງຂອງທ່ານຖືກສົ່ງຜ່ານ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ.</string>
     <string name="watch_tap_start">ແຕະ ເລີ່ມ ແລ້ວເວົ້າ. ຄຳເວົ້າຂອງທ່ານສະແດງຢູ່ທີ່ນີ້ໃນຂະນະທີ່ທ່ານເວົ້າ.</string>
     <string name="watch_timing">ຟັງ %1$s ms · ໃບຮັບເງິນ %2$s ms · ຜົນ %3$s ms</string>
     <string name="watch_transcribing">ກຳລັງປ່ຽນເປັນຂໍ້ຄວາມໃນໂທລະສັບຂອງທ່ານ…</string>

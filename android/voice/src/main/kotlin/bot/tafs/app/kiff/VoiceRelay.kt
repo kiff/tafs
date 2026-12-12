@@ -1,5 +1,6 @@
 package bot.tafs.app.kiff
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
@@ -51,6 +52,8 @@ data class MicCounts(
 
 /** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
 object VoiceRelay {
+  private val json = Json { ignoreUnknownKeys = true }
+
   /** 16-bit PCM, mono, at 24 kHz, both ways. */
   const val SAMPLE_RATE = 24_000
 
@@ -74,7 +77,7 @@ object VoiceRelay {
 
   /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at (the session ends the call on it). */
   fun read(text: String): RelayEvent? {
-    val o = runCatching { KiffClient.json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+    val o = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
     fun s(key: String) = runCatching { o[key]?.jsonPrimitive?.content }.getOrNull().orEmpty()
     return when (s("type")) {
       "state" -> s("state").takeIf { it.isNotBlank() }?.let {

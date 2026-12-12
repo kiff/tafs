@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Déconnecté de cette montre. Votre téléphone reste connecté.",
   "watch.stopped_at_limit": "Arrêté à la limite de {limit}. Ce qui a été entendu est ci-dessous.",
   "watch.swipe_settings": "Balayez vers la gauche pour ses réglages",
+  "watch.talk_line": "Votre voix passe par tafs cloud jusqu'à Microsoft Azure dans l'UE.",
   "watch.tap_start": "Touchez Démarrer, puis parlez. Vos mots s'affichent ici pendant que vous parlez.",
   "watch.timing": "Écoute {listen} ms · accusé {receipt} ms · résultat {result} ms",
   "watch.transcribing": "Votre téléphone le transforme en texte…",

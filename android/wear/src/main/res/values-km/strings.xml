@@ -48,6 +48,18 @@
     <string name="taf_halt_title">បញ្ឈប់</string>
     <string name="taf_pause">ផ្អាក</string>
     <string name="taf_state_halted">បានបញ្ឈប់</string>
+    <string name="voice_bubble_label">និយាយជាមួយ %1$s</string>
+    <string name="voice_bubble_talk">និយាយ</string>
+    <string name="voice_call_connecting">កំពុងភ្ជាប់…</string>
+    <string name="voice_call_end_call">បញ្ចប់ការហៅ</string>
+    <string name="voice_call_ended">ការហៅបានបញ្ចប់។</string>
+    <string name="voice_call_ended_credits">ការហៅបានបញ្ចប់៖ នាទីសំឡេង និងក្រេឌីតរបស់អ្នកអស់ហើយ។</string>
+    <string name="voice_call_ended_limit">ការហៅបានដល់ដែនកំណត់ពេលវេលារបស់វា។</string>
+    <string name="voice_call_listening">កំពុងស្តាប់…</string>
+    <string name="voice_call_mic_refused">tafs មិនអាចប្រើមីក្រូហ្វូនបានទេ។ ដើម្បីនិយាយជាមួយ taf របស់អ្នក សូមអនុញ្ញាតវានៅក្នុងការកំណត់ឧបករណ៍របស់អ្នក។</string>
+    <string name="voice_call_speaking">កំពុងនិយាយ…</string>
+    <string name="voice_call_thinking">កំពុងគិត…</string>
+    <string name="voice_minutes_out">ថ្ងៃនេះមិនមាននាទីសំឡេងនៅសល់ទេ។</string>
     <string name="watch_all_chats">ការសន្ទនាទាំងអស់</string>
     <string name="watch_all_your_tafs">taf ទាំងអស់របស់អ្នក</string>
     <string name="watch_already_answered">បានឆ្លើយរួចហើយ ឬវាបានបញ្ចប់។</string>
@@ -153,6 +165,7 @@
     <string name="watch_signed_out_here">បានចាកចេញនៅលើនាឡិកានេះ។ ទូរសព្ទរបស់អ្នកនៅតែចូល។</string>
     <string name="watch_stopped_at_limit">បានឈប់នៅដែនកំណត់ %1$s។ អ្វីដែលបានឮនៅខាងក្រោម។</string>
     <string name="watch_swipe_settings">អូសទៅឆ្វេងដើម្បីមើលការកំណត់របស់វា</string>
+    <string name="watch_talk_line">សំឡេងរបស់អ្នកត្រូវបានផ្ញើតាមរយៈ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប។</string>
     <string name="watch_tap_start">ចុចចាប់ផ្តើម រួចនិយាយ។ ពាក្យរបស់អ្នកបង្ហាញនៅទីនេះនៅពេលអ្នកនិយាយ។</string>
     <string name="watch_timing">ស្តាប់ %1$s ms · បង្កាន់ដៃ %2$s ms · លទ្ធផល %3$s ms</string>
     <string name="watch_transcribing">កំពុងបំប្លែងជាអត្ថបទនៅលើទូរសព្ទរបស់អ្នក…</string>

@@ -109,6 +109,13 @@ sealed interface WatchRequest {
    * whose answer the line is. 1 to [InboxMarkIds.LIMIT] ids in all, each one tafs cloud takes. It changes no one's power.
    */
   data class InboxMark(override val madeAt: Long, val read: List<String> = emptyList(), val dismissed: List<String> = emptyList()) : WatchRequest
+
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): the phone starts a call to its taf [tafId] with its own session,
+   * only for a taf it lists and with voice allowed on it, and answers [WatchReply.VoiceCall] with that call's ticket alone; the
+   * watch then dials tafs cloud's relay itself. A person's act: it carries the account mark ([WatchLink.carriesMark]).
+   */
+  data class VoiceStart(override val madeAt: Long, val tafId: String) : WatchRequest
 }
 
 /** The ids an Inbox mark takes (row 21), checked on both ends as tafs cloud checks them. */
@@ -166,9 +173,13 @@ sealed interface WatchReply {
   @Serializable @SerialName("already_answered")
   data object AlreadyAnswered : WatchReply
 
-  /** It didn't go through, in the phone's words ("Not refused: …"); the watch offers Open on phone. */
+  /**
+   * It didn't go through, in the phone's words ("Not refused: …"); the watch offers Open on phone. [open] is where on the phone,
+   * a route of app/routes.json, when the phone knows the one step that's missing there (consent A for a call: `account/voice`),
+   * set from tafs cloud's code alone, never from words; absent, nothing more is offered. A watch from before it ignores it.
+   */
   @Serializable @SerialName("failed")
-  data class Failed(val words: String) : WatchReply
+  data class Failed(val words: String, val open: String? = null) : WatchReply
 
   /** The phone isn't signed in: the watch says so, and shows nothing it kept. */
   @Serializable @SerialName("signed_out")
@@ -240,6 +251,26 @@ sealed interface WatchReply {
   /** A taf's whole answer, for Read more ([WatchRequest.AskFull]): tafs cloud's `text`, checked, at most 16 KB. Shown, never kept. */
   @Serializable @SerialName("ask_full")
   data class AskFull(val text: String) : WatchReply
+
+  /**
+   * The one call the phone started for the wrist ([WatchRequest.VoiceStart]): only what the relay needs to take it, as tafs cloud's
+   * start answered it. The ticket works once, for 60 s, and only the relay redeems it; the session is the call's own. Never the
+   * phone's own session or its device key, and held only in the watch's memory for that call.
+   */
+  @Serializable @SerialName("voice_call")
+  data class VoiceCall(
+    val call: String,
+    val url: String,
+    val ticket: String,
+    @SerialName("voice_session") val voiceSession: String,
+    @SerialName("max_seconds") val maxSeconds: Int,
+  ) : WatchReply {
+    /** Whole enough to dial: a `wss://` address, a ticket, a session and a call. */
+    val openable: Boolean get() = url.startsWith("wss://") && ticket.isNotBlank() && voiceSession.isNotBlank() && call.isNotBlank()
+
+    /** The ticket and the session are the call's credentials: never in a log line, an error or a crash report. */
+    override fun toString(): String = "VoiceCall(call=$call, maxSeconds=$maxSeconds)"
+  }
 
   @Serializable @SerialName("taf")
   data class TafPage(
@@ -509,6 +540,14 @@ object WatchLink {
   const val TAFS = PREFIX + "tafs"
   const val REFUSE = PREFIX + "refuse"
   const val HALT = PREFIX + "halt"
+  /** Talk from the wrist ([WatchRequest.VoiceStart]). */
+  const val VOICE_START = PREFIX + "voice-start"
+
+  /**
+   * Talk from the wrist (docs/watch-wear.md, Talk) is built and off: the voice impact assessment's flow 5 doesn't name the watch
+   * yet. While it's false, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks.
+   */
+  const val TALK = false
   const val COACH = PREFIX + "coach"
   const val ASK = PREFIX + "ask"
   const val ASKS = PREFIX + "asks"
@@ -566,10 +605,11 @@ object WatchLink {
    * one sign-in never reaches another. No read carries one: a read is the same for anyone.
    */
   fun carriesMark(request: WatchRequest): Boolean = request is WatchRequest.Ask || request is WatchRequest.Coach ||
-    request is WatchRequest.Refuse || request is WatchRequest.Halt || request is WatchRequest.InboxMark
+    request is WatchRequest.Refuse || request is WatchRequest.Halt || request is WatchRequest.InboxMark ||
+    request is WatchRequest.VoiceStart
 
   /** The paths of [carriesMark]'s requests: the only bodies that may hold [MARK_KEY]; any other refuses it, as any unknown field. */
-  private val MARKED_PATHS = setOf(ASK, COACH, REFUSE, HALT, INBOX_MARK)
+  private val MARKED_PATHS = setOf(ASK, COACH, REFUSE, HALT, INBOX_MARK, VOICE_START)
 
   /** A taf's id on the phone, as a kept item's path may name it. */
   private val TAF_ID = Regex("^[A-Za-z0-9_.:-]{1,128}$")
@@ -700,6 +740,7 @@ object WatchLink {
       is WatchRequest.Brief -> BRIEF to json.encodeToString(Read.serializer(), Read(request.madeAt))
       is WatchRequest.Taf -> TAF to json.encodeToString(TafBody.serializer(), TafBody(request.madeAt, request.tafId))
       is WatchRequest.TafChat -> TAF_CHAT to json.encodeToString(TafBody.serializer(), TafBody(request.madeAt, request.tafId))
+      is WatchRequest.VoiceStart -> VOICE_START to json.encodeToString(TafBody.serializer(), TafBody(request.madeAt, request.tafId))
       is WatchRequest.AskFull -> ASK_FULL to json.encodeToString(AskFullBody.serializer(), AskFullBody(request.madeAt, request.askId))
       is WatchRequest.LineFull -> LINE_FULL to json.encodeToString(LineFullBody.serializer(), LineFullBody(request.madeAt, request.tafId, request.lineId))
       is WatchRequest.SignInAsk -> SIGN_IN_ASK to json.encodeToString(SignInAskBody.serializer(), SignInAskBody(request.madeAt, request.ask))
@@ -758,6 +799,7 @@ object WatchLink {
         BRIEF -> WatchRequest.Brief(json.decodeFromString(Read.serializer(), text).madeAt)
         TAF -> json.decodeFromString(TafBody.serializer(), text).let { WatchRequest.Taf(it.madeAt, it.tafId) }
         TAF_CHAT -> json.decodeFromString(TafBody.serializer(), text).let { WatchRequest.TafChat(it.madeAt, it.tafId) }
+        VOICE_START -> json.decodeFromString(TafBody.serializer(), text).let { WatchRequest.VoiceStart(it.madeAt, it.tafId) }
         ASK_FULL -> json.decodeFromString(AskFullBody.serializer(), text).let { WatchRequest.AskFull(it.madeAt, it.askId) }
         LINE_FULL -> json.decodeFromString(LineFullBody.serializer(), text).let { WatchRequest.LineFull(it.madeAt, it.tafId, it.lineId) }
         SIGN_IN_ASK -> json.decodeFromString(SignInAskBody.serializer(), text).let { WatchRequest.SignInAsk(it.madeAt, it.ask) }
@@ -789,6 +831,7 @@ object WatchLink {
     is WatchRequest.Asks -> request.since == null || ID.matches(request.since)
     is WatchRequest.Taf -> request.tafId.isNotBlank() && request.tafId.length <= 128
     is WatchRequest.TafChat -> request.tafId.isNotBlank() && request.tafId.length <= 128
+    is WatchRequest.VoiceStart -> request.tafId.isNotBlank() && request.tafId.length <= 128
     is WatchRequest.AskFull -> ID.matches(request.askId)
     is WatchRequest.LineFull -> request.tafId.isNotBlank() && request.tafId.length <= 128 && request.lineId.isNotBlank() && request.lineId.length <= 128
     is WatchRequest.SignInAsk -> CLIENT_ID.matches(request.ask)

@@ -3384,6 +3384,7 @@
     <string name="watch_signed_out_here">Izrakstījies šajā pulkstenī. Tālrunis paliek pierakstījies.</string>
     <string name="watch_stopped_at_limit">Apturēts pie %1$s ierobežojuma. Dzirdētais ir zemāk.</string>
     <string name="watch_swipe_settings">Pavelc pa kreisi, lai redzētu iestatījumus</string>
+    <string name="watch_talk_line">Tava balss caur tafs cloud tiek nosūtīta uz Microsoft Azure Eiropas Savienībā.</string>
     <string name="watch_tap_start">Pieskaries “Sākt”, tad runā. Tavi vārdi parādās šeit, kamēr runā.</string>
     <string name="watch_timing">Klausīšanās %1$s ms · saņemšana %2$s ms · rezultāts %3$s ms</string>
     <string name="watch_transcribing">Pārvērš tekstā tavā tālrunī…</string>

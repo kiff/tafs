@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Uitgelogd op dit horloge. Je telefoon blijft ingelogd.",
   "watch.stopped_at_limit": "Gestopt bij de limiet van {limit}. Wat er gehoord is, staat hieronder.",
   "watch.swipe_settings": "Veeg naar links voor zijn instellingen",
+  "watch.talk_line": "Je stem gaat via tafs cloud naar Microsoft Azure in de EU.",
   "watch.tap_start": "Tik op Starten en spreek. Je woorden verschijnen hier terwijl je praat.",
   "watch.timing": "Luisteren {listen} ms · ontvangst {receipt} ms · resultaat {result} ms",
   "watch.transcribing": "Je telefoon maakt er tekst van…",

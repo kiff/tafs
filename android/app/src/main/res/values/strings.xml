@@ -3299,6 +3299,7 @@
     <string name="watch_signed_out_here">Signed out on this watch. Your phone stays signed in.</string>
     <string name="watch_stopped_at_limit">Stopped at the %1$s limit. What was heard is below.</string>
     <string name="watch_swipe_settings">Swipe left for its settings</string>
+    <string name="watch_talk_line">Your voice goes through tafs cloud to Microsoft Azure in the EU.</string>
     <string name="watch_tap_start">Tap Start, then speak. Your words show here as you talk.</string>
     <string name="watch_timing">Listen %1$s ms · receipt %2$s ms · result %3$s ms</string>
     <string name="watch_transcribing">Turning it into text on your phone…</string>

@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Blocca</string>
     <string name="taf_pause">Metti in pausa</string>
     <string name="taf_state_halted">Bloccato</string>
+    <string name="voice_bubble_label">Parla con %1$s</string>
+    <string name="voice_bubble_talk">Parla</string>
+    <string name="voice_call_connecting">Connessione…</string>
+    <string name="voice_call_end_call">Termina chiamata</string>
+    <string name="voice_call_ended">La chiamata è terminata.</string>
+    <string name="voice_call_ended_credits">La chiamata è terminata: i tuoi minuti di voce e i crediti sono esauriti.</string>
+    <string name="voice_call_ended_limit">La chiamata ha raggiunto il suo limite di tempo.</string>
+    <string name="voice_call_listening">In ascolto…</string>
+    <string name="voice_call_mic_refused">tafs non può usare il microfono. Per parlare con il tuo taf, consentilo nelle impostazioni del dispositivo.</string>
+    <string name="voice_call_speaking">Sta parlando…</string>
+    <string name="voice_call_thinking">Sta pensando…</string>
+    <string name="voice_minutes_out">Oggi non restano minuti di voce.</string>
     <string name="watch_all_chats">Tutte le chat</string>
     <string name="watch_all_your_tafs">Tutti i tuoi tafs</string>
     <string name="watch_already_answered">Ha già una risposta, o è terminata.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Sessione chiusa su questo orologio. Il telefono resta connesso.</string>
     <string name="watch_stopped_at_limit">Fermato al limite di %1$s. Quello che è stato sentito è qui sotto.</string>
     <string name="watch_swipe_settings">Scorri a sinistra per le sue impostazioni</string>
+    <string name="watch_talk_line">La tua voce passa tramite tafs cloud fino a Microsoft Azure nell\'UE.</string>
     <string name="watch_tap_start">Tocca Avvia, poi parla. Le tue parole compaiono qui mentre parli.</string>
     <string name="watch_timing">Ascolto %1$s ms · ricevuta %2$s ms · risultato %3$s ms</string>
     <string name="watch_transcribing">Il telefono lo sta trasformando in testo…</string>

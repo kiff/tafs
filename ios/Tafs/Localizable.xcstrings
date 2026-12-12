@@ -829272,6 +829272,269 @@
         }
       }
     },
+    "watch.talk_line": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمر صوتك عبر tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гласът ви минава през tafs cloud до Microsoft Azure в ЕС."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কণ্ঠ tafs cloud-এর মাধ্যমে ইউরোপীয় ইউনিয়নে Microsoft Azure-এ যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La teva veu passa per tafs cloud fins a Microsoft Azure a la UE."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš hlas jde přes tafs cloud do Microsoft Azure v EU."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Stimme geht über tafs cloud an Microsoft Azure in der EU."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your voice goes through tafs cloud to Microsoft Azure in the EU."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu voz pasa por tafs cloud hasta Microsoft Azure en la UE."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su hääl liigub tafs cloudi kaudu Microsoft Azure'i Euroopa Liidus."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre voix passe par tafs cloud jusqu'à Microsoft Azure dans l'UE."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקול שלך עובר דרך tafs cloud אל Microsoft Azure באיחוד האירופי."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी आवाज़ tafs cloud के ज़रिए यूरोपीय संघ में Microsoft Azure को जाती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš glas ide preko tafs clouda u Microsoft Azure u EU-u."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hangod a tafs cloudon át jut el a Microsoft Azure-hoz az EU-ban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր ձայնը tafs cloud-ի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara Anda dikirim melalui tafs cloud ke Microsoft Azure di Uni Eropa."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua voce passa tramite tafs cloud fino a Microsoft Azure nell'UE."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの声はtafs cloudを経由してEUのMicrosoft Azureに送られます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი ხმა tafs cloud-ის გავლით იგზავნება Microsoft Azure-ში ევროკავშირში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំឡេងរបស់អ្នកត្រូវបានផ្ញើតាមរយៈ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 목소리는 tafs cloud를 거쳐 EU에 있는 Microsoft Azure로 전송됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສຽງຂອງທ່ານຖືກສົ່ງຜ່ານ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tava balss caur tafs cloud tiek nosūtīta uz Microsoft Azure Eiropas Savienībā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твојот глас оди преку tafs cloud во Microsoft Azure во Европската Унија."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны дуу хоолой tafs cloud-аар дамжин Европын холбоон дахь Microsoft Azure руу очно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको आवाज tafs cloud हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je stem gaat via tafs cloud naar Microsoft Azure in de EU."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój głos trafia przez tafs cloud do Microsoft Azure w UE."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua voz passa pelo tafs cloud até à Microsoft Azure na UE."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua voz passa pelo tafs cloud até a Microsoft Azure na UE."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocea dvs. ajunge prin tafs cloud la Microsoft Azure în UE."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš hlas ide cez tafs cloud do Microsoft Azure v EÚ."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš glas gre prek tafs cloud v Microsoft Azure v EU."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zëri juaj shkon përmes tafs cloud te Microsoft Azure në Bashkimin Evropian."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš glas ide preko tafs clouda u Microsoft Azure u EU."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสียงของคุณจะถูกส่งผ่าน tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiňiz tafs cloud arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiniz tafs cloud üzerinden AB'deki Microsoft Azure'a gider."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی آواز tafs cloud کے ذریعے یورپی یونین میں Microsoft Azure کو جاتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giọng nói của bạn được gửi qua tafs cloud đến Microsoft Azure ở EU."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的聲音會經由 tafs cloud 傳送到位於歐盟的 Microsoft Azure。"
+          }
+        }
+      }
+    },
     "watch.tap_start": {
       "extractionState": "manual",
       "localizations": {

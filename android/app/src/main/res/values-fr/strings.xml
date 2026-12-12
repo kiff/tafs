@@ -3299,6 +3299,7 @@
     <string name="watch_signed_out_here">Déconnecté de cette montre. Votre téléphone reste connecté.</string>
     <string name="watch_stopped_at_limit">Arrêté à la limite de %1$s. Ce qui a été entendu est ci-dessous.</string>
     <string name="watch_swipe_settings">Balayez vers la gauche pour ses réglages</string>
+    <string name="watch_talk_line">Votre voix passe par tafs cloud jusqu\'à Microsoft Azure dans l\'UE.</string>
     <string name="watch_tap_start">Touchez Démarrer, puis parlez. Vos mots s\'affichent ici pendant que vous parlez.</string>
     <string name="watch_timing">Écoute %1$s ms · accusé %2$s ms · résultat %3$s ms</string>
     <string name="watch_transcribing">Votre téléphone le transforme en texte…</string>

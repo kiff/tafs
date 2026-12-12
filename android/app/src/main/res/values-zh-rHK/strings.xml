@@ -3214,6 +3214,7 @@
     <string name="watch_signed_out_here">已在這支手錶上登出。您的手機仍保持登入。</string>
     <string name="watch_stopped_at_limit">已在 %1$s 上限停止。聽到的內容在下方。</string>
     <string name="watch_swipe_settings">向左滑動以查看它的設定</string>
+    <string name="watch_talk_line">您的聲音會經由 tafs cloud 傳送到位於歐盟的 Microsoft Azure。</string>
     <string name="watch_tap_start">輕點「開始」，然後說話。您說的話會在說話時顯示在這裡。</string>
     <string name="watch_timing">聆聽 %1$s 毫秒 · 收據 %2$s 毫秒 · 結果 %3$s 毫秒</string>
     <string name="watch_transcribing">正在您的手機上轉成文字…</string>

@@ -3384,6 +3384,7 @@
     <string name="watch_signed_out_here">Deconectat pe acest ceas. Telefonul rămâne conectat.</string>
     <string name="watch_stopped_at_limit">Oprit la limita de %1$s. Ce s-a auzit este mai jos.</string>
     <string name="watch_swipe_settings">Glisați la stânga pentru setările sale</string>
+    <string name="watch_talk_line">Vocea dvs. ajunge prin tafs cloud la Microsoft Azure în UE.</string>
     <string name="watch_tap_start">Atingeți Pornire, apoi vorbiți. Cuvintele dvs. apar aici pe măsură ce vorbiți.</string>
     <string name="watch_timing">Ascultare %1$s ms · chitanță %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Se transformă în text pe telefon…</string>

@@ -3299,6 +3299,7 @@
     <string name="watch_signed_out_here">ამ საათზე გამოხვედით. თქვენი ტელეფონი შესული რჩება.</string>
     <string name="watch_stopped_at_limit">შეჩერდა %1$s ლიმიტზე. მოსმენილი ქვემოთაა.</string>
     <string name="watch_swipe_settings">გადაიტანეთ მარცხნივ მისი პარამეტრებისთვის</string>
+    <string name="watch_talk_line">თქვენი ხმა tafs cloud-ის გავლით იგზავნება Microsoft Azure-ში ევროკავშირში.</string>
     <string name="watch_tap_start">შეეხეთ „დაწყებას“, შემდეგ ისაუბრეთ. თქვენი სიტყვები აქ ჩანს საუბრისას.</string>
     <string name="watch_timing">მოსმენა %1$s მწ · ქვითარი %2$s მწ · შედეგი %3$s მწ</string>
     <string name="watch_transcribing">იქცევა ტექსტად თქვენს ტელეფონზე…</string>
