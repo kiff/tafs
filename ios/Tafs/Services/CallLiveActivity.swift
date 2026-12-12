@@ -21,7 +21,10 @@ final class CallLiveActivity {
             end()
             return
         }
-        let state = CallActivityAttributes.ContentState(state: voice.muted ? Words.Voice.Call.muted : call.state.stateWords,
+        // The nudge on the lock screen and in the Island: "Still there? · Tap to go on" (a tap opens the call).
+        let words = call.state.nudging ? Words.Voice.Call.stillThere + " · " + Words.Voice.Call.tapToGoOn
+            : voice.muted ? Words.Voice.Call.muted : call.state.stateWords
+        let state = CallActivityAttributes.ContentState(state: words,
                                                         muted: voice.muted, since: since)
         if let current = activity as? Activity<CallActivityAttributes> {
             guard state != shown else { return }

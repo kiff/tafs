@@ -500,6 +500,30 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(session.contains("guard capture(processed: processed) else { return stop() }"), "the microphone captured again")
     }
 
+    /// The nudge and credits drawn (`design/call-stays-alive-mockup`): "Still there?" with Keep going and Don't ask again on
+    /// the call screen, "Still there?" in the bar and the Live Activity, and the low-credit line counting down whole minutes,
+    /// rounded up, with its own line under a minute. Muted, the screen says the taf can't hear; with no output name, Audio.
+    func testTheNudgeAndLowCreditAreDrawn() throws {
+        let now = Date()
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(110), now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(61), now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(60), now: now), Words.Voice.Call.lowCreditBar(count: 1))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(59), now: now), Words.Voice.Call.lowCreditLast)
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: 2, now: now),
+                       Words.Voice.Call.lowCredit(count: 2, credits: Words.number(2)))
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: nil, now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(10), rate: 2, now: now), Words.Voice.Call.lowCreditLast)
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(views.contains("if state.nudging, !state.over {"), "the nudge on the call screen")
+        XCTAssertTrue(views.contains("Button { voice.keepGoing() } label: {"))
+        XCTAssertTrue(views.contains("Button { voice.remindersOff() } label: {"))
+        XCTAssertTrue(views.contains("let status = call.state.nudging ? Words.Voice.Call.stillThere : voice.muted ? Words.Voice.Call.muted : call.state.stateWords"))
+        XCTAssertTrue(views.contains("Text(voice.muted && !state.over ? Words.Voice.Call.mutedCantHear : state.stateWords)"))
+        XCTAssertTrue(views.contains("route.name.isEmpty ? Words.Voice.Call.audio : route.name"), "Audio when the system names no output")
+        let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
+        XCTAssertTrue(live.contains("let words = call.state.nudging ? Words.Voice.Call.stillThere + \" · \" + Words.Voice.Call.tapToGoOn"))
+    }
+
     /// The Audio button's icon follows the output's kind, and a tap lists the outputs unless an iPhone has only its own:
     /// then it switches earpiece and speaker, like a phone call. An iPad has no earpiece, so it always lists.
     func testTheAudioButtonShowsTheOutputAndListsThemWhenThereAreOthers() {
