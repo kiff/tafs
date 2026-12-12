@@ -841,6 +841,9 @@ export const en = {
   step_not_made: (t: string) => `Not made · ${t}`,
   /** A trial's step that would ask the owner first (KIFF's trial_would_ask): not done, never "Refused by KIFF". */
   step_trial_would_ask: "Not done in this trial: outside it, this step asks you first. Nothing was sent.",
+  /** A step planque refused because the person's paired Chrome isn't connected (its code chrome_offline, sent: false):
+   * tafs cloud's line for the person, never planque's, which is written for the taf. */
+  step_chrome_offline: "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.",
   step_call_failed: (t: string) => `Didn't go through · ${t}`,
   step_held: "Held for your approval",
   step_held_line: (t: string) => `Over its Card · ${t}`,

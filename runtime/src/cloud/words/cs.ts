@@ -744,6 +744,7 @@ export const cs: Words = {
   step_worked: "Zpracováno",
   step_not_made: (t: string) => `Nevytvořeno · ${t}`,
   step_trial_would_ask: "V této zkoušce neprovedeno: mimo ni se tento krok nejdřív zeptá vás. Nic nebylo odesláno.",
+  step_chrome_offline: "Váš Chrome teď není připojený. Postranní panel tafs v Chromu ukazuje, jestli připojený je.",
   step_call_failed: (t: string) => `Neproběhlo · ${t}`,
   step_held: "Zadrženo pro vaše schválení",
   step_held_line: (t: string) => `Nad rámec Card · ${t}`,

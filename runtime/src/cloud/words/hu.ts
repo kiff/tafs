@@ -744,6 +744,7 @@ export const hu: Words = {
   step_worked: "Dolgozott rajta",
   step_not_made: (t: string) => `Nem készült el · ${t}`,
   step_trial_would_ask: "Ebben a próbában nem történt meg: azon kívül ez a lépés előbb Önt kérdezi. Semmi sem lett elküldve.",
+  step_chrome_offline: "Az Ön Chrome-ja most nincs csatlakoztatva. A Chrome tafs oldalpanelje mutatja, hogy csatlakozik-e.",
   step_call_failed: (t: string) => `Nem ment át · ${t}`,
   step_held: "Visszatartva a jóváhagyásodra",
   step_held_line: (t: string) => `A Card felett · ${t}`,

@@ -744,6 +744,7 @@ export const zhHant: Words = {
   step_worked: "已處理",
   step_not_made: (t: string) => `未建立 · ${t}`,
   step_trial_would_ask: "此次試用中未執行：在試用之外，這個步驟會先詢問您。沒有傳送任何內容。",
+  step_chrome_offline: "您的 Chrome 目前沒有連線。Chrome 中的 tafs 側邊面板會顯示是否已連線。",
   step_call_failed: (t: string) => `未成功 · ${t}`,
   step_held: "保留等待您核准",
   step_held_line: (t: string) => `超出 Card · ${t}`,

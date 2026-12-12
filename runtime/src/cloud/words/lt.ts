@@ -744,6 +744,7 @@ export const lt: Words = {
   step_worked: "Dirbta",
   step_not_made: (t: string) => `Nepadaryta · ${t}`,
   step_trial_would_ask: "Šiame bandyme neatlikta: už jo ribų šis žingsnis pirmiausia klausia jūsų. Nieko neišsiųsta.",
+  step_chrome_offline: "Jūsų Chrome šiuo metu neprijungta. tafs šoninis skydelis Chrome naršyklėje rodo, ar ji prijungta.",
   step_call_failed: (t: string) => `Nepavyko · ${t}`,
   step_held: "Sulaikyta jūsų patvirtinimui",
   step_held_line: (t: string) => `Viršija Card · ${t}`,
