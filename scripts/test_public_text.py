@@ -89,7 +89,9 @@ class PublicText(unittest.TestCase):
         service = "-".join(["tafs", "cloud"])
         self.assertEqual(public_text.named(f"from {service}", in_text=True), service)
         self.assertIsNone(public_text.named(f"from {service}"))
-        for line in ["the desktop PC app", "a desktop-pc-like layout", "tafs cloud answers"]:
+        # A compound word that only holds a name is left; the name is built here, never written in this public file.
+        compound = "-".join(["desktop", "pc", "like"])
+        for line in ["the desktop PC app", f"a {compound} layout", "tafs cloud answers"]:
             self.assertIsNone(public_text.named(line, in_text=True), line)
         self.assertEqual(len(public_text.NAMES), 29)
         # The same list as every public repo's: sha256sum of it sorted, one a line, starts with the shared digest.
