@@ -164,7 +164,9 @@ test("a refused step reads in words: the code's own line when it has one, else t
   assert.match(fn, /\|\| t\("step_refused", code\)/);
   // Only a plain code names a key: anything else falls back to the code as it is.
   assert.match(fn, /\^\[a-z_\]\{1,40\}\$/);
-  assert.match(js, /return s\.error \? words \+ " · " \+ stepRefusedWords\(s\.error\) : words;/);
+  assert.match(js, /return s\.error \? words \+ " · " \+ stepRefusedWords\(code\) : words;/);
+  // A site's refusal reads its reason's own line, only from the runner's kept reason.
+  assert.match(js, /const code = s\.error === "site_refused" && s\.why \? "site_refused_" \+ s\.why : s\.error;/);
   // Every code with words of its own is one the runner can answer with.
   const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
   const runner = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");

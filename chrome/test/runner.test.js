@@ -5363,3 +5363,12 @@ test("the page's globalPrivacyControl: installed reads true, removed reads as be
     if (Object.getOwnPropertyDescriptor(nav, "globalPrivacyControl")) delete nav.globalPrivacyControl;
   }
 });
+
+test("a site's refusal keeps its reason for the side panel, only one of the four", async () => {
+  const { siteRefusedWhy } = await import("../src/runner.js");
+  for (const why of ["captcha", "bot_check", "denied", "empty"]) assert.equal(siteRefusedWhy({ code: "site_refused", why }), why);
+  assert.equal(siteRefusedWhy({ code: "site_refused", why: "toString" }), undefined, "never a name off the object's prototype");
+  assert.equal(siteRefusedWhy({ code: "site_refused", why: "other" }), undefined);
+  assert.equal(siteRefusedWhy({ code: "page_changed", why: "captcha" }), undefined, "only a site's refusal");
+  assert.equal(siteRefusedWhy(undefined), undefined);
+});

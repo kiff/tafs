@@ -5,7 +5,7 @@
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { playwright, start, newRun } from "./harness.mjs";
+import { playwright, start, newRun, runState } from "./harness.mjs";
 
 const skip = !playwright;
 let h;
@@ -60,4 +60,8 @@ test("Cloudflare's interstitial (a 403 that loads the challenge) is the site's r
   assert.equal(o.ok, false, JSON.stringify(o).slice(0, 300));
   assert.equal(o.error.code, "site_refused");
   assert.equal(o.error.why, "bot_check");
+  // The run's record keeps the reason, so the side panel says it (step_refused_site_refused_bot_check), not only the code.
+  const last = (await runState(h, run)).steps.at(-1);
+  assert.equal(last.error, "site_refused");
+  assert.equal(last.why, "bot_check");
 });

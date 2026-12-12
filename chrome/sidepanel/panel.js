@@ -168,7 +168,9 @@ function stepRefusedWords(code) {
 /** A step in words: its op's own line, else "Worked on the page", never the op's code (`read_page` on the owner's screen). */
 function stepLine(s) {
   const words = (Object.hasOwn(STEP_WORDS, s.op) ? STEP_WORDS[s.op] : () => t("step_other"))(s);
-  return s.error ? words + " · " + stepRefusedWords(s.error) : words;
+  // A site's refusal says why (a CAPTCHA, a bot check, access refused, an empty page): its reason's own line, as the runner keeps it.
+  const code = s.error === "site_refused" && s.why ? "site_refused_" + s.why : s.error;
+  return s.error ? words + " · " + stepRefusedWords(code) : words;
 }
 
 let lastConnections = null;
