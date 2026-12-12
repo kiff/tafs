@@ -8,16 +8,6 @@
         "voice_session": "<the start's voice_session>"
       },
       {
-        "type": "hello",
-        "ticket": "<the start's ticket>",
-        "voice_session": "<the start's voice_session>",
-        "reads": [
-          "nudge",
-          "minutes",
-          "low_credit"
-        ]
-      },
-      {
         "type": "stop"
       },
       {
@@ -36,6 +26,16 @@
       },
       {
         "type": "reminders_off"
+      },
+      {
+        "type": "hello",
+        "ticket": "<the start's ticket>",
+        "voice_session": "<the start's voice_session>",
+        "reads": [
+          "nudge",
+          "minutes",
+          "low_credit"
+        ]
       }
     ],
     "from_relay": [
