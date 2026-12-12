@@ -2,6 +2,7 @@ import { test } from "node:test";
 import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
 import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
@@ -227,6 +228,8 @@ const runner = (c, more = {}) => new Runner({ chrome: c, sleep, paired: () => pa
 
 /** A tab's fence rule ids, from the first one Chrome was given: FENCE_RULES of them, one per place in `Runner.fence`. */
 const fenceIdsFrom = (ids) => Array.from({ length: FENCE_RULES }, (_, i) => Math.min(...ids) + i);
+/** The rules a listed run's tab is given (FENCE_RULES less the full scope's own, the named-only labels). */
+const LISTED_RULES = FENCE_RULES - NAMED_ONLY_LABELS_URLS.length;
 
 /** The fence Chrome is given for a tab, as [action, requestDomains or regexFilter or null], by priority then id. */
 const fenceShape = (rules) => rules.slice().sort((a, b) => a.priority - b.priority || a.id - b.id).map((x) => [x.priority, x.action.type, x.condition.requestDomains || x.condition.regexFilter || null]);
@@ -1045,13 +1048,13 @@ test("a fenced tab's rule ids are small whatever the tab id is, a rule's id neve
   await r.handle(step());
   c.setNextTab(1_900_000_000);
   await r.handle(step({ run: "run_2", id: "op2" }));
-  assert.equal(added.length, 2 * (FENCE_RULES - 10), "a tab's rules but the allowance's, a view act's three send blocks, a held address's three and a form's held submit's three (FENCE_RULES ids kept for each)");
+  assert.equal(added.length, 2 * (LISTED_RULES - 10), "a tab's rules but the allowance's, a view act's three send blocks, a held address's three and a form's held submit's three (FENCE_RULES ids kept for each)");
   assert.ok(added.every((id) => Number.isInteger(id) && id >= 1 && id <= 2 ** 31 - 1), "every rule id is a valid int32");
-  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 10), "no id repeated across two tabs");
+  assert.equal(new Set(added).size, 2 * (LISTED_RULES - 10), "no id repeated across two tabs");
   const removals = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules);
   assert.deepEqual(removals[0][1].removeRuleIds, [77, 78], "rules an earlier service worker left are cleared first");
   await r.stop("run_1");
-  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 10)), "its own rules, not the other run's");
+  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, LISTED_RULES - 10)), "its own rules, not the other run's");
 });
 
 test("a window that can't be set up (the fence refuses) is closed, not left open and blank, and the step says why", async () => {
@@ -3395,10 +3398,10 @@ test("a fence holds FENCE_RULES ids a tab, all of them go with the tab and at un
   const tab = r.runs.get("run_1").tab;
   const first = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1];
   assert.deepEqual(first.removeRuleIds, fenceIdsFrom(first.addRules.map((x) => x.id)), "every id of the tab's is cleared first");
-  assert.equal(first.addRules.length, FENCE_RULES - 10, "no allowance, no rule for it, and the send, held-address and hold rules only during an act");
+  assert.equal(first.addRules.length, LISTED_RULES - 10, "no allowance, no rule for it, and the send, held-address and hold rules only during an act");
   await r.fence({ sites: ["example.com"], allowed: ["bank.example.com"] }, tab);
   const second = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)[1];
-  assert.equal(second.addRules.length, FENCE_RULES - 9);
+  assert.equal(second.addRules.length, LISTED_RULES - 9);
   assert.deepEqual(second.addRules.find((x) => x.priority === 4).condition.requestDomains, ["bank.example.com"]);
   await r.stopAll();
   const removed = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules).flatMap((x) => x[1].removeRuleIds);
@@ -5371,4 +5374,99 @@ test("a site's refusal keeps its reason for the side panel, only one of the four
   assert.equal(siteRefusedWhy({ code: "site_refused", why: "other" }), undefined);
   assert.equal(siteRefusedWhy({ code: "page_changed", why: "captcha" }), undefined, "only a site's refusal");
   assert.equal(siteRefusedWhy(undefined), undefined);
+});
+
+// The owner's full scope (docs/chrome.md, "Full scope"): the phone's v2 signature over the named sites and their kinds of write.
+const signedFull = async (named, grant = "g_1") => ({ v: 2, scope: "full", sites: named, sig: await sign(phone.privateKey, LABEL.sitesV2, { chrome_id: "chr_1", grant, scope: "full", sites: named }) });
+const NAMED = [{ site: "mail.google.com", acts: [] }, { site: "shop.example", acts: ["submit"] }];
+
+test("a full-scope run opens any public site, never a sign-in page, and a named-only one only where the Card names it", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  const signed = await signedFull(NAMED);
+  const full = (extra) => step({ sites: [], sites_signed: signed, url: "https://news.example/", ...extra });
+  const out = await r.handle(full());
+  assert.ok(!out.error, JSON.stringify(out.error));
+  assert.equal(r.runs.get("run_1").full, true);
+  assert.deepEqual([...r.runs.get("run_1").named], [["mail.google.com", []], ["shop.example", ["submit"]]]);
+  assert.equal((await r.handle(full({ run: "run_2", url: "https://accounts.google.com/signin" }))).error.code, "site_blocked", "a sign-in page, never");
+  assert.equal((await r.handle(full({ run: "run_3", url: "https://www.nhs.uk/" }))).error.code, "site_not_named", "health, unnamed");
+  assert.equal((await r.handle(full({ run: "run_4", url: "https://tax.gov.example/" }))).error.code, "site_not_named", "a government label, unnamed");
+  assert.equal((await r.handle(full({ run: "run_5", url: "https://drive.google.com/" }))).error.code, "site_not_named", "a person's files, unnamed");
+  assert.equal((await r.handle(full({ run: "run_6", url: "https://www.paypal.com/" }))).error.code, "site_not_named", "a sensitive site, unnamed");
+  assert.ok(!(await r.handle(full({ run: "run_7", url: "https://mail.google.com/mail/u/0", sites: ["mail.google.com"] }))).error, "mail, named");
+  // A v2 proof that isn't the phone's runs nothing, and neither does a v1 one dressed as v2.
+  assert.equal((await r.handle(full({ run: "run_8", sites_signed: { ...signed, sig: SHOP.sig } }))).error.code, "bad_step");
+  assert.equal((await r.handle(full({ run: "run_9", sites_signed: { ...signed, sites: [...NAMED, { site: "bank.example", acts: [] }] } }))).error.code, "bad_step", "a site planque added");
+});
+
+test("a full-scope run's fence has no block-all: the named-only sites and labels are blocked, named ones let through, sign-in pages never", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  await r.handle(step({ sites: ["mail.google.com", "shop.example"], sites_signed: await signedFull(NAMED), url: "https://news.example/", sensitive_allowed: undefined }));
+  const rules = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1].addRules;
+  assert.equal(rules.length, FENCE_RULES - 11, "every rule but block-all, the allowance's and the act's own, the named-only labels' included");
+  assert.ok(!rules.some((x) => x.action.type === "block" && x.priority === 1), "no block-all");
+  const blocked3 = rules.filter((x) => x.priority === 3 && x.action.type === "block");
+  const domains = blocked3.flatMap((x) => x.condition.requestDomains || []);
+  for (const d of ["mail.google.com", "nhs.uk", "service-public.fr", "paypal.com"]) assert.ok(domains.includes(d), d + " blocked unless named");
+  for (const p of [...SENSITIVE_LABELS_URLS, ...NAMED_ONLY_LABELS_URLS]) assert.ok(blocked3.some((x) => x.condition.regexFilter === p), p);
+  assert.deepEqual(rules.find((x) => x.priority === 4 && x.action.type === "allow").condition.requestDomains, ["mail.google.com", "shop.example"], "the named sites, above the named-only block");
+  const never = rules.find((x) => x.priority === 5 && x.condition.requestDomains).condition.requestDomains;
+  for (const d of ["accounts.google.com", "kiff.dev", "dashboard.stripe.com", "chromewebstore.google.com"]) assert.ok(never.includes(d), d + " never, above any allow");
+});
+
+test("under the full scope a write runs only on a site the Card names for that kind, and a link or a plain field goes", async () => {
+  const at = (url) => ({ read_id: "rd_x", url, fields: [{ ref: "f1", label: "Search", kind: "text" }, { ref: "f2", label: "Email", kind: "email", personal: true }], controls: [{ ref: "c1", label: "Save" }], links: [{ ref: "l1", label: "Help", url: url + "help" }] });
+  const signed = await signedFull(NAMED);
+  const go = async (url, act) => {
+    const c = fakeChrome({ page: at(url) });
+    const r = runner(c);
+    const opened = await r.handle(step({ sites: [], sites_signed: signed, url }));
+    assert.ok(!opened.error, url + " " + JSON.stringify(opened.error));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act }));
+    return out.error ? out.error.code : null;
+  };
+  assert.equal(await go("https://news.example/", { kind: "click", ref: "c1" }), "site_not_named", "a click that submits, unnamed");
+  assert.equal(await go("https://news.example/", { kind: "fill", ref: "f2", value: "a@b.example", label: "Email", submits: true }), "site_not_named", "a personal field's fill, unnamed");
+  assert.equal(await go("https://news.example/", { kind: "press", ref: "f1", value: "Enter", label: "Search", submits: true }), "site_not_named", "Enter, unnamed");
+  assert.equal(await go("https://www.shop.example/", { kind: "click", ref: "c1" }), null, "named for submit");
+  assert.notEqual(await go("https://news.example/", { kind: "click", ref: "l1" }), "site_not_named", "a link writes nothing");
+  assert.notEqual(await go("https://news.example/", { kind: "fill", ref: "f1", value: "shoes" }), "site_not_named", "a plain field writes nothing");
+});
+
+test("writeKind reads a write from the page alone, as planque's stepAct does", async () => {
+  const { writeKind } = await import("../src/guard.js");
+  const page = { fields: [{ ref: "f1", kind: "text" }, { ref: "f2", kind: "email", personal: true }], controls: [{ ref: "c1" }], links: [{ ref: "l1" }] };
+  const signIn = { ...page, fields: [...page.fields, { ref: "p1", kind: "password" }] };
+  assert.equal(writeKind(page, { kind: "click", ref: "c1" }), "submit");
+  assert.equal(writeKind(signIn, { kind: "click", ref: "c1" }), "sign_in", "a click on a page with a password field");
+  assert.equal(writeKind(page, { kind: "click", ref: "l1" }), "");
+  assert.equal(writeKind(page, { kind: "press", ref: "f1", value: "Enter" }), "submit");
+  assert.equal(writeKind(signIn, { kind: "press", ref: "f1", value: "Enter" }), "sign_in");
+  assert.equal(writeKind(page, { kind: "press", ref: "f1", value: "Escape" }), "");
+  assert.equal(writeKind(page, { kind: "fill", ref: "f2", value: "a@b.example" }), "submit", "a personal field");
+  assert.equal(writeKind(page, { kind: "fill", ref: "f1", value: "shoes" }), "");
+  assert.equal(writeKind(page, { kind: "fill", ref: "f1", value: "shoes\n", keys: true }), "submit", "a line typed into a one-line field");
+  assert.equal(writeKind(signIn, { kind: "fill", ref: "p1", value: "x" }), "sign_in");
+  assert.equal(writeKind(page, { kind: "fill", ref: "gone", value: "x" }), "submit", "a field the read doesn't have");
+  for (const kind of ["select", "check", "scroll", "back"]) assert.equal(writeKind(page, { kind, ref: "f1" }), "", kind);
+});
+
+test("under the full scope the phone's sealed fill signs in only on a site the Card names for signing in", async () => {
+  for (const [named, want] of [[[{ site: "shop.example", acts: ["submit"] }], "site_not_named"], [[{ site: "shop.example", acts: ["sign_in"] }], undefined]]) {
+    const c = fakeChrome({ page: SIGNIN_PAGE });
+    const key = await sealKeyFor();
+    const r = new Runner({ chrome: c, sleep, paired: () => paired, sealedFill: true, sealKey: () => key });
+    const signed = await signedFull(named);
+    assert.ok(!(await r.handle(step({ sites: [], sites_signed: signed }))).error);
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const before = c.calls.filter(ranInPage).length;
+    const out = await r.handle({ ...sealedStep(release), sites: [], sites_signed: signed });
+    assert.equal(out.error && out.error.code, want, JSON.stringify(named));
+    if (want) {
+      assert.equal(c.calls.filter(ranInPage).length, before, "nothing ran in the page");
+      assert.equal(c.sealGiven, undefined, "no seal was opened");
+    }
+  }
 });

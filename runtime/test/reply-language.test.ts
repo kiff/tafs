@@ -66,6 +66,8 @@ describe("a taf's reply language", () => {
     const said = await lastSaid(w, r.body.session as string);
     expect(said).toBe(withReplyLanguage(text, "fr"));
     expect(said).toContain("Answer them in the language of their message; if that isn't clear (a short line, a number, a name), in French.");
+    // One language from the first word, and nothing said about it (the 12 Dec inbox answer that began in French).
+    expect(said).toContain("Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");
     // The person's thread shows only their words.
     expect(ownerWords(said)).toBe(text);
@@ -98,6 +100,7 @@ describe("a taf's reply language", () => {
     expect(said).not.toContain("reads French");
     expect(said).not.toContain("from their app");
     expect(said).toContain("Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English.");
+    expect(said).toContain("Write the whole answer in that one language, from its first word");
     expect(said).toContain("Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).");
     expect(ownerWords(said)).toBe(text);
     // The next message of the chat says it the same way.

@@ -1133,42 +1133,31 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const card = (over: Record<string, unknown>) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "send_x" }, { action: "list_x" }], on_exceed: "owner", aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }], ...over });
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card({})] };
     expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // Set up on demand still asks for every change, whatever else the grant says.
+    // Set up on demand, the same: the owner's choice on the Card (row 4 B, 12 Dec).
     s.grants = [grant({ status: "connected", unproved: true, on_demand: true } as never, { tools })];
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: WORDS.onDemandLetsRun("Stripe", "Send an email") });
+    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
 
-  it("an app set up on demand asks for every change: a draft that lets one of its writes run outright isn't signed (kiff/planque#87)", async () => {
+  // The owner's row 4 B (12 Dec 12:03): an app set up on demand is treated like every other app. Coach drafts its writes
+  // to ask each time, and the owner may open one to run on its own, up to a count: the floors that stay are KIFF's
+  // (money asks each call; delete needs its opening; a tool that hands out access always asks), never this check.
+  it("signs an on-demand app's Card as the owner set it: a write that runs up to a count, or one that asks each time", async () => {
     const s = services();
     const tools = [{ tool: "send", name: "send_x", title: "Send an email" }, { tool: "list", name: "list_x", title: "List emails", read_only: true }];
     s.grants = [grant({ status: "connected", on_demand: true }, { tools })];
     const card = (over: Record<string, unknown>) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "send_x" }, { action: "list_x" }], on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], ...over });
-    // Allowed outright: refused in words, Coach hears why, nothing to sign.
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card({ aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })] };
-    const w = await world(s, { draft: "drf_1" });
-    const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
-    expect(r.body).toMatchObject({ outcome: "answered", note: WORDS.onDemandLetsRun("Stripe", "Send an email") });
-    expect(String(r.body.answer)).toMatch(/^failed: Stripe was set up on demand.*"Send an email" run without asking/);
-    expect(w.told()).toMatchObject({ answer: String(r.body.answer) });
-    // KIFF matches an action ignoring case and trims a quantity: so does the check, each way.
-    s.drafts.drf_1.cards = [card({ grants: [{ action: "SEND_X" }, { action: "list_x" }], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })];
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: WORDS.onDemandLetsRun("Stripe", "Send an email") });
-    s.drafts.drf_1.cards = [card({ grants: [{ action: "Send_X" }, { action: "list_x" }], aggregates: [{ quantity: " count ", limit: 0, window: "calendar_day" }] })];
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
-    // A draft read without its Cards can't be checked: read again, never signed on trust.
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    for (const cards of [
+      [card({ aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })], // opened: up to 20 a day
+      [card({})], // the first draft's default: asks each time
+      [card({}), { id: "c2", subject: "refunds-x", grants: [{ action: "list_x" }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 1000, window: "calendar_day" }] }],
+    ]) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards };
+      expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    }
+    // The other checks still read its Cards: one read without them is read again, never signed on trust.
     delete s.drafts.drf_1.cards;
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
-    // Refused past the limit rather than held: not asking either.
-    s.drafts.drf_1.cards = [card({ on_exceed: "refuse" })];
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered" });
-    // Held for every call, reads open: signed as any other Card.
-    s.drafts.drf_1.cards = [card({}), { id: "c2", subject: "refunds-x", grants: [{ action: "list_x" }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 1000, window: "calendar_day" }] }];
-    const ok = await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
-    expect(ok.body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // Not on demand: the Card is the owner's to read, whatever it allows.
-    s.grants = [grant({ status: "connected" }, { tools })];
-    s.drafts.drf_1.cards = [card({ aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })];
-    expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
+    expect(await ask()).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
   });
 
   it("a draft KIFF dropped, or has no more, is told as failed", async () => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { CANCEL, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
+import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
 import type { HeldMail, RunEvent } from "./stream.js";
@@ -7,7 +7,7 @@ import { whereToSay } from "./where.js";
 
 /**
  * One voice call's conversation, held by the relay: what the person says, what goes to the taf, and what the voice
- * says back. The voice decides what the person meant (its four tools); this decides only what may go and when:
+ * says back. The voice decides what the person meant (its five tools); this decides only what may go and when:
  * - Only the person's own transcribed words go, never a tool's argument, each turn at most once, and never a turn
  *   from before the taf's last answer or the voice's last reply.
  * - A send waits 2.5 s, longer while they're still talking (8 s at most, then 6 s more for words still coming); a
@@ -16,8 +16,13 @@ import { whereToSay } from "./where.js";
  *   At 60 s from the first word they're read back with the question too, never dropped unread: a turn still being said
  *   is waited for first (15 s at most). Dropped words are never sent.
  * - The taf's answer is masked before the voice gets it (stream.ts); a short one is read as it is.
- * - 30 s with nobody speaking, nothing held, sending or running ends the call. While the app says it's muted, the
- *   quiet end waits up to 5 minutes from the mute instead; unmuted, the 30 s start again. The call's own caps stay.
+ * - A minute with nothing heard from the person, and nothing held, sending or running, and the voice asks, in its own
+ *   words, whether they'd like to go on (a nudge); 30 s more with no answer ends the call as quiet. While the app says
+ *   it's muted, the nudge waits 5 minutes from the mute instead. Anything the person says keeps the call. If they ask
+ *   for no more reminders, the voice calls reminders_off: no nudge comes again in the call, and only 3 minutes of
+ *   complete quiet end it (muted, counted from 5 minutes after the mute). A call has no length of its own: its credits end it (the relay's).
+ * - When the account's credits pay for under 2 more minutes and no more can be held, the voice is told so once, with
+ *   the minutes and the rate, and tells the person in its own words.
  * Nothing here logs what anyone said.
  */
 
@@ -33,9 +38,18 @@ export const TIMING = {
   resultsPollMs: 15000,
   pauseMs: 1500,
   statusEveryMs: 6000,
-  idleMs: 30000,
-  /** While the app says it's muted, the quiet end waits this long from the mute instead of idleMs. */
+  /** Quiet this long (nothing heard from the person, nothing going on) and the voice asks whether to go on. */
+  nudgeQuietMs: 60000,
+  /** No answer this long after the nudge ends the call as quiet. */
+  nudgeWaitMs: 30000,
+  /** While the app says it's muted, the nudge waits this long from the mute instead of nudgeQuietMs. */
   mutedQuietMs: 300000,
+  /** With reminders off, complete quiet this long still ends the call: a call left open never runs on unheard. */
+  quietFloorMs: 3 * 60000,
+  /** The credits paying for less than this, with no more to hold: the voice says so, once. */
+  lowCreditMs: 120000,
+  /** A line waits at most this long for the voice's answer in progress to end; past it, it's said anyway. */
+  sayWaitMs: 5000,
   transcriptWaitMs: 3000,
   readingWaitMs: 10000,
   recentResultsMs: 24 * 3600e3,
@@ -54,6 +68,9 @@ export type ToApp =
   | { type: "sent"; message: string; text: string }
   | { type: "cancelled" }
   | { type: "held"; card: string }
+  | { type: "nudge"; on: boolean }
+  | { type: "low_credit"; left_seconds: number; credits_per_minute?: number }
+  | { type: "minutes"; included_seconds_left: number }
   | { type: "ended"; reason: EndReason };
 
 /** A spoken send's run as the engine hears it: the stream, or tafs cloud's refusal of the send. */
@@ -104,6 +121,8 @@ interface Held {
   nudge?: NodeJS.Timeout;
   afterReadBack?: NodeJS.Timeout;
   cap?: NodeJS.Timeout;
+  /** What the last read-back said, while its answer is awaited: the cap never reads the same words back again. */
+  readBack?: string;
 }
 interface Reading {
   id: string;
@@ -164,6 +183,19 @@ export class VoiceCall {
   private mutedSince = 0;
   private playEnd = 0;
   private responseId = "";
+  /**
+   * One answer at a time. The responses Voice Live has open (created, not done), and the lines sent whose response
+   * hasn't been created yet; the latest response, and the earlier ones it replaced, whose audio never plays again;
+   * the lines waiting for the answer in progress to end.
+   */
+  private openResponses = 0;
+  private linesSent = 0;
+  private latestResponse = "";
+  private replaced = new Set<string>();
+  private lines: { line: LiveEvent; moment: boolean; overTurn: boolean }[] = [];
+  private linesTimer?: NodeJS.Timeout;
+  /** The person's turn has ended and Voice Live's answer to it hasn't been created yet: lines wait for it. */
+  private turnAnswerDue = false;
   private speakEndTimer?: NodeJS.Timeout;
   private lastStatusAt = 0;
   private pendingStatus: string | null = null;
@@ -176,6 +208,17 @@ export class VoiceCall {
   private reading: Reading | null = null;
   private idleTimer?: NodeJS.Timeout;
   private quietSince = 0;
+  /** When the voice last asked whether to go on (0: no nudge waiting for an answer). */
+  private nudgedAt = 0;
+  /** The app was told a nudge is asked ({type: nudge, on: true}) and not yet that it's answered. */
+  private nudgeShown = false;
+  /** The included seconds left the app was last told ({type: minutes}), so it's told only when the whole minute changes. */
+  private includedTold?: number;
+  /** The person asked for no more reminders (reminders_off). */
+  private remindersOff = false;
+  /** The low-credit line: said once; waiting for a pause when it's due. */
+  private lowSaid = false;
+  private lowDue: { leftSeconds: number; perMinute?: number } | null = null;
   private state: AppState | null = null;
   private ended = false;
 
@@ -201,8 +244,70 @@ export class VoiceCall {
     if (this.held) return "holding";
     return "listening";
   }
-  private speak(instructions: string, data?: string | null) {
-    if (!this.ended) this.d.toVoice(say(instructions, data));
+  /**
+   * A line the voice says. While an answer is in progress, or the person is talking, or Voice Live's answer to their
+   * turn is due, it waits (each wait at most sayWaitMs), so two answers are never spoken at once. A line about the
+   * moment (`moment`: a nudge, a read-back, "didn't catch it", a status step) is dropped when the person speaks; any
+   * other (the taf's answer, an approval, a result) is kept and said once their turn and its answer are done.
+   * `overTurn`: the engine already waited for a turn that doesn't end (its words never came, or the hold's cap waited
+   * for it), so the line doesn't wait for that turn again, only for an answer in progress.
+   */
+  private speak(instructions: string, data?: string | null, moment = false, overTurn = false) {
+    if (this.ended) return;
+    const line = say(instructions, data);
+    if (!this.linesBusy(overTurn) && this.lines.length === 0) return this.sendLine(line);
+    this.lines.push({ line, moment, overTurn });
+    this.log("line:waits");
+    this.armLines();
+  }
+  private linesBusy(overTurn = false): boolean {
+    return this.openResponses + this.linesSent > 0 || (!overTurn && (this.speechLive || this.turnAnswerDue));
+  }
+  /** At most sayWaitMs for what a line waits on: past it, a response or a turn's answer that never came is let go. */
+  private armLines() {
+    if (this.linesTimer || !this.lines.length) return;
+    this.linesTimer = setTimeout(() => {
+      this.linesTimer = undefined;
+      this.openResponses = 0;
+      this.linesSent = 0;
+      this.turnAnswerDue = false;
+      this.nextLine();
+    }, this.T.sayWaitMs);
+  }
+  private sendLine(line: LiveEvent) {
+    this.linesSent++;
+    this.d.toVoice(line);
+  }
+  /** The next waiting line, once no answer is in progress. */
+  private nextLine() {
+    const head = this.lines[0];
+    if (this.ended || !head) return;
+    if (this.linesBusy(head.overTurn)) return this.armLines();
+    const next = this.lines.shift();
+    clearTimeout(this.linesTimer);
+    this.linesTimer = undefined;
+    if (next) this.sendLine(next.line);
+    this.armLines();
+  }
+  /** A new response replaces the one before it: the earlier one's audio stops and never plays after it. */
+  private responseCreated(id?: string) {
+    if (this.linesSent > 0) this.linesSent--;
+    else this.turnAnswerDue = false;
+    this.openResponses++;
+    if (!id) return;
+    if (this.latestResponse && this.latestResponse !== id) {
+      this.replaced.add(this.latestResponse);
+      if (this.speaking && this.responseId === this.latestResponse) {
+        this.d.toVoice(cancelResponse(this.latestResponse));
+        this.voiceCleared();
+        this.log("answer:replaced");
+      }
+    }
+    this.latestResponse = id;
+  }
+  private responseDone() {
+    if (this.openResponses > 0) this.openResponses--;
+    this.nextLine();
   }
   private answerTool(call: string, status: ToolStatus, note: string) {
     if (!this.ended) this.d.toVoice(toolOutput(call, status, note));
@@ -224,6 +329,8 @@ export class VoiceCall {
     this.resultsStop();
     clearTimeout(this.idleTimer);
     clearTimeout(this.speakEndTimer);
+    clearTimeout(this.linesTimer);
+    this.lines = [];
     if (this.reply?.timer) clearTimeout(this.reply.timer);
     this.ended = true;
     // A run keeps working after the call: its answer is in the chat.
@@ -232,9 +339,9 @@ export class VoiceCall {
   // ---- the app ----
 
   /**
-   * The app's mute: while on, quiet ends the call only after mutedQuietMs, from the mute or the last thing going on (a
-   * run, the voice speaking, a hold), whichever is later: the person reading the chat with the call made small. Off, the 30 s of quiet start again from now. The call's own end (its seconds, the day's,
-   * KIFF's session) is the relay's and is unchanged.
+   * The app's mute: while on, the nudge waits mutedQuietMs, from the mute or the last thing going on (a run, the voice
+   * speaking, a hold), whichever is later: the person reading the chat with the call made small. Off, the minute before
+   * a nudge starts again from now. The call's end by its credits is the relay's and is unchanged.
    */
   appMute(on: boolean): void {
     if (this.ended || on === this.muted) return;
@@ -255,15 +362,24 @@ export class VoiceCall {
     if (this.ended) return;
     switch (h.kind) {
       case "speech_started":
-        // The person talks over the voice: it stops (Voice Live cancels its response; the app stops playing).
+        // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
+        // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
+        if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
         if (this.speaking) this.voiceCleared();
+        if (this.lines.some((l) => l.moment)) this.log("line:dropped");
+        this.lines = this.lines.filter((l) => !l.moment);
+        // Anything they say answers a nudge.
+        this.nudgeAnswered();
         this.idle();
         this.speechLive = true;
         this.holdWindow();
-        if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack);
+        if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack), (this.held.afterReadBack = undefined);
         break;
       case "speech_stopped": {
         this.speechLive = false;
+        // Voice Live answers the turn on its own: a kept line waits for that answer, then is said.
+        this.turnAnswerDue = true;
+        this.armLines();
         this.idle();
         this.items.push({ id: h.item || randomUUID(), transcript: null, stoppedAt: this.now() });
         if (this.window) Object.assign(this.window, { answering: true, answerStarted: false });
@@ -272,10 +388,12 @@ export class VoiceCall {
       }
       case "response_created":
         if (this.window?.answering) this.window.answerStarted = true;
+        this.responseCreated(h.response);
         break;
       case "response_done":
         if (this.window?.answering && this.window.answerStarted && h.status !== "cancelled") this.window.answering = false;
         this.voiceDone();
+        this.responseDone();
         break;
       case "transcript": {
         const it = this.items.find((i) => i.id === h.item);
@@ -286,6 +404,8 @@ export class VoiceCall {
         break;
       }
       case "audio":
+        // An answer a later one replaced never speaks again.
+        if (this.replaced.has(h.response)) break;
         if (h.response !== this.responseId) this.responseId = h.response;
         if (!this.speaking) this.voiceStarted();
         clearTimeout(this.speakEndTimer);
@@ -300,6 +420,7 @@ export class VoiceCall {
         else if (h.name === "wait_for_more") this.onWaitForMore(h.call, h.soFar);
         else if (h.name === "stop") this.onStop(h.call);
         else if (h.name === "hear_result") this.onHearResult(h.call, h.id, h.part);
+        else if (h.name === "reminders_off") this.onRemindersOff(h.call);
         break;
       case "error":
         this.log(`voice_error:${h.code}`);
@@ -334,7 +455,7 @@ export class VoiceCall {
     this.idle();
   }
 
-  // ---- silence ends the call ----
+  // ---- silence: a nudge, then the end ----
 
   private idle() {
     if (this.ended) return;
@@ -342,20 +463,128 @@ export class VoiceCall {
     this.quietSince = this.now();
     const tick = () => {
       if (this.ended) return;
-      // Anything going on keeps the call, muted or not: mute only lengthens how long quiet may last.
-      if (this.run || this.window || this.speaking || this.speechLive || this.held) this.quietSince = this.now();
-      else if (this.muted) {
-        if (this.now() - Math.max(this.mutedSince, this.quietSince) >= this.T.mutedQuietMs) {
-          this.log("ended:quiet:muted");
-          return this.d.end("quiet");
+      const now = this.now();
+      // Anything going on keeps the call, muted or not, and answers a nudge: a run, a send, words held.
+      if (this.run || this.window || this.held) {
+        this.quietSince = now;
+        this.nudgeAnswered();
+      } else if (this.speaking || this.speechLive) {
+        // The voice speaking (its nudge included) or the person talking: the wait counts from after it.
+        this.quietSince = now;
+        if (this.nudgedAt) this.nudgedAt = now;
+      } else {
+        this.lowCredit();
+        if (this.remindersOff) {
+          // Muted, the floor's quiet counts from mutedQuietMs after the mute, as the nudge's does: a person who muted to
+          // talk to someone in the room isn't cut sooner for having waved the reminders off.
+          const from = this.muted ? Math.max(this.quietSince, this.mutedSince + this.T.mutedQuietMs) : this.quietSince;
+          if (now - from >= this.T.quietFloorMs) {
+            this.log("ended:quiet:floor");
+            return this.d.end("quiet");
+          }
+        } else if (this.nudgedAt) {
+          if (now - this.nudgedAt >= this.T.nudgeWaitMs) {
+            this.log(this.muted ? "ended:quiet:muted" : "ended:quiet");
+            return this.d.end("quiet");
+          }
+        } else {
+          const since = this.muted ? Math.max(this.mutedSince, this.quietSince) : this.quietSince;
+          if (now - since >= (this.muted ? this.T.mutedQuietMs : this.T.nudgeQuietMs)) this.nudge(now - this.quietSince);
         }
-      } else if (this.now() - this.quietSince >= this.T.idleMs) {
-        this.log("ended:quiet");
-        return this.d.end("quiet");
       }
       this.idleTimer = setTimeout(tick, 250);
     };
     this.idleTimer = setTimeout(tick, 250);
+  }
+
+  /** The voice asks, in its own words and the person's language, whether they'd like to go on. */
+  private nudge(quietMs: number) {
+    this.nudgedAt = this.now();
+    this.log("nudge");
+    this.nudgeShown = true;
+    this.d.toApp({ type: "nudge", on: true });
+    const seconds = Math.round(quietMs / 1000);
+    this.speak(
+      `The person has said nothing for ${seconds} seconds. In their language, warmly and in a few words, ask whether they'd like to go on with the call. Don't end it and don't say it will end.`,
+      null,
+      true,
+    );
+  }
+
+  /** A nudge is answered (anything heard, something going on, the app's Keep going or reminders off): the app is told. */
+  private nudgeAnswered() {
+    this.nudgedAt = 0;
+    if (!this.nudgeShown) return;
+    this.nudgeShown = false;
+    this.d.toApp({ type: "nudge", on: false });
+  }
+
+  /** reminders_off: the person asked not to be asked whether to go on again in this call. */
+  private onRemindersOff(call: string) {
+    this.settleReply(true);
+    this.remindersOffNow("reminders_off");
+    this.answerTool(call, "accepted", "no more reminders in this call; carry on");
+  }
+  private remindersOffNow(log: string) {
+    this.remindersOff = true;
+    this.nudgeAnswered();
+    this.quietSince = this.now();
+    this.log(log);
+  }
+
+  /**
+   * The app's Keep going, {type: keep_going}: it answers a nudge as speech would, and the quiet starts again. A nudge
+   * still waiting to be said is dropped, as when the person speaks.
+   */
+  appKeepGoing(): void {
+    if (this.ended) return;
+    this.lines = this.lines.filter((l) => !l.moment);
+    this.nudgeAnswered();
+    this.quietSince = this.now();
+    this.log("app:keep_going");
+  }
+
+  /** The app's "Don't ask again this call", {type: reminders_off}: the same as the voice's reminders_off tool. */
+  appRemindersOff(): void {
+    if (this.ended || this.remindersOff) return;
+    this.lines = this.lines.filter((l) => !l.moment);
+    this.remindersOffNow("app:reminders_off");
+  }
+
+  /**
+   * The relay's check: how long the call's credits still pay for, whether more can be held, and the credits a minute.
+   * With no more to hold and less than lowCreditMs left, the voice is told once, at the next pause.
+   */
+  credits(leftSeconds: number, more: boolean, perMinute?: number): void {
+    if (this.ended || this.lowSaid || more || leftSeconds * 1000 >= this.T.lowCreditMs) return;
+    this.lowDue = { leftSeconds, ...(perMinute ? { perMinute } : {}) };
+  }
+
+  /**
+   * The plan's included seconds left, from each check: the app's minutes line follows them, in whole minutes, and turns to
+   * the credits line at 0. Told when the whole minute changes, and at 0.
+   */
+  included(seconds: number): void {
+    if (this.ended) return;
+    const minute = seconds <= 0 ? 0 : Math.ceil(seconds / 60);
+    if (this.includedTold === minute) return;
+    this.includedTold = minute;
+    this.d.toApp({ type: "minutes", included_seconds_left: Math.max(0, Math.floor(seconds)) });
+  }
+
+  private lowCredit() {
+    const due = this.lowDue;
+    if (!due || this.lowSaid) return;
+    this.lowSaid = true;
+    this.lowDue = null;
+    this.log("low_credit");
+    // Drawn too: the app's amber line counts left_seconds down itself, and the call's end still comes as `ended`.
+    this.d.toApp({ type: "low_credit", left_seconds: Math.max(0, Math.round(due.leftSeconds)), ...(due.perMinute ? { credits_per_minute: due.perMinute } : {}) });
+    const minutes = Math.max(1, Math.round(due.leftSeconds / 60));
+    const rate = due.perMinute ? `, at ${due.perMinute} credits a minute` : "";
+    this.speak(
+      `The account's credits pay for about ${minutes} more minute${minutes === 1 ? "" : "s"} of this call${rate}, and the call ends when they run out. Tell the person once, briefly, in their language, then carry on.`,
+    );
   }
 
   // ---- what the voice says ends what came before it ----
@@ -415,6 +644,7 @@ export class VoiceCall {
     const h: Held = this.held ?? { firstAt: last && !last.sent ? last.stoppedAt : this.now(), soFar: "" };
     clearTimeout(h.nudge);
     clearTimeout(h.afterReadBack);
+    h.afterReadBack = undefined;
     if (last && !last.sent) this.lastReplyAt = Math.min(this.lastReplyAt, last.stoppedAt - 1);
     h.soFar = soFar;
     h.nudge = setTimeout(() => this.readBack(), this.T.nudgeMs);
@@ -428,14 +658,17 @@ export class VoiceCall {
       ? `nothing sent yet. Together the person has said: "${forVoice(together)}". If that, as a whole, asks for something, call send_to_taf now; otherwise say nothing and keep listening`
       : "nothing sent; say nothing and keep listening");
   }
-  private readBack() {
+  private readBack(overTurn = false) {
     const h = this.held;
     if (!h || this.run || this.window) return;
     this.log("held:read_back");
-    const note = forVoice(this.heldWords() || h.soFar);
+    h.readBack = this.heldWords() || h.soFar;
+    const note = forVoice(h.readBack);
     this.speak(
       "The person has gone quiet. In their language, read back in a few words what they've said so far, from the note below, then ask what they'd like done.",
       note ? `<so_far>${note}</so_far>` : null,
+      true,
+      overTurn,
     );
     h.afterReadBack = setTimeout(() => this.dropHeld("quiet"), this.T.nudgeMs + 3000);
   }
@@ -454,11 +687,18 @@ export class VoiceCall {
       return;
     }
     if (!(this.heldWords() || h.soFar)) return this.dropHeld("too_long");
+    // The same words were just read back and their answer is awaited (the 12 Dec iPad call: a read-back, then the cap's
+    // own 4 s later): nothing new to say, so the quiet after that read-back decides, as it would have.
+    if (h.afterReadBack && h.readBack === (this.heldWords() || h.soFar)) {
+      this.log("held:cap:already_read");
+      return;
+    }
     this.log("held:cap");
     clearTimeout(h.nudge);
     clearTimeout(h.afterReadBack);
+    h.afterReadBack = undefined;
     h.firstAt = this.now();
-    this.readBack();
+    this.readBack(true);
   }
   private dropHeld(why: "too_long" | "quiet" | "stop") {
     const h = this.held;
@@ -469,7 +709,7 @@ export class VoiceCall {
     this.lastReplyAt = this.now();
     this.log(`held:dropped:${why}`);
     this.setState(this.restState());
-    if (why !== "stop") this.speak("In the person's language, say only: I didn't catch a request.");
+    if (why !== "stop") this.speak("In the person's language, say only: I didn't catch a request.", null, true);
   }
   private keepHeld() {
     const h = this.held!;
@@ -493,7 +733,7 @@ export class VoiceCall {
     if (!items.length) {
       this.log("not_sent:no_new_turn");
       this.answerTool(call, "not_sent", "only something the person says now is sent");
-      return this.speak("Say only, in at most five words, that you didn't catch a new request.");
+      return this.speak("Say only, in at most five words, that you didn't catch a new request.", null, true);
     }
     for (const it of items) it.sent = true;
     if (this.held) [this.held.nudge, this.held.afterReadBack, this.held.cap].forEach((t) => clearTimeout(t));
@@ -502,7 +742,7 @@ export class VoiceCall {
     if (this.ended) return;
     if (!words) {
       this.answerTool(call, "not_sent", "no request heard");
-      return this.speak("Say only, in at most five words, that you didn't catch it.");
+      return this.speak("Say only, in at most five words, that you didn't catch it.", null, true);
     }
     this.answerTool(call, "accepted", "the page sends it in 2.5 s unless the person says stop; say nothing now");
     this.openWindow(words, items[items.length - 1]!.id);
@@ -542,6 +782,8 @@ export class VoiceCall {
       return this.speak(
         "The person was still talking and their last words weren't caught, so nothing was sent. In their language, read back in a few words what they asked, from the note below, and ask them to say it again in full.",
         `<so_far>${forVoice(w.words)}</so_far>`,
+        true,
+        true,
       );
     }
     if (w.answering) {
@@ -553,6 +795,7 @@ export class VoiceCall {
       return this.speak(
         "Nothing was sent. In the person's language, read back in a few words what they asked, from the note below, and ask them to say it again in full.",
         `<so_far>${forVoice(w.words)}</so_far>`,
+        true,
       );
     }
     this.window = null;
@@ -711,7 +954,7 @@ export class VoiceCall {
     if (!words || this.speaking || !this.run || this.now() - this.lastStatusAt < this.T.statusEveryMs) return;
     this.pendingStatus = null;
     this.lastStatusAt = this.now();
-    this.speak("Tell the person in at most six words what the taf is doing now, from the quoted step.", `<taf_step>${words}</taf_step>`);
+    this.speak("Tell the person in at most six words what the taf is doing now, from the quoted step.", `<taf_step>${words}</taf_step>`, true);
   }
 
   // ---- the taf's results: offered, then heard on request ----

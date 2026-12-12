@@ -952,7 +952,10 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(VoiceRelay.read(#"{"type":"state","state":"sending","window_ms":2500}"#), .state("sending", windowMs: 2500))
         // `mute` carries `on` as a boolean, so the messages aren't all strings.
         let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: Any]])
-        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] as? String }), ["hello", "stop", "hangup", "mute"])
+        // What this app sends is all in the contract, which also lists what a newer app may send (keep_going,
+        // reminders_off, and a hello with `reads`).
+        let types = Set(fromApp.compactMap { $0["type"] as? String })
+        XCTAssertTrue(Set(["hello", "stop", "hangup", "mute"]).isSubset(of: types), "\(types)")
     }
 
     /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the

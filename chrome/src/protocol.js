@@ -95,7 +95,9 @@ export async function checkStep(message, { planqueKey, chromeId, nonces, now = D
   const slack = offset == null ? SKEW_MS : SKEW_KNOWN_MS;
   if (typeof step.exp !== "number" || step.exp < here - slack) return { why: "expired" };
   if (step.exp > here + MAX_AHEAD_MS + slack) return { why: "expiry too far ahead" };
-  if (!Array.isArray(step.sites) || step.sites.length === 0) return { why: "no sites" };
+  // A grant with the full scope may name no site (it opens any public one); its phone's v2 signature is checked with the
+  // run's first step (checkFullSites). Any other step names its sites.
+  if (!Array.isArray(step.sites) || (step.sites.length === 0 && !fullScoped(step))) return { why: "no sites" };
   if (!(await nonces.take(step.nonce))) return { why: "seen before" };
   return { why: null, step };
 }
@@ -185,6 +187,8 @@ export async function checkAllowances(entries, { phoneKey, chromeId, grant }) {
  */
 export async function checkSites(step, pairing) {
   if (!pairing || !pairing.phoneKey || !step || !Array.isArray(step.sites)) return false;
+  // A full-scope grant's proof is the phone's v2 signature alone: a pairing's carried list never stands for it.
+  if (fullScoped(step)) return (await checkFullSites(step, pairing)) !== null;
   // A connection a re-pairing carried: its sites are in the pairing the phone signed (docs/chrome.md "Your Chrome" 1), and
   // a step is within them. No signature of its own is needed.
   const carried = Array.isArray(pairing.carried) ? pairing.carried.find((e) => e.grant === step.grant) : null;
@@ -194,6 +198,32 @@ export async function checkSites(step, pairing) {
   if (!Array.isArray(signed.sites) || typeof signed.sig !== "string") return false;
   if (!step.sites.every((s) => signed.sites.includes(s))) return false;
   return verify(pairing.phoneKey, LABEL.sites, { chrome_id: pairing.chromeId, grant: step.grant, sites: signed.sites }, signed.sig);
+}
+
+/** Whether [step] carries a full-scope grant's proof (`sites_signed.v` 2), which checkFullSites then checks. */
+export const fullScoped = (step) => !!(step && step.sites_signed && step.sites_signed.v === 2);
+
+/** Whether [n] is a named site as the phone signs it under v2: `{site, acts}`, `acts` the kinds of write it may take. */
+const namedSite = (n) =>
+  !!n && typeof n === "object" && typeof n.site === "string" && n.site !== "" &&
+  Array.isArray(n.acts) && n.acts.every((a) => typeof a === "string") && Object.keys(n).length === 2;
+
+/**
+ * A full-scope grant's named sites, as the paired phone signed them when the owner approved it, or null: `step.sites_signed`
+ * is `{v: 2, scope: "full", sites: [{site, acts}], sig}`, the phone's `tafs-chrome/sites/v2` over `{chrome_id, grant, scope,
+ * sites}`, and every site in `step.sites` is one of them. Each named site's `acts` are the kinds of write it may take
+ * (`sign_in`, `submit`, `upload`); an empty list names it to read only. planque relays it and can't widen it.
+ */
+export async function checkFullSites(step, pairing) {
+  if (!pairing || !pairing.phoneKey || !step || !Array.isArray(step.sites) || !fullScoped(step)) return null;
+  const signed = step.sites_signed;
+  if (signed.scope !== "full" || !Array.isArray(signed.sites) || typeof signed.sig !== "string") return null;
+  if (!signed.sites.every(namedSite)) return null;
+  const names = signed.sites.map((n) => n.site);
+  if (new Set(names).size !== names.length || !step.sites.every((s) => names.includes(s))) return null;
+  const body = { chrome_id: pairing.chromeId, grant: step.grant, scope: "full", sites: signed.sites };
+  if (!(await verify(pairing.phoneKey, LABEL.sitesV2, body, signed.sig))) return null;
+  return signed.sites.map((n) => ({ site: n.site, acts: [...n.acts] }));
 }
 
 /**
@@ -212,6 +242,12 @@ export async function signedSitesOf(grants, connections, pairing) {
     for (const c of connections || []) {
       const signed = c && c.grant === grant ? c.sites_signed : null;
       if (!signed || !Array.isArray(signed.sites) || typeof signed.sig !== "string") continue;
+      if (signed.v === 2) {
+        // A full-scope grant's named sites, under the phone's v2 signature.
+        const named = await checkFullSites({ grant, sites: [], sites_signed: signed }, pairing);
+        for (const n of named || []) out.add(n.site);
+        continue;
+      }
       if (await verify(pairing.phoneKey, LABEL.sites, { chrome_id: pairing.chromeId, grant, sites: signed.sites }, signed.sig)) {
         for (const s of signed.sites) out.add(s);
       }
