@@ -102,8 +102,13 @@ extension WatchReading {
 /// signs, with the current key, as from its notification. Coach gets text, never audio.
 @MainActor
 enum WatchRelay {
-    /// The tests' way past Talk from the wrist's switch (`WatchTalkSwitch`), so the call path is tested while it's off.
+    /// The tests' way past Talk from the wrist's switch (`WatchTalkSwitch`), so the call path is tested while it's off. Only a
+    /// debug build (the tests') can set it: a release build has none, so no build opens the call path while the switch is off.
+    #if DEBUG
     nonisolated(unsafe) static var talkOnForTests = false
+    #else
+    static let talkOnForTests = false
+    #endif
     /// A held call's summary as the watch may keep it (its Inbox, watch v2): with no amount in it, even where KIFF's words
     /// write one in. First the call's own amount, in the ways it's written (150, 150.00, 150,00, 1,234.56, 1.234,56,
     /// 1 234,56), with its currency beside it if there is one; then any figure with a currency sign, code or word before or
