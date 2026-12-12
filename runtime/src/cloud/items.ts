@@ -746,14 +746,14 @@ export function productsPreviewProblems(preview: { items: ReadonlyArray<{ rank?:
 
 /**
  * A `show_picks` call: the taf's own part of a products item, as the 8 Dec split agreed. The taf names the reads it picked
- * (planque's `browse_product` read ids), their order, and its own view of each (`reason`, `trade_off`) and of what it left
+ * (the ids of product reads planque kept, whichever way the taf read them; today `browse_product`), their order, and its own view of each (`reason`, `trade_off`) and of what it left
  * out. Every shop fact (title, price, earlier price, seller, delivery, returns, picture) comes from planque's kept read,
  * never from here, and the `how` line is tafs cloud's own, in the person's language: the taf never words it.
  */
 export interface Pick { read_id: string; rank?: number; late?: true; reason?: string; trade_off?: string }
 export interface Picks { title: string; picks: Pick[]; left_out?: string }
 
-/** A planque product read's id, as `browse_product` answers it (`prd_` and its random text). */
+/** A product read's id as planque keeps it (`prd_` and its random text), whichever tool made the read. */
 const READ_ID = /^prd_[A-Za-z0-9]{1,64}$/;
 
 /** At most this many picks (eight ranked, then late finds), and this many characters in each of the taf's lines. */

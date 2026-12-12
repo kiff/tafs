@@ -438,7 +438,7 @@
                 "read_id": {
                   "type": "string",
                   "pattern": "^prd_[A-Za-z0-9]{1,64}$",
-                  "description": "The id browse_product gave for the page read."
+                  "description": "The id of a product read planque kept, whichever of the taf's tools read it (today browse_product)."
                 },
                 "rank": {
                   "type": "integer",
