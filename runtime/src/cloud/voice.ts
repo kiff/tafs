@@ -305,6 +305,17 @@ export function voiceTurnsRead(config: Pick<VoiceConfig, "turnBuilds">, app: App
   return !!config.turnBuilds && appBuildOK({ minBuilds: config.turnBuilds }, app);
 }
 
+/**
+ * The build this app must update to for Talk, as TAFS_VOICE_MIN_BUILDS names it for its platform ("190", "1.2.14"), so a
+ * refusal says what to install: undefined when no limit is set, the app's build is enough, or its platform isn't named
+ * (no build of it gets Talk, so none is named).
+ */
+export function minBuildFor(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild | undefined): string | undefined {
+  if (!config.minBuilds || appBuildOK(config, app)) return undefined;
+  const min = app ? config.minBuilds[app.platform] : undefined;
+  return min ? min.join(".") : undefined;
+}
+
 /** Whether Talk is offered to this app: no limit set, or its platform named and its build at least that platform's. */
 export function appBuildOK(config: Pick<VoiceConfig, "minBuilds">, app: AppBuild | undefined): boolean {
   if (!config.minBuilds) return true;
@@ -353,10 +364,15 @@ const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
  * person to use, and the account's voice minutes for today not used up. Consent is the app's first-use sheet; plan,
  * credits and an open call are KIFF's answer at the tap, in its own words.
  */
-export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date, app?: AppBuild): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
+export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean, now: Date, app?: AppBuild): Promise<{ available: true } | { available: false; why: VoiceWhyNot; min_build?: string }> {
   if (!deps || !deps.kiff || me.voice) return { available: false, why: "off" };
   const config = await deps.config();
-  if (!voiceOn(config, me.tenantID, me.accountKind) || !appBuildOK(config, app) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  // Off for this build only: `off` as before, so no app's codes change, with the build that has Talk beside it.
+  if (!appBuildOK(config, app)) {
+    const min = minBuildFor(config, app);
+    return { available: false, why: "off", ...(min ? { min_build: min } : {}) };
+  }
   if (coach) return { available: false, why: "coach" };
   if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
   if (!usable) return { available: false, why: "not_shared" };
@@ -367,8 +383,12 @@ export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, t
 /** GET /v1/me/voice: whether calls are on for the account, the person's consent, and the words in force. */
 export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string, app?: AppBuild) {
   const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
+  const on = voiceOn(config, me.tenantID, me.accountKind);
+  const min = on ? minBuildFor(config, app) : undefined;
   return {
-    on: voiceOn(config, me.tenantID, me.accountKind) && appBuildOK(config, app),
+    on: on && appBuildOK(config, app),
+    // Calls are on for the account but not for this build: the build that has them, so the app can say to update.
+    ...(min ? { min_build: min } : {}),
     consent: inForce(consent) ? { version: consent!.version, given_at: consent!.given_at } : null,
     version_in_force: VOICE_CONSENT_VERSION,
     words: voiceConsentWords(lang),
@@ -512,7 +532,10 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
   if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
-  if (!appBuildOK(config, input.app)) throw new VoiceRefusal(403, "voice_app_update", "update the app to call your taf");
+  if (!appBuildOK(config, input.app)) {
+    const min = minBuildFor(config, input.app);
+    throw new VoiceRefusal(403, "voice_app_update", min ? `update the app to build ${min} or later to call your taf` : "update the app to call your taf", min ? { min_build: min } : undefined);
+  }
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });

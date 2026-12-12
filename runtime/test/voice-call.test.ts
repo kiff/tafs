@@ -1642,6 +1642,36 @@ describe("Talk from a minimum app build (TAFS_VOICE_MIN_BUILDS)", () => {
     }
   });
 
+  // The limits audit, row 15: an old build's refusal named no build, so nobody knew what to install.
+  it("names the build that has Talk wherever an older one is refused, and none where no build of it has Talk", async () => {
+    const w = world({ minBuilds: MIN });
+    await w.allow();
+    const reads = async (v: ReturnType<typeof world>, headers: Record<string, string>) => {
+      const flag = (await v.call("GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers })).body.voice;
+      const me = (await v.call("GET", "/v1/me/voice", { token: "ana", headers })).body;
+      const start = await v.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, headers });
+      if (start.status === 200) await v.end({ call: start.body.call, credential: "" }, { seconds: 0, reason: "hangup" }).catch(() => undefined);
+      return { flag, me, start };
+    };
+    const old = await reads(w, { "X-Tafs-App": "windows/1.2.9" });
+    expect(old.flag).toEqual({ available: false, why: "off", min_build: "1.2.14" });
+    expect(old.me).toMatchObject({ on: false, min_build: "1.2.14" });
+    expect(old.start).toMatchObject({ status: 403, body: { code: "voice_app_update", min_build: "1.2.14", error: "update the app to build 1.2.14 or later to call your taf" } });
+    expect((await reads(w, { "X-Tafs-App": "ios/4399" })).me).toMatchObject({ on: false, min_build: "4400" });
+    // A platform the setting doesn't name, a build that has Talk, or an account whose Talk is off: no build named.
+    for (const r of [await reads(w, { "X-Tafs-App": "ios/4400" }), await reads(w, { "X-Tafs-App": "macos/1" })]) {
+      expect(r.flag.min_build).toBeUndefined();
+      expect(r.me.min_build).toBeUndefined();
+      expect(r.start.body.min_build).toBeUndefined();
+    }
+    const off = world({ on: false, minBuilds: MIN });
+    await off.allow();
+    const offOld = await reads(off, { "X-Tafs-App": "ios/1" });
+    expect(offOld.flag).toEqual({ available: false, why: "off" });
+    expect(offOld.me.min_build).toBeUndefined();
+    expect(offOld.start.body).toMatchObject({ code: "voice_off" });
+  });
+
   it("reads the Mac App Store's app as its own platform, never the iPhone's or the native Mac's floor", async () => {
     expect(appBuildOf("maccatalyst/26", "")).toEqual({ platform: "maccatalyst", build: [26] });
     for (const [min, ok] of [
