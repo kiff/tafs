@@ -544,10 +544,10 @@ object WatchLink {
   const val VOICE_START = PREFIX + "voice-start"
 
   /**
-   * Talk from the wrist (docs/watch-wear.md, Talk) is built and off: the voice impact assessment's flow 5 doesn't name the watch
-   * yet. While it's false, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks.
+   * Talk from the wrist (docs/watch-wear.md, Talk) is on: the voice impact assessment's flow 5 names the watch. While it's false,
+   * the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks.
    */
-  const val TALK = false
+  const val TALK = true
   const val COACH = PREFIX + "coach"
   const val ASK = PREFIX + "ask"
   const val ASKS = PREFIX + "asks"

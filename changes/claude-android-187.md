@@ -1,1 +1,2 @@
 - **Android 1.87.0 (187):** the next internal build. A muted call stays on, the call's voice is louder on the speaker, and TalkBack names the button that makes a call small.
+- **Wear OS 0.4.13 (400,000,018), with Android 187:** Talk from the wrist is on. A call starts only with the phone near, now checked on the phone's side too. 187 also carries the data download's fresh link and its tested rules, and saved sign-ins behind sealed fill's switch.

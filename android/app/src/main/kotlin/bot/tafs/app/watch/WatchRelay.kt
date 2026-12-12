@@ -61,6 +61,11 @@ class WatchRelay(
   private val firstReadWaitMs: Long = FIRST_READ_WAIT_MS,
   /** Talk from the wrist, as [WatchLink.TALK] has it; a test turns it on to read the path it guards. */
   private val talk: Boolean = WatchLink.TALK,
+  /**
+   * Whether the watch that asked is near this phone now (the Data Layer's `isNearby` for its node, read by [WearRelayService]): a call
+   * starts only for a near watch, as the watch itself sends a start only to a near phone. Unknown is not near.
+   */
+  private val near: Boolean = false,
 ) {
   /**
    * [answer], with the phone's account mark for the watch ([AppModel.watchMark]): read before and after, so a reply is never marked
@@ -155,12 +160,14 @@ class WatchRelay(
    * session, by id alone (WatchLink checked them). Nothing is signed: a mark changes no one's power.
    */
   /**
-   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): only while [talk] ([WatchLink.TALK]) is on, and only under this sign-in's
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): only while [talk] ([WatchLink.TALK]) is on, only for a watch [near] this phone, and only under this sign-in's
    * own mark (a start without one is never a person's act on this account). The watch gets that call's ticket alone, never this
    * phone's session or key; tafs cloud's refusal is shown in its own words.
    */
   private suspend fun voiceStart(tafId: String, mark: String?): WatchReply {
     if (!talk) return WatchReply.Failed(Words.Watch.openOnPhone)
+    // A start that came through the cloud's relay of the link, not from a watch near this phone: nothing starts.
+    if (!near) return WatchReply.Failed(Words.Watch.openOnPhone)
     if (mark == null) return WatchReply.SignedOut
     val model = signedIn() ?: return WatchReply.SignedOut
     val started = try {

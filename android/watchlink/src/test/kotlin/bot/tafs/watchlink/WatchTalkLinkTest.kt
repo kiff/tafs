@@ -52,7 +52,7 @@ class WatchTalkLinkTest {
     assertEquals(plain, WatchLink.decodeReply(WatchLink.encodeReply(plain, mark)))
   }
 
-  @Test fun talkIsBuiltAndOff() {
-    assertFalse("the voice impact assessment doesn't name the watch yet", WatchLink.TALK)
+  @Test fun talkIsOn() {
+    assertTrue("the voice impact assessment names the watch", WatchLink.TALK)
   }
 }

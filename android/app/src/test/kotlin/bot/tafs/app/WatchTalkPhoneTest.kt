@@ -106,7 +106,7 @@ class WatchTalkPhoneTest {
     val m = signedIn()
     transport.answer(session, 200, start)
     val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
-    val reply = WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data) as WatchReply.VoiceCall
+    val reply = WatchRelay(model = { m }, now = { now }, talk = true, near = true).answer(path, data) as WatchReply.VoiceCall
     val answer = contract["start"]!!.jsonObject["answer"]!!.jsonObject
     assertEquals(answer["ticket"]!!.jsonPrimitive.content, reply.ticket)
     assertEquals(answer["voice_session"]!!.jsonPrimitive.content, reply.voiceSession)
@@ -119,7 +119,7 @@ class WatchTalkPhoneTest {
     val refused = contract["refused"]!!.jsonArray.map { it.jsonObject }.first { it["code"]!!.jsonPrimitive.content == "voice_open" }
     transport.answer(session, refused["status"]!!.jsonPrimitive.int, refused.toString())
     val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
-    assertEquals(WatchReply.Failed(refused["line"]!!.jsonPrimitive.content), WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data))
+    assertEquals(WatchReply.Failed(refused["line"]!!.jsonPrimitive.content), WatchRelay(model = { m }, now = { now }, talk = true, near = true).answer(path, data))
   }
 
   /** Consent A not given: the watch is told where on the phone it's given (Account's Voice), from tafs cloud's code alone. */
@@ -128,7 +128,7 @@ class WatchTalkPhoneTest {
     val refused = contract["refused"]!!.jsonArray.map { it.jsonObject }.first { it["code"]!!.jsonPrimitive.content == "consent_a" }
     transport.answer(session, refused["status"]!!.jsonPrimitive.int, refused.toString())
     val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
-    val reply = WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data) as WatchReply.Failed
+    val reply = WatchRelay(model = { m }, now = { now }, talk = true, near = true).answer(path, data) as WatchReply.Failed
     assertEquals(bot.tafs.app.model.AppRoute.AccountVoice.pattern, reply.open)
     assertEquals("account/voice", reply.open)
     // And the phone opens it: a route both apps know.
@@ -141,7 +141,17 @@ class WatchTalkPhoneTest {
     val refused = contract["refused"]!!.jsonArray.map { it.jsonObject }.first { it["code"]!!.jsonPrimitive.content == "voice_open" }
     transport.answer(session, refused["status"]!!.jsonPrimitive.int, refused.toString())
     val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
-    assertNull((WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data) as WatchReply.Failed).open)
+    assertNull((WatchRelay(model = { m }, now = { now }, talk = true, near = true).answer(path, data) as WatchReply.Failed).open)
+  }
+
+  /** A start from a watch that isn't near this phone (through the cloud's relay of the link): nothing starts, on the phone's side too. */
+  @Test fun aStartFromAWatchThatIsntNearStartsNothing() = runTest {
+    val m = signedIn()
+    transport.answer(session, 200, start)
+    val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
+    assertEquals(WatchReply.Failed(Words.Watch.openOnPhone), WatchRelay(model = { m }, now = { now }, talk = true, near = false).answer(path, data))
+    assertEquals(WatchReply.Failed(Words.Watch.openOnPhone), WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data))
+    assertEquals(0, starts())
   }
 
   @Test fun whileTalkIsOffThePhoneStartsNoCallForAWatch() = runTest {
@@ -155,20 +165,20 @@ class WatchTalkPhoneTest {
   @Test fun aStartWithoutThisSignInsOwnMarkIsSignedOut() = runTest {
     val m = signedIn()
     transport.answer(session, 200, start)
-    val relay = WatchRelay(model = { m }, now = { now }, talk = true)
+    val relay = WatchRelay(model = { m }, now = { now }, talk = true, near = true)
     val (bare, bareData) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"))
     assertEquals("no mark: never a person's act on this account", WatchReply.SignedOut, relay.answer(bare, bareData))
     val (other, otherData) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), AppModel.newWatchMark())
     assertEquals("another sign-in's mark", WatchReply.SignedOut, relay.answer(other, otherData))
     val (none, noneData) = WatchLink.encode(WatchRequest.VoiceStart(now, "refunds-1"), m.watchMark())
-    assertEquals(WatchReply.SignedOut, WatchRelay(model = { null }, now = { now }, talk = true).answer(none, noneData))
+    assertEquals(WatchReply.SignedOut, WatchRelay(model = { null }, now = { now }, talk = true, near = true).answer(none, noneData))
     assertEquals(0, starts())
   }
 
   @Test fun aTafThePhoneDoesntListStartsNothing() = runTest {
     val m = signedIn()
     val (path, data) = WatchLink.encode(WatchRequest.VoiceStart(now, "taf_unknown"), m.watchMark())
-    assertEquals(WatchReply.Failed(Words.Watch.openOnPhone), WatchRelay(model = { m }, now = { now }, talk = true).answer(path, data))
+    assertEquals(WatchReply.Failed(Words.Watch.openOnPhone), WatchRelay(model = { m }, now = { now }, talk = true, near = true).answer(path, data))
     assertEquals(0, starts())
   }
 }
