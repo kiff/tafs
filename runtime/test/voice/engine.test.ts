@@ -72,11 +72,13 @@ function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceRes
     call, voice, app, audio, sent, ended, logs,
     stops: () => stops,
     finishRun: () => release?.(),
-    /** One spoken turn: its edges, then its words. */
+    /** One spoken turn: its edges, Voice Live's answer to it (created and done, as create_response does), its words. */
     turn(text: string) {
       const item = `item_${++n}`;
       h({ kind: "speech_started" });
       h({ kind: "speech_stopped", item });
+      h({ kind: "response_created", response: `answer_${item}` });
+      h({ kind: "response_done", status: "completed", response: `answer_${item}` });
       h({ kind: "transcript", item, text });
       return item;
     },
@@ -732,4 +734,71 @@ test("the cap never reads back the words a read-back just said", async () => {
   // The quiet after that one read-back drops it, as before.
   await vi.advanceTimersByTimeAsync(5000);
   assert.ok(t.logs.includes("held:dropped:quiet"));
+});
+
+// A taf's answer waiting behind a line that's playing is kept when the person makes a sound ("mm?"), and said once their
+// turn and Voice Live's answer to it are done. Only lines about the moment (a read-back, "didn't catch it") are dropped.
+test("a waiting answer survives the person speaking; only a line about the moment is dropped", async () => {
+  const t = harness({
+    holdLines: true,
+    run: () => [{ event: "answer", data: { text: "Booked for Friday.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }],
+  });
+  t.turn("Book the dentist");
+  t.tool("send_to_taf");
+  // A line is playing when the run's answer comes: the answer waits.
+  t.call.onHeard({ kind: "response_created", response: "r_status" });
+  t.call.onHeard({ kind: "audio", response: "r_status", pcm: Buffer.alloc(4800) });
+  await vi.advanceTimersByTimeAsync(2600);
+  const answered = () => t.said().filter((s) => s.data.includes("Booked for Friday")).length;
+  assert.equal(answered(), 0);
+  // "mm?": the answer is kept through the turn and Voice Live's answer to it.
+  t.call.onHeard({ kind: "speech_started" });
+  t.call.onHeard({ kind: "speech_stopped", item: "mm" });
+  assert.equal(answered(), 0);
+  // The playing line's cancel lands after their turn ended: nothing is open, but Voice Live's answer to it is due.
+  t.call.onHeard({ kind: "response_done", status: "cancelled", response: "r_status" });
+  assert.equal(answered(), 0);
+  t.call.onHeard({ kind: "response_created", response: "answer_mm" });
+  assert.equal(answered(), 0);
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "answer_mm" });
+  assert.equal(answered(), 1);
+  assert.ok(!t.logs.includes("line:dropped"));
+});
+
+test("lines whose responses never come are each said after sayWaitMs, one after another", async () => {
+  const t = harness({ holdLines: true });
+  const speak = (i: string) => (t.call as unknown as { speak(i: string): void }).speak(i);
+  // Two lines wait behind a response whose end never comes.
+  t.call.onHeard({ kind: "response_created", response: "r_lost" });
+  speak("one");
+  speak("two");
+  assert.equal(t.said().length, 0);
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.deepEqual(t.said().map((x) => x.instructions), ["one"]);
+  // The first line's own response never comes either: the timer goes on, and the second follows.
+  await vi.advanceTimersByTimeAsync(5100);
+  assert.deepEqual(t.said().map((x) => x.instructions), ["one", "two"]);
+});
+
+// The person speaking after a read-back clears its quiet timer. With nothing new held, the cap then reads back again:
+// a stale timer handle mustn't make it think the read-back's answer is still awaited, or the hold would wait for ever.
+test("after the person speaks over a read-back, the cap reads back again", async () => {
+  const t = harness({ run: () => [] });
+  t.turn("So about the invoice");
+  t.tool("wait_for_more", { soFar: "the invoice" });
+  for (let i = 0; i < 8; i++) {
+    await vi.advanceTimersByTimeAsync(6000);
+    t.turn(`and part ${i}`);
+    t.tool("wait_for_more", { soFar: "the invoice" });
+  }
+  await vi.advanceTimersByTimeAsync(7100);
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 1);
+  // A sound with no words: the read-back's quiet timer is cleared, nothing new is held.
+  t.call.onHeard({ kind: "speech_started" });
+  t.call.onHeard({ kind: "speech_stopped", item: "noise" });
+  t.call.onHeard({ kind: "transcript", item: "noise", text: "" });
+  await vi.advanceTimersByTimeAsync(5000);
+  assert.ok(!t.logs.includes("held:cap:already_read"));
+  assert.ok(t.logs.includes("held:cap"));
+  assert.equal(t.logs.filter((l) => l === "held:read_back").length, 2);
 });

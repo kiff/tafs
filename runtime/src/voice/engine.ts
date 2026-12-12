@@ -189,8 +189,10 @@ export class VoiceCall {
   private linesSent = 0;
   private latestResponse = "";
   private replaced = new Set<string>();
-  private lines: LiveEvent[] = [];
+  private lines: { line: LiveEvent; moment: boolean; overTurn: boolean }[] = [];
   private linesTimer?: NodeJS.Timeout;
+  /** The person's turn has ended and Voice Live's answer to it hasn't been created yet: lines wait for it. */
+  private turnAnswerDue = false;
   private speakEndTimer?: NodeJS.Timeout;
   private lastStatusAt = 0;
   private pendingStatus: string | null = null;
@@ -236,19 +238,32 @@ export class VoiceCall {
     return "listening";
   }
   /**
-   * A line the voice says. While an answer is in progress it waits for that answer's end (at most sayWaitMs), so two
-   * answers are never spoken at once; the person speaking first drops it (heardSpeech).
+   * A line the voice says. While an answer is in progress, or the person is talking, or Voice Live's answer to their
+   * turn is due, it waits (each wait at most sayWaitMs), so two answers are never spoken at once. A line about the
+   * moment (`moment`: a nudge, a read-back, "didn't catch it", a status step) is dropped when the person speaks; any
+   * other (the taf's answer, an approval, a result) is kept and said once their turn and its answer are done.
+   * `overTurn`: the engine already waited for a turn that doesn't end (its words never came, or the hold's cap waited
+   * for it), so the line doesn't wait for that turn again, only for an answer in progress.
    */
-  private speak(instructions: string, data?: string | null) {
+  private speak(instructions: string, data?: string | null, moment = false, overTurn = false) {
     if (this.ended) return;
     const line = say(instructions, data);
-    if (this.openResponses + this.linesSent === 0 && this.lines.length === 0) return this.sendLine(line);
-    this.lines.push(line);
+    if (!this.linesBusy(overTurn) && this.lines.length === 0) return this.sendLine(line);
+    this.lines.push({ line, moment, overTurn });
     this.log("line:waits");
-    this.linesTimer ??= setTimeout(() => {
+    this.armLines();
+  }
+  private linesBusy(overTurn = false): boolean {
+    return this.openResponses + this.linesSent > 0 || (!overTurn && (this.speechLive || this.turnAnswerDue));
+  }
+  /** At most sayWaitMs for what a line waits on: past it, a response or a turn's answer that never came is let go. */
+  private armLines() {
+    if (this.linesTimer || !this.lines.length) return;
+    this.linesTimer = setTimeout(() => {
       this.linesTimer = undefined;
       this.openResponses = 0;
       this.linesSent = 0;
+      this.turnAnswerDue = false;
       this.nextLine();
     }, this.T.sayWaitMs);
   }
@@ -258,14 +273,19 @@ export class VoiceCall {
   }
   /** The next waiting line, once no answer is in progress. */
   private nextLine() {
-    if (this.ended || this.openResponses + this.linesSent > 0) return;
-    const line = this.lines.shift();
-    if (!this.lines.length) clearTimeout(this.linesTimer), (this.linesTimer = undefined);
-    if (line) this.sendLine(line);
+    const head = this.lines[0];
+    if (this.ended || !head) return;
+    if (this.linesBusy(head.overTurn)) return this.armLines();
+    const next = this.lines.shift();
+    clearTimeout(this.linesTimer);
+    this.linesTimer = undefined;
+    if (next) this.sendLine(next.line);
+    this.armLines();
   }
   /** A new response replaces the one before it: the earlier one's audio stops and never plays after it. */
   private responseCreated(id?: string) {
     if (this.linesSent > 0) this.linesSent--;
+    else this.turnAnswerDue = false;
     this.openResponses++;
     if (!id) return;
     if (this.latestResponse && this.latestResponse !== id) {
@@ -339,10 +359,8 @@ export class VoiceCall {
         // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
         if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
         if (this.speaking) this.voiceCleared();
-        if (this.lines.length) this.log("line:dropped");
-        this.lines = [];
-        clearTimeout(this.linesTimer);
-        this.linesTimer = undefined;
+        if (this.lines.some((l) => l.moment)) this.log("line:dropped");
+        this.lines = this.lines.filter((l) => !l.moment);
         // Anything they say answers a nudge.
         this.nudgedAt = 0;
         this.idle();
@@ -352,6 +370,9 @@ export class VoiceCall {
         break;
       case "speech_stopped": {
         this.speechLive = false;
+        // Voice Live answers the turn on its own: a kept line waits for that answer, then is said.
+        this.turnAnswerDue = true;
+        this.armLines();
         this.idle();
         this.items.push({ id: h.item || randomUUID(), transcript: null, stoppedAt: this.now() });
         if (this.window) Object.assign(this.window, { answering: true, answerStarted: false });
@@ -473,6 +494,8 @@ export class VoiceCall {
     const seconds = Math.round(quietMs / 1000);
     this.speak(
       `The person has said nothing for ${seconds} seconds. In their language, warmly and in a few words, ask whether they'd like to go on with the call. Don't end it and don't say it will end.`,
+      null,
+      true,
     );
   }
 
@@ -579,7 +602,7 @@ export class VoiceCall {
       ? `nothing sent yet. Together the person has said: "${forVoice(together)}". If that, as a whole, asks for something, call send_to_taf now; otherwise say nothing and keep listening`
       : "nothing sent; say nothing and keep listening");
   }
-  private readBack() {
+  private readBack(overTurn = false) {
     const h = this.held;
     if (!h || this.run || this.window) return;
     this.log("held:read_back");
@@ -588,6 +611,8 @@ export class VoiceCall {
     this.speak(
       "The person has gone quiet. In their language, read back in a few words what they've said so far, from the note below, then ask what they'd like done.",
       note ? `<so_far>${note}</so_far>` : null,
+      true,
+      overTurn,
     );
     h.afterReadBack = setTimeout(() => this.dropHeld("quiet"), this.T.nudgeMs + 3000);
   }
@@ -617,7 +642,7 @@ export class VoiceCall {
     clearTimeout(h.afterReadBack);
     h.afterReadBack = undefined;
     h.firstAt = this.now();
-    this.readBack();
+    this.readBack(true);
   }
   private dropHeld(why: "too_long" | "quiet" | "stop") {
     const h = this.held;
@@ -628,7 +653,7 @@ export class VoiceCall {
     this.lastReplyAt = this.now();
     this.log(`held:dropped:${why}`);
     this.setState(this.restState());
-    if (why !== "stop") this.speak("In the person's language, say only: I didn't catch a request.");
+    if (why !== "stop") this.speak("In the person's language, say only: I didn't catch a request.", null, true);
   }
   private keepHeld() {
     const h = this.held!;
@@ -652,7 +677,7 @@ export class VoiceCall {
     if (!items.length) {
       this.log("not_sent:no_new_turn");
       this.answerTool(call, "not_sent", "only something the person says now is sent");
-      return this.speak("Say only, in at most five words, that you didn't catch a new request.");
+      return this.speak("Say only, in at most five words, that you didn't catch a new request.", null, true);
     }
     for (const it of items) it.sent = true;
     if (this.held) [this.held.nudge, this.held.afterReadBack, this.held.cap].forEach((t) => clearTimeout(t));
@@ -661,7 +686,7 @@ export class VoiceCall {
     if (this.ended) return;
     if (!words) {
       this.answerTool(call, "not_sent", "no request heard");
-      return this.speak("Say only, in at most five words, that you didn't catch it.");
+      return this.speak("Say only, in at most five words, that you didn't catch it.", null, true);
     }
     this.answerTool(call, "accepted", "the page sends it in 2.5 s unless the person says stop; say nothing now");
     this.openWindow(words, items[items.length - 1]!.id);
@@ -701,6 +726,8 @@ export class VoiceCall {
       return this.speak(
         "The person was still talking and their last words weren't caught, so nothing was sent. In their language, read back in a few words what they asked, from the note below, and ask them to say it again in full.",
         `<so_far>${forVoice(w.words)}</so_far>`,
+        true,
+        true,
       );
     }
     if (w.answering) {
@@ -712,6 +739,7 @@ export class VoiceCall {
       return this.speak(
         "Nothing was sent. In the person's language, read back in a few words what they asked, from the note below, and ask them to say it again in full.",
         `<so_far>${forVoice(w.words)}</so_far>`,
+        true,
       );
     }
     this.window = null;
@@ -870,7 +898,7 @@ export class VoiceCall {
     if (!words || this.speaking || !this.run || this.now() - this.lastStatusAt < this.T.statusEveryMs) return;
     this.pendingStatus = null;
     this.lastStatusAt = this.now();
-    this.speak("Tell the person in at most six words what the taf is doing now, from the quoted step.", `<taf_step>${words}</taf_step>`);
+    this.speak("Tell the person in at most six words what the taf is doing now, from the quoted step.", `<taf_step>${words}</taf_step>`, true);
   }
 
   // ---- the taf's results: offered, then heard on request ----

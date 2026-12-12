@@ -286,9 +286,12 @@ speech model's languages, and the Speech to text locales):
      record ran out is refused and renews nothing. Each extend renews KIFF's voice session to the same bound.
    - **One answer at a time.** The relay's own lines (a read-back, a status, an answer read out) are out-of-band
      responses, and Voice Live answers the person on its own: the relay keeps them from overlapping. A line asked for
-     while an answer is in progress waits for its end (`TIMING.sayWaitMs`, 5 s at most); the person speaking drops a
-     waiting line, and cancels by its id the one playing. A newer response replaces an older one: the older is
-     cancelled, the app flushes it, and its audio never plays again.
+     while an answer is in progress, or while the person is talking and Voice Live's answer to their turn is due, waits
+     (each wait `TIMING.sayWaitMs`, 5 s at most). The person speaking cancels by its id the line playing, and drops a
+     waiting line about the moment (a nudge, a read-back, "didn't catch it", a status step); any other (the taf's
+     answer, an approval, a result) is kept and said once their turn and its answer are done. A line the engine says
+     over a turn that never ends (its words never came, the cap's read-back) doesn't wait for that turn again. A newer
+     response replaces an older one: the older is cancelled, the app flushes it, and its audio never plays again.
    - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
      sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as
      before.
