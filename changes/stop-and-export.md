@@ -1,1 +1,2 @@
 - **One more of Coach's real asks replayed with no model** (tafs cloud): "stop that taf right now" while nothing of it runs, answered from the account's state with nothing stopped or paused unasked ([contracts/coach-replays](../contracts/coach-replays)).
+- **Export my chats past its cap says why, in the person's language** (tafs cloud): more than 1,000 chats with one taf answers `export_too_many_chats` with its own line ("You have too many chats with one taf to export at once. Support can help you export them."), so no app says to check the connection.
