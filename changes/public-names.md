@@ -1,0 +1,1 @@
+- **The public-text check holds the one list of names every public repo shares** (scripts): "from" and any working lane's name is found in code, paths and a pull request's text, the service's own name in a pull request's text only.
