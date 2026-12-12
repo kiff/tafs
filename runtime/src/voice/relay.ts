@@ -144,13 +144,21 @@ export const openVoiceLive: OpenVoice = (url, token, on) =>
     };
   });
 
-function parseHello(f: Frame): { ticket: string; voice_session: string } | null {
+/**
+ * The relay's messages an app gets only when its hello lists them in `reads`: every app installed before them ends the
+ * call on a type it doesn't know, so they never reach an app that didn't say it reads them. The voice still says what
+ * they show. A name the relay doesn't send this way is ignored.
+ */
+export const OPT_IN_TO_APP: ReadonlySet<string> = new Set(["nudge", "minutes", "low_credit"]);
+
+function parseHello(f: Frame): { ticket: string; voice_session: string; reads: Set<string> } | null {
   if (f.kind !== "text" || f.text.length > 8192) return null;
   try {
     const j = JSON.parse(f.text) as Record<string, unknown>;
     if (j.type !== "hello" || typeof j.ticket !== "string" || typeof j.voice_session !== "string") return null;
     if (!j.ticket || j.ticket.length > 512 || !j.voice_session || j.voice_session.length > 4096) return null;
-    return { ticket: j.ticket, voice_session: j.voice_session };
+    const reads = new Set(Array.isArray(j.reads) ? j.reads.filter((x): x is string => typeof x === "string" && OPT_IN_TO_APP.has(x)) : []);
+    return { ticket: j.ticket, voice_session: j.voice_session, reads };
   } catch {
     return null;
   }
@@ -186,6 +194,8 @@ export class RelayCall {
   private factsAt = Date.now();
   private ended = false;
   private hello = false;
+  /** The opt-in messages the app's hello said it reads (OPT_IN_TO_APP). */
+  private reads = new Set<string>();
   /** Frees the wait for Voice Live's session, also when the call ends first. */
   private ready: () => void = () => undefined;
 
@@ -199,6 +209,8 @@ export class RelayCall {
     this.d.log?.({ ...(this.call ? { call: this.call.call } : {}), ...fields });
   }
   private toApp(m: ToApp) {
+    // An app that didn't list it in its hello would end the call on it (OPT_IN_TO_APP).
+    if (OPT_IN_TO_APP.has(m.type) && !this.reads.has(m.type)) return;
     if (!this.app.closed) this.app.sendText(JSON.stringify(m));
   }
   /** Before a call exists: the socket closes, and nothing reaches Azure. */
@@ -219,6 +231,7 @@ export class RelayCall {
       const h = parseHello(f);
       if (!h) return this.refuse("hello_shape");
       this.hello = true;
+      this.reads = h.reads;
       void this.begin(h.ticket, h.voice_session);
       return;
     }

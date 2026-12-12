@@ -304,7 +304,10 @@ speech model's languages, and the Speech to text locales):
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
      ends as `credits`.
-   - **Drawn as well as said** (the call-stays-alive design): the relay tells the app `{type: nudge, on: true}` when the
+   - **Drawn as well as said** (the call-stays-alive design), only to an app that asks: every app installed before these
+    messages ends a call on a type it doesn't know, so the relay sends `nudge`, `low_credit` and `minutes` only when the
+    app's hello lists them in `reads` (`{type: hello, ticket, voice_session, reads: ["nudge", "minutes", "low_credit"]}`;
+    other names are ignored, and a relay from before them ignores the field). An app without it still hears them. The relay tells the app `{type: nudge, on: true}` when the
      voice asks whether to go on, and `on: false` once it's answered (anything heard, something going on, or the app's
      `{type: keep_going}`); the app's `{type: reminders_off}` ("Don't ask again this call") is the voice's own tool. The
      low-credit line comes once as `{type: low_credit, left_seconds, credits_per_minute}`; the app counts it down, and
