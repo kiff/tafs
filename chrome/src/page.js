@@ -1448,6 +1448,10 @@
       if (!got.expected) return { ok: false, code: got.code };
       expected = got.expected;
     }
+    // A form the page's own constraints refuse (a date before its min, a number over its max, a required field left empty) is
+    // never sent: the browser stops its submit. The act says so (form_invalid) rather than come back done with nothing sent.
+    if (a.kind === "click" && el.form && formSubmits(el) && !passesValidation(el.form, el, null)) return { ok: false, code: "form_invalid" };
+    if (typedEnter(el, a) && el.form && !passesValidation(el.form, defaultButton(el.form), el)) return { ok: false, code: "form_invalid" };
     const watch = expected ? watchSubmit(a.form, expected) : null;
     try {
       const done = actOn(el, kind, a);
@@ -1531,6 +1535,20 @@
     const now = entriesOf(seen.form, seen.submitter);
     if (!now || shapeOf(now) !== shapeOf(seen.entries) || now.some((e, i) => e.el !== seen.entries[i].el)) return { code: "form_mismatch" };
     return { expected: { form: seen.form, submitter: seen.submitter, method: seen.method, action: seen.action, body: urlencoded(entries), shape: shapeOf(seen.entries), els: seen.entries.map((e) => e.el) } };
+  }
+
+  /**
+   * Whether [form] submitted by [submitter] passes the browser's own validation, read without an event: each field's `validity`,
+   * as an interactive submit reads it, and nothing when the form says `novalidate` or its submitter `formnovalidate`. [typing], the
+   * field the act itself types into, is left out: its value isn't set yet.
+   */
+  function passesValidation(form, submitter, typing) {
+    if (form.noValidate || (submitter && submitter.formNoValidate)) return true;
+    for (const f of Array.from(FORM_GETS.elements.call(form))) {
+      if (f === typing || !f.willValidate) continue;
+      if (!f.validity.valid) return false;
+    }
+    return true;
   }
 
   /**
