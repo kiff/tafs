@@ -116,7 +116,7 @@ export async function readCredits(token: string, previous: boolean, doFetch: Fet
 export function ownCreditsLine(k: KIFFCredits, taf: { id: string; kiffAgent: string }, weekOne?: { credits: number; month: number }): string {
   let c = 0, r = 0;
   for (const a of k.by_agent) {
-    if (a.runtime_agent !== taf.id && a.agent !== taf.kiffAgent) continue;
+    if (!a || typeof a !== "object" || (a.runtime_agent !== taf.id && a.agent !== taf.kiffAgent)) continue;
     c += count(a.credits);
     r += count(a.runs);
   }

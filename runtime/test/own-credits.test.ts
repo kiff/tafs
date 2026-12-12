@@ -114,6 +114,18 @@ describe("a taf's message carries its own credit use", () => {
     expect(w.credits).toBe(3);
   });
 
+  it("never fails the message on an answer it can't use: a row that isn't one, or an access read that throws", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    w.creditsAnswer = { ...CREDITS, by_agent: [null, "x", ...CREDITS.by_agent] };
+    expect(await stream(w, RAE)).toBe(200);
+    expect(last(w)).toContain(`${USAGE} Your own credit use, as tafs cloud counts it: 627 credits over 22 runs`);
+    forgetOwnCredits();
+    w.creditsAnswer = { ...CREDITS, by_agent: [{ get agent(): string { throw new Error("bad row"); } }] };
+    expect(await stream(w, RAE)).toBe(200);
+    expect(last(w)).not.toContain(USAGE);
+  });
+
   it("is read once for five minutes per person and taf", async () => {
     const w = await world();
     vi.spyOn(console, "log").mockImplementation(() => undefined);

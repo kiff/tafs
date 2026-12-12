@@ -9922,8 +9922,8 @@ export function forgetOwnCredits(): void {
 /**
  * A taf's own credit use for its next message (credits.ts ownCreditsLine): the period's credits read from KIFF with the
  * person's own session, and only when Plan & usage shows them that taf (listable), with its week-one figures when kept.
- * Never for Coach or an API key. A read that fails or is late gives no line, and isn't kept, so the next message tries
- * again; a read is kept 5 minutes per person and taf, as one message after another shouldn't each ask KIFF.
+ * Never for Coach or an API key. A read that fails, is late or answers what can't be used gives no line, and isn't kept,
+ * so the next message tries again: it never stops the message; a read is kept 5 minutes per person and taf, as one message after another shouldn't each ask KIFF.
  */
 async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<string | undefined> {
   if (taf.job === SETUP_JOB || me.apiKey || taf.removing) return undefined;
@@ -9932,13 +9932,18 @@ async function ownCredits(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
   const kept = ownCreditsKept.get(key);
   if (kept && now - kept.at < OWN_CREDITS_KEPT_MS) return kept.line;
   const token = bearer(event);
-  const read = await within(Promise.all([readCredits(token, false, deps.fetch, deps.kiffBase), readAccess(token, deps.fetch, deps.kiffBase)]), OWN_CREDITS_MS).catch(() => undefined);
-  if (!read) return undefined;
-  const [k, access] = read;
-  const line = listable(access, taf.kiffAgent) ? ownCreditsLine(k, taf, taf.weekOne) : undefined;
-  if (ownCreditsKept.size > 1000) ownCreditsKept.clear();
-  ownCreditsKept.set(key, { at: now, line });
-  return line;
+  // A usage line never stops a message: whatever KIFF answers, a read or an answer that can't be used gives no line.
+  try {
+    const read = await within(Promise.all([readCredits(token, false, deps.fetch, deps.kiffBase), readAccess(token, deps.fetch, deps.kiffBase)]), OWN_CREDITS_MS);
+    if (!read) return undefined;
+    const [k, access] = read;
+    const line = listable(access, taf.kiffAgent) ? ownCreditsLine(k, taf, taf.weekOne) : undefined;
+    if (ownCreditsKept.size > 1000) ownCreditsKept.clear();
+    ownCreditsKept.set(key, { at: now, line });
+    return line;
+  } catch {
+    return undefined;
+  }
 }
 
 /** The person's next message in a chat, sent by tafs cloud with their session: Coach's unread lines go with it. */
