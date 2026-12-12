@@ -20,7 +20,7 @@ import { whereToSay } from "./where.js";
  *   words, whether they'd like to go on (a nudge); 30 s more with no answer ends the call as quiet. While the app says
  *   it's muted, the nudge waits 5 minutes from the mute instead. Anything the person says keeps the call. If they ask
  *   for no more reminders, the voice calls reminders_off: no nudge comes again in the call, and only 3 minutes of
- *   complete quiet end it. A call has no length of its own: its credits end it (the relay's).
+ *   complete quiet end it (muted, counted from 5 minutes after the mute). A call has no length of its own: its credits end it (the relay's).
  * - When the account's credits pay for under 2 more minutes and no more can be held, the voice is told so once, with
  *   the minutes and the rate, and tells the person in its own words.
  * Nothing here logs what anyone said.
@@ -468,7 +468,10 @@ export class VoiceCall {
       } else {
         this.lowCredit();
         if (this.remindersOff) {
-          if (now - this.quietSince >= this.T.quietFloorMs) {
+          // Muted, the floor's quiet counts from mutedQuietMs after the mute, as the nudge's does: a person who muted to
+          // talk to someone in the room isn't cut sooner for having waved the reminders off.
+          const from = this.muted ? Math.max(this.quietSince, this.mutedSince + this.T.mutedQuietMs) : this.quietSince;
+          if (now - from >= this.T.quietFloorMs) {
             this.log("ended:quiet:floor");
             return this.d.end("quiet");
           }

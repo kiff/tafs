@@ -479,6 +479,32 @@ test("reminders_off: no nudge comes again in the call, and only 3 minutes of com
   assert.ok(t.logs.includes("ended:quiet:floor"));
 });
 
+test("reminders off and muted: the 3 minutes of quiet count from 5 minutes after the mute", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.turn("Stop asking me if I'm still here");
+  t.tool("reminders_off");
+  t.call.appMute(true);
+  // The edge: no end at 7 minutes 59 from the mute, the end at 8 (5 muted, then 3 of quiet).
+  await vi.advanceTimersByTimeAsync(8 * 60000 - 1000);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(1300);
+  assert.deepEqual(t.ended, ["quiet"]);
+  assert.ok(t.logs.includes("ended:quiet:floor"));
+  // Unmuted again, the 3 minutes count from the unmute.
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  u.turn("Don't ask me again");
+  u.tool("reminders_off");
+  u.call.appMute(true);
+  await vi.advanceTimersByTimeAsync(60000);
+  u.call.appMute(false);
+  await vi.advanceTimersByTimeAsync(3 * 60000 - 1000);
+  assert.deepEqual(u.ended, []);
+  await vi.advanceTimersByTimeAsync(1300);
+  assert.deepEqual(u.ended, ["quiet"]);
+});
+
 test("low credits with no more to hold: the voice is told once, at a pause, with the minutes and the rate; with more to hold, never", async () => {
   const t = harness({ run: () => [] });
   await t.call.start();
