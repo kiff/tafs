@@ -96,6 +96,8 @@ kotlin {
 
 dependencies {
   implementation(project(":watchlink"))
+  // Talk from the wrist (docs/watch-wear.md, Talk): the phone's own call session, carried on the watch.
+  implementation(project(":voice"))
 
   val composeBom = platform(libs.androidx.compose.bom)
   implementation(composeBom)
