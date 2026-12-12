@@ -1616,9 +1616,11 @@
     <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
     <string name="export_download_kept">Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.</string>
     <string name="export_download_leave">Puteți părăsi acest ecran. Când e gata, îl găsiți aici.</string>
+    <string name="export_download_not_saved">Datele dvs. nu au fost salvate: acest dispozitiv (%1$s) nu a putut salva fișierul. Eliberați spațiu sau alegeți altă locație, apoi încercați din nou.</string>
     <string name="export_download_preparing">Se pregătesc datele…</string>
     <string name="export_download_ready">Gata · %1$s</string>
     <string name="export_download_row">Descărcați datele mele</string>
+    <string name="export_download_stopped">Datele dvs. nu au fost descărcate. Verificați conexiunea și încercați din nou.</string>
     <string name="export_kiff_export">Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$s.</string>
     <string name="export_not_exported">Conversațiile dvs. nu au fost exportate. %1$s</string>
     <string name="export_not_offered">Fișierele nu au putut fi salvate pe acest telefon. Eliberați spațiu, apoi încercați din nou.</string>

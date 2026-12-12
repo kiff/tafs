@@ -388081,6 +388081,269 @@
         }
       }
     },
+    "export.download_not_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم حفظ بياناتك: تعذّر على هذا الجهاز (%1$@) حفظ الملف. حرّر بعض المساحة أو اختر مكانًا آخر، ثم حاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınız saxlanılmadı: bu %1$@ faylı saxlaya bilmədi. Bir az yer boşaldın və ya başqa yer seçin, sonra yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данните ви не бяха запазени: този %1$@ не можа да запази файла. Освободете място или изберете друго местоположение и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা সংরক্ষিত হয়নি: এই %1$@ ফাইলটি সংরক্ষণ করতে পারেনি। কিছু জায়গা খালি করুন বা অন্য কোনো জায়গা বেছে নিন, তারপর আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'han desat les teves dades: aquest dispositiu (%1$@) no ha pogut desar el fitxer. Allibera una mica d'espai o tria una altra ubicació i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše data se neuložila: tento %1$@ nemohl uložit soubor. Uvolněte místo nebo vyberte jiné umístění a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten wurden nicht gespeichert: Dieses %1$@ konnte die Datei nicht speichern. Schaffe etwas Platz oder wähle einen anderen Ort und versuch es dann erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data wasn't saved: this %1$@ couldn't save the file. Free up some space or choose another place, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos no se guardaron: este %1$@ no pudo guardar el archivo. Libera espacio o elige otra ubicación y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu andmeid ei salvestatud: see %1$@ ei saanud faili salvestada. Vabasta ruumi või vali muu asukoht ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données n'ont pas été enregistrées : %2$@ n'a pas pu enregistrer le fichier. Libérez de l'espace ou choisissez un autre emplacement, puis réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים שלך לא נשמרו: ההתקן הזה (%1$@) לא הצליח לשמור את הקובץ. יש לפנות קצת מקום או לבחור מיקום אחר ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा सहेजा नहीं गया: यह %1$@ फ़ाइल सहेज नहीं सका। थोड़ी जगह खाली करें या कोई दूसरी जगह चुनें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu spremljeni: ovaj uređaj (%1$@) nije mogao spremiti datoteku. Oslobodite malo prostora ili odaberite drugo mjesto pa pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az adataid nem lettek mentve: ez az eszköz (%1$@) nem tudta menteni a fájlt. Szabadíts fel helyet, vagy válassz másik mentési helyet, majd próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր տվյալները չպահվեցին․ այս սարքը (%1$@) չկարողացավ պահել ֆայլը։ Ազատեք տեղ կամ ընտրեք այլ վայր, ապա նորից փորձեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda tidak tersimpan: %1$@ ini tidak dapat menyimpan file. Kosongkan sedikit ruang atau pilih tempat lain, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati non sono stati salvati: questo %1$@ non è riuscito a salvare il file. Libera un po' di spazio o scegli un'altra posizione, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データは保存されませんでした：この%1$@にファイルを保存できませんでした。空き容量を増やすか別の保存先を選んでから、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემები არ შეინახა: ამ მოწყობილობამ (%1$@) ფაილი ვერ შეინახა. გაათავისუფლეთ ადგილი ან აირჩიეთ სხვა მდებარეობა და სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទិន្នន័យរបស់អ្នកមិនត្រូវបានរក្សាទុកទេ៖ %1$@ នេះមិនអាចរក្សាទុកឯកសារបានទេ។ សូមសម្អាតទំហំទំនេរខ្លះ ឬជ្រើសទីតាំងផ្សេង រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 저장하지 못했습니다: 이 %1$@에서 파일을 저장하지 못했습니다. 공간을 확보하거나 다른 위치를 선택한 후 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ໄດ້ບັນທຶກຂໍ້ມູນຂອງທ່ານ: %1$@ ນີ້ບັນທຶກໄຟລ໌ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ຫຼື ເລືອກບ່ອນອື່ນ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų duomenys neišsaugoti: šis įrenginys (%1$@) negalėjo išsaugoti failo. Atlaisvinkite vietos arba pasirinkite kitą aplanką ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi dati netika saglabāti: šis %1$@ nevarēja saglabāt failu. Atbrīvo vietu vai izvēlies citu atrašanās vietu, tad mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите податоци не се зачувани: овој %1$@ не можеше да ја зачува датотеката. Ослободи малку простор или избери друга локација, па обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг хадгалсангүй: энэ %1$@ файлыг хадгалж чадсангүй. Зай чөлөөлөх эсвэл өөр байршил сонгоод дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा सुरक्षित भएन: यो %1$@ ले फाइल सुरक्षित गर्न सकेन। ठाउँ खाली गर्नुहोस् वा अर्को स्थान छान्नुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens zijn niet opgeslagen: deze %1$@ kon het bestand niet opslaan. Maak wat ruimte vrij of kies een andere plek en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane nie zostały zapisane: ten %1$@ nie mógł zapisać pliku. Zwolnij trochę miejsca albo wybierz inną lokalizację, a potem spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram guardados: este %1$@ não conseguiu guardar o ficheiro. Liberte algum espaço ou escolha outro local e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram salvos: este %1$@ não conseguiu salvar o arquivo. Libere algum espaço ou escolha outro local e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele dvs. nu au fost salvate: acest dispozitiv (%1$@) nu a putut salva fișierul. Eliberați spațiu sau alegeți altă locație, apoi încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše údaje sa neuložili: tento %1$@ nemohol uložiť súbor. Uvoľnite miesto alebo vyberte iné umiestnenie a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podatki niso bili shranjeni: ta %1$@ ni mogel shraniti datoteke. Sprostite nekaj prostora ali izberite drugo mesto in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të dhënat tuaja nuk u ruajtën: kjo pajisje (%1$@) nuk e ruajti dot skedarin. Lironi pak hapësirë ose zgjidhni një vend tjetër, pastaj provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu sačuvani: ovaj uređaj (%1$@) nije mogao sačuvati datoteku. Oslobodite malo prostora ili izaberite drugu lokaciju pa pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้บันทึกข้อมูลของคุณ: %1$@เครื่องนี้บันทึกไฟล์ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือเลือกตำแหน่งอื่น แล้วลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyz saklanmady: bu %1$@ faýly saklap bilmedi. Birneme ýer boşadyň ýa-da başga ýer saýlaň, soňra täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz kaydedilmedi: bu %1$@ dosyayı kaydedemedi. Biraz yer açın veya başka bir konum seçin, sonra tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا محفوظ نہیں ہوا: یہ %1$@ فائل محفوظ نہیں کر سکا۔ کچھ جگہ خالی کریں یا کوئی اور جگہ منتخب کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của bạn chưa được lưu: %1$@ này không thể lưu tệp. Hãy giải phóng bớt dung lượng hoặc chọn vị trí khác rồi thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的資料未儲存：這部%1$@無法儲存檔案。請釋出一些空間或選擇其他位置，然後再試一次。"
+          }
+        }
+      }
+    },
     "export.download_preparing": {
       "extractionState": "manual",
       "localizations": {
@@ -388866,6 +389129,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "下載我的資料"
+          }
+        }
+      }
+    },
+    "export.download_stopped": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم تنزيل بياناتك. تحقق من الاتصال وحاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Məlumatlarınız endirilmədi. Bağlantınızı yoxlayın və yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Данните ви не бяха изтеглени. Проверете връзката си и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ডেটা ডাউনলোড হয়নি। আপনার সংযোগ দেখে আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les teves dades no s'han baixat. Comprova la connexió i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše data se nestáhla. Zkontrolujte připojení a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Daten wurden nicht heruntergeladen. Prüfe deine Verbindung und versuch es erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data didn't download. Check your connection and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos no se descargaron. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu andmeid ei laaditud alla. Kontrolli ühendust ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données n'ont pas été téléchargées. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים שלך לא הורדו. יש לבדוק את החיבור ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका डेटा डाउनलोड नहीं हुआ। अपना कनेक्शन जाँचें और फिर कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu preuzeti. Provjerite vezu i pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az adataid nem töltődtek le. Ellenőrizd a kapcsolatot, és próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր տվյալները չներբեռնվեցին։ Ստուգեք ձեր կապը և փորձեք նորից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda tidak terunduh. Periksa koneksi Anda lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dati non sono stati scaricati. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データはダウンロードされませんでした。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი მონაცემები არ ჩამოიტვირთა. შეამოწმეთ კავშირი და სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទិន្នន័យរបស់អ្នកមិនត្រូវបានទាញយកទេ។ ពិនិត្យការតភ្ជាប់របស់អ្នក រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터를 다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ໄດ້ດາວໂຫຼດຂໍ້ມູນຂອງທ່ານ. ກວດການເຊື່ອມຕໍ່ຂອງທ່ານ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų duomenys neatsisiųsti. Patikrinkite interneto ryšį ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavi dati netika lejupielādēti. Pārbaudi interneta savienojumu un mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твоите податоци не се преземени. Провери ја врската и обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны өгөгдлийг татаж авсангүй. Холболтоо шалгаад дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको डेटा डाउनलोड भएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gegevens zijn niet gedownload. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje dane nie zostały pobrane. Sprawdź swoje połączenie i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram transferidos. Verifique a sua ligação e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os seus dados não foram baixados. Verifique a sua conexão e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele dvs. nu au fost descărcate. Verificați conexiunea și încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše údaje sa nestiahli. Skontrolujte pripojenie a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podatki niso bili preneseni. Preverite povezavo in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të dhënat tuaja nuk u shkarkuan. Kontrolloni lidhjen tuaj dhe provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši podaci nisu preuzeti. Proverite vezu i pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ดาวน์โหลดข้อมูลของคุณ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maglumatlaryňyz ýüklenmedi. Birikmäňizi barlaň we täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verileriniz indirilmedi. Bağlantınızı kontrol edip tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کا ڈیٹا ڈاؤن لوڈ نہیں ہوا۔ اپنا کنکشن جانچیں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu của bạn chưa được tải xuống. Hãy kiểm tra kết nối và thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的資料未下載。請檢查網路連線後再試一次。"
           }
         }
       }
