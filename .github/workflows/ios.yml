@@ -622,6 +622,7 @@ jobs:
               -only-testing:TafsUITests/ListTapUITests \
               -only-testing:TafsUITests/PlanScreenUITests \
               -only-testing:TafsUITests/LanguageSwitchUITests \
+              -only-testing:TafsUITests/VoiceCallSmallUITests/testLeavingTheChatEndsASmallCall \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }
@@ -720,11 +721,17 @@ jobs:
             sleep 3
             prev=0
             ready=""
+            # Settled = three frames in a row alike (two seconds): two alike could still be the tafs list in the half
+            # second before a -screen push (HomeView's openingFirst), which shot the list for the chat.
+            alike=0
             for _ in $(seq 30); do
               xcrun simctl io "$DEVICE_ID" screenshot "$frame" >/dev/null 2>&1
               size=$(wc -c < "$frame")
               if [ "$size" -gt 150000 ] && [ $(( (size - prev) * 200 )) -le "$size" ] && [ $(( (prev - size) * 200 )) -le "$size" ]; then
-                ready=1; break
+                alike=$((alike + 1))
+                [ "$alike" -ge 2 ] && { ready=1; break; }
+              else
+                alike=0
               fi
               prev=$size
               sleep 1
@@ -1058,6 +1065,15 @@ jobs:
             shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             # A call's turns in the taf's chat, beside design/voice-f-mockup's "After the call".
             shoot 11c-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            # The call made small: its bar over the chat, then muted (design/voice-f-mockup, "During the call, made small").
+            shoot 11d-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot 11e-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            # Connect apps with its Browsers (design/ipad-connect-apps-mockup): Pair a Chrome, and the sites under the cloud browser.
+            shoot 9d-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
+            # The cloud browser's sites, scrolled to their end: "and {count} more" under the sixth, then every site once it
+            # opened them in place (connections v2).
+            shoot 9e-connect-apps-sites-more -screenshots YES -browser YES -sitesEnd YES -tab account -screen connect-apps
+            shoot 9f-connect-apps-sites-all -screenshots YES -browser YES -sitesEnd YES -allSites YES -tab account -screen connect-apps
             shoot coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
@@ -1071,6 +1087,9 @@ jobs:
             shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
             shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
             shoot dark-voice-turns -screenshots YES -tab tafs -screen chat -voice YES -turns YES
+            shoot dark-voice-small -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -turns YES
+            shoot dark-voice-muted -screenshots YES -tab tafs -screen chat -voice YES -call YES -small YES -muted YES -turns YES
+            shoot dark-connect-apps-browsers -screenshots YES -browser YES -tab account -screen connect-apps
             shoot dark-coach-talks-first -screenshots YES -tab tafs -screen coach -talksFirst YES
             xcrun simctl ui "$DEVICE_ID" appearance light
             small_pass
