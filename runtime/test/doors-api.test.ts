@@ -108,7 +108,7 @@ describe("a removed api door's requests, deleted by the sweep", () => {
   });
 });
 
-// The request's data fence (qa-kiff's read of the whole door, 12 Dec): a value can't forge a field, a fence line or a
+// The request's data fence (a security read of the whole door, 12 Dec): a value can't forge a field, a fence line or a
 // bidi trick in the run's input, whatever it carries. Only the mail door's fence had a test.
 describe("an API request's data, as its run reads it", () => {
   it("keeps every value on its own field's line, inside the fence, with no control or bidi character", () => {
