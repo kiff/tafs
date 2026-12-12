@@ -4,6 +4,21 @@
   "commerce.compare.price": "가격",
   "commerce.compare.returns": "반품",
   "commerce.compare.shop": "쇼핑몰",
+  "commerce.delivery.days_range": {
+    "other": "{min}~{count}일"
+  },
+  "commerce.delivery.free": "무료 배송",
+  "commerce.delivery.from_days": {
+    "other": "{count}일 이상"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count}일"
+  },
+  "commerce.delivery.rate": "배송: {price}",
+  "commerce.delivery.same_day": "당일",
+  "commerce.delivery.within_days": {
+    "other": "최대 {count}일"
+  },
   "commerce.found": "{count}개",
   "commerce.no_answer": "제때 응답하지 않음",
   "commerce.not_stated": "쇼핑몰에 표시되지 않음",
@@ -17,6 +32,15 @@
   "commerce.price_from": "{price}부터",
   "commerce.price_was": "이전 {price}(쇼핑몰 표시)",
   "commerce.rank": "{rank}위",
+  "commerce.returns.days": {
+    "other": "반품: {count}일"
+  },
+  "commerce.returns.free_days": {
+    "other": "무료 반품: {count}일"
+  },
+  "commerce.returns.free_unlimited": "무료 반품: 언제든지",
+  "commerce.returns.not_permitted": "반품 불가",
+  "commerce.returns.unlimited": "반품: 언제든지",
   "commerce.seller_unstated": "판매자를 밝히지 않은 상점입니다",
   "commerce.shop_late": "{shop}은(는) 제때 응답하지 않아 이 목록에 없습니다.",
   "commerce.show_more": "{count}개 더 보기",

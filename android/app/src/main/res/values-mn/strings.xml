@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Үнэ</string>
     <string name="commerce_compare_returns">Буцаалт</string>
     <string name="commerce_compare_shop">Дэлгүүр</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s өдөр</item>
+        <item quantity="other">%2$s–%1$s өдөр</item>
+    </plurals>
+    <string name="commerce_delivery_free">Үнэгүй хүргэлт</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s өдөр ба түүнээс дээш</item>
+        <item quantity="other">%1$s өдөр ба түүнээс дээш</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s өдөр</item>
+        <item quantity="other">%1$s өдөр</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Хүргэлт: %1$s</string>
+    <string name="commerce_delivery_same_day">Тэр өдөртөө</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Дээд тал нь %1$s өдөр</item>
+        <item quantity="other">Дээд тал нь %1$s өдөр</item>
+    </plurals>
     <string name="commerce_found">Илэрц: %1$s</string>
     <string name="commerce_no_answer">Цагтаа хариу өгөөгүй</string>
     <string name="commerce_not_stated">Дэлгүүр заагаагүй</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">%1$s-с эхлэн</string>
     <string name="commerce_price_was">Өмнө нь %1$s, дэлгүүрийн хэлснээр</string>
     <string name="commerce_rank">№%1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Буцаалт: %1$s өдөр</item>
+        <item quantity="other">Буцаалт: %1$s өдөр</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Үнэгүй буцаалт: %1$s өдөр</item>
+        <item quantity="other">Үнэгүй буцаалт: %1$s өдөр</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Үнэгүй буцаалт: хүссэн үедээ</string>
+    <string name="commerce_returns_not_permitted">Буцаалтгүй</string>
+    <string name="commerce_returns_unlimited">Буцаалт: хүссэн үедээ</string>
     <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
     <string name="commerce_shop_late">%1$s цагтаа хариу өгөөгүй тул энэ жагсаалтад алга.</string>
     <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">Ярих: %1$s</string>
     <string name="voice_bubble_talk">Ярих</string>
     <string name="voice_call_about">Дуу хоолойн тухай</string>
+    <string name="voice_call_audio">Дуу</string>
     <string name="voice_call_bar_label">Дуудлагыг нээх: %1$s</string>
     <string name="voice_call_chat">Чат</string>
     <string name="voice_call_company_limit_reached">Таны компани сарын зарцуулалтын хязгаартаа хүрсэн. Төлбөр тооцоог удирддаг хүн үүнийг нэмэгдүүлж болно.</string>
     <string name="voice_call_connecting">Холбогдож байна…</string>
+    <string name="voice_call_dont_ask_again">Энэ дуудлагад дахин бүү асуу</string>
     <string name="voice_call_end">Дуусгах</string>
     <string name="voice_call_end_call">Дуудлага дуусгах</string>
     <string name="voice_call_ended">Дуудлага дууслаа.</string>
     <string name="voice_call_ended_credits">Дуудлага дууслаа: таны дуут минут, кредит дууссан.</string>
     <string name="voice_call_ended_limit">Дуудлага хугацааны хязгаартаа хүрлээ.</string>
+    <string name="voice_call_keep_going">Үргэлжлүүлэх</string>
     <string name="voice_call_line">Таныг ярьж байх үед таны дуу хоолой болон taf-ын хариултууд tafs cloud-ын дамжуулагчаар дамжин Европын холбоон дахь Microsoft Azure руу очно; дуу хоолойгоор зөвшөөрөх, татгалзах, төлбөр төлөх боломжгүй бөгөөд та үүнийг Бүртгэл хэсгээс унтрааж болно.</string>
     <string name="voice_call_listening">Сонсож байна…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Кредит дуусах дөхөж байна: ойролцоогоор %1$s мин үлдсэн, минутад %2$s. Дуудлага үргэлжилж байна.</item>
+        <item quantity="other">Кредит дуусах дөхөж байна: ойролцоогоор %1$s мин үлдсэн, минутад %2$s. Дуудлага үргэлжилж байна.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Кредит бага · ойролцоогоор %1$s мин үлдсэн</item>
+        <item quantity="other">Кредит бага · ойролцоогоор %1$s мин үлдсэн</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Кредит бага · нэг минутаас бага үлдсэн</string>
     <string name="voice_call_mic_refused">tafs микрофон ашиглах боломжгүй байна. Өөрийн taf-тай ярихын тулд төхөөрөмжийнхөө тохиргоонд зөвшөөрнө үү.</string>
     <string name="voice_call_minimize">Дуудлагыг багасгах</string>
     <string name="voice_call_minutes_left">Энэ сард үлдсэн багтсан минут: %1$s</string>
     <string name="voice_call_mute">Микрофон хаах</string>
     <string name="voice_call_muted">Микрофон хаалттай</string>
+    <string name="voice_call_muted_cant_hear">Микрофон хаалттай · taf таныг сонсохгүй байна</string>
     <string name="voice_call_no_plan">Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу.</string>
     <string name="voice_call_note_label">Дуу хоолойн тэмдэглэл · таны taf руу илгээгдэхгүй</string>
     <string name="voice_call_speaking">Ярьж байна…</string>
+    <string name="voice_call_still_there">Байгаа юу?</string>
+    <string name="voice_call_tap_to_go_on">Үргэлжлүүлэхийн тулд товшино уу</string>
     <string name="voice_call_thinking">Бодож байна…</string>
     <string name="voice_call_unavailable">Дуу яг одоо боломжгүй байна. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="voice_call_unmute">Микрофон нээх</string>

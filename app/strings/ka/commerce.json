@@ -4,6 +4,25 @@
   "commerce.compare.price": "ფასი",
   "commerce.compare.returns": "დაბრუნება",
   "commerce.compare.shop": "მაღაზია",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} დღე",
+    "other": "{min}–{count} დღე"
+  },
+  "commerce.delivery.free": "უფასო მიწოდება",
+  "commerce.delivery.from_days": {
+    "one": "{count} დღე ან მეტი",
+    "other": "{count} დღე ან მეტი"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} დღე",
+    "other": "{count} დღე"
+  },
+  "commerce.delivery.rate": "მიწოდება: {price}",
+  "commerce.delivery.same_day": "იმავე დღეს",
+  "commerce.delivery.within_days": {
+    "one": "მაქს. {count} დღე",
+    "other": "მაქს. {count} დღე"
+  },
   "commerce.found": "შედეგები: {count}",
   "commerce.no_answer": "დროულად არ უპასუხა",
   "commerce.not_stated": "მაღაზიას არ აქვს მითითებული",
@@ -17,6 +36,17 @@
   "commerce.price_from": "{price}-დან",
   "commerce.price_was": "ადრე {price}, მაღაზიის თქმით",
   "commerce.rank": "№{rank}",
+  "commerce.returns.days": {
+    "one": "დაბრუნება: {count} დღე",
+    "other": "დაბრუნება: {count} დღე"
+  },
+  "commerce.returns.free_days": {
+    "one": "უფასო დაბრუნება: {count} დღე",
+    "other": "უფასო დაბრუნება: {count} დღე"
+  },
+  "commerce.returns.free_unlimited": "უფასო დაბრუნება: ნებისმიერ დროს",
+  "commerce.returns.not_permitted": "დაბრუნება შეუძლებელია",
+  "commerce.returns.unlimited": "დაბრუნება: ნებისმიერ დროს",
   "commerce.seller_unstated": "მაღაზიას არ მიუთითებია, ვინ ყიდის ამას",
   "commerce.shop_late": "{shop} დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის.",
   "commerce.show_more": "კიდევ {count}-ის ჩვენება",

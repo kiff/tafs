@@ -1024,6 +1024,29 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Atgriešana</string>
     <string name="commerce_compare_shop">Veikals</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="zero">%2$s–%1$s dienas</item>
+        <item quantity="one">%2$s–%1$s diena</item>
+        <item quantity="other">%2$s–%1$s dienas</item>
+    </plurals>
+    <string name="commerce_delivery_free">Bezmaksas piegāde</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="zero">%1$s dienas vai vairāk</item>
+        <item quantity="one">%1$s diena vai vairāk</item>
+        <item quantity="other">%1$s dienas vai vairāk</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="zero">%1$s dienas</item>
+        <item quantity="one">%1$s diena</item>
+        <item quantity="other">%1$s dienas</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Piegāde: %1$s</string>
+    <string name="commerce_delivery_same_day">Tajā pašā dienā</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="zero">Maks. %1$s dienas</item>
+        <item quantity="one">Maks. %1$s diena</item>
+        <item quantity="other">Maks. %1$s dienas</item>
+    </plurals>
     <string name="commerce_found">Rezultāti: %1$s</string>
     <string name="commerce_no_answer">Neatbildēja laikus</string>
     <string name="commerce_not_stated">Veikals to nenorāda</string>
@@ -1037,6 +1060,19 @@
     <string name="commerce_price_from">no %1$s</string>
     <string name="commerce_price_was">Iepriekš %1$s, saka veikals</string>
     <string name="commerce_rank">Nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="zero">Atgriešana: %1$s dienas</item>
+        <item quantity="one">Atgriešana: %1$s diena</item>
+        <item quantity="other">Atgriešana: %1$s dienas</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="zero">Bezmaksas atgriešana: %1$s dienas</item>
+        <item quantity="one">Bezmaksas atgriešana: %1$s diena</item>
+        <item quantity="other">Bezmaksas atgriešana: %1$s dienas</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Bezmaksas atgriešana: jebkurā laikā</string>
+    <string name="commerce_returns_not_permitted">Bez atgriešanas</string>
+    <string name="commerce_returns_unlimited">Atgriešana: jebkurā laikā</string>
     <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
     <string name="commerce_shop_late">%1$s neatbildēja laikus, tāpēc šajā sarakstā tā nav.</string>
     <string name="commerce_show_more">Rādīt vēl: %1$s</string>
@@ -3248,25 +3284,42 @@
     <string name="voice_bubble_label">Runāt: %1$s</string>
     <string name="voice_bubble_talk">Runāt</string>
     <string name="voice_call_about">Par balsi</string>
+    <string name="voice_call_audio">Skaņa</string>
     <string name="voice_call_bar_label">Atvērt zvanu: %1$s</string>
     <string name="voice_call_chat">Saruna</string>
     <string name="voice_call_company_limit_reached">Tavs uzņēmums ir sasniedzis savu mēneša tēriņu limitu. Tas, kurš pārvalda norēķinus, var to palielināt.</string>
     <string name="voice_call_connecting">Savieno…</string>
+    <string name="voice_call_dont_ask_again">Šajā zvanā vairs nejautāt</string>
     <string name="voice_call_end">Beigt</string>
     <string name="voice_call_end_call">Beigt zvanu</string>
     <string name="voice_call_ended">Zvans beidzās.</string>
     <string name="voice_call_ended_credits">Zvans beidzās: tavas balss minūtes un kredīti ir izlietoti.</string>
     <string name="voice_call_ended_limit">Zvans sasniedza savu laika limitu.</string>
+    <string name="voice_call_keep_going">Turpināt</string>
     <string name="voice_call_line">Kamēr tu runā, tava balss un tava taf atbildes caur tafs cloud retranslatoru tiek nosūtītas uz Microsoft Azure Eiropas Savienībā; ar balsi nevar apstiprināt, atteikt vai maksāt, un to var izslēgt sadaļā Konts.</string>
     <string name="voice_call_listening">Klausās…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="zero">Kredīti beidzas: atlikušas apmēram %1$s min, pa %2$s minūtē. Zvans turpinās.</item>
+        <item quantity="one">Kredīti beidzas: atlikušas apmēram %1$s min, pa %2$s minūtē. Zvans turpinās.</item>
+        <item quantity="other">Kredīti beidzas: atlikušas apmēram %1$s min, pa %2$s minūtē. Zvans turpinās.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="zero">Maz kredītu · atlikušas apm. %1$s min</item>
+        <item quantity="one">Maz kredītu · atlikušas apm. %1$s min</item>
+        <item quantity="other">Maz kredītu · atlikušas apm. %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Maz kredītu · atlikusi mazāk nekā minūte</string>
     <string name="voice_call_mic_refused">tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.</string>
     <string name="voice_call_minimize">Samazināt zvanu</string>
     <string name="voice_call_minutes_left">Šomēnes atlikušās iekļautās minūtes: %1$s</string>
     <string name="voice_call_mute">Izslēgt mikrofonu</string>
     <string name="voice_call_muted">Mikrofons izslēgts</string>
+    <string name="voice_call_muted_cant_hear">Mikrofons izslēgts · taf tevi nedzird</string>
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
     <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
     <string name="voice_call_speaking">Runā…</string>
+    <string name="voice_call_still_there">Vēl esi šeit?</string>
+    <string name="voice_call_tap_to_go_on">Pieskaries, lai turpinātu</string>
     <string name="voice_call_thinking">Domā…</string>
     <string name="voice_call_unavailable">Balss pašlaik nav pieejama. Pēc brīža mēģini vēlreiz.</string>
     <string name="voice_call_unmute">Ieslēgt mikrofonu</string>

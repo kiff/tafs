@@ -4,6 +4,21 @@
   "commerce.compare.price": "ລາຄາ",
   "commerce.compare.returns": "ການສົ່ງຄືນ",
   "commerce.compare.shop": "ຮ້ານ",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} ມື້"
+  },
+  "commerce.delivery.free": "ຈັດສົ່ງຟຣີ",
+  "commerce.delivery.from_days": {
+    "other": "{count} ມື້ ຂຶ້ນໄປ"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} ມື້"
+  },
+  "commerce.delivery.rate": "ການຈັດສົ່ງ: {price}",
+  "commerce.delivery.same_day": "ພາຍໃນມື້ດຽວ",
+  "commerce.delivery.within_days": {
+    "other": "ບໍ່ເກີນ {count} ມື້"
+  },
   "commerce.found": "ຜົນ {count} ລາຍການ",
   "commerce.no_answer": "ຕອບກັບບໍ່ທັນເວລາ",
   "commerce.not_stated": "ຮ້ານບໍ່ໄດ້ລະບຸ",
@@ -17,6 +32,15 @@
   "commerce.price_from": "ເລີ່ມຕົ້ນ {price}",
   "commerce.price_was": "ກ່ອນໜ້ານີ້ {price} ຕາມທີ່ຮ້ານບອກ",
   "commerce.rank": "ອັນດັບ {rank}",
+  "commerce.returns.days": {
+    "other": "ການສົ່ງຄືນ: {count} ມື້"
+  },
+  "commerce.returns.free_days": {
+    "other": "ສົ່ງຄືນຟຣີ: {count} ມື້"
+  },
+  "commerce.returns.free_unlimited": "ສົ່ງຄືນຟຣີ: ໄດ້ທຸກເວລາ",
+  "commerce.returns.not_permitted": "ບໍ່ຮັບສົ່ງຄືນ",
+  "commerce.returns.unlimited": "ການສົ່ງຄືນ: ໄດ້ທຸກເວລາ",
   "commerce.seller_unstated": "ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ",
   "commerce.shop_late": "{shop} ຕອບກັບບໍ່ທັນເວລາ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການນີ້.",
   "commerce.show_more": "ສະແດງອີກ {count} ລາຍການ",

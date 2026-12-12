@@ -4,6 +4,21 @@
   "commerce.compare.price": "Harga",
   "commerce.compare.returns": "Pengembalian",
   "commerce.compare.shop": "Toko",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} hari"
+  },
+  "commerce.delivery.free": "Pengiriman gratis",
+  "commerce.delivery.from_days": {
+    "other": "{count} hari atau lebih"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} hari"
+  },
+  "commerce.delivery.rate": "Pengiriman: {price}",
+  "commerce.delivery.same_day": "Hari yang sama",
+  "commerce.delivery.within_days": {
+    "other": "Hingga {count} hari"
+  },
   "commerce.found": "{count} hasil",
   "commerce.no_answer": "Tidak menjawab tepat waktu",
   "commerce.not_stated": "Tidak disebutkan oleh toko",
@@ -17,6 +32,15 @@
   "commerce.price_from": "mulai {price}",
   "commerce.price_was": "Sebelumnya {price}, kata toko",
   "commerce.rank": "No. {rank}",
+  "commerce.returns.days": {
+    "other": "Pengembalian: {count} hari"
+  },
+  "commerce.returns.free_days": {
+    "other": "Pengembalian gratis: {count} hari"
+  },
+  "commerce.returns.free_unlimited": "Pengembalian gratis: kapan saja",
+  "commerce.returns.not_permitted": "Tidak bisa dikembalikan",
+  "commerce.returns.unlimited": "Pengembalian: kapan saja",
   "commerce.seller_unstated": "Toko tidak menyebutkan siapa penjualnya",
   "commerce.shop_late": "{shop} tidak menjawab tepat waktu, jadi tidak ada di daftar ini.",
   "commerce.show_more": "Tampilkan {count} lagi",

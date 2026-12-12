@@ -4,6 +4,25 @@
   "commerce.compare.price": "Hind",
   "commerce.compare.returns": "Tagastamine",
   "commerce.compare.shop": "Pood",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} päev",
+    "other": "{min}–{count} päeva"
+  },
+  "commerce.delivery.free": "Tasuta tarne",
+  "commerce.delivery.from_days": {
+    "one": "{count} päev või rohkem",
+    "other": "{count} päeva või rohkem"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} päev",
+    "other": "{count} päeva"
+  },
+  "commerce.delivery.rate": "Tarne: {price}",
+  "commerce.delivery.same_day": "Samal päeval",
+  "commerce.delivery.within_days": {
+    "one": "Kuni {count} päev",
+    "other": "Kuni {count} päeva"
+  },
   "commerce.found": "Tulemusi: {count}",
   "commerce.no_answer": "Ei vastanud õigel ajal",
   "commerce.not_stated": "Pood ei ole seda märkinud",
@@ -17,6 +36,17 @@
   "commerce.price_from": "alates {price}",
   "commerce.price_was": "Varem {price}, väidab pood",
   "commerce.rank": "nr {rank}",
+  "commerce.returns.days": {
+    "one": "Tagastamine: {count} päev",
+    "other": "Tagastamine: {count} päeva"
+  },
+  "commerce.returns.free_days": {
+    "one": "Tasuta tagastamine: {count} päev",
+    "other": "Tasuta tagastamine: {count} päeva"
+  },
+  "commerce.returns.free_unlimited": "Tasuta tagastamine: igal ajal",
+  "commerce.returns.not_permitted": "Tagastamine pole võimalik",
+  "commerce.returns.unlimited": "Tagastamine: igal ajal",
   "commerce.seller_unstated": "Pood ei märkinud, kes seda müüb",
   "commerce.shop_late": "{shop} ei vastanud õigel ajal, seega pole see selles loendis.",
   "commerce.show_more": "Näita veel {count}",

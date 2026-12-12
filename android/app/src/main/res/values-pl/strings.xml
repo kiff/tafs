@@ -1057,6 +1057,33 @@
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Zwroty</string>
     <string name="commerce_compare_shop">Sklep</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dzień</item>
+        <item quantity="few">%2$s–%1$s dni</item>
+        <item quantity="many">%2$s–%1$s dni</item>
+        <item quantity="other">%2$s–%1$s dnia</item>
+    </plurals>
+    <string name="commerce_delivery_free">Darmowa dostawa</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dzień lub więcej</item>
+        <item quantity="few">%1$s dni lub więcej</item>
+        <item quantity="many">%1$s dni lub więcej</item>
+        <item quantity="other">%1$s dnia lub więcej</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dzień</item>
+        <item quantity="few">%1$s dni</item>
+        <item quantity="many">%1$s dni</item>
+        <item quantity="other">%1$s dnia</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dostawa: %1$s</string>
+    <string name="commerce_delivery_same_day">Tego samego dnia</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Maks. %1$s dzień</item>
+        <item quantity="few">Maks. %1$s dni</item>
+        <item quantity="many">Maks. %1$s dni</item>
+        <item quantity="other">Maks. %1$s dnia</item>
+    </plurals>
     <string name="commerce_found">Wyniki: %1$s</string>
     <string name="commerce_no_answer">Brak odpowiedzi na czas</string>
     <string name="commerce_not_stated">Sklep tego nie podaje</string>
@@ -1070,6 +1097,21 @@
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Wcześniej %1$s, według sklepu</string>
     <string name="commerce_rank">nr %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Zwroty: %1$s dzień</item>
+        <item quantity="few">Zwroty: %1$s dni</item>
+        <item quantity="many">Zwroty: %1$s dni</item>
+        <item quantity="other">Zwroty: %1$s dnia</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Darmowe zwroty: %1$s dzień</item>
+        <item quantity="few">Darmowe zwroty: %1$s dni</item>
+        <item quantity="many">Darmowe zwroty: %1$s dni</item>
+        <item quantity="other">Darmowe zwroty: %1$s dnia</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Darmowe zwroty: w dowolnym momencie</string>
+    <string name="commerce_returns_not_permitted">Bez zwrotów</string>
+    <string name="commerce_returns_unlimited">Zwroty: w dowolnym momencie</string>
     <string name="commerce_seller_unstated">Sklep nie podał, kto to sprzedaje</string>
     <string name="commerce_shop_late">%1$s nie odpowiedział na czas, więc nie ma go na tej liście.</string>
     <string name="commerce_show_more">Pokaż więcej: %1$s</string>
@@ -3330,25 +3372,44 @@
     <string name="voice_bubble_label">Rozmowa: %1$s</string>
     <string name="voice_bubble_talk">Mów</string>
     <string name="voice_call_about">O głosie</string>
+    <string name="voice_call_audio">Dźwięk</string>
     <string name="voice_call_bar_label">Otwórz rozmowę: %1$s</string>
     <string name="voice_call_chat">Czat</string>
     <string name="voice_call_company_limit_reached">Twoja firma osiągnęła swój miesięczny limit wydatków. Osoba zarządzająca rozliczeniami może go podnieść.</string>
     <string name="voice_call_connecting">Łączenie…</string>
+    <string name="voice_call_dont_ask_again">Nie pytaj więcej w tej rozmowie</string>
     <string name="voice_call_end">Zakończ</string>
     <string name="voice_call_end_call">Zakończ rozmowę</string>
     <string name="voice_call_ended">Rozmowa się zakończyła.</string>
     <string name="voice_call_ended_credits">Rozmowa się zakończyła: skończyły się Twoje minuty głosowe i kredyty.</string>
     <string name="voice_call_ended_limit">Rozmowa osiągnęła swój limit czasu.</string>
+    <string name="voice_call_keep_going">Kontynuuj</string>
     <string name="voice_call_line">Gdy mówisz, Twój głos i odpowiedzi Twojego tafa trafiają przez serwer pośredniczący tafs cloud do Microsoft Azure w Unii Europejskiej; głos nie może zatwierdzać, odrzucać ani płacić, a wyłączysz go w sekcji Konto.</string>
     <string name="voice_call_listening">Słucha…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Kończą się kredyty: zostało około %1$s min, po %2$s za minutę. Rozmowa trwa dalej.</item>
+        <item quantity="few">Kończą się kredyty: zostało około %1$s min, po %2$s za minutę. Rozmowa trwa dalej.</item>
+        <item quantity="many">Kończą się kredyty: zostało około %1$s min, po %2$s za minutę. Rozmowa trwa dalej.</item>
+        <item quantity="other">Kończą się kredyty: zostało około %1$s min, po %2$s za minutę. Rozmowa trwa dalej.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Mało kredytów · zostało około %1$s min</item>
+        <item quantity="few">Mało kredytów · zostało około %1$s min</item>
+        <item quantity="many">Mało kredytów · zostało około %1$s min</item>
+        <item quantity="other">Mało kredytów · zostało około %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Mało kredytów · zostało mniej niż minutę</string>
     <string name="voice_call_mic_refused">tafs nie może używać mikrofonu. Aby rozmawiać ze swoim tafem, zezwól na to w ustawieniach urządzenia.</string>
     <string name="voice_call_minimize">Zminimalizuj rozmowę</string>
     <string name="voice_call_minutes_left">Pozostałe minuty w planie w tym miesiącu: %1$s</string>
     <string name="voice_call_mute">Wycisz</string>
     <string name="voice_call_muted">Wyciszono</string>
+    <string name="voice_call_muted_cant_hear">Wyciszono · taf Cię nie słyszy</string>
     <string name="voice_call_no_plan">Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.</string>
     <string name="voice_call_note_label">Notatka głosu · nie trafia do Twojego tafa</string>
     <string name="voice_call_speaking">Mówi…</string>
+    <string name="voice_call_still_there">Jesteś tam?</string>
+    <string name="voice_call_tap_to_go_on">Dotknij, aby kontynuować</string>
     <string name="voice_call_thinking">Myśli…</string>
     <string name="voice_call_unavailable">Głos jest teraz niedostępny. Spróbuj ponownie za chwilę.</string>
     <string name="voice_call_unmute">Wyłącz wyciszenie</string>

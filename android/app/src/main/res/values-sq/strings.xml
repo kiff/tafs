@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Çmimi</string>
     <string name="commerce_compare_returns">Kthimet</string>
     <string name="commerce_compare_shop">Dyqani</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s ditë</item>
+        <item quantity="other">%2$s–%1$s ditë</item>
+    </plurals>
+    <string name="commerce_delivery_free">Dërgesë falas</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s ditë ose më shumë</item>
+        <item quantity="other">%1$s ditë ose më shumë</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s ditë</item>
+        <item quantity="other">%1$s ditë</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Dërgesa: %1$s</string>
+    <string name="commerce_delivery_same_day">Në të njëjtën ditë</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Deri në %1$s ditë</item>
+        <item quantity="other">Deri në %1$s ditë</item>
+    </plurals>
     <string name="commerce_found">Rezultate: %1$s</string>
     <string name="commerce_no_answer">Nuk u përgjigj në kohë</string>
     <string name="commerce_not_stated">Dyqani nuk e tregon</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">nga %1$s</string>
     <string name="commerce_price_was">Më parë %1$s, sipas dyqanit</string>
     <string name="commerce_rank">nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Kthimet: %1$s ditë</item>
+        <item quantity="other">Kthimet: %1$s ditë</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Kthime falas: %1$s ditë</item>
+        <item quantity="other">Kthime falas: %1$s ditë</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Kthime falas: në çdo kohë</string>
+    <string name="commerce_returns_not_permitted">Pa kthime</string>
+    <string name="commerce_returns_unlimited">Kthimet: në çdo kohë</string>
     <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
     <string name="commerce_shop_late">%1$s nuk u përgjigj në kohë, ndaj nuk është në këtë listë.</string>
     <string name="commerce_show_more">Shfaq edhe %1$s</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">Fol me %1$s</string>
     <string name="voice_bubble_talk">Flisni</string>
     <string name="voice_call_about">Rreth zërit</string>
+    <string name="voice_call_audio">Audio</string>
     <string name="voice_call_bar_label">Hap thirrjen me %1$s</string>
     <string name="voice_call_chat">Biseda</string>
     <string name="voice_call_company_limit_reached">Kompania juaj arriti kufirin e saj mujor të shpenzimeve. Ai që menaxhon faturimin mund ta rrisë.</string>
     <string name="voice_call_connecting">Po lidhet…</string>
+    <string name="voice_call_dont_ask_again">Mos pyet më në këtë thirrje</string>
     <string name="voice_call_end">Mbyll</string>
     <string name="voice_call_end_call">Mbyllni thirrjen</string>
     <string name="voice_call_ended">Thirrja përfundoi.</string>
     <string name="voice_call_ended_credits">Thirrja përfundoi: minutat e zërit dhe kreditet tuaja u mbaruan.</string>
     <string name="voice_call_ended_limit">Thirrja arriti kufirin e saj kohor.</string>
+    <string name="voice_call_keep_going">Vazhdo</string>
     <string name="voice_call_line">Ndërsa flisni, zëri juaj dhe përgjigjet e taf-it tuaj shkojnë përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian; zëri nuk mund të miratojë, të refuzojë apo të paguajë, dhe mund ta çaktivizoni te Llogaria.</string>
     <string name="voice_call_listening">Po dëgjon…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Kreditet po mbarojnë: kanë mbetur rreth %1$s min, me %2$s në minutë. Thirrja vazhdon.</item>
+        <item quantity="other">Kreditet po mbarojnë: kanë mbetur rreth %1$s min, me %2$s në minutë. Thirrja vazhdon.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Pak kredite · rreth %1$s min të mbetura</item>
+        <item quantity="other">Pak kredite · rreth %1$s min të mbetura</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Pak kredite · më pak se një minutë e mbetur</string>
     <string name="voice_call_mic_refused">tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.</string>
     <string name="voice_call_minimize">Zvogëlo thirrjen</string>
     <string name="voice_call_minutes_left">Minutat e përfshira të mbetura këtë muaj: %1$s</string>
     <string name="voice_call_mute">Çaktivizo mikrofonin</string>
     <string name="voice_call_muted">Mikrofoni i çaktivizuar</string>
+    <string name="voice_call_muted_cant_hear">Mikrofoni i çaktivizuar · taf-i nuk ju dëgjon</string>
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_speaking">Po flet…</string>
+    <string name="voice_call_still_there">Jeni ende aty?</string>
+    <string name="voice_call_tap_to_go_on">Prekni për të vazhduar</string>
     <string name="voice_call_thinking">Po mendon…</string>
     <string name="voice_call_unavailable">Zëri nuk ofrohet tani. Provoni sërish pas pak.</string>
     <string name="voice_call_unmute">Aktivizo mikrofonin</string>

@@ -958,6 +958,21 @@
     <string name="commerce_compare_price">Giá</string>
     <string name="commerce_compare_returns">Đổi trả</string>
     <string name="commerce_compare_shop">Cửa hàng</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="other">%2$s–%1$s ngày</item>
+    </plurals>
+    <string name="commerce_delivery_free">Miễn phí giao hàng</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="other">%1$s ngày trở lên</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="other">%1$s ngày</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Giao hàng: %1$s</string>
+    <string name="commerce_delivery_same_day">Trong ngày</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="other">Tối đa %1$s ngày</item>
+    </plurals>
     <string name="commerce_found">%1$s kết quả</string>
     <string name="commerce_no_answer">Không trả lời kịp</string>
     <string name="commerce_not_stated">Cửa hàng không nêu</string>
@@ -971,6 +986,15 @@
     <string name="commerce_price_from">từ %1$s</string>
     <string name="commerce_price_was">Trước đây %1$s, theo cửa hàng</string>
     <string name="commerce_rank">Hạng %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="other">Đổi trả: %1$s ngày</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="other">Đổi trả miễn phí: %1$s ngày</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Đổi trả miễn phí: bất cứ lúc nào</string>
+    <string name="commerce_returns_not_permitted">Không đổi trả</string>
+    <string name="commerce_returns_unlimited">Đổi trả: bất cứ lúc nào</string>
     <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
     <string name="commerce_shop_late">%1$s không trả lời kịp nên không có trong danh sách này.</string>
     <string name="commerce_show_more">Hiện thêm %1$s</string>
@@ -3084,25 +3108,38 @@
     <string name="voice_bubble_label">Nói chuyện với %1$s</string>
     <string name="voice_bubble_talk">Nói chuyện</string>
     <string name="voice_call_about">Về giọng nói</string>
+    <string name="voice_call_audio">Âm thanh</string>
     <string name="voice_call_bar_label">Mở cuộc gọi với %1$s</string>
     <string name="voice_call_chat">Trò chuyện</string>
     <string name="voice_call_company_limit_reached">Công ty bạn đã chạm hạn mức chi tiêu hằng tháng. Người quản lý thanh toán có thể nâng hạn mức.</string>
     <string name="voice_call_connecting">Đang kết nối…</string>
+    <string name="voice_call_dont_ask_again">Không hỏi lại trong cuộc gọi này</string>
     <string name="voice_call_end">Kết thúc</string>
     <string name="voice_call_end_call">Kết thúc cuộc gọi</string>
     <string name="voice_call_ended">Cuộc gọi đã kết thúc.</string>
     <string name="voice_call_ended_credits">Cuộc gọi đã kết thúc: phút thoại và tín dụng của bạn đã hết.</string>
     <string name="voice_call_ended_limit">Cuộc gọi đã đạt giới hạn thời gian.</string>
+    <string name="voice_call_keep_going">Tiếp tục</string>
     <string name="voice_call_line">Khi bạn nói, giọng nói của bạn và câu trả lời của taf được gửi qua máy chủ chuyển tiếp của tafs cloud đến Microsoft Azure ở Liên minh châu Âu; giọng nói không thể phê duyệt, từ chối hay thanh toán, và bạn có thể tắt trong Tài khoản.</string>
     <string name="voice_call_listening">Đang nghe…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="other">Tín dụng sắp hết: còn khoảng %1$s phút, %2$s mỗi phút. Cuộc gọi vẫn tiếp tục.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="other">Tín dụng thấp · còn khoảng %1$s phút</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Tín dụng thấp · còn chưa đến một phút</string>
     <string name="voice_call_mic_refused">tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.</string>
     <string name="voice_call_minimize">Thu nhỏ cuộc gọi</string>
     <string name="voice_call_minutes_left">Số phút đi kèm còn lại tháng này: %1$s</string>
     <string name="voice_call_mute">Tắt tiếng</string>
     <string name="voice_call_muted">Đã tắt tiếng</string>
+    <string name="voice_call_muted_cant_hear">Đã tắt tiếng · taf không nghe thấy bạn</string>
     <string name="voice_call_no_plan">Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.</string>
     <string name="voice_call_note_label">Ghi chú của giọng nói · không gửi đến taf của bạn</string>
     <string name="voice_call_speaking">Đang nói…</string>
+    <string name="voice_call_still_there">Bạn vẫn ở đó chứ?</string>
+    <string name="voice_call_tap_to_go_on">Nhấn để tiếp tục</string>
     <string name="voice_call_thinking">Đang suy nghĩ…</string>
     <string name="voice_call_unavailable">Hiện chưa dùng được giọng nói. Hãy thử lại sau giây lát.</string>
     <string name="voice_call_unmute">Bật tiếng</string>

@@ -4,6 +4,25 @@
   "commerce.compare.price": "Τιμή",
   "commerce.compare.returns": "Επιστροφές",
   "commerce.compare.shop": "Κατάστημα",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} ημέρα",
+    "other": "{min}–{count} ημέρες"
+  },
+  "commerce.delivery.free": "Δωρεάν παράδοση",
+  "commerce.delivery.from_days": {
+    "one": "{count} ημέρα ή περισσότερες",
+    "other": "{count} ημέρες ή περισσότερες"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} ημέρα",
+    "other": "{count} ημέρες"
+  },
+  "commerce.delivery.rate": "Παράδοση: {price}",
+  "commerce.delivery.same_day": "Αυθημερόν",
+  "commerce.delivery.within_days": {
+    "one": "Έως {count} ημέρα",
+    "other": "Έως {count} ημέρες"
+  },
   "commerce.found": "Αποτελέσματα: {count}",
   "commerce.no_answer": "Δεν απάντησε εγκαίρως",
   "commerce.not_stated": "Δεν αναφέρεται από το κατάστημα",
@@ -17,6 +36,17 @@
   "commerce.price_from": "από {price}",
   "commerce.price_was": "Πριν {price}, σύμφωνα με το κατάστημα",
   "commerce.rank": "Αρ. {rank}",
+  "commerce.returns.days": {
+    "one": "Επιστροφές: {count} ημέρα",
+    "other": "Επιστροφές: {count} ημέρες"
+  },
+  "commerce.returns.free_days": {
+    "one": "Δωρεάν επιστροφές: {count} ημέρα",
+    "other": "Δωρεάν επιστροφές: {count} ημέρες"
+  },
+  "commerce.returns.free_unlimited": "Δωρεάν επιστροφές: οποτεδήποτε",
+  "commerce.returns.not_permitted": "Χωρίς επιστροφές",
+  "commerce.returns.unlimited": "Επιστροφές: οποτεδήποτε",
   "commerce.seller_unstated": "Το κατάστημα δεν δήλωσε ποιος το πουλά",
   "commerce.shop_late": "Το {shop} δεν απάντησε εγκαίρως, γι' αυτό δεν είναι σε αυτή τη λίστα.",
   "commerce.show_more": "Εμφάνιση {count} ακόμη",

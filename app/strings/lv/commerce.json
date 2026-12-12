@@ -4,6 +4,29 @@
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Atgriešana",
   "commerce.compare.shop": "Veikals",
+  "commerce.delivery.days_range": {
+    "zero": "{min}–{count} dienas",
+    "one": "{min}–{count} diena",
+    "other": "{min}–{count} dienas"
+  },
+  "commerce.delivery.free": "Bezmaksas piegāde",
+  "commerce.delivery.from_days": {
+    "zero": "{count} dienas vai vairāk",
+    "one": "{count} diena vai vairāk",
+    "other": "{count} dienas vai vairāk"
+  },
+  "commerce.delivery.in_days": {
+    "zero": "{count} dienas",
+    "one": "{count} diena",
+    "other": "{count} dienas"
+  },
+  "commerce.delivery.rate": "Piegāde: {price}",
+  "commerce.delivery.same_day": "Tajā pašā dienā",
+  "commerce.delivery.within_days": {
+    "zero": "Maks. {count} dienas",
+    "one": "Maks. {count} diena",
+    "other": "Maks. {count} dienas"
+  },
   "commerce.found": "Rezultāti: {count}",
   "commerce.no_answer": "Neatbildēja laikus",
   "commerce.not_stated": "Veikals to nenorāda",
@@ -17,6 +40,19 @@
   "commerce.price_from": "no {price}",
   "commerce.price_was": "Iepriekš {price}, saka veikals",
   "commerce.rank": "Nr. {rank}",
+  "commerce.returns.days": {
+    "zero": "Atgriešana: {count} dienas",
+    "one": "Atgriešana: {count} diena",
+    "other": "Atgriešana: {count} dienas"
+  },
+  "commerce.returns.free_days": {
+    "zero": "Bezmaksas atgriešana: {count} dienas",
+    "one": "Bezmaksas atgriešana: {count} diena",
+    "other": "Bezmaksas atgriešana: {count} dienas"
+  },
+  "commerce.returns.free_unlimited": "Bezmaksas atgriešana: jebkurā laikā",
+  "commerce.returns.not_permitted": "Bez atgriešanas",
+  "commerce.returns.unlimited": "Atgriešana: jebkurā laikā",
   "commerce.seller_unstated": "Veikals nav norādījis, kas to pārdod",
   "commerce.shop_late": "{shop} neatbildēja laikus, tāpēc šajā sarakstā tā nav.",
   "commerce.show_more": "Rādīt vēl: {count}",

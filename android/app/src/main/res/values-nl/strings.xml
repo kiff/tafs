@@ -991,6 +991,25 @@
     <string name="commerce_compare_price">Prijs</string>
     <string name="commerce_compare_returns">Retourneren</string>
     <string name="commerce_compare_shop">Winkel</string>
+    <plurals name="commerce_delivery_days_range">
+        <item quantity="one">%2$s–%1$s dag</item>
+        <item quantity="other">%2$s–%1$s dagen</item>
+    </plurals>
+    <string name="commerce_delivery_free">Gratis levering</string>
+    <plurals name="commerce_delivery_from_days">
+        <item quantity="one">%1$s dag of meer</item>
+        <item quantity="other">%1$s dagen of meer</item>
+    </plurals>
+    <plurals name="commerce_delivery_in_days">
+        <item quantity="one">%1$s dag</item>
+        <item quantity="other">%1$s dagen</item>
+    </plurals>
+    <string name="commerce_delivery_rate">Levering: %1$s</string>
+    <string name="commerce_delivery_same_day">Dezelfde dag</string>
+    <plurals name="commerce_delivery_within_days">
+        <item quantity="one">Max. %1$s dag</item>
+        <item quantity="other">Max. %1$s dagen</item>
+    </plurals>
     <string name="commerce_found">%1$s gevonden</string>
     <string name="commerce_no_answer">Niet op tijd geantwoord</string>
     <string name="commerce_not_stated">Niet vermeld door de winkel</string>
@@ -1004,6 +1023,17 @@
     <string name="commerce_price_from">vanaf %1$s</string>
     <string name="commerce_price_was">Eerst %1$s, volgens de winkel</string>
     <string name="commerce_rank">nr. %1$s</string>
+    <plurals name="commerce_returns_days">
+        <item quantity="one">Retourneren: %1$s dag</item>
+        <item quantity="other">Retourneren: %1$s dagen</item>
+    </plurals>
+    <plurals name="commerce_returns_free_days">
+        <item quantity="one">Gratis retourneren: %1$s dag</item>
+        <item quantity="other">Gratis retourneren: %1$s dagen</item>
+    </plurals>
+    <string name="commerce_returns_free_unlimited">Gratis retourneren: altijd</string>
+    <string name="commerce_returns_not_permitted">Geen retouren</string>
+    <string name="commerce_returns_unlimited">Retourneren: altijd</string>
     <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
     <string name="commerce_shop_late">%1$s antwoordde niet op tijd en staat dus niet in deze lijst.</string>
     <string name="commerce_show_more">Nog %1$s tonen</string>
@@ -3166,25 +3196,40 @@
     <string name="voice_bubble_label">Praat met %1$s</string>
     <string name="voice_bubble_talk">Praten</string>
     <string name="voice_call_about">Over de stem</string>
+    <string name="voice_call_audio">Audio</string>
     <string name="voice_call_bar_label">Gesprek met %1$s openen</string>
     <string name="voice_call_chat">Chat</string>
     <string name="voice_call_company_limit_reached">Je bedrijf heeft zijn maandelijkse uitgavenlimiet bereikt. Wie de facturering beheert, kan die verhogen.</string>
     <string name="voice_call_connecting">Verbinden…</string>
+    <string name="voice_call_dont_ask_again">Niet meer vragen in dit gesprek</string>
     <string name="voice_call_end">Beëindigen</string>
     <string name="voice_call_end_call">Gesprek beëindigen</string>
     <string name="voice_call_ended">Het gesprek is beëindigd.</string>
     <string name="voice_call_ended_credits">Het gesprek is beëindigd: je spraakminuten en credits zijn op.</string>
     <string name="voice_call_ended_limit">Het gesprek heeft zijn tijdslimiet bereikt.</string>
+    <string name="voice_call_keep_going">Doorgaan</string>
     <string name="voice_call_line">Terwijl je praat, gaan je stem en de antwoorden van je taf via de relay van tafs cloud naar Microsoft Azure in de Europese Unie; de stem kan niet goedkeuren, weigeren of betalen, en je zet hem uit in Account.</string>
     <string name="voice_call_listening">Luistert…</string>
+    <plurals name="voice_call_low_credit">
+        <item quantity="one">Je credits raken op: nog ongeveer %1$s min, bij %2$s per minuut. Het gesprek gaat door.</item>
+        <item quantity="other">Je credits raken op: nog ongeveer %1$s min, bij %2$s per minuut. Het gesprek gaat door.</item>
+    </plurals>
+    <plurals name="voice_call_low_credit_bar">
+        <item quantity="one">Weinig credits · nog ongeveer %1$s min</item>
+        <item quantity="other">Weinig credits · nog ongeveer %1$s min</item>
+    </plurals>
+    <string name="voice_call_low_credit_last">Weinig credits · nog minder dan een minuut</string>
     <string name="voice_call_mic_refused">tafs kan de microfoon niet gebruiken. Sta het toe in de instellingen van je apparaat om met je taf te praten.</string>
     <string name="voice_call_minimize">Gesprek verkleinen</string>
     <string name="voice_call_minutes_left">Inbegrepen minuten over deze maand: %1$s</string>
     <string name="voice_call_mute">Dempen</string>
     <string name="voice_call_muted">Gedempt</string>
+    <string name="voice_call_muted_cant_hear">Gedempt · het taf hoort je niet</string>
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
     <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
     <string name="voice_call_speaking">Spreekt…</string>
+    <string name="voice_call_still_there">Ben je er nog?</string>
+    <string name="voice_call_tap_to_go_on">Tik om door te gaan</string>
     <string name="voice_call_thinking">Denkt na…</string>
     <string name="voice_call_unavailable">Spraak is nu niet beschikbaar. Probeer het zo opnieuw.</string>
     <string name="voice_call_unmute">Dempen opheffen</string>
