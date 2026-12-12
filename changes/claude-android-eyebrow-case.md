@@ -1,0 +1,1 @@
+- Android: a section's small heading is capitalised in the app's own language: the dotted İ in Turkish and Azerbaijani, and Georgian as written.

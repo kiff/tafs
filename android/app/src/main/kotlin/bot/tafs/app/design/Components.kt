@@ -114,8 +114,15 @@ fun Meter(fraction: Double, color: Color = Theme.ok) {
 
 @Composable
 fun Eyebrow(text: String, color: Color = Theme.dim) {
-  Text(text.uppercase(), style = eyebrowStyle(text, color))
+  Text(eyebrowCase(text, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), style = eyebrowStyle(text, color))
 }
+
+/**
+ * An eyebrow's capitals in the app's own language ([locale], the one its words come from): Turkish and Azerbaijani take the
+ * dotted İ ("KİM", never "KIM"). Georgian stays as written: its text isn't set in Mtavruli capitals.
+ */
+fun eyebrowCase(text: String, locale: java.util.Locale?): String =
+  if (locale?.language == "ka") text else text.uppercase(locale ?: java.util.Locale.ROOT)
 
 /**
  * A section's small heading: monospaced and tracked, except in Korean, Japanese, Chinese or Arabic, whose words the monospaced
