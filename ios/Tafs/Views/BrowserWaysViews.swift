@@ -224,11 +224,12 @@ struct BrowserWaysSections: View {
         }
     }
 
-    /// The Chrome row's button: Pair a Chrome where planque lists Chromes and none is paired, Manage once one is.
+    /// The Chrome row's button: Manage once a Chrome is paired (its screen reads planque's list itself), and Pair a Chrome
+    /// where none is and planque's list was read (pairing starts from it).
     private func action(_ way: BrowserWays.Way) -> BrowserWayRow.Action? {
-        guard way.way == "chrome", model.chromes != nil else { return nil }
-        if way.unpairedChrome { return .pair }
+        guard way.way == "chrome" else { return nil }
         if way.paired == true { return .manage }
+        if way.unpairedChrome, model.chromes != nil { return .pair }
         return nil
     }
 

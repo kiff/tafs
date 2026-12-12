@@ -54,7 +54,9 @@ struct TafChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             // The call made small: its bar over this chat, under the taf's name, while the call to this taf goes on.
-            if model.voice.small, model.voice.call?.cloudID == callCloudID { VoiceCallBar(voice: model.voice) }
+            CallWatch(voice: model.voice) { voice in
+                if voice.small, voice.call?.cloudID == callCloudID { VoiceCallBar(voice: voice) }
+            }
             // Talk floats over the chat's foot, at its end side above the box (`design/voice-f-mockup`'s chat frames): no
             // band of its own, and the chat scrolls under it, with room under its last message (`talkRoom`).
             thread
@@ -123,8 +125,6 @@ struct TafChatView: View {
     private var callCloudID: String? { model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) }
 
     private var talkCloudID: String? {
-        // Hidden while a call is on: the call bar stands in its place (the mockup's "During the call, made small").
-        guard model.voice.call == nil else { return nil }
         guard model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice else { return nil }
         return model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil)
     }
@@ -572,9 +572,11 @@ struct TafChatView: View {
                 Spacer()
             // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent. Off and dimmed while a call holds
             // the microphone; typing stays on.
-            MicButton(dictation: model.dictation, text: $draft)
-                .disabled(model.voice.call != nil)
-                .opacity(model.voice.call != nil ? 0.4 : 1)
+            CallWatch(voice: model.voice) { voice in
+                MicButton(dictation: model.dictation, text: $draft)
+                    .disabled(voice.call != nil)
+                    .opacity(voice.call != nil ? 0.4 : 1)
+            }
             if thinking && empty {
                 // While the taf works, Send is Stop: its run is cancelled.
                 Button { Task { await model.stopChat(tafID) } } label: {
@@ -1014,4 +1016,14 @@ struct AskCoachCardView: View {
             }
         }
     }
+}
+
+/// What the chat draws from its call. The chat watches the app's model, and a call's changes are the calls' own (`VoiceCalls`, not
+/// passed on by the model), so what follows them is drawn in here, where they're watched: making the call small, or its end, then
+/// shows at once, never at the chat's next redraw.
+struct CallWatch<Content: View>: View {
+    @ObservedObject var voice: VoiceCalls
+    @ViewBuilder let content: (VoiceCalls) -> Content
+
+    var body: some View { content(voice) }
 }

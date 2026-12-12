@@ -16,7 +16,9 @@ struct TalkButton: View {
     @State private var floating = false
 
     var body: some View {
-        if voice.talkable {
+        // Hidden while a call is on: the call bar or the call screen stands in its place (the mockup's "During the call, made
+        // small"). Read here, where the calls are watched, so Talk is back the moment a call ends.
+        if voice.talkable, voice.call == nil {
             Button {
                 Task { await voice.talk(cloudID: cloudID, name: name) }
             } label: {

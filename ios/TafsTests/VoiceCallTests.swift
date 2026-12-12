@@ -252,9 +252,13 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.minimize)"))
         XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.barLabel(taf: call.name))"))
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("if model.voice.small, model.voice.call?.cloudID == callCloudID { VoiceCallBar(voice: model.voice) }"))
-        XCTAssertTrue(chat.contains("guard model.voice.call == nil else { return nil }"), "Talk hidden during a call")
-        XCTAssertTrue(chat.contains(".disabled(model.voice.call != nil)"), "the composer's mic off during a call")
+        // Each read where the calls are watched (`CallWatch`, `TalkButton`): the chat watches only the app's model, so the bar,
+        // Talk and the mic follow a call's changes at once (the UI tests' made small and server's end).
+        XCTAssertTrue(chat.contains("CallWatch(voice: model.voice) { voice in\n                if voice.small, voice.call?.cloudID == callCloudID { VoiceCallBar(voice: voice) }"))
+        XCTAssertTrue(views.contains("if voice.talkable, voice.call == nil {"), "Talk hidden during a call")
+        XCTAssertFalse(chat.contains("guard model.voice.call == nil"), "never read where the chat doesn't watch the calls")
+        XCTAssertTrue(chat.contains(".disabled(voice.call != nil)"), "the composer's mic off during a call")
+        XCTAssertTrue(chat.contains("struct CallWatch<Content: View>: View {\n    @ObservedObject var voice: VoiceCalls"))
         XCTAssertTrue(chat.contains("if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }"),
                       "leaving the chat with the call small ends it, as on Android, once the chat stays gone")
         XCTAssertTrue(chat.contains("try? await Task.sleep(nanoseconds: Self.leftAfter)"), "never on a cover's or a redraw's moment")

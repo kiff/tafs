@@ -28,7 +28,8 @@ final class BrowserWaysTests: XCTestCase {
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/BrowserWaysViews.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Button(Words.Chrome.pair, action: act).buttonStyle(PrimaryButtonStyle()).fixedSize()\n                    .confirming()"))
-        XCTAssertTrue(view.contains("guard way.way == \"chrome\", model.chromes != nil else { return nil }\n        if way.unpairedChrome { return .pair }\n        if way.paired == true { return .manage }"))
+        // Manage needs no list read first (its screen reads it); Pair a Chrome does.
+        XCTAssertTrue(view.contains("guard way.way == \"chrome\" else { return nil }\n        if way.paired == true { return .manage }\n        if way.unpairedChrome, model.chromes != nil { return .pair }"))
         let screen = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/ConnectAppsView.swift"), encoding: .utf8)
         XCTAssertTrue(screen.contains("BrowserWaysSections(apps: apps, managing: $managingChrome)"))

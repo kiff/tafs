@@ -191,7 +191,12 @@ final class VoiceCalls: ObservableObject {
     /// The person's hang-up, or leaving the call.
     func hangUp() {
         hungUp = true
-        session?.hangUp()
+        if let session { session.hangUp(); return }
+        // The screenshots' sample has no session to say the call is over: it ends here, by the same path as a relay's end.
+        guard Screenshots.voice, let call, !call.state.over else { return }
+        var state = call.state
+        state.phase = .ended
+        changed(state, cloudID: call.cloudID)
     }
 
     /// The person hung up this call: its end closes the screen with no line, since they chose it.

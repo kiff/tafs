@@ -52,19 +52,23 @@ final class VoiceCallSmallUITests: TafsUITestCase {
         let name = page.label
         let rows = (iPad ? app.collectionViews.firstMatch.descendants(matching: .any) : app.descendants(matching: .any))
             .matching(identifier: "taf-row")
+        let same = rows.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         if iPad {
+            // The page stays, with the other taf's name.
             let other = rows.matching(NSPredicate(format: "NOT (label BEGINSWITH %@)", name)).firstMatch
             XCTAssertTrue(other.waitForExistence(timeout: 10), "another taf to open")
             other.tap()
+            let moved = expectation(for: NSPredicate(format: "label != %@", name), evaluatedWith: page)
+            wait(for: [moved], timeout: 10)
         } else {
+            // Back at the list: its row can be tapped again. (The chat left may linger, off screen, in the tree.)
             app.navigationBars.buttons.element(boundBy: 0).tap()
+            let back = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: same)
+            wait(for: [back], timeout: 10)
         }
-        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: page)
-        wait(for: [gone], timeout: 10)
         // Past the chat's own moment (`TafChatView.leftAfter`), the call is over.
         sleep(2)
 
-        let same = rows.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
         XCTAssertTrue(same.waitForExistence(timeout: 10), "the taf, to open again")
         same.tap()
         XCTAssertTrue(app.descendants(matching: .any)["voice-talk"].waitForExistence(timeout: 15), "back on the chat, Talk is drawn")
