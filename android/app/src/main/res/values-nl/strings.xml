@@ -2566,7 +2566,7 @@
     <string name="settings_delete_account_connections_left">Je tafs zijn gewist, maar je koppelingen nog niet. %1$s</string>
     <string name="settings_delete_account_deleting">Verwijderen…</string>
     <string name="settings_delete_account_download_first">Als het account is verwijderd, kun je je gegevens niet meer downloaden. Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">Deze Mac verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows- of Linux-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren.</string>
+    <string name="settings_delete_account_elsewhere">Deze Mac verwijdert geen accounts. Open tafs op je telefoon, iPad of een Windows-computer om het jouwe te verwijderen, en dan Account › Account verwijderen. Daar kun je eerst een kopie van je gegevens bewaren.</string>
     <string name="settings_delete_account_export_first">Als het account is verwijderd, kun je je chats en notities niet meer exporteren.</string>
     <string name="settings_delete_account_goes_cards">Cards en sleutels</string>
     <string name="settings_delete_account_goes_records">Gegevens van KIFF, na 30 dagen</string>

@@ -2566,7 +2566,7 @@
     <string name="settings_delete_account_connections_left">I tuoi tafs sono cancellati, ma i tuoi collegamenti non ancora. %1$s</string>
     <string name="settings_delete_account_deleting">Eliminazione…</string>
     <string name="settings_delete_account_download_first">Dopo l\'eliminazione dell\'account, i tuoi dati non si possono più scaricare. Per tutto ciò che non è in questo download, scrivi al contatto per la privacy indicato su kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">Questo Mac non elimina gli account. Per eliminare il tuo, apri tafs sul telefono, sull\'iPad o su un computer Windows o Linux, poi Account › Elimina account. Lì puoi prima salvare una copia dei tuoi dati.</string>
+    <string name="settings_delete_account_elsewhere">Questo Mac non elimina gli account. Per eliminare il tuo, apri tafs sul telefono, sull\'iPad o su un computer Windows, poi Account › Elimina account. Lì puoi prima salvare una copia dei tuoi dati.</string>
     <string name="settings_delete_account_export_first">Dopo l\'eliminazione dell\'account, le tue chat e note non si possono più esportare.</string>
     <string name="settings_delete_account_goes_cards">Card e chiavi</string>
     <string name="settings_delete_account_goes_records">Registri di KIFF, dopo 30 giorni</string>

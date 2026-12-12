@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "Els teus taf s'han esborrat, però les teves connexions encara no. {why}",
   "settings.delete_account.deleting": "Eliminant…",
   "settings.delete_account.download_first": "Un cop eliminat el compte, les teves dades no es poden baixar. Per a qualsevol cosa que no sigui en aquesta baixada, escriu al contacte de privadesa de kiff.dev/privacy.",
-  "settings.delete_account.elsewhere": "Aquest Mac no elimina comptes. Per eliminar el teu, obre tafs al telèfon, a l'iPad o en un ordinador Windows o Linux, i després Compte › Elimina el compte. Allà pots desar abans una còpia de les teves dades.",
+  "settings.delete_account.elsewhere": "Aquest Mac no elimina comptes. Per eliminar el teu, obre tafs al telèfon, a l'iPad o en un ordinador Windows, i després Compte › Elimina el compte. Allà pots desar abans una còpia de les teves dades.",
   "settings.delete_account.export_first": "Un cop eliminat el compte, els teus xats i notes no es poden exportar.",
   "settings.delete_account.goes_cards": "Card i claus",
   "settings.delete_account.goes_records": "Registres de KIFF, als 30 dies",

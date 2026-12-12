@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ {why}",
   "settings.delete_account.deleting": "กำลังลบ…",
   "settings.delete_account.download_first": "เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy",
-  "settings.delete_account.elsewhere": "Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows หรือ Linux แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้",
+  "settings.delete_account.elsewhere": "Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้",
   "settings.delete_account.export_first": "เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้",
   "settings.delete_account.goes_cards": "Card และกุญแจ",
   "settings.delete_account.goes_records": "บันทึกของ KIFF หลังจาก 30 วัน",

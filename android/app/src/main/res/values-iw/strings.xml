@@ -2638,7 +2638,7 @@
     <string name="settings_delete_account_connections_left">ה-taf שלך נמחקו, אבל החיבורים שלך עדיין לא. %1$s</string>
     <string name="settings_delete_account_deleting">מוחק…</string>
     <string name="settings_delete_account_download_first">אחרי מחיקת החשבון אי אפשר להוריד את הנתונים שלך. בכל דבר שאינו בהורדה הזו, יש לכתוב לאיש הקשר לפרטיות שב-kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">ה-Mac הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows או Linux, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך.</string>
+    <string name="settings_delete_account_elsewhere">ה-Mac הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך.</string>
     <string name="settings_delete_account_export_first">אחרי מחיקת החשבון אי אפשר לייצא את השיחות וההערות שלך.</string>
     <string name="settings_delete_account_goes_cards">Card ומפתחות</string>
     <string name="settings_delete_account_goes_records">רשומות KIFF, אחרי 30 יום</string>

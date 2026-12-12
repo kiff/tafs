@@ -2566,7 +2566,7 @@
     <string name="settings_delete_account_connections_left">A tafjaid törölve, de a kapcsolataid még nem. %1$s</string>
     <string name="settings_delete_account_deleting">Törlés…</string>
     <string name="settings_delete_account_download_first">A fiók törlése után az adataid már nem tölthetők le. Ha valami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak.</string>
-    <string name="settings_delete_account_elsewhere">Ez a Mac nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows vagy Linux rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát.</string>
+    <string name="settings_delete_account_elsewhere">Ez a Mac nem töröl fiókot. A sajátod törléséhez nyisd meg a tafst a telefonodon, az iPaden vagy egy Windows rendszerű számítógépen, majd: Fiók › Fiók törlése. Ott előbb elmentheted az adataid másolatát.</string>
     <string name="settings_delete_account_export_first">A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók.</string>
     <string name="settings_delete_account_goes_cards">Cardok és kulcsok</string>
     <string name="settings_delete_account_goes_records">KIFF-nyilvántartás, 30 nap után</string>

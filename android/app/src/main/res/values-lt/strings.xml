@@ -2710,7 +2710,7 @@
     <string name="settings_delete_account_connections_left">Jūsų taf ištrinti, bet ryšiai dar ne. %1$s</string>
     <string name="settings_delete_account_deleting">Trinama…</string>
     <string name="settings_delete_account_download_first">Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">Šis Mac paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows ar Linux kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją.</string>
+    <string name="settings_delete_account_elsewhere">Šis Mac paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją.</string>
     <string name="settings_delete_account_export_first">Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima.</string>
     <string name="settings_delete_account_goes_cards">Card ir raktai</string>
     <string name="settings_delete_account_goes_records">KIFF įrašai, po 30 dienų</string>

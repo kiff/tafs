@@ -2638,7 +2638,7 @@
     <string name="settings_delete_account_connections_left">Tafurile dvs. sunt șterse, dar conexiunile încă nu. %1$s</string>
     <string name="settings_delete_account_deleting">Se șterge…</string>
     <string name="settings_delete_account_download_first">După ștergerea contului, datele dvs. nu mai pot fi descărcate. Pentru orice nu se află în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy.</string>
-    <string name="settings_delete_account_elsewhere">Acest Mac nu șterge conturi. Ca să-l ștergeți pe al dvs., deschideți tafs pe telefon, pe iPad sau pe un computer Windows ori Linux, apoi Cont › Ștergeți contul. Acolo puteți salva mai întâi o copie a datelor.</string>
+    <string name="settings_delete_account_elsewhere">Acest Mac nu șterge conturi. Ca să-l ștergeți pe al dvs., deschideți tafs pe telefon, pe iPad sau pe un computer Windows, apoi Cont › Ștergeți contul. Acolo puteți salva mai întâi o copie a datelor.</string>
     <string name="settings_delete_account_export_first">După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate.</string>
     <string name="settings_delete_account_goes_cards">Carduri și chei</string>
     <string name="settings_delete_account_goes_records">Evidențele KIFF, după 30 de zile</string>

@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "您的 taf 已清除，但您的連線尚未清除。{why}",
   "settings.delete_account.deleting": "刪除中…",
   "settings.delete_account.download_first": "帳號刪除後，就無法再下載您的資料。如有任何不在此下載中的內容，請寫信給 kiff.dev/privacy 上列出的隱私聯絡窗口。",
-  "settings.delete_account.elsewhere": "這台 Mac 無法刪除帳號。若要刪除您的帳號，請在手機、iPad 或 Windows、Linux 電腦上開啟 tafs，然後前往「帳號 › 刪除帳號」。您可以先在那裡儲存一份資料副本。",
+  "settings.delete_account.elsewhere": "這台 Mac 無法刪除帳號。若要刪除您的帳號，請在手機、iPad 或 Windows 電腦上開啟 tafs，然後前往「帳號 › 刪除帳號」。您可以先在那裡儲存一份資料副本。",
   "settings.delete_account.export_first": "帳號刪除後，就無法再匯出您的對話和備註。",
   "settings.delete_account.goes_cards": "Card 和金鑰",
   "settings.delete_account.goes_records": "KIFF 紀錄，30 天後",
