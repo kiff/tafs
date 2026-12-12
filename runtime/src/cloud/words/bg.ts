@@ -744,6 +744,7 @@ export const bg: Words = {
   step_worked: "Обработено",
   step_not_made: (t: string) => `Не е направено · ${t}`,
   step_trial_would_ask: "Не е направено в това изпробване: извън него тази стъпка първо пита вас. Нищо не е изпратено.",
+  step_chrome_offline: "Вашият Chrome не е свързан в момента. Страничният панел на tafs в Chrome показва дали е свързан.",
   step_call_failed: (t: string) => `Не мина · ${t}`,
   step_held: "Задържано за вашето одобрение",
   step_held_line: (t: string) => `Над Card · ${t}`,

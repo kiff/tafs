@@ -788,6 +788,7 @@ export const ur: Partial<Words> = {
   step_worked: "اس پر کام کیا",
   step_not_made: (t) => `نہیں کیا گیا · ${t}`,
   step_trial_would_ask: "اس آزمائش میں نہیں کیا گیا: آزمائش سے باہر یہ قدم پہلے آپ سے پوچھتا ہے۔ کچھ نہیں بھیجا گیا۔",
+  step_chrome_offline: "آپ کا Chrome ابھی منسلک نہیں ہے۔ Chrome میں tafs کا سائیڈ پینل دکھاتا ہے کہ آیا یہ منسلک ہے۔",
   step_call_failed: (t) => `مکمل نہیں ہوا · ${t}`,
   step_held: "آپ کی منظوری کے لیے روکا گیا",
   step_held_line: (t) => `اپنے Card سے زیادہ · ${t}`,

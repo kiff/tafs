@@ -744,6 +744,7 @@ export const lv: Words = {
   step_worked: "Strādāts",
   step_not_made: (t: string) => `Nav izdarīts · ${t}`,
   step_trial_would_ask: "Šajā izmēģinājumā nav izdarīts: ārpus tā šis solis vispirms jautā tev. Nekas netika nosūtīts.",
+  step_chrome_offline: "Tavs Chrome pašlaik nav savienots. tafs sānu panelis pārlūkā Chrome rāda, vai tas ir savienots.",
   step_call_failed: (t: string) => `Neizdevās · ${t}`,
   step_held: "Aizturēts tavam apstiprinājumam",
   step_held_line: (t: string) => `Pāri Card · ${t}`,

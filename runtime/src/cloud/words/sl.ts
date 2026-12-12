@@ -744,6 +744,7 @@ export const sl: Words = {
   step_worked: "Obdelano",
   step_not_made: (t: string) => `Ni narejeno · ${t}`,
   step_trial_would_ask: "V tem preizkusu ni narejeno: zunaj njega ta korak najprej vpraša vas. Nič ni bilo poslano.",
+  step_chrome_offline: "Vaš Chrome trenutno ni povezan. Stranska plošča tafs v Chromu pokaže, ali je povezan.",
   step_call_failed: (t: string) => `Ni šlo skozi · ${t}`,
   step_held: "Zadržano za vašo odobritev",
   step_held_line: (t: string) => `Nad Card · ${t}`,

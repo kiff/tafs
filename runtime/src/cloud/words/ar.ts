@@ -790,6 +790,7 @@ export const ar: Partial<Words> = {
   step_worked: "عمل عليه",
   step_not_made: (t) => `لم يُنفّذ · ${t}`,
   step_trial_would_ask: "لم يُنفَّذ في هذه التجربة: خارجها، تسألك هذه الخطوة أولًا. لم يُرسل شيء.",
+  step_chrome_offline: "متصفح Chrome الخاص بك غير متصل الآن. تُظهر لوحة tafs الجانبية في Chrome ما إذا كان متصلًا.",
   step_call_failed: (t) => `لم يكتمل · ${t}`,
   step_held: "معلّق لموافقتك",
   step_held_line: (t) => `تجاوز الـ Card الخاصة به · ${t}`,

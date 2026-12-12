@@ -744,6 +744,7 @@ export const et: Words = {
   step_worked: "Tööd tehtud",
   step_not_made: (t: string) => `Tegemata · ${t}`,
   step_trial_would_ask: "Selles katsetuses tegemata: väljaspool seda küsib see samm kõigepealt sinult. Midagi ei saadetud.",
+  step_chrome_offline: "Sinu Chrome pole praegu ühendatud. Chrome'i tafs-i külgpaneel näitab, kas see on ühendatud.",
   step_call_failed: (t: string) => `Ei läinud läbi · ${t}`,
   step_held: "Kinni peetud sinu kinnituseks",
   step_held_line: (t: string) => `Üle Cardi · ${t}`,

@@ -744,6 +744,7 @@ export const tr: Words = {
   step_worked: "Üzerinde çalışıldı",
   step_not_made: (t: string) => `Yapılmadı · ${t}`,
   step_trial_would_ask: "Bu denemede yapılmadı: deneme dışında bu adım önce size sorar. Hiçbir şey gönderilmedi.",
+  step_chrome_offline: "Chrome'unuz şu anda bağlı değil. Chrome'daki tafs yan paneli bağlı olup olmadığını gösterir.",
   step_call_failed: (t: string) => `Gerçekleşmedi · ${t}`,
   step_held: "Onayınız için tutuldu",
   step_held_line: (t: string) => `Card'ın üzerinde · ${t}`,

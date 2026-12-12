@@ -750,6 +750,7 @@ export const ja: Words = {
   step_worked: "作業",
   step_not_made: (t: string) => `未実行・${t}`,
   step_trial_would_ask: "この試用では実行していません。試用以外では、この手順はまずあなたに確認します。何も送信していません。",
+  step_chrome_offline: "お使いの Chrome は今つながっていません。Chrome の tafs サイドパネルで、つながっているかどうかを確認できます。",
   step_call_failed: (t: string) => `完了しませんでした・${t}`,
   step_held: "あなたの承認のために保留",
   step_held_line: (t: string) => `Cardの上限を超過・${t}`,

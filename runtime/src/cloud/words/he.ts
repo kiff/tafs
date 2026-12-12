@@ -788,6 +788,7 @@ export const he: Partial<Words> = {
   step_worked: "עבד על זה",
   step_not_made: (t) => `לא בוצע · ${t}`,
   step_trial_would_ask: "לא בוצע בניסיון הזה: מחוצה לו, השלב הזה שואל אותך קודם. שום דבר לא נשלח.",
+  step_chrome_offline: "ה-Chrome שלך לא מחובר כרגע. החלונית הצדדית של tafs ב-Chrome מראה אם הוא מחובר.",
   step_call_failed: (t) => `לא עבר · ${t}`,
   step_held: "מוחזק לאישור שלך",
   step_held_line: (t) => `מעבר ל-Card שלו · ${t}`,

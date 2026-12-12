@@ -747,6 +747,7 @@ export const ko: Words = {
   step_worked: "작업함",
   step_not_made: (t: string) => `실행되지 않음 · ${t}`,
   step_trial_would_ask: "이 시험에서는 하지 않았습니다. 시험이 아니면 이 단계는 먼저 당신에게 묻습니다. 아무것도 보내지 않았습니다.",
+  step_chrome_offline: "지금 Chrome이 연결되어 있지 않습니다. Chrome의 tafs 사이드 패널에서 연결 여부를 볼 수 있습니다.",
   step_call_failed: (t: string) => `처리되지 않음 · ${t}`,
   step_held: "내 승인을 위해 보류됨",
   step_held_line: (t: string) => `Card 초과 · ${t}`,

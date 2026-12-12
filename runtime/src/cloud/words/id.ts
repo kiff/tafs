@@ -744,6 +744,7 @@ export const id: Words = {
   step_worked: "Dikerjakan",
   step_not_made: (t: string) => `Tidak dibuat · ${t}`,
   step_trial_would_ask: "Tidak dilakukan dalam percobaan ini: di luar percobaan, langkah ini bertanya kepada Anda dulu. Tidak ada yang dikirim.",
+  step_chrome_offline: "Chrome Anda sedang tidak terhubung. Panel samping tafs di Chrome menunjukkan apakah Chrome terhubung.",
   step_call_failed: (t: string) => `Tidak berhasil · ${t}`,
   step_held: "Ditahan untuk persetujuan Anda",
   step_held_line: (t: string) => `Melebihi Card · ${t}`,
