@@ -92,6 +92,9 @@ class PublicText(unittest.TestCase):
         for line in ["the desktop PC app", "a desktop-pc-like layout", "tafs cloud answers"]:
             self.assertIsNone(public_text.named(line, in_text=True), line)
         self.assertEqual(len(public_text.NAMES), 29)
+        # The same list as every public repo's: sha256sum of it sorted, one a line, starts with the shared digest.
+        listed = "".join(f"{n}\n" for n in sorted(public_text.NAMES)).encode()
+        self.assertTrue(hashlib.sha256(listed).hexdigest().startswith("9d1998ed546a9365"))
 
     def test_a_bare_planning_item_is_found_in_a_pull_requests_text(self):
         """A planning item by its bare number fails a pull request's text; a longer word that ends in "work" doesn't."""
