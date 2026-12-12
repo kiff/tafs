@@ -492,6 +492,19 @@ class KiffClient(
     return call<DevicesBody>("GET", "/v1/me/devices").devices
   }
 
+  // MARK: A computer's asks (design/add-this-mac.md)
+
+  /**
+   * The asks waiting on this phone, each with the computer's name: KIFF lists only this phone's, and none for a phone that
+   * approves nothing. What the phone draws of one is [Asks.act]'s, never the ask's own words.
+   */
+  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me").asks
+
+  /** Declines [id]: the phone's answer, signed with its approval key behind the fingerprint (KIFF refuses it otherwise). */
+  suspend fun declineAsk(id: String) {
+    send("POST", Asks.declinePath(id), mapOf<String, String>())
+  }
+
   // MARK: Held calls and activity
 
   /** The calls KIFF holds for the owner's answer. */
@@ -1139,6 +1152,8 @@ class KiffClient(
      */
     fun signsSetup(path: String): Boolean {
       if (path in SIGNED_SETUP_PATHS) return true
+      // Declining a computer's ask (design/add-this-mac.md): the phone's answer, signed.
+      if (Asks.isDecline(path)) return true
       if (isDevice(path)) return true
       // Registering one of the account's passkeys, or removing one.
       if (path == PASSKEYS || isPasskey(path)) return true
@@ -1176,6 +1191,8 @@ class KiffClient(
       if (method != "POST") return false
       // Opening an approval window stands for a fingerprint: only the approval key opens one (kiff/tafs#494).
       if (path == WINDOW) return true
+      // A computer's ask is answered by the phone's approval key, behind the fingerprint: KIFF takes a decline only so.
+      if (Asks.isDecline(path)) return true
       // "Did this happen?": No gives the Card its room back, and KIFF takes either answer only from the approval key.
       // "Not sure" decides nothing: the device key takes it.
       if (path.startsWith("$DID_THIS_HAPPEN/") && path.length > DID_THIS_HAPPEN.length + 1 && !path.endsWith("/check")) return true
