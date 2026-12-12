@@ -835,7 +835,7 @@ reply (`show_types`, `tafdef.ts`).
 
 - **It waits until the job's next run, or a day.** The run pauses on it (the same run, in the same chat). In a run a
   schedule started, it waits until that schedule's next run (kiff/agents reads the schedule as it is then); in any other
-  run, or when the schedule is off or gone, 24 hours. The card's \`until\` is that time, never a fixed figure. With no
+  run, or when the schedule is off or gone, 24 hours. The card's `until` is that time, never a fixed figure. With no
   answer by then, kiff/agents stops the run and says it stopped waiting ("before the job's next run" or "within 24
   hours"); a reply after that starts a new turn, never the old run.
 - **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
