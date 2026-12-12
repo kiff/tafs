@@ -1666,6 +1666,7 @@
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
+    <string name="export_download_gone">Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“.</string>
     <string name="export_download_kept">Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.</string>
     <string name="export_download_leave">Galite išeiti iš šio ekrano. Kai bus paruošta, rasite tai čia.</string>
     <string name="export_download_not_saved">Jūsų duomenys neišsaugoti: šis įrenginys (%1$s) negalėjo išsaugoti failo. Atlaisvinkite vietos arba pasirinkite kitą aplanką ir bandykite dar kartą.</string>
@@ -1676,7 +1677,7 @@
     <string name="export_kiff_export">Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$s.</string>
     <string name="export_not_exported">Jūsų pokalbiai neeksportuoti. %1$s</string>
     <string name="export_not_offered">Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.</string>
-    <string name="export_own_chats_each_taf_coach">Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos – kaip skaitomas failas ir kaip JSON. Juos eksportuoti galite tik jūs.</string>
+    <string name="export_own_chats_each_taf_coach">Jūsų pačių pokalbiai su kiekvienu taf, įskaitant Coach, pridėtų failų pavadinimai ir jūsų pastabos. Kartu su jais tai, ką taf nuolat atnaujina ir ką galite matyti, pavyzdžiui, rezervacija ar pasiūlymas, o kiekvieno jūsų valdomo taf – atvejai, kuriuos išsaugojo jo durys. Viskas kaip skaitomas failas ir kaip JSON. Savo pokalbius eksportuoti galite tik jūs.</string>
     <string name="export_preparing">Ruošiami jūsų pokalbiai…</string>
     <string name="export_ready_share_again">Paruošta: %1$s. Bendrinti dar kartą</string>
     <string name="export_row">Eksportuoti mano pokalbius</string>
@@ -2712,6 +2713,8 @@
     <string name="settings_delete_account_connections_left">Jūsų taf ištrinti, bet ryšiai dar ne. %1$s</string>
     <string name="settings_delete_account_deleting">Trinama…</string>
     <string name="settings_delete_account_download_first">Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Šis Mac paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją.</string>
+    <string name="settings_delete_account_elsewhere_computer">Šis kompiuteris paskyrų netrina. Norėdami ištrinti savo, atidarykite tafs telefone, iPad arba Windows kompiuteryje, tada Paskyra › Ištrinti paskyrą. Ten pirma galite išsaugoti savo duomenų kopiją.</string>
     <string name="settings_delete_account_export_first">Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima.</string>
     <string name="settings_delete_account_goes_cards">Card ir raktai</string>
     <string name="settings_delete_account_goes_records">KIFF įrašai, po 30 dienų</string>

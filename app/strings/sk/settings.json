@@ -16,6 +16,8 @@
   "settings.delete_account.connections_left": "Vaše tafy sú vymazané, ale vaše pripojenia zatiaľ nie. {why}",
   "settings.delete_account.deleting": "Odstraňujem…",
   "settings.delete_account.download_first": "Po odstránení účtu už údaje nemožno stiahnuť. S čímkoľvek, čo v tomto stiahnutí nie je, sa obráťte na kontakt pre ochranu súkromia na kiff.dev/privacy.",
+  "settings.delete_account.elsewhere": "Tento Mac účty neodstraňuje. Ak chcete odstrániť ten svoj, otvorte tafs v telefóne, na iPade alebo na počítači s Windows a potom Účet › Odstrániť účet. Tam si môžete najprv uložiť kópiu svojich údajov.",
+  "settings.delete_account.elsewhere_computer": "Tento počítač účty neodstraňuje. Ak chcete odstrániť ten svoj, otvorte tafs v telefóne, na iPade alebo na počítači s Windows a potom Účet › Odstrániť účet. Tam si môžete najprv uložiť kópiu svojich údajov.",
   "settings.delete_account.export_first": "Po odstránení účtu už chaty a poznámky nemožno exportovať.",
   "settings.delete_account.goes_cards": "Card a kľúče",
   "settings.delete_account.goes_records": "Záznamy KIFF, po 30 dňoch",

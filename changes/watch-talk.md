@@ -1,0 +1,5 @@
+- Apple Watch: Talk with a taf from its page, with the iPhone near: the phone starts the call and hands the watch only that call's ticket, and the watch carries the call on its own speaker or earbuds ([docs/watch-app.md](docs/watch-app.md)).
+- iPhone and iPad: Delete account's sheet stays up while it deletes, and a sign-in that changes between its steps stops the rest, as on Android and Windows.
+- iPhone and iPad: a refused Export my chats says why, in tafs cloud's own words or by what its answer means, as on Android: "check your connection" only when no answer came.
+- iPhone and iPad: Save or Share on a download that is no longer kept says so, and to start a new one from Download my data, not "couldn't be prepared".
+- iPhone and iPad: a data download that stops says it didn't download and to check the connection, and one this device couldn't save says so, not "couldn't be prepared".

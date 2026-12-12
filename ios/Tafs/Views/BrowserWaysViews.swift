@@ -79,7 +79,7 @@ struct BrowserWayRow: View {
                     .confirming()
                     .accessibilityIdentifier("connect.way.pair-chrome")
             } else if action == .manage {
-                Button(Words.Connect.Apps.manage, action: act).buttonStyle(OutlineButtonStyle()).fixedSize()
+                Button(Words.Connect.Apps.manage, action: act).buttonStyle(OutlineButtonStyle(inset: 12)).fixedSize()
                     .accessibilityIdentifier("connect.way.manage-chrome")
             }
         }

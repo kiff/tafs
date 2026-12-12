@@ -1562,6 +1562,7 @@
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="export_download_about">Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։</string>
     <string name="export_download_failed">Չհաջողվեց պատրաստել ձեր տվյալները։</string>
+    <string name="export_download_gone">Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։</string>
     <string name="export_download_kept">Ներբեռնումը պահվում է 24 ժամ։ Նոր ներբեռնումը փոխարինում է այն։</string>
     <string name="export_download_leave">Կարող եք լքել այս էկրանը։ Երբ պատրաստ լինի, այն այստեղ կլինի։</string>
     <string name="export_download_not_saved">Ձեր տվյալները չպահվեցին․ այս սարքը (%1$s) չկարողացավ պահել ֆայլը։ Ազատեք տեղ կամ ընտրեք այլ վայր, ապա նորից փորձեք։</string>
@@ -1572,7 +1573,7 @@
     <string name="export_kiff_export">Card-երը, որոշումները և գրառումները KIFF-ի արտահանման մեջ են։ Ադմինիստրատորն այն ներբեռնում է %1$s էջից։</string>
     <string name="export_not_exported">Ձեր զրույցները չարտահանվեցին։ %1$s</string>
     <string name="export_not_offered">Ֆայլերը չկարողացան պահվել այս հեռախոսում։ Ազատեք տեղ, ապա նորից փորձեք։</string>
-    <string name="export_own_chats_each_taf_coach">Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք դրանք արտահանել։</string>
+    <string name="export_own_chats_each_taf_coach">Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները։ Դրանց հետ՝ այն, ինչ taf-երը թարմ են պահում, և դուք կարող եք տեսնել, օրինակ՝ ամրագրում կամ գնառաջարկ, և ձեր կառավարած յուրաքանչյուր taf-ի համար՝ դեպքերը, որոնք պահել են նրա դռները։ Ամբողջը՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք արտահանել ձեր զրույցները։</string>
     <string name="export_preparing">Ձեր զրույցները պատրաստվում են…</string>
     <string name="export_ready_share_again">Պատրաստ է՝ %1$s. Կիսվեք նորից</string>
     <string name="export_row">Արտահանել իմ զրույցները</string>
@@ -2568,6 +2569,8 @@
     <string name="settings_delete_account_connections_left">Ձեր taf-երը ջնջվեցին, բայց ձեր կապերը դեռ ոչ։ %1$s</string>
     <string name="settings_delete_account_deleting">Ջնջվում է…</string>
     <string name="settings_delete_account_download_first">Հաշիվը ջնջելուց հետո ձեր տվյալները հնարավոր չէ ներբեռնել։ Այն ամենի համար, ինչ չկա այս ներբեռնման մեջ, գրեք kiff.dev/privacy էջում նշված գաղտնիության կոնտակտին։</string>
+    <string name="settings_delete_account_elsewhere">Այս Mac-ը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։</string>
+    <string name="settings_delete_account_elsewhere_computer">Այս համակարգիչը հաշիվներ չի ջնջում։ Ձերը ջնջելու համար բացեք tafs-ը ձեր հեռախոսում, iPad-ում կամ Windows համակարգչում, ապա՝ Հաշիվ › Ջնջել հաշիվը։ Այնտեղ նախ կարող եք պահել ձեր տվյալների պատճենը։</string>
     <string name="settings_delete_account_export_first">Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։</string>
     <string name="settings_delete_account_goes_cards">Card-երը և բանալիները</string>
     <string name="settings_delete_account_goes_records">KIFF-ի գրառումները՝ 30 օր հետո</string>

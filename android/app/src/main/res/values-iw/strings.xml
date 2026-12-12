@@ -1614,6 +1614,7 @@
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
+    <string name="export_download_gone">ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי».</string>
     <string name="export_download_kept">ההורדה נשמרת 24 שעות. הורדה חדשה מחליפה אותה.</string>
     <string name="export_download_leave">אפשר לצאת מהמסך הזה. כשזה יהיה מוכן, זה יחכה כאן.</string>
     <string name="export_download_not_saved">הנתונים שלך לא נשמרו: ההתקן הזה (%1$s) לא הצליח לשמור את הקובץ. יש לפנות קצת מקום או לבחור מיקום אחר ולנסות שוב.</string>
@@ -1624,7 +1625,7 @@
     <string name="export_kiff_export">ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-%1$s.</string>
     <string name="export_not_exported">השיחות שלך לא יוצאו. %1$s</string>
     <string name="export_not_offered">לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.</string>
-    <string name="export_own_chats_each_taf_coach">השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך, כקובץ קריא וכ-JSON. רק אתה יכול לייצא אותן.</string>
+    <string name="export_own_chats_each_taf_coach">השיחות שלך עם כל taf, כולל Coach, שמות הקבצים שצירפת וההערות שלך. ואיתן, מה שה-taf שומרים מעודכן ואתה יכול לראות, כמו הזמנה או הצעת מחיר, ולכל taf שאתה מנהל, המקרים שהדלתות שלו שמרו. הכול כקובץ קריא וכ-JSON. רק אתה יכול לייצא את השיחות שלך.</string>
     <string name="export_preparing">מכין את השיחות שלך…</string>
     <string name="export_ready_share_again">מוכן: %1$s. שיתוף נוסף</string>
     <string name="export_row">ייצוא השיחות שלי</string>
@@ -2640,6 +2641,8 @@
     <string name="settings_delete_account_connections_left">ה-taf שלך נמחקו, אבל החיבורים שלך עדיין לא. %1$s</string>
     <string name="settings_delete_account_deleting">מוחק…</string>
     <string name="settings_delete_account_download_first">אחרי מחיקת החשבון אי אפשר להוריד את הנתונים שלך. בכל דבר שאינו בהורדה הזו, יש לכתוב לאיש הקשר לפרטיות שב-kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">ה-Mac הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך.</string>
+    <string name="settings_delete_account_elsewhere_computer">המחשב הזה לא מוחק חשבונות. כדי למחוק את שלך, פתח את tafs בטלפון, ב-iPad או במחשב Windows, ואז חשבון › מחיקת חשבון. שם אפשר קודם לשמור עותק של הנתונים שלך.</string>
     <string name="settings_delete_account_export_first">אחרי מחיקת החשבון אי אפשר לייצא את השיחות וההערות שלך.</string>
     <string name="settings_delete_account_goes_cards">Card ומפתחות</string>
     <string name="settings_delete_account_goes_records">רשומות KIFF, אחרי 30 יום</string>

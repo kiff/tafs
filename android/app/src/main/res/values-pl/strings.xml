@@ -1666,6 +1666,7 @@
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
     <string name="export_download_about">Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
     <string name="export_download_failed">Nie udało się przygotować Twoich danych.</string>
+    <string name="export_download_gone">Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane.</string>
     <string name="export_download_kept">Pobrany plik jest przechowywany przez 24 godziny. Nowe pobranie go zastępuje.</string>
     <string name="export_download_leave">Możesz opuścić ten ekran. Gdy będzie gotowe, znajdziesz to tutaj.</string>
     <string name="export_download_not_saved">Twoje dane nie zostały zapisane: ten %1$s nie mógł zapisać pliku. Zwolnij trochę miejsca albo wybierz inną lokalizację, a potem spróbuj ponownie.</string>
@@ -1676,7 +1677,7 @@
     <string name="export_kiff_export">Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$s.</string>
     <string name="export_not_exported">Twoje czaty nie zostały wyeksportowane. %1$s</string>
     <string name="export_not_offered">Nie udało się zapisać plików na tym telefonie. Zwolnij trochę miejsca, a potem spróbuj ponownie.</string>
-    <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować.</string>
+    <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki. Do tego to, co tafs aktualizują i co możesz zobaczyć, na przykład rezerwacja lub oferta, a dla każdego tafa, którym zarządzasz, sprawy zachowane przez jego drzwi. Wszystko jako czytelny plik i jako JSON. Tylko Ty możesz wyeksportować swoje czaty.</string>
     <string name="export_preparing">Przygotowywanie Twoich czatów…</string>
     <string name="export_ready_share_again">Gotowe: %1$s. Udostępnij ponownie</string>
     <string name="export_row">Eksportuj moje czaty</string>
@@ -2712,6 +2713,8 @@
     <string name="settings_delete_account_connections_left">Twoje tafs zostały usunięte, ale Twoje połączenia jeszcze nie. %1$s</string>
     <string name="settings_delete_account_deleting">Usuwanie…</string>
     <string name="settings_delete_account_download_first">Po usunięciu konta nie można już pobrać Twoich danych. W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności podanego na kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Ten Mac nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych.</string>
+    <string name="settings_delete_account_elsewhere_computer">Ten komputer nie usuwa kont. Aby usunąć swoje, otwórz tafs na telefonie, iPadzie lub komputerze z Windows, a potem Konto › Usuń konto. Możesz tam najpierw zapisać kopię swoich danych.</string>
     <string name="settings_delete_account_export_first">Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.</string>
     <string name="settings_delete_account_goes_cards">Card i klucze</string>
     <string name="settings_delete_account_goes_records">Rejestry KIFF, po 30 dniach</string>

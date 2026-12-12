@@ -1510,6 +1510,7 @@
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
     <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ</string>
+    <string name="export_download_gone">ไฟล์ดาวน์โหลดนี้ไม่ได้เก็บไว้แล้ว เริ่มใหม่ได้จากดาวน์โหลดข้อมูลของฉัน</string>
     <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
     <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เมื่อพร้อมแล้วจะอยู่ที่นี่</string>
     <string name="export_download_not_saved">ยังไม่ได้บันทึกข้อมูลของคุณ: %1$sเครื่องนี้บันทึกไฟล์ไม่ได้ ลองเพิ่มพื้นที่ว่างหรือเลือกตำแหน่งอื่น แล้วลองอีกครั้ง</string>
@@ -1520,7 +1521,7 @@
     <string name="export_kiff_export">Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$s</string>
     <string name="export_not_exported">ยังไม่ได้ส่งออกแชตของคุณ %1$s</string>
     <string name="export_not_offered">บันทึกไฟล์บนโทรศัพท์เครื่องนี้ไม่ได้ ลองเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
-    <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้</string>
+    <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ พร้อมกับสิ่งที่ taf คอยอัปเดตและคุณดูได้ เช่น การจองหรือใบเสนอราคา และสำหรับแต่ละ taf ที่คุณจัดการ เรื่องที่ประตูของ taf นั้นเก็บไว้ ทั้งหมดในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกแชตของคุณได้</string>
     <string name="export_preparing">กำลังเตรียมแชตของคุณ…</string>
     <string name="export_ready_share_again">พร้อมแล้ว: %1$s แชร์อีกครั้ง</string>
     <string name="export_row">ส่งออกแชตของฉัน</string>
@@ -2496,6 +2497,8 @@
     <string name="settings_delete_account_connections_left">ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ %1$s</string>
     <string name="settings_delete_account_deleting">กำลังลบ…</string>
     <string name="settings_delete_account_download_first">เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy</string>
+    <string name="settings_delete_account_elsewhere">Mac เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้</string>
+    <string name="settings_delete_account_elsewhere_computer">คอมพิวเตอร์เครื่องนี้ไม่ลบบัญชี หากต้องการลบบัญชีของคุณ ให้เปิด tafs บนโทรศัพท์ iPad หรือคอมพิวเตอร์ Windows แล้วไปที่ บัญชี › ลบบัญชี คุณสามารถบันทึกสำเนาข้อมูลของคุณไว้ที่นั่นก่อนได้</string>
     <string name="settings_delete_account_export_first">เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้</string>
     <string name="settings_delete_account_goes_cards">Card และกุญแจ</string>
     <string name="settings_delete_account_goes_records">บันทึกของ KIFF หลังจาก 30 วัน</string>

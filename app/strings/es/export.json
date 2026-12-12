@@ -1,6 +1,7 @@
 {
   "export.download_about": "Tus chats y notas, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga.",
   "export.download_failed": "No se han podido preparar tus datos.",
+  "export.download_gone": "Esta descarga ya no se guarda. Empieza una nueva desde Descargar mis datos.",
   "export.download_kept": "La descarga se guarda 24 horas. Una nueva la sustituye.",
   "export.download_leave": "Puedes salir de esta pantalla. Lo encontrarás aquí cuando esté listo.",
   "export.download_not_saved": "Tus datos no se guardaron: este {device} no pudo guardar el archivo. Libera espacio o elige otra ubicación y vuelve a intentarlo.",
@@ -11,7 +12,7 @@
   "export.kiff_export": "Las Cards, las decisiones y los registros están en la exportación de KIFF. Un administrador la descarga en {page}.",
   "export.not_exported": "Tus chats no se exportaron. {why}",
   "export.not_offered": "No se pudieron guardar los archivos en este teléfono. Libera espacio y vuelve a intentarlo.",
-  "export.own_chats_each_taf_coach": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas, como archivo legible y como JSON. Solo tú puedes exportarlos.",
+  "export.own_chats_each_taf_coach": "Tus propios chats con cada taf, incluido Coach, los nombres de los archivos que adjuntaste y tus notas. Con ellos, lo que los tafs mantienen al día y puedes ver, como una reserva o un presupuesto, y, de cada taf que gestionas, los casos que guardaron sus puertas. Todo como archivo legible y como JSON. Solo tú puedes exportar tus chats.",
   "export.preparing": "Preparando tus chats…",
   "export.ready_share_again": "Listo: {files}. Volver a compartir",
   "export.row": "Exportar mis chats",

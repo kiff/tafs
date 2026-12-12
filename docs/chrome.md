@@ -961,7 +961,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
      with `aria-haspopup` only with no price and no write's markup, and controlling no form, submit or dialog;
   3. `act: "page"`: a pagination control that is a link (as in 1), or a button **outside any form** whose markup says it
      only shows what's already on the page: a tab of a `tablist` with its `tabpanel`, or a disclosure
-     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog. A plain
+     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog (an
+     `aria-controls` id is looked up in the element's own root first, so a disclosure inside an open shadow root, a help
+     page's question built as a web component, finds its part). A plain
      "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
 - **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
   refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
