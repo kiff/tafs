@@ -2639,6 +2639,7 @@
     <string name="settings_delete_account_connections_left">Vaši su tafovi izbrisani, ali vaše veze još nisu. %1$s</string>
     <string name="settings_delete_account_deleting">Brisanje…</string>
     <string name="settings_delete_account_download_first">Kada se nalog izbriše, vaši podaci više ne mogu da se preuzmu. Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Ovaj Mac ne briše naloge. Da biste izbrisali svoj, otvorite tafs na telefonu, iPadu ili računaru sa Windowsom ili Linuxom, zatim Nalog › Izbrišite nalog. Tamo prvo možete da sačuvate kopiju svojih podataka.</string>
     <string name="settings_delete_account_export_first">Kada se nalog izbriše, vaši razgovori i beleške više ne mogu da se izvezu.</string>
     <string name="settings_delete_account_goes_cards">Cardovi i ključevi</string>
     <string name="settings_delete_account_goes_records">KIFF-ovi zapisi, nakon 30 dana</string>

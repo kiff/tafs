@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_connections_left">Tafs-laryňyz pozuldy, ýöne birikmeleriňiz heniz däl. %1$s</string>
     <string name="settings_delete_account_deleting">Pozulýar…</string>
     <string name="settings_delete_account_download_first">Hasap pozulandan soň maglumatlaryňyzy ýükläp bolmaýar. Bu ýüklemede ýok zatlar üçin kiff.dev/privacy salgysyndaky gizlinlik boýunça aragatnaşyga ýazyň.</string>
+    <string name="settings_delete_account_elsewhere">Bu Mac hasaplary pozmaýar. Öz hasabyňyzy pozmak üçin tafs-y telefonyňyzda, iPad-de ýa-da Windows ýa-da Linux kompýuterinde açyň, soňra: Hasap › Hasaby pozmak. Ol ýerde ilki maglumatlaryňyzyň nusgasyny saklap bilersiňiz.</string>
     <string name="settings_delete_account_export_first">Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar.</string>
     <string name="settings_delete_account_goes_cards">Card-lar we açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF ýazgylary, 30 günden soň</string>

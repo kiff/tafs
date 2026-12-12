@@ -16,6 +16,7 @@
   "settings.delete_account.connections_left": "Τα tafs σου διαγράφηκαν, αλλά οι συνδέσεις σου όχι ακόμα. {why}",
   "settings.delete_account.deleting": "Διαγραφή…",
   "settings.delete_account.download_first": "Μετά τη διαγραφή του λογαριασμού, τα δεδομένα σου δεν μπορούν να ληφθούν. Για οτιδήποτε δεν περιέχεται σε αυτή τη λήψη, γράψε στην επαφή απορρήτου στο kiff.dev/privacy.",
+  "settings.delete_account.elsewhere": "Αυτό το Mac δεν διαγράφει λογαριασμούς. Για να διαγράψεις τον δικό σου, άνοιξε το tafs στο τηλέφωνο, στο iPad ή σε υπολογιστή με Windows ή Linux και μετά Λογαριασμός › Διαγραφή λογαριασμού. Εκεί μπορείς πρώτα να αποθηκεύσεις ένα αντίγραφο των δεδομένων σου.",
   "settings.delete_account.export_first": "Μετά τη διαγραφή του λογαριασμού, οι συνομιλίες και οι σημειώσεις σου δεν μπορούν να εξαχθούν.",
   "settings.delete_account.goes_cards": "Cards και κλειδιά",
   "settings.delete_account.goes_records": "Αρχεία της KIFF, μετά από 30 ημέρες",

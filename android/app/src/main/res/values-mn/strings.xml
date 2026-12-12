@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_connections_left">Таны taf-ууд устсан боловч холболтууд хараахан устаагүй. %1$s</string>
     <string name="settings_delete_account_deleting">Устгаж байна…</string>
     <string name="settings_delete_account_download_first">Бүртгэлийг устгасны дараа таны өгөгдлийг татах боломжгүй. Энэ таталтад ороогүй зүйлийн талаар kiff.dev/privacy дээрх нууцлалын холбоо барих хаягаар бичнэ үү.</string>
+    <string name="settings_delete_account_elsewhere">Энэ Mac бүртгэл устгадаггүй. Өөрийн бүртгэлийг устгахын тулд утас, iPad эсвэл Windows, Linux компьютер дээрээ tafs-ийг нээгээд Бүртгэл › Бүртгэл устгах руу орно уу. Тэнд та эхлээд өгөгдлийнхөө хуулбарыг хадгалж болно.</string>
     <string name="settings_delete_account_export_first">Бүртгэлийг устгасны дараа таны чат, тэмдэглэлийг экспортлох боломжгүй.</string>
     <string name="settings_delete_account_goes_cards">Card ба түлхүүрүүд</string>
     <string name="settings_delete_account_goes_records">KIFF-ийн бүртгэл, 30 хоногийн дараа</string>

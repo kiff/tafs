@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_connections_left">თქვენი taf-ები წაიშალა, მაგრამ თქვენი კავშირები ჯერ არა. %1$s</string>
     <string name="settings_delete_account_deleting">იშლება…</string>
     <string name="settings_delete_account_download_first">ანგარიშის წაშლის შემდეგ თქვენი მონაცემების ჩამოტვირთვა შეუძლებელია. ყველაფრისთვის, რაც ამ ჩამოტვირთვაში არ არის, მისწერეთ კონფიდენციალურობის კონტაქტს kiff.dev/privacy-ზე.</string>
+    <string name="settings_delete_account_elsewhere">ეს Mac ანგარიშებს არ შლის. თქვენის წასაშლელად გახსენით tafs ტელეფონზე, iPad-ზე ან Windows-ის ან Linux-ის კომპიუტერზე, შემდეგ: ანგარიში › ანგარიშის წაშლა. იქ ჯერ შეგიძლიათ შეინახოთ თქვენი მონაცემების ასლი.</string>
     <string name="settings_delete_account_export_first">ანგარიშის წაშლის შემდეგ თქვენი ჩატებისა და ჩანაწერების ექსპორტი შეუძლებელია.</string>
     <string name="settings_delete_account_goes_cards">Card-ები და გასაღებები</string>
     <string name="settings_delete_account_goes_records">KIFF-ის ჩანაწერები, 30 დღის შემდეგ</string>

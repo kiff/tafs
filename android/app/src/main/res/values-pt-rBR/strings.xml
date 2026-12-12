@@ -2567,6 +2567,7 @@
     <string name="settings_delete_account_connections_left">Os seus tafs foram apagados, mas as suas conexões ainda não. %1$s</string>
     <string name="settings_delete_account_deleting">Excluindo…</string>
     <string name="settings_delete_account_download_first">Depois que a conta for excluída, seus dados não podem mais ser baixados. Para tudo o que não estiver neste download, escreva para o contato de privacidade indicado em kiff.dev/privacy.</string>
+    <string name="settings_delete_account_elsewhere">Este Mac não exclui contas. Para excluir a sua, abra o tafs no celular, no iPad ou em um computador Windows ou Linux e, depois, Conta › Excluir conta. Lá você pode salvar antes uma cópia dos seus dados.</string>
     <string name="settings_delete_account_export_first">Depois que a conta for excluída, seus chats e notas não podem mais ser exportados.</string>
     <string name="settings_delete_account_goes_cards">Cards e chaves</string>
     <string name="settings_delete_account_goes_records">Registros do KIFF, após 30 dias</string>

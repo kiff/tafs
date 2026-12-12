@@ -2855,6 +2855,7 @@
     <string name="settings_delete_account_connections_left">حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. %1$s</string>
     <string name="settings_delete_account_deleting">جارٍ الحذف…</string>
     <string name="settings_delete_account_download_first">لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل.</string>
+    <string name="settings_delete_account_elsewhere">لا يحذف هذا الـMac الحسابات. لحذف حسابك، افتح tafs على هاتفك أو iPad أو حاسوب يعمل بنظام Windows أو Linux، ثم الحساب › حذف الحساب. يمكنك هناك أولًا حفظ نسخة من بياناتك.</string>
     <string name="settings_delete_account_export_first">لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.</string>
     <string name="settings_delete_account_goes_cards">الـ Cards والمفاتيح</string>
     <string name="settings_delete_account_goes_records">سجلات KIFF، بعد 30 يومًا</string>
