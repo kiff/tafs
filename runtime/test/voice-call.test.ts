@@ -961,6 +961,20 @@ describe("the call's hold", () => {
     expect(await check(515)).toMatchObject({ status: 200, body: { left_seconds: 385, more: true } });
     expect(w.kiffCalls.filter((k) => k.url.endsWith("/extend")).map((k) => k.idem)).toEqual(["vh_1:600", "vh_1:600"]);
 
+    // KIFF answering that its hold still covers more than its margin keeps the call, and the next check asks again.
+    const e = world();
+    await e.allow();
+    const f = await e.open();
+    const checkE = (seconds: number) => e.call("POST", `/v1/voice/calls/${f.call}/check`, { token: f.session, credential: f.credential, body: { seconds } });
+    e.extendAnswers(() => ({ status: 409, body: { error: "voice_extend_early" } }));
+    e.later(500_000);
+    expect(await checkE(500)).toMatchObject({ status: 200, body: { left_seconds: 100, more: true } });
+    expect(await e.store.get(`t_acme#voice-call#${f.call}`)).toMatchObject({ state: "open" });
+    e.extendAnswers(() => undefined);
+    e.later(15_000);
+    expect(await checkE(515)).toMatchObject({ status: 200, body: { left_seconds: 385, more: true } });
+    expect(e.kiffCalls.filter((k) => k.url.endsWith("/extend")).map((k) => k.idem)).toEqual(["vh_1:600", "vh_1:600"]);
+
     const x = world();
     await x.allow();
     const d = await x.open();

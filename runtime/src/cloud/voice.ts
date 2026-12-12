@@ -911,6 +911,8 @@ async function extendHold(deps: VoiceDeps, hold: string, key: string, from: numb
     if (res.ok) return typeof j.max_seconds === "number" && Number.isFinite(j.max_seconds) ? { kind: "ok", max: j.max_seconds } : { kind: "later" };
     if (res.status === 402) return { kind: "no_more" };
     if (res.status === 409 && j.error === "voice_session_ended") return { kind: "ended", reason: "signed_out" };
+    // KIFF's hold still covers more than its margin: nothing is wrong, and the next check asks again.
+    if (res.status === 409 && j.error === "voice_extend_early") return { kind: "later" };
     // A KIFF without the route (404 on its path, 503 unavailable) or one that's busy: the call goes on to its hold's end.
     if (res.status === 409 || (res.status === 404 && j.error === "voice_hold_not_found")) return { kind: "ended", reason: "error" };
     return { kind: "later" };

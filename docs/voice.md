@@ -276,7 +276,8 @@ speech model's languages, and the Speech to text locales):
      `Idempotency-Key` naming the hold's length it starts from). KIFF adds at most 5 minutes, the included minutes first,
      then credits, and only as the hold runs low. One that adds less than 5 minutes, or that KIFF refuses for credits, is
      the last: the check says `more: false`, and the call ends at its hold's end as `credits`. One KIFF doesn't answer is
-     asked again at the next check. KIFF ending the call's session there ends the call.
+     asked again at the next check, and so is one KIFF calls early (`409 voice_extend_early`, its hold still covering more
+     than its margin). KIFF ending the call's session there ends the call.
    - **What it holds is renewed while it's open.** Each check renews the call's record, its credential and the account's
      open call for 11 minutes (`VOICE.recordMs`); a check after the record ran out is refused and renews nothing. Each
      extend renews KIFF's voice session, never past a minute after what the hold has paid for.
