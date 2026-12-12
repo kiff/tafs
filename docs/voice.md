@@ -139,15 +139,20 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   call's own limits stay (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
   after the hello, which always goes first.
 - **The call made small and Mute** (iPhone and iPad), as Android's: the chevron at the start side of the taf's name on the
-  call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar over that taf's chat
-  (`VoiceCalls.small`, `VoiceCallBar`) with the Calling still, the status or Muted, the call's time, Mute and End call; a
-  tap on the bar ("Open the call with {taf}") opens the call screen again. Made small is never a hang-up: the screen's
-  cover stays off while small, and the app leaving the screen still ends a small call. Leaving the chat ends a small call,
-  as on Android, so a call never goes on out of sight. Talk is hidden and the box's mic is off and dimmed during a call,
+  call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar at the top of the app, over every
+  screen (`VoiceCalls.small`, `VoiceCallBar`, in `VoiceSurfaces`; glass, `design/call-stays-alive-mockup`) with the calling
+  mascot, the taf's name, the call's time and status (or Muted) in the call's green, Mute and End call; a tap on the bar
+  ("Open the call with {taf}") opens the call screen again. Made small is never a hang-up, and a call stays alive like a phone
+  call: leaving the chat, picking another taf, going to the background or locking the
+  phone never ends it (iOS's background audio, `UIBackgroundModes` `audio`), and its Live Activity and Dynamic Island show
+  the taf, the time since it began and what it's doing, with Mute and End on iOS 17 and later (`CallLiveActivity`,
+  `CallActivityAttributes`, `CallMuteIntent`, `CallEndIntent`); a tap opens the call. No CallKit. Talk is hidden and the box's mic is off and dimmed during a call,
   and dictation already listening stops as it starts; typing stays on. Each message the call sends reads the chat again
   (`onSent`). Mute (`VoiceSession.mute`, `VoiceRelay.mute`) sends silence of the same length while on, and tells the relay
   `{"type":"mute","on":…}` once per change, never before the hello: a mute made while connecting goes right after it.
-  Opened again, the call screen says "Muted" with Unmute under it. A call that ends while small closes its bar, and the
+  The call screen's two buttons beside End: Mute (Unmute while muted) and Audio, whose icon and name are
+  the output in use as the system names it and whose tap opens the system's output list (`CallAudioRoute`, `AVRoutePickerView`),
+  or, on an iPhone with nothing else to play on, switches earpiece and speaker. A call that ends while small closes its bar, and the
   chat says why above its box, as a call screen's end does. On both, a call's spoken turn is never a card's answer and
   never counts as the owner writing since a card.
 
@@ -171,8 +176,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   is dropped: the next person never gets the last one's call. A refused call's line shows on that taf's chat only.
 - **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the mascot in its Calling state at the call's
   size (tapping it is the stop), the status right under it and the latest words under that, About voice (consent A's
-  words, to read again) and one End call, which hangs up and goes back to the chat. The call is dark in every theme, and the app
-  going to the background ends it, so no call runs unseen. The same rules as
+  words, to read again) and End call, which hangs up and goes back to where the person was. The call is dark in every theme, and it stays
+  alive in the background, shown by its Live Activity. The same rules as
   Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 30 s to
   open, a slow network's TLS and the relay's cold start included: the session sets no idle timeout (on URLSession it would end an open call after a quiet stretch), and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
