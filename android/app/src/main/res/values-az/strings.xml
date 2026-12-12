@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Bu söhbət nə haqqındadır</string>
     <string name="coach_will_work_like">" belə işləyəcək"</string>
     <string name="commerce_approve_on_your_phone">Telefonunuzda təsdiq edin</string>
+    <string name="commerce_ask_about_it">Bu barədə soruş</string>
     <string name="commerce_compare_delivery">Çatdırılma</string>
     <string name="commerce_compare_price">Qiymət</string>
     <string name="commerce_compare_returns">Qaytarma</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Ən çox %1$s gün</item>
     </plurals>
     <string name="commerce_found">%1$s nəticə</string>
+    <string name="commerce_lowest_found">Tapılan ən ucuz</string>
     <string name="commerce_no_answer">Vaxtında cavab vermədi</string>
     <string name="commerce_not_stated">Mağaza bunu göstərməyib</string>
     <string name="commerce_pay_in_chrome_body">Ödəniş səhifəsi Chrome-unuzda açıqdır və doldurulub. Mağazanın şərtlərini orada görəcək və öz kartınızla ödəyəcəksiniz. Ödədikdən sonra taf davam edir.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Cavab verən mağazalardan istəyinizə görə seçildi: çatdırılma daxil qiymət, çatdırılma müddəti, qaytarma və istədikləriniz. Heç bir mağaza seçilmək üçün ödəniş etmir.</string>
     <string name="commerce_price_from">%1$s-dan</string>
     <string name="commerce_price_was">Əvvəl %1$s, mağazanın dediyinə görə</string>
+    <string name="commerce_prices_as_of">Qiymətlərin tarixi</string>
+    <string name="commerce_products">Məhsullar</string>
     <string name="commerce_rank">№%1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Qaytarma: %1$s gün</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Pulsuz qaytarma: istənilən vaxt</string>
     <string name="commerce_returns_not_permitted">Qaytarma yoxdur</string>
     <string name="commerce_returns_unlimited">Qaytarma: istənilən vaxt</string>
+    <string name="commerce_search_again">Yenidən axtar</string>
     <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
     <string name="commerce_shop_late">%1$s vaxtında cavab vermədiyi üçün bu siyahıda yoxdur.</string>
+    <string name="commerce_shops_picked_from">Seçim edilən mağazalar</string>
     <string name="commerce_show_more">Daha %1$s göstər</string>
     <string name="commerce_still_checking">Hələ yoxlanılır: %1$s…</string>
     <string name="commerce_unit_item">ədəd</string>

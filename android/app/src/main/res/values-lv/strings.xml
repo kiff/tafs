@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">Par ko ir šī saruna</string>
     <string name="coach_will_work_like">" strādās šādi"</string>
     <string name="commerce_approve_on_your_phone">Apstiprināt tālrunī</string>
+    <string name="commerce_ask_about_it">Pajautā par to</string>
     <string name="commerce_compare_delivery">Piegāde</string>
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Atgriešana</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">Maks. %1$s dienas</item>
     </plurals>
     <string name="commerce_found">Rezultāti: %1$s</string>
+    <string name="commerce_lowest_found">Lētākais atrastais</string>
     <string name="commerce_no_answer">Neatbildēja laikus</string>
     <string name="commerce_not_stated">Veikals to nenorāda</string>
     <string name="commerce_pay_in_chrome_body">Kase ir atvērta un aizpildīta tavā Chrome. Tur redzēsi veikala noteikumus un maksāsi ar savu karti. taf turpina, tiklīdz maksājums ir veikts.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">Izvēlēts no veikaliem, kas atbildēja, pēc tava pieprasījuma: cena ar piegādi, piegādes laiks, atgriešana un tas, ko lūdzi. Neviens veikals nemaksā, lai tiktu izvēlēts.</string>
     <string name="commerce_price_from">no %1$s</string>
     <string name="commerce_price_was">Iepriekš %1$s, saka veikals</string>
+    <string name="commerce_prices_as_of">Cenas uz</string>
+    <string name="commerce_products">Produkti</string>
     <string name="commerce_rank">Nr. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="zero">Atgriešana: %1$s dienas</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">Bezmaksas atgriešana: jebkurā laikā</string>
     <string name="commerce_returns_not_permitted">Bez atgriešanas</string>
     <string name="commerce_returns_unlimited">Atgriešana: jebkurā laikā</string>
+    <string name="commerce_search_again">Meklēt vēlreiz</string>
     <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
     <string name="commerce_shop_late">%1$s neatbildēja laikus, tāpēc šajā sarakstā tā nav.</string>
+    <string name="commerce_shops_picked_from">Veikali, no kuriem izvēlēts</string>
     <string name="commerce_show_more">Rādīt vēl: %1$s</string>
     <string name="commerce_still_checking">Vēl pārbauda: %1$s…</string>
     <string name="commerce_unit_item">gab.</string>

@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Telefonunuzda onaylayın",
+  "commerce.ask_about_it": "Bunu sor",
   "commerce.compare.delivery": "Teslimat",
   "commerce.compare.price": "Fiyat",
   "commerce.compare.returns": "İade",
@@ -24,6 +25,7 @@
     "other": "En fazla {count} gün"
   },
   "commerce.found": "{count} sonuç",
+  "commerce.lowest_found": "Bulunan en düşük",
   "commerce.no_answer": "Zamanında yanıt vermedi",
   "commerce.not_stated": "Mağaza belirtmemiş",
   "commerce.pay_in_chrome.body": "Ödeme sayfası Chrome'unuzda açık ve dolduruldu. Mağazanın koşullarını orada görecek ve kendi kartınızla ödeyeceksiniz. Ödeme yaptığınızda taf devam eder.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "İsteğinize göre, yanıt veren mağazalardan seçildi: kargo dahil fiyat, teslimat süresi, iade ve istedikleriniz. Hiçbir mağaza seçilmek için ödeme yapmaz.",
   "commerce.price_from": "{price} başlayan",
   "commerce.price_was": "Önceden {price}, mağazaya göre",
+  "commerce.prices_as_of": "Fiyatların tarihi",
+  "commerce.products": "Ürünler",
   "commerce.rank": "{rank}.",
   "commerce.returns.days": {
     "one": "İade: {count} gün",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Ücretsiz iade: her zaman",
   "commerce.returns.not_permitted": "İade yok",
   "commerce.returns.unlimited": "İade: her zaman",
+  "commerce.search_again": "Yeniden ara",
   "commerce.seller_unstated": "Mağaza bunu kimin sattığını belirtmedi",
   "commerce.shop_late": "{shop} zamanında yanıt vermediği için bu listede yok.",
+  "commerce.shops_picked_from": "Seçilen mağazalar",
   "commerce.show_more": "{count} tane daha göster",
   "commerce.still_checking": "{shops} hâlâ kontrol ediliyor…",
   "commerce.unit.item": "adet",

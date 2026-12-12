@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Miről szól ez a beszélgetés</string>
     <string name="coach_will_work_like">" így fog dolgozni"</string>
     <string name="commerce_approve_on_your_phone">Jóváhagyás a telefonodon</string>
+    <string name="commerce_ask_about_it">Kérdezz róla</string>
     <string name="commerce_compare_delivery">Szállítás</string>
     <string name="commerce_compare_price">Ár</string>
     <string name="commerce_compare_returns">Visszaküldés</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Legfeljebb %1$s nap</item>
     </plurals>
     <string name="commerce_found">Találatok: %1$s</string>
+    <string name="commerce_lowest_found">A legolcsóbb talált</string>
     <string name="commerce_no_answer">Nem válaszolt időben</string>
     <string name="commerce_not_stated">A bolt nem adja meg</string>
     <string name="commerce_pay_in_chrome_body">A pénztár meg van nyitva és ki van töltve a Chrome-odban. Ott látod a bolt feltételeit, és a saját kártyáddal fizetsz. A taf folytatja, amint fizettél.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.</string>
     <string name="commerce_price_from">%1$s-tól</string>
     <string name="commerce_price_was">Korábban %1$s, a bolt szerint</string>
+    <string name="commerce_prices_as_of">Árak ekkori állapot szerint</string>
+    <string name="commerce_products">Termékek</string>
     <string name="commerce_rank">%1$s.</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Visszaküldés: %1$s nap</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Ingyenes visszaküldés: bármikor</string>
     <string name="commerce_returns_not_permitted">Nincs visszaküldés</string>
     <string name="commerce_returns_unlimited">Visszaküldés: bármikor</string>
+    <string name="commerce_search_again">Keresés újra</string>
     <string name="commerce_seller_unstated">Az üzlet nem adta meg, ki árulja ezt</string>
     <string name="commerce_shop_late">%1$s: nem válaszolt időben, ezért nincs ezen a listán.</string>
+    <string name="commerce_shops_picked_from">Boltok, amelyekből választott</string>
     <string name="commerce_show_more">Még %1$s megjelenítése</string>
     <string name="commerce_still_checking">Még ellenőrzés alatt: %1$s…</string>
     <string name="commerce_unit_item">db</string>

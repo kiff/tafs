@@ -1053,6 +1053,7 @@
     <string name="coach_what_conversation_about">O čom je tento rozhovor</string>
     <string name="coach_will_work_like">" bude pracovať takto"</string>
     <string name="commerce_approve_on_your_phone">Schváliť v telefóne</string>
+    <string name="commerce_ask_about_it">Opýtať sa na to</string>
     <string name="commerce_compare_delivery">Doručenie</string>
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Vrátenie</string>
@@ -1085,6 +1086,7 @@
         <item quantity="other">Max. %1$s dní</item>
     </plurals>
     <string name="commerce_found">Výsledky: %1$s</string>
+    <string name="commerce_lowest_found">Najlacnejšie nájdené</string>
     <string name="commerce_no_answer">Neodpovedal včas</string>
     <string name="commerce_not_stated">Obchod neuvádza</string>
     <string name="commerce_pay_in_chrome_body">Pokladňa je otvorená a vyplnená vo vašom Chrome. Uvidíte tam podmienky obchodu a zaplatíte vlastnou kartou. taf pokračuje, keď zaplatíte.</string>
@@ -1096,6 +1098,8 @@
     <string name="commerce_picked_how">Vybrané z obchodov, ktoré odpovedali, podľa vašej požiadavky: cena s dopravou, čas doručenia, vrátenie a to, čo ste chceli. Žiadny obchod neplatí za to, aby bol vybraný.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Predtým %1$s, podľa obchodu</string>
+    <string name="commerce_prices_as_of">Ceny ku dňu</string>
+    <string name="commerce_products">Produkty</string>
     <string name="commerce_rank">č. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Vrátenie: %1$s deň</item>
@@ -1112,8 +1116,10 @@
     <string name="commerce_returns_free_unlimited">Vrátenie zadarmo: kedykoľvek</string>
     <string name="commerce_returns_not_permitted">Bez možnosti vrátenia</string>
     <string name="commerce_returns_unlimited">Vrátenie: kedykoľvek</string>
+    <string name="commerce_search_again">Hľadať znova</string>
     <string name="commerce_seller_unstated">Obchod neuviedol, kto to predáva</string>
     <string name="commerce_shop_late">%1$s neodpovedal včas, preto v tomto zozname nie je.</string>
+    <string name="commerce_shops_picked_from">Obchody, z ktorých sa vyberalo</string>
     <string name="commerce_show_more">Zobraziť ďalšie: %1$s</string>
     <string name="commerce_still_checking">Ešte kontrolujem: %1$s…</string>
     <string name="commerce_unit_item">ks</string>

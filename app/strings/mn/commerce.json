@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Утсан дээрээ батлах",
+  "commerce.ask_about_it": "Энэ талаар асуух",
   "commerce.compare.delivery": "Хүргэлт",
   "commerce.compare.price": "Үнэ",
   "commerce.compare.returns": "Буцаалт",
@@ -24,6 +25,7 @@
     "other": "Дээд тал нь {count} өдөр"
   },
   "commerce.found": "Илэрц: {count}",
+  "commerce.lowest_found": "Олдсон хамгийн хямд",
   "commerce.no_answer": "Цагтаа хариу өгөөгүй",
   "commerce.not_stated": "Дэлгүүр заагаагүй",
   "commerce.pay_in_chrome.body": "Төлбөрийн хуудас таны Chrome дээр нээгдэж, бөглөгдсөн. Тэнд дэлгүүрийн нөхцөлийг харж, өөрийн картаар төлнө. Таныг төлсний дараа taf үргэлжилнэ.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Хариу өгсөн дэлгүүрүүдээс таны хүсэлтийн дагуу сонгосон: хүргэлттэй үнэ, хүргэлтийн хугацаа, буцаалт болон таны хүссэн зүйл. Сонгогдохын тулд мөнгө төлдөг дэлгүүр байхгүй.",
   "commerce.price_from": "{price}-с эхлэн",
   "commerce.price_was": "Өмнө нь {price}, дэлгүүрийн хэлснээр",
+  "commerce.prices_as_of": "Үнийн огноо",
+  "commerce.products": "Бүтээгдэхүүн",
   "commerce.rank": "№{rank}",
   "commerce.returns.days": {
     "one": "Буцаалт: {count} өдөр",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Үнэгүй буцаалт: хүссэн үедээ",
   "commerce.returns.not_permitted": "Буцаалтгүй",
   "commerce.returns.unlimited": "Буцаалт: хүссэн үедээ",
+  "commerce.search_again": "Дахин хайх",
   "commerce.seller_unstated": "Дэлгүүр үүнийг хэн зардгийг заагаагүй",
   "commerce.shop_late": "{shop} цагтаа хариу өгөөгүй тул энэ жагсаалтад алга.",
+  "commerce.shops_picked_from": "Сонгосон дэлгүүрүүд",
   "commerce.show_more": "Дахиад {count}-г харуулах",
   "commerce.still_checking": "Шалгаж байна: {shops}…",
   "commerce.unit.item": "ширхэг",

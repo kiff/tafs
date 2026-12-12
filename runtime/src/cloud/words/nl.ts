@@ -478,6 +478,12 @@ export const nl: Words = {
   item_state_failed: "Mislukt",
   item_kind_label: "Onderdeel",
   picked_how: "Gekozen uit de winkels die antwoordden, voor je vraag: prijs met verzending, levertijd, retourneren en wat je vroeg. Geen winkel betaalt om gekozen te worden.",
+  products_kind_label: "Producten",
+  products_lowest_found: "Laagste gevonden",
+  products_shops_picked_from: "Gekozen uit winkels",
+  products_prices_as_of: "Prijzen van",
+  products_ask_about_it: "Vraag ernaar",
+  products_search_again: "Opnieuw zoeken",
   item_source: (taf) => `door ${taf}`,
   item_steps_line: (done, count, _form) => `${done} van ${count} klaar`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

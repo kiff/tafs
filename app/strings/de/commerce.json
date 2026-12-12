@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Auf deinem Handy genehmigen",
+  "commerce.ask_about_it": "Danach fragen",
   "commerce.compare.delivery": "Lieferung",
   "commerce.compare.price": "Preis",
   "commerce.compare.returns": "Rückgabe",
@@ -24,6 +25,7 @@
     "other": "max. {count} Tage"
   },
   "commerce.found": "{count} gefunden",
+  "commerce.lowest_found": "Günstigstes gefunden",
   "commerce.no_answer": "Keine rechtzeitige Antwort",
   "commerce.not_stated": "Vom Shop nicht angegeben",
   "commerce.pay_in_chrome.body": "Die Kasse ist in deinem Chrome geöffnet und ausgefüllt. Dort siehst du die Bedingungen des Shops und bezahlst mit deiner eigenen Karte. Der taf macht weiter, sobald du bezahlt hast.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden.",
   "commerce.price_from": "ab {price}",
   "commerce.price_was": "Vorher {price}, laut Shop",
+  "commerce.prices_as_of": "Preise vom",
+  "commerce.products": "Produkte",
   "commerce.rank": "Nr. {rank}",
   "commerce.returns.days": {
     "one": "Rückgabe: {count} Tag",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Kostenlose Rückgabe: jederzeit",
   "commerce.returns.not_permitted": "Keine Rückgabe",
   "commerce.returns.unlimited": "Rückgabe: jederzeit",
+  "commerce.search_again": "Erneut suchen",
   "commerce.seller_unstated": "Der Shop hat nicht angegeben, wer das verkauft",
   "commerce.shop_late": "{shop} hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.",
+  "commerce.shops_picked_from": "Shops, aus denen gewählt wurde",
   "commerce.show_more": "{count} weitere anzeigen",
   "commerce.still_checking": "Prüfe noch {shops} …",
   "commerce.unit.item": "Stück",

@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Έγκριση στο τηλέφωνό σου",
+  "commerce.ask_about_it": "Ρώτα γι' αυτό",
   "commerce.compare.delivery": "Παράδοση",
   "commerce.compare.price": "Τιμή",
   "commerce.compare.returns": "Επιστροφές",
@@ -24,6 +25,7 @@
     "other": "Έως {count} ημέρες"
   },
   "commerce.found": "Αποτελέσματα: {count}",
+  "commerce.lowest_found": "Το φθηνότερο που βρέθηκε",
   "commerce.no_answer": "Δεν απάντησε εγκαίρως",
   "commerce.not_stated": "Δεν αναφέρεται από το κατάστημα",
   "commerce.pay_in_chrome.body": "Η πληρωμή είναι ανοιχτή και συμπληρωμένη στο Chrome σου. Εκεί θα δεις τους όρους του καταστήματος και θα πληρώσεις με τη δική σου κάρτα. Το taf συνεχίζει μόλις πληρώσεις.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Επιλέχθηκαν από τα καταστήματα που απάντησαν, για το αίτημά σου: τιμή με αποστολή, χρόνος παράδοσης, επιστροφές και ό,τι ζήτησες. Κανένα κατάστημα δεν πληρώνει για να επιλεγεί.",
   "commerce.price_from": "από {price}",
   "commerce.price_was": "Πριν {price}, σύμφωνα με το κατάστημα",
+  "commerce.prices_as_of": "Τιμές της",
+  "commerce.products": "Προϊόντα",
   "commerce.rank": "Αρ. {rank}",
   "commerce.returns.days": {
     "one": "Επιστροφές: {count} ημέρα",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Δωρεάν επιστροφές: οποτεδήποτε",
   "commerce.returns.not_permitted": "Χωρίς επιστροφές",
   "commerce.returns.unlimited": "Επιστροφές: οποτεδήποτε",
+  "commerce.search_again": "Αναζήτηση ξανά",
   "commerce.seller_unstated": "Το κατάστημα δεν δήλωσε ποιος το πουλά",
   "commerce.shop_late": "Το {shop} δεν απάντησε εγκαίρως, γι' αυτό δεν είναι σε αυτή τη λίστα.",
+  "commerce.shops_picked_from": "Καταστήματα από τα οποία επιλέχθηκαν",
   "commerce.show_more": "Εμφάνιση {count} ακόμη",
   "commerce.still_checking": "Ελέγχεται ακόμη: {shops}…",
   "commerce.unit.item": "τεμ.",

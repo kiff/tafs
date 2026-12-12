@@ -1032,6 +1032,7 @@ object Words {
   }
   object Commerce {
     val approveOnYourPhone: String get() = Res.s(R.string.commerce_approve_on_your_phone)
+    val askAboutIt: String get() = Res.s(R.string.commerce_ask_about_it)
     object Compare {
       val delivery: String get() = Res.s(R.string.commerce_compare_delivery)
       val price: String get() = Res.s(R.string.commerce_compare_price)
@@ -1048,6 +1049,7 @@ object Words {
       fun withinDays(count: Int): String = Res.p(R.plurals.commerce_delivery_within_days, count, Res.number(count))
     }
     fun found(count: String): String = Res.s(R.string.commerce_found, count)
+    val lowestFound: String get() = Res.s(R.string.commerce_lowest_found)
     val noAnswer: String get() = Res.s(R.string.commerce_no_answer)
     val notStated: String get() = Res.s(R.string.commerce_not_stated)
     object PayInChrome {
@@ -1061,6 +1063,8 @@ object Words {
     val pickedHow: String get() = Res.s(R.string.commerce_picked_how)
     fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
     fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
+    val pricesAsOf: String get() = Res.s(R.string.commerce_prices_as_of)
+    val products: String get() = Res.s(R.string.commerce_products)
     fun rank(rank: String): String = Res.s(R.string.commerce_rank, rank)
     object Returns {
       fun days(count: Int): String = Res.p(R.plurals.commerce_returns_days, count, Res.number(count))
@@ -1069,8 +1073,10 @@ object Words {
       val notPermitted: String get() = Res.s(R.string.commerce_returns_not_permitted)
       val unlimited: String get() = Res.s(R.string.commerce_returns_unlimited)
     }
+    val searchAgain: String get() = Res.s(R.string.commerce_search_again)
     val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
     fun shopLate(shop: String): String = Res.s(R.string.commerce_shop_late, shop)
+    val shopsPickedFrom: String get() = Res.s(R.string.commerce_shops_picked_from)
     fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)
     fun stillChecking(shops: String): String = Res.s(R.string.commerce_still_checking, shops)
     object Unit {

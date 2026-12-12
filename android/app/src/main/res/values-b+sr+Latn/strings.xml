@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">O čemu je ovaj razgovor</string>
     <string name="coach_will_work_like">" radit će ovako"</string>
     <string name="commerce_approve_on_your_phone">Odobri na telefonu</string>
+    <string name="commerce_ask_about_it">Pitaj o tome</string>
     <string name="commerce_compare_delivery">Dostava</string>
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Povraćaj</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">Najviše %1$s dana</item>
     </plurals>
     <string name="commerce_found">Rezultati: %1$s</string>
+    <string name="commerce_lowest_found">Najjeftinije pronađeno</string>
     <string name="commerce_no_answer">Nije odgovorio na vreme</string>
     <string name="commerce_not_stated">Prodavnica to ne navodi</string>
     <string name="commerce_pay_in_chrome_body">Kasa je otvorena i popunjena u vašem Chrome-u. Tamo ćete videti uslove prodavnice i platiti svojom karticom. taf nastavlja čim platite.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Ranije %1$s, prema prodavnici</string>
+    <string name="commerce_prices_as_of">Cene na dan</string>
+    <string name="commerce_products">Proizvodi</string>
     <string name="commerce_rank">br. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Povraćaj: %1$s dan</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">Besplatan povraćaj: bilo kada</string>
     <string name="commerce_returns_not_permitted">Bez povraćaja</string>
     <string name="commerce_returns_unlimited">Povraćaj: bilo kada</string>
+    <string name="commerce_search_again">Traži ponovo</string>
     <string name="commerce_seller_unstated">Prodavnica nije navela ko ovo prodaje</string>
     <string name="commerce_shop_late">%1$s nije odgovorio na vreme, pa nije na ovoj listi.</string>
+    <string name="commerce_shops_picked_from">Prodavnice iz kojih je izabrano</string>
     <string name="commerce_show_more">Prikaži još: %1$s</string>
     <string name="commerce_still_checking">Još proveravam: %1$s…</string>
     <string name="commerce_unit_item">kom</string>

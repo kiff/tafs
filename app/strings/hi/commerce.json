@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "अपने फ़ोन पर मंज़ूर करें",
+  "commerce.ask_about_it": "इसके बारे में पूछें",
   "commerce.compare.delivery": "डिलीवरी",
   "commerce.compare.price": "कीमत",
   "commerce.compare.returns": "वापसी",
@@ -24,6 +25,7 @@
     "other": "अधिकतम {count} दिन"
   },
   "commerce.found": "नतीजे: {count}",
+  "commerce.lowest_found": "सबसे सस्ता मिला",
   "commerce.no_answer": "समय पर जवाब नहीं दिया",
   "commerce.not_stated": "दुकान ने नहीं बताया",
   "commerce.pay_in_chrome.body": "चेकआउट आपके Chrome में खुला है और भरा हुआ है। वहाँ आप दुकान की शर्तें देखेंगे और अपने कार्ड से भुगतान करेंगे। आपके भुगतान करते ही taf आगे बढ़ता है।",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "जवाब देने वाली दुकानों में से आपके अनुरोध के अनुसार चुना गया: डिलीवरी सहित कीमत, डिलीवरी का समय, वापसी और आपने जो माँगा। कोई भी दुकान चुने जाने के लिए पैसे नहीं देती।",
   "commerce.price_from": "{price} से शुरू",
   "commerce.price_was": "पहले {price}, दुकान के अनुसार",
+  "commerce.prices_as_of": "कीमतों का समय",
+  "commerce.products": "उत्पाद",
   "commerce.rank": "नंबर {rank}",
   "commerce.returns.days": {
     "one": "वापसी: {count} दिन",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "मुफ़्त वापसी: कभी भी",
   "commerce.returns.not_permitted": "वापसी नहीं",
   "commerce.returns.unlimited": "वापसी: कभी भी",
+  "commerce.search_again": "फिर से खोजें",
   "commerce.seller_unstated": "दुकान ने नहीं बताया कि इसे कौन बेचता है",
   "commerce.shop_late": "{shop} ने समय पर जवाब नहीं दिया, इसलिए वह इस सूची में नहीं है।",
+  "commerce.shops_picked_from": "जिन दुकानों से चुना गया",
   "commerce.show_more": "{count} और दिखाएँ",
   "commerce.still_checking": "अब भी जाँच जारी है: {shops}…",
   "commerce.unit.item": "नग",

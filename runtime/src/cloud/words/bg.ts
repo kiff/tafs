@@ -472,6 +472,12 @@ export const bg: Words = {
   item_state_failed: "Неуспешно",
   item_kind_label: "Елемент",
   picked_how: "Избрани сред магазините, които отговориха, според заявката ви: цена с доставка, срок на доставка, връщане и това, което поискахте. Никой магазин не плаща, за да бъде избран.",
+  products_kind_label: "Продукти",
+  products_lowest_found: "Най-евтиното намерено",
+  products_shops_picked_from: "Магазини, от които е избрано",
+  products_prices_as_of: "Цени към",
+  products_ask_about_it: "Попитай за това",
+  products_search_again: "Търси отново",
   item_source: (taf) => `от ${taf}`,
   item_steps_line: (done, count, _form) => `готово: ${done} от ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Approuver sur votre téléphone",
+  "commerce.ask_about_it": "Poser une question",
   "commerce.compare.delivery": "Livraison",
   "commerce.compare.price": "Prix",
   "commerce.compare.returns": "Retours",
@@ -24,6 +25,7 @@
     "other": "{count} jours maximum"
   },
   "commerce.found": "Résultats : {count}",
+  "commerce.lowest_found": "Le moins cher trouvé",
   "commerce.no_answer": "Pas de réponse à temps",
   "commerce.not_stated": "Non indiqué par la boutique",
   "commerce.pay_in_chrome.body": "La page de paiement est ouverte et remplie dans votre Chrome. Vous y verrez les conditions de la boutique et paierez avec votre propre carte. Le taf reprend une fois que vous avez payé.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Choisis parmi les boutiques qui ont répondu, selon votre demande : prix livraison comprise, délai de livraison, retours et ce que vous avez demandé. Aucune boutique ne paie pour être choisie.",
   "commerce.price_from": "à partir de {price}",
   "commerce.price_was": "{price} avant, selon la boutique",
+  "commerce.prices_as_of": "Prix relevés le",
+  "commerce.products": "Produits",
   "commerce.rank": "n° {rank}",
   "commerce.returns.days": {
     "one": "Retours : {count} jour",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Retours gratuits : à tout moment",
   "commerce.returns.not_permitted": "Pas de retours",
   "commerce.returns.unlimited": "Retours : à tout moment",
+  "commerce.search_again": "Chercher à nouveau",
   "commerce.seller_unstated": "La boutique n'a pas indiqué qui vend cet article",
   "commerce.shop_late": "{shop} n'a pas répondu à temps, et n'est donc pas dans cette liste.",
+  "commerce.shops_picked_from": "Boutiques retenues",
   "commerce.show_more": "Afficher {count} de plus",
   "commerce.still_checking": "Vérification de {shops} en cours…",
   "commerce.unit.item": "article",

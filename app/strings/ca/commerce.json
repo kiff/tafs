@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Aprova-ho al telèfon",
+  "commerce.ask_about_it": "Pregunta-ho",
   "commerce.compare.delivery": "Lliurament",
   "commerce.compare.price": "Preu",
   "commerce.compare.returns": "Devolucions",
@@ -24,6 +25,7 @@
     "other": "Fins a {count} dies"
   },
   "commerce.found": "Resultats: {count}",
+  "commerce.lowest_found": "El més barat trobat",
   "commerce.no_answer": "No ha respost a temps",
   "commerce.not_stated": "La botiga no ho indica",
   "commerce.pay_in_chrome.body": "El pagament és obert i emplenat al teu Chrome. Hi veuràs les condicions de la botiga i pagaràs amb la teva targeta. El taf continua quan hagis pagat.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Triats entre les botigues que han respost, segons la teva petició: preu amb enviament, termini de lliurament, devolucions i el que has demanat. Cap botiga paga per ser triada.",
   "commerce.price_from": "des de {price}",
   "commerce.price_was": "{price} abans, segons la botiga",
+  "commerce.prices_as_of": "Preus a data de",
+  "commerce.products": "Productes",
   "commerce.rank": "núm. {rank}",
   "commerce.returns.days": {
     "one": "Devolucions: {count} dia",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Devolucions gratuïtes: en qualsevol moment",
   "commerce.returns.not_permitted": "Sense devolucions",
   "commerce.returns.unlimited": "Devolucions: en qualsevol moment",
+  "commerce.search_again": "Torna a cercar",
   "commerce.seller_unstated": "La botiga no ha indicat qui ho ven",
   "commerce.shop_late": "{shop} no ha respost a temps, així que no és en aquesta llista.",
+  "commerce.shops_picked_from": "Botigues triades",
   "commerce.show_more": "Mostra'n {count} més",
   "commerce.still_checking": "Encara s'està comprovant {shops}…",
   "commerce.unit.item": "unitat",

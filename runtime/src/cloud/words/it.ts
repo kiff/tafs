@@ -478,6 +478,12 @@ export const it: Words = {
   item_state_failed: "Non riuscito",
   item_kind_label: "Elemento",
   picked_how: "Scelti tra i negozi che hanno risposto, in base alla tua richiesta: prezzo con consegna, tempi di consegna, resi e ciò che hai chiesto. Nessun negozio paga per essere scelto.",
+  products_kind_label: "Prodotti",
+  products_lowest_found: "Il più economico trovato",
+  products_shops_picked_from: "Negozi scelti",
+  products_prices_as_of: "Prezzi aggiornati al",
+  products_ask_about_it: "Chiedi informazioni",
+  products_search_again: "Cerca di nuovo",
   item_source: (taf) => `da ${taf}`,
   item_steps_line: (done, count, _form) => `${done} di ${count} ${done === 1 ? "fatto" : "fatti"}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

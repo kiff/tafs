@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Telefonyňyzda tassyklaň",
+  "commerce.ask_about_it": "Bu barada sora",
   "commerce.compare.delivery": "Eltip bermek",
   "commerce.compare.price": "Bahasy",
   "commerce.compare.returns": "Yzyna gaýtarmak",
@@ -24,6 +25,7 @@
     "other": "Iň köp {count} gün"
   },
   "commerce.found": "{count} netije",
+  "commerce.lowest_found": "Tapylan iň arzany",
   "commerce.no_answer": "Wagtynda jogap bermedi",
   "commerce.not_stated": "Dükan muny görkezmändir",
   "commerce.pay_in_chrome.body": "Töleg sahypasy Chrome-yňyzda açyk we dolduryldy. Dükanyň şertlerini şol ýerde görersiňiz we öz kartyňyz bilen tölärsiňiz. Töländen soň taf dowam edýär.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Jogap beren dükanlardan islegiňize görä saýlandy: eltip bermek bilen baha, eltip bermegiň möhleti, yzyna gaýtarmak we soran zatlaryňyz. Hiç bir dükan saýlanmak üçin töleg tölemeýär.",
   "commerce.price_from": "{price} başlap",
   "commerce.price_was": "Öň {price}, dükanyň aýtmagyna görä",
+  "commerce.prices_as_of": "Bahalaryň senesi",
+  "commerce.products": "Önümler",
   "commerce.rank": "№{rank}",
   "commerce.returns.days": {
     "one": "Yzyna gaýtarmak: {count} gün",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Mugt yzyna gaýtarmak: islendik wagt",
   "commerce.returns.not_permitted": "Yzyna gaýtarmak ýok",
   "commerce.returns.unlimited": "Yzyna gaýtarmak: islendik wagt",
+  "commerce.search_again": "Täzeden gözle",
   "commerce.seller_unstated": "Dükan muny kimiň satýandygyny görkezmedi",
   "commerce.shop_late": "{shop} wagtynda jogap bermänsoň, bu sanawda ýok.",
+  "commerce.shops_picked_from": "Saýlanan dükanlar",
   "commerce.show_more": "Ýene {count} görkez",
   "commerce.still_checking": "Heniz barlanýar: {shops}…",
   "commerce.unit.item": "sany",

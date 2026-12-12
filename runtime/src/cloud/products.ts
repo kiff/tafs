@@ -156,6 +156,7 @@ export function buildProducts(picks: Picks, reads: ReadonlyMap<string, ProductRe
       ...(returns ? { returns } : {}),
       ...(p.reason ? { reason: p.reason } : {}),
       ...(p.trade_off ? { trade_off: p.trade_off } : {}),
+      ...(Number.isNaN(Date.parse(r.read_at)) ? {} : { read_at: new Date(r.read_at).toISOString() }),
     };
   });
   if (refused.length) return { refused };

@@ -544,6 +544,12 @@ export const he: Partial<Words> = {
   item_state_failed: "נכשל",
   item_kind_label: "פריט",
   picked_how: "נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.",
+  products_kind_label: "מוצרים",
+  products_lowest_found: "הזול ביותר שנמצא",
+  products_shops_picked_from: "חנויות שנבחר מהן",
+  products_prices_as_of: "מחירים נכון ל-",
+  products_ask_about_it: "לשאול על זה",
+  products_search_again: "לחפש שוב",
   item_source: (taf) => `מאת ${taf}`,
   item_steps_line: (done, count, _form) => `בוצעו ${done} מתוך ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

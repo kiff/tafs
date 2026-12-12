@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Sobre o que é esta conversa</string>
     <string name="coach_will_work_like">" vai funcionar assim"</string>
     <string name="commerce_approve_on_your_phone">Aprovar no celular</string>
+    <string name="commerce_ask_about_it">Perguntar sobre isto</string>
     <string name="commerce_compare_delivery">Entrega</string>
     <string name="commerce_compare_price">Preço</string>
     <string name="commerce_compare_returns">Devoluções</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Até %1$s dias</item>
     </plurals>
     <string name="commerce_found">Resultados: %1$s</string>
+    <string name="commerce_lowest_found">O mais barato encontrado</string>
     <string name="commerce_no_answer">Não respondeu a tempo</string>
     <string name="commerce_not_stated">Não informado pela loja</string>
     <string name="commerce_pay_in_chrome_body">O checkout está aberto e preenchido no seu Chrome. Lá você verá os termos da loja e pagará com seu próprio cartão. O taf continua assim que você pagar.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Escolhidos entre as lojas que responderam, conforme o seu pedido: preço com entrega, prazo de entrega, devoluções e o que você pediu. Nenhuma loja paga para ser escolhida.</string>
     <string name="commerce_price_from">desde %1$s</string>
     <string name="commerce_price_was">%1$s antes, segundo a loja</string>
+    <string name="commerce_prices_as_of">Preços de</string>
+    <string name="commerce_products">Produtos</string>
     <string name="commerce_rank">nº %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Devoluções: %1$s dia</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Devoluções grátis: a qualquer momento</string>
     <string name="commerce_returns_not_permitted">Sem devoluções</string>
     <string name="commerce_returns_unlimited">Devoluções: a qualquer momento</string>
+    <string name="commerce_search_again">Procurar de novo</string>
     <string name="commerce_seller_unstated">A loja não indicou quem vende isto</string>
     <string name="commerce_shop_late">%1$s não respondeu a tempo, por isso não está nesta lista.</string>
+    <string name="commerce_shops_picked_from">Lojas escolhidas</string>
     <string name="commerce_show_more">Mostrar mais %1$s</string>
     <string name="commerce_still_checking">Ainda verificando %1$s…</string>
     <string name="commerce_unit_item">unidade</string>

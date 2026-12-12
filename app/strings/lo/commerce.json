@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ",
+  "commerce.ask_about_it": "ຖາມກ່ຽວກັບສິ່ງນີ້",
   "commerce.compare.delivery": "ການຈັດສົ່ງ",
   "commerce.compare.price": "ລາຄາ",
   "commerce.compare.returns": "ການສົ່ງຄືນ",
@@ -20,6 +21,7 @@
     "other": "ບໍ່ເກີນ {count} ມື້"
   },
   "commerce.found": "ຜົນ {count} ລາຍການ",
+  "commerce.lowest_found": "ຖືກທີ່ສຸດທີ່ພົບ",
   "commerce.no_answer": "ຕອບກັບບໍ່ທັນເວລາ",
   "commerce.not_stated": "ຮ້ານບໍ່ໄດ້ລະບຸ",
   "commerce.pay_in_chrome.body": "ໜ້າຈ່າຍເງິນເປີດ ແລະ ຕື່ມໄວ້ແລ້ວໃນ Chrome ຂອງທ່ານ. ທ່ານຈະເຫັນເງື່ອນໄຂຂອງຮ້ານຢູ່ທີ່ນັ້ນ ແລະ ຈ່າຍດ້ວຍບັດຂອງທ່ານເອງ. taf ຈະເຮັດຕໍ່ເມື່ອທ່ານຈ່າຍແລ້ວ.",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "ເລືອກຈາກຮ້ານທີ່ຕອບກັບ ຕາມຄຳຂໍຂອງທ່ານ: ລາຄາລວມຄ່າຈັດສົ່ງ, ເວລາຈັດສົ່ງ, ການສົ່ງຄືນ ແລະ ສິ່ງທີ່ທ່ານຂໍ. ບໍ່ມີຮ້ານໃດຈ່າຍເງິນເພື່ອໃຫ້ຖືກເລືອກ.",
   "commerce.price_from": "ເລີ່ມຕົ້ນ {price}",
   "commerce.price_was": "ກ່ອນໜ້ານີ້ {price} ຕາມທີ່ຮ້ານບອກ",
+  "commerce.prices_as_of": "ລາຄາ ນັບແຕ່",
+  "commerce.products": "ສິນຄ້າ",
   "commerce.rank": "ອັນດັບ {rank}",
   "commerce.returns.days": {
     "other": "ການສົ່ງຄືນ: {count} ມື້"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "ສົ່ງຄືນຟຣີ: ໄດ້ທຸກເວລາ",
   "commerce.returns.not_permitted": "ບໍ່ຮັບສົ່ງຄືນ",
   "commerce.returns.unlimited": "ການສົ່ງຄືນ: ໄດ້ທຸກເວລາ",
+  "commerce.search_again": "ຄົ້ນຫາອີກຄັ້ງ",
   "commerce.seller_unstated": "ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ",
   "commerce.shop_late": "{shop} ຕອບກັບບໍ່ທັນເວລາ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການນີ້.",
+  "commerce.shops_picked_from": "ຮ້ານທີ່ເລືອກມາ",
   "commerce.show_more": "ສະແດງອີກ {count} ລາຍການ",
   "commerce.still_checking": "ຍັງກວດສອບ {shops} ຢູ່…",
   "commerce.unit.item": "ອັນ",

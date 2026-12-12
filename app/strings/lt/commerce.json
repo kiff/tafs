@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Patvirtinti telefone",
+  "commerce.ask_about_it": "Paklausk apie tai",
   "commerce.compare.delivery": "Pristatymas",
   "commerce.compare.price": "Kaina",
   "commerce.compare.returns": "Grąžinimas",
@@ -28,6 +29,7 @@
     "other": "Daugiausia {count} dienų"
   },
   "commerce.found": "Rezultatai: {count}",
+  "commerce.lowest_found": "Pigiausias rastas",
   "commerce.no_answer": "Neatsakė laiku",
   "commerce.not_stated": "Parduotuvė to nenurodo",
   "commerce.pay_in_chrome.body": "Apmokėjimas atidarytas ir užpildytas jūsų Chrome. Ten matysite parduotuvės sąlygas ir sumokėsite savo kortele. taf tęsia, kai tik sumokėsite.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.",
   "commerce.price_from": "nuo {price}",
   "commerce.price_was": "Anksčiau {price}, teigia parduotuvė",
+  "commerce.prices_as_of": "Kainų laikas",
+  "commerce.products": "Produktai",
   "commerce.rank": "Nr. {rank}",
   "commerce.returns.days": {
     "one": "Grąžinimas: {count} diena",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "Nemokamas grąžinimas: bet kada",
   "commerce.returns.not_permitted": "Grąžinti negalima",
   "commerce.returns.unlimited": "Grąžinimas: bet kada",
+  "commerce.search_again": "Ieškoti dar kartą",
   "commerce.seller_unstated": "Parduotuvė nenurodė, kas tai parduoda",
   "commerce.shop_late": "{shop} neatsakė laiku, todėl jos nėra šiame sąraše.",
+  "commerce.shops_picked_from": "Parduotuvės, iš kurių rinktasi",
   "commerce.show_more": "Rodyti dar: {count}",
   "commerce.still_checking": "Dar tikrinama: {shops}…",
   "commerce.unit.item": "vnt.",

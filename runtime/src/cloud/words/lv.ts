@@ -472,6 +472,12 @@ export const lv: Words = {
   item_state_failed: "Neizdevās",
   item_kind_label: "Vienums",
   picked_how: "Izvēlēts no veikaliem, kas atbildēja, pēc tava pieprasījuma: cena ar piegādi, piegādes laiks, atgriešana un tas, ko lūdzi. Neviens veikals nemaksā, lai tiktu izvēlēts.",
+  products_kind_label: "Produkti",
+  products_lowest_found: "Lētākais atrastais",
+  products_shops_picked_from: "Veikali, no kuriem izvēlēts",
+  products_prices_as_of: "Cenas uz",
+  products_ask_about_it: "Pajautā par to",
+  products_search_again: "Meklēt vēlreiz",
   item_source: (taf) => `izveidoja ${taf}`,
   item_steps_line: (done, count, _form) => `pabeigts: ${done} no ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

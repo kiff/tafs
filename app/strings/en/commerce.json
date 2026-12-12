@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Approve on your phone",
+  "commerce.ask_about_it": "Ask about it",
   "commerce.compare.delivery": "Delivery",
   "commerce.compare.price": "Price",
   "commerce.compare.returns": "Returns",
@@ -24,6 +25,7 @@
     "other": "Up to {count} days"
   },
   "commerce.found": "{count} found",
+  "commerce.lowest_found": "Lowest found",
   "commerce.no_answer": "Didn't answer in time",
   "commerce.not_stated": "Not stated by the shop",
   "commerce.pay_in_chrome.body": "The checkout is open and filled in your Chrome. You'll see the shop's terms there and pay with your own card. The taf carries on once you've paid.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked.",
   "commerce.price_from": "from {price}",
   "commerce.price_was": "{price} before, says the shop",
+  "commerce.prices_as_of": "Prices as of",
+  "commerce.products": "Products",
   "commerce.rank": "#{rank}",
   "commerce.returns.days": {
     "one": "Returns: {count} day",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Free returns: any time",
   "commerce.returns.not_permitted": "No returns",
   "commerce.returns.unlimited": "Returns: any time",
+  "commerce.search_again": "Search again",
   "commerce.seller_unstated": "The shop didn't state who sells this",
   "commerce.shop_late": "{shop} didn't answer in time, so it isn't in this list.",
+  "commerce.shops_picked_from": "Shops picked from",
   "commerce.show_more": "Show {count} more",
   "commerce.still_checking": "Still checking {shops}…",
   "commerce.unit.item": "item",

@@ -472,6 +472,12 @@ export const cs: Words = {
   item_state_failed: "Selhalo",
   item_kind_label: "Položka",
   picked_how: "Vybráno z obchodů, které odpověděly, podle vašeho zadání: cena s dopravou, doba doručení, vrácení a to, co jste chtěli. Žádný obchod neplatí za to, aby byl vybrán.",
+  products_kind_label: "Produkty",
+  products_lowest_found: "Nejlevnější nalezené",
+  products_shops_picked_from: "Obchody, ze kterých se vybíralo",
+  products_prices_as_of: "Ceny ke dni",
+  products_ask_about_it: "Zeptat se na to",
+  products_search_again: "Hledat znovu",
   item_source: (taf) => `vytvořil ${taf}`,
   item_steps_line: (done, count, _form) => `hotovo ${done} z ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

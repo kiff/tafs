@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Schválit v telefonu",
+  "commerce.ask_about_it": "Zeptat se na to",
   "commerce.compare.delivery": "Doručení",
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Vrácení",
@@ -28,6 +29,7 @@
     "other": "Max. {count} dní"
   },
   "commerce.found": "Výsledky: {count}",
+  "commerce.lowest_found": "Nejlevnější nalezené",
   "commerce.no_answer": "Neodpověděl včas",
   "commerce.not_stated": "Obchod neuvádí",
   "commerce.pay_in_chrome.body": "Pokladna je otevřená a vyplněná ve vašem Chromu. Uvidíte tam podmínky obchodu a zaplatíte vlastní kartou. taf pokračuje, jakmile zaplatíte.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "Vybráno z obchodů, které odpověděly, podle vašeho zadání: cena s dopravou, doba doručení, vrácení a to, co jste chtěli. Žádný obchod neplatí za to, aby byl vybrán.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Dříve {price}, podle obchodu",
+  "commerce.prices_as_of": "Ceny ke dni",
+  "commerce.products": "Produkty",
   "commerce.rank": "č. {rank}",
   "commerce.returns.days": {
     "one": "Vrácení: {count} den",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "Vrácení zdarma: kdykoli",
   "commerce.returns.not_permitted": "Bez možnosti vrácení",
   "commerce.returns.unlimited": "Vrácení: kdykoli",
+  "commerce.search_again": "Hledat znovu",
   "commerce.seller_unstated": "Obchod neuvedl, kdo to prodává",
   "commerce.shop_late": "{shop} neodpověděl včas, proto v tomto seznamu není.",
+  "commerce.shops_picked_from": "Obchody, ze kterých se vybíralo",
   "commerce.show_more": "Zobrazit další: {count}",
   "commerce.still_checking": "Ještě kontroluji: {shops}…",
   "commerce.unit.item": "ks",

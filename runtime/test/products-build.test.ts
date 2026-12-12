@@ -189,3 +189,47 @@ describe("the products item, kept and served", () => {
     expect("refused" in got && got.refused.some((x) => x.path === "preview.type" && x.reason === "not_allowed")).toBe(true);
   });
 });
+
+describe("the products item's shell", () => {
+  const item = (rs: ProductRead[], picks: Array<{ read_id: string; rank?: number; late?: true }>) => {
+    const r = buildProducts({ picks }, reads(...rs), ctx, () => "th_s");
+    if (!("ok" in r)) throw new Error(JSON.stringify(r.refused));
+    return { id: "products:run_1", kind: "products", key: "run_1", taf: "taf_1", version: 1,
+      fields: { title: { text: "A 55-inch TV under €600" }, state: { code: "done" as const }, preview: r.ok.stored },
+      at: "2026-12-12T15:00:00Z", updated_at: "2026-12-12T15:01:00Z", run: "run_1" };
+  };
+  const view = (lang: "en" | "fr" = "en") => ({ lang, zone: "Europe/Paris", taf: "TV finder", apps: () => undefined });
+
+  // Every word around the picks is tafs cloud's, the title is the taf's, and the whole item is the contract's served item.
+  it("serves the contract's item: the taf's title, tafs cloud's kind, headline, facts and actions", () => {
+    const s = served(item([read("prd_A1", {}, { read_at: "2026-12-12T15:00:00Z" }), read("prd_B2", { price: { minor: 41900, currency: "EUR" } }, { url: "https://shop-b.example/p", read_at: "2026-12-12T14:40:00Z" })],
+      [{ read_id: "prd_A1", rank: 1 }, { read_id: "prd_B2", rank: 2 }]), view()) as Record<string, any>;
+    expect(schemaErrors(s, CONTRACT.served)).toEqual([]);
+    expect(s.title).toEqual({ text: "A 55-inch TV under €600", by: "taf" });
+    expect(s).toMatchObject({ kind: "products", kind_label: { text: en.products_kind_label, by: "tafs" }, icon: "cart", look: "products",
+      headline: { label: { text: en.products_lowest_found, by: "tafs" }, value: { type: "money", amount_minor: 37900, currency: "EUR" } },
+      actions: [{ id: "ask", label: en.products_ask_about_it }, { id: "search_again", label: en.products_search_again }] });
+    // Two shops, and the oldest read: one line stands for every price, so it's the stalest.
+    expect(s.facts.map((f: any) => [f.label.text, f.value])).toEqual([
+      [en.products_shops_picked_from, { type: "count", n: 2 }], [en.products_prices_as_of, { type: "datetime", at: "2026-12-12T14:40:00.000Z" }]]);
+    expect(s.facts.every((f: any) => f.by === "tafs" && f.label.by === "tafs")).toBe(true);
+    // No pick carries its read time: it's the item's fact only.
+    expect(JSON.stringify(s.preview)).not.toContain("read_at");
+  });
+
+  // Prices in two currencies have no lowest: no headline, never a converted guess.
+  it("has no headline when the picks' prices aren't in one currency", () => {
+    const s = served(item([read("prd_A1"), read("prd_B2", { price: { minor: 30000, currency: "GBP" } }, { url: "https://shop-b.example/p" })],
+      [{ read_id: "prd_A1", rank: 1 }, { read_id: "prd_B2", rank: 2 }]), view()) as Record<string, any>;
+    expect(s.headline).toBeUndefined();
+    expect(schemaErrors(s, CONTRACT.served)).toEqual([]);
+  });
+
+  // The headline is the lowest ranked price: a late find doesn't make it, whatever its price.
+  it("takes the headline from the ranked picks, never a late one", () => {
+    const s = served(item([read("prd_A1"), read("prd_C3", { price: { minor: 100, currency: "EUR" } })],
+      [{ read_id: "prd_A1", rank: 1 }, { read_id: "prd_C3", late: true }]), view("fr")) as Record<string, any>;
+    expect(s.headline.value.amount_minor).toBe(37900);
+    expect(s.headline.label.text).toBe(wordsIn("fr").products_lowest_found);
+  });
+});

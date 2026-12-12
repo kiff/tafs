@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "อนุมัติบนโทรศัพท์ของคุณ",
+  "commerce.ask_about_it": "ถามเกี่ยวกับสิ่งนี้",
   "commerce.compare.delivery": "การจัดส่ง",
   "commerce.compare.price": "ราคา",
   "commerce.compare.returns": "การคืนสินค้า",
@@ -20,6 +21,7 @@
     "other": "ไม่เกิน {count} วัน"
   },
   "commerce.found": "ผลลัพธ์ {count} รายการ",
+  "commerce.lowest_found": "ถูกที่สุดที่พบ",
   "commerce.no_answer": "ตอบกลับไม่ทันเวลา",
   "commerce.not_stated": "ร้านไม่ได้ระบุ",
   "commerce.pay_in_chrome.body": "หน้าชำระเงินเปิดและกรอกไว้แล้วใน Chrome ของคุณ คุณจะเห็นเงื่อนไขของร้านที่นั่นและชำระด้วยบัตรของคุณเอง taf จะทำงานต่อเมื่อคุณชำระเงินแล้ว",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "เลือกจากร้านที่ตอบกลับ ตามคำขอของคุณ: ราคารวมค่าจัดส่ง ระยะเวลาจัดส่ง การคืนสินค้า และสิ่งที่คุณขอ ไม่มีร้านใดจ่ายเงินเพื่อให้ถูกเลือก",
   "commerce.price_from": "เริ่มต้น {price}",
   "commerce.price_was": "ก่อนหน้านี้ {price} ตามที่ร้านแจ้ง",
+  "commerce.prices_as_of": "ราคา ณ",
+  "commerce.products": "สินค้า",
   "commerce.rank": "อันดับ {rank}",
   "commerce.returns.days": {
     "other": "การคืนสินค้า: {count} วัน"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "คืนสินค้าฟรี: ได้ทุกเมื่อ",
   "commerce.returns.not_permitted": "ไม่รับคืนสินค้า",
   "commerce.returns.unlimited": "การคืนสินค้า: ได้ทุกเมื่อ",
+  "commerce.search_again": "ค้นหาอีกครั้ง",
   "commerce.seller_unstated": "ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย",
   "commerce.shop_late": "{shop} ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้",
+  "commerce.shops_picked_from": "ร้านที่เลือกมา",
   "commerce.show_more": "แสดงอีก {count} รายการ",
   "commerce.still_checking": "ยังตรวจสอบ {shops} อยู่…",
   "commerce.unit.item": "ชิ้น",

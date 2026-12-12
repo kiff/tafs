@@ -954,6 +954,7 @@
     <string name="coach_what_conversation_about">Cuộc trò chuyện này nói về gì</string>
     <string name="coach_will_work_like">" sẽ hoạt động như sau"</string>
     <string name="commerce_approve_on_your_phone">Phê duyệt trên điện thoại</string>
+    <string name="commerce_ask_about_it">Hỏi về sản phẩm này</string>
     <string name="commerce_compare_delivery">Giao hàng</string>
     <string name="commerce_compare_price">Giá</string>
     <string name="commerce_compare_returns">Đổi trả</string>
@@ -974,6 +975,7 @@
         <item quantity="other">Tối đa %1$s ngày</item>
     </plurals>
     <string name="commerce_found">%1$s kết quả</string>
+    <string name="commerce_lowest_found">Rẻ nhất tìm được</string>
     <string name="commerce_no_answer">Không trả lời kịp</string>
     <string name="commerce_not_stated">Cửa hàng không nêu</string>
     <string name="commerce_pay_in_chrome_body">Trang thanh toán đã mở và điền sẵn trong Chrome của bạn. Ở đó bạn sẽ thấy điều khoản của cửa hàng và thanh toán bằng thẻ của chính mình. taf tiếp tục ngay khi bạn đã thanh toán.</string>
@@ -985,6 +987,8 @@
     <string name="commerce_picked_how">Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.</string>
     <string name="commerce_price_from">từ %1$s</string>
     <string name="commerce_price_was">Trước đây %1$s, theo cửa hàng</string>
+    <string name="commerce_prices_as_of">Giá tính đến</string>
+    <string name="commerce_products">Sản phẩm</string>
     <string name="commerce_rank">Hạng %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="other">Đổi trả: %1$s ngày</item>
@@ -995,8 +999,10 @@
     <string name="commerce_returns_free_unlimited">Đổi trả miễn phí: bất cứ lúc nào</string>
     <string name="commerce_returns_not_permitted">Không đổi trả</string>
     <string name="commerce_returns_unlimited">Đổi trả: bất cứ lúc nào</string>
+    <string name="commerce_search_again">Tìm lại</string>
     <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
     <string name="commerce_shop_late">%1$s không trả lời kịp nên không có trong danh sách này.</string>
+    <string name="commerce_shops_picked_from">Cửa hàng được chọn</string>
     <string name="commerce_show_more">Hiện thêm %1$s</string>
     <string name="commerce_still_checking">Vẫn đang kiểm tra %1$s…</string>
     <string name="commerce_unit_item">cái</string>

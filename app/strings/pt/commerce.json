@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Aprovar no telemóvel",
+  "commerce.ask_about_it": "Perguntar sobre isto",
   "commerce.compare.delivery": "Entrega",
   "commerce.compare.price": "Preço",
   "commerce.compare.returns": "Devoluções",
@@ -24,6 +25,7 @@
     "other": "Até {count} dias"
   },
   "commerce.found": "Resultados: {count}",
+  "commerce.lowest_found": "O mais barato encontrado",
   "commerce.no_answer": "Não respondeu a tempo",
   "commerce.not_stated": "Não indicado pela loja",
   "commerce.pay_in_chrome.body": "O checkout está aberto e preenchido no seu Chrome. Aí verá os termos da loja e pagará com o seu próprio cartão. O taf continua assim que tiver pago.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Escolhidos entre as lojas que responderam, conforme o seu pedido: preço com entrega, prazo de entrega, devoluções e o que pediu. Nenhuma loja paga para ser escolhida.",
   "commerce.price_from": "desde {price}",
   "commerce.price_was": "{price} antes, segundo a loja",
+  "commerce.prices_as_of": "Preços de",
+  "commerce.products": "Produtos",
   "commerce.rank": "n.º {rank}",
   "commerce.returns.days": {
     "one": "Devoluções: {count} dia",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Devoluções grátis: a qualquer momento",
   "commerce.returns.not_permitted": "Sem devoluções",
   "commerce.returns.unlimited": "Devoluções: a qualquer momento",
+  "commerce.search_again": "Procurar de novo",
   "commerce.seller_unstated": "A loja não indicou quem vende isto",
   "commerce.shop_late": "{shop} não respondeu a tempo, por isso não está nesta lista.",
+  "commerce.shops_picked_from": "Lojas escolhidas",
   "commerce.show_more": "Mostrar mais {count}",
   "commerce.still_checking": "Ainda a verificar {shops}…",
   "commerce.unit.item": "unidade",

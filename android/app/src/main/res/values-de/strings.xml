@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Worum es in diesem Gespräch geht</string>
     <string name="coach_will_work_like">" wird so arbeiten"</string>
     <string name="commerce_approve_on_your_phone">Auf deinem Handy genehmigen</string>
+    <string name="commerce_ask_about_it">Danach fragen</string>
     <string name="commerce_compare_delivery">Lieferung</string>
     <string name="commerce_compare_price">Preis</string>
     <string name="commerce_compare_returns">Rückgabe</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">max. %1$s Tage</item>
     </plurals>
     <string name="commerce_found">%1$s gefunden</string>
+    <string name="commerce_lowest_found">Günstigstes gefunden</string>
     <string name="commerce_no_answer">Keine rechtzeitige Antwort</string>
     <string name="commerce_not_stated">Vom Shop nicht angegeben</string>
     <string name="commerce_pay_in_chrome_body">Die Kasse ist in deinem Chrome geöffnet und ausgefüllt. Dort siehst du die Bedingungen des Shops und bezahlst mit deiner eigenen Karte. Der taf macht weiter, sobald du bezahlt hast.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden.</string>
     <string name="commerce_price_from">ab %1$s</string>
     <string name="commerce_price_was">Vorher %1$s, laut Shop</string>
+    <string name="commerce_prices_as_of">Preise vom</string>
+    <string name="commerce_products">Produkte</string>
     <string name="commerce_rank">Nr. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Rückgabe: %1$s Tag</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Kostenlose Rückgabe: jederzeit</string>
     <string name="commerce_returns_not_permitted">Keine Rückgabe</string>
     <string name="commerce_returns_unlimited">Rückgabe: jederzeit</string>
+    <string name="commerce_search_again">Erneut suchen</string>
     <string name="commerce_seller_unstated">Der Shop hat nicht angegeben, wer das verkauft</string>
     <string name="commerce_shop_late">%1$s hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste.</string>
+    <string name="commerce_shops_picked_from">Shops, aus denen gewählt wurde</string>
     <string name="commerce_show_more">%1$s weitere anzeigen</string>
     <string name="commerce_still_checking">Prüfe noch %1$s …</string>
     <string name="commerce_unit_item">Stück</string>

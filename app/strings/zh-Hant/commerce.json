@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "在手機上核准",
+  "commerce.ask_about_it": "詢問這項商品",
   "commerce.compare.delivery": "配送",
   "commerce.compare.price": "價格",
   "commerce.compare.returns": "退貨",
@@ -20,6 +21,7 @@
     "other": "最多 {count} 天"
   },
   "commerce.found": "{count} 項",
+  "commerce.lowest_found": "找到的最低價",
   "commerce.no_answer": "未及時回覆",
   "commerce.not_stated": "商店未說明",
   "commerce.pay_in_chrome.body": "結帳頁面已在您的 Chrome 中開啟並填好。您會在那裡看到商店的條款，並用自己的卡付款。您付款後，taf 會接著進行。",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。",
   "commerce.price_from": "{price} 起",
   "commerce.price_was": "先前 {price}（商店標示）",
+  "commerce.prices_as_of": "價格時間",
+  "commerce.products": "商品",
   "commerce.rank": "第 {rank} 名",
   "commerce.returns.days": {
     "other": "退貨：{count} 天"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "免費退貨：隨時",
   "commerce.returns.not_permitted": "不接受退貨",
   "commerce.returns.unlimited": "退貨：隨時",
+  "commerce.search_again": "重新搜尋",
   "commerce.seller_unstated": "商店未說明賣家是誰",
   "commerce.shop_late": "{shop} 未及時回覆，所以不在這份清單中。",
+  "commerce.shops_picked_from": "選自的商店",
   "commerce.show_more": "再顯示 {count} 項",
   "commerce.still_checking": "仍在檢查 {shops}…",
   "commerce.unit.item": "件",

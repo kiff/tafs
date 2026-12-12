@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Phê duyệt trên điện thoại",
+  "commerce.ask_about_it": "Hỏi về sản phẩm này",
   "commerce.compare.delivery": "Giao hàng",
   "commerce.compare.price": "Giá",
   "commerce.compare.returns": "Đổi trả",
@@ -20,6 +21,7 @@
     "other": "Tối đa {count} ngày"
   },
   "commerce.found": "{count} kết quả",
+  "commerce.lowest_found": "Rẻ nhất tìm được",
   "commerce.no_answer": "Không trả lời kịp",
   "commerce.not_stated": "Cửa hàng không nêu",
   "commerce.pay_in_chrome.body": "Trang thanh toán đã mở và điền sẵn trong Chrome của bạn. Ở đó bạn sẽ thấy điều khoản của cửa hàng và thanh toán bằng thẻ của chính mình. taf tiếp tục ngay khi bạn đã thanh toán.",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.",
   "commerce.price_from": "từ {price}",
   "commerce.price_was": "Trước đây {price}, theo cửa hàng",
+  "commerce.prices_as_of": "Giá tính đến",
+  "commerce.products": "Sản phẩm",
   "commerce.rank": "Hạng {rank}",
   "commerce.returns.days": {
     "other": "Đổi trả: {count} ngày"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "Đổi trả miễn phí: bất cứ lúc nào",
   "commerce.returns.not_permitted": "Không đổi trả",
   "commerce.returns.unlimited": "Đổi trả: bất cứ lúc nào",
+  "commerce.search_again": "Tìm lại",
   "commerce.seller_unstated": "Cửa hàng không nêu ai bán sản phẩm này",
   "commerce.shop_late": "{shop} không trả lời kịp nên không có trong danh sách này.",
+  "commerce.shops_picked_from": "Cửa hàng được chọn",
   "commerce.show_more": "Hiện thêm {count}",
   "commerce.still_checking": "Vẫn đang kiểm tra {shops}…",
   "commerce.unit.item": "cái",

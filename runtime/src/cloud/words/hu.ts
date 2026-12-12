@@ -472,6 +472,12 @@ export const hu: Words = {
   item_state_failed: "Sikertelen",
   item_kind_label: "Elem",
   picked_how: "A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.",
+  products_kind_label: "Termékek",
+  products_lowest_found: "A legolcsóbb talált",
+  products_shops_picked_from: "Boltok, amelyekből választott",
+  products_prices_as_of: "Árak ekkori állapot szerint",
+  products_ask_about_it: "Kérdezz róla",
+  products_search_again: "Keresés újra",
   item_source: (taf) => `készítette: ${taf}`,
   item_steps_line: (done, count, _form) => `kész: ${done}/${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

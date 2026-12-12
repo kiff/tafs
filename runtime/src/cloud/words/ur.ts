@@ -544,6 +544,12 @@ export const ur: Partial<Words> = {
   item_state_failed: "ناکام",
   item_kind_label: "آئٹم",
   picked_how: "جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔",
+  products_kind_label: "مصنوعات",
+  products_lowest_found: "سب سے سستا ملا",
+  products_shops_picked_from: "وہ دکانیں جن سے چنا گیا",
+  products_prices_as_of: "قیمتیں بتاریخ",
+  products_ask_about_it: "اس کے بارے میں پوچھیں",
+  products_search_again: "دوبارہ تلاش کریں",
   item_source: (taf) => `منجانب ${taf}`,
   item_steps_line: (done, count, _form) => `مکمل: ${count} میں سے ${done}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

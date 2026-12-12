@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Approva sul telefono",
+  "commerce.ask_about_it": "Chiedi informazioni",
   "commerce.compare.delivery": "Consegna",
   "commerce.compare.price": "Prezzo",
   "commerce.compare.returns": "Resi",
@@ -24,6 +25,7 @@
     "other": "Fino a {count} giorni"
   },
   "commerce.found": "Risultati: {count}",
+  "commerce.lowest_found": "Il più economico trovato",
   "commerce.no_answer": "Nessuna risposta in tempo",
   "commerce.not_stated": "Non indicato dal negozio",
   "commerce.pay_in_chrome.body": "La cassa è aperta e compilata nel tuo Chrome. Lì vedrai le condizioni del negozio e pagherai con la tua carta. Il taf prosegue appena hai pagato.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Scelti tra i negozi che hanno risposto, in base alla tua richiesta: prezzo con consegna, tempi di consegna, resi e ciò che hai chiesto. Nessun negozio paga per essere scelto.",
   "commerce.price_from": "da {price}",
   "commerce.price_was": "{price} prima, secondo il negozio",
+  "commerce.prices_as_of": "Prezzi aggiornati al",
+  "commerce.products": "Prodotti",
   "commerce.rank": "n. {rank}",
   "commerce.returns.days": {
     "one": "Resi: {count} giorno",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Resi gratuiti: in qualsiasi momento",
   "commerce.returns.not_permitted": "Nessun reso",
   "commerce.returns.unlimited": "Resi: in qualsiasi momento",
+  "commerce.search_again": "Cerca di nuovo",
   "commerce.seller_unstated": "Il negozio non ha indicato chi lo vende",
   "commerce.shop_late": "{shop} non ha risposto in tempo, quindi non è in questo elenco.",
+  "commerce.shops_picked_from": "Negozi scelti",
   "commerce.show_more": "Mostra altri {count}",
   "commerce.still_checking": "Sto ancora controllando {shops}…",
   "commerce.unit.item": "pezzo",

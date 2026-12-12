@@ -472,6 +472,12 @@ export const sl: Words = {
   item_state_failed: "Ni uspelo",
   item_kind_label: "Element",
   picked_how: "Izbrano med trgovinami, ki so odgovorile, glede na vašo zahtevo: cena z dostavo, čas dostave, vračila in to, kar ste želeli. Nobena trgovina ne plača, da bi bila izbrana.",
+  products_kind_label: "Izdelki",
+  products_lowest_found: "Najcenejše najdeno",
+  products_shops_picked_from: "Trgovine, iz katerih je izbrano",
+  products_prices_as_of: "Cene na dan",
+  products_ask_about_it: "Vprašaj o tem",
+  products_search_again: "Išči znova",
   item_source: (taf) => `ustvaril ${taf}`,
   item_steps_line: (done, count, _form) => `opravljeno ${done} od ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

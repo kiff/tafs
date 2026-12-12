@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">За што е овој разговор</string>
     <string name="coach_will_work_like">" ќе работи вака"</string>
     <string name="commerce_approve_on_your_phone">Одобри на телефонот</string>
+    <string name="commerce_ask_about_it">Прашај за тоа</string>
     <string name="commerce_compare_delivery">Испорака</string>
     <string name="commerce_compare_price">Цена</string>
     <string name="commerce_compare_returns">Враќање</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">До %1$s дена</item>
     </plurals>
     <string name="commerce_found">Резултати: %1$s</string>
+    <string name="commerce_lowest_found">Најевтино пронајдено</string>
     <string name="commerce_no_answer">Не одговори навреме</string>
     <string name="commerce_not_stated">Продавницата не го наведува</string>
     <string name="commerce_pay_in_chrome_body">Наплатата е отворена и пополнета во твојот Chrome. Таму ќе ги видиш условите на продавницата и ќе платиш со својата картичка. taf продолжува штом ќе платиш.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Избрано меѓу продавниците што одговорија, според твоето барање: цена со испорака, рок на испорака, враќање и она што го побара. Ниедна продавница не плаќа за да биде избрана.</string>
     <string name="commerce_price_from">од %1$s</string>
     <string name="commerce_price_was">Претходно %1$s, според продавницата</string>
+    <string name="commerce_prices_as_of">Цени на ден</string>
+    <string name="commerce_products">Производи</string>
     <string name="commerce_rank">бр. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Враќање: %1$s ден</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Бесплатно враќање: во секое време</string>
     <string name="commerce_returns_not_permitted">Без враќање</string>
     <string name="commerce_returns_unlimited">Враќање: во секое време</string>
+    <string name="commerce_search_again">Барај повторно</string>
     <string name="commerce_seller_unstated">Продавницата не навела кој го продава ова</string>
     <string name="commerce_shop_late">%1$s не одговори навреме, па не е на оваа листа.</string>
+    <string name="commerce_shops_picked_from">Продавници од кои е избрано</string>
     <string name="commerce_show_more">Прикажи уште %1$s</string>
     <string name="commerce_still_checking">Сè уште се проверува: %1$s…</string>
     <string name="commerce_unit_item">парче</string>

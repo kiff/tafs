@@ -472,6 +472,12 @@ export const et: Words = {
   item_state_failed: "Ebaõnnestus",
   item_kind_label: "Kirje",
   picked_how: "Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest.",
+  products_kind_label: "Tooted",
+  products_lowest_found: "Odavaim leitud",
+  products_shops_picked_from: "Poed, kust valiti",
+  products_prices_as_of: "Hinnad seisuga",
+  products_ask_about_it: "Küsi selle kohta",
+  products_search_again: "Otsi uuesti",
   item_source: (taf) => `tafilt ${taf}`,
   item_steps_line: (done, count, _form) => `${done} ${count}-st tehtud`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

@@ -472,6 +472,12 @@ export const vi: Words = {
   item_state_failed: "Không thành công",
   item_kind_label: "Mục",
   picked_how: "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn.",
+  products_kind_label: "Sản phẩm",
+  products_lowest_found: "Rẻ nhất tìm được",
+  products_shops_picked_from: "Cửa hàng được chọn",
+  products_prices_as_of: "Giá tính đến",
+  products_ask_about_it: "Hỏi về sản phẩm này",
+  products_search_again: "Tìm lại",
   item_source: (taf) => `bởi ${taf}`,
   item_steps_line: (done, count, _form) => `đã xong ${done} trên ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

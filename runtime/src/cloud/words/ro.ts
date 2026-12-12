@@ -472,6 +472,12 @@ export const ro: Words = {
   item_state_failed: "Eșuat",
   item_kind_label: "Element",
   picked_how: "Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.",
+  products_kind_label: "Produse",
+  products_lowest_found: "Cel mai ieftin găsit",
+  products_shops_picked_from: "Magazine din care s-a ales",
+  products_prices_as_of: "Prețuri din",
+  products_ask_about_it: "Întreabă despre asta",
+  products_search_again: "Caută din nou",
   item_source: (taf) => `de ${taf}`,
   item_steps_line: (done, count, _form) => `${done} din ${count} gata`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

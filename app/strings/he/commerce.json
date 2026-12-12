@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "לאשר בטלפון",
+  "commerce.ask_about_it": "לשאול על זה",
   "commerce.compare.delivery": "משלוח",
   "commerce.compare.price": "מחיר",
   "commerce.compare.returns": "החזרות",
@@ -28,6 +29,7 @@
     "other": "עד {count} ימים"
   },
   "commerce.found": "תוצאות: {count}",
+  "commerce.lowest_found": "הזול ביותר שנמצא",
   "commerce.no_answer": "לא ענתה בזמן",
   "commerce.not_stated": "החנות לא ציינה",
   "commerce.pay_in_chrome.body": "דף התשלום פתוח וממולא ב-Chrome שלך. שם יוצגו תנאי החנות, והתשלום יהיה בכרטיס שלך. ה-taf ממשיך ברגע שהתשלום בוצע.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.",
   "commerce.price_from": "החל מ-{price}",
   "commerce.price_was": "{price} קודם, לפי החנות",
+  "commerce.prices_as_of": "מחירים נכון ל-",
+  "commerce.products": "מוצרים",
   "commerce.rank": "מס׳ {rank}",
   "commerce.returns.days": {
     "one": "החזרות: יום אחד",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "החזרות חינם: בכל עת",
   "commerce.returns.not_permitted": "אין החזרות",
   "commerce.returns.unlimited": "החזרות: בכל עת",
+  "commerce.search_again": "לחפש שוב",
   "commerce.seller_unstated": "החנות לא ציינה מי מוכר את זה",
   "commerce.shop_late": "{shop} לא ענתה בזמן, ולכן היא לא ברשימה הזו.",
+  "commerce.shops_picked_from": "חנויות שנבחר מהן",
   "commerce.show_more": "הצגת {count} נוספים",
   "commerce.still_checking": "עדיין בודק: {shops}…",
   "commerce.unit.item": "יחידה",

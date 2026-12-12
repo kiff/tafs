@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "スマートフォンで承認",
+  "commerce.ask_about_it": "これについて聞く",
   "commerce.compare.delivery": "配送",
   "commerce.compare.price": "価格",
   "commerce.compare.returns": "返品",
@@ -20,6 +21,7 @@
     "other": "最大{count}日"
   },
   "commerce.found": "{count} 件",
+  "commerce.lowest_found": "見つかった最安値",
   "commerce.no_answer": "時間内に回答なし",
   "commerce.not_stated": "ショップの記載なし",
   "commerce.pay_in_chrome.body": "お使いの Chrome で購入手続きのページが開き、入力済みです。そこでショップの規約を確認し、ご自身のカードでお支払いください。お支払いが済むと taf が続きを進めます。",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。",
   "commerce.price_from": "{price}から",
   "commerce.price_was": "以前は {price}（ショップの表示）",
+  "commerce.prices_as_of": "価格の時点",
+  "commerce.products": "商品",
   "commerce.rank": "{rank}位",
   "commerce.returns.days": {
     "other": "返品：{count}日"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "返品無料：いつでも",
   "commerce.returns.not_permitted": "返品不可",
   "commerce.returns.unlimited": "返品：いつでも",
+  "commerce.search_again": "もう一度探す",
   "commerce.seller_unstated": "販売者がショップに記載されていません",
   "commerce.shop_late": "{shop} は時間内に回答がなかったため、この一覧には含まれていません。",
+  "commerce.shops_picked_from": "選んだショップ",
   "commerce.show_more": "さらに{count}件を表示",
   "commerce.still_checking": "{shops}を確認中…",
   "commerce.unit.item": "個",

@@ -472,6 +472,12 @@ export const lt: Words = {
   item_state_failed: "Nepavyko",
   item_kind_label: "Elementas",
   picked_how: "Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.",
+  products_kind_label: "Produktai",
+  products_lowest_found: "Pigiausias rastas",
+  products_shops_picked_from: "Parduotuvės, iš kurių rinktasi",
+  products_prices_as_of: "Kainų laikas",
+  products_ask_about_it: "Paklausk apie tai",
+  products_search_again: "Ieškoti dar kartą",
   item_source: (taf) => `sukūrė ${taf}`,
   item_steps_line: (done, count, _form) => `atlikta ${done} iš ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.

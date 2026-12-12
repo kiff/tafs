@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "আপনার ফোনে অনুমোদন করুন",
+  "commerce.ask_about_it": "এ নিয়ে জিজ্ঞেস করুন",
   "commerce.compare.delivery": "ডেলিভারি",
   "commerce.compare.price": "দাম",
   "commerce.compare.returns": "ফেরত",
@@ -24,6 +25,7 @@
     "other": "সর্বোচ্চ {count} দিন"
   },
   "commerce.found": "ফলাফল: {count}",
+  "commerce.lowest_found": "সবচেয়ে সস্তা পাওয়া গেছে",
   "commerce.no_answer": "সময়মতো উত্তর দেয়নি",
   "commerce.not_stated": "দোকান জানায়নি",
   "commerce.pay_in_chrome.body": "চেকআউট আপনার Chrome-এ খোলা ও পূরণ করা আছে। সেখানে আপনি দোকানের শর্তাবলি দেখবেন এবং নিজের কার্ড দিয়ে পেমেন্ট করবেন। আপনি পেমেন্ট করলেই taf এগিয়ে যায়।",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "যে দোকানগুলো উত্তর দিয়েছে, সেগুলো থেকে আপনার অনুরোধ অনুযায়ী বাছাই করা: ডেলিভারিসহ দাম, ডেলিভারির সময়, ফেরত এবং আপনি যা চেয়েছেন। কোনো দোকান বাছাই হওয়ার জন্য টাকা দেয় না।",
   "commerce.price_from": "{price} থেকে",
   "commerce.price_was": "আগে {price}, দোকানের কথা অনুযায়ী",
+  "commerce.prices_as_of": "দামের সময়",
+  "commerce.products": "পণ্য",
   "commerce.rank": "{rank} নম্বর",
   "commerce.returns.days": {
     "one": "ফেরত: {count} দিন",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "বিনামূল্যে ফেরত: যেকোনো সময়",
   "commerce.returns.not_permitted": "ফেরত নেই",
   "commerce.returns.unlimited": "ফেরত: যেকোনো সময়",
+  "commerce.search_again": "আবার খুঁজুন",
   "commerce.seller_unstated": "কে এটি বিক্রি করে, দোকান তা জানায়নি",
   "commerce.shop_late": "{shop} সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।",
+  "commerce.shops_picked_from": "যেসব দোকান থেকে বাছাই",
   "commerce.show_more": "আরও {count}টি দেখান",
   "commerce.still_checking": "এখনও যাচাই চলছে: {shops}…",
   "commerce.unit.item": "টি",

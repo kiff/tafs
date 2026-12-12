@@ -102,6 +102,8 @@ export interface ProductPick {
   returns?: { window: "finite" | "unlimited" | "not_permitted"; days?: number; free?: true };
   reason?: string;
   trade_off?: string;
+  /** When planque read the shop's page: the card's "Prices as of" is the oldest of these. Never served on the pick. */
+  read_at?: string;
 }
 
 /** A products item's preview, as kept: made only by the products producer (products.ts), never by a taf's create_item. */
@@ -619,7 +621,7 @@ export function served(item: StoredItem, v: ItemViewer) {
     : f.preview.type === "text" ? { type: "text", text: f.preview.text, by: byOf(f.preview) }
       : f.preview.type === "table" ? { type: "table", columns: f.preview.columns, rows: f.preview.rows, by: "taf" as By }
         : { type: f.preview.type, src: `/v1/tafs/${item.taf}/items/${encodeURIComponent(item.id)}/preview`, alt: f.preview.alt };
-  return {
+  const out = {
     schema: 1,
     id: item.id,
     kind: item.kind,
@@ -661,6 +663,38 @@ export function served(item: StoredItem, v: ItemViewer) {
         return { text: w.your_step_open(v.apps(l.connection) ?? host), host, url: l.url };
       }),
     } : {}),
+  };
+  return f.preview?.type === "products" ? { ...out, ...productsShell(f.preview, v) } : out;
+}
+
+/**
+ * What the products producer's item carries around its picks, all tafs cloud's: its kind, icon and look; the lowest
+ * ranked price as the headline, only when every pick shares one currency (never a converted guess); the count of shops
+ * the picks came from and the oldest time a price was read (one line stands for every price on the card, so it's the
+ * stalest); and the two actions the apps offer on it.
+ */
+function productsShell(p: ProductsPreview, v: ItemViewer) {
+  const w = wordsIn(v.lang);
+  const currencies = new Set(p.items.map((x) => x.price.currency));
+  const ranked = p.items.filter((x) => x.rank !== undefined);
+  const lowest = currencies.size === 1 && ranked.length
+    ? ranked.reduce((a, b) => (b.price.amount_minor < a.price.amount_minor ? b : a)).price : undefined;
+  const value = lowest ? { type: "money" as const, amount_minor: lowest.amount_minor, currency: lowest.currency } : undefined;
+  const shops = new Set(p.items.map((x) => x.shop_domain)).size;
+  const read = p.items.map((x) => x.read_at).filter((t): t is string => !!t && !Number.isNaN(Date.parse(t)))
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  const facts: Array<{ label: { text: string; by: By }; value: Typed; display: string; by: By; card: true }> = [
+    { label: { text: w.products_shops_picked_from, by: "tafs" }, value: { type: "count", n: shops }, display: display({ type: "count", n: shops }, v.lang, v.zone), by: "tafs", card: true },
+    ...(read ? [{ label: { text: w.products_prices_as_of, by: "tafs" as By }, value: { type: "datetime" as const, at: read },
+      display: display({ type: "datetime", at: read }, v.lang, v.zone), by: "tafs" as By, card: true as const }] : []),
+  ];
+  return {
+    kind_label: { text: w.products_kind_label, by: "tafs" as By },
+    icon: "cart",
+    look: "products",
+    ...(value ? { headline: { label: { text: w.products_lowest_found, by: "tafs" as By }, value, display: display(value, v.lang, v.zone) } } : {}),
+    facts,
+    actions: [{ id: "ask", label: w.products_ask_about_it }, { id: "search_again", label: w.products_search_again }],
   };
 }
 

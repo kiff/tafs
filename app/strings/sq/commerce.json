@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Miratoni në telefon",
+  "commerce.ask_about_it": "Pyet për këtë",
   "commerce.compare.delivery": "Dërgesa",
   "commerce.compare.price": "Çmimi",
   "commerce.compare.returns": "Kthimet",
@@ -24,6 +25,7 @@
     "other": "Deri në {count} ditë"
   },
   "commerce.found": "Rezultate: {count}",
+  "commerce.lowest_found": "Më i liri i gjetur",
   "commerce.no_answer": "Nuk u përgjigj në kohë",
   "commerce.not_stated": "Dyqani nuk e tregon",
   "commerce.pay_in_chrome.body": "Arka është e hapur dhe e plotësuar në Chrome-in tuaj. Atje do të shihni kushtet e dyqanit dhe do të paguani me kartën tuaj. taf vazhdon sapo të keni paguar.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Zgjedhur nga dyqanet që u përgjigjën, sipas kërkesës suaj: çmimi me dërgesë, koha e dërgesës, kthimet dhe ajo që kërkuat. Asnjë dyqan nuk paguan për t'u zgjedhur.",
   "commerce.price_from": "nga {price}",
   "commerce.price_was": "Më parë {price}, sipas dyqanit",
+  "commerce.prices_as_of": "Çmimet më",
+  "commerce.products": "Produkte",
   "commerce.rank": "nr. {rank}",
   "commerce.returns.days": {
     "one": "Kthimet: {count} ditë",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Kthime falas: në çdo kohë",
   "commerce.returns.not_permitted": "Pa kthime",
   "commerce.returns.unlimited": "Kthimet: në çdo kohë",
+  "commerce.search_again": "Kërko sërish",
   "commerce.seller_unstated": "Dyqani nuk tregoi kush e shet këtë",
   "commerce.shop_late": "{shop} nuk u përgjigj në kohë, ndaj nuk është në këtë listë.",
+  "commerce.shops_picked_from": "Dyqanet nga u zgjodh",
   "commerce.show_more": "Shfaq edhe {count}",
   "commerce.still_checking": "Ende po kontrollohet: {shops}…",
   "commerce.unit.item": "copë",

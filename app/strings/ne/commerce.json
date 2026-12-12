@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "फोनमा स्वीकृत गर्नुहोस्",
+  "commerce.ask_about_it": "यसबारे सोध्नुहोस्",
   "commerce.compare.delivery": "डेलिभरी",
   "commerce.compare.price": "मूल्य",
   "commerce.compare.returns": "फिर्ता",
@@ -24,6 +25,7 @@
     "other": "बढीमा {count} दिन"
   },
   "commerce.found": "नतिजा: {count}",
+  "commerce.lowest_found": "सबैभन्दा सस्तो भेटियो",
   "commerce.no_answer": "समयमै जवाफ दिएन",
   "commerce.not_stated": "पसलले उल्लेख गरेको छैन",
   "commerce.pay_in_chrome.body": "चेकआउट तपाईंको Chrome मा खुला र भरिएको छ। त्यहाँ तपाईंले पसलका सर्तहरू देख्नुहुनेछ र आफ्नै कार्डबाट भुक्तानी गर्नुहुनेछ। तपाईंले भुक्तानी गरेपछि taf अघि बढ्छ।",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "जवाफ दिने पसलहरूबाट तपाईंको अनुरोध अनुसार छानिएको: डेलिभरीसहितको मूल्य, डेलिभरी समय, फिर्ता र तपाईंले मागेको कुरा। कुनै पनि पसलले छानिन पैसा तिर्दैन।",
   "commerce.price_from": "{price} देखि",
   "commerce.price_was": "पहिले {price}, पसलका अनुसार",
+  "commerce.prices_as_of": "मूल्यको समय",
+  "commerce.products": "उत्पादनहरू",
   "commerce.rank": "नं. {rank}",
   "commerce.returns.days": {
     "one": "फिर्ता: {count} दिन",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "निःशुल्क फिर्ता: जुनसुकै बेला",
   "commerce.returns.not_permitted": "फिर्ता हुँदैन",
   "commerce.returns.unlimited": "फिर्ता: जुनसुकै बेला",
+  "commerce.search_again": "फेरि खोज्नुहोस्",
   "commerce.seller_unstated": "यो कसले बेच्छ भनेर पसलले उल्लेख गरेको छैन",
   "commerce.shop_late": "{shop} ले समयमै जवाफ दिएन, त्यसैले यो यस सूचीमा छैन।",
+  "commerce.shops_picked_from": "छानिएका पसलहरू",
   "commerce.show_more": "थप {count} देखाउनुहोस्",
   "commerce.still_checking": "अझै जाँच हुँदैछ: {shops}…",
   "commerce.unit.item": "वटा",
