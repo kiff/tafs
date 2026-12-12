@@ -727,6 +727,60 @@ test("the taf's answer waits for the voice's last word played, not generated, an
   }
 });
 
+// The person talking over the voice stops it, and that stop must not let a waiting taf answer out under them: their
+// turn comes first, and the answer is said once it and Voice Live's answer to it are done.
+test("a taf answer waiting on the voice stays held when the person talks over the voice", async () => {
+  const t = harness({ run: () => [{ event: "answer", data: { text: "You have three new mails.", addresses: null } }, { event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.turn("What came in today?");
+  t.tool("send_to_taf", { request: "what came in today" });
+  await vi.advanceTimersByTimeAsync(2400);
+  t.call.onHeard({ kind: "response_created", response: "r_voice" });
+  t.call.onHeard({ kind: "audio", response: "r_voice", pcm: Buffer.alloc(48 * 3000) });
+  t.call.onHeard({ kind: "audio_done" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_voice" });
+  await vi.advanceTimersByTimeAsync(200);
+  const before = t.said().length;
+  assert.ok(t.logs.includes("line:waits"));
+  // 1 s before the voice's end, the person starts talking.
+  await vi.advanceTimersByTimeAsync(1700);
+  t.call.onHeard({ kind: "speech_started" });
+  assert.equal(t.said().length, before, "said under the person's first words");
+  t.call.onHeard({ kind: "speech_stopped", item: "item_over" });
+  t.call.onHeard({ kind: "response_created", response: "r_answer" });
+  t.call.onHeard({ kind: "response_done", status: "completed", response: "r_answer" });
+  t.call.onHeard({ kind: "transcript", item: "item_over", text: "Thanks." });
+  await vi.advanceTimersByTimeAsync(100);
+  assert.equal(t.said().length, before + 1);
+  assert.match(t.said().at(-1)!.data, /three new mails/);
+});
+
+// A turn that begins over the voice (the person or its echo cutting in) and runs long is still checked for echo: what
+// counts is when it began, not when it ended.
+test("a turn that begins over the voice and runs past its last word is checked for its echo", async () => {
+  const t = harness({ run: () => [{ event: "end", data: { status: "COMPLETED", code: "", words: "" } }] });
+  t.call.onHeard({ kind: "response_created", response: "r_v" });
+  t.call.onHeard({ kind: "audio", response: "r_v", pcm: Buffer.alloc(48 * 3000) });
+  t.call.onHeard({ kind: "said", response: "r_v", text: "You have a meeting with Ana at three tomorrow." });
+  await vi.advanceTimersByTimeAsync(1500);
+  t.call.onHeard({ kind: "speech_started" });
+  // Speaking on for 4 s, long past the voice's last word and its second.
+  await vi.advanceTimersByTimeAsync(4000);
+  t.call.onHeard({ kind: "speech_stopped", item: "item_long" });
+  t.call.onHeard({ kind: "transcript", item: "item_long", text: "You have a meeting with Ana at three tomorrow. Move it to Friday." });
+  t.tool("send_to_taf", { request: "move meeting" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(sends(t), ["send:Move it to Friday."]);
+});
+
+test("in Chinese or Japanese, the voice's answer is counted in words, two characters to a word", () => {
+  const t = harness();
+  t.turn("こんにちは");
+  t.call.onHeard({ kind: "response_created", response: "r_ja" });
+  // 14 characters: 7 words, not a long answer.
+  t.call.onHeard({ kind: "said", response: "r_ja", text: "こんにちは、今日はいい天気ですね" });
+  assert.deepEqual(t.call.answers(), { voice_alone: 1, voice_alone_long: 0 });
+});
+
 // Audio that stopped coming, with neither audio_done nor response_done after it, never holds the lines for good: past
 // its end and a second (and sayWaitMs for the response that never ended), the taf's answer is said.
 test("a voice whose audio and response never end holds the taf's answer only until a second past its last audio", async () => {

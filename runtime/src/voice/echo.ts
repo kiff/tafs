@@ -47,10 +47,15 @@ function inOrder(a: string[], b: string[]): number {
   return prev[b.length]!;
 }
 
+/** How many words, two characters counting as one in scripts written without spaces. */
+export function wordCount(words: readonly string[]): number {
+  return words.reduce((n, w) => n + (ONE_CHARACTER.test(w) ? 0.5 : 1), 0);
+}
+
 /** Whether a heard sentence is the voice's own words from `said` (each answer already split by echoWords). */
 export function isEcho(heard: string, said: readonly string[][]): boolean {
   const h = echoWords(heard);
-  if (h.reduce((n, w) => n + (ONE_CHARACTER.test(w) ? 0.5 : 1), 0) < ECHO_MIN_WORDS) return false;
+  if (wordCount(h) < ECHO_MIN_WORDS) return false;
   return said.some((s) => inOrder(h, s) >= Math.ceil(h.length * ECHO_SHARE));
 }
 

@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { echoWords, isEcho, withoutEcho } from "../../src/voice/echo.js";
+import { ECHO_MAX_WORDS, echoWords, isEcho, withoutEcho, wordCount } from "../../src/voice/echo.js";
 
 const said = (...answers: string[]) => answers.map(echoWords);
 
@@ -42,4 +42,13 @@ test("Spanish, French and Japanese: the echo is dropped, a repeated word kept", 
 
 test("with nothing the voice said, nothing is dropped", () => {
   assert.deepEqual(withoutEcho("What would you like done with it?", []), { text: "What would you like done with it?", dropped: 0 });
+});
+
+test("at most ECHO_MAX_WORDS of each side are compared, so one long transcript never stalls a turn", () => {
+  const voice = Array.from({ length: ECHO_MAX_WORDS }, (_, i) => `w${i}`).join(" ");
+  const more = Array.from({ length: 40 }, (_, i) => `x${i}`).join(" ");
+  assert.equal(echoWords(`${voice} ${more}`).length, ECHO_MAX_WORDS);
+  // Its first ECHO_MAX_WORDS words are the voice's: only those are compared.
+  assert.equal(isEcho(`${voice} ${more}`, [echoWords(voice)]), true);
+  assert.equal(wordCount(echoWords("今日はいい天気")), 3.5);
 });

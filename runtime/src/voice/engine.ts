@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type ToolStatus } from "./live.js";
-import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho } from "./echo.js";
+import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho, wordCount } from "./echo.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
 import type { HeldMail, RunEvent } from "./stream.js";
@@ -426,6 +426,8 @@ export class VoiceCall {
     switch (h.kind) {
       case "speech_started":
         this.speechFrom = this.now();
+        // First: their turn has begun, so the voice stopping below sends no waiting line under them.
+        this.speechLive = true;
         // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
         // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first.
         if (this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
@@ -435,7 +437,6 @@ export class VoiceCall {
         // Anything they say answers a nudge.
         this.nudgeAnswered();
         this.idle();
-        this.speechLive = true;
         this.holdWindow();
         if (this.held) clearTimeout(this.held.nudge), clearTimeout(this.held.afterReadBack), (this.held.afterReadBack = undefined);
         break;
@@ -462,7 +463,7 @@ export class VoiceCall {
         this.responseDone();
         break;
       case "said":
-        if (this.turnAnswer && !this.turnAnswer.tool && !this.lineResponses.has(h.response)) this.turnAnswer.words += echoWords(h.text).length;
+        if (this.turnAnswer && !this.turnAnswer.tool && !this.lineResponses.has(h.response)) this.turnAnswer.words += wordCount(echoWords(h.text));
         this.voiceSaid = this.voiceSaid.filter((x) => this.now() - x.at <= ECHO_KEEP_MS).slice(-20);
         this.voiceSaid.push({ words: echoWords(h.text), at: Math.max(this.now(), this.playEnd) });
         break;
