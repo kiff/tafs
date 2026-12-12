@@ -1027,6 +1027,7 @@ export const lv: Words = {
   ct_tafs_update_item: "Ļaut saviem taf atjaunināt savus vienumus",
   ct_tafs_list_items: "Ļaut saviem taf uzskaitīt savus vienumus",
   ct_tafs_read_item: "Ļaut saviem taf lasīt vienu no saviem vienumiem",
+  ct_tafs_show_picks: "Ļaut saviem taf parādīt jums produktus, ko tie izvēlējās",
   ct_replaces: "aizstāj iepriekšējo savienojumu",
   start_lead: "Sākot Coach saņem tālāk norādītos rīkus. Tu tos apstiprini šajā ierīcē.",
   start_button: "Sākt",

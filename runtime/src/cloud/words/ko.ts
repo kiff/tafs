@@ -1031,6 +1031,7 @@ export const ko: Words = {
   ct_tafs_update_item: "tafs가 자신의 항목을 업데이트하도록 허용하기",
   ct_tafs_list_items: "tafs가 자신의 항목을 나열하도록 허용하기",
   ct_tafs_read_item: "tafs가 자신의 항목 하나를 읽도록 허용하기",
+  ct_tafs_show_picks: "tafs가 고른 상품을 보여 주도록 허용하기",
   ct_replaces: "이전 연결을 대체합니다",
   start_lead: "시작하면 Coach에게 아래 도구를 줍니다. 이 기기에서 승인합니다.",
   start_button: "시작",

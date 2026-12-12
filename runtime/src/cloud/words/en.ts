@@ -1160,6 +1160,7 @@ export const en = {
   ct_tafs_update_item: "Let your tafs update their own items",
   ct_tafs_list_items: "Let your tafs list their own items",
   ct_tafs_read_item: "Let your tafs read one of their own items",
+  ct_tafs_show_picks: "Let your tafs show you the products they picked",
   ct_replaces: "replaces the earlier connection",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).

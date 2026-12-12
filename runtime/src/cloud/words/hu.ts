@@ -1027,6 +1027,7 @@ export const hu: Words = {
   ct_tafs_update_item: "Annak engedése, hogy a tafjaid frissítsék a saját elemeiket",
   ct_tafs_list_items: "Annak engedése, hogy a tafjaid kilistázzák a saját elemeiket",
   ct_tafs_read_item: "Annak engedése, hogy a tafjaid elolvassák egy saját elemüket",
+  ct_tafs_show_picks: "Annak engedése, hogy a tafjaid megmutassák a kiválasztott termékeket",
   ct_replaces: "lecseréli a korábbi kapcsolatot",
   start_lead: "Az Indítás a lenti eszközöket adja a Coachnak. Te ezen az eszközön hagyod jóvá őket.",
   start_button: "Indítás",

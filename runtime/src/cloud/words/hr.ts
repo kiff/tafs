@@ -1027,6 +1027,7 @@ export const hr: Words = {
   ct_tafs_update_item: "Dopustite svojim tafovima da ažuriraju svoje stavke",
   ct_tafs_list_items: "Dopustite svojim tafovima da navedu svoje stavke",
   ct_tafs_read_item: "Dopustite svojim tafovima da pročitaju jednu od svojih stavki",
+  ct_tafs_show_picks: "Dopustite svojim tafovima da vam pokažu proizvode koje su odabrali",
   ct_replaces: "zamjenjuje raniju vezu",
   start_lead: "Pokretanje daje Coachu alate u nastavku. Vi ih odobravate na ovom uređaju.",
   start_button: "Pokreni",

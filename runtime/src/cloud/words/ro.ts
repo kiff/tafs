@@ -1027,6 +1027,7 @@ export const ro: Words = {
   ct_tafs_update_item: "Permiteți tafurilor dvs. să își actualizeze propriile elemente",
   ct_tafs_list_items: "Permiteți tafurilor dvs. să își listeze propriile elemente",
   ct_tafs_read_item: "Permiteți tafurilor dvs. să citească unul dintre propriile elemente",
+  ct_tafs_show_picks: "Permiteți tafurilor dvs. să vă arate produsele pe care le-au ales",
   ct_replaces: "înlocuiește conexiunea anterioară",
   start_lead: "Pornirea îi dă lui Coach instrumentele de mai jos. Le aprobați pe acest dispozitiv.",
   start_button: "Porniți",

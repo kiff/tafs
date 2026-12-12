@@ -1031,6 +1031,7 @@ export const he: Partial<Words> = {
   ct_tafs_update_item: "מתן אפשרות ל-tafs שלך לעדכן את הפריטים שלהם",
   ct_tafs_list_items: "מתן אפשרות ל-tafs שלך להציג את הפריטים שלהם",
   ct_tafs_read_item: "מתן אפשרות ל-tafs שלך לקרוא אחד מהפריטים שלהם",
+  ct_tafs_show_picks: "מתן אפשרות ל-tafs שלך להראות לך את המוצרים שבחרו",
   ct_replaces: "מחליף את החיבור הקודם",
   start_lead: "התחלה נותנת ל-Coach את הכלים שלמטה. האישור שלהם נעשה במכשיר הזה.",
   start_button: "התחלה",

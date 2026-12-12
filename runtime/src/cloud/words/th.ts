@@ -1027,6 +1027,7 @@ export const th: Words = {
   ct_tafs_update_item: "ให้ taf ของคุณอัปเดตรายการของตัวเอง",
   ct_tafs_list_items: "ให้ taf ของคุณแสดงรายการของตัวเอง",
   ct_tafs_read_item: "ให้ taf ของคุณอ่านรายการหนึ่งของตัวเอง",
+  ct_tafs_show_picks: "ให้ taf ของคุณแสดงสินค้าที่เลือกไว้ให้คุณดู",
   ct_replaces: "แทนที่การเชื่อมต่อก่อนหน้า",
   start_lead: "การเริ่มจะมอบเครื่องมือด้านล่างให้ Coach คุณอนุมัติมันบนอุปกรณ์นี้",
   start_button: "เริ่ม",

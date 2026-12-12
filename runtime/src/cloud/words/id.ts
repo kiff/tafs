@@ -1027,6 +1027,7 @@ export const id: Words = {
   ct_tafs_update_item: "Izinkan taf Anda memperbarui butirnya sendiri",
   ct_tafs_list_items: "Izinkan taf Anda mencantumkan butirnya sendiri",
   ct_tafs_read_item: "Izinkan taf Anda membaca salah satu butirnya sendiri",
+  ct_tafs_show_picks: "Izinkan taf Anda menunjukkan produk yang mereka pilih",
   ct_replaces: "menggantikan koneksi sebelumnya",
   start_lead: "Mulai memberi Coach alat di bawah ini. Anda menyetujuinya di perangkat ini.",
   start_button: "Mulai",

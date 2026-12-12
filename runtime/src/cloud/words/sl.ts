@@ -1027,6 +1027,7 @@ export const sl: Words = {
   ct_tafs_update_item: "Dovoli svojim tafom, da posodabljajo svoje elemente",
   ct_tafs_list_items: "Dovoli svojim tafom, da navedejo svoje elemente",
   ct_tafs_read_item: "Dovoli svojim tafom, da preberejo enega od svojih elementov",
+  ct_tafs_show_picks: "Dovoli svojim tafom, da vam pokažejo izdelke, ki so jih izbrali",
   ct_replaces: "nadomesti prejšnjo povezavo",
   start_lead: "Zagon da Coachu spodnja orodja. Odobrite jih na tej napravi.",
   start_button: "Zaženi",

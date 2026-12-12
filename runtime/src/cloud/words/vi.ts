@@ -1027,6 +1027,7 @@ export const vi: Words = {
   ct_tafs_update_item: "Cho phép các taf của bạn cập nhật các mục của chính chúng",
   ct_tafs_list_items: "Cho phép các taf của bạn liệt kê các mục của chính chúng",
   ct_tafs_read_item: "Cho phép các taf của bạn đọc một mục của chính chúng",
+  ct_tafs_show_picks: "Cho phép các taf của bạn cho bạn xem những sản phẩm chúng đã chọn",
   ct_replaces: "thay thế kết nối trước đó",
   start_lead: "Bắt đầu sẽ trao cho Coach các công cụ bên dưới. Bạn duyệt chúng trên thiết bị này.",
   start_button: "Bắt đầu",

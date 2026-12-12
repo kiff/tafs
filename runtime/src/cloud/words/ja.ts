@@ -1034,6 +1034,7 @@ export const ja: Words = {
   ct_tafs_update_item: "tafsが自分の項目を更新できるようにする",
   ct_tafs_list_items: "tafsが自分の項目を一覧できるようにする",
   ct_tafs_read_item: "tafsが自分の項目を1つ読めるようにする",
+  ct_tafs_show_picks: "tafsが選んだ商品をあなたに見せられるようにする",
   ct_replaces: "以前の接続を置き換えます",
   start_lead: "「開始」で、Coachに以下のツールを渡します。承認はこのデバイスで行います。",
   start_button: "開始",

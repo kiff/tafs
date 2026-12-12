@@ -1033,6 +1033,7 @@ export const ar: Partial<Words> = {
   ct_tafs_update_item: "السماح للـ tafs الخاصة بك بتحديث عناصرها الخاصة",
   ct_tafs_list_items: "السماح للـ tafs الخاصة بك بسرد عناصرها الخاصة",
   ct_tafs_read_item: "السماح للـ tafs الخاصة بك بقراءة أحد عناصرها الخاصة",
+  ct_tafs_show_picks: "السماح للـ tafs الخاصة بك بأن تعرض عليك المنتجات التي اختارتها",
   ct_replaces: "يحل محل الاتصال السابق",
   start_lead: "يمنح البدء Coach الأدوات أدناه. توافق عليها على هذا الجهاز.",
   start_button: "بدء",
