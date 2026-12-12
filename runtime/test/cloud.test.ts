@@ -811,6 +811,30 @@ describe("tafs cloud", () => {
     expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
   });
 
+  it("never shows a running run's note before its calls as a message in the chat, and keeps it once the run ends with no answer", async () => {
+    // A test on Android, 12 Dec: "Monday is 2026-12-14." showed as its own bubble before the answer. A thread read while
+    // the run was still working kept it, since nothing had followed the run's calls yet.
+    const w = world();
+    const asked = await w.agents.api.startRun("t_acme", RAE, "Order 2 boxes of sencha for Monday", { requester: { kind: "member", id: "u_ana" } });
+    const run = w.agents.runs.find((x) => x.id === asked.id)!;
+    const list = w.agents.events.get(run.session) ?? [];
+    list.push(
+      { session: run.session, run: run.id, seq: 1, time: "2026-10-29T10:00:00.000Z", kind: "owner_message", body: { text: "Order 2 boxes of sencha for Monday" } },
+      { session: run.session, run: run.id, seq: 2, time: "2026-10-29T10:00:01.000Z", kind: "agent_message", body: { text: "Monday is 2026-12-14." } },
+      { session: run.session, run: run.id, seq: 3, time: "2026-10-29T10:00:02.000Z", kind: "tool_call", body: { tool: "tafs_create_item", call_id: "c1", input: {} } },
+    );
+    w.agents.events.set(run.session, list);
+    const said = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" })).body.messages as Array<{ text?: string }>).map((m) => m.text);
+    Object.assign(run, { status: "RUNNING" });
+    expect(await said()).not.toContain("Monday is 2026-12-14.");
+    // Ended with no words after its calls: its last note is its message.
+    Object.assign(run, { status: "COMPLETED" });
+    expect(await said()).toContain("Monday is 2026-12-14.");
+    // Paused on a held call, it waits on the person: its note says what for, so it stays.
+    Object.assign(run, { status: "PAUSED" });
+    expect(await said()).toContain("Monday is 2026-12-14.");
+  });
+
   it("puts each run no one's chat asked for in the taf's thread as a result, kept in place by its id from its start to its end", async () => {
     const w = world();
     const start = async (input: string, at: Parameters<typeof w.agents.api.startRun>[3]) => {

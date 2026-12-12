@@ -4073,7 +4073,14 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }));
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
-    const lines = preToolLines(r.events);
+    // A run still working may yet answer: only its status says whether a note its calls followed is its message.
+    const trailing = trailingNoteRuns(r.events);
+    const going = new Set<string>();
+    await Promise.all([...trailing].map(async (run) => {
+      const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
+      if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
+    }));
+    const lines = preToolLines(r.events, going);
     for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
     // the tools it called, in order, and when it last wrote. The app's live block sits there too,
@@ -11077,7 +11084,7 @@ export function heldLine(text: string): boolean {
  * `tool_call` events only until the run ends, and its `called` ones after. Either one follows a note, so a run read
  * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat).
  */
-export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
   const pending = new Map<string, string>(); // run → its latest message, while nothing has followed it
   const called = new Map<string, string[]>(); // run → messages its calls followed, nothing shown since
@@ -11096,7 +11103,20 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     const text = (e.body as { text?: unknown } | undefined)?.text;
     if (e.kind === "agent_message" && typeof text === "string" && text.trim()) pending.set(e.run, `${e.run}.${e.seq}`);
   }
-  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out).
+  // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
+  // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
+  // still working (`going`) may yet write its answer, so its note is a note: a thread read mid-run never shows it as a
+  // message (a test on Android, 12 Dec: "Monday is 2026-12-14." between "Create item" and the answer).
+  for (const [run, ids] of called) if (going.has(run)) for (const id of ids) out.add(id);
+  return out;
+}
+
+/** The runs whose last words are a note their calls followed, with nothing after: the only ones whose status decides it. */
+export function trailingNoteRuns(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+  // A note that counts as one only when its run is still going: the difference between every run going and none.
+  const kept = preToolLines(events);
+  const out = new Set<string>();
+  for (const id of preToolLines(events, new Set(events.map((e) => e.run)))) if (!kept.has(id)) out.add(id.slice(0, id.lastIndexOf(".")));
   return out;
 }
 
