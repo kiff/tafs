@@ -3,3 +3,4 @@
 - iPhone and iPad: a call message from tafs cloud that this version doesn't know yet no longer ends the call.
 - iPhone and iPad: a call reads tafs cloud's nudge, minutes left and low-credit messages, and can answer the nudge.
 - iPhone and iPad: the call draws the nudge (Still there?, Keep going, Don't ask again), the credits running low, and "Muted · the taf can't hear you".
+- iPhone and iPad: the mascot's body moves by itself in each state, as the shared motion says (it breathes, bobs on a call, wiggles while working, hops when it needs you, jumps once on success), with the rings, dots and glow kept around it.

@@ -44,4 +44,38 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual(MascotTiming.idleSettleLoops, 3)
         XCTAssertEqual(MascotState.allCases.map(\.rawValue), ["idle", "calling", "working", "needs-you", "success"])
     }
+
+    /// The body's own motion is the shared vector's, sample for sample (`vectors/mascot-motion.json` `body.states.*.samples`,
+    /// written by `scripts/mascot_body.py`): each state's pose at each sampled time, its pivot and its loop. A plant on any
+    /// value fails here, as it fails on Android's and the desktops' tests.
+    func testTheBodyMovesAsTheSharedVectorSays() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("vectors/mascot-motion.json"))) as? [String: Any])
+        let body = try XCTUnwrap(root["body"] as? [String: Any])
+        let states = try XCTUnwrap(body["states"] as? [String: [String: Any]])
+        let names: [String: MascotState] = ["idle": .idle, "calling": .calling, "working": .working, "needs_you": .needsYou, "success": .success]
+        XCTAssertEqual(Set(states.keys), Set(names.keys))
+        for (name, state) in names {
+            let spec = try XCTUnwrap(states[name], name)
+            let pivot = try XCTUnwrap(spec["pivot"] as? [Double], name)
+            XCTAssertEqual(MascotBody.pivot(state).x, pivot[0], accuracy: 0.000_01, name)
+            XCTAssertEqual(MascotBody.pivot(state).y, pivot[1], accuracy: 0.000_01, name)
+            let samples = try XCTUnwrap(spec["samples"] as? [[Double]], name)
+            XCTAssertFalse(samples.isEmpty, name)
+            for sample in samples {
+                let pose = MascotBody.pose(state, sample[0] / 1000)
+                let at = "\(name) at \(sample[0]) ms"
+                XCTAssertEqual(pose.dx, sample[1], accuracy: 0.000_01, at)
+                XCTAssertEqual(pose.dy, sample[2], accuracy: 0.000_01, at)
+                XCTAssertEqual(pose.sx, sample[3], accuracy: 0.000_01, at)
+                XCTAssertEqual(pose.sy, sample[4], accuracy: 0.000_01, at)
+                XCTAssertEqual(pose.rot, sample[5], accuracy: 0.000_01, at)
+            }
+        }
+        // Idle's three breaths and Success's one jump end on their still; the others loop.
+        XCTAssertTrue(MascotBody.moves(.idle, 9.5)); XCTAssertFalse(MascotBody.moves(.idle, 9.6))
+        XCTAssertTrue(MascotBody.moves(.success, 1.9)); XCTAssertFalse(MascotBody.moves(.success, 2.0))
+        XCTAssertTrue(MascotBody.moves(.calling, 600))
+        XCTAssertEqual(MascotBody.pose(.idle, 9.6).dy, 0, accuracy: 0.000_01, "Idle ends at rest")
+    }
 }

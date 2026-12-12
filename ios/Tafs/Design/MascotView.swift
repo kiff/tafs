@@ -42,6 +42,71 @@ enum MascotTiming {
     static func dotPoints(_ drawn: CGFloat) -> CGFloat { max(2, 6 * drawn / callFace) }
 }
 
+/// The body's own motion (`vectors/mascot-motion.json` `body`, `scripts/mascot_body.py`): each state's body still is moved,
+/// scaled and turned about its pivot, as a function of the time since the state began, at the screen's own rate. It
+/// replaces the float, the breathing and Success's bounce; the rings, dots and glow stay around it.
+enum MascotBody {
+    struct Pose: Equatable { var dx = 0.0, dy = 0.0, sx = 1.0, sy = 1.0, rot = 0.0 }
+    /// The drawings' own width, in which the amplitudes were set.
+    static let units = 1024.0
+    /// Idle plays three 3.2 s breaths, ending at rest; Success plays its 2 s loop once. Both then show their still.
+    static let idleEnds = 9.6, successEnds = 2.0
+    /// Each state's pivot, the bottom centre of its body, as fractions of the still's width and height.
+    static func pivot(_ state: MascotState) -> UnitPoint {
+        switch state {
+        case .idle: return UnitPoint(x: 478 / units, y: 857 / units)
+        case .calling: return UnitPoint(x: 461 / units, y: 857 / units)
+        case .working: return UnitPoint(x: 461 / units, y: 858 / units)
+        case .needsYou: return UnitPoint(x: 511 / units, y: 857 / units)
+        case .success: return UnitPoint(x: 511 / units, y: 933 / units)
+        }
+    }
+
+    private static func bump(_ q: Double) -> Double { sin(q * .pi) }
+
+    /// The state's pose `s` seconds after it began: [dx, dy] as fractions of the drawn width (y down), [sx, sy] and `rot`
+    /// (radians, clockwise) about the pivot. The same five functions as the reference, number for number.
+    static func pose(_ state: MascotState, _ s: Double) -> Pose {
+        switch state {
+        case .idle:
+            let b = sin(s * 2 * .pi / 3.2)
+            return Pose(dx: 0, dy: -8 * (1 - cos(s * 2 * .pi / 3.2)) / units, sx: 1 + 0.015 * b, sy: 1 - 0.015 * b,
+                        rot: 0.02 * sin(s * 2 * .pi / 6.4))
+        case .calling:
+            let h = bump(s.truncatingRemainder(dividingBy: 1.2) / 1.2)
+            return Pose(dx: 0, dy: -26 * h / units, sx: 1 - 0.03 * h, sy: 1 + 0.03 * h, rot: 0.05 * sin(s * 2 * .pi / 2.4))
+        case .working:
+            let w = sin(s * 2 * .pi / 0.7)
+            return Pose(dx: 8 * w / units, dy: 0, sx: 1, sy: 1, rot: 0.07 * w)
+        case .needsYou:
+            let p = s.truncatingRemainder(dividingBy: 1.6) / 1.6
+            var pose = Pose()
+            if p < 0.12 { let k = bump(p / 0.12); pose.sx = 1 + 0.06 * k; pose.sy = 1 - 0.06 * k }
+            else if p < 0.5 { let k = bump((p - 0.12) / 0.38); pose.dy = -60 * k / units; pose.sx = 1 - 0.03 * k; pose.sy = 1 + 0.03 * k }
+            else if p < 0.6 { let k = bump((p - 0.5) / 0.1); pose.sx = 1 + 0.05 * k; pose.sy = 1 - 0.05 * k }
+            return pose
+        case .success:
+            let p = s.truncatingRemainder(dividingBy: 2) / 2
+            var pose = Pose()
+            if p < 0.1 { let k = bump(p / 0.1); pose.sx = 1 + 0.08 * k; pose.sy = 1 - 0.08 * k }
+            else if p < 0.55 {
+                let q = (p - 0.1) / 0.45, k = bump(q)
+                pose.dy = -120 * k / units; pose.sx = 1 - 0.05 * k; pose.sy = 1 + 0.05 * k; pose.rot = 0.12 * sin(q * 2 * .pi)
+            } else if p < 0.68 { let k = bump((p - 0.55) / 0.13); pose.sx = 1 + 0.1 * k; pose.sy = 1 - 0.1 * k }
+            return pose
+        }
+    }
+
+    /// Whether the body still moves `s` seconds in: Idle and Success end on their still, the others loop.
+    static func moves(_ state: MascotState, _ s: Double) -> Bool {
+        switch state {
+        case .idle: return s < idleEnds
+        case .success: return s < successEnds
+        default: return true
+        }
+    }
+}
+
 /// One mascot, `size` points wide, in a state, moved as `motion` says. It moves only while it's on screen and the app is
 /// active, and Idle rests on its still after three floats; the taf list, notifications and widgets draw it with
 /// `motion: .still`, so at most one moves at a time.
@@ -56,18 +121,23 @@ struct MascotView: View {
     @State private var onScreen = false
     @State private var settled = false
     @State private var phase = false
-    /// Success's bounce: up, then back down to rest. Only a change to Success bounces, never one already shown on appear.
-    @State private var bounceUp = false
     /// Needs you's glow, on its own 3-second cycle.
     @State private var glowing = false
     @State private var ringOut = false
     @State private var dotsTurned = false
     /// Each start's number: Idle settles only on the cycle that started it, never on one started since.
     @State private var generation = 0
+    /// When the state began, for the body's motion (`MascotBody`).
+    @State private var began = Date()
 
     private var moving: Bool {
         motion.shown(reduceMotion: reduceMotion) == .simple && onScreen && scenePhase == .active
             && !(state == .idle && settled) && state != .success
+    }
+
+    /// The body moves where the mascot moves, Success included (its one jump), until the state's own end.
+    private var bodyMoving: Bool {
+        motion.shown(reduceMotion: reduceMotion) == .simple && onScreen && scenePhase == .active
     }
 
     var body: some View {
@@ -79,18 +149,28 @@ struct MascotView: View {
                     .animation(.easeInOut(duration: MascotTiming.glowPeriod / 2).repeatForever(autoreverses: true), value: glowing)
             }
             if moving, state == .working { dots }
-            picture
-                .offset(y: offsetY)
-                .scaleEffect(moving && phase ? MascotTiming.breatheScale : 1)
+            if bodyMoving {
+                // The body's own motion, every frame the screen draws, until the state's end; then its still.
+                TimelineView(.animation(paused: !bodyMoving)) { context in
+                    let s = context.date.timeIntervalSince(began)
+                    if MascotBody.moves(state, s) { posed(MascotBody.pose(state, s)) } else { picture }
+                }
+            } else {
+                picture
+            }
         }
         .frame(width: size, height: size)
         .animation(moving ? .easeInOut(duration: MascotTiming.floatPeriod / 2).repeatForever(autoreverses: true) : .default, value: phase)
-        .onAppear { onScreen = true; start() }
-        .onDisappear { onScreen = false; generation += 1; phase = false; ringOut = false; dotsTurned = false; glowing = false; bounceUp = false }
+        .onAppear {
+            onScreen = true
+            start()
+            // Success already shown on appear is its still: only a change to Success jumps.
+            if state == .success { began = Date().addingTimeInterval(-MascotBody.successEnds) }
+        }
+        .onDisappear { onScreen = false; generation += 1; phase = false; ringOut = false; dotsTurned = false; glowing = false }
         .onChange(of: state) { new in
             settled = false
             start()
-            if new == .success { bounce() }
         }
         .onChange(of: scenePhase) { _ in start() }
         .accessibilityHidden(true)
@@ -100,10 +180,15 @@ struct MascotView: View {
         Image("mascot-\(state.rawValue)", bundle: nil).resizable().scaledToFit().frame(width: face, height: face)
     }
 
-    private var offsetY: CGFloat {
-        if state == .success { return bounceUp ? -MascotTiming.bouncePoints(face) : 0 }
-        return moving && phase ? -MascotTiming.floatPoints(face) : 0
+    /// The body still in a pose: moved by fractions of the drawn width, then scaled and turned about its pivot.
+    private func posed(_ pose: MascotBody.Pose) -> some View {
+        let pivot = MascotBody.pivot(state)
+        return Image("mascot-body-\(state.rawValue)", bundle: nil).resizable().scaledToFit().frame(width: face, height: face)
+            .scaleEffect(x: pose.sx, y: pose.sy, anchor: pivot)
+            .rotationEffect(.radians(pose.rot), anchor: pivot)
+            .offset(x: pose.dx * face, y: pose.dy * face)
     }
+
 
     /// Two rings, each growing and fading on its own repeating animation, the second half a cycle behind: no per-frame
     /// drawing, the compositor runs them.
@@ -132,20 +217,10 @@ struct MascotView: View {
         .animation(.linear(duration: MascotTiming.dotsTurn).repeatForever(autoreverses: false), value: dotsTurned)
     }
 
-    /// Success's one bounce, up and back, only where the mascot moves: never under Reduce Motion, `still`, or off screen.
-    private func bounce() {
-        guard onScreen, scenePhase == .active, motion.shown(reduceMotion: reduceMotion) == .simple else { return }
-        let half = MascotTiming.bounceDuration / 2
-        withAnimation(.easeOut(duration: half)) { bounceUp = true }
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(half * 1_000_000_000))
-            withAnimation(.easeIn(duration: half)) { bounceUp = false }
-        }
-    }
-
     /// Starts the motion the state asks for: the float and breathing, Idle's settling after three floats, Success's bounce.
     private func start() {
         generation += 1
+        began = Date()
         guard onScreen else { return }
         guard moving else { phase = false; ringOut = false; dotsTurned = false; glowing = false; return }
         phase = true
