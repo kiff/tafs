@@ -263,6 +263,8 @@ struct RootView: View {
         }
         .onOpenURL { url in
             if url.host == "needs-you" { tab = .needsYou }
+            // The call's Live Activity or Island, tapped: the call screen, over wherever the person was.
+            if url.host == "call" { model.voice.makeSmall(false) }
         }
         // Alerts, offered once right after signing in, before any taf needs the owner (the 755 retest).
         .task(id: model.listLoaded) {

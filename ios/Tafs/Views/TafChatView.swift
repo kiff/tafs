@@ -12,8 +12,6 @@ struct TafChatView: View {
     /// page folds its header's second line away going down, so the chat has the screen.
     var onScroll: ((Bool) -> Void)? = nil
     @State private var draft = ""
-    /// The chat is on screen: a small call ends only once it stays gone (`leftAfter`).
-    @State private var onScreen = false
     @FocusState private var typing: Bool
     /// Whether the bottom of the thread shows, and whether the thread follows what arrives.
     @State private var atBottom = true
@@ -53,10 +51,6 @@ struct TafChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // The call made small: its bar over this chat, under the taf's name, while the call to this taf goes on.
-            CallWatch(voice: model.voice) { voice in
-                if voice.small, voice.call?.cloudID == callCloudID { VoiceCallBar(voice: voice) }
-            }
             // Talk floats over the chat's foot, at its end side above the box (`design/voice-f-mockup`'s chat frames): no
             // band of its own, and the chat scrolls under it, with room under its last message (`talkRoom`).
             thread
@@ -88,22 +82,8 @@ struct TafChatView: View {
                 DictationBar(dictation: model.dictation)
             }
         }
-        // Leaving this chat with its call made small ends the call, as on Android (docs/voice.md): the bar lives only here,
-        // and a call never goes on out of sight. Only a chat that stays gone: SwiftUI also says "disappear" while the call
-        // screen covers it, or as the chat is drawn again, and those never end a call.
-        .onAppear { onScreen = true }
-        .onDisappear {
-            onScreen = false
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: Self.leftAfter)
-                if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }
-            }
-        }
-        // On the iPad the chat stays as another taf is picked beside it (no disappear): the small call is that taf's no longer,
-        // and its bar lives only on its own chat, so it ends here too, never going on out of sight with the microphone open.
-        .onChange(of: tafID) { _ in
-            if model.voice.small { model.voice.hangUp(); model.voice.close() }
-        }
+        // Leaving this chat, or picking another taf, never ends a call: made small, its bar
+        // stays at the top of the app, over every screen (`VoiceSurfaces`).
         // A call takes the microphone: dictation already listening stops as it starts.
         .onChange(of: model.voice.call != nil) { calling in if calling { model.dictation.stop() } }
         .task(id: tafID) {
@@ -137,8 +117,6 @@ struct TafChatView: View {
     /// The room under the chat's last message for Talk floating over it (the mockup's 72), so the last line scrolls clear.
     private var talkRoom: CGFloat { talkCloudID != nil && model.voice.talkable ? Self.talkRoom : 0 }
     static let talkRoom: CGFloat = 72
-    /// How long the chat must stay gone before a small call ends with it: past a cover's or a redraw's moment.
-    static let leftAfter: UInt64 = 700_000_000
 
     private var thread: some View {
         let taf = model.taf(tafID)
