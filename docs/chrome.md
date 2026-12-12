@@ -488,6 +488,7 @@ error = {code, detail?}      // detail never carries page text
 | `bad_url` | not `https`, user info in the URL, or not a URL |
 | `address_private` | an IP address (in any form a browser reads), or a local name (`.local`, `.internal`, …) |
 | `site_not_listed` | a host that isn't one of the run's sites or their subdomains, including a navigation the page starts |
+| `site_not_named` | under the owner's full scope (see [Full scope](#full-scope)): an address that opens only where the Card names it, not named; or a write (a click on anything but a link, Enter, a personal field's fill, a sign-in or the phone's sealed fill) on a site the Card doesn't name for that kind. The detail says the host and kind |
 | `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank or financial service, a payment account or merchant console, an investment or crypto account or wallet, an adult or a pirated site, or a password manager, by list and by name; the owner's list of 7 Dec, as Claude in Chrome blocks: mail, health and government sites aren't on it and open only when the grant lists them), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
 | `page_changed` | the act's read isn't the tab's current read: a navigation, a new document, or an act since. Also a page in a joined tab its run's work never reached (0.2.15) |
 | `given_back` | the person moved the tab the run was on, one of theirs it joined (0.2.15) or one of the run's own (0.2.16): their Back or Forward, an address, a reload, their own click, a navigation the fence stopped. The tab was given to them as it is: the run's next read, act or hand-over, until it opens a page, in a tab of its own; also an act whose wait the person's move ended |
@@ -2128,6 +2129,36 @@ Chrome only:
 - **Never a scope:** Coach never asks for or sends `full`. Only the owner's approval on the phone signs it.
 - Without the mark (one Chrome unmarked included), and always in the hosted browser, the sites listed are all a taf
   opens, as before.
+
+## Full scope
+
+The owner's Chrome can run with the full scope, under the Card's limits (planque's `PLANQUE_CHROME_FULL`, off by default;
+planque's docs/connections.md, "The owner's Chrome with the full scope"). Only the owner's signed approval sets it. The phone
+signs `tafs-chrome/sites/v2` over `{chrome_id, grant, scope: "full", sites: [{site, acts}]}`: the Card's named sites, each
+with the kinds of write it may take (`sign_in`, `submit`, `upload`; `[]` names it to read only). planque relays it on every
+step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension checks it with the phone key it pinned
+(`protocol.js` `checkFullSites`): another Chrome's, another grant's, v1's label, a kind or a site added, or a pairing's
+carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
+
+Where a full run goes ([vectors/chrome-full-scope.json](../vectors/chrome-full-scope.json), the same lists planque holds;
+`sites.js` `refuseURL` with `full`):
+- any public site opens: no list fences the run;
+- never, named or not: our own sites and the connection service, and pages where a person signs in to an account or runs a
+  cloud's console (`site_blocked`), as well as Chrome's own pages, an address, a local name or plain http;
+- only where the Card names them (`site_not_named`): a person's mail, files and messages, health and government sites, a host
+  with one of their labels (which err to naming), and the sensitive sites. The phone's one-site allowance is a listed grant's:
+  under the full scope a sensitive site opens only where it's named.
+
+Chrome's own fence says the same for every page and frame of the run's tab (`runner.js` `fence`): no block-all; the
+named-only sites and labels are blocked (priority 3), the named sites let through (4), and the never list blocked above any
+allow (5). The page's own check before a link or a submit (`page.js` `offFence`) gives the same codes.
+
+A write runs only on a site the Card names for that kind (`guard.js` `writeKind`, as planque's `stepAct` reads it from the
+page's structure): a click on anything but a link, and Enter, submit, or sign in on a page with a password field; a personal
+field's fill submits; the phone's sealed fill signs in. A link, a plain field's fill, a select, a check and a scroll write
+nothing. planque holds the same step first and offers the owner's one tap (a site change the phone signs); the extension's is
+the gate behind it. planque also holds a click, Enter or link on a page that can pay as money (its purchase hold); the
+extension's own guard holds any click on a checkout or payment page, as for every run.
 
 ## Tests
 

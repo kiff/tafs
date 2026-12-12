@@ -138,3 +138,25 @@ test("the extension's answers sign exactly the vector's bodies: a page, a refusa
     assert.equal(await verify(key.publicKey, LABEL.hand, body, sig), true, m.name);
   }
 });
+
+// vectors/chrome-full-scope.json: where a run with the owner's full scope may go, the same lists planque holds.
+test("the full scope's lists are the vectors', and a full run reads each sample host as they say", async () => {
+  const { FULL, refuseURL, NAMED_ONLY_LABELS_URLS } = await import("../src/sites.js");
+  const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-full-scope.json", import.meta.url), "utf8"));
+  assert.deepEqual([...FULL.ours], v.ours);
+  assert.deepEqual([...FULL.signIn], v.sign_in);
+  assert.deepEqual([...FULL.personal], v.personal);
+  assert.deepEqual([...FULL.health], v.health);
+  assert.deepEqual([...FULL.government], v.government);
+  assert.equal(FULL.labels.source, v.labels);
+  const want = { opens: null, never: "site_blocked", named_only: "site_not_named" };
+  for (const [host, says] of Object.entries(v.hosts)) {
+    const url = "https://" + host + "/";
+    assert.equal((refuseURL(url, [], [], true) || { code: null }).code, want[says], host + " with no site named");
+    // Named, a named-only site opens; nothing lifts never.
+    assert.equal((refuseURL(url, [host], [], true) || { code: null }).code, says === "never" ? "site_blocked" : null, host + " named");
+    // Chrome's fence holds the labels as patterns over the address: each finds what the labels find.
+    const labelled = FULL.labels.test(host);
+    assert.equal(NAMED_ONLY_LABELS_URLS.some((p) => new RegExp(p).test(url)), labelled, host + ": the fence's patterns and the labels agree");
+  }
+});
