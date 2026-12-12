@@ -181,6 +181,29 @@ export function submitting(page, act) {
   return false;
 }
 
+/**
+ * The kind of write [act] is on [page] under the owner's full scope, as planque's `stepAct` reads it, from the page's structure
+ * alone: `sign_in`, `submit`, or "" for an act that writes nothing. A click on anything but a link, and Enter, submit, or sign in
+ * on a page with a password field; a fill into a personal field submits, and a line typed into a one-line field is Enter there.
+ * A link, a select, a check, a scroll and back write nothing (a link's page is read and fenced before anything runs on it). The
+ * extension reads no file field, so it never uploads; the phone's sealed fill, which the runner checks itself, is a sign-in.
+ */
+export function writeKind(page, act) {
+  if (!act || typeof act.ref !== "string" || !act.ref) return "";
+  const fields = page.fields || [];
+  const field = fields.find((f) => f.ref === act.ref);
+  const submits = () => (fields.some((f) => f.kind === "password") ? "sign_in" : "submit");
+  if (act.kind === "press") return act.value === "Enter" ? submits() : "";
+  if (act.kind === "click") return (page.links || []).some((l) => l.ref === act.ref) ? "" : submits();
+  if (act.kind === "fill") {
+    if (!field) return "submit";
+    if (field.kind === "password") return "sign_in";
+    if (enters(act, field)) return submits();
+    return personal(field) ? "submit" : "";
+  }
+  return "";
+}
+
 /** The same words: spaces folded, case kept (planque's `sameWords`). */
 function sameWords(a, b) {
   const fold = (s) => String(s || "").split(/\s+/).filter(Boolean).join(" ");

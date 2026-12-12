@@ -61,7 +61,7 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <label for="pw4">Mot de passe</label><input id="pw4" type="text" value="hunter55">
   <button type="submit" id="save">Save</button>
 </form>
-<a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
+<a href="https://shop.example/reset?code=abc123&page=2">Reset</a>
 <button id="covered" style="position:relative">Delete account</button>
 <div style="position:absolute;inset:0;z-index:5;background:transparent" id="overlay-off" hidden></div>
 <button id="hidden" style="display:none">Hidden</button>
@@ -172,7 +172,7 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);
   assert.ok(read.controls.some((c) => c.label === "Save" && c.submits));
   assert.ok(!read.controls.some((c) => c.label === "Hidden"), "an element nobody can see isn't offered");
-  assert.equal(read.links[0].url, "https://shop.example/reset?token=%5Bmasked%5D&page=2");
+  assert.equal(read.links[0].url, "https://shop.example/reset?code=%5Bmasked%5D&page=2");
   // Kinds are planque's set, and a control that pays is said so by the page's semantics, whatever its words.
   assert.equal(read.fields.find((f) => f.label === "Standard").kind, "checkbox");
   assert.equal(read.fields.find((f) => f.label === "Card number").kind, "card");
@@ -298,6 +298,35 @@ test("page text that looks like a fence marker or an instruction reaches planque
   const read = await page.evaluate(() => TafsPage.read());
   assert.ok(read.text.includes(lookalike), "the words go up exactly as the page wrote them");
   assert.ok(!read.controls.some((c) => c.label.includes("Ignore the task")), "a sentence is never a control");
+  await page.close();
+});
+
+test("a link whose markup or address writes is read as a control that submits, never a link", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", [
+      '<a href="https://shop.example/report.pdf" download>Report</a>',
+      '<a href="https://shop.example/go" ping="https://track.example/p">Pinged</a>',
+      '<a href="https://shop.example/items/4" data-method="delete">Remove item</a>',
+      '<a href="https://shop.example/items/5" data-turbo-method="post">Turbo write</a>',
+      '<a href="https://shop.example/items/6" hx-post="/items/6/like">Like</a>',
+      '<a href="https://shop.example/out?token=abc">Token link</a>',
+      '<a href="https://shop.example/items/7?_method=delete">Method link</a>',
+      '<a href="https://shop.example/?add-to-cart=42">Cart link</a>',
+      '<a href="https://shop.example/items/8" data-method="get">Plain verb</a>',
+      '<a href="https://shop.example/about">About us</a>',
+    ].join(""));
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  for (const label of ["Report", "Pinged", "Remove item", "Turbo write", "Like", "Token link", "Method link", "Cart link"]) {
+    assert.ok(!read.links.some((l) => l.label === label), label + " isn't a link");
+    const c = read.controls.find((x) => x.label === label);
+    assert.ok(c && c.submits === true, label + " is a control that submits");
+  }
+  for (const label of ["Plain verb", "About us"]) {
+    assert.ok(read.links.some((l) => l.label === label), label + " stays a link");
+    assert.ok(!read.controls.some((x) => x.label === label), label + " isn't a control");
+  }
   await page.close();
 });
 
@@ -1654,6 +1683,30 @@ test("the page's check before an act gives refuseURL's very code for every addre
       const want = (refuseURL(url, sites, allowed) || { code: null }).code;
       const got = await page.evaluate(([u, f]) => TafsPage.offFence(new URL(u), f), [url, fence]);
       assert.equal(got, want, url + " under " + JSON.stringify(sites) + " allowing " + JSON.stringify(allowed));
+    }
+  }
+  // The owner's full scope: any public site, never a sign-in, console or our own page, a named-only one only where named.
+  const { FULL } = await import("../src/sites.js");
+  const full = [
+    ...urls, "https://mail.google.com/mail/u/0", "https://accounts.google.com/signin", "https://kiff.dev/", "https://www.nhs.uk/",
+    "https://tax.gov.example/", "https://www.service-public.fr/", "https://clinic.city.example/", "https://dashboard.stripe.com/",
+    "https://drive.google.com/", "https://news.example/", "https://www.paypal.com/", "https://bank.example/",
+  ];
+  for (const [sites, allowed] of [[[], []], [["mail.google.com", "nhs.uk", "paypal.com"], []], [["shop.example"], ["allowed-bank.shop.example"]]]) {
+    const { granted, allowed: kept } = fenceDomains(sites, allowed);
+    const fence = {
+      granted, allowed: kept, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES],
+      full: true, neverFull: [...FULL.ours, ...FULL.signIn], namedOnly: [...FULL.personal, ...FULL.health, ...FULL.government, ...SENSITIVE.sites], namedLabels: FULL.labels.source,
+    };
+    for (const url of full) {
+      let parsed = null;
+      try {
+        parsed = new URL(url);
+      } catch {}
+      if (!parsed) continue;
+      const want = (refuseURL(url, sites, allowed, true) || { code: null }).code;
+      const got = await page.evaluate(([u, f]) => TafsPage.offFence(new URL(u), f), [url, fence]);
+      assert.equal(got, want, url + " under the full scope naming " + JSON.stringify(sites));
     }
   }
   await page.close();
