@@ -3096,6 +3096,11 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
   const card = (actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: [] }];
   const a1 = (r: { body: Record<string, unknown> }) =>
     (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string } }>).find((c) => c.component.id === "a1");
+  /** The precheck's keys for a card's showing (precheckKeys): the draft, its version, the chat, then the card's id, run and place. */
+  const keyOf = (w: Awaited<ReturnType<typeof world>>, kind: "draft-precheck" | "draft-precheck-told", version = "v3", id = "a1") => {
+    const e = (w.agents.events.get(w.stored.session) ?? []).findLast((x) => x.kind === "component" && (x.body as { id?: string }).id === id)!;
+    return `t_acme#${kind}#drf_1#${version}#${w.stored.session}#${id}#${e.run}#${e.seq}`;
+  };
   async function refused() {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools })];
@@ -3184,15 +3189,15 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
   it("another phone's read, once Coach was told and before its answer is in the chat, draws the card answered and tells nothing", async () => {
     const { w } = await refused();
     const kept = new Date(NOW.getTime() + 60_000);
-    await w.coach.once("t_acme#draft-precheck#drf_1#v3", kept);
-    await w.coach.put("t_acme#draft-precheck-told#drf_1#v3", { answer: "failed: the Card covers \"list_charges\"", at: NOW.toISOString() }, kept);
+    await w.coach.once(keyOf(w, "draft-precheck"), kept);
+    await w.coach.put(keyOf(w, "draft-precheck-told"), { answer: "failed: the Card covers \"list_charges\"", at: NOW.toISOString() }, kept);
     const c = a1(await w.call("GET", CHAT, undefined));
     expect(c?.answer?.state).toBe("answered");
     expect(c?.component.signs).toBeUndefined();
     expect(w.told()).toBeUndefined();
     // Claimed and not yet told (the other phone's check in flight): drawn as before.
     const { w: w2 } = await refused();
-    await w2.coach.once("t_acme#draft-precheck#drf_1#v3", kept);
+    await w2.coach.once(keyOf(w2, "draft-precheck"), kept);
     expect(a1(await w2.call("GET", CHAT, undefined))?.answer).toBeUndefined();
     expect(w2.told()).toBeUndefined();
   });
@@ -3244,11 +3249,43 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
     expect(w.told()?.answer).toMatch(/^failed: /);
     // What Coach was told is kept for the version, so another phone draws the card answered too.
     // The owner's note is kept with it, so the card's line shows owner words, never the answer written for Coach.
-    expect(await w.coach.get("t_acme#draft-precheck-told#drf_1#v3")).toEqual({ answer: w.told()?.answer, at: NOW.toISOString(), note: expect.any(String) });
+    expect(await w.coach.get(keyOf(w, "draft-precheck-told"))).toEqual({ answer: w.told()?.answer, at: NOW.toISOString(), note: expect.any(String) });
     // The claim is kept per draft and version: the same version, read again, is drawn answered without a check.
-    expect(await w.coach.once("t_acme#draft-precheck#drf_1#v3", new Date(NOW.getTime() + 60_000))).toBe(false);
-    expect(await w.coach.once("t_acme#draft-precheck#drf_1#v4", new Date(NOW.getTime() + 60_000))).toBe(true);
+    expect(await w.coach.once(keyOf(w, "draft-precheck"), new Date(NOW.getTime() + 60_000))).toBe(false);
+    expect(await w.coach.once(keyOf(w, "draft-precheck", "v4"), new Date(NOW.getTime() + 60_000))).toBe(true);
     expect(s.checks).toEqual([]);
+  });
+
+  // 12 Dec, the owner's live Chrome session (run 0e): the check refused the draft and asked for the rules first; the owner
+  // agreed, and Coach showed a new approval (another id) over the same draft. The kept refusal was the draft's, so the new
+  // card was drawn with it ("Rules first") and Coach was told nothing: the phone had nothing to approve, and Coach waited.
+  it("checks a new approval over the same draft afresh once what it asked for is answered", async () => {
+    const { s, w } = await refused();
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toMatch(/^failed: /);
+    // What the check asked is answered (here, the connection now gives the tool as the Card names it), and Coach shows a
+    // new approval, with its own id, over the same draft and version.
+    s.grants = [grant({ status: "connected" }, { tools: [{ ...tools[0], name: "list_charges" }, tools[1]] })];
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
+    const r = await w.call("GET", CHAT, undefined);
+    const a2 = (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: unknown }>).find((c) => c.component.id === "a2");
+    // Checked afresh: it passes, so it's drawn with its Card to sign, never with the first showing's refusal.
+    expect(a2?.answer).toBeUndefined();
+    expect(a2?.component.signs).toMatchObject({ card: true });
+    // And the first card keeps its own answer.
+    expect(a1(r)?.answer?.state).toBe("answered");
+  });
+
+  it("tells Coach again when a new approval over the same draft is still refused", async () => {
+    const { w } = await refused();
+    await w.call("GET", CHAT, undefined);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
+    const r = await w.call("GET", CHAT, undefined);
+    const a2 = (r.body.components as Array<{ component: { id?: string }; answer?: { state: string } }>).find((c) => c.component.id === "a2");
+    expect(a2?.answer?.state).toBe("answered");
+    // Coach heard it for this card: no card of the run waits on the owner with nothing drawn to answer.
+    const asked = (w.stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a2");
+    expect(String((asked?.result as { answer?: unknown } | undefined)?.answer)).toMatch(/^failed: /);
   });
 });
 
@@ -3745,6 +3782,48 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(s.checks).toEqual([]);
   });
 
+  /** rulesFirst's claim for a1's showing: its id, run and place in the chat. */
+  const a1Claim = (w: Awaited<ReturnType<typeof setUp>>["w"], nth = 0) => {
+    const e = (w.agents.events.get(w.stored.session) ?? []).filter((x) => x.kind === "component" && (x.body as { id?: string }).id === "a1")[nth]!;
+    return `t_acme#rules-first#${w.stored.session}#a1#${e.run}#${e.seq}`;
+  };
+
+  // 12 Dec, the owner's live Chrome session (run 0e): Coach showed its approval again under the same id after the first was
+  // answered "Rules first". The claim was the id's, so the second card was drawn with the first one's answer and Coach was
+  // told nothing: the phone had nothing to approve, and Coach said it was waiting for the owner's approval.
+  it("checks a card shown again under the same id afresh, and tells Coach again", async () => {
+    const { s, w, rules } = await setUp("refuse");
+    rules("rules-1", RULES, false);
+    const cards = (r: { body: Record<string, unknown> }) =>
+      (r.body.components as Array<{ key?: string; component: { id?: string }; answer?: { state: string; words: string } }>).filter((c) => c.component.id === "a1");
+    const first = await w.call("GET", CHAT, undefined);
+    expect(cards(first)).toHaveLength(1);
+    expect(String(w.told()?.answer)).toMatch(/^failed: the rules notice "rules-1" isn't agreed yet/);
+    // Coach shows the same approval again, while the rules still wait for the owner.
+    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_1" });
+    const again = await w.call("GET", CHAT, undefined);
+    const [old, shown] = cards(again);
+    expect(cards(again)).toHaveLength(2);
+    expect(old?.answer?.words).toBe(wordsIn("en").approval_rules_first);
+    expect(shown?.answer?.words).toBe(wordsIn("en").approval_rules_first);
+    // Coach heard it for this card too: no card of the run still waits on the owner with nothing drawn to answer.
+    const asks = (w.stored.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a1");
+    expect(asks).toHaveLength(2);
+    expect(asks.every((q) => String((q.result as { answer?: unknown } | undefined)?.answer).startsWith(`failed: the rules notice "rules-1" isn't agreed yet`))).toBe(true);
+    // Once each, across reads: a third read tells Coach nothing more.
+    const answers = asks.map((q) => q.answered);
+    await w.call("GET", CHAT, undefined);
+    expect((w.stored.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a1").map((q) => q.answered)).toEqual(answers);
+    expect(s.checks).toEqual([]);
+    // Agreed now: the card shown next is offered, never drawn from an earlier showing's answer.
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } });
+    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_1" });
+    const offered = cards(await w.call("GET", CHAT, undefined));
+    expect(offered).toHaveLength(3);
+    expect(offered[2]?.answer).toBeUndefined();
+  });
+
   it("tells Coach nothing on the read of someone who can't manage Cards, or hasn't agreed to AI use, and frees its claim", async () => {
     const { s, w, rules } = await setUp("refuse");
     rules("rules-1", RULES, false);
@@ -3763,14 +3842,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(a1(noConsent)?.answer).toBeUndefined();
     expect(w.told()).toBeUndefined();
     // Its claim was freed, so a read once they agree checks it again.
-    expect(await w.coach.once(`t_acme#rules-first#${w.stored.session}#a1`, new Date(NOW.getTime() + 60_000))).toBe(true);
+    expect(await w.coach.once(a1Claim(w), new Date(NOW.getTime() + 60_000))).toBe(true);
   });
 
   it("tells Coach once across phones: a read while another phone holds the card's claim draws it as before", async () => {
     const { s, w, rules } = await setUp("refuse");
     rules("rules-1", RULES, false);
     delete s.drafts.drf_1;
-    await w.coach.once(`t_acme#rules-first#${w.stored.session}#a1`, new Date(NOW.getTime() + 60_000));
+    await w.coach.once(a1Claim(w), new Date(NOW.getTime() + 60_000));
     const read = await w.call("GET", CHAT, undefined);
     expect((read.body.components as Array<{ component: { id?: string }; answer?: unknown }>).find((c) => c.component.id === "a1")?.answer).toBeUndefined();
     expect(w.told()).toBeUndefined();
