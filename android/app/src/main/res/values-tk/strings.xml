@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Gizlinlik syýasaty</string>
     <string name="settings_read_alerts">Duýduryş saýlawlaryny okaň</string>
     <string name="settings_refunds_answered_maria">Goldaw jogaplary maria@… jogap berdi</string>
+    <string name="settings_saved_signins_add">Giriş goşuň</string>
+    <string name="settings_saved_signins_cleared">Bu telefonyň ekran gulpy, barmak yzlary ýa-da ýüzi üýtgedi, şonuň üçin ýatda saklanan girişleriňiz aýryldy. Olary telefonyňyzdan doldurmak üçin täzeden ýatda saklaň.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Bu telefonda ýatda saklandy: %1$s</item>
+        <item quantity="other">Bu telefonda ýatda saklandy: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Bu ýerde ýatda saklan girişiňiz bu telefonda galýar. Ol hiç haçan serwere iberilmeýär we hiç haçan ätiýaçlyk nusgada saklanmaýar.</string>
+    <string name="settings_saved_signins_lead_fill">Taf Chrome-yňyzda edil şol saýtdaky girişe ýetende, ony telefonyňyzdan barmak yzyňyz ýa-da ýüzüňiz bilen dolduryp bilersiňiz. Hiç bir taf bu sanawy hiç haçan görmeýär.</string>
+    <string name="settings_saved_signins_lead_short">Diňe bu telefonda. Hiç bir taf bu sanawy hiç haçan görmeýär.</string>
+    <string name="settings_saved_signins_none">Entek ýatda saklanan giriş ýok.</string>
+    <string name="settings_saved_signins_password">Parol</string>
+    <string name="settings_saved_signins_password_hint">Ýatda saklanandan soň ol hiç haçan görkezilmeýär: diňe doldurylýar.</string>
+    <string name="settings_saved_signins_prompt">Bu girişi ýatda saklaň</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s üçin, diňe bu telefonda</string>
+    <string name="settings_saved_signins_remove">Aýyryň</string>
+    <string name="settings_saved_signins_remove_body">Taf ony indi bu telefondan doldurup bilmeýär. Ony täzeden ýatda saklap bilersiňiz.</string>
+    <string name="settings_saved_signins_remove_title">%1$s üçin giriş aýrylsynmy?</string>
+    <string name="settings_saved_signins_save">Ýatda saklaň</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Ýatda saklandy: %1$s</item>
+        <item quantity="other">Ýatda saklandy: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s senesinde ýatda saklandy</string>
+    <string name="settings_saved_signins_site">Saýt</string>
+    <string name="settings_saved_signins_site_hint">Diňe %1$s. %2$s ýa-da onuň beýleki salgylary däl.</string>
+    <string name="settings_saved_signins_site_invalid">Bu telefonyň doldurup bilýän saýty däl. Salgysyny Chrome-da görkezilişi ýaly ýazyň.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s üçin eýýäm giriş ýatda sakladyňyz. Muny ýatda saklamak ony çalyşýar.</string>
+    <string name="settings_saved_signins_title">Ýatda saklanan girişler</string>
+    <string name="settings_saved_signins_username">Ulanyjy ady ýa-da email</string>
     <string name="settings_search_time_zones">Wagt zolaklaryny gözläň</string>
     <string name="settings_show_suggestions">Teklipleri görkeziň</string>
     <string name="settings_sign_in_again_confirm_body_device">Bu %1$s ilki KIFF-den çykýar, soňra siz brauzeriňizde täzeden girýärsiňiz.</string>

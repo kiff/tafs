@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">پرائیویسی پالیسی</string>
     <string name="settings_read_alerts">الرٹ کے انتخاب پڑھیں</string>
     <string name="settings_refunds_answered_maria">سپورٹ جوابات نے maria@… کو جواب دیا</string>
+    <string name="settings_saved_signins_add">سائن اِن شامل کریں</string>
+    <string name="settings_saved_signins_cleared">اس فون کا اسکرین لاک، فنگر پرنٹس یا چہرہ بدل گیا، اس لیے آپ کے محفوظ کردہ سائن اِن ہٹا دیے گئے۔ فون سے بھرنے کے لیے انہیں دوبارہ محفوظ کریں۔</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">اس فون پر محفوظ: %1$s</item>
+        <item quantity="other">اس فون پر محفوظ: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">یہاں محفوظ کیا گیا سائن اِن اسی فون پر رہتا ہے۔ اسے کبھی کسی سرور پر نہیں بھیجا جاتا اور کبھی کسی بیک اپ میں نہیں رکھا جاتا۔</string>
+    <string name="settings_saved_signins_lead_fill">جب کوئی taf آپ کے Chrome میں عین اسی سائٹ کے سائن اِن تک پہنچتا ہے تو آپ اسے اپنے فنگر پرنٹ یا چہرے سے فون سے بھر سکتے ہیں۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔</string>
+    <string name="settings_saved_signins_lead_short">صرف اسی فون پر۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔</string>
+    <string name="settings_saved_signins_none">ابھی کوئی محفوظ کردہ سائن اِن نہیں ہے۔</string>
+    <string name="settings_saved_signins_password">پاس ورڈ</string>
+    <string name="settings_saved_signins_password_hint">محفوظ ہونے کے بعد یہ پھر کبھی نہیں دکھایا جاتا: صرف بھرا جاتا ہے۔</string>
+    <string name="settings_saved_signins_prompt">یہ سائن اِن محفوظ کریں</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s کے لیے، صرف اسی فون پر</string>
+    <string name="settings_saved_signins_remove">ہٹائیں</string>
+    <string name="settings_saved_signins_remove_body">کوئی taf اب اسے اس فون سے نہیں بھر سکتا۔ آپ اسے دوبارہ محفوظ کر سکتے ہیں۔</string>
+    <string name="settings_saved_signins_remove_title">%1$s کا سائن اِن ہٹائیں؟</string>
+    <string name="settings_saved_signins_save">محفوظ کریں</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">محفوظ: %1$s</item>
+        <item quantity="other">محفوظ: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s کو محفوظ کیا گیا</string>
+    <string name="settings_saved_signins_site">سائٹ</string>
+    <string name="settings_saved_signins_site_hint">صرف %1$s۔ %2$s یا اس کے دوسرے پتے نہیں۔</string>
+    <string name="settings_saved_signins_site_invalid">یہ ایسی سائٹ نہیں جسے یہ فون بھر سکے۔ پتہ ویسے ہی لکھیں جیسے Chrome میں دکھتا ہے۔</string>
+    <string name="settings_saved_signins_site_replaces">آپ %1$s کے لیے پہلے ہی ایک سائن اِن محفوظ کر چکے ہیں۔ اسے محفوظ کرنے سے وہ بدل جائے گا۔</string>
+    <string name="settings_saved_signins_title">محفوظ کردہ سائن اِن</string>
+    <string name="settings_saved_signins_username">صارف نام یا ای میل</string>
     <string name="settings_search_time_zones">ٹائم زون تلاش کریں</string>
     <string name="settings_show_suggestions">تجاویز دکھائیں</string>
     <string name="settings_sign_in_again_confirm_body_device">یہ %1$s پہلے KIFF سے سائن آؤٹ ہوتا ہے، پھر آپ اپنے براؤزر میں دوبارہ سائن اِن کرتے ہیں۔</string>

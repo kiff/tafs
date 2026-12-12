@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_read_alerts">Leer las opciones de alertas</string>
     <string name="settings_refunds_answered_maria">Respuestas de soporte respondió a maria@…</string>
+    <string name="settings_saved_signins_add">Añadir un inicio de sesión</string>
+    <string name="settings_saved_signins_cleared">El bloqueo de pantalla, las huellas o la cara de este teléfono han cambiado, así que se han quitado tus inicios de sesión guardados. Vuelve a guardarlos para rellenarlos desde tu teléfono.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s guardado en este teléfono</item>
+        <item quantity="other">%1$s guardados en este teléfono</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Un inicio de sesión que guardas aquí se queda en este teléfono. Nunca se envía a un servidor ni se guarda en una copia de seguridad.</string>
+    <string name="settings_saved_signins_lead_fill">Cuando un taf llega a un inicio de sesión en ese sitio exacto en tu Chrome, puedes rellenarlo desde tu teléfono con tu huella o tu cara. Ningún taf ve nunca esta lista.</string>
+    <string name="settings_saved_signins_lead_short">Solo en este teléfono. Ningún taf ve nunca esta lista.</string>
+    <string name="settings_saved_signins_none">Aún no hay inicios de sesión guardados.</string>
+    <string name="settings_saved_signins_password">Contraseña</string>
+    <string name="settings_saved_signins_password_hint">Una vez guardada, no se vuelve a mostrar nunca: solo se rellena.</string>
+    <string name="settings_saved_signins_prompt">Guardar este inicio de sesión</string>
+    <string name="settings_saved_signins_prompt_sub">Para %1$s, solo en este teléfono</string>
+    <string name="settings_saved_signins_remove">Quitar</string>
+    <string name="settings_saved_signins_remove_body">Un taf ya no puede rellenarlo desde este teléfono. Puedes volver a guardarlo.</string>
+    <string name="settings_saved_signins_remove_title">¿Quitar el inicio de sesión de %1$s?</string>
+    <string name="settings_saved_signins_save">Guardar</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s guardado</item>
+        <item quantity="other">%1$s guardados</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Guardado el %1$s</string>
+    <string name="settings_saved_signins_site">Sitio</string>
+    <string name="settings_saved_signins_site_hint">Solo %1$s. Ni %2$s ni sus otras direcciones.</string>
+    <string name="settings_saved_signins_site_invalid">Ese no es un sitio que este teléfono pueda rellenar. Escribe su dirección tal como aparece en Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Ya guardaste un inicio de sesión para %1$s. Si guardas este, lo sustituye.</string>
+    <string name="settings_saved_signins_title">Inicios de sesión guardados</string>
+    <string name="settings_saved_signins_username">Usuario o correo</string>
     <string name="settings_search_time_zones">Buscar zonas horarias</string>
     <string name="settings_show_suggestions">Mostrar sugerencias</string>
     <string name="settings_sign_in_again_confirm_body_device">Primero este %1$s cierra la sesión de KIFF y luego vuelves a iniciar sesión en tu navegador.</string>

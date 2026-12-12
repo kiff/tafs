@@ -108,6 +108,42 @@ class BiometricAuthenticator(private val context: Context) : Authenticator {
     cont.invokeOnCancellation { prompt.cancelAuthentication() }
   }
 
+  /**
+   * The app's own prompt, a strong biometric only and no screen lock, for a key that opens for a few seconds after one
+   * (Saved sign-ins' Save: `SavedSignIns.keySpec`). [title] and [subtitle] are that screen's own words, never the approval
+   * key's. True when it matched; false otherwise. Throws [PromptClosed] when they closed it.
+   */
+  suspend fun authenticateStrong(title: String, subtitle: String): Boolean = prompted {
+    suspendCancellableCoroutine { cont ->
+      val host = activity?.get()
+      if (host == null) {
+        cont.resume(false)
+        return@suspendCancellableCoroutine
+      }
+      val prompt = BiometricPrompt(
+        host,
+        ContextCompat.getMainExecutor(host),
+        object : BiometricPrompt.AuthenticationCallback() {
+          override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+            if (cont.isActive) cont.resume(true)
+          }
+
+          override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            if (cont.isActive) ended(cont, errorCode)
+          }
+        },
+      )
+      val info = BiometricPrompt.PromptInfo.Builder()
+        .setTitle(title)
+        .setSubtitle(subtitle)
+        .setAllowedAuthenticators(BIOMETRIC_STRONG)
+        .setNegativeButtonText(Words.Common.cancel)
+        .build()
+      prompt.authenticate(info)
+      cont.invokeOnCancellation { prompt.cancelAuthentication() }
+    }
+  }
+
   /** How the prompt ended without a match: closed by the person or the system ([PromptClosed]), or anything else (false). */
   private fun ended(cont: kotlinx.coroutines.CancellableContinuation<Boolean>, errorCode: Int) {
     if (closed(errorCode)) cont.resumeWithException(PromptClosed()) else cont.resume(false)

@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Политика за приватност</string>
     <string name="settings_read_alerts">Прочитај ги изборите за известувања</string>
     <string name="settings_refunds_answered_maria">Одговорите на поддршка одговорени maria@…</string>
+    <string name="settings_saved_signins_add">Додај најава</string>
+    <string name="settings_saved_signins_cleared">Заклучувањето на екранот, отпечатоците од прсти или лицето на овој телефон се променија, па твоите зачувани најави се отстранети. Зачувај ги повторно за да ги пополнуваш од телефонот.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Зачувани на овој телефон: %1$s</item>
+        <item quantity="other">Зачувани на овој телефон: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Најавата што ја зачуваш тука останува на овој телефон. Никогаш не се испраќа на сервер и никогаш не се чува во резервна копија.</string>
+    <string name="settings_saved_signins_lead_fill">Кога taf ќе стигне до најава токму на тој сајт во твојот Chrome, можеш да ја пополниш од телефонот со отпечаток од прст или лице. Ниеден taf никогаш не ја гледа оваа листа.</string>
+    <string name="settings_saved_signins_lead_short">Само на овој телефон. Ниеден taf никогаш не ја гледа оваа листа.</string>
+    <string name="settings_saved_signins_none">Сè уште нема зачувани најави.</string>
+    <string name="settings_saved_signins_password">Лозинка</string>
+    <string name="settings_saved_signins_password_hint">Откако ќе се зачува, никогаш повеќе не се прикажува: само се пополнува.</string>
+    <string name="settings_saved_signins_prompt">Зачувај ја оваа најава</string>
+    <string name="settings_saved_signins_prompt_sub">За %1$s, само на овој телефон</string>
+    <string name="settings_saved_signins_remove">Отстрани</string>
+    <string name="settings_saved_signins_remove_body">Taf повеќе не може да ја пополни од овој телефон. Можеш повторно да ја зачуваш.</string>
+    <string name="settings_saved_signins_remove_title">Да се отстрани најавата за %1$s?</string>
+    <string name="settings_saved_signins_save">Зачувај</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Зачувани: %1$s</item>
+        <item quantity="other">Зачувани: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Зачувана на %1$s</string>
+    <string name="settings_saved_signins_site">Сајт</string>
+    <string name="settings_saved_signins_site_hint">Само %1$s. Не %2$s ниту неговите други адреси.</string>
+    <string name="settings_saved_signins_site_invalid">Ова не е сајт што овој телефон може да го пополни. Внеси ја адресата како што ја прикажува Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Веќе зачува најава за %1$s. Со зачувување на оваа таа се заменува.</string>
+    <string name="settings_saved_signins_title">Зачувани најави</string>
+    <string name="settings_saved_signins_username">Корисничко име или е-пошта</string>
     <string name="settings_search_time_zones">Барај временски зони</string>
     <string name="settings_show_suggestions">Прикажи предлози</string>
     <string name="settings_sign_in_again_confirm_body_device">Овој %1$s прво се одјавува од KIFF, па се најавуваш повторно во прелистувачот.</string>

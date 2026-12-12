@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">គោលការណ៍ឯកជនភាព</string>
     <string name="settings_read_alerts">អានជម្រើសនៃការជូនដំណឹង</string>
     <string name="settings_refunds_answered_maria">ការឆ្លើយតបផ្នែកជំនួយបានឆ្លើយទៅ maria@…</string>
+    <string name="settings_saved_signins_add">បន្ថែមការចូលគណនី</string>
+    <string name="settings_saved_signins_cleared">ការចាក់សោអេក្រង់ ស្នាមម្រាមដៃ ឬមុខនៅលើទូរសព្ទនេះបានផ្លាស់ប្ដូរ ដូច្នេះការចូលគណនីដែលអ្នកបានរក្សាទុកត្រូវបានដកចេញ។ រក្សាទុកវាម្ដងទៀត ដើម្បីបំពេញពីទូរសព្ទរបស់អ្នក។</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">បានរក្សាទុក %1$s នៅលើទូរសព្ទនេះ</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">ការចូលគណនីដែលអ្នករក្សាទុកនៅទីនេះ នៅតែលើទូរសព្ទនេះ។ វាមិនដែលត្រូវបានផ្ញើទៅម៉ាស៊ីនមេ ហើយមិនដែលត្រូវបានរក្សាទុកក្នុងការបម្រុងទុកទេ។</string>
+    <string name="settings_saved_signins_lead_fill">នៅពេល taf មកដល់ការចូលគណនីនៅលើគេហទំព័រនោះផ្ទាល់ក្នុង Chrome របស់អ្នក អ្នកអាចបំពេញវាពីទូរសព្ទដោយស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។ គ្មាន taf ណាឃើញបញ្ជីនេះទេ។</string>
+    <string name="settings_saved_signins_lead_short">តែនៅលើទូរសព្ទនេះប៉ុណ្ណោះ។ គ្មាន taf ណាឃើញបញ្ជីនេះទេ។</string>
+    <string name="settings_saved_signins_none">មិនទាន់មានការចូលគណនីដែលបានរក្សាទុកនៅឡើយទេ។</string>
+    <string name="settings_saved_signins_password">ពាក្យសម្ងាត់</string>
+    <string name="settings_saved_signins_password_hint">បន្ទាប់ពីរក្សាទុក វានឹងមិនបង្ហាញម្ដងទៀតទេ៖ គ្រាន់តែបំពេញប៉ុណ្ណោះ។</string>
+    <string name="settings_saved_signins_prompt">រក្សាទុកការចូលគណនីនេះ</string>
+    <string name="settings_saved_signins_prompt_sub">សម្រាប់ %1$s តែនៅលើទូរសព្ទនេះប៉ុណ្ណោះ</string>
+    <string name="settings_saved_signins_remove">ដកចេញ</string>
+    <string name="settings_saved_signins_remove_body">taf មិនអាចបំពេញវាពីទូរសព្ទនេះទៀតទេ។ អ្នកអាចរក្សាទុកវាម្ដងទៀតបាន។</string>
+    <string name="settings_saved_signins_remove_title">ដកចេញការចូលគណនីសម្រាប់ %1$s ឬ?</string>
+    <string name="settings_saved_signins_save">រក្សាទុក</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">បានរក្សាទុក %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">បានរក្សាទុក %1$s</string>
+    <string name="settings_saved_signins_site">គេហទំព័រ</string>
+    <string name="settings_saved_signins_site_hint">តែ %1$s ប៉ុណ្ណោះ។ មិនមែន %2$s ឬអាសយដ្ឋានផ្សេងទៀតរបស់វាទេ។</string>
+    <string name="settings_saved_signins_site_invalid">នេះមិនមែនជាគេហទំព័រដែលទូរសព្ទនេះអាចបំពេញបានទេ។ វាយអាសយដ្ឋានឱ្យដូចដែលបង្ហាញក្នុង Chrome។</string>
+    <string name="settings_saved_signins_site_replaces">អ្នកបានរក្សាទុកការចូលគណនីសម្រាប់ %1$s រួចហើយ។ ការរក្សាទុកនេះនឹងជំនួសវា។</string>
+    <string name="settings_saved_signins_title">ការចូលគណនីដែលបានរក្សាទុក</string>
+    <string name="settings_saved_signins_username">ឈ្មោះអ្នកប្រើ ឬអ៊ីមែល</string>
     <string name="settings_search_time_zones">ស្វែងរកល្វែងម៉ោង</string>
     <string name="settings_show_suggestions">បង្ហាញការណែនាំ</string>
     <string name="settings_sign_in_again_confirm_body_device">%1$s នេះចាកចេញពី KIFF ជាមុន បន្ទាប់មកអ្នកចូលម្តងទៀតក្នុងកម្មវិធីរុករករបស់អ្នក។</string>

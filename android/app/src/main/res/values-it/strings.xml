@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Informativa sulla privacy</string>
     <string name="settings_read_alerts">Leggi le preferenze degli avvisi</string>
     <string name="settings_refunds_answered_maria">Risposte al supporto ha risposto a maria@…</string>
+    <string name="settings_saved_signins_add">Aggiungi un accesso</string>
+    <string name="settings_saved_signins_cleared">Il blocco schermo, le impronte o il volto di questo telefono sono cambiati, quindi i tuoi accessi salvati sono stati rimossi. Salvali di nuovo per compilarli dal telefono.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s salvato su questo telefono</item>
+        <item quantity="other">%1$s salvati su questo telefono</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Un accesso che salvi qui resta su questo telefono. Non viene mai inviato a un server né conservato in un backup.</string>
+    <string name="settings_saved_signins_lead_fill">Quando un taf arriva a un accesso proprio su quel sito nel tuo Chrome, puoi compilarlo dal telefono con l\'impronta o il volto. Nessun taf vede mai questo elenco.</string>
+    <string name="settings_saved_signins_lead_short">Solo su questo telefono. Nessun taf vede mai questo elenco.</string>
+    <string name="settings_saved_signins_none">Nessun accesso salvato per ora.</string>
+    <string name="settings_saved_signins_password">Parola d\'accesso</string>
+    <string name="settings_saved_signins_password_hint">Una volta salvata, non viene più mostrata: viene solo compilata.</string>
+    <string name="settings_saved_signins_prompt">Salva questo accesso</string>
+    <string name="settings_saved_signins_prompt_sub">Per %1$s, solo su questo telefono</string>
+    <string name="settings_saved_signins_remove">Rimuovi</string>
+    <string name="settings_saved_signins_remove_body">Un taf non può più compilarlo da questo telefono. Puoi salvarlo di nuovo.</string>
+    <string name="settings_saved_signins_remove_title">Rimuovere l\'accesso per %1$s?</string>
+    <string name="settings_saved_signins_save">Salva</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s salvato</item>
+        <item quantity="other">%1$s salvati</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Salvato il %1$s</string>
+    <string name="settings_saved_signins_site">Sito</string>
+    <string name="settings_saved_signins_site_hint">Solo %1$s. Non %2$s né i suoi altri indirizzi.</string>
+    <string name="settings_saved_signins_site_invalid">Non è un sito che questo telefono può compilare. Scrivi l\'indirizzo come appare in Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Hai già salvato un accesso per %1$s. Salvando questo, lo sostituisci.</string>
+    <string name="settings_saved_signins_title">Accessi salvati</string>
+    <string name="settings_saved_signins_username">Nome utente o email</string>
     <string name="settings_search_time_zones">Cerca fusi orari</string>
     <string name="settings_show_suggestions">Mostra suggerimenti</string>
     <string name="settings_sign_in_again_confirm_body_device">Questo %1$s esce prima da KIFF, poi accedi di nuovo nel browser.</string>

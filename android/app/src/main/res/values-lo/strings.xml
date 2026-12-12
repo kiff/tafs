@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ</string>
     <string name="settings_read_alerts">ອ່ານທາງເລືອກການແຈ້ງເຕືອນ</string>
     <string name="settings_refunds_answered_maria">ຄຳຕອບຝ່າຍຊ່ວຍເຫຼືອໄດ້ຕອບ maria@…</string>
+    <string name="settings_saved_signins_add">ເພີ່ມຂໍ້ມູນເຂົ້າສູ່ລະບົບ</string>
+    <string name="settings_saved_signins_cleared">ການລັອກໜ້າຈໍ, ລາຍນິ້ວມື ຫຼື ໃບໜ້າໃນໂທລະສັບນີ້ປ່ຽນໄປ, ສະນັ້ນຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ທ່ານບັນທຶກໄວ້ຈຶ່ງຖືກລຶບອອກ. ບັນທຶກອີກຄັ້ງເພື່ອຕື່ມຈາກໂທລະສັບຂອງທ່ານ.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">ບັນທຶກໄວ້ໃນໂທລະສັບນີ້ %1$s ລາຍການ</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">ຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ທ່ານບັນທຶກຢູ່ນີ້ຈະຢູ່ໃນໂທລະສັບນີ້. ມັນບໍ່ເຄີຍຖືກສົ່ງໄປຫາເຊີບເວີ ແລະ ບໍ່ເຄີຍຖືກເກັບໄວ້ໃນການສຳຮອງຂໍ້ມູນ.</string>
+    <string name="settings_saved_signins_lead_fill">ເມື່ອ taf ໄປຮອດໜ້າເຂົ້າສູ່ລະບົບຂອງເວັບໄຊນັ້ນແທ້ໆໃນ Chrome ຂອງທ່ານ, ທ່ານສາມາດຕື່ມຈາກໂທລະສັບດ້ວຍລາຍນິ້ວມື ຫຼື ໃບໜ້າ. ບໍ່ມີ taf ໃດເຫັນລາຍການນີ້.</string>
+    <string name="settings_saved_signins_lead_short">ໃນໂທລະສັບນີ້ເທົ່ານັ້ນ. ບໍ່ມີ taf ໃດເຫັນລາຍການນີ້.</string>
+    <string name="settings_saved_signins_none">ຍັງບໍ່ມີຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້.</string>
+    <string name="settings_saved_signins_password">ລະຫັດຜ່ານ</string>
+    <string name="settings_saved_signins_password_hint">ຫຼັງຈາກບັນທຶກແລ້ວ ມັນຈະບໍ່ສະແດງອີກ: ໃຊ້ຕື່ມເທົ່ານັ້ນ.</string>
+    <string name="settings_saved_signins_prompt">ບັນທຶກຂໍ້ມູນເຂົ້າສູ່ລະບົບນີ້</string>
+    <string name="settings_saved_signins_prompt_sub">ສຳລັບ %1$s, ໃນໂທລະສັບນີ້ເທົ່ານັ້ນ</string>
+    <string name="settings_saved_signins_remove">ລຶບອອກ</string>
+    <string name="settings_saved_signins_remove_body">taf ຈະບໍ່ສາມາດຕື່ມມັນຈາກໂທລະສັບນີ້ໄດ້ອີກ. ທ່ານສາມາດບັນທຶກມັນອີກຄັ້ງໄດ້.</string>
+    <string name="settings_saved_signins_remove_title">ລຶບຂໍ້ມູນເຂົ້າສູ່ລະບົບສຳລັບ %1$s ອອກບໍ?</string>
+    <string name="settings_saved_signins_save">ບັນທຶກ</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">ບັນທຶກແລ້ວ %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">ບັນທຶກເມື່ອ %1$s</string>
+    <string name="settings_saved_signins_site">ເວັບໄຊ</string>
+    <string name="settings_saved_signins_site_hint">%1$s ເທົ່ານັ້ນ. ບໍ່ແມ່ນ %2$s ຫຼື ທີ່ຢູ່ອື່ນຂອງມັນ.</string>
+    <string name="settings_saved_signins_site_invalid">ນີ້ບໍ່ແມ່ນເວັບໄຊທີ່ໂທລະສັບນີ້ຕື່ມໄດ້. ພິມທີ່ຢູ່ໃຫ້ຕົງກັບທີ່ສະແດງໃນ Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">ທ່ານໄດ້ບັນທຶກຂໍ້ມູນເຂົ້າສູ່ລະບົບສຳລັບ %1$s ໄວ້ແລ້ວ. ການບັນທຶກອັນນີ້ຈະແທນທີ່ອັນເກົ່າ.</string>
+    <string name="settings_saved_signins_title">ຂໍ້ມູນເຂົ້າສູ່ລະບົບທີ່ບັນທຶກໄວ້</string>
+    <string name="settings_saved_signins_username">ຊື່ຜູ້ໃຊ້ ຫຼື ອີເມວ</string>
     <string name="settings_search_time_zones">ຄົ້ນຫາເຂດເວລາ</string>
     <string name="settings_show_suggestions">ສະແດງຄຳແນະນຳ</string>
     <string name="settings_sign_in_again_confirm_body_device">%1$s ນີ້ອອກຈາກລະບົບ KIFF ກ່ອນ ແລ້ວທ່ານເຂົ້າສູ່ລະບົບອີກໃນເບົາເຊີ.</string>

@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_read_alerts">Read alert choices</string>
     <string name="settings_refunds_answered_maria">Support replies answered maria@…</string>
+    <string name="settings_saved_signins_add">Add a sign-in</string>
+    <string name="settings_saved_signins_cleared">This phone\'s screen lock, fingerprints or face changed, so your saved sign-ins were removed. Save them again to fill them from your phone.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s saved on this phone</item>
+        <item quantity="other">%1$s saved on this phone</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">A sign-in you save here stays on this phone. It\'s never sent to a server and never kept in a backup.</string>
+    <string name="settings_saved_signins_lead_fill">When a taf reaches a sign-in on that exact site in your Chrome, you can fill it from your phone with your fingerprint or face. No taf ever sees this list.</string>
+    <string name="settings_saved_signins_lead_short">On this phone only. No taf ever sees this list.</string>
+    <string name="settings_saved_signins_none">No saved sign-ins yet.</string>
+    <string name="settings_saved_signins_password">Password</string>
+    <string name="settings_saved_signins_password_hint">After it\'s saved, it\'s never shown again: only filled.</string>
+    <string name="settings_saved_signins_prompt">Save this sign-in</string>
+    <string name="settings_saved_signins_prompt_sub">For %1$s, on this phone only</string>
+    <string name="settings_saved_signins_remove">Remove</string>
+    <string name="settings_saved_signins_remove_body">A taf can\'t fill it from this phone any more. You can save it again.</string>
+    <string name="settings_saved_signins_remove_title">Remove the sign-in for %1$s?</string>
+    <string name="settings_saved_signins_save">Save</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s saved</item>
+        <item quantity="other">%1$s saved</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Saved %1$s</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Only %1$s. Not %2$s or its other addresses.</string>
+    <string name="settings_saved_signins_site_invalid">That isn\'t a site this phone can fill. Type its address as it shows in Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">You already saved a sign-in for %1$s. Saving this one replaces it.</string>
+    <string name="settings_saved_signins_title">Saved sign-ins</string>
+    <string name="settings_saved_signins_username">Username or email</string>
     <string name="settings_search_time_zones">Search time zones</string>
     <string name="settings_show_suggestions">Show suggestions</string>
     <string name="settings_sign_in_again_confirm_body_device">This %1$s signs out of KIFF first, then you sign in again in your browser.</string>

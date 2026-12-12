@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">Kebijakan privasi</string>
     <string name="settings_read_alerts">Baca pilihan peringatan</string>
     <string name="settings_refunds_answered_maria">Balasan dukungan dijawab maria@…</string>
+    <string name="settings_saved_signins_add">Tambahkan info masuk</string>
+    <string name="settings_saved_signins_cleared">Kunci layar, sidik jari, atau wajah di ponsel ini berubah, jadi info masuk tersimpan Anda dihapus. Simpan lagi untuk mengisinya dari ponsel Anda.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">%1$s tersimpan di ponsel ini</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Info masuk yang Anda simpan di sini tetap di ponsel ini. Info ini tidak pernah dikirim ke server dan tidak pernah disimpan di cadangan.</string>
+    <string name="settings_saved_signins_lead_fill">Saat taf mencapai halaman masuk di situs yang persis sama di Chrome Anda, Anda dapat mengisinya dari ponsel dengan sidik jari atau wajah Anda. Tidak ada taf yang pernah melihat daftar ini.</string>
+    <string name="settings_saved_signins_lead_short">Hanya di ponsel ini. Tidak ada taf yang pernah melihat daftar ini.</string>
+    <string name="settings_saved_signins_none">Belum ada info masuk tersimpan.</string>
+    <string name="settings_saved_signins_password">Kata sandi</string>
+    <string name="settings_saved_signins_password_hint">Setelah disimpan, kata sandi tidak pernah ditampilkan lagi: hanya diisikan.</string>
+    <string name="settings_saved_signins_prompt">Simpan info masuk ini</string>
+    <string name="settings_saved_signins_prompt_sub">Untuk %1$s, hanya di ponsel ini</string>
+    <string name="settings_saved_signins_remove">Hapus</string>
+    <string name="settings_saved_signins_remove_body">Taf tidak dapat lagi mengisinya dari ponsel ini. Anda dapat menyimpannya lagi.</string>
+    <string name="settings_saved_signins_remove_title">Hapus info masuk untuk %1$s?</string>
+    <string name="settings_saved_signins_save">Simpan</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">%1$s tersimpan</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Disimpan %1$s</string>
+    <string name="settings_saved_signins_site">Situs</string>
+    <string name="settings_saved_signins_site_hint">Hanya %1$s. Bukan %2$s atau alamat lainnya.</string>
+    <string name="settings_saved_signins_site_invalid">Itu bukan situs yang dapat diisi ponsel ini. Ketik alamatnya seperti yang ditampilkan di Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Anda sudah menyimpan info masuk untuk %1$s. Menyimpan yang ini akan menggantikannya.</string>
+    <string name="settings_saved_signins_title">Info masuk tersimpan</string>
+    <string name="settings_saved_signins_username">Nama pengguna atau email</string>
     <string name="settings_search_time_zones">Cari zona waktu</string>
     <string name="settings_show_suggestions">Tampilkan saran</string>
     <string name="settings_sign_in_again_confirm_body_device">%1$s ini keluar dari KIFF terlebih dahulu, lalu Anda masuk lagi di browser.</string>

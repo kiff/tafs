@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Politique de confidentialité</string>
     <string name="settings_read_alerts">Lire les choix d\'alertes</string>
     <string name="settings_refunds_answered_maria">Réponses au support a répondu à maria@…</string>
+    <string name="settings_saved_signins_add">Ajouter un identifiant</string>
+    <string name="settings_saved_signins_cleared">Le verrouillage d\'écran, les empreintes digitales ou le visage de ce téléphone ont changé, vos identifiants enregistrés ont donc été supprimés. Enregistrez-les à nouveau pour les remplir depuis votre téléphone.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s enregistré sur ce téléphone</item>
+        <item quantity="other">%1$s enregistrés sur ce téléphone</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Un identifiant que vous enregistrez ici reste sur ce téléphone. Il n\'est jamais envoyé à un serveur ni conservé dans une sauvegarde.</string>
+    <string name="settings_saved_signins_lead_fill">Quand un taf arrive à une connexion sur ce site précis dans votre Chrome, vous pouvez la remplir depuis votre téléphone avec votre empreinte digitale ou votre visage. Aucun taf ne voit jamais cette liste.</string>
+    <string name="settings_saved_signins_lead_short">Sur ce téléphone uniquement. Aucun taf ne voit jamais cette liste.</string>
+    <string name="settings_saved_signins_none">Aucun identifiant enregistré pour l\'instant.</string>
+    <string name="settings_saved_signins_password">Mot de passe</string>
+    <string name="settings_saved_signins_password_hint">Une fois enregistré, il n\'est plus jamais affiché : seulement rempli.</string>
+    <string name="settings_saved_signins_prompt">Enregistrer cet identifiant</string>
+    <string name="settings_saved_signins_prompt_sub">Pour %1$s, sur ce téléphone uniquement</string>
+    <string name="settings_saved_signins_remove">Supprimer</string>
+    <string name="settings_saved_signins_remove_body">Un taf ne peut plus le remplir depuis ce téléphone. Vous pouvez l\'enregistrer à nouveau.</string>
+    <string name="settings_saved_signins_remove_title">Supprimer l\'identifiant pour %1$s ?</string>
+    <string name="settings_saved_signins_save">Enregistrer</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s enregistré</item>
+        <item quantity="other">%1$s enregistrés</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Enregistré le %1$s</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Uniquement %1$s. Ni %2$s ni ses autres adresses.</string>
+    <string name="settings_saved_signins_site_invalid">Ce n\'est pas un site que ce téléphone peut remplir. Saisissez son adresse telle qu\'elle s\'affiche dans Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Vous avez déjà enregistré un identifiant pour %1$s. Enregistrer celui-ci le remplace.</string>
+    <string name="settings_saved_signins_title">Identifiants enregistrés</string>
+    <string name="settings_saved_signins_username">Nom d\'utilisateur ou e-mail</string>
     <string name="settings_search_time_zones">Rechercher des fuseaux horaires</string>
     <string name="settings_show_suggestions">Afficher les suggestions</string>
     <string name="settings_sign_in_again_confirm_body_device">%2$s se déconnecte d\'abord de KIFF, puis vous vous reconnectez dans votre navigateur.</string>

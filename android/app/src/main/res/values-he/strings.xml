@@ -2736,6 +2736,37 @@
     <string name="settings_privacy_policy">מדיניות פרטיות</string>
     <string name="settings_read_alerts">קריאת בחירות ההתראות</string>
     <string name="settings_refunds_answered_maria">מענה לתמיכה השיב ל-maria@…</string>
+    <string name="settings_saved_signins_add">הוספת פרטי התחברות</string>
+    <string name="settings_saved_signins_cleared">נעילת המסך, טביעות האצבע או הפנים בטלפון הזה השתנו, ולכן פרטי ההתחברות השמורים שלך הוסרו. אפשר לשמור אותם שוב כדי למלא אותם מהטלפון.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">שמורים בטלפון הזה: %1$s</item>
+        <item quantity="two">שמורים בטלפון הזה: %1$s</item>
+        <item quantity="other">שמורים בטלפון הזה: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">פרטי התחברות שנשמרים כאן נשארים בטלפון הזה. הם אף פעם לא נשלחים לשרת ואף פעם לא נשמרים בגיבוי.</string>
+    <string name="settings_saved_signins_lead_fill">כש-taf מגיע להתחברות באותו אתר בדיוק ב-Chrome שלך, אפשר למלא אותה מהטלפון בעזרת טביעת האצבע או הפנים. אף taf לא רואה את הרשימה הזו אף פעם.</string>
+    <string name="settings_saved_signins_lead_short">רק בטלפון הזה. אף taf לא רואה את הרשימה הזו אף פעם.</string>
+    <string name="settings_saved_signins_none">עדיין אין פרטי התחברות שמורים.</string>
+    <string name="settings_saved_signins_password">סיסמה</string>
+    <string name="settings_saved_signins_password_hint">אחרי השמירה היא לא מוצגת שוב אף פעם: רק ממולאת.</string>
+    <string name="settings_saved_signins_prompt">שמירת פרטי ההתחברות האלה</string>
+    <string name="settings_saved_signins_prompt_sub">עבור %1$s, רק בטלפון הזה</string>
+    <string name="settings_saved_signins_remove">הסרה</string>
+    <string name="settings_saved_signins_remove_body">taf כבר לא יכול למלא אותם מהטלפון הזה. אפשר לשמור אותם שוב.</string>
+    <string name="settings_saved_signins_remove_title">להסיר את פרטי ההתחברות של %1$s?</string>
+    <string name="settings_saved_signins_save">שמירה</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">שמורים: %1$s</item>
+        <item quantity="two">שמורים: %1$s</item>
+        <item quantity="other">שמורים: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">נשמר ב-%1$s</string>
+    <string name="settings_saved_signins_site">אתר</string>
+    <string name="settings_saved_signins_site_hint">רק %1$s. לא %2$s ולא הכתובות האחרות שלו.</string>
+    <string name="settings_saved_signins_site_invalid">זה לא אתר שהטלפון הזה יכול למלא. יש להקליד את הכתובת כפי שהיא מופיעה ב-Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">כבר שמרת פרטי התחברות עבור %1$s. שמירה של אלה תחליף אותם.</string>
+    <string name="settings_saved_signins_title">פרטי התחברות שמורים</string>
+    <string name="settings_saved_signins_username">שם משתמש או אימייל</string>
     <string name="settings_search_time_zones">חיפוש אזורי זמן</string>
     <string name="settings_show_suggestions">הצגת הצעות</string>
     <string name="settings_sign_in_again_confirm_body_device">ההתקן הזה (%1$s) יוצא קודם מ-KIFF, ואז תיכנס שוב בדפדפן.</string>

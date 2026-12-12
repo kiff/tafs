@@ -2736,6 +2736,37 @@
     <string name="settings_privacy_policy">Politika privatnosti</string>
     <string name="settings_read_alerts">Pročitajte odabir obaveštenja</string>
     <string name="settings_refunds_answered_maria">Odgovori podrške: odgovoreno maria@…</string>
+    <string name="settings_saved_signins_add">Dodajte prijavu</string>
+    <string name="settings_saved_signins_cleared">Zaključavanje ekrana, otisci prstiju ili lice na ovom telefonu su se promenili, pa su vaše sačuvane prijave uklonjene. Ponovo ih sačuvajte da biste ih popunjavali sa telefona.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Sačuvano na ovom telefonu: %1$s</item>
+        <item quantity="few">Sačuvano na ovom telefonu: %1$s</item>
+        <item quantity="other">Sačuvano na ovom telefonu: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Prijava koju ovde sačuvate ostaje na ovom telefonu. Nikad se ne šalje na server i nikad se ne čuva u rezervnoj kopiji.</string>
+    <string name="settings_saved_signins_lead_fill">Kad taf u vašem Chrome-u dođe do prijave baš na tom sajtu, možete je popuniti sa telefona otiskom prsta ili licem. Nijedan taf nikad ne vidi ovu listu.</string>
+    <string name="settings_saved_signins_lead_short">Samo na ovom telefonu. Nijedan taf nikad ne vidi ovu listu.</string>
+    <string name="settings_saved_signins_none">Još nema sačuvanih prijava.</string>
+    <string name="settings_saved_signins_password">Lozinka</string>
+    <string name="settings_saved_signins_password_hint">Kad se sačuva, više se nikad ne prikazuje: samo se popunjava.</string>
+    <string name="settings_saved_signins_prompt">Sačuvajte ovu prijavu</string>
+    <string name="settings_saved_signins_prompt_sub">Za %1$s, samo na ovom telefonu</string>
+    <string name="settings_saved_signins_remove">Uklonite</string>
+    <string name="settings_saved_signins_remove_body">Taf više ne može da je popuni sa ovog telefona. Možete je ponovo sačuvati.</string>
+    <string name="settings_saved_signins_remove_title">Ukloniti prijavu za %1$s?</string>
+    <string name="settings_saved_signins_save">Sačuvajte</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Sačuvano: %1$s</item>
+        <item quantity="few">Sačuvano: %1$s</item>
+        <item quantity="other">Sačuvano: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Sačuvano %1$s</string>
+    <string name="settings_saved_signins_site">Sajt</string>
+    <string name="settings_saved_signins_site_hint">Samo %1$s. Ne %2$s ni njegove druge adrese.</string>
+    <string name="settings_saved_signins_site_invalid">To nije sajt koji ovaj telefon može da popuni. Unesite adresu onako kako je prikazuje Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Već ste sačuvali prijavu za %1$s. Čuvanjem ove ona se zamenjuje.</string>
+    <string name="settings_saved_signins_title">Sačuvane prijave</string>
+    <string name="settings_saved_signins_username">Korisničko ime ili e-pošta</string>
     <string name="settings_search_time_zones">Pretražite vremenske zone</string>
     <string name="settings_show_suggestions">Prikažite predloge</string>
     <string name="settings_sign_in_again_confirm_body_device">Ovaj uređaj (%1$s) prvo se odjavljuje iz KIFF-a, a zatim se ponovo prijavljujete u pregledniku.</string>

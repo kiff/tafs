@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">개인정보처리방침</string>
     <string name="settings_read_alerts">알림 선택 내용 읽기</string>
     <string name="settings_refunds_answered_maria">고객 문의 답장이 maria@…에게 답했습니다</string>
+    <string name="settings_saved_signins_add">로그인 정보 추가</string>
+    <string name="settings_saved_signins_cleared">이 휴대폰의 화면 잠금, 지문 또는 얼굴이 바뀌어 저장된 로그인 정보가 삭제되었습니다. 휴대폰에서 입력하려면 다시 저장하세요.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">이 휴대폰에 %1$s개 저장됨</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">여기에 저장한 로그인 정보는 이 휴대폰에만 남습니다. 서버로 전송되지 않으며 백업에도 보관되지 않습니다.</string>
+    <string name="settings_saved_signins_lead_fill">taf가 내 Chrome에서 바로 그 사이트의 로그인 화면에 이르면 지문 또는 얼굴로 휴대폰에서 입력할 수 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다.</string>
+    <string name="settings_saved_signins_lead_short">이 휴대폰에만 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다.</string>
+    <string name="settings_saved_signins_none">아직 저장된 로그인 정보가 없습니다.</string>
+    <string name="settings_saved_signins_password">비밀번호</string>
+    <string name="settings_saved_signins_password_hint">저장한 뒤에는 다시 표시되지 않고 입력만 됩니다.</string>
+    <string name="settings_saved_signins_prompt">이 로그인 정보 저장</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s용, 이 휴대폰에만</string>
+    <string name="settings_saved_signins_remove">제거</string>
+    <string name="settings_saved_signins_remove_body">taf가 더 이상 이 휴대폰에서 입력할 수 없습니다. 다시 저장할 수 있습니다.</string>
+    <string name="settings_saved_signins_remove_title">%1$s의 로그인 정보를 제거할까요?</string>
+    <string name="settings_saved_signins_save">저장</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">%1$s개 저장됨</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s에 저장됨</string>
+    <string name="settings_saved_signins_site">사이트</string>
+    <string name="settings_saved_signins_site_hint">%1$s만 해당됩니다. %2$s 또는 그 밖의 주소는 해당되지 않습니다.</string>
+    <string name="settings_saved_signins_site_invalid">이 휴대폰에서 입력할 수 있는 사이트가 아닙니다. Chrome에 표시되는 대로 주소를 입력하세요.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s의 로그인 정보가 이미 저장되어 있습니다. 이것을 저장하면 기존 정보가 바뀝니다.</string>
+    <string name="settings_saved_signins_title">저장된 로그인 정보</string>
+    <string name="settings_saved_signins_username">사용자 이름 또는 이메일</string>
     <string name="settings_search_time_zones">시간대 검색</string>
     <string name="settings_show_suggestions">제안 표시</string>
     <string name="settings_sign_in_again_confirm_body_device">이 %1$s이(가) 먼저 KIFF에서 로그아웃한 뒤, 브라우저에서 다시 로그인합니다.</string>

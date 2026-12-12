@@ -2736,6 +2736,37 @@
     <string name="settings_privacy_policy">Privātuma politika</string>
     <string name="settings_read_alerts">Nolasīt paziņojumu izvēles</string>
     <string name="settings_refunds_answered_maria">Atbildes atbalstam atbildēja maria@…</string>
+    <string name="settings_saved_signins_add">Pievienot pierakstīšanos</string>
+    <string name="settings_saved_signins_cleared">Šī tālruņa ekrāna bloķēšana, pirkstu nospiedumi vai seja mainījās, tāpēc tavi saglabātie pierakstīšanās dati tika noņemti. Saglabā tos vēlreiz, lai aizpildītu tos no tālruņa.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="zero">Saglabāti šajā tālrunī: %1$s</item>
+        <item quantity="one">Saglabāti šajā tālrunī: %1$s</item>
+        <item quantity="other">Saglabāti šajā tālrunī: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Šeit saglabātā pierakstīšanās paliek šajā tālrunī. Tā nekad netiek sūtīta uz serveri un netiek glabāta dublējumā.</string>
+    <string name="settings_saved_signins_lead_fill">Kad taf tavā Chrome nonāk līdz pierakstīšanās vietai tieši šajā vietnē, vari to aizpildīt no tālruņa ar pirksta nospiedumu vai seju. Neviens taf nekad neredz šo sarakstu.</string>
+    <string name="settings_saved_signins_lead_short">Tikai šajā tālrunī. Neviens taf nekad neredz šo sarakstu.</string>
+    <string name="settings_saved_signins_none">Saglabātu pierakstīšanās datu vēl nav.</string>
+    <string name="settings_saved_signins_password">Parole</string>
+    <string name="settings_saved_signins_password_hint">Pēc saglabāšanas tā vairs nekad netiek rādīta: tikai aizpildīta.</string>
+    <string name="settings_saved_signins_prompt">Saglabāt šo pierakstīšanos</string>
+    <string name="settings_saved_signins_prompt_sub">Vietnei %1$s, tikai šajā tālrunī</string>
+    <string name="settings_saved_signins_remove">Noņemt</string>
+    <string name="settings_saved_signins_remove_body">Taf to vairs nevar aizpildīt no šī tālruņa. Vari to saglabāt vēlreiz.</string>
+    <string name="settings_saved_signins_remove_title">Noņemt vietnes %1$s pierakstīšanos?</string>
+    <string name="settings_saved_signins_save">Saglabāt</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="zero">Saglabāti: %1$s</item>
+        <item quantity="one">Saglabāti: %1$s</item>
+        <item quantity="other">Saglabāti: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Saglabāts %1$s</string>
+    <string name="settings_saved_signins_site">Vietne</string>
+    <string name="settings_saved_signins_site_hint">Tikai %1$s. Ne %2$s un ne tās citas adreses.</string>
+    <string name="settings_saved_signins_site_invalid">Šo vietni šis tālrunis nevar aizpildīt. Ieraksti adresi tā, kā to rāda Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Tu jau saglabāji pierakstīšanos vietnei %1$s. Saglabājot šo, tā tiks aizstāta.</string>
+    <string name="settings_saved_signins_title">Saglabātās pierakstīšanās</string>
+    <string name="settings_saved_signins_username">Lietotājvārds vai e-pasts</string>
     <string name="settings_search_time_zones">Meklēt laika joslas</string>
     <string name="settings_show_suggestions">Rādīt ieteikumus</string>
     <string name="settings_sign_in_again_confirm_body_device">Šis %1$s vispirms izrakstās no KIFF, tad tu pieraksties vēlreiz savā pārlūkā.</string>

@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">นโยบายความเป็นส่วนตัว</string>
     <string name="settings_read_alerts">อ่านตัวเลือกการแจ้งเตือน</string>
     <string name="settings_refunds_answered_maria">ฝ่ายสนับสนุนตอบ maria@… แล้ว</string>
+    <string name="settings_saved_signins_add">เพิ่มข้อมูลการลงชื่อเข้าใช้</string>
+    <string name="settings_saved_signins_cleared">การล็อกหน้าจอ ลายนิ้วมือ หรือใบหน้าของโทรศัพท์เครื่องนี้เปลี่ยนไป ข้อมูลการลงชื่อเข้าใช้ที่คุณบันทึกไว้จึงถูกนำออก บันทึกอีกครั้งเพื่อกรอกจากโทรศัพท์ของคุณ</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">บันทึกไว้ในโทรศัพท์เครื่องนี้ %1$s รายการ</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">ข้อมูลการลงชื่อเข้าใช้ที่คุณบันทึกที่นี่จะอยู่ในโทรศัพท์เครื่องนี้ ไม่มีการส่งไปยังเซิร์ฟเวอร์และไม่มีการเก็บไว้ในข้อมูลสำรอง</string>
+    <string name="settings_saved_signins_lead_fill">เมื่อ taf ไปถึงหน้าลงชื่อเข้าใช้บนเว็บไซต์นั้นตรงตัวใน Chrome ของคุณ คุณสามารถกรอกจากโทรศัพท์ด้วยลายนิ้วมือหรือใบหน้าได้ ไม่มี taf ใดเห็นรายการนี้</string>
+    <string name="settings_saved_signins_lead_short">ในโทรศัพท์เครื่องนี้เท่านั้น ไม่มี taf ใดเห็นรายการนี้</string>
+    <string name="settings_saved_signins_none">ยังไม่มีข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้</string>
+    <string name="settings_saved_signins_password">รหัสผ่าน</string>
+    <string name="settings_saved_signins_password_hint">เมื่อบันทึกแล้วจะไม่แสดงอีกเลย ใช้กรอกเท่านั้น</string>
+    <string name="settings_saved_signins_prompt">บันทึกข้อมูลการลงชื่อเข้าใช้นี้</string>
+    <string name="settings_saved_signins_prompt_sub">สำหรับ %1$s ในโทรศัพท์เครื่องนี้เท่านั้น</string>
+    <string name="settings_saved_signins_remove">นำออก</string>
+    <string name="settings_saved_signins_remove_body">taf จะกรอกข้อมูลนี้จากโทรศัพท์เครื่องนี้ไม่ได้อีก คุณบันทึกใหม่ได้</string>
+    <string name="settings_saved_signins_remove_title">นำข้อมูลการลงชื่อเข้าใช้สำหรับ %1$s ออกไหม</string>
+    <string name="settings_saved_signins_save">บันทึก</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">บันทึกไว้ %1$s รายการ</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">บันทึกเมื่อ %1$s</string>
+    <string name="settings_saved_signins_site">เว็บไซต์</string>
+    <string name="settings_saved_signins_site_hint">เฉพาะ %1$s ไม่รวม %2$s หรือที่อยู่อื่นของเว็บไซต์นั้น</string>
+    <string name="settings_saved_signins_site_invalid">นี่ไม่ใช่เว็บไซต์ที่โทรศัพท์เครื่องนี้กรอกได้ พิมพ์ที่อยู่ให้ตรงกับที่แสดงใน Chrome</string>
+    <string name="settings_saved_signins_site_replaces">คุณบันทึกข้อมูลการลงชื่อเข้าใช้สำหรับ %1$s ไว้แล้ว การบันทึกรายการนี้จะแทนที่รายการเดิม</string>
+    <string name="settings_saved_signins_title">ข้อมูลการลงชื่อเข้าใช้ที่บันทึกไว้</string>
+    <string name="settings_saved_signins_username">ชื่อผู้ใช้หรืออีเมล</string>
     <string name="settings_search_time_zones">ค้นหาเขตเวลา</string>
     <string name="settings_show_suggestions">แสดงคำแนะนำ</string>
     <string name="settings_sign_in_again_confirm_body_device">%1$sเครื่องนี้จะออกจากระบบ KIFF ก่อน แล้วคุณเข้าสู่ระบบอีกครั้งในเบราว์เซอร์</string>

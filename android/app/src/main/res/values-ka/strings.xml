@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">კონფიდენციალურობის პოლიტიკა</string>
     <string name="settings_read_alerts">წაიკითხეთ შეტყობინებების არჩევანი</string>
     <string name="settings_refunds_answered_maria">მხარდაჭერის პასუხები გაეცა maria@…</string>
+    <string name="settings_saved_signins_add">შესვლის მონაცემების დამატება</string>
+    <string name="settings_saved_signins_cleared">ამ ტელეფონის ეკრანის ჩაკეტვა, თითის ანაბეჭდები ან სახე შეიცვალა, ამიტომ თქვენი შენახული შესვლის მონაცემები წაიშალა. შეინახეთ ისინი ხელახლა, რომ ტელეფონიდან შეავსოთ.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">ამ ტელეფონზე შენახულია %1$s</item>
+        <item quantity="other">ამ ტელეფონზე შენახულია %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">აქ შენახული შესვლის მონაცემები ამ ტელეფონზე რჩება. ისინი არასდროს იგზავნება სერვერზე და არასდროს ინახება სარეზერვო ასლში.</string>
+    <string name="settings_saved_signins_lead_fill">როცა taf თქვენს Chrome-ში ზუსტად იმ საიტის შესვლის გვერდს მიაღწევს, შეგიძლიათ ტელეფონიდან შეავსოთ თითის ანაბეჭდით ან სახით. ამ სიას ვერცერთი taf ვერასდროს ხედავს.</string>
+    <string name="settings_saved_signins_lead_short">მხოლოდ ამ ტელეფონზე. ამ სიას ვერცერთი taf ვერასდროს ხედავს.</string>
+    <string name="settings_saved_signins_none">შენახული შესვლის მონაცემები ჯერ არ არის.</string>
+    <string name="settings_saved_signins_password">პაროლი</string>
+    <string name="settings_saved_signins_password_hint">შენახვის შემდეგ აღარასდროს გამოჩნდება: მხოლოდ შეივსება.</string>
+    <string name="settings_saved_signins_prompt">ამ შესვლის მონაცემების შენახვა</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s-ისთვის, მხოლოდ ამ ტელეფონზე</string>
+    <string name="settings_saved_signins_remove">ამოღება</string>
+    <string name="settings_saved_signins_remove_body">taf ვეღარ შეავსებს მათ ამ ტელეფონიდან. შეგიძლიათ ხელახლა შეინახოთ.</string>
+    <string name="settings_saved_signins_remove_title">ამოვიღო %1$s-ის შესვლის მონაცემები?</string>
+    <string name="settings_saved_signins_save">შენახვა</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">შენახულია %1$s</item>
+        <item quantity="other">შენახულია %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">შენახულია %1$s</string>
+    <string name="settings_saved_signins_site">საიტი</string>
+    <string name="settings_saved_signins_site_hint">მხოლოდ %1$s. არა %2$s ან მისი სხვა მისამართები.</string>
+    <string name="settings_saved_signins_site_invalid">ეს არ არის საიტი, რომელსაც ეს ტელეფონი შეავსებს. შეიყვანეთ მისამართი ისე, როგორც Chrome-ში ჩანს.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s-ისთვის შესვლის მონაცემები უკვე შენახული გაქვთ. ამის შენახვა ძველს ჩაანაცვლებს.</string>
+    <string name="settings_saved_signins_title">შენახული შესვლის მონაცემები</string>
+    <string name="settings_saved_signins_username">მომხმარებლის სახელი ან ელფოსტა</string>
     <string name="settings_search_time_zones">მოძებნეთ დროის სარტყლები</string>
     <string name="settings_show_suggestions">აჩვენეთ წინადადებები</string>
     <string name="settings_sign_in_again_confirm_body_device">ეს მოწყობილობა (%1$s) ჯერ KIFF-იდან გამოდის, შემდეგ ბრაუზერში ხელახლა შედიხართ.</string>

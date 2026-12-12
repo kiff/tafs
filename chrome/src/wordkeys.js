@@ -1061,6 +1061,7 @@ export const HELD = Object.freeze({
     "record.report.",
     "settings.delete_account.",
     "settings.devices.",
+    "settings.saved_signins.",
     "settings.sign_in_code.",
     "setup.approve",
     "version.prompt."

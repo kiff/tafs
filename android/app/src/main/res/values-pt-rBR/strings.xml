@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Política de privacidade</string>
     <string name="settings_read_alerts">Ler as opções de alertas</string>
     <string name="settings_refunds_answered_maria">Respostas de suporte respondeu a maria@…</string>
+    <string name="settings_saved_signins_add">Adicionar um login</string>
+    <string name="settings_saved_signins_cleared">O bloqueio de tela, as digitais ou o rosto deste telefone mudaram, então seus logins salvos foram removidos. Salve-os de novo para preenchê-los pelo seu telefone.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s salvo neste telefone</item>
+        <item quantity="other">%1$s salvos neste telefone</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Um login que você salva aqui fica neste telefone. Ele nunca é enviado a um servidor nem guardado em um backup.</string>
+    <string name="settings_saved_signins_lead_fill">Quando um taf chega a um login nesse site exato no seu Chrome, você pode preenchê-lo pelo seu telefone com a sua digital ou o seu rosto. Nenhum taf jamais vê esta lista.</string>
+    <string name="settings_saved_signins_lead_short">Só neste telefone. Nenhum taf jamais vê esta lista.</string>
+    <string name="settings_saved_signins_none">Nenhum login salvo ainda.</string>
+    <string name="settings_saved_signins_password">Palavra-passe</string>
+    <string name="settings_saved_signins_password_hint">Depois de salva, ela nunca mais é mostrada: só preenchida.</string>
+    <string name="settings_saved_signins_prompt">Salvar este login</string>
+    <string name="settings_saved_signins_prompt_sub">Para %1$s, só neste telefone</string>
+    <string name="settings_saved_signins_remove">Remover</string>
+    <string name="settings_saved_signins_remove_body">Um taf não pode mais preenchê-lo por este telefone. Você pode salvá-lo de novo.</string>
+    <string name="settings_saved_signins_remove_title">Remover o login de %1$s?</string>
+    <string name="settings_saved_signins_save">Salvar</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s salvo</item>
+        <item quantity="other">%1$s salvos</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Salvo em %1$s</string>
+    <string name="settings_saved_signins_site">Site</string>
+    <string name="settings_saved_signins_site_hint">Só %1$s. Não %2$s nem os outros endereços dele.</string>
+    <string name="settings_saved_signins_site_invalid">Esse não é um site que este telefone possa preencher. Digite o endereço como ele aparece no Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Você já salvou um login para %1$s. Salvar este substitui o anterior.</string>
+    <string name="settings_saved_signins_title">Logins salvos</string>
+    <string name="settings_saved_signins_username">Nome de utilizador ou email</string>
     <string name="settings_search_time_zones">Pesquisar fusos horários</string>
     <string name="settings_show_suggestions">Mostrar sugestões</string>
     <string name="settings_sign_in_again_confirm_body_device">Este %1$s encerra primeiro a sessão no KIFF, e depois faz login novamente no seu navegador.</string>

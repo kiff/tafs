@@ -2664,6 +2664,35 @@
     <string name="settings_privacy_policy">Нууцлалын бодлого</string>
     <string name="settings_read_alerts">Мэдэгдлийн сонголтыг унших</string>
     <string name="settings_refunds_answered_maria">Дэмжлэгийн хариу maria@… руу хариулсан</string>
+    <string name="settings_saved_signins_add">Нэвтрэх мэдээлэл нэмэх</string>
+    <string name="settings_saved_signins_cleared">Энэ утасны дэлгэцийн түгжээ, хурууны хээ эсвэл царай өөрчлөгдсөн тул таны хадгалсан нэвтрэх мэдээллийг хаслаа. Утаснаасаа бөглөхийн тулд дахин хадгална уу.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Энэ утсанд хадгалсан: %1$s</item>
+        <item quantity="other">Энэ утсанд хадгалсан: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Энд хадгалсан нэвтрэх мэдээлэл энэ утсанд үлдэнэ. Хэзээ ч сервер рүү илгээгдэхгүй, нөөцөд хэзээ ч хадгалагдахгүй.</string>
+    <string name="settings_saved_signins_lead_fill">Taf таны Chrome дээр яг тэр сайтын нэвтрэх хэсэгт хүрэхэд та хурууны хээ эсвэл царайгаараа утаснаасаа бөглөж болно. Ямар ч taf энэ жагсаалтыг хэзээ ч харахгүй.</string>
+    <string name="settings_saved_signins_lead_short">Зөвхөн энэ утсанд. Ямар ч taf энэ жагсаалтыг хэзээ ч харахгүй.</string>
+    <string name="settings_saved_signins_none">Хадгалсан нэвтрэх мэдээлэл хараахан алга.</string>
+    <string name="settings_saved_signins_password">Нууц үг</string>
+    <string name="settings_saved_signins_password_hint">Хадгалсны дараа дахин хэзээ ч харагдахгүй: зөвхөн бөглөгдөнө.</string>
+    <string name="settings_saved_signins_prompt">Энэ нэвтрэх мэдээллийг хадгалах</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s-д, зөвхөн энэ утсанд</string>
+    <string name="settings_saved_signins_remove">Хасах</string>
+    <string name="settings_saved_signins_remove_body">Taf үүнийг энэ утаснаас дахин бөглөж чадахгүй. Та дахин хадгалж болно.</string>
+    <string name="settings_saved_signins_remove_title">%1$s-ийн нэвтрэх мэдээллийг хасах уу?</string>
+    <string name="settings_saved_signins_save">Хадгалах</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Хадгалсан: %1$s</item>
+        <item quantity="other">Хадгалсан: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s-нд хадгалсан</string>
+    <string name="settings_saved_signins_site">Сайт</string>
+    <string name="settings_saved_signins_site_hint">Зөвхөн %1$s. %2$s болон түүний бусад хаяг биш.</string>
+    <string name="settings_saved_signins_site_invalid">Энэ утас бөглөж чадах сайт биш байна. Хаягийг Chrome дээр харагдаж буйгаар нь бичнэ үү.</string>
+    <string name="settings_saved_signins_site_replaces">Та %1$s-д нэвтрэх мэдээлэл аль хэдийн хадгалсан. Үүнийг хадгалбал хуучныг нь орлоно.</string>
+    <string name="settings_saved_signins_title">Хадгалсан нэвтрэх мэдээлэл</string>
+    <string name="settings_saved_signins_username">Хэрэглэгчийн нэр эсвэл имэйл</string>
     <string name="settings_search_time_zones">Цагийн бүс хайх</string>
     <string name="settings_show_suggestions">Санал болгохыг харуулах</string>
     <string name="settings_sign_in_again_confirm_body_device">Энэ %1$s эхлээд KIFF-ээс гарч, дараа нь та хөтөч дээрээ дахин нэвтэрнэ.</string>

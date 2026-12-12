@@ -2431,6 +2431,77 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   the pick's start (same profile id, else the one alike, never two), and the carried connections inside the signed bytes
   (the vector's `signed_bytes_with_carried`).
 
+### Sealed fill v2: the seal (built, off)
+
+The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), built step by step behind `SealedRelease.ENABLED`
+(off). Nothing seals outside its tests yet: the saved sign-ins and the card come next.
+
+- **The seal** (`ChromeSeal`): RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, info
+  `tafs-chrome/seal/v1`, from the platform's ECDH, HMAC-SHA256 and AES-GCM. A value is padded to one 256-byte bucket (its
+  length in 2 bytes, the value, zeros); a value over 254 UTF-8 bytes is refused, never cut. The extension's key is taken only
+  as a P-256 point on the curve. Every seal takes a fresh ephemeral key, and a release whose seals share an `enc` seals
+  nothing. The AAD binds the release's seal context, the saved detail's origin, the field, its part and its place.
+- **Release v2** (`SealedReleaseV2`): 1 or 2 fields with distinct refs and parts; the seal context is the body with each
+  field as `{field_ref, part}`, and the signed bytes carry each field's `seal_sha256`, the digest of the seal the phone made.
+- **The pin** (`ChromePins`): at both confirms (two prompts and one touch), the signing key the extension proved with the
+  typed code is pinned under the `chrome_id` planque's confirm answers, with the newest seal key `created` taken from it. planque
+  mints a new id for every confirm, so a confirm naming a Chrome already pinned moves no pin and the pairing doesn't complete. A
+  re-pairing forgets the pin of the Chrome it replaces, and an unpair forgets its own. Its preferences file, `tafs_chrome_pins.xml`, is out of cloud backup, device transfer and the older full
+  backup, so a new phone pairs again. A Chrome paired before the pin has none and needs one new pairing before anything is
+  sealed to it.
+- **The extension's encryption key** (`ChromeSealKey`): taken only when a key is pinned for that Chrome, the key names the
+  record's and the release's Chrome, its `tafs-chrome/seal-key/v1` signature verifies under the pinned key (never a key from
+  planque's record), it's no older than the newest taken, and it's a P-256 point. Each refusal has its reason, checked before
+  the fingerprint.
+- **The exact origin** (`SavedOrigin`): a saved sign-in is for one `https://host[:port]`, the host in ASCII after IDNA and in
+  lower case, port 443 left out. A release's origin must be that exactly: another port, a subdomain, the parent or a lookalike
+  name in other letters is another origin, and nothing is sealed for it. A name holding one of UTS #46's deviation letters (sharp
+  s, final sigma, the zero-width joiner and non-joiner) is no origin at all: Java's IDNA 2003 maps them where a browser keeps
+  them, so `faß.de` could otherwise match `fass.de`.
+- **The saved sign-ins** (`SavedSignIns`): each is `{id, origin, saved}` and one ciphertext holding both parts, as bytes, never
+  strings. `saved` is when it was saved (epoch ms, 0 for one kept before the date was), outside the ciphertext and its AAD.
+  One per site: saving for an origin that has one replaces it in the same write, once the new one is sealed, so a save that
+  fails keeps the old one.
+  The key is AES-256-GCM in the Keystore that one strong biometric unlocks for 5 s (`UNLOCK_SECONDS`), so the fill's own
+  approval touch opens it and no second prompt is asked. It's made invalid by a new enrolment, which removes every saved sign-in,
+  and it's in StrongBox where the phone has one. The values are read only by `open`, which takes an `ApprovalUnlock` that only
+  the fill's approval prompt makes, on its success and for that fill (step 4; nothing makes one yet). The bytes are wiped once
+  sealed, on a cancel and on a failure. Saving wipes the arrays it's given, refuses a part over 254 bytes (no seal could carry
+  it) and an origin that isn't exact. Each ciphertext is bound to its entry's id and origin (GCM's AAD), so an entry moved to
+  another site's in the file opens nothing. A key made invalid on a save removes every entry, and a key made new drops what the
+  old one sealed, so none is left to fail as locked. Its file, `tafs_saved_signins.xml`, is out of every backup.
+- **The release** (`SealedFillV2.release`): every check comes first, with no touch: the hold's fields, the block, a paired Chrome,
+  not expired, an exact https origin, a live connection of this phone's own signature, not a sensitive site, the Chrome's
+  encryption key under its pin, and a saved sign-in for exactly that origin. Then one touch, through the approval key's
+  `signCritical` (never the demo path). Only in its success, inside the signer's plain (not suspending) `built`, the
+  `ApprovalUnlock` for this release's nonce is made, the saved sign-in opened, both parts sealed into this release, the values
+  wiped whatever happens, and the signed bytes built with each seal's digest. A store that won't open then signs nothing. The
+  card that draws it (frames 7 to 9) comes next.
+- **Account › Saved sign-ins** (`SavedSignInsSheet`, the validated saved sign-ins design): a row under Chrome, only while
+  `SealedRelease.ENABLED` is on and planque offers Chromes, with how many are saved and never which sites. The sheet lists each
+  by its site and the day it was saved, never a username. Add takes the site as typed (`SavedOrigin.typed`: no scheme means
+  `https://`; `http://` stays refused), says the one address it's for and that saving replaces one already saved for it, and
+  asks for the app's own strong-only prompt in its own words (`BiometricAuthenticator.authenticateStrong`, "Save this
+  sign-in", never the screen lock) before `save` seals it in the key's 5 s. The password field is never shown again, only
+  filled, and the sheet's window is secure while Add is open. Remove asks first and takes no touch. As the sheet opens,
+  `clearIfKeyGone` reads the key with no touch (the Keystore says invalid before it asks for authentication): a key made
+  invalid, or gone while entries remain, clears them all, and the sheet says so once in amber. Its words are
+  `settings.saved_signins.*`, held.
+- **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
+  `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
+  bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
+  bytes, two-byte letters); keys off the curve, compressed or of another form; and the vector's seals made elsewhere.
+  `ChromeSealKeyTest`: the vector's `extension_key` (its signed bytes, taken under its signing key, and its `must_not_seal`),
+  and each refusal (not pinned, another Chrome, another signer, older, off the curve). `ChromePinsKeptTest`: the file kept and
+  read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, a confirm naming a pinned
+  Chrome pins nothing, and a re-pairing and an unpair forget theirs. `SavedOriginTest`: another port, a subdomain, a punycode
+  lookalike, the deviation letters, and what isn't a bare https origin. `SavedSignInsTest`: the key's settings, one ciphertext
+  and no value in the file, wiping, the exact origin, one per site, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
+  check that
+  only `open` decrypts, and only the release makes an `ApprovalUnlock`. `SealedFillV2Test`: the release opened by the extension's
+  key at each field, every refusal with no touch and no decrypt, no touch opening nothing, a store that won't open signing nothing,
+  a nonce and seals per release, and the unlock made only in the touch's success, never kept, with the values wiped.
+
 ### A held step in Chrome
 
 A step a taf takes in the owner's Chrome that KIFF holds is a hold like any other, drawn in Needs you with KIFF's amount, action

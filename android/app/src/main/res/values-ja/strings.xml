@@ -2592,6 +2592,33 @@
     <string name="settings_privacy_policy">プライバシーポリシー</string>
     <string name="settings_read_alerts">通知の設定を読み込む</string>
     <string name="settings_refunds_answered_maria">サポート返信がmaria@…に回答しました</string>
+    <string name="settings_saved_signins_add">サインイン情報を追加</string>
+    <string name="settings_saved_signins_cleared">このスマートフォンの画面ロック、指紋、または顔が変更されたため、保存したサインイン情報は削除されました。スマートフォンから入力するには、もう一度保存してください。</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">このスマートフォンに%1$s件保存済み</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">ここで保存したサインイン情報は、このスマートフォンにのみ残ります。サーバーに送信されることも、バックアップに保存されることもありません。</string>
+    <string name="settings_saved_signins_lead_fill">tafがあなたのChromeでまさにそのサイトのサインインに達したら、指紋または顔でスマートフォンから入力できます。tafがこの一覧を見ることはありません。</string>
+    <string name="settings_saved_signins_lead_short">このスマートフォンのみ。tafがこの一覧を見ることはありません。</string>
+    <string name="settings_saved_signins_none">保存したサインイン情報はまだありません。</string>
+    <string name="settings_saved_signins_password">パスワード</string>
+    <string name="settings_saved_signins_password_hint">保存後は二度と表示されず、入力にのみ使われます。</string>
+    <string name="settings_saved_signins_prompt">このサインイン情報を保存</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s用、このスマートフォンのみ</string>
+    <string name="settings_saved_signins_remove">削除</string>
+    <string name="settings_saved_signins_remove_body">tafはこのスマートフォンから入力できなくなります。もう一度保存することもできます。</string>
+    <string name="settings_saved_signins_remove_title">%1$sのサインイン情報を削除しますか？</string>
+    <string name="settings_saved_signins_save">保存</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">%1$s件保存済み</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$sに保存</string>
+    <string name="settings_saved_signins_site">サイト</string>
+    <string name="settings_saved_signins_site_hint">%1$sのみ。%2$sやその他のアドレスは対象外です。</string>
+    <string name="settings_saved_signins_site_invalid">このスマートフォンで入力できるサイトではありません。Chromeに表示されているとおりにアドレスを入力してください。</string>
+    <string name="settings_saved_signins_site_replaces">%1$sのサインイン情報はすでに保存されています。これを保存すると置き換わります。</string>
+    <string name="settings_saved_signins_title">保存したサインイン情報</string>
+    <string name="settings_saved_signins_username">ユーザー名またはメール</string>
     <string name="settings_search_time_zones">タイムゾーンを検索</string>
     <string name="settings_show_suggestions">提案を表示</string>
     <string name="settings_sign_in_again_confirm_body_device">この%1$sはまずKIFFからサインアウトし、その後ブラウザでもう一度サインインします。</string>
