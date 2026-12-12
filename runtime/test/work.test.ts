@@ -164,24 +164,24 @@ describe("a capped run never reads Done, on the work page, the request page or t
   it("reads Done only when every call it made was sent, by its calls' records", () => {
     // A Chrome run that opened and read a site's start page, then had two article opens refused.
     const some = run({ stop: "answered", tally: { browse_open_4vxj: { sent: 1, refused: 2 }, browse_read_4vxj: { sent: 1 } } });
-    expect(requestOf(some, "UTC", NOW)).toMatchObject({ state: "done", line: "Ended at 11:05 · 2 steps didn't go through" });
-    expect(requestDetail(some, [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Ended at 11:05 · 2 steps didn't go through", state: "failed" });
-    expect(summaryOf([some], false, "UTC", NOW).line).toBe("Ended at 11:05 · 2 steps didn't go through");
+    expect(requestOf(some, "UTC", NOW)).toMatchObject({ state: "done", line: "Ended at 11:05 · 2 actions didn't go through" });
+    expect(requestDetail(some, [], [], "UTC", NOW).steps.at(-1)).toEqual({ label: "Ended at 11:05 · 2 actions didn't go through", state: "failed" });
+    expect(summaryOf([some], false, "UTC", NOW).line).toBe("Ended at 11:05 · 2 actions didn't go through");
     expect(workOf([some], "UTC", NOW, []).counts).toMatchObject({ done: 1, stopped: 0 });
     // Failed and held count as not sent, the same as refused, in the singular for one.
-    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 3, failed: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step didn't go through");
-    expect(requestOf(run({ stop: "answered", tally: { refund: { sent: 2, held: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step didn't go through");
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 3, failed: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 action didn't go through");
+    expect(requestOf(run({ stop: "answered", tally: { refund: { sent: 2, held: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 action didn't go through");
     // None sent at all, refused, failed or only held.
     expect(requestOf(run({ stop: "answered", tally: { browse_open_4vxj: { refused: 2 }, browse_read_4vxj: { failed: 1 } } }), "UTC", NOW).line)
-      .toBe("Ended at 11:05 · none of its steps went through");
-    expect(requestOf(run({ stop: "answered", tally: { refund: { held: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · none of its steps went through");
+      .toBe("Ended at 11:05 · none of its actions went through");
+    expect(requestOf(run({ stop: "answered", tally: { refund: { held: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · none of its actions went through");
     // A call whose answer never came is never done, and never "didn't go through": its outcome isn't known.
-    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 4, unknown: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 step's outcome isn't known");
-    expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its steps' outcomes aren't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { sent: 4, unknown: 1 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · 1 action's outcome isn't known");
+    expect(requestOf(run({ stop: "answered", tally: { send: { unknown: 2 } } }), "UTC", NOW).line).toBe("Ended at 11:05 · its actions' outcomes aren't known");
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 1, refused: 1, unknown: 2 } } }), "UTC", NOW).line)
-      .toBe("Ended at 11:05 · 1 step didn't go through · 2 steps' outcomes aren't known");
+      .toBe("Ended at 11:05 · 1 action didn't go through · 2 actions' outcomes aren't known");
     expect(requestOf(run({ stop: "answered", tally: { send: { refused: 1, unknown: 1 } } }), "UTC", NOW).line)
-      .toBe("Ended at 11:05 · 1 step didn't go through · 1 step's outcome isn't known");
+      .toBe("Ended at 11:05 · 1 action didn't go through · 1 action's outcome isn't known");
     // Every call sent, or no tally at all: Done, as before.
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 3 } } }), "UTC", NOW).line).toBe("Done at 11:05");
     expect(requestOf(run({ stop: "answered", tally: { send: { sent: 1, refused: 0, failed: 0, held: 0, unknown: 0 } } }), "UTC", NOW).line).toBe("Done at 11:05");
@@ -196,17 +196,17 @@ describe("a capped run never reads Done, on the work page, the request page or t
     expect(summaryOf([run({ stop: "answered", tally: { send: { sent: 2 } } })], false, "UTC", NOW).line).toBe("Last done at 11:05");
   });
 
-  it("says what happened to its steps in the person's language, with its plural forms", () => {
+  it("says what happened to its actions in the person's language, with its plural forms", () => {
     const two = run({ stop: "answered", tally: { send: { sent: 1, refused: 2 } } });
     const five = run({ stop: "answered", tally: { send: { sent: 1, refused: 5 } } });
     const none = run({ stop: "answered", tally: { send: { refused: 1 } } });
     const unk = run({ stop: "answered", tally: { send: { sent: 1, unknown: 2 } } });
     const at = (r: ReturnType<typeof run>, lang: Parameters<typeof requestOf>[6]) => requestOf(r, "UTC", NOW, [], undefined, [], lang).line;
-    expect(at(two, "fr")).toBe("Fin à 11:05 · 2 étapes n'ont pas abouti");
-    expect(at(two, "pl")).toMatch(/ · 2 kroki się nie powiodły$/);
-    expect(at(five, "pl")).toMatch(/ · 5 kroków się nie powiodło$/);
-    expect(at(five, "cs")).toMatch(/ · 5 kroků se nepovedlo$/);
-    expect(at(two, "sl")).toMatch(/ · 2 koraka nista uspela$/);
+    expect(at(two, "fr")).toBe("Fin à 11:05 · 2 actions n'ont pas abouti");
+    expect(at(two, "pl")).toMatch(/ · 2 akcje się nie powiodły$/);
+    expect(at(five, "pl")).toMatch(/ · 5 akcji się nie powiodło$/);
+    expect(at(five, "cs")).toMatch(/ · 5 akcí se nepovedlo$/);
+    expect(at(two, "sl")).toMatch(/ · 2 dejanji nista uspeli$/);
     for (const lang of ["de", "es", "ja", "zh-Hant", "pt-BR", "ko", "tr"] as const) {
       const done = at(run({ stop: "answered" }), lang);
       for (const r of [two, none, unk]) expect(at(r, lang)).not.toBe(done);
