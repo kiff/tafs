@@ -1198,6 +1198,15 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. The
   taf then reads the page as it is, or hands it over.
 
+  **A form the page won't take** (`form_invalid`): before a click on a form's submit button, or an Enter typed into one of
+  its fields, the page reads each of the form's fields' own `validity`, as the browser's submit does, with no event fired. A
+  field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met)
+  refuses the act as `form_invalid`, and nothing is sent. Without it the browser stopped the submit itself and the act came
+  back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
+  asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
+  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,
+  and a message the page's own script set on that field doesn't.
+
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
