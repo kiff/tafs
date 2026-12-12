@@ -127,12 +127,12 @@ def build_name(manifest_bytes):
 
 
 # The marks a builds-list line carries after the version, in this order: each is on when production's config.js says so.
-MARKS = ("screenshots", "look")
+MARKS = ("screenshots", "look", "full")
 
 
 def marks(root=ROOT):
-    """The marks of this build, from production's settings in src/config.js (`screenshots: true`, `look: true`): what planque
-    reads from its builds list to know which pictures a build takes. A flag that isn't written `true` or `false` is refused,
+    """The marks of this build, from production's settings in src/config.js (`screenshots: true`, `look: true`, `full: true`):
+    what planque reads from its builds list to know which pictures a build takes, and whether it runs a full-scope grant. A flag that isn't written `true` or `false` is refused,
     so a build never ships with a mark nobody read."""
     text = (root / "src" / "config.js").read_text(encoding="utf-8")
     block = re.search(r"\n  production: \{\n(.*?)\n  \},", text, re.S)
