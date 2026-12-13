@@ -1,1 +1,0 @@
-- iPad: a call's voice is raised to a louder speech level than on a phone, under the same limiter. [Voice](docs/voice.md)

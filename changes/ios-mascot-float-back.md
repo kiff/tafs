@@ -1,1 +1,0 @@
-- iPhone and iPad: the mascot floats and breathes with its rings again, as before the body motion; the body's own motion is drawn only where tafs cloud serves `rich`. [Brand](docs/ios-app.md)

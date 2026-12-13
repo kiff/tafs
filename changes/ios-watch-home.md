@@ -1,1 +1,0 @@
-- Apple Watch: with Talk on, Coach's home lists your pinned tafs first, each with Talk, or the tafs you talked to lately; Pin and Unpin are on a taf's page, kept on the watch only. Talk stays off on the Apple Watch until a call has worked on a real watch. [Watch app](docs/watch-app.md#talk-first-behind-watchtalkswitch)

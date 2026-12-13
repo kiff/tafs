@@ -1,1 +1,0 @@
-- iPhone and iPad: Download my data tapped with no connection says it didn't reach the server, not that the data couldn't be prepared. [Your data](docs/ios-app.md)
