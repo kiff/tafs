@@ -546,6 +546,10 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setActive(true)
             self.onPCM = onPCM
             counts = VoiceMicCounts()
+            #if os(iOS) && !targetEnvironment(macCatalyst)
+            // The iPad's speaker plays a voice quieter at the same step: a louder speech level, under the same limiter.
+            if UIDevice.current.userInterfaceIdiom == .pad { loudness.aim = VoiceLoudness.padTarget }
+            #endif
             engine.attach(player)
             guard capture(processed: processed) else {
                 stop()
@@ -763,6 +767,11 @@ final class PhoneVoiceAudio: VoiceAudio {
 struct VoiceLoudness {
     /// −16 dBFS: the speech level the voice is raised toward.
     static let target: Float = 0.1585
+    /// −13 dBFS on an iPad, whose speaker plays a voice quieter than a phone's at the same step:
+    /// the same limiter holds its peaks under −1 dBFS.
+    static let padTarget: Float = 0.2239
+    /// This call's speech level: `target`, or `padTarget` on an iPad.
+    var aim: Float = VoiceLoudness.target
     /// +12 dB: the most it's raised.
     static let maxGain: Float = 3.981
     /// −3 dBFS: below it the limiter changes nothing.
@@ -784,7 +793,7 @@ struct VoiceLoudness {
     /// What the next frame is multiplied by, from 1 (0 dB) to `maxGain`.
     var gain: Float {
         guard let level, level > 0 else { return 1 }
-        return min(max(Self.target / level, 1), Self.maxGain)
+        return min(max(aim / level, 1), Self.maxGain)
     }
 
     mutating func apply(_ samples: UnsafeMutablePointer<Float>, count: Int) {

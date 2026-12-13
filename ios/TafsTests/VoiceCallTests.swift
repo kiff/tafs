@@ -743,6 +743,22 @@ final class VoiceCallTests: XCTestCase {
     /// The taf's voice on a speaker (the owner's iPad, 11 Dec: about 4 where YouTube is 10): quiet speech is raised toward
     /// −16 dBFS by at most +12 dB, a voice already loud enough is never lowered, nothing ever passes −1 dBFS, a pause
     /// doesn't move the gain, and the call's counts say the voice's level as it came and as it played.
+    /// On an iPad the voice is raised toward −13 dBFS RMS, not −16, by the same +12 dB at most, under the same −1 dBFS limiter:
+    /// a quiet voice comes out louder, and nothing passes the ceiling.
+    func testAnIPadRaisesTheVoiceToALouderLevelUnderTheSameLimiter() {
+        var phone = VoiceLoudness(), pad = VoiceLoudness()
+        pad.aim = VoiceLoudness.padTarget
+        var a = [Float](repeating: 0.05, count: 480), b = a
+        for _ in 0..<40 {
+            a = [Float](repeating: 0.05, count: 480); b = a
+            a.withUnsafeMutableBufferPointer { phone.apply($0.baseAddress!, count: 480) }
+            b.withUnsafeMutableBufferPointer { pad.apply($0.baseAddress!, count: 480) }
+        }
+        XCTAssertGreaterThan(pad.gain, phone.gain, "louder on the iPad")
+        XCTAssertLessThanOrEqual(pad.gain, VoiceLoudness.maxGain)
+        XCTAssertLessThanOrEqual(b.map(abs).max() ?? 0, VoiceLoudness.ceiling + 0.0001, "never past the ceiling")
+    }
+
     func testTheVoiceIsRaisedToASpeakersLevelAndNeverClips() {
         func frame(_ amplitude: Float, _ n: Int = 2400) -> [Float] {
             (0..<n).map { amplitude * Float(sin(Double($0) * 2 * .pi * 220 / 24_000)) }
