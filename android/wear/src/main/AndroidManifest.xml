@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- A watch app: Play offers it to Wear OS watches only. -->
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <!-- Ask tafs: the watch's own speech recognizer turns words into text on the watch; only the text goes to the phone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Talk from the wrist (docs/watch-wear.md, Talk): the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile
+         data or through the phone's, with the one ticket the phone started the call with. Nothing else of the watch's goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- A result's notification, on the watch (Wear OS 4 and later ask for it). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- The recognizer and text-to-speech the watch has, which Android 11 and later hide from an app that doesn't name them. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".WatchApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault">
+        <!-- Not standalone: the watch needs the phone app, which holds the session and the keys (docs/watch-wear.md). -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="false" />
+
+        <activity
+            android:name=".WatchActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- An ask's new state, from the phone only (WatchLink.ASK_RESULT, docs/watch-wear.md). -->
+        <service
+            android:name=".AskResultService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:path="/tafs/watch/v1/ask-result" />
+            </intent-filter>
+            <!-- What the phone keeps for the watch (WatchLink.KEPT): an ask's new state, the Inbox's marks; with the app closed too. -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:pathPrefix="/tafs/watch/v1/kept/" />
+            </intent-filter>
+        </service>
+
+        <!-- The tile: Needs you's count, only while the watch is unlocked (docs/watch-wear.md). -->
+        <service
+            android:name=".NeedsYouTileService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_launcher_foreground" />
+        </service>
+
+        <!-- Ask tafs on the watch face (docs/watch-wear.md): a microphone that opens the app listening, and nothing else. -->
+        <service
+            android:name=".AskComplicationService"
+            android:exported="true"
+            android:icon="@drawable/ic_mic"
+            android:label="@string/watch_ask"
+            android:permission="com.google.android.wearable.permission.BIND_COMPLICATION_PROVIDER">
+            <intent-filter>
+                <action android:name="android.support.wearable.complications.ACTION_COMPLICATION_UPDATE_REQUEST" />
+            </intent-filter>
+            <meta-data
+                android:name="android.support.wearable.complications.SUPPORTED_TYPES"
+                android:value="SHORT_TEXT,MONOCHROMATIC_IMAGE,SMALL_IMAGE" />
+            <meta-data
+                android:name="android.support.wearable.complications.UPDATE_PERIOD_SECONDS"
+                android:value="0" />
+        </service>
+    </application>
+
+</manifest>
