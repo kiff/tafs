@@ -58,6 +58,8 @@ export class Steps {
   private apps = new Map<string, string>(); // grant id → the app's name as planque answered it ("Google Sheets")
   private keyApps = new Set<string>(); // apps planque's answers this run listed with a key path (how: key), folded
   private keyRequests = new Set<string>(); // call ids of connection requests by a key (api)
+  private newConnections = new Set<string>(); // call ids of `request` calls: each asks for a connection of its own
+  private connectedKeys = new Set<string>(); // grant ids this run's answers showed signed in or connected
 
   constructor(private readonly titles: ToolTitles = new Map(), private readonly lang: Lang = "en") {}
 
@@ -87,6 +89,7 @@ export class Steps {
         const asked = reuse ? ofGrant(reuse) : entry ? this.entryNames.get(entrySlug(entry)) ?? "" : vendorName(i.server ?? api);
         if (callID) this.connections.set(callID, i.action === "request" ? asked : grant);
         if (callID && i.action === "read") this.reads.add(callID);
+        if (callID && i.action === "request") this.newConnections.add(callID);
         const target = i.action === "request" ? i.server ?? api ?? entry ?? reuse : i.grant;
         // Setting a grant's tools that went through is Coach's corrected ask for that grant, whatever planque answers
         // (pending: the owner's approval comes next): an earlier refused tools call on it is past (14 Nov, 13:13 UTC:
@@ -210,6 +213,34 @@ export class Steps {
     const key = this.targets.get(callID);
     if (!vendor && !key) return undefined;
     return { vendor, ...(key ? { key } : {}) };
+  }
+
+  /**
+   * Keeps the grants an answer that showed them signed in or connected (connectedBy) names: the call's own grant, and any
+   * grant id in its answer (a request's new grant), so a later refusal of a call on one of them isn't said as a connection
+   * that failed (connectedBefore). By grant, never by the app's name: a second grant of the same app hasn't signed in.
+   */
+  markConnected(c: { key?: string }, text: unknown): void {
+    if (c.key && /^grt_/.test(c.key)) this.connectedKeys.add(c.key);
+    const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
+    for (const g of said.match(/\bgrt_[A-Za-z0-9_-]{6,64}\b/g) ?? []) this.connectedKeys.add(g);
+  }
+
+  /**
+   * Whether a refused connection call on a grant (its status, tools, catalog or a read; never a request) is on an app this run's
+   * answers already showed signed in or connected, and its refusal
+   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft, Coach's
+   * reads not set up). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
+   * test, 5 Dec: "Coach couldn't connect" after a good sign-in): the call ends not made, and its reason is kept for Coach,
+   * which tries again or says what happened.
+   */
+  connectedBefore(callID: unknown, text?: unknown, code?: unknown): boolean {
+    // A request, a reuse of a connected grant's sign-in included, asks for a connection of its own: its refusal is the person's.
+    if (typeof callID !== "string" || !this.connections.has(callID) || this.newConnections.has(callID)) return false;
+    const key = this.targets.get(callID);
+    if (key === undefined || !this.connectedKeys.has(key) || this.readsNotSetUp(callID, text)) return false;
+    const kind = refusalKind(text, code);
+    return kind !== "cant" && kind !== "not_served" && kind !== "draft";
   }
 
   /** What a connection request was for, once it went through: earlier refusals for the same are past. */

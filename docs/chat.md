@@ -376,7 +376,12 @@ again, it stays in the list. A connection call the connection server refused for
 wrote it (its order, "read the catalog before…", or its shape, "reusing … takes agent, agent_name and
 tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
-`not_made`).
+`not_made`). So does a call on a grant (its status, tools, catalog or a read) refused after an answer in
+the same run showed that grant `signed_in`, `listed` or `connected`, unless its refusal is one whose line is true after a
+sign-in (the app doesn't allow it, tafs doesn't do the step, a draft, Coach's reads not set up): "Coach couldn't connect"
+and "sign in again" never stand under a sign-in that worked, and Coach, which reads the reason, tries again or says what
+happened (`Steps.connectedBefore`). It's by the grant, never the app's name, so a second grant of the same app that never
+signed in still shows its refusal, and a request, a reuse of a signed-in grant included, asks for a connection of its own.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
