@@ -763,6 +763,27 @@ describe("tafs cloud", () => {
     expect(JSON.parse(r.body).requests[0].credits).toEqual({ credits: 34, counted: true, words: "34 credits" });
   });
 
+  it("puts each run's credits line on Its runs as on the work page, a door's run's included", async () => {
+    const w = world();
+    await w.agents.api.startRun("t_acme", RAE, "a door's message", { requester: { kind: "door" as const, id: "door_1" } });
+    const id = w.agents.runs[0]!.id;
+    const deps = depsOf(w);
+    const fetch = (async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === "/v1/me/usage/credits/runs") {
+        return new Response(JSON.stringify({ items: [{ run: id, trigger: "door", ended: "2026-10-29T09:59:00Z", counted: true, credits: 25, refused: 0, declined: 0 }] }), { status: 200 });
+      }
+      return deps.fetch!(url, init);
+    }) as Deps["fetch"];
+    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work/runs`, rawQueryString: "limit=20", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...deps, fetch });
+    expect(page.statusCode).toBe(200);
+    expect(JSON.parse(page.body).requests[0].credits).toEqual({ credits: 25, counted: true, words: "25 credits" });
+    // A credits read that fails leaves the line out, never the page.
+    const down = (async (url: string, init?: RequestInit) => new URL(url).pathname === "/v1/me/usage/credits/runs" ? new Response("", { status: 503 }) : deps.fetch!(url, init)) as Deps["fetch"];
+    const without = await handle({ rawPath: `/v1/tafs/${RAE}/work/runs`, rawQueryString: "limit=20", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...deps, fetch: down });
+    expect(without.statusCode).toBe(200);
+    expect(JSON.parse(without.body).requests[0].credits).toBeUndefined();
+  });
+
   it("lists the follow-ups a taf set itself on its dial, and removes one, only of that taf", async () => {
     const w = world();
     const fu = { id: "fu-1", agent: RAE, cron: "", input: "Check it again", enabled: true, kind: "once" as const, at: "2099-01-01T09:00:00Z", follow_up: true };
