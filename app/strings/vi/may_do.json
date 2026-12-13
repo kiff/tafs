@@ -38,6 +38,7 @@
     "other": "{count} công cụ KIFF chưa biết"
   },
   "may_do.kind.unknown_why": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. {app} đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy.",
+  "may_do.kind.unknown_why_phone": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. {app} đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy khi phê duyệt trên điện thoại hoặc iPad.",
   "may_do.kind.unknown_why_write": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần.",
   "may_do.kind.you_changed": "bạn đã đổi",
   "may_do.kind.you_said_reads": "bạn nói nó chỉ đọc",

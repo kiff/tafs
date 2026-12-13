@@ -39,6 +39,7 @@
     "other": "{count} Tools, die KIFF nicht kennt"
   },
   "may_do.kind.unknown_why": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal. {app} kennzeichnet es als schreibgeschützt: Wenn es nur liest, kannst du das angeben.",
+  "may_do.kind.unknown_why_phone": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal. {app} kennzeichnet es als schreibgeschützt: Wenn es nur liest, kannst du das angeben, wenn du auf deinem Handy oder iPad genehmigst.",
   "may_do.kind.unknown_why_write": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal.",
   "may_do.kind.you_changed": "von dir geändert",
   "may_do.kind.you_said_reads": "laut dir nur lesend",

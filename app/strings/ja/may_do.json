@@ -38,6 +38,7 @@
     "other": "KIFFが把握していないツール{count}件"
   },
   "may_do.kind.unknown_why": "KIFFはこのツールの動作を把握していないため、毎回確認します。{app}では読み取り専用とされています。読み取りのみなら、そう指定できます。",
+  "may_do.kind.unknown_why_phone": "KIFFはこのツールの動作を把握していないため、毎回確認します。{app}では読み取り専用とされています。読み取りのみなら、スマートフォンかiPadで承認するときにそう指定できます。",
   "may_do.kind.unknown_why_write": "KIFFはこのツールの動作を把握していないため、毎回確認します。",
   "may_do.kind.you_changed": "あなたが変更",
   "may_do.kind.you_said_reads": "あなたが読み取りのみと指定",

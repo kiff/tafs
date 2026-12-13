@@ -39,6 +39,7 @@
     "other": "{count} tööriista, mida KIFF ei tunne"
   },
   "may_do.kind.unknown_why": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. {app} märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda.",
+  "may_do.kind.unknown_why_phone": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. {app} märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda, kui kinnitad telefonis või iPadis.",
   "may_do.kind.unknown_why_write": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord.",
   "may_do.kind.you_changed": "sina muutsid",
   "may_do.kind.you_said_reads": "sina ütlesid, et ainult loeb",

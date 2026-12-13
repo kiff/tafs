@@ -2162,6 +2162,7 @@
         <item quantity="other">%1$s أداة لا يعرفها KIFF</item>
     </plurals>
     <string name="may_do_kind_unknown_why">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$s بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك.</string>
+    <string name="may_do_kind_unknown_why_phone">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$s بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك عند الموافقة على هاتفك أو iPad.</string>
     <string name="may_do_kind_unknown_why_write">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة.</string>
     <string name="may_do_kind_you_changed">أنت غيّرته</string>
     <string name="may_do_kind_you_said_reads">قلت إنها تقرأ فقط</string>

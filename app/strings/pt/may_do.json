@@ -39,6 +39,7 @@
     "other": "{count} ferramentas que o KIFF não conhece"
   },
   "may_do.kind.unknown_why": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez. {app} marca-a como só de leitura: se ela só lê, pode dizê-lo.",
+  "may_do.kind.unknown_why_phone": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez. {app} marca-a como só de leitura: se ela só lê, pode dizê-lo quando aprovar no telemóvel ou no iPad.",
   "may_do.kind.unknown_why_write": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez.",
   "may_do.kind.you_changed": "alterado por si",
   "may_do.kind.you_said_reads": "disse que só lê",

@@ -39,6 +39,7 @@
     "other": "{count} mjete që KIFF nuk i njeh"
   },
   "may_do.kind.unknown_why": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë. {app} e shënon si vetëm për lexim: nëse vetëm lexon, mund ta thoni.",
+  "may_do.kind.unknown_why_phone": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë. {app} e shënon si vetëm për lexim: nëse vetëm lexon, mund ta thoni kur miratoni në telefonin ose iPad-in tuaj.",
   "may_do.kind.unknown_why_write": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë.",
   "may_do.kind.you_changed": "e ndryshuat ju",
   "may_do.kind.you_said_reads": "thatë se vetëm lexon",

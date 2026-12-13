@@ -1894,6 +1894,7 @@
         <item quantity="other">KIFF-in tanımadığı %1$s alət</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. %1$s onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, bunu bildirə bilərsiniz.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. %1$s onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, telefonunuzda və ya iPad-də təsdiq edərkən bunu bildirə bilərsiniz.</string>
     <string name="may_do_kind_unknown_why_write">KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur.</string>
     <string name="may_do_kind_you_changed">siz dəyişdiniz</string>
     <string name="may_do_kind_you_said_reads">yalnız oxuduğunu bildirdiniz</string>

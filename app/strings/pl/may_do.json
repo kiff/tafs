@@ -41,6 +41,7 @@
     "other": "{count} narzędzia, których KIFF nie zna"
   },
   "may_do.kind.unknown_why": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem. {app} oznacza je jako tylko do odczytu: jeśli tylko odczytuje, możesz to wskazać.",
+  "may_do.kind.unknown_why_phone": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem. {app} oznacza je jako tylko do odczytu: jeśli tylko odczytuje, możesz to wskazać, gdy zatwierdzasz na telefonie lub iPadzie.",
   "may_do.kind.unknown_why_write": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem.",
   "may_do.kind.you_changed": "zmienione przez Ciebie",
   "may_do.kind.you_said_reads": "według Ciebie tylko odczytuje",
