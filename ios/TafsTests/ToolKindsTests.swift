@@ -55,6 +55,10 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(Words.MayDo.Kind.unknownCount(count: 2), "2 tools KIFF doesn't know")
         XCTAssertTrue(rows[0].mayBeSaidToRead)
         XCTAssertFalse(rows[1].mayBeSaidToRead, "off a read floor: no It only reads")
+        // A read class on a read floor that KIFF doesn't know: not known, but nothing stricter to say, so no It only reads.
+        let readClass = ToolKinds.rows(try cards(#"{"action":"wiki.count","title":"Count pages","tool_class":"read","kind_floor":"read","kind_unknown":true}"#))
+        XCTAssertEqual(readClass.first?.sureness, .unknown)
+        XCTAssertEqual(readClass.first?.mayBeSaidToRead, false)
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Text(row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite)"))
