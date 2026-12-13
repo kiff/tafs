@@ -152,7 +152,7 @@ export const ro: Words = {
   approval_items_not_ready: "Acest Card ar permite tafului să păstreze elemente, dar instrumentele pentru elemente ale contului dvs. nu sunt încă gata. Nu s-a aprobat nimic.",
   approval_item_cards: "Cardurile pentru elemente din această ciornă nu sunt cum le dă tafs cloud. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_stray: (tool: string) => `Acest Card ar lăsa tafului și instrumentul „${tool}”, pe care nu îl oferă nicio conexiune a lui. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
-  approval_kind_lowered: (tool: string) => `Acest Card ar lăsa „${tool}” să vă întrebe mai rar decât stabilește KIFF. Doar dumneavoastră puteți reduce asta, pe telefon. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_kind_lowered: (tool: string) => `Acest Card ar lăsa „${tool}” să vă întrebe mai rar decât stabilește KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_browse_act_opens: (tool: string) => `Acest Card nu ar spune că „${tool}” vă întreabă pe telefon înainte de fiecare completare sau clic, așa cum face KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_no_card: "Această ciornă de Card nu are niciun Card, așa că nu acoperă niciun instrument al tafului. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_registered_name: (asked: string, given: string) => `Acest Card numește „${asked}”, dar conexiunea îi dă tafului acest instrument ca „${given}”. Nu s-a aprobat nimic. Coach îl redactează din nou.`,

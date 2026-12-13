@@ -152,7 +152,7 @@ export const zhHant: Words = {
   approval_items_not_ready: "此 Card 會讓 taf 保存項目，但您帳號的項目工具尚未就緒。未核准任何內容。",
   approval_item_cards: "此草稿中的項目 Card 與 tafs cloud 提供的不同。未核准任何內容。Coach 會重新擬定。",
   approval_stray: (tool: string) => `此 Card 也會讓 taf 使用「${tool}」工具，而它的任何連線都不提供該工具。未核准任何內容。Coach 會重新擬定。`,
-  approval_kind_lowered: (tool: string) => `此 Card 會讓「${tool}」詢問你的次數少於 KIFF 設定的程度。只有你能在手機上降低這一點。未核准任何內容。Coach 會重新擬定。`,
+  approval_kind_lowered: (tool: string) => `此 Card 會讓「${tool}」詢問你的次數少於 KIFF 設定的程度。未核准任何內容。Coach 會重新擬定。`,
   approval_browse_act_opens: (tool: string) => `此 Card 不會說明「${tool}」在每次填寫或點按前都會在你的手機上詢問你，而 KIFF 會這樣做。未核准任何內容。Coach 會重新擬定。`,
   approval_no_card: "此 Card 草稿沒有 Card，因此不涵蓋 taf 的任何工具。未核准任何內容。Coach 會重新擬定。",
   approval_registered_name: (asked: string, given: string) => `此 Card 指名「${asked}」，但連線提供給 taf 的該工具名稱是「${given}」。未核准任何內容。Coach 會重新擬定。`,

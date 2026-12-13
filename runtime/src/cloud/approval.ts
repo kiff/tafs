@@ -225,7 +225,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
-  if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind: only the owner does, on the phone. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
+  if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
   // without its Cards, or Cards in force that can't be read, isn't signed on trust.

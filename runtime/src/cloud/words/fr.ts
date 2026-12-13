@@ -158,7 +158,7 @@ export const fr: Words = {
   approval_items_not_ready: "Cette Card permettrait au taf de garder des éléments, mais les outils d'éléments de votre compte ne sont pas encore prêts. Rien n'a été approuvé.",
   approval_item_cards: "Les Cards d'éléments de ce brouillon ne sont pas telles que tafs cloud les donne. Rien n'a été approuvé. Coach le rédige à nouveau.",
   approval_stray: (tool: string) => `Cette Card permettrait aussi au taf d'utiliser « ${tool} », qu'aucune de ses connexions ne lui donne. Rien n'a été approuvé. Coach la rédige à nouveau.`,
-  approval_kind_lowered: (tool: string) => `Cette Card laisserait « ${tool} » vous demander moins que ce que prévoit KIFF. Il n'y a que vous qui puissiez l'abaisser, sur votre téléphone. Rien n'a été approuvé. Coach la rédige à nouveau.`,
+  approval_kind_lowered: (tool: string) => `Cette Card laisserait « ${tool} » vous demander moins que ce que prévoit KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_browse_act_opens: (tool: string) => `Cette Card ne dirait pas que « ${tool} » vous demande sur votre téléphone avant chaque saisie ou clic, comme le fait KIFF. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_no_card: `Ce brouillon ne contient aucune Card : il ne couvre aucun outil du taf. Rien n'a été approuvé. Coach le rédige à nouveau.`,
   approval_registered_name: (asked: string, given: string) => `Cette Card nomme « ${asked} », mais la connexion donne cet outil au taf sous le nom « ${given} ». Rien n'a été approuvé. Coach la rédige à nouveau.`,

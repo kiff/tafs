@@ -997,7 +997,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("browse_open_4vxj", "stray");
   });
 
-  it("never signs a draft that lowers a tool's kind below its class: only the owner lowers one, on the phone", async () => {
+  it("never signs a draft that lowers a tool's kind below its class", async () => {
     const s = services();
     const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
       { tool: "browse_act", name: "browse_act_4vxj", title: "Fill in and click on a page" }, { tool: "browse_pay", name: "browse_pay_4vxj", title: "Pay" }];

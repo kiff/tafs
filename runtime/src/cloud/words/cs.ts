@@ -152,7 +152,7 @@ export const cs: Words = {
   approval_items_not_ready: "Tato Card by tafu dovolila ukládat položky, ale nástroje pro položky ve vašem účtu ještě nejsou připravené. Nic nebylo schváleno.",
   approval_item_cards: "Card pro položky v tomto návrhu nejsou takové, jaké je dává tafs cloud. Nic nebylo schváleno. Coach návrh připraví znovu.",
   approval_stray: (tool: string) => `Tato Card by tafu povolila i nástroj „${tool}“, který nedává žádné jeho připojení. Nic nebylo schváleno. Coach ji připraví znovu.`,
-  approval_kind_lowered: (tool: string) => `Tato Card by „${tool}“ dovolila ptát se vás méně, než určuje KIFF. Snížit to můžete jen vy, na svém telefonu. Nic nebylo schváleno. Coach ji připraví znovu.`,
+  approval_kind_lowered: (tool: string) => `Tato Card by „${tool}“ dovolila ptát se vás méně, než určuje KIFF. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_browse_act_opens: (tool: string) => `Tato Card by neříkala, že se „${tool}“ před každým vyplněním nebo kliknutím ptá na vašem telefonu, jak to dělá KIFF. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_no_card: "Tento návrh Card žádnou Card neobsahuje, takže nepokrývá žádný nástroj tafu. Nic nebylo schváleno. Coach ji připraví znovu.",
   approval_registered_name: (asked: string, given: string) => `Tato Card jmenuje „${asked}“, ale připojení dává tafu tento nástroj jako „${given}“. Nic nebylo schváleno. Coach ji připraví znovu.`,
