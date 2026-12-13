@@ -1,6 +1,7 @@
 {
   "car.approve_on_phone": "{taf} está esperando por você: {kind}. Aprove no celular quando tiver estacionado.",
   "car.doing": "Fazendo",
+  "car.kind_delete": "uma exclusão",
   "car.kind_request": "uma solicitação",
   "car.needs_you": "Precisa de você",
   "car.nothing_waits": "Nada precisa de você",

@@ -5,6 +5,7 @@
   "car.kind_access": "存取權變更",
   "car.kind_cancellation": "取消",
   "car.kind_change": "變更",
+  "car.kind_delete": "刪除",
   "car.kind_payment": "付款",
   "car.kind_refund": "退款",
   "car.kind_reply": "回覆",

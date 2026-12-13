@@ -5,6 +5,7 @@
   "car.kind_access": "un canvi d'accés",
   "car.kind_cancellation": "una cancel·lació",
   "car.kind_change": "un canvi",
+  "car.kind_delete": "una supressió",
   "car.kind_payment": "un pagament",
   "car.kind_refund": "un reemborsament",
   "car.kind_reply": "una resposta",

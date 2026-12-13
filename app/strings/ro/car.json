@@ -5,6 +5,7 @@
   "car.kind_access": "o modificare a accesului",
   "car.kind_cancellation": "o anulare",
   "car.kind_change": "o modificare",
+  "car.kind_delete": "o ștergere",
   "car.kind_payment": "o plată",
   "car.kind_refund": "o rambursare",
   "car.kind_reply": "un răspuns",

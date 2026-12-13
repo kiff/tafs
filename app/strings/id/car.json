@@ -5,6 +5,7 @@
   "car.kind_access": "perubahan akses",
   "car.kind_cancellation": "pembatalan",
   "car.kind_change": "perubahan",
+  "car.kind_delete": "penghapusan",
   "car.kind_payment": "pembayaran",
   "car.kind_refund": "pengembalian dana",
   "car.kind_reply": "balasan",

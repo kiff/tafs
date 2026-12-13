@@ -5,6 +5,7 @@
   "car.kind_access": "een toegangswijziging",
   "car.kind_cancellation": "een opzegging",
   "car.kind_change": "een wijziging",
+  "car.kind_delete": "een verwijdering",
   "car.kind_payment": "een betaling",
   "car.kind_refund": "een terugbetaling",
   "car.kind_reply": "een antwoord",

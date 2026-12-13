@@ -5,6 +5,7 @@
   "car.kind_access": "një ndryshim aksesi",
   "car.kind_cancellation": "një anulim",
   "car.kind_change": "një ndryshim",
+  "car.kind_delete": "një fshirje",
   "car.kind_payment": "një pagesë",
   "car.kind_refund": "një rimbursim",
   "car.kind_reply": "një përgjigje",

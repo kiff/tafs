@@ -5,6 +5,7 @@
   "car.kind_access": "ການປ່ຽນແປງສິດເຂົ້າເຖິງ",
   "car.kind_cancellation": "ການຍົກເລີກ",
   "car.kind_change": "ການປ່ຽນແປງ",
+  "car.kind_delete": "ການລຶບ",
   "car.kind_payment": "ການຈ່າຍເງິນ",
   "car.kind_refund": "ການຄືນເງິນ",
   "car.kind_reply": "ການຕອບກັບ",

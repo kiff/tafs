@@ -5,6 +5,7 @@
   "car.kind_access": "שינוי בהרשאות גישה",
   "car.kind_cancellation": "ביטול",
   "car.kind_change": "שינוי",
+  "car.kind_delete": "מחיקה",
   "car.kind_payment": "תשלום",
   "car.kind_refund": "החזר כספי",
   "car.kind_reply": "תשובה",

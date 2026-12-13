@@ -5,6 +5,7 @@
   "car.kind_access": "zmena prístupu",
   "car.kind_cancellation": "zrušenie",
   "car.kind_change": "zmena",
+  "car.kind_delete": "vymazanie",
   "car.kind_payment": "platba",
   "car.kind_refund": "vrátenie peňazí",
   "car.kind_reply": "odpoveď",

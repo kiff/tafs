@@ -5,6 +5,7 @@
   "car.kind_access": "アクセス権の変更",
   "car.kind_cancellation": "解約",
   "car.kind_change": "変更",
+  "car.kind_delete": "削除",
   "car.kind_payment": "支払い",
   "car.kind_refund": "返金",
   "car.kind_reply": "返信",

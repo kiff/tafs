@@ -5,6 +5,7 @@
   "car.kind_access": "una modifica degli accessi",
   "car.kind_cancellation": "una disdetta",
   "car.kind_change": "una modifica",
+  "car.kind_delete": "un'eliminazione",
   "car.kind_payment": "un pagamento",
   "car.kind_refund": "un rimborso",
   "car.kind_reply": "una risposta",

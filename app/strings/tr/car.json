@@ -5,6 +5,7 @@
   "car.kind_access": "bir erişim değişikliği",
   "car.kind_cancellation": "bir iptal",
   "car.kind_change": "bir değişiklik",
+  "car.kind_delete": "bir silme",
   "car.kind_payment": "bir ödeme",
   "car.kind_refund": "bir para iadesi",
   "car.kind_reply": "bir yanıt",

@@ -5,6 +5,7 @@
   "car.kind_access": "წვდომის ცვლილება",
   "car.kind_cancellation": "გაუქმება",
   "car.kind_change": "ცვლილება",
+  "car.kind_delete": "წაშლა",
   "car.kind_payment": "გადახდა",
   "car.kind_refund": "თანხის დაბრუნება",
   "car.kind_reply": "პასუხი",

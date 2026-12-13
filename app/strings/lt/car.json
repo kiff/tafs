@@ -5,6 +5,7 @@
   "car.kind_access": "prieigos pakeitimas",
   "car.kind_cancellation": "atšaukimas",
   "car.kind_change": "pakeitimas",
+  "car.kind_delete": "ištrynimas",
   "car.kind_payment": "mokėjimas",
   "car.kind_refund": "pinigų grąžinimas",
   "car.kind_reply": "atsakymas",
