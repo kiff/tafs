@@ -516,6 +516,27 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("no such operation");
   });
 
+  it("still shows a paired Chrome that's off when a lookup is refused for it, and takes back declined tools as Coach's to handle", async () => {
+    // A lookup refused with planque's own chrome_offline code is the person's to fix (their Chrome), so it keeps its line;
+    // a refused withdraw (taking back tools the owner declined) signs in nothing and is Coach's to handle.
+    const planque = "Refused by planque: the owner's Chrome isn't connected to planque right now, and planque can't tell why; its tafs side panel says whether it's connected. This step can run once it is. Nothing was sent.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "shop orders" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: planque, is_error: true, state: "forwarded", code: "chrome_offline" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "withdraw", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: nothing to withdraw", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "List yesterday's shop orders" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    const line = "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.";
+    expect(steps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
+      { call_id: "c2", status: "not_made" },
+    ]));
+    expect(r.raw).not.toContain("nothing to withdraw");
+  });
+
   it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
     const w = world();
     w.agents.streamed.push(

@@ -11599,7 +11599,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
     // One refused after this run's answers showed its app signed in or connected isn't a connection that failed either
     // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened. Nor is a refused
-    // lookup (isLookup: a search, a guide, an operation's call), which signs in or connects nothing: unless it's the person's
+    // lookup (isLookup: a search, a guide, a describe, the grants, a withdraw of declined tools), which signs in or connects nothing: unless it's the person's
     // paired Chrome that's off, whose own line follows.
     if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
       keepWhy(id, plain, undefined, undefined, true);

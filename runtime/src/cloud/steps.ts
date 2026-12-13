@@ -268,8 +268,9 @@ export class Steps {
 
   /**
    * Whether a refused planque call is a lookup: an action other than a request, a grant's status, its catalog, its tools or
-   * a read (search, events, guide, describe, withdraw, grants, an operation's call). None of them signs in or connects
-   * an app, and tafs cloud keeps no app or grant for them, so their refusal is Coach's to handle, never the person's:
+   * a read: search, events, guide, describe (a key API's operations), grants, and withdraw (taking back tools the owner
+   * declined). None of them signs in or connects an app, and tafs cloud keeps no app or grant for them, so their refusal
+   * is Coach's to handle, never the person's:
    * "Coach couldn't connect the app yet" and "sign in again" would stand over a connection nothing was wrong with (the
    * Refunds desk test, 13 Dec: three such steps in red after the owner's approval of a reused Stripe sign-in).
    */
