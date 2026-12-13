@@ -423,9 +423,22 @@ export class VoiceCall {
     this.log(on ? "mute:on" : "mute:off");
   }
 
-  /** The app's stop tap: the send in its window is cancelled, or the run is stopped. */
+  /**
+   * The app's stop tap: the voice stops speaking, and the send in its window is cancelled, or the run is stopped. In the
+   * car, where speech doesn't cut the voice off, a tap while it speaks stops only the voice: it's the sure way to quiet
+   * it, and a run at work goes on (the stop button).
+   */
   appStop(): void {
-    if (!this.cancelWindow("tap") && this.run) void this.stopRun("tap");
+    const spoke = this.speaking;
+    if (spoke) {
+      this.log("voice:stop_tap");
+      if (this.responseId) this.d.toVoice(cancelResponse(this.responseId));
+      this.voiceCleared();
+      this.lines = this.lines.filter((l) => !l.moment);
+    }
+    if (this.cancelWindow("tap")) return;
+    if (spoke && this.d.car) return;
+    if (this.run) void this.stopRun("tap");
   }
 
   // ---- Voice Live ----

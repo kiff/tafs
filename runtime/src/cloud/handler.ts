@@ -3431,6 +3431,23 @@ function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): vo
 }
 
 /**
+ * An install the phone's signature didn't carry (versionSigned refused it): logged with its code, codes only, so the
+ * refusal is named in the log, and a switch to it with nothing confirmed ends at once, so the live version runs again.
+ * Left open, the switch held the taf stopped ("Installing version 12 · Your taf doesn't run until it's installed or you
+ * cancel", 13 Dec, KIFF support's desk) until someone pressed Cancel. A switch whose Card the owner confirmed isn't
+ * this one's to end: its Cancel ends it, as before. The refusal itself is answered as it was, with `switch_ended`.
+ */
+async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: number, sw: Switching | undefined, deps: Deps): Promise<never> {
+  const status = err instanceof HTTPError ? err.status : 0;
+  const code = err instanceof HTTPError ? (err.extra as { code?: unknown } | undefined)?.code : undefined;
+  console.log(JSON.stringify({ event: "version_install_refused", taf: taf.id, n, status, ...(typeof code === "string" ? { code } : {}) }));
+  if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || sw.draft) throw err;
+  const ended = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)).catch(() => false);
+  console.log(JSON.stringify({ event: "switch_ended_on_refusal", taf: taf.id, n, ended: ended === true }));
+  throw ended === true ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
+}
+
+/**
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
  * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
@@ -7704,7 +7721,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
       // One with a door was signed already, by the approval key, with its door (doorPairChecked): its signature is used once.
-      if (!pair) await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
+      if (!pair) {
+        await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps)
+          .catch((err: unknown) => installRefused(err, me, taf, n, pending ? sw : undefined, deps));
+      }
     }
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in
