@@ -2159,6 +2159,12 @@ step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension che
 (`protocol.js` `checkFullSites`): another Chrome's, another grant's, v1's label, a kind or a site added, or a pairing's
 carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
 
+**On iPhone and iPad:** a grant on offer as full (`chrome_scope_offered: "full"`) with no site list asks for it. Its approval
+card says what never opens, what opens only where the Card names it, and what still waits for the owner, then lists the
+named sites with their kinds of write; the approve, under Face ID, sends `chrome_scope: "full"` with the v2 signature over
+`chrome_named` (`ChromePairing.fullSignature`). tafs cloud's own approve body can't name the scope: the phone refuses such a
+body. A connection with the full scope lists its named sites on its page, then any other site.
+
 **Only on a build marked `full`** (from 0.2.42). The build ships with `full: true` (`src/config.js`), which nothing in it
 reads: `store/package.py` prints it as the builds-list mark `full`, and planque runs a full-scope grant's steps only on a
 Chrome whose running build carries that mark (planque's `chrome_build_no_full` otherwise, with nothing sent). 0.2.41 and
