@@ -347,6 +347,19 @@ class AccountMarkTest {
     assertEquals(1, wipes)
   }
 
+  /** The phone's sign-out with the app closed clears the pins and the last calls too: no taf id of A stays on the watch. */
+  @Test fun aSignOutWithTheAppClosedLeavesNoPinsOfA() = runTest {
+    val prefs = context.getSharedPreferences(PinnedTafs.PREFS, android.content.Context.MODE_PRIVATE)
+    PinnedTafs(prefs).apply { pin("taf_a1"); called("taf_a2") }
+    assertTrue(prefs.all.isNotEmpty())
+    marks.mark = markA
+    KeptResults.signedOut(context, KeptSignedOut(t, markA), KeptResults.Stores.of(context).let { real ->
+      KeptResults.Stores(thread, inbox, secure = true, signedOut = false, marks = marks, cache = cacheStore, drafts = drafts, tile = tile, others = real.others)
+    })
+    assertTrue("no pin or last call of A", prefs.all.isEmpty())
+    assertEquals(emptyList<String>(), PinnedTafs(prefs).pinned.value)
+  }
+
   /** Signed out on the phone with the watch off: its kept item is there when the watch comes back on, and wipes with the app closed. */
   @Test fun aSignOutWithTheWatchOffLeavesNothingOfAWhenItsOn() = runTest {
     keptFromA()

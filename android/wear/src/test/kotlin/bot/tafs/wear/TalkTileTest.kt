@@ -133,17 +133,20 @@ class TalkTileTest {
     }
   }
 
-  @Test fun aPhoneSignOutClearsThePinsAndTheTilesNamesOpenOrClosed() {
-    // Closed: the phone's signed-out message clears them before anything else (AskResults.signedOut).
+  @Test fun everyWipeClearsThePinsAndTheTilesNamesOpenOrClosed() {
+    // Closed: the stores' own wipe (KeptResults.Stores.wipe, from the phone's signed-out message) runs forgetAccount.
     val results = File("src/main/kotlin/bot/tafs/wear/AskResults.kt").readText()
-    val signedOut = results.substringAfter("fun signedOut(context: Context, item: bot.tafs.watchlink.KeptSignedOut, stores: Stores) {")
-    assertTrue(signedOut.indexOf("TalkTile.forgetAccount(context)") in 0 until signedOut.indexOf("signedOut?.let { return it() }"))
-    val tile = File("src/main/kotlin/bot/tafs/wear/TalkTile.kt").readText()
-    assertTrue(tile.contains("PinnedTafs(context.getSharedPreferences(PinnedTafs.PREFS, android.content.Context.MODE_PRIVATE)).clear()"))
-    assertTrue(tile.contains("TalkTileNames(EncryptedTalkTileStore.of(context)).signedOut()"))
-    // Open: the screen turning to signed out clears the open app's own.
+    val others = results.substringAfter("others = {").substringBefore("},")
+    assertTrue(others.contains("TalkTile.forgetAccount(context)"))
+    // forgetAccount clears the pins, the names and the token, and redraws the tile at once, not when its 2-minute entry ends.
+    val forget = File("src/main/kotlin/bot/tafs/wear/TalkTile.kt").readText().substringAfter("fun forgetAccount(").substringBefore("\n  }\n")
+    assertTrue(forget.contains("PinnedTafs(context.getSharedPreferences(PinnedTafs.PREFS, android.content.Context.MODE_PRIVATE)).clear()"))
+    assertTrue(forget.contains("TalkTileNames(EncryptedTalkTileStore.of(context)).signedOut()"))
+    assertTrue("the redraw", forget.contains("TalkTileService.update(context)"))
+    // Open: the model's wiped hook, which every wipe path calls (a phone sign-out, a read that says so, another account's mark).
     val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
-    assertTrue(watch.contains("if (shown == WatchModel.Shown.SignedOut) {\n            pinned.clear()\n            talkTile.signedOut()"))
-    assertTrue("one file for the pins, named once", watch.contains("getSharedPreferences(PinnedTafs.PREFS, MODE_PRIVATE)"))
+    val wiped = watch.substringAfter("wiped = {").substringBefore("},")
+    assertTrue(wiped.contains("pinned.clear()") && wiped.contains("talkTile.signedOut()") && wiped.contains("TalkTileService.update(this)"))
+    assertTrue(watch.contains("getSharedPreferences(PinnedTafs.PREFS, MODE_PRIVATE)"))
   }
 }

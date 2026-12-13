@@ -59,10 +59,14 @@ class WatchActivity : ComponentActivity() {
       thread = if (WATCH_V2 && KEEP_THREADS) KeptThreadStore.of(this) else null,
       // The phone's account mark: what's kept is drawn only once a reply this open says it's the same sign-in (AccountMark).
       marks = PreferencesMarkStore(this),
-      // An account wiped: its answers' notifications and any recording go with it.
+      // An account wiped: its answers' notifications and any recording go with it, and the pins, the last calls and the Talk
+      // tile's names, which the model doesn't hold, with the tile drawn again with none.
       wiped = {
         runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancelAll() }
         runCatching { VoiceFiles.dir(this).deleteRecursively() }
+        pinned.clear()
+        talkTile.signedOut()
+        TalkTileService.update(this)
       },
     )
   }
@@ -213,15 +217,6 @@ class WatchActivity : ComponentActivity() {
         }
         val pins by pinned.pinned.collectAsState()
         val lately by pinned.lately.collectAsState()
-        // The phone signed out (its message, or a read that says so): the pins, the last calls and the tile's names go too, as
-        // the model's stores do, and the tile is drawn with none.
-        androidx.compose.runtime.LaunchedEffect(shown) {
-          if (shown == WatchModel.Shown.SignedOut) {
-            pinned.clear()
-            talkTile.signedOut()
-            TalkTileService.update(this@WatchActivity)
-          }
-        }
         // The Talk tile: the same rows as the first screen's Talk, kept for the tile only while unlocked, and the tile drawn again.
         val tileTafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs
         androidx.compose.runtime.LaunchedEffect(pins, lately, tileTafs) {
