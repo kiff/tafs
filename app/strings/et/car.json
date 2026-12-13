@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} ootab sind: {kind}. Kinnita see telefonis, kui oled parkinud.",
+  "car.call": "Räägi",
+  "car.doing": "Teeb",
+  "car.kind_access": "juurdepääsu muudatus",
+  "car.kind_cancellation": "tühistamine",
+  "car.kind_change": "muudatus",
+  "car.kind_payment": "makse",
+  "car.kind_refund": "raha tagastamine",
+  "car.kind_reply": "vastus",
+  "car.kind_request": "taotlus",
+  "car.kind_shipment": "saadetis",
+  "car.needs_you": "Vajab sind",
+  "car.nothing_waits": "Miski ei vaja sind",
+  "car.now": "Praegu",
+  "car.others": "Teised",
+  "car.pinned": "Kinnitatud",
+  "car.say_bye": "Kõne lõpetamiseks ütle head aega.",
+  "car.say_stop_skip": "Ütle „stopp“ või „edasi“",
+  "car.unlock_once": "Oma tafsidega rääkimiseks ava telefon üks kord lukust.",
+  "car.your_tafs": "Sinu tafid"
+}

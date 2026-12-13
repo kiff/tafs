@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} ກຳລັງລໍຖ້າທ່ານ: {kind}. ອະນຸມັດຢູ່ໂທລະສັບເມື່ອທ່ານຈອດລົດແລ້ວ.",
+  "car.call": "ລົມ",
+  "car.doing": "ກຳລັງເຮັດ",
+  "car.kind_access": "ການປ່ຽນແປງສິດເຂົ້າເຖິງ",
+  "car.kind_cancellation": "ການຍົກເລີກ",
+  "car.kind_change": "ການປ່ຽນແປງ",
+  "car.kind_payment": "ການຈ່າຍເງິນ",
+  "car.kind_refund": "ການຄືນເງິນ",
+  "car.kind_reply": "ການຕອບກັບ",
+  "car.kind_request": "ຄຳຂໍ",
+  "car.kind_shipment": "ການຈັດສົ່ງ",
+  "car.needs_you": "ຕ້ອງການທ່ານ",
+  "car.nothing_waits": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ",
+  "car.now": "ຕອນນີ້",
+  "car.others": "ອື່ນໆ",
+  "car.pinned": "ປັກໝຸດແລ້ວ",
+  "car.say_bye": "ເວົ້າລາກ່ອນເພື່ອວາງສາຍ.",
+  "car.say_stop_skip": "ເວົ້າ “ຢຸດ” ຫຼື “ຂ້າມ”",
+  "car.unlock_once": "ປົດລັອກໂທລະສັບຂອງທ່ານໜຶ່ງຄັ້ງເພື່ອລົມກັບ tafs ຂອງທ່ານ.",
+  "car.your_tafs": "taf ຂອງທ່ານ"
+}

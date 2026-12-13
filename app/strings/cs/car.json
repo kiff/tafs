@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} na vás čeká: {kind}. Schvalte to v telefonu, až zaparkujete.",
+  "car.call": "Mluvit",
+  "car.doing": "Dělá",
+  "car.kind_access": "změna přístupu",
+  "car.kind_cancellation": "zrušení",
+  "car.kind_change": "změna",
+  "car.kind_payment": "platba",
+  "car.kind_refund": "vrácení peněz",
+  "car.kind_reply": "odpověď",
+  "car.kind_request": "žádost",
+  "car.kind_shipment": "zásilka",
+  "car.needs_you": "Čeká na vás",
+  "car.nothing_waits": "Nic na vás nečeká",
+  "car.now": "Teď",
+  "car.others": "Ostatní",
+  "car.pinned": "Připnuté",
+  "car.say_bye": "Hovor ukončíte rozloučením.",
+  "car.say_stop_skip": "Řekněte „stop“ nebo „dál“",
+  "car.unlock_once": "Odemkněte telefon jednou, abyste mohli mluvit se svými tafy.",
+  "car.your_tafs": "Vaše tafy"
+}

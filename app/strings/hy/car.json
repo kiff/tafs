@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf}-ը սպասում է ձեզ՝ {kind}։ Հաստատեք հեռախոսում, երբ կայանեք մեքենան։",
+  "car.call": "Խոսել",
+  "car.doing": "Անում է",
+  "car.kind_access": "մուտքի փոփոխություն",
+  "car.kind_cancellation": "չեղարկում",
+  "car.kind_change": "փոփոխություն",
+  "car.kind_payment": "վճարում",
+  "car.kind_refund": "գումարի վերադարձ",
+  "car.kind_reply": "պատասխան",
+  "car.kind_request": "հարցում",
+  "car.kind_shipment": "առաքում",
+  "car.needs_you": "Սպասում է ձեզ",
+  "car.nothing_waits": "Ոչինչ չի սպասում ձեզ",
+  "car.now": "Հիմա",
+  "car.others": "Այլ",
+  "car.pinned": "Ամրացված",
+  "car.say_bye": "Զանգն ավարտելու համար հրաժեշտ տվեք։",
+  "car.say_stop_skip": "Ասեք «կանգ» կամ «բաց թող»",
+  "car.unlock_once": "Ձեր tafs-երի հետ խոսելու համար մեկ անգամ ապակողպեք հեռախոսը։",
+  "car.your_tafs": "Ձեր taf-երը"
+}

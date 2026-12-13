@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} ينتظرك: {kind}. وافق عليه على هاتفك بعد أن تركن السيارة.",
+  "car.call": "تحدّث",
+  "car.doing": "يفعل",
+  "car.kind_access": "تغيير في الوصول",
+  "car.kind_cancellation": "إلغاء",
+  "car.kind_change": "تغيير",
+  "car.kind_payment": "دفعة",
+  "car.kind_refund": "استرداد",
+  "car.kind_reply": "رد",
+  "car.kind_request": "طلب",
+  "car.kind_shipment": "شحنة",
+  "car.needs_you": "بانتظارك",
+  "car.nothing_waits": "لا شيء بانتظارك",
+  "car.now": "الآن",
+  "car.others": "أخرى",
+  "car.pinned": "مثبّتة",
+  "car.say_bye": "قل وداعًا لإنهاء المكالمة.",
+  "car.say_stop_skip": "قل «توقّف» أو «تخطَّ»",
+  "car.unlock_once": "افتح قفل هاتفك مرة واحدة للتحدث إلى tafs الخاصة بك.",
+  "car.your_tafs": "tafs لديك"
+}
