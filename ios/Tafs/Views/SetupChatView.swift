@@ -2006,14 +2006,20 @@ struct SetupApproval: View {
                     } else {
                         Eyebrow(text: draft.cardTitle)
                     }
-                    ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
+                    // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
+                    let picksKey = AppModel.kindPicksKey(draft)
+                    let shown = model.kindPreviews[picksKey] ?? draft
+                    ForEach(Array(shown.lines.enumerated()), id: \.offset) { _, line in
                         Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
                     }
                     // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
-                    let picksKey = AppModel.kindPicksKey(draft)
                     ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),
                                      app: grant.map { model.appName($0) } ?? "",
-                                     picks: Binding(get: { model.kindPicks[picksKey] ?? [:] }, set: { model.kindPicks[picksKey] = $0 }))
+                                     picks: Binding(get: { model.kindPicks[picksKey] ?? [:] }, set: { model.pickKinds($0, for: draft) }))
+                    if let why = model.kindPickWhy[picksKey] {
+                        Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.no)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("kinds.why")
+                    }
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)

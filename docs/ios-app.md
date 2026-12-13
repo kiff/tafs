@@ -1023,8 +1023,16 @@ stricter, never `write` (`kindBelowFloor`). The section counts those rows. A tap
 whose line shows before OK keeps the pick. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
 its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
-description and a mark for which rows they fit. The pick is signed only with the setup confirm, in the one approval (the
-signing half).
+description and a mark for which rows they fit.
+
+**The pick, signed** (kiff/cloud k4 › the setup's one approval): a pick reads KIFF's preview of the draft with it
+(`GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>`, `KIFFClient.draft(id:kinds:)`), and the approval draws that preview's
+lines, "You said…" included. Every setup confirm of that version (`connect`, `approveKeyAndCard`, `approveToolsAndCard`,
+`makeAskedCall`) then sends `kinds` and each previewed Card's `kinds_said` beside `version` (`KIFFClient.ConfirmBody`, sorted
+keys), in the body the approval key signs behind Face ID. With no pick, the confirm is the one it always was. A preview KIFF
+refuses, or one for another version, drops the pick, never signs it unshown. A pick sent before its preview came goes with no
+digest, and KIFF refuses it (`read_again`), never a confirm that drops the person's word. A confirm with picks that didn't go
+through reads the preview again, so the next try signs KIFF's new lines.
 
 ## Held replies and writers it couldn't help
 

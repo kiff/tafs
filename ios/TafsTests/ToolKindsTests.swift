@@ -72,5 +72,64 @@ final class ToolKindsTests: XCTestCase {
         let setup = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(setup.contains("ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),"))
+        XCTAssertTrue(setup.contains("set: { model.pickKinds($0, for: draft) }"), "a pick goes through the preview")
+        XCTAssertTrue(setup.contains("let shown = model.kindPreviews[picksKey] ?? draft"), "KIFF's lines with the pick are drawn")
+    }
+
+    /// The confirm's body: `version` alone with no picks, as it always was; with picks, `kinds` and `kinds_said` beside it,
+    /// in sorted keys, so the bytes the approval key signs are the bytes sent (kiff/cloud k4 › the setup's one approval).
+    func testTheConfirmCarriesThePersonsKindsBesideItsVersion() throws {
+        XCTAssertEqual(String(data: try KIFFClient.ConfirmBody(version: "v3").encoded(), encoding: .utf8), #"{"version":"v3"}"#)
+        XCTAssertEqual(String(data: try KIFFClient.ConfirmBody(version: "v3", picks: .init(kinds: [:], kindsSaid: ["c1": "sha256:ab"])).encoded(), encoding: .utf8),
+                       #"{"version":"v3"}"#, "no picks: kinds_said alone is never sent (KIFF refuses it)")
+        let picks = KIFFClient.KindPicks(kinds: ["wiki.page": "read", "a.b": "irreversible"], kindsSaid: ["c1": "sha256:ab"])
+        XCTAssertEqual(String(data: try KIFFClient.ConfirmBody(version: "v3", picks: picks).encoded(), encoding: .utf8),
+                       #"{"kinds":{"a.b":"irreversible","wiki.page":"read"},"kinds_said":{"c1":"sha256:ab"},"version":"v3"}"#)
+    }
+
+    /// A pick reads KIFF's preview of the draft with it (`?kind=<action>:<kind>`), whose Cards' `kinds_said` the confirm then
+    /// sends with the pick. A preview for another version drops the pick (the Card changed: asked again); one KIFF refuses
+    /// drops it with KIFF's why, so a pick is never signed unshown. A confirm that didn't go through reads it again.
+    func testAPickIsShownWithKIFFsLinesAndSignedWithTheirDigest() async throws {
+        StubProtocol.responses = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let kiff = KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config))
+        let model = AppModel(signer: TwoKeySigner(), kiff: kiff, cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config)))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let draft = try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read"}],"aggregates":[]}]}"#.utf8))
+        XCTAssertNil(model.kindsToSign("d1", version: "v2"), "no pick: the confirm as it always was")
+        let preview = "GET /v1/me/agent-drafts/d1?kind=wiki.page%3Aread"
+        StubProtocol.responses[preview] = (200, #"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","kinds_said":"sha256:ab","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind":"read"}],"aggregates":[]}]}"#)
+        model.pickKinds(["wiki.page": .read], for: draft)
+        // Before KIFF's preview came, the pick is still sent, with no digest: KIFF refuses it (read again), never drops it.
+        XCTAssertEqual(model.kindsToSign("d1", version: "v2"), KIFFClient.KindPicks(kinds: ["wiki.page": "read"], kindsSaid: [:]))
+        for _ in 0..<200 where model.kindPreviews["d1@v2"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(model.kindPreviews["d1@v2"]?.lines, ["You said “Read a page” only reads."], "KIFF's lines are what's drawn")
+        XCTAssertEqual(model.kindsToSign("d1", version: "v2"), KIFFClient.KindPicks(kinds: ["wiki.page": "read"], kindsSaid: ["c1": "sha256:ab"]))
+        // A confirm that didn't go through: the preview is read again.
+        let reads = StubProtocol.sent.filter { $0.url?.query == "kind=wiki.page%3Aread" }.count
+        await model.readKindsAgain("d1", version: "v2")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.query == "kind=wiki.page%3Aread" }.count, reads + 1)
+        XCTAssertNotNil(model.kindPreviews["d1@v2"])
+        // Taken back: nothing is sent with the confirm.
+        model.pickKinds([:], for: draft)
+        XCTAssertNil(model.kindsToSign("d1", version: "v2"))
+        XCTAssertNil(model.kindPreviews["d1@v2"])
+        // KIFF answers another version: the Card changed, so the pick is dropped and asked again.
+        StubProtocol.responses[preview] = (200, #"{"id":"d1","agent_id":"a1","status":"draft","version":"v3","cards":[]}"#)
+        model.pickKinds(["wiki.page": .read], for: draft)
+        for _ in 0..<200 where model.kindPicks["d1@v2"] != nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertNil(model.kindsToSign("d1", version: "v2"))
+        // KIFF refuses the preview: the pick is dropped, with KIFF's why under the section.
+        StubProtocol.responses[preview] = (403, #"{"error":"KIFF knows this tool"}"#)
+        model.pickKinds(["wiki.page": .read], for: draft)
+        for _ in 0..<200 where model.kindPickWhy["d1@v2"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertNil(model.kindsToSign("d1", version: "v2"))
+        XCTAssertNotNil(model.kindPickWhy["d1@v2"])
     }
 }
