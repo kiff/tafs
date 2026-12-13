@@ -463988,6 +463988,269 @@
         }
       }
     },
+    "may_do.kind.kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرف KIFF ما تفعله هذه الأداة، لذا يبقى نوعها كما هو."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilir, buna görə onun növü olduğu kimi qalır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF знае какво прави този инструмент, затова видът му остава същият."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে এই টুলটি কী করে, তাই এর ধরন যেমন আছে তেমনই থাকে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sap què fa aquesta eina, així que el seu tipus es queda com està."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ví, co tento nástroj dělá, a proto jeho druh zůstává, jak je."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß, was dieses Tool tut, deshalb bleibt seine Art, wie sie ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF knows what this tool does, so its kind stays as it is."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sabe qué hace esta herramienta, así que su tipo se queda como está."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF teab, mida see tööriist teeb, seega jääb selle liik samaks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sait ce que fait cet outil, son type reste donc tel quel."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF יודע מה הכלי הזה עושה, ולכן הסוג שלו נשאר כמו שהוא."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF जानता है कि यह टूल क्या करता है, इसलिए इसका प्रकार जैसा है वैसा ही रहता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zna što ovaj alat radi, pa njegova vrsta ostaje kakva jest."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF tudja, mit csinál ez az eszköz, ezért a típusa marad, ahogy van."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը գիտի, թե ինչ է անում այս գործիքը, ուստի դրա տեսակը մնում է նույնը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tahu apa yang dilakukan alat ini, jadi jenisnya tetap seperti adanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sa cosa fa questo strumento, quindi il suo tipo resta com'è."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握しているため、種類はそのままです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ მისი ტიპი უცვლელი რჩება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ដឹងថាឧបករណ៍នេះធ្វើអ្វី ដូច្នេះប្រភេទរបស់វានៅដដែល។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알고 있어 종류는 그대로입니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ປະເພດຂອງມັນຈຶ່ງຄືເກົ່າ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF žino, ką daro šis įrankis, todėl jo rūšis lieka tokia pati."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zina, ko šis rīks dara, tāpēc tā veids paliek nemainīgs."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF знае што прави оваа алатка, па нејзиниот вид останува ист."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэддэг тул төрөл нь хэвээр үлдэнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छ, त्यसैले यसको प्रकार जस्ताको तस्तै रहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet wat deze tool doet, dus blijft zijn soort zoals hij is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF wie, co robi to narzędzie, więc jego rodzaj zostaje bez zmian."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF sabe o que esta ferramenta faz, por isso o tipo dela fica como está."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF sabe o que esta ferramenta faz, então o tipo dela fica como está."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF știe ce face acest instrument, așa că tipul lui rămâne cum este."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF vie, čo tento nástroj robí, preto jeho druh zostáva, ako je."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ve, kaj to orodje počne, zato njegova vrsta ostane, kot je."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF e di çfarë bën ky mjet, prandaj lloji i tij mbetet siç është."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zna šta ova alatka radi, pa njena vrsta ostaje kakva jeste."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ทราบว่าเครื่องมือนี้ทำอะไร ประเภทจึงคงเดิม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilýär, şonuň üçin onuň görnüşi şol bolşy ýaly galýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını biliyor, bu yüzden türü olduğu gibi kalır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF جانتا ہے کہ یہ ٹول کیا کرتا ہے، اس لیے اس کی قسم ویسی ہی رہتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF biết công cụ này làm gì, nên loại của nó giữ nguyên."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 知道這項工具會做什麼，所以它的類型維持不變。"
+          }
+        }
+      }
+    },
     "may_do.kind.known": {
       "extractionState": "manual",
       "localizations": {
@@ -465303,6 +465566,1915 @@
         }
       }
     },
+    "may_do.kind.say_reads": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقرأ فقط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız oxuyur"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само чете"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শুধু পড়ে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Només llegeix"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jen čte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es liest nur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It only reads"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo lee"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult loeb"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ne fait que lire"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוא רק קורא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सिर्फ़ पढ़ता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo čita"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak olvas"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն կարդում է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanya membaca"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legge soltanto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "読み取りのみ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მხოლოდ კითხულობს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គ្រាន់តែអាន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기만 함"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພຽງແຕ່ອ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik skaito"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tikai lasa"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Само чита"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн уншдаг"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ्छ मात्र"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hij leest alleen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tylko odczytuje"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só lê"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só lê"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doar citește"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Len číta"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo bere"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vetëm lexon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo čita"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แค่อ่าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diňe okaýar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca okur"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ صرف پڑھتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ đọc"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只會讀取"
+          }
+        }
+      }
+    },
+    "may_do.kind.tool_says": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيف يصفها %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ onu necə təsvir edir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как го описва %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ এটিকে যেভাবে বর্ণনা করে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com la descriu %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak ho popisuje %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So beschreibt %1$@ es"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How %1$@ describes it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo la describe %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuidas %1$@ seda kirjeldab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment %1$@ le décrit"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "איך ‏%1$@ מתאר אותו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ इसका वर्णन कैसे करता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako ga opisuje %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Így írja le a(z) %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ինչպես է այն նկարագրում %1$@-ը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara %1$@ menjelaskannya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come lo descrive %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@による説明"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როგორ აღწერს მას %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "របៀបដែល %1$@ ពិពណ៌នាវា"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 설명"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ອະທິບາຍມັນແນວໃດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaip jį apibūdina %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kā to apraksta %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Како ја опишува %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ үүнийг хэрхэн тайлбарладаг"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले यसलाई कसरी वर्णन गर्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe %1$@ hem beschrijft"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak opisuje je %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como %1$@ a descreve"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como %1$@ a descreve"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum îl descrie %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako ho opisuje %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako ga opisuje %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si e përshkruan %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako je opisuje %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำอธิบายจาก %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ony nähili beýan edýär"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ onu nasıl tanımlıyor"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ اسے کیسے بیان کرتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cách %1$@ mô tả nó"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的說明"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير معروف"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bilinmir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "неизвестно"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অজানা"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconegut"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznámé"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unbekannt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not known"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconocido"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "teadmata"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "inconnu"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ידוע"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अज्ञात"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nepoznato"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ismeretlen"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "անհայտ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak diketahui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non noto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უცნობი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនស្គាល់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알 수 없음"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ຮູ້ຈັກ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nežinoma"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nav zināms"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "непознато"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "тодорхойгүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अज्ञात"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "onbekend"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nieznane"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconhecido"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desconhecido"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "necunoscut"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznáme"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "neznano"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e panjohur"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nepoznato"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ทราบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "näbelli"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bilinmiyor"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نامعلوم"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chưa biết"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|few": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ أدوات لا يعرفها KIFF"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástroje, které KIFF nezná"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alata koje KIFF ne poznaje"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ įrankiai, kurių KIFF nežino"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ narzędzia, których KIFF nie zna"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ instrumente pe care KIFF nu le cunoaște"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástroje, ktoré KIFF nepozná"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ orodja, ki jih KIFF ne pozna"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alatke koje KIFF ne poznaje"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|many": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ أداة لا يعرفها KIFF"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ narzędzi, których KIFF nie zna"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|one": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداة واحدة لا يعرفها KIFF"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-in tanımadığı %1$@ alət"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ инструмент, който KIFF не познава"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF চেনে না এমন %1$@টি টুল"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ eina que KIFF no coneix"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástroj, který KIFF nezná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ Tool, das KIFF nicht kennt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tool KIFF doesn't know"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ herramienta que KIFF no conoce"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tööriist, mida KIFF ei tunne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ outil que KIFF ne connaît pas"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כלי אחד ש-KIFF לא מכיר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ टूल जिसे KIFF नहीं जानता"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alat koji KIFF ne poznaje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ eszköz, amelyet a KIFF nem ismer"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ գործիք, որը KIFF-ը չի ճանաչում"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ strumento che KIFF non conosce"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ხელსაწყო, რომელიც KIFF-მა არ იცის"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ įrankis, kurio KIFF nežino"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rīks, ko KIFF nezina"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ алатка што KIFF не ја познава"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ийн мэдэхгүй %1$@ хэрэгсэл"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ले नचिन्ने %1$@ उपकरण"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tool die KIFF niet kent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ narzędzie, którego KIFF nie zna"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ferramenta que o KIFF não conhece"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ferramenta que o KIFF não conhece"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ instrument pe care KIFF nu îl cunoaște"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástroj, ktorý KIFF nepozná"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ orodje, ki ga KIFF ne pozna"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mjet që KIFF nuk e njeh"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alatka koju KIFF ne poznaje"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-iň tanamaýan %1$@ guraly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF'in bilmediği %1$@ araç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ٹول جسے KIFF نہیں جانتا"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|other": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ أداة لا يعرفها KIFF"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-in tanımadığı %1$@ alət"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ инструмента, които KIFF не познава"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF চেনে না এমন %1$@টি টুল"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ eines que KIFF no coneix"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástrojů, které KIFF nezná"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ Tools, die KIFF nicht kennt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tools KIFF doesn't know"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ herramientas que KIFF no conoce"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tööriista, mida KIFF ei tunne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ outils que KIFF ne connaît pas"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ כלים ש-KIFF לא מכיר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ टूल जिन्हें KIFF नहीं जानता"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alata koje KIFF ne poznaje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ eszköz, amelyet a KIFF nem ismer"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ գործիք, որը KIFF-ը չի ճանաչում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alat yang tidak dikenal KIFF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ strumenti che KIFF non conosce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFが把握していないツール%1$@件"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ხელსაწყო, რომელიც KIFF-მა არ იცის"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឧបករណ៍ %1$@ ដែល KIFF មិនស្គាល់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 알지 못하는 도구 %1$@개"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຄື່ອງມື %1$@ ອັນທີ່ KIFF ບໍ່ຮູ້ຈັກ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ įrankių, kurių KIFF nežino"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rīki, ko KIFF nezina"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ алатки што KIFF не ги познава"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ийн мэдэхгүй %1$@ хэрэгсэл"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ले नचिन्ने %1$@ उपकरण"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tools die KIFF niet kent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ narzędzia, których KIFF nie zna"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ferramentas que o KIFF não conhece"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ferramentas que o KIFF não conhece"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ de instrumente pe care KIFF nu le cunoaște"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nástrojov, ktoré KIFF nepozná"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ orodij, ki jih KIFF ne pozna"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mjete që KIFF nuk i njeh"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alatki koje KIFF ne poznaje"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เครื่องมือที่ KIFF ไม่รู้จัก %1$@ รายการ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-iň tanamaýan %1$@ guraly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF'in bilmediği %1$@ araç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ٹول جنہیں KIFF نہیں جانتا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ công cụ KIFF chưa biết"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 項 KIFF 不認識的工具"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|two": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أداتان لا يعرفهما KIFF"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ כלים ש-KIFF לא מכיר"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ orodji, ki ju KIFF ne pozna"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_count|zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا أدوات لا يعرفها KIFF"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ rīku, ko KIFF nezina"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_why": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$@ بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. %1$@ onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, bunu bildirə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае какво прави този инструмент, затова ви пита всеки път. %1$@ го отбелязва само за четене: ако само чете, можете да го посочите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে। %1$@ এটিকে শুধু-পড়ার হিসেবে চিহ্নিত করে: এটি শুধু পড়লে, আপনি তা বলতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada. %1$@ la marca com a només de lectura: si només llegeix, pots indicar-ho."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá. %1$@ ho označuje jako pouze ke čtení: pokud jen čte, můžete to uvést."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal. %1$@ kennzeichnet es als schreibgeschützt: Wenn es nur liest, kannst du das angeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know what this tool does, so it asks you each time. %1$@ marks it as read-only: if it only reads, you can say so."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. %1$@ la marca como de solo lectura: si solo lee, puedes indicarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. %1$@ märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois. %1$@ le marque en lecture seule : s'il ne fait que lire, vous pouvez l'indiquer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא יודע מה הכלי הזה עושה, ולכן הוא שואל אותך בכל פעם. ‏%1$@ מסמן אותו לקריאה בלבד: אם הוא רק קורא, אפשר לומר זאת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है। %1$@ इसे सिर्फ़ पढ़ने वाला बताता है: अगर यह सिर्फ़ पढ़ता है, तो आप यह बता सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita. %1$@ ga označava kao samo za čitanje: ako samo čita, to možete navesti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez. A(z) %1$@ csak olvashatóként jelöli: ha csak olvas, ezt megadhatod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չգիտի, թե ինչ է անում այս գործիքը, ուստի ամեն անգամ հարցնում է ձեզ։ %1$@-ը այն նշում է որպես միայն ընթերցման՝ եթե այն միայն կարդում է, կարող եք նշել դա։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali. %1$@ menandainya sebagai hanya-baca: jika ia hanya membaca, Anda bisa menyatakannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non sa cosa fa questo strumento, quindi ti chiede ogni volta. %1$@ lo indica come di sola lettura: se legge soltanto, puoi dirlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握していないため、毎回確認します。%1$@では読み取り専用とされています。読み取りのみなら、そう指定できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ. %1$@ მას მხოლოდ წასაკითხად აღნიშნავს: თუ მხოლოდ კითხულობს, შეგიძლიათ ეს მიუთითოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។ %1$@ សម្គាល់វាថាសម្រាប់តែអាន៖ ប្រសិនបើវាគ្រាន់តែអាន អ្នកអាចប្រាប់បាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다. %1$@에서는 읽기 전용으로 표시합니다. 읽기만 한다면 그렇게 지정할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ. %1$@ ໝາຍມັນວ່າອ່ານໄດ້ຢ່າງດຽວ: ຖ້າມັນພຽງແຕ່ອ່ານ, ທ່ານບອກໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$@ jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev. %1$@ to atzīmē kā tikai lasāmu: ja tas tikai lasa, vari to norādīt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае што прави оваа алатка, па секој пат те прашува. %1$@ ја означува само за читање: ако само чита, можеш да го кажеш тоа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй тул тухай бүр танаас асууна. %1$@ үүнийг зөвхөн уншдаг гэж тэмдэглэдэг: зөвхөн уншдаг бол та үүнийгээ хэлж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ। %1$@ ले यसलाई पढ्ने मात्र भनी चिन्ह लगाउँछ: यसले पढ्छ मात्र भने, तपाईं त्यो भन्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. %1$@ markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem. %1$@ oznacza je jako tylko do odczytu: jeśli tylko odczytuje, możesz to wskazać."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez. %1$@ marca-a como só de leitura: se ela só lê, pode dizê-lo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. %1$@ a marca como somente leitura: se ela só lê, você pode dizer isso."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată. %1$@ îl marchează ca doar pentru citire: dacă doar citește, puteți spune asta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$@ ho označuje ako len na čítanie: ak len číta, môžete to uviesť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša. %1$@ ga označuje kot samo za branje: če samo bere, lahko to navedete."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë. %1$@ e shënon si vetëm për lexim: nëse vetëm lexon, mund ta thoni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna šta ova alatka radi, pa vas svaki put pita. %1$@ je označava kao samo za čitanje: ako samo čita, to možete navesti."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร จึงถามคุณทุกครั้ง %1$@ ระบุว่าเป็นแบบอ่านอย่างเดียว หากแค่อ่าน คุณบอกได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. %1$@ ony diňe okalýan diýip belleýär: diňe okaýan bolsa, muny görkezip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. %1$@ onu salt okunur olarak işaretliyor: yalnızca okuyorsa bunu belirtebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$@ اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو آپ یہ بتا سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$@ đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$@ 將它標為唯讀：如果它只會讀取，您可以這樣表示。"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_why_write": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае какво прави този инструмент, затова ви пита всеки път."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know what this tool does, so it asks you each time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא יודע מה הכלי הזה עושה, ולכן הוא שואל אותך בכל פעם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չգիտի, թե ինչ է անում այս գործիքը, ուստի ամեն անգամ հարցնում է ձեզ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non sa cosa fa questo strumento, quindi ti chiede ogni volta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握していないため、毎回確認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае што прави оваа алатка, па секој пат те прашува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй тул тухай бүр танаас асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna šta ova alatka radi, pa vas svaki put pita."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร จึงถามคุณทุกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。"
+          }
+        }
+      }
+    },
     "may_do.kind.you_changed": {
       "extractionState": "manual",
       "localizations": {
@@ -465562,6 +467734,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "由您變更"
+          }
+        }
+      }
+    },
+    "may_do.kind.you_said_reads": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قلت إنها تقرأ فقط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yalnız oxuduğunu bildirdiniz"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "според вас само чете"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি বলেছেন শুধু পড়ে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "has dit que només llegeix"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "podle vás jen čte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "laut dir nur lesend"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you said it only reads"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dijiste que solo lee"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sina ütlesid, et ainult loeb"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vous avez dit qu'il ne fait que lire"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אמרת שהוא רק קורא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपने कहा कि सिर्फ़ पढ़ता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prema vama samo čita"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "szerinted csak olvas"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "դուք նշեցիք, որ միայն կարդում է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda menyatakan hanya membaca"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hai detto che legge soltanto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたが読み取りのみと指定"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენ თქვით, რომ მხოლოდ კითხულობს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកបាននិយាយថាគ្រាន់តែអាន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "읽기만 한다고 지정함"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານບອກວ່າພຽງແຕ່ອ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nurodėte, kad tik skaito"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tu norādīji, ka tikai lasa"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "рече дека само чита"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "та зөвхөн уншдаг гэсэн"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले पढ्छ मात्र भन्नुभयो"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "volgens jou leest hij alleen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "według Ciebie tylko odczytuje"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disse que só lê"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "você disse que só lê"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ați spus că doar citește"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "podľa vás len číta"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "po vaše samo bere"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thatë se vetëm lexon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "prema vama samo čita"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณบอกว่าแค่อ่าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diňe okaýar diýdiňiz"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yalnızca okuduğunu belirttiniz"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ نے کہا کہ یہ صرف پڑھتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bạn nói nó chỉ đọc"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您表示只會讀取"
+          }
+        }
+      }
+    },
+    "may_do.kind.you_say_reads": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF الأداة %1$@. أنت تقول إنها تقرأ فقط، لذا ستعمل دون أن تسألك، ضمن حدود هذه Card. الاستدعاء الذي يذكر مبلغًا يسألك مع ذلك. هذا لهذه Card فقط: إن تغيّرت Card، فسيُطلب رأيك مجددًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@ alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz, buna görə o, bu Card-ın limitləri daxilində sizdən soruşmadan işləyəcək. Məbləğ göstərən çağırış yenə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не познава %1$@. Посочвате, че само чете, затова ще работи, без да ви пита, в лимитите на тази Card. Заявка, която посочва сума, пак ви пита. Това важи само за тази Card: ако Card се промени, ще ви попита отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@ চেনে না। আপনি বলছেন এটি শুধু পড়ে, তাই এটি এই Card-এর সীমার মধ্যে আপনাকে জিজ্ঞেস না করেই চলবে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি তবুও আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no coneix %1$@. Indiques que només llegeix, així que funcionarà sense preguntar-te, dins dels límits d'aquest Card. Una crida que indiqui un import et continua preguntant. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezná %1$@. Uvádíte, že jen čte, takže poběží bez dotazu na vás, v limitech tohoto Cardu. Volání, které uvádí částku, se vás stále zeptá. Platí to jen pro tento Card: když se Card změní, zeptá se vás znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF kennt %1$@ nicht. Du gibst an, dass es nur liest, also läuft es ohne Rückfrage, innerhalb der Limits dieser Card. Ein Aufruf, der einen Betrag nennt, fragt dich weiterhin. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know %1$@. You're saying it only reads, so it will run without asking you, within this Card's limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you'll be asked again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no conoce %1$@. Indicas que solo lee, así que se ejecutará sin preguntarte, dentro de los límites de esta Card. Una llamada que indique un importe te sigue preguntando. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tunne tööriista %1$@. Ütled, et see ainult loeb, seega töötab see sinult küsimata selle Cardi piirides. Päring, mis nimetab summat, küsib sinult endiselt. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne connaît pas %1$@. Vous indiquez qu'il ne fait que lire, il s'exécutera donc sans vous demander, dans les limites de cette Card. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא מכיר את ‏%1$@. אתה אומר שהוא רק קורא, ולכן הוא יפעל בלי לשאול אותך, בתוך המגבלות של ה-Card הזה. קריאה שמציינת סכום עדיין שואלת אותך. זה חל רק על ה-Card הזה: אם ה-Card ישתנה, תישאל שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@ को नहीं जानता। आप कह रहे हैं कि यह सिर्फ़ पढ़ता है, इसलिए यह इस Card की सीमाओं के भीतर आपसे पूछे बिना चलेगा। कोई रकम बताने वाली कॉल फिर भी आपसे पूछती है। यह सिर्फ़ इस Card के लिए है: अगर Card बदलता है, तो आपसे फिर पूछा जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne poznaje %1$@. Navodite da samo čita, pa će raditi bez pitanja, unutar ograničenja ovog Carda. Poziv koji navodi iznos i dalje vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem ismeri ezt: %1$@. Azt adod meg, hogy csak olvas, így kérdezés nélkül fut, ennek a Cardnak a limitjein belül. Az összeget megnevező hívás továbbra is megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չի ճանաչում %1$@-ը։ Դուք նշում եք, որ այն միայն կարդում է, ուստի այն կաշխատի առանց ձեզ հարցնելու՝ այս Card-ի սահմանաչափերում։ Կանչը, որը նշում է գումար, դեռ հարցնում է ձեզ։ Սա վերաբերում է միայն այս Card-ին․ եթե Card-ը փոխվի, ձեզ նորից կհարցնեն։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak mengenal %1$@. Anda menyatakan alat ini hanya membaca, jadi ia akan berjalan tanpa bertanya kepada Anda, dalam batas Card ini. Panggilan yang menyebut jumlah uang tetap bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non conosce %1$@. Stai dicendo che legge soltanto, quindi funzionerà senza chiederti, entro i limiti di questa Card. Una chiamata che indica un importo ti chiede comunque. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFは%1$@を把握していません。読み取りのみだと指定すると、このCardの上限の範囲内で、確認なしで実行されます。金額を含む呼び出しは引き続き確認します。これはこのCardだけに適用されます。Cardが変わると、もう一度確認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის %1$@. თქვენ მიუთითებთ, რომ მხოლოდ კითხულობს, ამიტომ ის იმუშავებს თქვენი კითხვის გარეშე, ამ Card-ის ლიმიტებში. გამოძახება, რომელიც თანხას ასახელებს, მაინც გეკითხებათ. ეს მხოლოდ ამ Card-ზე ვრცელდება: თუ Card შეიცვლება, კვლავ გკითხავთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនស្គាល់ %1$@ ទេ។ អ្នកប្រាប់ថាវាគ្រាន់តែអាន ដូច្នេះវានឹងដំណើរការដោយមិនសួរអ្នក ក្នុងដែនកំណត់របស់ Card នេះ។ ការហៅដែលបញ្ជាក់ចំនួនទឹកប្រាក់នៅតែសួរអ្នក។ នេះសម្រាប់តែ Card នេះប៉ុណ្ណោះ៖ ប្រសិនបើ Card ប្ដូរ អ្នកនឹងត្រូវបានសួរម្ដងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF는 %1$@을(를) 알지 못합니다. 읽기만 한다고 지정하면 이 Card의 한도 안에서 묻지 않고 실행됩니다. 금액을 지정하는 호출은 계속 묻습니다. 이 Card에만 적용되며, Card가 바뀌면 다시 묻습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ຈັກ %1$@. ທ່ານບອກວ່າມັນພຽງແຕ່ອ່ານ ຈຶ່ງຈະເຮັດວຽກໂດຍບໍ່ຖາມທ່ານ ພາຍໃນຂີດຈຳກັດຂອງ Card ນີ້. ການໂທທີ່ລະບຸຈຳນວນເງິນຍັງຖາມທ່ານຢູ່. ອັນນີ້ໃຊ້ສະເພາະ Card ນີ້: ຖ້າ Card ປ່ຽນ, ຈະຖາມທ່ານອີກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino įrankio %1$@. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina rīku %1$@. Tu norādi, ka tas tikai lasa, tāpēc tas darbosies, tev nejautājot, šīs Card limitos. Izsaukums, kurā minēta summa, joprojām jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не ја познава %1$@. Велиш дека само чита, па ќе работи без да те праша, во рамките на лимитите на овој Card. Барање што наведува износ и понатаму те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байгаа тул энэ Card-ын хязгаар дотор танаас асуулгүй ажиллана. Мөнгөн дүн заасан дуудлага танаас асуусаар байна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ले %1$@ लाई चिन्दैन। तपाईं यसले पढ्छ मात्र भन्दै हुनुहुन्छ, त्यसैले यो Card को सीमाभित्र यो तपाईंलाई नसोधी चल्नेछ। रकम उल्लेख गर्ने कलले भने अझै तपाईंलाई सोध्छ। यो यही Card का लागि मात्र हो: Card बदलियो भने, तपाईंलाई फेरि सोधिनेछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF kent %1$@ niet. Je geeft aan dat hij alleen leest, dus draait hij zonder het je te vragen, binnen de limieten van deze Card. Een aanroep die een bedrag noemt, vraagt het je nog steeds. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie zna %1$@. Wskazujesz, że tylko odczytuje, więc będzie działać bez pytania Cię, w limitach tej Card. Wywołanie, które podaje kwotę, nadal Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não conhece %1$@. Está a dizer que só lê, por isso vai funcionar sem lhe perguntar, dentro dos limites deste Card. Uma chamada que indique um montante continua a perguntar-lhe. Vale só para este Card: se o Card mudar, ser-lhe-á perguntado de novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não conhece %1$@. Você está dizendo que ela só lê, então ela vai rodar sem perguntar a você, dentro dos limites deste Card. Uma chamada que cite um valor ainda pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu cunoaște %1$@. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, veți fi întrebat din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nepozná %1$@. Uvádzate, že len číta, takže pobeží bez otázky na vás, v limitoch tejto Card. Volanie, ktoré uvádza sumu, sa vás stále opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne pozna orodja %1$@. Navajate, da samo bere, zato bo delovalo, ne da bi vas vprašalo, v mejah te Card. Klic, ki navaja znesek, vas še vedno vpraša. To velja samo za to Card: če se Card spremeni, vas bo spet vprašalo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e njeh %1$@. Ju thoni se vetëm lexon, prandaj do të punojë pa ju pyetur, brenda kufijve të këtij Card. Një thirrje që përmend një shumë ju pyet përsëri. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t'ju pyesë përsëri."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne poznaje %1$@. Navodite da samo čita, pa će raditi bez pitanja, u okviru ograničenja ovog Card-a. Poziv koji navodi iznos i dalje vas pita. To važi samo za ovaj Card: ako se Card promeni, ponovo će vas pitati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่รู้จัก %1$@ คุณบอกว่าแค่อ่าน จึงจะทำงานโดยไม่ถามคุณ ภายในขีดจำกัดของ Card นี้ การเรียกที่ระบุจำนวนเงินยังคงถามคุณ ใช้กับ Card นี้เท่านั้น หาก Card เปลี่ยน จะถามคุณอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@ guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz, şonuň üçin ol bu Card-yň çäkleriniň içinde sizden soramazdan işlär. Mukdar görkezýän çagyryş henizem sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF %1$@ aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz, bu yüzden bu Card'ın sınırları içinde size sormadan çalışır. Bir tutar belirten çağrı yine size sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ‏%1$@ کو نہیں جانتا۔ آپ کہہ رہے ہیں کہ یہ صرف پڑھتا ہے، اس لیے یہ اس Card کی حدوں کے اندر آپ سے پوچھے بغیر چلے گا۔ جو کال کوئی رقم بتائے، وہ پھر بھی آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết %1$@. Bạn nói nó chỉ đọc, nên nó sẽ chạy mà không hỏi bạn, trong giới hạn của Card này. Lượt gọi nào nêu một số tiền vẫn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不認識 %1$@。您表示它只會讀取，所以它會在這張 Card 的上限內執行，不再詢問您。指明金額的呼叫仍會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。"
           }
         }
       }

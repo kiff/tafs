@@ -25,12 +25,28 @@
   "may_do.kind.guessed_why": "خمّن KIFF هذا من اسم الأداة. إن كانت تفعل شيئًا آخر، فغيّره.",
   "may_do.kind.irreversible": "لا يمكن التراجع عنه",
   "may_do.kind.irreversible_line": "يسألك في كل مرة، إلا إذا فتحته في Card.",
+  "may_do.kind.kept": "يعرف KIFF ما تفعله هذه الأداة، لذا يبقى نوعها كما هو.",
   "may_do.kind.known": "معروف",
   "may_do.kind.known_why": "تحقّق منه KIFF لـ {app}. يمكنك جعله أكثر صرامة.",
   "may_do.kind.open_on_card": "افتح في Card",
   "may_do.kind.read": "يقرأ",
   "may_do.kind.read_rule": "مسموح دائمًا",
+  "may_do.kind.say_reads": "تقرأ فقط",
+  "may_do.kind.tool_says": "كيف يصفها {app}",
+  "may_do.kind.unknown": "غير معروف",
+  "may_do.kind.unknown_count": {
+    "zero": "لا أدوات لا يعرفها KIFF",
+    "one": "أداة واحدة لا يعرفها KIFF",
+    "two": "أداتان لا يعرفهما KIFF",
+    "few": "{count} أدوات لا يعرفها KIFF",
+    "many": "{count} أداة لا يعرفها KIFF",
+    "other": "{count} أداة لا يعرفها KIFF"
+  },
+  "may_do.kind.unknown_why": "لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها {app} بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك.",
+  "may_do.kind.unknown_why_write": "لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة.",
   "may_do.kind.you_changed": "أنت غيّرته",
+  "may_do.kind.you_said_reads": "قلت إنها تقرأ فقط",
+  "may_do.kind.you_say_reads": "لا يعرف KIFF الأداة {tool}. أنت تقول إنها تقرأ فقط، لذا ستعمل دون أن تسألك، ضمن حدود هذه Card. الاستدعاء الذي يذكر مبلغًا يسألك مع ذلك. هذا لهذه Card فقط: إن تغيّرت Card، فسيُطلب رأيك مجددًا.",
   "may_do.one_approval": "موافقة واحدة. لتغيير ما يمكنه فعله، أخبر Coach بكلماتك الخاصة في أي وقت.",
   "may_do.unclear_step": "إذا لم يستطع معرفة ما ستفعله خطوة ما، فلا يفعلها من دونك."
 }

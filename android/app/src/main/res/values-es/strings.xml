@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">KIFF lo ha supuesto por el nombre de la herramienta. Si hace otra cosa, cámbialo.</string>
     <string name="may_do_kind_irreversible">No se puede deshacer</string>
     <string name="may_do_kind_irreversible_line">Te pregunta cada vez, salvo que lo abras en la Card.</string>
+    <string name="may_do_kind_kept">KIFF sabe qué hace esta herramienta, así que su tipo se queda como está.</string>
     <string name="may_do_kind_known">conocido</string>
     <string name="may_do_kind_known_why">Revisado por KIFF para %1$s. Puedes hacerlo más estricto.</string>
     <string name="may_do_kind_open_on_card">Abrir en la Card</string>
     <string name="may_do_kind_read">Lee</string>
     <string name="may_do_kind_read_rule">siempre permitido</string>
+    <string name="may_do_kind_say_reads">Solo lee</string>
+    <string name="may_do_kind_tool_says">Cómo la describe %1$s</string>
+    <string name="may_do_kind_unknown">desconocido</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s herramienta que KIFF no conoce</item>
+        <item quantity="other">%1$s herramientas que KIFF no conoce</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. %1$s la marca como de solo lectura: si solo lee, puedes indicarlo.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez.</string>
     <string name="may_do_kind_you_changed">lo cambiaste tú</string>
+    <string name="may_do_kind_you_said_reads">dijiste que solo lee</string>
+    <string name="may_do_kind_you_say_reads">KIFF no conoce %1$s. Indicas que solo lee, así que se ejecutará sin preguntarte, dentro de los límites de esta Card. Una llamada que indique un importe te sigue preguntando. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar.</string>
     <string name="may_do_one_approval">Una sola aprobación. Para cambiar lo que puede hacer, díselo a Coach con tus palabras, cuando quieras.</string>
     <string name="may_do_unclear_step">Si no sabe qué haría un paso, no lo hace sin ti.</string>
     <string name="mission_log">Historial</string>

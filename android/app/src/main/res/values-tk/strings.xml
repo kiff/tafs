@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">KIFF muny guralyň adyndan çaklady. Başga zat edýän bolsa, üýtgediň.</string>
     <string name="may_do_kind_irreversible">Yzyna gaýtaryp bolmaýar</string>
     <string name="may_do_kind_irreversible_line">Card-da açmasaňyz, her gezek sizden soraýar.</string>
+    <string name="may_do_kind_kept">KIFF bu guralyň näme edýänini bilýär, şonuň üçin onuň görnüşi şol bolşy ýaly galýar.</string>
     <string name="may_do_kind_known">belli</string>
     <string name="may_do_kind_known_why">KIFF %1$s üçin barlady. Has berk edip bilersiňiz.</string>
     <string name="may_do_kind_open_on_card">Card-da aç</string>
     <string name="may_do_kind_read">Okaýar</string>
     <string name="may_do_kind_read_rule">elmydama rugsat</string>
+    <string name="may_do_kind_say_reads">Diňe okaýar</string>
+    <string name="may_do_kind_tool_says">%1$s ony nähili beýan edýär</string>
+    <string name="may_do_kind_unknown">näbelli</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">KIFF-iň tanamaýan %1$s guraly</item>
+        <item quantity="other">KIFF-iň tanamaýan %1$s guraly</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. %1$s ony diňe okalýan diýip belleýär: diňe okaýan bolsa, muny görkezip bilersiňiz.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar.</string>
     <string name="may_do_kind_you_changed">siz üýtgetdiňiz</string>
+    <string name="may_do_kind_you_said_reads">diňe okaýar diýdiňiz</string>
+    <string name="may_do_kind_you_say_reads">KIFF %1$s guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz, şonuň üçin ol bu Card-yň çäkleriniň içinde sizden soramazdan işlär. Mukdar görkezýän çagyryş henizem sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.</string>
     <string name="may_do_one_approval">Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.</string>
     <string name="may_do_unclear_step">Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär.</string>
     <string name="mission_log">Žurnal</string>

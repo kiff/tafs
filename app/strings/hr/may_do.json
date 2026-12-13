@@ -25,12 +25,25 @@
   "may_do.kind.guessed_why": "KIFF je to pretpostavio iz naziva alata. Ako radi nešto drugo, promijenite to.",
   "may_do.kind.irreversible": "Ne može se poništiti",
   "may_do.kind.irreversible_line": "Svaki put pita vas, osim ako to ne otvorite na Cardu.",
+  "may_do.kind.kept": "KIFF zna što ovaj alat radi, pa njegova vrsta ostaje kakva jest.",
   "may_do.kind.known": "poznato",
   "may_do.kind.known_why": "KIFF je provjerio za {app}. Možete ga postrožiti.",
   "may_do.kind.open_on_card": "Otvori na Cardu",
   "may_do.kind.read": "Čita",
   "may_do.kind.read_rule": "uvijek dopušteno",
+  "may_do.kind.say_reads": "Samo čita",
+  "may_do.kind.tool_says": "Kako ga opisuje {app}",
+  "may_do.kind.unknown": "nepoznato",
+  "may_do.kind.unknown_count": {
+    "one": "{count} alat koji KIFF ne poznaje",
+    "few": "{count} alata koje KIFF ne poznaje",
+    "other": "{count} alata koje KIFF ne poznaje"
+  },
+  "may_do.kind.unknown_why": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita. {app} ga označava kao samo za čitanje: ako samo čita, to možete navesti.",
+  "may_do.kind.unknown_why_write": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita.",
   "may_do.kind.you_changed": "promijenili ste vi",
+  "may_do.kind.you_said_reads": "prema vama samo čita",
+  "may_do.kind.you_say_reads": "KIFF ne poznaje {tool}. Navodite da samo čita, pa će raditi bez pitanja, unutar ograničenja ovog Carda. Poziv koji navodi iznos i dalje vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati.",
   "may_do.one_approval": "Jedno odobrenje. Da biste promijenili što smije raditi, recite to Coachu svojim riječima, bilo kada.",
   "may_do.unclear_step": "Ako ne može utvrditi što bi neki korak učinio, ne čini ga bez vas."
 }

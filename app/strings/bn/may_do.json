@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF টুলের নাম থেকে এটি অনুমান করেছে। এটি অন্য কিছু করলে বদলে দিন।",
   "may_do.kind.irreversible": "ফেরানো যায় না",
   "may_do.kind.irreversible_line": "প্রতিবার আপনাকে জিজ্ঞেস করে, যদি না আপনি এটি Card-এ খোলেন।",
+  "may_do.kind.kept": "KIFF জানে এই টুলটি কী করে, তাই এর ধরন যেমন আছে তেমনই থাকে।",
   "may_do.kind.known": "জানা",
   "may_do.kind.known_why": "KIFF {app}-এর জন্য যাচাই করেছে। আপনি এটি আরও কড়া করতে পারেন।",
   "may_do.kind.open_on_card": "Card-এ খুলুন",
   "may_do.kind.read": "পড়ে",
   "may_do.kind.read_rule": "সবসময় অনুমোদিত",
+  "may_do.kind.say_reads": "শুধু পড়ে",
+  "may_do.kind.tool_says": "{app} এটিকে যেভাবে বর্ণনা করে",
+  "may_do.kind.unknown": "অজানা",
+  "may_do.kind.unknown_count": {
+    "one": "KIFF চেনে না এমন {count}টি টুল",
+    "other": "KIFF চেনে না এমন {count}টি টুল"
+  },
+  "may_do.kind.unknown_why": "KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে। {app} এটিকে শুধু-পড়ার হিসেবে চিহ্নিত করে: এটি শুধু পড়লে, আপনি তা বলতে পারেন।",
+  "may_do.kind.unknown_why_write": "KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে।",
   "may_do.kind.you_changed": "আপনি বদলেছেন",
+  "may_do.kind.you_said_reads": "আপনি বলেছেন শুধু পড়ে",
+  "may_do.kind.you_say_reads": "KIFF {tool} চেনে না। আপনি বলছেন এটি শুধু পড়ে, তাই এটি এই Card-এর সীমার মধ্যে আপনাকে জিজ্ঞেস না করেই চলবে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি তবুও আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।",
   "may_do.one_approval": "একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।",
   "may_do.unclear_step": "কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।"
 }

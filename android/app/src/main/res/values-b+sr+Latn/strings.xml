@@ -1943,12 +1943,25 @@
     <string name="may_do_kind_guessed_why">KIFF je ovo pretpostavio iz naziva alatke. Ako radi nešto drugo, promenite to.</string>
     <string name="may_do_kind_irreversible">Ne može se poništiti</string>
     <string name="may_do_kind_irreversible_line">Svaki put pita vas, osim ako to ne otvorite na Card-u.</string>
+    <string name="may_do_kind_kept">KIFF zna šta ova alatka radi, pa njena vrsta ostaje kakva jeste.</string>
     <string name="may_do_kind_known">poznato</string>
     <string name="may_do_kind_known_why">KIFF je proverio za %1$s. Možete ga pooštriti.</string>
     <string name="may_do_kind_open_on_card">Otvori na Card-u</string>
     <string name="may_do_kind_read">Čita</string>
     <string name="may_do_kind_read_rule">uvek dozvoljeno</string>
+    <string name="may_do_kind_say_reads">Samo čita</string>
+    <string name="may_do_kind_tool_says">Kako je opisuje %1$s</string>
+    <string name="may_do_kind_unknown">nepoznato</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s alatka koju KIFF ne poznaje</item>
+        <item quantity="few">%1$s alatke koje KIFF ne poznaje</item>
+        <item quantity="other">%1$s alatki koje KIFF ne poznaje</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF ne zna šta ova alatka radi, pa vas svaki put pita. %1$s je označava kao samo za čitanje: ako samo čita, to možete navesti.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF ne zna šta ova alatka radi, pa vas svaki put pita.</string>
     <string name="may_do_kind_you_changed">promenili ste vi</string>
+    <string name="may_do_kind_you_said_reads">prema vama samo čita</string>
+    <string name="may_do_kind_you_say_reads">KIFF ne poznaje %1$s. Navodite da samo čita, pa će raditi bez pitanja, u okviru ograničenja ovog Card-a. Poziv koji navodi iznos i dalje vas pita. To važi samo za ovaj Card: ako se Card promeni, ponovo će vas pitati.</string>
     <string name="may_do_one_approval">Jedno odobrenje. Da biste promenili šta sme da radi, recite to Coachu svojim rečima, bilo kada.</string>
     <string name="may_do_unclear_step">Ako ne može da utvrdi šta bi neki korak uradio, ne radi ga bez vas.</string>
     <string name="mission_log">Istorija</string>

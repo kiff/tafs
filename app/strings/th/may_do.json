@@ -25,12 +25,23 @@
   "may_do.kind.guessed_why": "KIFF คาดเดาจากชื่อเครื่องมือ หากทำอย่างอื่น ให้เปลี่ยน",
   "may_do.kind.irreversible": "ย้อนกลับไม่ได้",
   "may_do.kind.irreversible_line": "ถามคุณทุกครั้ง เว้นแต่คุณเปิดบน Card",
+  "may_do.kind.kept": "KIFF ทราบว่าเครื่องมือนี้ทำอะไร ประเภทจึงคงเดิม",
   "may_do.kind.known": "ทราบแน่ชัด",
   "may_do.kind.known_why": "KIFF ตรวจสอบแล้วสำหรับ {app} คุณทำให้เข้มงวดขึ้นได้",
   "may_do.kind.open_on_card": "เปิดบน Card",
   "may_do.kind.read": "อ่าน",
   "may_do.kind.read_rule": "อนุญาตเสมอ",
+  "may_do.kind.say_reads": "แค่อ่าน",
+  "may_do.kind.tool_says": "คำอธิบายจาก {app}",
+  "may_do.kind.unknown": "ไม่ทราบ",
+  "may_do.kind.unknown_count": {
+    "other": "เครื่องมือที่ KIFF ไม่รู้จัก {count} รายการ"
+  },
+  "may_do.kind.unknown_why": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร จึงถามคุณทุกครั้ง {app} ระบุว่าเป็นแบบอ่านอย่างเดียว หากแค่อ่าน คุณบอกได้",
+  "may_do.kind.unknown_why_write": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร จึงถามคุณทุกครั้ง",
   "may_do.kind.you_changed": "คุณเปลี่ยน",
+  "may_do.kind.you_said_reads": "คุณบอกว่าแค่อ่าน",
+  "may_do.kind.you_say_reads": "KIFF ไม่รู้จัก {tool} คุณบอกว่าแค่อ่าน จึงจะทำงานโดยไม่ถามคุณ ภายในขีดจำกัดของ Card นี้ การเรียกที่ระบุจำนวนเงินยังคงถามคุณ ใช้กับ Card นี้เท่านั้น หาก Card เปลี่ยน จะถามคุณอีกครั้ง",
   "may_do.one_approval": "อนุมัติครั้งเดียว หากต้องการเปลี่ยนสิ่งที่ทำได้ บอก Coach ด้วยคำพูดของคุณเองได้ทุกเมื่อ",
   "may_do.unclear_step": "ถ้าบอกไม่ได้ว่าขั้นตอนหนึ่งจะทำอะไร ก็จะไม่ทำโดยไม่มีคุณ"
 }

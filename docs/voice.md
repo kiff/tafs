@@ -406,7 +406,9 @@ speech model's languages, and the Speech to text locales):
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
    seconds and Voice Live's token counts, and what reached it, counts only: the app's audio frames and their bytes, the
    frames that came before the voice was open (dropped), and the times Voice Live heard speech start, and the turns the voice answered alone (`voice_alone`, `voice_alone_long`) with
-   `all_to_taf`. A call that ended
+   `all_to_taf`, and how often speech began while the voice was heard (`cut_in`): each stopped it (`cut_in_stopped`),
+   except in the car, where speech alone doesn't (`cut_in_car`). An app that silences its microphone while the voice
+   plays (an iPad on the raw microphone) counts none, since a cut-in reaches the relay only once the answer has played. A call that ended
    on quiet then says whether no audio came, or audio came and no speech was heard in it. Voice Live's token counts
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
@@ -416,7 +418,8 @@ speech model's languages, and the Speech to text locales):
    player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none,
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
    it after its own gain (`loud_rms`, `loud_peak`), so a call found too quiet says whether the voice came quiet or was
-   played quiet. The relay keeps the last one (at most one a second, also before the voice is open)
+   played quiet; and on an iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too
+   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key). The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 

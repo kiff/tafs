@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF го претпостави ова од името на алатката. Ако прави нешто друго, промени го.",
   "may_do.kind.irreversible": "Не може да се врати",
   "may_do.kind.irreversible_line": "Секој пат те прашува, освен ако не го отвориш на Card-от.",
+  "may_do.kind.kept": "KIFF знае што прави оваа алатка, па нејзиниот вид останува ист.",
   "may_do.kind.known": "познато",
   "may_do.kind.known_why": "KIFF провери за {app}. Можеш да го направиш построго.",
   "may_do.kind.open_on_card": "Отвори на Card",
   "may_do.kind.read": "Чита",
   "may_do.kind.read_rule": "секогаш дозволено",
+  "may_do.kind.say_reads": "Само чита",
+  "may_do.kind.tool_says": "Како ја опишува {app}",
+  "may_do.kind.unknown": "непознато",
+  "may_do.kind.unknown_count": {
+    "one": "{count} алатка што KIFF не ја познава",
+    "other": "{count} алатки што KIFF не ги познава"
+  },
+  "may_do.kind.unknown_why": "KIFF не знае што прави оваа алатка, па секој пат те прашува. {app} ја означува само за читање: ако само чита, можеш да го кажеш тоа.",
+  "may_do.kind.unknown_why_write": "KIFF не знае што прави оваа алатка, па секој пат те прашува.",
   "may_do.kind.you_changed": "ти го промени",
+  "may_do.kind.you_said_reads": "рече дека само чита",
+  "may_do.kind.you_say_reads": "KIFF не ја познава {tool}. Велиш дека само чита, па ќе работи без да те праша, во рамките на лимитите на овој Card. Барање што наведува износ и понатаму те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша.",
   "may_do.one_approval": "Едно одобрување. За да смениш што смее да прави, кажи му на Coach со свои зборови, во секое време.",
   "may_do.unclear_step": "Ако не може да утврди што би направил некој чекор, не го прави без тебе."
 }

@@ -1811,12 +1811,23 @@
     <string name="may_do_kind_guessed_why">KIFF ຄາດເດົາຈາກຊື່ຂອງເຄື່ອງມື. ຖ້າມັນເຮັດຢ່າງອື່ນ, ໃຫ້ປ່ຽນ.</string>
     <string name="may_do_kind_irreversible">ຍົກເລີກຄືນບໍ່ໄດ້</string>
     <string name="may_do_kind_irreversible_line">ຖາມທ່ານທຸກຄັ້ງ ເວັ້ນແຕ່ທ່ານເປີດມັນຢູ່ Card.</string>
+    <string name="may_do_kind_kept">KIFF ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ປະເພດຂອງມັນຈຶ່ງຄືເກົ່າ.</string>
     <string name="may_do_kind_known">ຮູ້ແນ່ນອນ</string>
     <string name="may_do_kind_known_why">KIFF ກວດສອບແລ້ວສຳລັບ %1$s. ທ່ານສາມາດເຮັດໃຫ້ເຂັ້ມງວດຂຶ້ນໄດ້.</string>
     <string name="may_do_kind_open_on_card">ເປີດຢູ່ Card</string>
     <string name="may_do_kind_read">ອ່ານ</string>
     <string name="may_do_kind_read_rule">ອະນຸຍາດສະເໝີ</string>
+    <string name="may_do_kind_say_reads">ພຽງແຕ່ອ່ານ</string>
+    <string name="may_do_kind_tool_says">%1$s ອະທິບາຍມັນແນວໃດ</string>
+    <string name="may_do_kind_unknown">ບໍ່ຮູ້ຈັກ</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="other">ເຄື່ອງມື %1$s ອັນທີ່ KIFF ບໍ່ຮູ້ຈັກ</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ. %1$s ໝາຍມັນວ່າອ່ານໄດ້ຢ່າງດຽວ: ຖ້າມັນພຽງແຕ່ອ່ານ, ທ່ານບອກໄດ້.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ.</string>
     <string name="may_do_kind_you_changed">ທ່ານປ່ຽນ</string>
+    <string name="may_do_kind_you_said_reads">ທ່ານບອກວ່າພຽງແຕ່ອ່ານ</string>
+    <string name="may_do_kind_you_say_reads">KIFF ບໍ່ຮູ້ຈັກ %1$s. ທ່ານບອກວ່າມັນພຽງແຕ່ອ່ານ ຈຶ່ງຈະເຮັດວຽກໂດຍບໍ່ຖາມທ່ານ ພາຍໃນຂີດຈຳກັດຂອງ Card ນີ້. ການໂທທີ່ລະບຸຈຳນວນເງິນຍັງຖາມທ່ານຢູ່. ອັນນີ້ໃຊ້ສະເພາະ Card ນີ້: ຖ້າ Card ປ່ຽນ, ຈະຖາມທ່ານອີກ.</string>
     <string name="may_do_one_approval">ການອະນຸມັດດຽວ. ເພື່ອປ່ຽນສິ່ງທີ່ມັນເຮັດໄດ້, ບອກ Coach ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ ໄດ້ທຸກເວລາ.</string>
     <string name="may_do_unclear_step">ຖ້າບອກບໍ່ໄດ້ວ່າຂັ້ນຕອນໃດຈະເຮັດຫຍັງ, ມັນຈະບໍ່ເຮັດໂດຍບໍ່ມີທ່ານ.</string>
     <string name="mission_log">ບັນທຶກ</string>
