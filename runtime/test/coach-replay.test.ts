@@ -211,7 +211,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   }));
   // taf_estimate's own say: Coach says its words as given, in its message right before the approval card. Where an
   // estimate answers words and an approval card follows, that card's turn carries them verbatim.
-  it("says the estimate's words as given, right before the approval card", () => {
+  it("says the estimate's words as given, right before the approval card, and no figure of its own", () => {
     for (const f of files) {
       const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
       r.turns.forEach((t, i) => {
@@ -219,7 +219,10 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
           const words = c.tool === "taf_estimate" ? (c.result as { words?: unknown } | null)?.words : undefined;
           if (typeof words !== "string" || !words) continue;
           const card = r.turns.slice(i).find((u) => u.calls.some((x) => x.tool === "show"));
-          if (card) expect(card.text ?? "", `${f}: the turn before the approval card`).toContain(words);
+          if (!card) continue;
+          expect(card.text ?? "", `${f}: the turn before the approval card`).toContain(words);
+          // Never a figure of its own: past the estimate's words, the turn names no number.
+          expect((card.text ?? "").replace(words, ""), `${f}: a figure besides the estimate's words`).not.toMatch(/\d/);
         }
       });
     }
