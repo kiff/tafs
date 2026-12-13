@@ -17,10 +17,16 @@
       "needs_way": true,
       "fits": ["chrome_ready", "shop_page"],
       "refused": { "shop_system": "no_shop_api", "card_on_page": "payment_frame" }
+    },
+    "wait": {
+      "about": "How long a purchase held for the person's way waits for their answer: as long as KIFF's other hand-offs to the owner, a week, with no clock of its own (buy-route.ts HELD_WAY_WAIT_MS, yourstep.ts HANDOFF_WAIT_MS). No single-use card is made while it waits, and once it lapses nothing is bought. Owner to confirm.",
+      "hours": 168
     }
   },
   "allow_from_now": {
     "about": "The Card revision \"Allow this way from now on…\" opens for the person to sign: the Card's ways with the chosen way added after the ways it had (waysWithChoice). Signed where the person approves today (the phone's fingerprint or a paired computer's passkey).",
+    "offered": false,
+    "offered_about": "Not offered until the owner says yes (buy-route.ts ALLOW_FROM_NOW_OFFERED): the question offers the ways that fit and \"Don't buy it\" only, and a way picked in the run is for that purchase alone. Owner to confirm.",
     "example": { "before": ["shop_system", "card_on_page"], "chosen": "chrome_ready", "after": ["shop_system", "card_on_page", "chrome_ready"] }
   }
 }
