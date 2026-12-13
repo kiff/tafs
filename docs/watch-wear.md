@@ -460,14 +460,14 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   last from this watch show under "Talked to lately", with "To keep a taf here, tap Pin on its page."; with neither, the screen is
   as before. A pinned taf that's gone or halted isn't drawn. Locked, or with no screen lock, no taf's name shows, only "Unlock to
   talk". **Pin** and **Unpin** sit under Talk on a taf's page; a fifth pin isn't offered. The pins and the last calls are taf ids
-  only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out (`PinnedTafsTest`,
+  only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out, on the watch or the phone, with the app open or closed (`TalkTile.forgetAccount`; `PinnedTafsTest`,
   `TalkFirstTest`).
 - **The Talk tile** (`TalkTileService`, `TalkTile.kt`): the same rows as Talk first, up to four, each a tap from its call, under
   "Talk". Its names are kept encrypted (`watch-talk-tile.bin`, AES-GCM under the watch's Keystore key, as the count and the Inbox
   are): each taf's id and name only, written only while the watch has a screen lock and is unlocked. They're forgotten, and the tile
   is drawn again in the same step, when the screen goes off on a locked watch (`WatchApplication`'s screen-off receiver,
   `TalkTileService.locked`; an app can't hear the lock itself, whose listener is for system apps alone), when
-  a tile is asked for while it's locked or has no screen lock, and at sign-out. Locked, the tile shows tafs's name and "Unlock to
+  a tile is asked for while it's locked or has no screen lock, and at sign-out on the watch or the phone. Locked, the tile shows tafs's name and "Unlock to
   talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
   watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
   Each tap carries a one-time token kept with the names (random, encrypted, written only unlocked), which the app claims before any

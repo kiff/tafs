@@ -204,6 +204,8 @@ object KeptResults {
    */
   fun signedOut(context: Context, item: bot.tafs.watchlink.KeptSignedOut, stores: Stores) {
     if (!AccountMark.signedOutWipes(stores.marks?.read(), item.mark)) return
+    // The pins and the Talk tile's names are kept apart from the model's stores: they go here too, open or closed.
+    TalkTile.forgetAccount(context)
     signedOut?.let { return it() }
     stores.wipe()
     runCatching { context.getSystemService(NotificationManager::class.java)?.cancelAll() }

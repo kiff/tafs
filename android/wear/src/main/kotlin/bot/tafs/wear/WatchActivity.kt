@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
  */
 class WatchActivity : ComponentActivity() {
   /** The pinned tafs and the ones called lately, kept on this watch only (PinnedTafs). */
-  private val pinned by lazy { PinnedTafs(getSharedPreferences("pinned_tafs", MODE_PRIVATE)) }
+  private val pinned by lazy { PinnedTafs(getSharedPreferences(PinnedTafs.PREFS, MODE_PRIVATE)) }
   private val model by lazy {
     val keyguard = getSystemService(android.app.KeyguardManager::class.java)
     // A screen lock set and the watch unlocked now: the confirmation for an ask, a Refuse and a Halt (docs/watch-wear.md).
@@ -213,6 +213,15 @@ class WatchActivity : ComponentActivity() {
         }
         val pins by pinned.pinned.collectAsState()
         val lately by pinned.lately.collectAsState()
+        // The phone signed out (its message, or a read that says so): the pins, the last calls and the tile's names go too, as
+        // the model's stores do, and the tile is drawn with none.
+        androidx.compose.runtime.LaunchedEffect(shown) {
+          if (shown == WatchModel.Shown.SignedOut) {
+            pinned.clear()
+            talkTile.signedOut()
+            TalkTileService.update(this@WatchActivity)
+          }
+        }
         // The Talk tile: the same rows as the first screen's Talk, kept for the tile only while unlocked, and the tile drawn again.
         val tileTafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs
         androidx.compose.runtime.LaunchedEffect(pins, lately, tileTafs) {

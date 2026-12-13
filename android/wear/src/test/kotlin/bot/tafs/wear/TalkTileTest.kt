@@ -132,4 +132,18 @@ class TalkTileTest {
       assertFalse("$part includes nothing", body.contains("<include"))
     }
   }
+
+  @Test fun aPhoneSignOutClearsThePinsAndTheTilesNamesOpenOrClosed() {
+    // Closed: the phone's signed-out message clears them before anything else (AskResults.signedOut).
+    val results = File("src/main/kotlin/bot/tafs/wear/AskResults.kt").readText()
+    val signedOut = results.substringAfter("fun signedOut(context: Context, item: bot.tafs.watchlink.KeptSignedOut, stores: Stores) {")
+    assertTrue(signedOut.indexOf("TalkTile.forgetAccount(context)") in 0 until signedOut.indexOf("signedOut?.let { return it() }"))
+    val tile = File("src/main/kotlin/bot/tafs/wear/TalkTile.kt").readText()
+    assertTrue(tile.contains("PinnedTafs(context.getSharedPreferences(PinnedTafs.PREFS, android.content.Context.MODE_PRIVATE)).clear()"))
+    assertTrue(tile.contains("TalkTileNames(EncryptedTalkTileStore.of(context)).signedOut()"))
+    // Open: the screen turning to signed out clears the open app's own.
+    val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
+    assertTrue(watch.contains("if (shown == WatchModel.Shown.SignedOut) {\n            pinned.clear()\n            talkTile.signedOut()"))
+    assertTrue("one file for the pins, named once", watch.contains("getSharedPreferences(PinnedTafs.PREFS, MODE_PRIVATE)"))
+  }
 }

@@ -1,1 +1,2 @@
 - Android 1.89.0 and Wear OS 0.4.15 on internal testing.
+- Wear OS: signing out on your phone also clears your pinned tafs and the Talk tile's names on the watch.

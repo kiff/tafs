@@ -97,6 +97,16 @@ class EncryptedTalkTileStore(private val text: EncryptedText) : TalkTileNames.St
 
 /** The Talk tile's rules apart from Android, for its tests. */
 object TalkTile {
+  /**
+   * The phone signed out, with the app closed: the pins and the last calls (ids), and the tile's names and token, all go, and the
+   * tile is drawn again with none. The open app clears its own the same way when it shows signed out (WatchActivity).
+   */
+  fun forgetAccount(context: android.content.Context) {
+    PinnedTafs(context.getSharedPreferences(PinnedTafs.PREFS, android.content.Context.MODE_PRIVATE)).clear()
+    TalkTileNames(EncryptedTalkTileStore.of(context)).signedOut()
+    TalkTileService.update(context)
+  }
+
 
   /**
    * How long the names stay drawn after the tile is drawn: the system's own renderer ends the named entry then, even if Android

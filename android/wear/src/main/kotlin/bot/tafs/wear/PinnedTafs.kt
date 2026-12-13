@@ -41,6 +41,9 @@ internal class PinnedTafs(private val prefs: SharedPreferences) {
   companion object {
     const val MAX_PINNED = 4
     const val MAX_LATELY = 2
+
+    /** The app's preferences file the pins and the last calls are kept in. */
+    const val PREFS = "pinned_tafs"
     private const val PINNED = "pinned_tafs"
     private const val LATELY = "talked_lately"
     private const val SEP = "\n"
