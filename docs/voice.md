@@ -257,7 +257,7 @@ docs/watch-wear.md, "Talk from the wrist".
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
    when it's asked on the same parent session: a start on another of the person's devices waits out the ticket, like
    another person's, and KIFF may still refuse it until the first device's voice session lapses (up to 11 minutes).
-   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. A failed start frees only its own
+   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. The person ends their own open call from the app with `POST /v1/me/voice/end` (`{ended: true}`, or `{ended: false}` with none of theirs open; another person's call is never ended there): the apps call it on End beside the relay's `hangup`, so a call ended after the app was left with its line gone (a Live Activity, a dropped network) doesn't hold the account until its hold ends. The relay's next check then finds it ended. The relay also ends a call whose app has gone without closing its socket (an app left with the call on, a network gone): it pings the app at the call's open and at each check, which an app's WebSocket answers on its own (so a muted app is still heard), and once nothing has come from the app, not even that answer, for 30 s (`APP_QUIET_MS`), it ends the call as `error` (`app_quiet` in its log). Once a check's ping has gone unanswered (a check and a half of quiet), its checks and its end count the call only to when the app was last heard, so such a call is neither held nor charged past it. A start refused because a call is open logs `voice_open_refused` with `by: tafs` (the account's open call) or `by: kiff` (KIFF's own voice session for the person). A failed start frees only its own
    slot.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself. The redeem gives the relay the taf's `name` and the
@@ -380,7 +380,8 @@ speech model's languages, and the Speech to text locales):
      where the line turns to the credits line. `contracts/voice-call-socket.json` (`drawn_from_relay`) has their shapes.
    - **The facts block.** At most once a minute, the relay renews the voice's instructions with the call's length so
      far and, once no more can be held, the minutes left and the rate: data for the voice, never a rule.
-   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent or a sign-out. Android's End call and
+   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent, a sign-out, or an app gone quiet (30 s with nothing
+   from it, not even a ping's answer: `app_quiet`, above). Android's End call and
    leaving the call screen also send `POST /v1/me/voice/end`, since the relay's socket may already be gone; a refusal there
    changes nothing (`VoiceCalls.endOnCloud`, `VoiceCallsTest`). **Mute:** the app sends
    `{type: mute, on: true}` when the person turns their microphone off and `{type: mute, on: false}` when they turn it
