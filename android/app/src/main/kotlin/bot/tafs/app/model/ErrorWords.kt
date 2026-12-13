@@ -54,8 +54,12 @@ object ErrorWords {
   /** KIFF's words for [e], when it's one of [KIFF_WORDED]'s refusals and KIFF sent them. */
   fun kiffWords(e: Throwable): String? = (e as? KiffError.Server)?.takeIf { it.code in KIFF_WORDED }?.words?.takeIf { it.isNotBlank() }
 
-  /** tafs cloud's codes whose `error` is shown as sent, where it sends no `words`: "‹taf› doesn't use this app", never "It changed". */
-  val CLOUD_WORDED = setOf("not_needed")
+  /**
+   * tafs cloud's codes whose `error` is shown as sent, where it sends no `words`: "‹taf› doesn't use this app", never "It changed".
+   * A version's install refused for its signature (`signature_required`, `critical_key_required`) or for a view-only session
+   * (`view_only`) says tafs cloud's reason, never the plain "Your role on this account doesn't allow this" every 403 had.
+   */
+  val CLOUD_WORDED = setOf("not_needed", "signature_required", "critical_key_required", "view_only")
 
   /** planque's codes whose `error` is shown as planque says it, from before planque sent `words`. */
   val PLANQUE_WORDED = setOf("vendor_refused_client")

@@ -100,9 +100,11 @@ class SavedSignInsSheetTest {
     compose.waitUntil(5_000) { store.list().isNotEmpty() }
     assertEquals(listOf("https://www.decathlon.fr"), asked)
     assertEquals(listOf("https://www.decathlon.fr"), store.list().map { it.origin })
-    // The list shows the site and the day, never the username or the password.
-    compose.waitUntil(5_000) { compose.onAllNodesWithText("www.decathlon.fr").fetchSemanticsNodes().isNotEmpty() }
-    compose.onNodeWithText(Words.Settings.SavedSignins.savedOn(date = "12 Dec 2026")).assertIsDisplayed()
+    // The list shows the site and the day, never the username or the password. Waited for by the list's own line: the add
+    // form's site field holds "www.decathlon.fr" too, so waiting on that could pass before the list is drawn.
+    val savedOn = Words.Settings.SavedSignins.savedOn(date = "12 Dec 2026")
+    compose.waitUntil(5_000) { compose.onAllNodesWithText(savedOn).fetchSemanticsNodes().isNotEmpty() }
+    compose.onNodeWithText(savedOn).assertIsDisplayed()
     assertTrue(compose.onAllNodesWithText("rae@example.com", substring = true).fetchSemanticsNodes().isEmpty())
   }
 

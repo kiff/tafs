@@ -363,12 +363,13 @@ class VoiceDesignTest {
     compose.waitForIdle()
     compose.onNodeWithContentDescription(Words.Voice.Call.mute).performClick()
     compose.waitForIdle()
-    // Back to the full screen from the bar: it says Muted, never what it would hear, and it stays muted.
+    // Back to the full screen from the bar: it says it's muted and that the taf can't hear (the call screen's own line, tafs#3313's
+    // words), never what it would hear, and it stays muted.
     compose.onNodeWithContentDescription(Words.Voice.Call.barLabel("Inbox summaries")).performClick()
     compose.waitForIdle()
     assertFalse(voice.ui.value.small)
     assertTrue(voice.ui.value.muted)
-    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.muted)
+    compose.onNodeWithTag(CALL_STATUS).assertTextEquals(Words.Voice.Call.mutedCantHear)
     compose.onNodeWithTag(CALL_UNMUTE).performClick()
     compose.waitForIdle()
     assertFalse(voice.ui.value.muted)

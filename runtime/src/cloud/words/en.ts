@@ -279,7 +279,7 @@ export const en = {
   approval_drive_key: "Letting Coach drive the app takes your fingerprint. Nothing started; approve it again with your fingerprint.",
   // A taf's removal unsigned, or signed without the screen lock, once signing is required (handler.ts, removalSigned).
   remove_signed: "Remove it from your device: removing a taf asks for your screen lock each time. Nothing was removed.",
-  version_signed: "Install it from your device: this version asks for your screen lock. Nothing was installed.",
+  version_signed: "This version installs only once you confirm it with your screen lock. Nothing was installed.",
   // A version's Card couldn't be got ready to try or install it: said on the refusal, which both apps show.
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,

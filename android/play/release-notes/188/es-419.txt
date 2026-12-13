@@ -1,0 +1,7 @@
+Novedades:
+• Una llamada cortada que terminas en la app ya no bloquea la siguiente.
+• Una versión nueva pide tu huella si la necesita, en vez de no instalarse.
+• "Hablar" en tu reloj te escucha desde más lejos.
+• Las llamadas muestran los minutos que quedan y los créditos bajos, y respondes cuando el taf pregunta si sigue.
+• La descarga de tus datos lleva el día de tu zona horaria.
+• Los títulos en hindi, nepalí, bengalí, tailandés, lao y jemer se ven completos.

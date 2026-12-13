@@ -11,6 +11,7 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -25,7 +26,12 @@ import kotlin.concurrent.thread
  * ([VoiceLoudness]). Nothing is kept: audio goes to the socket or the
  * speaker and nowhere else.
  */
-class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
+/**
+ * [micLift] raises the person's voice toward a speech level before it goes to the relay, with the platform's gain control where
+ * the device has it: on for the watch, whose mic hears a voice at arm's length too quietly for the voice's turn detection (a
+ * peak near 3,000 of 32,767 with no speech detected); off for the phone, whose calls are heard at that distance as they are.
+ */
+class AndroidVoiceAudio(private val context: Context, private val micLift: Boolean = false) : VoiceAudio {
   private val audioManager = context.getSystemService(AudioManager::class.java)
   private var record: AudioRecord? = null
   private var track: AudioTrack? = null
@@ -36,6 +42,9 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
 
   /** The voice raised to a speaker's level, on the speaker's thread only; one per call, as this object is. */
   val loudness = VoiceLoudness()
+
+  /** The person's voice raised the same way, on the mic's thread only, when [micLift] is on. */
+  private val micLoudness = VoiceLoudness()
 
   @Volatile private var running = false
 
@@ -66,6 +75,7 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
     effects = listOfNotNull(
       if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(mic.audioSessionId) else null,
       if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(mic.audioSessionId) else null,
+      if (micLift && AutomaticGainControl.isAvailable()) AutomaticGainControl.create(mic.audioSessionId) else null,
     ).onEach { it.enabled = true }
     processed = if (effects.any { it is AcousticEchoCanceler && it.enabled }) 1L else 0L
     enterCall()
@@ -88,6 +98,7 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
         if (n > 0 && running) {
           buffers.incrementAndGet()
           bytes.addAndGet(n.toLong())
+          if (micLift) micLoudness.apply(buffer, n)
           onPcm(buffer, n)
         } else if (n < 0) {
           failed.incrementAndGet()

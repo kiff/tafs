@@ -114,24 +114,35 @@ fun Meter(fraction: Double, color: Color = Theme.ok) {
 
 @Composable
 fun Eyebrow(text: String, color: Color = Theme.dim) {
-  Text(text.uppercase(), style = eyebrowStyle(text, color))
+  Text(eyebrowCase(text, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), style = eyebrowStyle(text, color))
 }
 
 /**
- * A section's small heading: monospaced and tracked, except in Korean, Japanese, Chinese or Arabic, whose words the monospaced
- * face's wide spaces and the tracking pull apart ("내   TAFS"; the Korean preview), and whose joined letters tracking cuts apart
- * (Arabic). Those keep the plain face, untracked, as on iOS.
+ * An eyebrow's capitals in the app's own language ([locale], the one its words come from): Turkish and Azerbaijani take the
+ * dotted İ ("KİM", never "KIM"). Georgian stays as written: its text isn't set in Mtavruli capitals.
+ */
+fun eyebrowCase(text: String, locale: java.util.Locale?): String =
+  if (locale?.language == "ka") text else text.uppercase(locale ?: java.util.Locale.ROOT)
+
+/**
+ * A section's small heading: monospaced and tracked, except in Korean, Japanese, Chinese, Arabic and the scripts whose letters
+ * join or stack (Devanagari, Bengali, Thai, Lao, Khmer), whose words the monospaced face's wide spaces and the tracking pull apart
+ * ("내   TAFS"; the Korean preview), and whose joined letters or stacked marks tracking cuts apart. Those keep the plain face,
+ * untracked, as on iOS.
  */
 fun eyebrowStyle(text: String, color: Color = Theme.dim): TextStyle =
   if (ideographic(text)) scaled(12, color = color) else scaled(12, color = color, mono = true, tracking = 0.7.sp)
 
 /**
- * Whether a line is written in Hangul, kana, Han or Arabic script, which a monospaced face and letter-spacing only pull apart
- * (Arabic's letters join, so spacing them breaks the word: iOS's `Eyebrow.ideographic`).
+ * Whether a line is written in Hangul, kana, Han or Arabic script, or one whose letters join or stack (Devanagari for Hindi and
+ * Nepali, Bengali, Thai, Lao, Khmer), which a monospaced face and letter-spacing only pull apart: Arabic's letters join and
+ * Devanagari's and Bengali's share a headstroke, so spacing them breaks the word, and Thai, Lao and Khmer stack their marks over
+ * and under a letter (iOS's `Eyebrow.ideographic`).
  */
 fun ideographic(text: String): Boolean = text.codePoints().anyMatch { c ->
   c in 0x1100..0x11FF || c in 0x3040..0x30FF || c in 0x3130..0x318F || c in 0x3400..0x4DBF || c in 0x4E00..0x9FFF || c in 0xAC00..0xD7AF ||
-    c in 0x0600..0x06FF || c in 0x0750..0x077F || c in 0x08A0..0x08FF || c in 0xFB50..0xFDFF || c in 0xFE70..0xFEFF
+    c in 0x0600..0x06FF || c in 0x0750..0x077F || c in 0x08A0..0x08FF || c in 0xFB50..0xFDFF || c in 0xFE70..0xFEFF ||
+    c in 0x0900..0x097F || c in 0x0980..0x09FF || c in 0x0E00..0x0E7F || c in 0x0E80..0x0EFF || c in 0x1780..0x17FF || c in 0x19E0..0x19FF
 }
 
 /** The screen title: iOS's 34pt rounded bold. */

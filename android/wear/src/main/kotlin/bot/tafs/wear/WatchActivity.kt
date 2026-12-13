@@ -132,7 +132,7 @@ class WatchActivity : ComponentActivity() {
 
   private fun startCall(tafId: String) {
     lifecycleScope.launch {
-      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity), lifecycleScope) }
+      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true), lifecycleScope) }
     }
   }
 
@@ -315,7 +315,7 @@ class WatchActivity : ComponentActivity() {
   }
 
   /**
-   * One tap to talk (row 44, the owner's Galaxy Watch review): Ask Coach, a taf's microphone, Reply, the tile and the complication
+   * One tap to talk (row 44, a Galaxy Watch review): Ask Coach, a taf's microphone, Reply, the tile and the complication
    * open their screen already listening, with the dictation shown as it comes; no second tap on Start. The screen's own rules
    * stand: a watch without a screen lock, or locked, gets its line instead (`readyToRecord` → `NeedsLock`), and only a start
    * that is its own names its taf ([tafId]).
