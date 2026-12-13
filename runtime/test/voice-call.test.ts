@@ -466,6 +466,38 @@ describe("starting a voice call", () => {
     expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ben", body: {} })).body.code).toBe("voice_open");
   });
 
+  // The owner left the app with the call on (its Live Activity running), came back and pressed End: the relay never heard
+  // it, kept checking, and the account's call stayed open, so Talk answered "A voice call is already open" (13 Dec).
+  it("ends the person's own open call from the app, whatever the relay heard, and never another's", async () => {
+    const w = world();
+    await w.allow();
+    await w.allow("ben");
+    const c = await w.open();
+    w.later(15_000);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 15 } })).status).toBe(200);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => void logged.push(String(line)));
+    try {
+      // The relay still checks it: a new start is refused, and the log says tafs cloud refused it, not KIFF.
+      expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+      expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "voice_open_refused")).toEqual([{ event: "voice_open_refused", by: "tafs" }]);
+      // Another person's End ends nothing of hers.
+      expect((await w.call("POST", "/v1/me/voice/end", { token: "ben" })).body).toEqual({ ended: false });
+      expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "open" });
+      // Her own End ends it, as a hang-up, and frees the account.
+      expect((await w.call("POST", "/v1/me/voice/end", { token: "ana" })).body).toEqual({ ended: true });
+      expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "ended", reason: "hangup" });
+      expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+      // The relay's next check finds it ended, and her next start opens a call.
+      expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 30 } })).status).not.toBe(200);
+      expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+      // With none open, End ends nothing.
+      expect((await w.call("POST", "/v1/me/voice/end", { token: "ben" })).body).toEqual({ ended: false });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // The relay gave up on a redeem that answered late, or crashed after it: the call opened, and nothing checks or ends it.
   it("ends an open call the relay stopped checking at the next start, two checks' time on, at the seconds counted", async () => {
     const w = world();
