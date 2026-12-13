@@ -441,6 +441,8 @@ final class VoiceCallTests: XCTestCase {
         idle.stop()
         idle.routeChanged()
         XCTAssertEqual(idle.micCounts().routeChanges, 0)
+        // A simulator may have no input route, where an unguarded change would count 0 too: the guard itself is pinned.
+        XCTAssertTrue(audio.contains("func routeChanged() {\n        guard running else { return }"), "no tap after stop or before start")
     }
 
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
