@@ -55,16 +55,29 @@ extension AppModel {
             return nil
         } catch {
             guard gen == accountGeneration else { return nil }
-            return Self.exportStartWords(error)
+            if let words = Self.exportStartWords(error) { return words }
+            // A timeout or a connection lost midway: the start may have reached tafs cloud. Its state read again says;
+            // preparing shows as preparing, and otherwise it didn't reach the server.
+            await loadDataExport()
+            guard gen == accountGeneration else { return nil }
+            return dataExport?.status == .preparing ? nil : Words.Error.offline
         }
     }
 
-    /// What a Download my data tap that didn't start says: tafs cloud's own words for a refusal; with no connection, the
-    /// shared offline line (nothing reached tafs cloud, so nothing is being prepared or failed); anything else, that the
-    /// data couldn't be prepared.
-    static func exportStartWords(_ error: Error) -> String {
+    /// The network failures where nothing was sent: no connection, no address, no way to the host. A timeout or a
+    /// connection lost midway may come after tafs cloud has the start, so they aren't here.
+    static let exportNeverSent: Set<URLError.Code> = [.notConnectedToInternet, .cannotFindHost, .dnsLookupFailed,
+                                                      .cannotConnectToHost, .dataNotAllowed, .internationalRoamingOff,
+                                                      .secureConnectionFailed]
+
+    /// What a Download my data tap that didn't start says: tafs cloud's own words for a refusal; where nothing was sent, the
+    /// shared offline line (nothing is being prepared or failed); a timeout or a connection lost midway, nil: the start may
+    /// have reached tafs cloud, so its state is read again first; anything else, that the data couldn't be prepared.
+    static func exportStartWords(_ error: Error) -> String? {
         if let refused = error as? TafsCloud.CloudError { return refused.words ?? Words.Export.downloadFailed }
-        if transient(error), error is URLError { return Words.Error.offline }
+        guard let e = error as? URLError else { return Words.Export.downloadFailed }
+        if exportNeverSent.contains(e.code) { return Words.Error.offline }
+        if e.code == .timedOut || e.code == .networkConnectionLost { return nil }
         return Words.Export.downloadFailed
     }
 

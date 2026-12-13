@@ -301,11 +301,15 @@ final class DownloadMyDataTests: XCTestCase {
     }
 
     /// A Download my data tap with no connection never reached tafs cloud, so it says the shared offline line, never that the
-    /// data couldn't be prepared; a refusal keeps tafs cloud's words, and anything else says it couldn't be prepared.
+    /// data couldn't be prepared; a timeout reads the state again first; a refusal keeps tafs cloud's words, and anything
+    /// else says it couldn't be prepared.
     @MainActor
     func testATapWithNoConnectionSaysItDidntReachTheServer() {
         XCTAssertEqual(AppModel.exportStartWords(URLError(.notConnectedToInternet)), Words.Error.offline)
-        XCTAssertEqual(AppModel.exportStartWords(URLError(.timedOut)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.cannotConnectToHost)), Words.Error.offline)
+        // A timeout or a connection lost midway may have reached tafs cloud: nil, so the state is read again first.
+        XCTAssertNil(AppModel.exportStartWords(URLError(.timedOut)))
+        XCTAssertNil(AppModel.exportStartWords(URLError(.networkConnectionLost)))
         XCTAssertEqual(AppModel.exportStartWords(URLError(.badServerResponse)), Words.Export.downloadFailed)
         XCTAssertEqual(AppModel.exportStartWords(CocoaError(.fileReadUnknown)), Words.Export.downloadFailed)
     }
