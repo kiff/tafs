@@ -52,6 +52,25 @@ class CallRouteTest {
     assertTrue(audio.contains("inPort = portCode(inType), routeChanges = routeChanges.get()"))
   }
 
+  @Test fun aRouteChangeIsCountedOnlyWhenTheInputMoves() {
+    assertTrue("the first input noted isn't a change", !AndroidVoiceAudio.movedInput(null, 7))
+    assertTrue("the same input again isn't a change", !AndroidVoiceAudio.movedInput(7, 7))
+    assertTrue(AndroidVoiceAudio.movedInput(7, 9))
+    assertTrue("an input that goes away is a change", AndroidVoiceAudio.movedInput(7, null))
+    assertTrue(File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText().contains("if (movedInput(inId, id)) routeChanges.incrementAndGet()"))
+  }
+
+  @Test fun theCallLeavesNoBluetoothOrListenerBehind() {
+    val audio = File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()
+    // Android 11: a call that ends with a hands-free still connected stops SCO too, not only one that leaves mid-call.
+    val leave = audio.substringAfter("private fun leaveCall() {").substringBefore("am.mode = previousMode")
+    assertTrue(leave.contains("if (scoStarted) {") && leave.contains("am.stopBluetoothSco()") && leave.contains("scoStarted = false"))
+    // The mic's routing listener is taken off before the recorder goes.
+    val stop = audio.substringAfter("override fun stop() {").substringBefore("record = null")
+    assertTrue(stop.contains("removeOnRoutingChangedListener(l)"))
+    assertTrue(stop.indexOf("removeOnRoutingChangedListener") < stop.indexOf("release(it)"))
+  }
+
   @Test fun theMicsInputIsSaidInTheRelaysCodes() {
     assertEquals(0L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BUILTIN_MIC))
     assertEquals(1L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BLUETOOTH_SCO))

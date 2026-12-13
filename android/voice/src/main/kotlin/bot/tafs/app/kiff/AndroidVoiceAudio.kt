@@ -252,7 +252,7 @@ class AndroidVoiceAudio(
   /** The mic's input now: a change from the one before counts as a route change. */
   private fun noteInput(device: AudioDeviceInfo?) {
     val id = device?.id
-    if (inId != null && id != inId) routeChanges.incrementAndGet()
+    if (movedInput(inId, id)) routeChanges.incrementAndGet()
     inId = id
     inType = device?.type
   }
@@ -390,10 +390,6 @@ class AndroidVoiceAudio(
     private val TAPS: ByteArray by lazy { VoiceCues.pcm16(VoiceCues.working(RATE.toDouble())) }
 
     /**
-     * The device a phone's call goes to, from the types it can use: a car's hands-free or a Bluetooth headset first (SCO, then
-     * LE audio), then a wired or USB headset, then headphones, else the built-in loudspeaker; null when none is offered.
-     */
-    /**
      * The mic's input as the relay's `in_port` counts it: 0 the phone's own, 1 a Bluetooth hands-free or headset, 2 a car's own
      * audio (an Android Automotive bus), 3 another (wired, USB), 4 none.
      */
@@ -405,6 +401,13 @@ class AndroidVoiceAudio(
       else -> 3
     }
 
+    /** Whether the mic's input moved: a change from a known input, never the first one noted. */
+    fun movedInput(before: Int?, now: Int?): Boolean = before != null && now != before
+
+    /**
+     * The device a phone's call goes to, from the types it can use: a car's hands-free or a Bluetooth headset first (SCO, then
+     * LE audio), then a wired or USB headset, then headphones, else the built-in loudspeaker; null when none is offered.
+     */
     fun callDevice(types: List<Int>): Int? =
       listOf(
         AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
