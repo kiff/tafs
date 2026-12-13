@@ -136,7 +136,7 @@ describe("Download my data: the job", () => {
   });
 
   it("answers failed, never ready, for a download link that isn't https or carries a user or password", async () => {
-    for (const url of ["http://files.example/x.zip", "https://user:pw@files.example/x.zip", "https://user@files.example/x.zip", "ftp://files.example/x.zip", "not a link", ""]) {
+    for (const url of ["http://files.example/x.zip", "https://user:pw@files.example/x.zip", "https://user@files.example/x.zip", "https://:pw@files.example/x.zip", "ftp://files.example/x.zip", "not a link", ""]) {
       const t = setup();
       t.exportDownload.mockResolvedValue({ url, url_expires: "2026-12-07T22:11:00Z" });
       await startDataExport(ana, new Map(), t.deps);
