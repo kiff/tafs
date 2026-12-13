@@ -116,9 +116,9 @@ class ToolKindsTest {
     assertTrue(ToolKinds.pickKey(v1) != ToolKinds.pickKey(v1.copy(version = "4")))
   }
 
-  @Test fun theSheetStaysOffUntilTheConfirmSignsThePicks() {
-    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks; until that's built,
-    // no build offers one.
-    assertFalse(bot.tafs.app.model.KindPicking.ON)
+  @Test fun theSheetIsOnNowThatTheConfirmSignsThePicks() {
+    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks, which KIFF takes since its
+    // confirm route holds them to the floor, the words and the lines read; the confirm still refuses a pick with no preview read.
+    assertTrue(bot.tafs.app.model.KindPicking.ON)
   }
 }

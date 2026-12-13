@@ -40,8 +40,8 @@ data class ToolKindRow(
 
 /**
  * The person's picks on the change sheet, by draft, and how to make one. Kept by the model, so the setup approval's confirm can
- * carry them. [on] is the sheet's switch: off until the confirm signs the picks as the person's (design/coach-tool-kinds.md §4),
- * so no build ever takes a pick that doesn't reach the Card.
+ * carry them. [ON] is the sheet's switch: on since KIFF's setup confirm takes the person's kinds and holds them to the lines they
+ * read (design/coach-tool-kinds.md §4); turned off, the approval shows the kinds and offers no pick.
  */
 data class KindPicking(
   val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
@@ -50,7 +50,7 @@ data class KindPicking(
   val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
 ) {
   companion object {
-    const val ON = false
+    const val ON = true
   }
 }
 

@@ -1,1 +1,2 @@
 - Android: a call goes to your car's hands-free or a Bluetooth headset when one is connected, and music pauses while it runs.
+- Android: on Coach's setup approval, you can say a tool KIFF doesn't know only reads, or make a tool's kind stricter, before you approve.
