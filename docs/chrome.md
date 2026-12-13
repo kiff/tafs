@@ -461,7 +461,10 @@ error = {code, detail?}      // detail never carries page text
     `Enter`, so the step submits nothing and runs under the fence, as any fill there does.
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
-    (`requestSubmit`), unless the page cancelled the key. `Enter` on a checkout or payment page, in a form that takes a card
+    (`requestSubmit`), unless the page cancelled the key. A form with no submit button is sent by Enter only when at most one
+    of its fields blocks implicit submission (a text, search, email, web address, phone, password, date, time or number
+    field, one naming the form by `form=` from outside counted): a newsletter form with a name and an email and no button
+    sends nothing on Enter, as a person's Enter there doesn't, and its fields carry no `form` mark. `Enter` on a checkout or payment page, in a form that takes a card
     or whose default button places an order (the browser's: the first control in page order that sends that form, an image
     button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
     refused, as a click there is.
@@ -1093,7 +1096,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 - **What a form sends (`form`, row 5).** A read marks each control that sends a form, and each one-line field in a form
   (where Enter sends it), with `form: {method, action}`: what that submit sends, as the browser decides it. That's the
   submitter's own `formmethod` and `formaction` when it has them, else the form's; for a field, its form's default button
-  is the submitter, and Enter submits with it (a disabled one submits nothing, as the browser's own Enter).
+  is the submitter, and Enter submits with it (a disabled one submits nothing, as the browser's own Enter). A field of a
+  form with no button and more than one field that blocks Enter gets no mark: Enter there sends nothing.
   - `method` is `get`, `post` or `dialog`. One that can't be read is `post`, the strictest.
   - `action` is the https address with no query or fragment (a GET's fields replace its query), masked as a read masks any
     address.

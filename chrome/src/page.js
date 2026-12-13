@@ -462,8 +462,9 @@
       if (sealedNow(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
-      // Enter in a one-line field sends its form as its default button would (`enter`).
-      if (el.tagName === "INPUT" && el.form) {
+      // Enter in a one-line field sends its form as its default button would (`enter`), and a form with no button only when
+      // nothing else in it blocks Enter (`enterSubmits`): where Enter sends nothing, the field says no form.
+      if (el.tagName === "INPUT" && el.form && enterSubmits(el.form)) {
         if (!marks.has(el.form)) {
           const button = defaultButton(el.form);
           const sent = formSends(button, el.form);
@@ -1312,11 +1313,25 @@
       // disabled one submits nothing.
       const button = defaultButton(el.form);
       if (button && button.disabled) return;
+      if (!enterSubmits(el.form)) return;
       if (el.form.target) el.form.target = "_self";
       // A default button's own formtarget wins over its form's target: it goes in this tab too.
       if (button && button.formTarget) button.formTarget = "_self";
       el.form.requestSubmit(button || undefined);
     }
+  }
+
+  /** The fields whose Enter sends a form with no button only when no other such field is in it, as the HTML standard lists them. */
+  const BLOCKS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "date", "month", "week", "time", "datetime-local", "number"]);
+
+  /**
+   * Whether Enter sends [form], as the browser decides: a form with a submit button is sent by it (a disabled one sends
+   * nothing, checked apart), and one with none only when at most one of its fields blocks implicit submission, a field that
+   * names it by form= from outside counted. A newsletter form with a name and an email and no button sends nothing on Enter.
+   */
+  function enterSubmits(form) {
+    if (defaultButton(form)) return true;
+    return Array.from(FORM_GETS.elements.call(form)).filter((f) => f.tagName === "INPUT" && BLOCKS_ENTER.has(f.type)).length <= 1;
   }
 
   /** Types `value` into `el` one character at a time, each with its key events, as a person typing it would. */
@@ -1484,7 +1499,7 @@
     // value past its maxlength or short of its minlength) is never sent: the browser stops its submit. The act says so
     // (form_invalid) rather than come back done with nothing sent.
     if (a.kind === "click" && el.form && formSubmits(el) && !passesValidation(el.form, el, null)) return { ok: false, code: "form_invalid" };
-    if (typedEnter(el, a) && el.form && !passesValidation(el.form, defaultButton(el.form), el, String(a.value).replace(/[\r\n]+$/, ""))) {
+    if (typedEnter(el, a) && el.form && enterSubmits(el.form) && !passesValidation(el.form, defaultButton(el.form), el, String(a.value).replace(/[\r\n]+$/, ""))) {
       return { ok: false, code: "form_invalid" };
     }
     const watch = expected ? watchSubmit(a.form, expected) : null;
