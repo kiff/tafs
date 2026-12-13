@@ -5654,6 +5654,8 @@ class AppModel(
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
     val draft = version.draft?.let { id -> kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null }
+    // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
+    if (draft == null && version.note.isNullOrBlank()) return null
     return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
   }
 

@@ -2266,7 +2266,7 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
   as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards. Extra room, going back and a trial have no frame here yet, and an ask whose frame
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Extra room, going back and a trial have no frame here yet, and an ask whose frame
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.

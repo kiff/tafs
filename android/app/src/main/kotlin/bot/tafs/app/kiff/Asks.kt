@@ -147,7 +147,8 @@ object Asks {
 
   /** A field that asks for nothing: absent, null or false. */
   fun asksNothing(value: kotlinx.serialization.json.JsonElement?): Boolean =
-    value == null || value is kotlinx.serialization.json.JsonNull || (value as? kotlinx.serialization.json.JsonPrimitive)?.content == "false"
+    value == null || value is kotlinx.serialization.json.JsonNull ||
+      ((value as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content == "false")
 
   private fun hostOf(base: String): String? = runCatching { URI(base).host?.lowercase() }.getOrNull()
 }

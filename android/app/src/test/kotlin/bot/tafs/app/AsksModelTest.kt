@@ -147,6 +147,18 @@ class AsksModelTest {
     assertNull(m.askFrames.value["ask_3"])
   }
 
+  /** A version with no note and no draft has nothing to draw under its title: no frame, Decline only. */
+  @Test fun aVersionWithNothingToShowGetsNoFrame() = runTest {
+    val m = model()
+    val bare = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/6/switch", """{}""")
+    transport.answer(asksRead, 200, asksJson(bare))
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":6,"note":"  ","created":"2026-12-12T20:30:00Z"}]}""")
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/6/switch").isEmpty())
+  }
+
   /**
    * The phone signs the stored body, so it draws a frame only when the body asks for nothing the frame doesn't show: a confirm
    * naming another version of the draft, or adding `as` or `hold`; a switch with `stop_blocking` or `redraft`; going live with
@@ -170,6 +182,9 @@ class AsksModelTest {
     transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"}]}""")
     m.loadAsks()
     assertEquals(setOf("plain", "same"), m.askFrames.value.keys)
+    // A string "false" isn't JSON false: it asks for something the frame doesn't show.
+    assertFalse(Asks.asksNothing(kotlinx.serialization.json.JsonPrimitive("false")))
+    assertTrue(Asks.asksNothing(kotlinx.serialization.json.JsonPrimitive(false)))
     for (id in listOf("later", "trial", "hold", "stops", "redraft", "check")) {
       assertFalse(id, m.approveAsk(m.asks.value.first { it.id == id }, "x"))
     }
