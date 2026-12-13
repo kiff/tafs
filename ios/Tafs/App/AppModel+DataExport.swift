@@ -17,10 +17,14 @@ extension AppModel {
     static var exportDownload: (URL) async throws -> (URL, URLResponse) = { try await exportSession.download(from: $0) }
 
     /// The zip's day for its name: the day of the tap that made it (tafs cloud's `at`), else today, in the phone's zone.
-    nonisolated static func exportDay(_ at: String?, now: Date = Date()) -> String {
-        let read = ISO8601DateFormatter()
-        let when = at.flatMap { read.date(from: $0) } ?? now
-        return ISO8601DateFormatter.string(from: when, timeZone: .current, formatOptions: [.withFullDate])
+    nonisolated static func exportDay(_ at: String?, now: Date = Date(), zone: TimeZone = .current) -> String {
+        // tafs cloud sends milliseconds (`2026-12-13T23:30:00.000Z`): read with fractions first, then without, as the app's
+        // other readers of its times do. A default formatter takes no fraction, and the zip got the save's day.
+        let fraction = ISO8601DateFormatter()
+        fraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let when = at.flatMap { fraction.date(from: $0) ?? plain.date(from: $0) } ?? now
+        return ISO8601DateFormatter.string(from: when, timeZone: zone, formatOptions: [.withFullDate])
     }
 
     /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).

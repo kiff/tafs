@@ -1,3 +1,4 @@
 - iPhone and iPad: on a setup approval, a tool KIFF doesn't know, whose app marks it read-only, is marked "not known". A tap says why it asks each time and offers "It only reads", which says what that means before it's kept.
 - iPhone in CarPlay: a tap on a taf now starts its call even when the car opened the app, and a tap that can't start a call says why on the car's screen instead of doing nothing.
 - iPhone and iPad: Save or Share in Download my data, at a moment the server can't be read, says why instead of downloading an earlier link.
+- iPhone and iPad: a Download my data zip is named for the day you asked for it, also when you asked just after midnight.

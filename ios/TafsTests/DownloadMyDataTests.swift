@@ -117,6 +117,10 @@ final class DownloadMyDataTests: XCTestCase {
         let now = Date()
         XCTAssertEqual(AppModel.exportDay(nil, now: now), ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate]))
         XCTAssertEqual(AppModel.exportDay("not a date", now: now), AppModel.exportDay(nil, now: now))
+        // tafs cloud's `at` carries milliseconds: a tap at 00:30 in Paris on 14 Dec is the 14th, whatever day it's saved.
+        let paris = TimeZone(identifier: "Europe/Paris")!
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00.000Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
     }
 
     /// A sign-out while the proofs are made, or while the zip downloads, leaves nothing: no start for the person before,
