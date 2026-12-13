@@ -3470,7 +3470,12 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_VERSION === "on") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    if (process.env.TAFS_SIGNED_VERSION === "on") {
+      // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
+      const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
+      console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
+      throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    }
     return log(false);
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");

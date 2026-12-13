@@ -5982,6 +5982,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.live).toBe(true);
         expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_install_refused"))
           .toEqual([{ event: "version_install_refused", taf: RAE, n: 2, status: 403, code: "signature_required" }]);
+        // Refused unsigned, tafs cloud names the signing headers it did get, by name only, never a value: none here.
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_unsigned"))
+          .toEqual([{ event: "version_unsigned", taf: RAE, n: 2, headers_near: [] }]);
+        // One under another name is named, and its value never logged.
+        const misnamed = await install({ "x-kiff-device-signature-v2": "t=2026-11-29T08:00:30Z,v1=secretsig" });
+        expect(misnamed.statusCode).toBe(403);
+        const near = logged.filter((l) => l.includes("version_unsigned")).at(-1)!;
+        expect(JSON.parse(near).headers_near).toEqual(["x-kiff-device-signature-v2"]);
+        expect(logged.join("\n")).not.toContain("secretsig");
         // Without a switch, the refusal is only logged, and answered as before.
         const plain = await install(sig, "device");
         expect(JSON.parse(plain.body)).toMatchObject({ code: "critical_key_required" });
