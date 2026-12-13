@@ -435,6 +435,12 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio.contains("guard now != tappedInput else { return }"))
         let calls = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/VoiceCalls.swift"), encoding: .utf8)
         XCTAssertTrue(calls.contains("callAudio.inCar(car != nil)"))
+        // A route change on audio that isn't running (before its start, or after `stop`) starts no tap and counts nothing.
+        let idle = PhoneVoiceAudio()
+        idle.routeChanged()
+        idle.stop()
+        idle.routeChanged()
+        XCTAssertEqual(idle.micCounts().routeChanges, 0)
     }
 
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
