@@ -1020,7 +1020,8 @@ A tool KIFF doesn't know (`kind_known: false`, its class irreversible only becau
 **On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_floor: read` above a
 read class, which KIFF sets only for a tool no rule knows that its app marks read-only. Its choices are `read`, or its class and
 stricter, never `write` (`kindBelowFloor`). The section counts those rows. A tap says `unknown_why` and offers "It only reads",
-whose line shows before OK keeps the pick. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
+whose line shows before OK keeps the pick. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
+its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
 description and a mark for which rows they fit. The pick is signed only with the setup confirm, in the one approval (the
 signing half).

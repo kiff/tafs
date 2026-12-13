@@ -70,10 +70,12 @@ enum ToolKinds {
     /// How many tools here KIFF doesn't know, for the section's count (`may_do.kind.unknown_count`).
     static func unknownCount(_ rows: [ToolKindRow]) -> Int { rows.filter { $0.sureness == .unknown }.count }
 
-    /// The rows by kind, in the screen's order (reads first, money last), each kind once, only those with rows.
+    /// The rows by kind, in the screen's order (reads first, money last), each kind once, only those with rows. A row the
+    /// person said only reads stays under its class, marked so: a read they say isn't "always allowed" (it runs on its own
+    /// only within the Card's count, and an amount still asks), so it's never filed under Reads.
     static func groups(_ rows: [ToolKindRow]) -> [(kind: ToolKind, rows: [ToolKindRow])] {
         ToolKind.allCases.compactMap { kind in
-            let these = rows.filter { $0.kind == kind }
+            let these = rows.filter { ($0.picked ? $0.toolClass : $0.kind) == kind }
             return these.isEmpty ? nil : (kind, these)
         }
     }

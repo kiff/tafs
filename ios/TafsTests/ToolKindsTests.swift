@@ -63,7 +63,10 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(saidPage.kind, .read)
         XCTAssertTrue(saidPage.saidReads)
         XCTAssertEqual(said.first { $0.action == "gmail.label" }?.kind, .irreversible, "read isn't one of its choices")
-        XCTAssertEqual(ToolKinds.groups(said).first?.kind, .read, "it moves to reads")
+        // It stays under its class, marked, never under "Reads · always allowed": the person's read runs on its own only within
+        // the Card's count, and an amount still asks.
+        XCTAssertEqual(ToolKinds.groups(said).first { $0.rows.contains { $0.action == "wiki.page" } }?.kind, .irreversible)
+        XCTAssertFalse(ToolKinds.groups(said).first { $0.kind == .read }?.rows.contains { $0.action == "wiki.page" } ?? false)
         // The pick lives with the approval, by the draft's version, so a changed Card asks again; it's drawn from there.
         XCTAssertEqual(AppModel.kindPicksKey(try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","version":"v2","status":"draft"}"#.utf8))), "d1@v2")
         let setup = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

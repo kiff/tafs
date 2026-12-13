@@ -41,7 +41,8 @@ struct ToolKindsSection: View {
                                     case .guessed:
                                         Text("? " + Words.MayDo.Kind.guessed).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.amber)
                                     case .unknown where row.saidReads:
-                                        Text("✓ " + Words.MayDo.Kind.youSaidReads).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ok)
+                                        // No ✓: that's KIFF's "checked" mark, and here it's the person's word, not KIFF's.
+                                        Text(Words.MayDo.Kind.youSaidReads).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ink)
                                     case .unknown:
                                         Text("? " + Words.MayDo.Kind.unknown).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.amberText)
                                     case .unmarked:
