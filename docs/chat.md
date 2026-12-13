@@ -384,6 +384,10 @@ happened (`Steps.connectedBefore`). It's by the grant, never the app's name, and
 (`Steps.markConnected`): an answer listing an expired grant beside a signed-in one marks only the signed-in one. So a second
 grant of the same app that never signed in still shows its refusal, and a request, a reuse of a signed-in grant included,
 asks for a connection of its own.
+A refused lookup ends `not_made` the same way: a connection server call that isn't a request, a grant's status, its
+catalog, its tools or a read (a search, a guide, a describe of a key API's operations, the list of grants, events,
+or taking back tools the owner declined). None of them signs in or connects an app, so its refusal is Coach's to handle, never "Coach couldn't
+connect" or "sign in again" (`Steps.isLookup`). A paired Chrome that's off still shows its own line.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
