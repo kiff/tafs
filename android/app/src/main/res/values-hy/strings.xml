@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Հաստատեք նորից ձեր բրաուզերում</string>
     <string name="needs_you_approve_once">Հաստատեք մեկ անգամ</string>
     <string name="needs_you_approve_once_with">Հաստատեք մեկ անգամ՝ %1$s</string>
+    <string name="needs_you_asked_in_chat">Խնդրվել է զրույցում՝ %1$s</string>
+    <string name="needs_you_asked_in_coach">Խնդրվել է զրույցում՝ Coach</string>
     <string name="needs_you_asks_lapses">%1$s-ը հարցնում է՝ %2$s։ %3$s։ Ժամկետը լրանում է %4$s։ %5$s</string>
     <string name="needs_you_card_unit_changed">Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։</string>
     <string name="needs_you_card_unit_dismiss_prompt">Մերժեք՝ %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Ձեր ստորագրությունը ավելացվում է ներքևում</string>
     <string name="needs_you_mail_subject">Թեմա</string>
     <string name="needs_you_mail_to">Ում</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Եվս %1$s-ը ձեզ է սպասում</item>
+        <item quantity="other">Եվս %1$s-ը ձեզ է սպասում</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«Ոչ»-ը Card-ին վերադարձնում է տարածքը։ Պատասխանը պահանջում է՝ %1$s։</string>
     <string name="needs_you_nothing">Ոչինչ չի սպասում ձեզ։</string>
     <string name="needs_you_nothing_sent">Ոչինչ չի ուղարկվում, մինչև չհաստատեք։</string>

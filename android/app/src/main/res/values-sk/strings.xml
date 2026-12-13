@@ -2016,6 +2016,8 @@
     <string name="needs_you_approve_again">Schváliť znova v prehliadači</string>
     <string name="needs_you_approve_once">Schváliť raz</string>
     <string name="needs_you_approve_once_with">Schváliť raz cez %1$s</string>
+    <string name="needs_you_asked_in_chat">Žiadosť z chatu: %1$s</string>
+    <string name="needs_you_asked_in_coach">Žiadosť z chatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s žiada: %2$s. %3$s. Vyprší o %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Táto žiadosť sa zmenila. Pred zamietnutím si ju prečítajte znova.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Zamietnuť %1$s</string>
@@ -2070,6 +2072,12 @@
     <string name="needs_you_mail_signature">Váš podpis sa pridá dole</string>
     <string name="needs_you_mail_subject">Predmet</string>
     <string name="needs_you_mail_to">Komu</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Ešte %1$s vás potrebuje</item>
+        <item quantity="few">Ešte %1$s vás potrebujú</item>
+        <item quantity="many">Ešte %1$s vás potrebuje</item>
+        <item quantity="other">Ešte %1$s vás potrebuje</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Nie vráti jeho Card priestor. Odpoveď vyžaduje %1$s.</string>
     <string name="needs_you_nothing">Nič na vás nečaká.</string>
     <string name="needs_you_nothing_sent">Nič sa neodošle, kým neschválite.</string>

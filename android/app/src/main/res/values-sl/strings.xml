@@ -2016,6 +2016,8 @@
     <string name="needs_you_approve_again">Znova odobri v brskalniku</string>
     <string name="needs_you_approve_once">Odobri enkrat</string>
     <string name="needs_you_approve_once_with">Odobri enkrat z %1$s</string>
+    <string name="needs_you_asked_in_chat">Prošnja iz klepeta: %1$s</string>
+    <string name="needs_you_asked_in_coach">Prošnja iz klepeta: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prosi: %2$s. %3$s. Poteče ob %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ta zahteva se je spremenila. Preden jo opustite, jo znova preberite.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Opusti %1$s</string>
@@ -2070,6 +2072,12 @@
     <string name="needs_you_mail_signature">Vaš podpis se doda spodaj</string>
     <string name="needs_you_mail_subject">Zadeva</string>
     <string name="needs_you_mail_to">Za</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Še %1$s vas potrebuje</item>
+        <item quantity="two">Še %1$s vas potrebujeta</item>
+        <item quantity="few">Še %1$s vas potrebujejo</item>
+        <item quantity="other">Še %1$s vas potrebuje</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Ne vrne njegovi Card prostor. Odgovor zahteva %1$s.</string>
     <string name="needs_you_nothing">Nič ne čaka na vas.</string>
     <string name="needs_you_nothing_sent">Nič se ne pošlje, dokler ne odobrite.</string>

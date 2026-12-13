@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Torna a aprovar al navegador</string>
     <string name="needs_you_approve_once">Aprova una vegada</string>
     <string name="needs_you_approve_once_with">Aprova una vegada amb %1$s</string>
+    <string name="needs_you_asked_in_chat">Demanat al xat de %1$s</string>
+    <string name="needs_you_asked_in_coach">Demanat a Coach</string>
     <string name="needs_you_asks_lapses">%1$s pregunta: %2$s. %3$s. Caduca a les %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Aquesta sol·licitud ha canviat. Torna-la a llegir abans de descartar-la.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Descarta %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">La teva signatura s\'afegeix a sota</string>
     <string name="needs_you_mail_subject">Assumpte</string>
     <string name="needs_you_mail_to">Per a</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Encara %1$s et necessita</item>
+        <item quantity="other">Encara %1$s et necessiten</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«No» retorna el marge al seu Card. Respondre demana %1$s.</string>
     <string name="needs_you_nothing">Res no et necessita.</string>
     <string name="needs_you_nothing_sent">No s\'envia res fins que ho aprovis.</string>

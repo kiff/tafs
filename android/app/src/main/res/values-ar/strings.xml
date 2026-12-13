@@ -2148,6 +2148,8 @@
     <string name="needs_you_approve_again">الموافقة مرة أخرى في متصفحك</string>
     <string name="needs_you_approve_once">الموافقة مرة واحدة</string>
     <string name="needs_you_approve_once_with">الموافقة مرة واحدة بـ %1$s</string>
+    <string name="needs_you_asked_in_chat">طُلب في محادثة %1$s</string>
+    <string name="needs_you_asked_in_coach">طُلب في Coach</string>
     <string name="needs_you_asks_lapses">%1$s يسأل: %2$s. %3$s. ينتهي في %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">تغيّر هذا الطلب. اقرأه مرة أخرى قبل تجاهله.</string>
     <string name="needs_you_card_unit_dismiss_prompt">تجاهل %1$s</string>
@@ -2208,6 +2210,14 @@
     <string name="needs_you_mail_signature">يُضاف توقيعك في الأسفل</string>
     <string name="needs_you_mail_subject">الموضوع</string>
     <string name="needs_you_mail_to">إلى</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="zero">لا شيء آخر بانتظارك</item>
+        <item quantity="one">واحد آخر بانتظارك</item>
+        <item quantity="two">اثنان آخران بانتظارك</item>
+        <item quantity="few">%1$s أخرى بانتظارك</item>
+        <item quantity="many">%1$s أخرى بانتظارك</item>
+        <item quantity="other">%1$s أخرى بانتظارك</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد %1$s.</string>
     <string name="needs_you_nothing">لا شيء بانتظارك.</string>
     <string name="needs_you_nothing_sent">لا يُرسل شيء حتى توافق.</string>

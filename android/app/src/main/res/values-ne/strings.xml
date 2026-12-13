@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">ब्राउजरमा फेरि स्वीकृत गर्नुहोस्</string>
     <string name="needs_you_approve_once">एक पटक स्वीकृत गर्नुहोस्</string>
     <string name="needs_you_approve_once_with">%1$s ले एक पटक स्वीकृत गर्नुहोस्</string>
+    <string name="needs_you_asked_in_chat">%1$s को च्याटमा सोधिएको</string>
+    <string name="needs_you_asked_in_coach">Coach मा सोधिएको</string>
     <string name="needs_you_asks_lapses">%1$s सोध्दैछ: %2$s। %3$s। यो %4$s मा सकिन्छ। %5$s</string>
     <string name="needs_you_card_unit_changed">यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s हटाउनुहोस्</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">तपाईंको हस्ताक्षर तल थपिन्छ</string>
     <string name="needs_you_mail_subject">विषय</string>
     <string name="needs_you_mail_to">प्रति</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">अरू %1$s ले तपाईंलाई पर्खिरहेको छ</item>
+        <item quantity="other">अरू %1$s ले तपाईंलाई पर्खिरहेका छन्</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन %1$s चाहिन्छ।</string>
     <string name="needs_you_nothing">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="needs_you_nothing_sent">तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।</string>

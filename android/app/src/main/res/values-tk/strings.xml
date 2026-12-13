@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Brauzeriňizde täzeden tassyklaň</string>
     <string name="needs_you_approve_once">Bir gezek tassyklaň</string>
     <string name="needs_you_approve_once_with">%1$s bilen bir gezek tassyklaň</string>
+    <string name="needs_you_asked_in_chat">Söhbetdeşlikde soraldy: %1$s</string>
+    <string name="needs_you_asked_in_coach">Söhbetdeşlikde soraldy: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soraýar: %2$s. %3$s. Ol %4$s möhleti gutarýar. %5$s</string>
     <string name="needs_you_card_unit_changed">Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ýapyň</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Goluňyz aşakda goşulýar</string>
     <string name="needs_you_mail_subject">Tema</string>
     <string name="needs_you_mail_to">Kime</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Ýene %1$s size zerur</item>
+        <item quantity="other">Ýene %1$s size zerur</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek %1$s soraýar.</string>
     <string name="needs_you_nothing">Size hiç zat garaşmaýar.</string>
     <string name="needs_you_nothing_sent">Siz tassyklamaňyzça hiç zat iberilmeýär.</string>

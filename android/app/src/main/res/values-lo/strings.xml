@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">ອະນຸມັດອີກໃນເບົາເຊີຂອງທ່ານ</string>
     <string name="needs_you_approve_once">ອະນຸມັດຄັ້ງດຽວ</string>
     <string name="needs_you_approve_once_with">ອະນຸມັດຄັ້ງດຽວດ້ວຍ %1$s</string>
+    <string name="needs_you_asked_in_chat">ຂໍໃນການສົນທະນາຂອງ %1$s</string>
+    <string name="needs_you_asked_in_coach">ຂໍໃນ Coach</string>
     <string name="needs_you_asks_lapses">%1$s ຖາມ: %2$s. %3$s. ມັນໝົດອາຍຸເວລາ %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">ຄຳຂໍນີ້ປ່ຽນແປງ. ອ່ານມັນອີກກ່ອນປິດ.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ປິດ %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">ລາຍເຊັນຂອງທ່ານຖືກເພີ່ມໄວ້ດ້ານລຸ່ມ</string>
     <string name="needs_you_mail_subject">ຫົວຂໍ້</string>
     <string name="needs_you_mail_to">ເຖິງ</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">ຍັງມີອີກ %1$s ທີ່ຕ້ອງການທ່ານ</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«ບໍ່» ໃຫ້ພື້ນທີ່ກັບຄືນແກ່ Card. ການຕອບຕ້ອງການ %1$s.</string>
     <string name="needs_you_nothing">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.</string>
     <string name="needs_you_nothing_sent">ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸມັດ.</string>

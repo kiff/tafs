@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">אישור נוסף בדפדפן</string>
     <string name="needs_you_approve_once">אישור חד-פעמי</string>
     <string name="needs_you_approve_once_with">אישור חד-פעמי באמצעות %1$s</string>
+    <string name="needs_you_asked_in_chat">התבקש בשיחה עם %1$s</string>
+    <string name="needs_you_asked_in_coach">התבקש ב-Coach</string>
     <string name="needs_you_asks_lapses">%1$s שואל: %2$s. %3$s. תוקף הבקשה פג ב-%4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">הבקשה הזו השתנתה. יש לקרוא אותה שוב לפני שמבטלים אותה.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ביטול %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">החתימה שלך מתווספת למטה</string>
     <string name="needs_you_mail_subject">נושא</string>
     <string name="needs_you_mail_to">אל</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">עוד %1$s זקוק לך</item>
+        <item quantity="two">עוד %1$s זקוקים לך</item>
+        <item quantity="other">עוד %1$s זקוקים לך</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«לא» מחזיר ל-Card שלו את המקום. מענה מבקש %1$s.</string>
     <string name="needs_you_nothing">אף אחד לא זקוק לך.</string>
     <string name="needs_you_nothing_sent">שום דבר לא נשלח עד שתאשר.</string>

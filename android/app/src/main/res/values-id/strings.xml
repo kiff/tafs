@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">Setujui lagi di browser Anda</string>
     <string name="needs_you_approve_once">Setujui sekali</string>
     <string name="needs_you_approve_once_with">Setujui sekali dengan %1$s</string>
+    <string name="needs_you_asked_in_chat">Diminta di obrolan %1$s</string>
+    <string name="needs_you_asked_in_coach">Diminta di Coach</string>
     <string name="needs_you_asks_lapses">%1$s bertanya: %2$s. %3$s. Kedaluwarsa pada %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Permintaan ini berubah. Baca lagi sebelum mengabaikannya.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Abaikan %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">Tanda tangan Anda ditambahkan di bawah</string>
     <string name="needs_you_mail_subject">Subjek</string>
     <string name="needs_you_mail_to">Kepada</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">%1$s lagi membutuhkan Anda</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Menolak mengembalikan ruang ke Card-nya. Menjawab memerlukan %1$s.</string>
     <string name="needs_you_nothing">Tidak ada yang menunggu Anda.</string>
     <string name="needs_you_nothing_sent">Tidak ada yang dikirim sampai Anda menyetujui.</string>

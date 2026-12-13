@@ -4374,9 +4374,10 @@ final class AppModel: ObservableObject {
     /// version Coach's held call names is live already. `fromNotification`: the answer was
     /// chosen on its notification, so the unlock that opened the app for it counts as its
     /// Face ID or Touch ID (kiff/tafs#236, item 25), for this answer only: it ends here,
-    /// signed or not, and the next approval anywhere asks again.
+    /// signed or not, and the next approval anywhere asks again. `inChat`: answered on the chat's own card, so nothing moves;
+    /// an approval made anywhere else goes back to the chat that asked, once tafs cloud names it.
     func answer(_ call: HeldCall, with answer: Answer, confirmed: Bool = false, installed: Bool = false,
-                fromNotification: Bool = false) async {
+                fromNotification: Bool = false, inChat: Bool = false) async {
         if fromNotification { signer.allowUnlockReuse() }
         defer { if fromNotification { signer.endUnlockReuse() } }
         guard held.contains(where: { same($0, call) }) else { return }
@@ -4514,7 +4515,11 @@ final class AppModel: ObservableObject {
             let taf = cloudTaf(for: call.tafID)
             Task {
                 if let taf {
-                    do { _ = try await cloud.continueHeld(taf.id, exception: kiffID) }
+                    do {
+                        let went = try await cloud.continueHeld(taf.id, exception: kiffID)
+                        // Approved on Needs you, the lock screen or the watch: back to the chat that asked, at the request.
+                        if answer == .approveOnce, !inChat, let chat = went.chat { await goBack(to: chat) }
+                    }
                     catch let refusal as TafsCloud.CloudError where refusal.status == 404 && refusal.code == "run_ended" {
                         // The yes landed after the run that waited on the call had ended: nothing ran, and the owner is told so
                         // (tafs cloud's words), with Retry on the message that run was for, never silence.
@@ -9411,6 +9416,10 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return }
         drop(step)
+        // Done on Needs you (not the taf's own page): back to the chat that asked, when tafs cloud named it.
+        if done, tafID == nil, let t = step.taf, !step.session.isEmpty {
+            await goBack(to: TafsCloud.AskingChat(taf: t.id, session: step.session))
+        }
         // The taf's work shows the run going on once it hears the answer.
         let taf = tafID ?? step.taf.flatMap { t in cloudTafs.first { $0.value.id == t.id }.flatMap { holderIDs[$0.key] } }
         await refresh()
@@ -9561,6 +9570,27 @@ final class AppModel: ObservableObject {
         guard canFinishSetup(finish) else { return }
         coachOpen = true
         await openSetupChat(finish.session)
+    }
+
+    /// How many more need the person, said once in the chat an approval went back to ("2 more need you"), until it's
+    /// tapped or the chat closes; nil when none wait.
+    @Published var moreNeedYou: Int?
+
+    /// Back to the chat that asked after an approval made elsewhere (design/approve-back-to-chat-mockup): Coach's own chat
+    /// for Coach, else the taf's chat; a taf this phone doesn't list opens nothing, and Needs you stays.
+    func goBack(to chat: TafsCloud.AskingChat) async {
+        guard mode == .kiff, chat.usable else { return }
+        if chat.taf == Self.setupAgent {
+            guard mayUseCoach else { return }
+            coachOpen = true
+            await openSetupChat(chat.session)
+        } else {
+            guard let id = cloudTafs.first(where: { $0.value.id == chat.taf }).flatMap({ holderIDs[$0.key] }) else { return }
+            requestedTab = .tafs
+            requestedTafPage = TafPageRequest(taf: id, page: .chat)
+        }
+        let more = needsYouCount
+        moreNeedYou = more > 0 ? more : nil
     }
 
     /// A Coach chat waiting on the owner, from Needs you: Coach opens on that chat, where its card waits.

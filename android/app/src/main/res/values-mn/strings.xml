@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Хөтөч дээрээ дахин зөвшөөрөх</string>
     <string name="needs_you_approve_once">Нэг удаа зөвшөөрөх</string>
     <string name="needs_you_approve_once_with">%1$s-ээр нэг удаа зөвшөөрөх</string>
+    <string name="needs_you_asked_in_chat">Чатад хүссэн: %1$s</string>
+    <string name="needs_you_asked_in_coach">Чатад хүссэн: Coach</string>
     <string name="needs_you_asks_lapses">%1$s асууж байна: %2$s. %3$s. %4$s-д хугацаа дуусна. %5$s</string>
     <string name="needs_you_card_unit_changed">Энэ хүсэлт өөрчлөгдсөн. Хаахаасаа өмнө дахин уншина уу.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s-ийг хаах</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Таны гарын үсэг доор нэмэгдэнэ</string>
     <string name="needs_you_mail_subject">Гарчиг</string>
     <string name="needs_you_mail_to">Хэнд</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Дахиад %1$s таныг хүлээж байна</item>
+        <item quantity="other">Дахиад %1$s таныг хүлээж байна</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад %1$s шаардана.</string>
     <string name="needs_you_nothing">Таныг юу ч хүлээхгүй байна.</string>
     <string name="needs_you_nothing_sent">Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.</string>

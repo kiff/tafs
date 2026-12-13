@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Brauzerinizdə yenidən təsdiq edin</string>
     <string name="needs_you_approve_once">Bir dəfə təsdiq edin</string>
     <string name="needs_you_approve_once_with">Bir dəfə təsdiq edin: %1$s</string>
+    <string name="needs_you_asked_in_chat">Söhbətdə istənib: %1$s</string>
+    <string name="needs_you_asked_in_coach">Söhbətdə istənib: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruşur: %2$s. %3$s. Vaxtı %4$s-da bitir. %5$s</string>
     <string name="needs_you_card_unit_changed">Bu sorğu dəyişdi. Onu bağlamazdan əvvəl yenidən oxuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s bağlansın</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">İmzanız aşağıda əlavə olunur</string>
     <string name="needs_you_mail_subject">Mövzu</string>
     <string name="needs_you_mail_to">Kimə</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Daha %1$s sizi gözləyir</item>
+        <item quantity="other">Daha %1$s sizi gözləyir</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün %1$s tələb olunur.</string>
     <string name="needs_you_nothing">Sizi gözləyən heç nə yoxdur.</string>
     <string name="needs_you_nothing_sent">Siz təsdiq edənə qədər heç nə göndərilmir.</string>

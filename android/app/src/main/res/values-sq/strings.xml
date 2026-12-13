@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Miratoni sërish në shfletuesin tuaj</string>
     <string name="needs_you_approve_once">Miratoni një herë</string>
     <string name="needs_you_approve_once_with">Miratoni një herë me: %1$s</string>
+    <string name="needs_you_asked_in_chat">Kërkuar në bisedë: %1$s</string>
+    <string name="needs_you_asked_in_coach">Kërkuar në Coach</string>
     <string name="needs_you_asks_lapses">%1$s pyet: %2$s. %3$s. Skadon në %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Kjo kërkesë ndryshoi. Lexojeni sërish para se ta hidhni poshtë.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Hidhni poshtë: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Nënshkrimi juaj shtohet poshtë</string>
     <string name="needs_you_mail_subject">Subjekti</string>
     <string name="needs_you_mail_to">Për</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Edhe %1$s ka nevojë për ju</item>
+        <item quantity="other">Edhe %1$s kanë nevojë për ju</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Jo ia kthen hapësirën Card-it. Përgjigjja kërkon: %1$s.</string>
     <string name="needs_you_nothing">Asgjë nuk ju pret.</string>
     <string name="needs_you_nothing_sent">Asgjë nuk dërgohet derisa të miratoni.</string>

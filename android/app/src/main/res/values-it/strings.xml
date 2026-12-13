@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Approva di nuovo nel browser</string>
     <string name="needs_you_approve_once">Approva una volta</string>
     <string name="needs_you_approve_once_with">Approva una volta con %1$s</string>
+    <string name="needs_you_asked_in_chat">Chiesto nella chat di %1$s</string>
+    <string name="needs_you_asked_in_coach">Chiesto in Coach</string>
     <string name="needs_you_asks_lapses">%1$s chiede: %2$s. %3$s. Scade alle %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Questa richiesta è cambiata. Rileggila prima di ignorarla.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Ignora %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">La tua firma viene aggiunta sotto</string>
     <string name="needs_you_mail_subject">Oggetto</string>
     <string name="needs_you_mail_to">A</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Ancora %1$s ti aspetta</item>
+        <item quantity="other">Ancora %1$s ti aspettano</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">No restituisce il margine alla sua Card. Per rispondere serve %1$s.</string>
     <string name="needs_you_nothing">Niente ti aspetta.</string>
     <string name="needs_you_nothing_sent">Non viene inviato nulla finché non approvi.</string>

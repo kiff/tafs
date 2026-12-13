@@ -3621,6 +3621,10 @@ enum Words {
         static var approveOnce: String { Words.line("needs_you.approve_once") }
         /// Approve once with {biometry}
         static func approveOnceWith(biometry: String) -> String { Words.line("needs_you.approve_once_with", biometry) }
+        /// Asked in {taf|possessive} chat
+        static func askedInChat(taf: String) -> String { Words.line("needs_you.asked_in_chat", taf, Words.possessive(taf)) }
+        /// Asked in Coach
+        static var askedInCoach: String { Words.line("needs_you.asked_in_coach") }
         /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
         static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent) }
         enum CardUnit {
@@ -3703,6 +3707,8 @@ enum Words {
             /// To
             static var to: String { Words.line("needs_you.mail.to") }
         }
+        /// {count} more need you
+        static func moreNeedYou(count: Int) -> String { Words.count("needs_you.more_need_you", count) }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.

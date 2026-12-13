@@ -2016,6 +2016,8 @@
     <string name="needs_you_approve_again">Zatwierdź ponownie w przeglądarce</string>
     <string name="needs_you_approve_once">Zatwierdź raz</string>
     <string name="needs_you_approve_once_with">Zatwierdź raz przez %1$s</string>
+    <string name="needs_you_asked_in_chat">Prośba z czatu: %1$s</string>
+    <string name="needs_you_asked_in_coach">Prośba z czatu: Coach</string>
     <string name="needs_you_asks_lapses">%1$s pyta: %2$s. %3$s. Wygasa: %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ta prośba się zmieniła. Odczytaj ją ponownie, zanim ją odrzucisz.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Odrzuć %1$s</string>
@@ -2070,6 +2072,12 @@
     <string name="needs_you_mail_signature">Twój podpis zostanie dodany poniżej</string>
     <string name="needs_you_mail_subject">Temat</string>
     <string name="needs_you_mail_to">Do</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Czeka na Ciebie jeszcze %1$s</item>
+        <item quantity="few">Czekają na Ciebie jeszcze %1$s</item>
+        <item quantity="many">Czeka na Ciebie jeszcze %1$s</item>
+        <item quantity="other">Czeka na Ciebie jeszcze %1$s</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Nie” przywraca zapas jego Card. Odpowiedź wymaga %1$s.</string>
     <string name="needs_you_nothing">Nic nie czeka na Ciebie.</string>
     <string name="needs_you_nothing_sent">Nic nie zostanie wysłane, dopóki nie zatwierdzisz.</string>

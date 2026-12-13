@@ -1940,6 +1940,8 @@ object Words {
     val approveAgain: String get() = Res.s(R.string.needs_you_approve_again)
     val approveOnce: String get() = Res.s(R.string.needs_you_approve_once)
     fun approveOnceWith(biometry: String): String = Res.s(R.string.needs_you_approve_once_with, biometry)
+    fun askedInChat(taf: String): String = Res.s(R.string.needs_you_asked_in_chat, taf, Words.possessive(taf))
+    val askedInCoach: String get() = Res.s(R.string.needs_you_asked_in_coach)
     fun asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String): String = Res.s(R.string.needs_you_asks_lapses, taf, what, reason, time, nothingSent)
     object CardUnit {
       val changed: String get() = Res.s(R.string.needs_you_card_unit_changed)
@@ -1983,6 +1985,7 @@ object Words {
       val subject: String get() = Res.s(R.string.needs_you_mail_subject)
       val to: String get() = Res.s(R.string.needs_you_mail_to)
     }
+    fun moreNeedYou(count: Int): String = Res.p(R.plurals.needs_you_more_need_you, count, Res.number(count))
     fun noGivesCardRoomBack(biometry: String): String = Res.s(R.string.needs_you_no_gives_card_room_back, biometry)
     val nothing: String get() = Res.s(R.string.needs_you_nothing)
     val nothingSent: String get() = Res.s(R.string.needs_you_nothing_sent)

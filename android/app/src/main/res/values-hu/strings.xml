@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Jóváhagyás újra a böngésződben</string>
     <string name="needs_you_approve_once">Egyszeri jóváhagyás</string>
     <string name="needs_you_approve_once_with">Egyszeri jóváhagyás ezzel: %1$s</string>
+    <string name="needs_you_asked_in_chat">Kérés a csevegésből: %1$s</string>
+    <string name="needs_you_asked_in_coach">Kérés a csevegésből: Coach</string>
     <string name="needs_you_asks_lapses">%1$s kéri: %2$s. %3$s. Lejár ekkor: %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ez a kérés megváltozott. Elvetés előtt olvasd el újra.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Elvetés: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Az aláírásod alul kerül hozzá</string>
     <string name="needs_you_mail_subject">Tárgy</string>
     <string name="needs_you_mail_to">Címzett</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Még %1$s rád vár</item>
+        <item quantity="other">Még %1$s rád vár</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">A Nem visszaadja a keretet a Cardnak. A válaszhoz ez kell: %1$s.</string>
     <string name="needs_you_nothing">Semmi sem vár rád.</string>
     <string name="needs_you_nothing_sent">Semmi sem megy el, amíg jóvá nem hagyod.</string>

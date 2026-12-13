@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Одобряване отново в браузъра</string>
     <string name="needs_you_approve_once">Еднократно одобрение</string>
     <string name="needs_you_approve_once_with">Еднократно одобрение с %1$s</string>
+    <string name="needs_you_asked_in_chat">Поискано в чата на %1$s</string>
+    <string name="needs_you_asked_in_coach">Поискано в Coach</string>
     <string name="needs_you_asks_lapses">%1$s иска: %2$s. %3$s. Изтича в %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Тази заявка се промени. Прочетете я отново, преди да я отхвърлите.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Отхвърляне: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Вашият подпис се добавя отдолу</string>
     <string name="needs_you_mail_subject">Тема</string>
     <string name="needs_you_mail_to">До</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Още %1$s ви чака</item>
+        <item quantity="other">Още %1$s ви чакат</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Не“ връща лимита на Card. Отговорът изисква %1$s.</string>
     <string name="needs_you_nothing">Нищо не ви чака.</string>
     <string name="needs_you_nothing_sent">Нищо не се изпраща, докато не одобрите.</string>

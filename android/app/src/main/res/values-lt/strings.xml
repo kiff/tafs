@@ -2016,6 +2016,8 @@
     <string name="needs_you_approve_again">Dar kartą patvirtinti naršyklėje</string>
     <string name="needs_you_approve_once">Patvirtinti vieną kartą</string>
     <string name="needs_you_approve_once_with">Patvirtinti vieną kartą: %1$s</string>
+    <string name="needs_you_asked_in_chat">Paprašyta pokalbyje: %1$s</string>
+    <string name="needs_you_asked_in_coach">Paprašyta pokalbyje: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prašo: %2$s. %3$s. Nebegalios %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Šis prašymas pasikeitė. Prieš atsisakydami perskaitykite jį dar kartą.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Atsisakyti: %1$s</string>
@@ -2070,6 +2072,12 @@
     <string name="needs_you_mail_signature">Jūsų parašas pridedamas apačioje</string>
     <string name="needs_you_mail_subject">Tema</string>
     <string name="needs_you_mail_to">Kam</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Dar %1$s laukia jūsų</item>
+        <item quantity="few">Dar %1$s laukia jūsų</item>
+        <item quantity="many">Dar %1$s laukia jūsų</item>
+        <item quantity="other">Dar %1$s laukia jūsų</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: %1$s.</string>
     <string name="needs_you_nothing">Niekas jūsų nelaukia.</string>
     <string name="needs_you_nothing_sent">Niekas nesiunčiama, kol nepatvirtinsite.</string>

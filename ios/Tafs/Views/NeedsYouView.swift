@@ -179,6 +179,8 @@ struct HeldCallCard: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.layoutDirection) private var direction
     let call: HeldCall
+    /// In the chat that asked: an approval here stays here. Anywhere else, it goes back to that chat.
+    var inChat = false
     @State private var sending = false
     /// A purchase's lines, opened with Show more: closed each time the card is drawn (Thune).
     @State private var purchaseOpen = false
@@ -580,7 +582,7 @@ struct HeldCallCard: View {
     private func send(_ answer: Answer, fromNotification: Bool = false) {
         sending = true
         Task {
-            await model.answer(call, with: answer, fromNotification: fromNotification)
+            await model.answer(call, with: answer, fromNotification: fromNotification, inChat: inChat)
             sending = false
         }
     }

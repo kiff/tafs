@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">আপনার ব্রাউজারে আবার অনুমোদন করুন</string>
     <string name="needs_you_approve_once">একবার অনুমোদন করুন</string>
     <string name="needs_you_approve_once_with">%1$s দিয়ে একবার অনুমোদন করুন</string>
+    <string name="needs_you_asked_in_chat">%1$s-এর চ্যাটে চাওয়া হয়েছে</string>
+    <string name="needs_you_asked_in_coach">Coach-এ চাওয়া হয়েছে</string>
     <string name="needs_you_asks_lapses">%1$s জিজ্ঞেস করছে: %2$s। %3$s। এটি %4$s-এ শেষ হয়ে যায়। %5$s</string>
     <string name="needs_you_card_unit_changed">এই অনুরোধ বদলেছে। বাতিল করার আগে আবার পড়ুন।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s বাতিল করুন</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">আপনার স্বাক্ষর নিচে যোগ হয়</string>
     <string name="needs_you_mail_subject">বিষয়</string>
     <string name="needs_you_mail_to">প্রতি</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">আরও %1$sটির আপনাকে দরকার</item>
+        <item quantity="other">আরও %1$sটির আপনাকে দরকার</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«না» বললে এর Card জায়গা ফিরে পায়। উত্তর দিতে %1$s লাগে।</string>
     <string name="needs_you_nothing">আপনার অপেক্ষায় কিছু নেই।</string>
     <string name="needs_you_nothing_sent">আপনি অনুমোদন না করা পর্যন্ত কিছু পাঠানো হয় না।</string>

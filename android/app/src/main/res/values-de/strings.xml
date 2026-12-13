@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">In deinem Browser erneut genehmigen</string>
     <string name="needs_you_approve_once">Einmal genehmigen</string>
     <string name="needs_you_approve_once_with">Einmal genehmigen mit %1$s</string>
+    <string name="needs_you_asked_in_chat">Gefragt im Chat von %1$s</string>
+    <string name="needs_you_asked_in_coach">Gefragt in Coach</string>
     <string name="needs_you_asks_lapses">%1$s fragt: %2$s. %3$s. Läuft um %4$s ab. %5$s</string>
     <string name="needs_you_card_unit_changed">Diese Anfrage hat sich geändert. Lies sie erneut, bevor du sie verwirfst.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s verwerfen</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Deine Signatur wird unten angefügt</string>
     <string name="needs_you_mail_subject">Betreff</string>
     <string name="needs_you_mail_to">An</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Noch %1$s braucht dich</item>
+        <item quantity="other">Noch %1$s brauchen dich</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach %1$s.</string>
     <string name="needs_you_nothing">Nichts braucht dich.</string>
     <string name="needs_you_nothing_sent">Nichts wird gesendet, bevor du genehmigst.</string>

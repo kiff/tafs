@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">Phê duyệt lại trong trình duyệt</string>
     <string name="needs_you_approve_once">Phê duyệt một lần</string>
     <string name="needs_you_approve_once_with">Phê duyệt một lần bằng %1$s</string>
+    <string name="needs_you_asked_in_chat">Được yêu cầu trong cuộc trò chuyện với %1$s</string>
+    <string name="needs_you_asked_in_coach">Được yêu cầu trong Coach</string>
     <string name="needs_you_asks_lapses">%1$s hỏi: %2$s. %3$s. Hết hạn lúc %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Yêu cầu này đã thay đổi. Hãy đọc lại trước khi bỏ qua.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Bỏ qua %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">Chữ ký của bạn được thêm bên dưới</string>
     <string name="needs_you_mail_subject">Tiêu đề</string>
     <string name="needs_you_mail_to">Đến</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">Còn %1$s mục cần bạn</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Từ chối trả lại hạn mức cho Card của nó. Trả lời cần %1$s.</string>
     <string name="needs_you_nothing">Không có gì đang chờ bạn.</string>
     <string name="needs_you_nothing_sent">Không có gì được gửi cho đến khi bạn phê duyệt.</string>

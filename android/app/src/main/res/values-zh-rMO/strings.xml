@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">在瀏覽器中再次核准</string>
     <string name="needs_you_approve_once">核准一次</string>
     <string name="needs_you_approve_once_with">用%1$s核准一次</string>
+    <string name="needs_you_asked_in_chat">在 %1$s 的對話中提出</string>
+    <string name="needs_you_asked_in_coach">在 Coach 中提出</string>
     <string name="needs_you_asks_lapses">%1$s 詢問：%2$s。%3$s。將於 %4$s 失效。%5$s</string>
     <string name="needs_you_card_unit_changed">此請求已變更。請重新閱讀後再關閉。</string>
     <string name="needs_you_card_unit_dismiss_prompt">關閉%1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">您的簽名會加在下方</string>
     <string name="needs_you_mail_subject">主旨</string>
     <string name="needs_you_mail_to">收件者</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">還有 %1$s 項需要您</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">選「否」會把額度還給它的 Card。回覆需要%1$s。</string>
     <string name="needs_you_nothing">沒有需要您處理的項目。</string>
     <string name="needs_you_nothing_sent">在您核准之前不會傳送任何內容。</string>

@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">اپنے براؤزر میں دوبارہ منظور کریں</string>
     <string name="needs_you_approve_once">ایک بار منظور کریں</string>
     <string name="needs_you_approve_once_with">%1$s سے ایک بار منظور کریں</string>
+    <string name="needs_you_asked_in_chat">%1$s کی چیٹ میں پوچھا گیا</string>
+    <string name="needs_you_asked_in_coach">Coach میں پوچھا گیا</string>
     <string name="needs_you_asks_lapses">%1$s مانگتا ہے: %2$s۔ %3$s۔ یہ %4$s پر ختم ہو جاتا ہے۔ %5$s</string>
     <string name="needs_you_card_unit_changed">یہ درخواست بدل گئی۔ اسے ہٹانے سے پہلے دوبارہ پڑھیں۔</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ہٹائیں</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">آپ کا دستخط نیچے شامل ہو جاتا ہے</string>
     <string name="needs_you_mail_subject">موضوع</string>
     <string name="needs_you_mail_to">بنام</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">%1$s اور کو آپ کی ضرورت ہے</item>
+        <item quantity="other">%1$s اور کو آپ کی ضرورت ہے</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">نہیں کہنے سے اس کے Card کی گنجائش واپس مل جاتی ہے۔ جواب دینے کے لیے %1$s درکار ہے۔</string>
     <string name="needs_you_nothing">کسی چیز کو آپ کی ضرورت نہیں۔</string>
     <string name="needs_you_nothing_sent">جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔</string>

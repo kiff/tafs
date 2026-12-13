@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">อนุมัติอีกครั้งในเบราว์เซอร์ของคุณ</string>
     <string name="needs_you_approve_once">อนุมัติครั้งเดียว</string>
     <string name="needs_you_approve_once_with">อนุมัติครั้งเดียวด้วย %1$s</string>
+    <string name="needs_you_asked_in_chat">ขอในแชตของ %1$s</string>
+    <string name="needs_you_asked_in_coach">ขอใน Coach</string>
     <string name="needs_you_asks_lapses">%1$s ถามว่า: %2$s %3$s จะหมดอายุเมื่อ %4$s %5$s</string>
     <string name="needs_you_card_unit_changed">คำขอนี้เปลี่ยนไป อ่านอีกครั้งก่อนปิด</string>
     <string name="needs_you_card_unit_dismiss_prompt">ปิด %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">ลายเซ็นของคุณจะถูกเพิ่มไว้ด้านล่าง</string>
     <string name="needs_you_mail_subject">หัวเรื่อง</string>
     <string name="needs_you_mail_to">ถึง</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">อีก %1$s รายการต้องการคุณ</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">การไม่อนุมัติจะคืนพื้นที่ให้ Card ของมัน การตอบต้องใช้ %1$s</string>
     <string name="needs_you_nothing">ไม่มีอะไรรอคุณอยู่</string>
     <string name="needs_you_nothing_sent">จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ</string>

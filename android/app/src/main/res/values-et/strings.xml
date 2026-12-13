@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Kinnita uuesti brauseris</string>
     <string name="needs_you_approve_once">Kinnita üks kord</string>
     <string name="needs_you_approve_once_with">Kinnita üks kord %1$s abil</string>
+    <string name="needs_you_asked_in_chat">Küsiti vestluses: %1$s</string>
+    <string name="needs_you_asked_in_coach">Küsiti vestluses: Coach</string>
     <string name="needs_you_asks_lapses">%1$s küsib: %2$s. %3$s. Aegub %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">See päring muutus. Loe see enne kõrvaldamist uuesti läbi.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Sinu allkiri lisatakse alla</string>
     <string name="needs_you_mail_subject">Teema</string>
     <string name="needs_you_mail_to">Saaja</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Veel %1$s vajab sind</item>
+        <item quantity="other">Veel %1$s vajavad sind</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>

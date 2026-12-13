@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Opnieuw goedkeuren in je browser</string>
     <string name="needs_you_approve_once">Eenmalig goedkeuren</string>
     <string name="needs_you_approve_once_with">Eenmalig goedkeuren met %1$s</string>
+    <string name="needs_you_asked_in_chat">Gevraagd in de chat van %1$s</string>
+    <string name="needs_you_asked_in_coach">Gevraagd in Coach</string>
     <string name="needs_you_asks_lapses">%1$s vraagt: %2$s. %3$s. Het vervalt om %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Dit verzoek is gewijzigd. Lees het opnieuw voordat je het negeert.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s negeren</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Je handtekening wordt eronder toegevoegd</string>
     <string name="needs_you_mail_subject">Onderwerp</string>
     <string name="needs_you_mail_to">Aan</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Nog %1$s wacht op jou</item>
+        <item quantity="other">Nog %1$s wachten op jou</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Nee geeft zijn Card de ruimte terug. Antwoorden vraagt om %1$s.</string>
     <string name="needs_you_nothing">Niets wacht op jou.</string>
     <string name="needs_you_nothing_sent">Er wordt niets verzonden tot je goedkeurt.</string>

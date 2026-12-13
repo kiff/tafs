@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Одобри повторно во прелистувачот</string>
     <string name="needs_you_approve_once">Одобри еднаш</string>
     <string name="needs_you_approve_once_with">Одобри еднаш со %1$s</string>
+    <string name="needs_you_asked_in_chat">Побарано во разговорот со %1$s</string>
+    <string name="needs_you_asked_in_coach">Побарано во Coach</string>
     <string name="needs_you_asks_lapses">%1$s бара: %2$s. %3$s. Истекува во %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ова барање се промени. Прочитај го повторно пред да го отфрлиш.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Отфрли %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Твојот потпис се додава подолу</string>
     <string name="needs_you_mail_subject">Наслов</string>
     <string name="needs_you_mail_to">До</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Уште %1$s те чека</item>
+        <item quantity="other">Уште %1$s те чекаат</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Не му го враќа просторот на неговиот Card. Одговарањето бара %1$s.</string>
     <string name="needs_you_nothing">Ништо не те чека.</string>
     <string name="needs_you_nothing_sent">Ништо не се испраќа додека не одобриш.</string>

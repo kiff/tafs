@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Tarayıcınızda tekrar onaylayın</string>
     <string name="needs_you_approve_once">Bir kez onayla</string>
     <string name="needs_you_approve_once_with">Bir kez onayla: %1$s</string>
+    <string name="needs_you_asked_in_chat">Sohbette istendi: %1$s</string>
+    <string name="needs_you_asked_in_coach">Sohbette istendi: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruyor: %2$s. %3$s. Süresi şu saatte dolar: %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Bu istek değişti. Kapatmadan önce tekrar okuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kapat: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">İmzanız alta eklenir</string>
     <string name="needs_you_mail_subject">Konu</string>
     <string name="needs_you_mail_to">Alıcı</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">%1$s tane daha sizi bekliyor</item>
+        <item quantity="other">%1$s tane daha sizi bekliyor</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Hayır, Card\'ına payını geri verir. Yanıtlamak için gerekir: %1$s.</string>
     <string name="needs_you_nothing">Sizi bekleyen bir şey yok.</string>
     <string name="needs_you_nothing_sent">Siz onaylayana kadar hiçbir şey gönderilmez.</string>

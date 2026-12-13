@@ -726,6 +726,66 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(count("POST", "/v1/tafs/depl_1/holds/ce_1/continue"), 1, "the run is asked to go on")
     }
 
+    /// Approved on Needs you (or the lock screen, or the watch), the app goes back to the chat that asked, which tafs cloud
+    /// names when going on (`chat`); approved on the chat's own card, nothing moves (design/approve-back-to-chat-mockup).
+    func testAnApprovalMadeElsewhereGoesBackToTheChatThatAsked() async throws {
+        let (model, id) = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
+        {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
+        """)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/holds/ce_1/continue"] = (200, #"{"run":"r1","status":"PAUSED","chat":{"taf":"depl_1","session":"sesn_1"}}"#)
+        await model.refresh()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let call = try XCTUnwrap(model.held.first)
+        model.requestedTafPage = nil
+        await model.answer(call, with: .approveOnce)
+        for _ in 0..<50 where model.requestedTafPage == nil {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(model.requestedTafPage?.taf, id, "back to the taf's chat")
+        XCTAssertEqual(model.requestedTafPage?.page, .chat)
+        XCTAssertEqual(model.requestedTab, .tafs)
+    }
+
+    func testAnApprovalOnTheChatsOwnCardStaysThere() async throws {
+        let (model, _) = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, """
+        {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund","entity_id":"pi_1",
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount)","limit":5000}],
+          "parameters":{"amount":8000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}
+        """)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/holds/ce_1/continue"] = (200, #"{"run":"r1","status":"PAUSED","chat":{"taf":"depl_1","session":"sesn_1"}}"#)
+        await model.refresh()
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let call = try XCTUnwrap(model.held.first)
+        model.requestedTafPage = nil
+        StubProtocol.sent = []
+        await model.answer(call, with: .approveOnce, inChat: true)
+        for _ in 0..<50 where count("POST", "/v1/tafs/depl_1/holds/ce_1/continue") == 0 {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertNil(model.requestedTafPage, "nothing moves")
+        XCTAssertNil(model.moreNeedYou)
+    }
+
+    /// Going on reads the chat leniently: one with a part missing is none.
+    func testTheChatThatAskedIsReadLeniently() throws {
+        func read(_ json: String) throws -> TafsCloud.HeldContinued {
+            try KIFFClient.decoder.decode(TafsCloud.HeldContinued.self, from: Data(json.utf8))
+        }
+        XCTAssertEqual(try read(#"{"status":"PAUSED","chat":{"taf":"setup","session":"s1"}}"#).chat, TafsCloud.AskingChat(taf: "setup", session: "s1"))
+        XCTAssertNil(try read(#"{"status":"PAUSED","chat":{"taf":"setup"}}"#).chat)
+        XCTAssertNil(try read(#"{"status":"waiting"}"#).chat)
+        XCTAssertEqual(try read(#"{"status":"waiting"}"#).status, "waiting")
+    }
+
     /// The owner's yes lands after the run that waited on the held call had ended (tafs cloud answers 404 `run_ended`): nothing ran, and
     /// the chat says so in tafs cloud's words, with Retry on the owner's last message, never silence.
     func testAnApprovalAfterItsRunEndedSaysNothingRanAndOffersRetry() async throws {

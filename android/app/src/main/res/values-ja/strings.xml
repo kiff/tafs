@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">ブラウザでもう一度承認</string>
     <string name="needs_you_approve_once">1回だけ承認</string>
     <string name="needs_you_approve_once_with">%1$sで1回だけ承認</string>
+    <string name="needs_you_asked_in_chat">%1$sのチャットで依頼</string>
+    <string name="needs_you_asked_in_coach">Coachで依頼</string>
     <string name="needs_you_asks_lapses">%1$sからのリクエスト：%2$s。%3$s。%4$sに期限切れになります。%5$s</string>
     <string name="needs_you_card_unit_changed">このリクエストは変更されました。閉じる前にもう一度確認してください。</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$sを閉じる</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">署名が下に追加されます</string>
     <string name="needs_you_mail_subject">件名</string>
     <string name="needs_you_mail_to">宛先</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">あと%1$s件があなたを必要としています</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">いいえを選ぶと、Cardの枠が戻ります。回答には%1$sが必要です。</string>
     <string name="needs_you_nothing">要確認の項目はありません。</string>
     <string name="needs_you_nothing_sent">承認するまで何も送信されません。</string>

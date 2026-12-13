@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">Vēlreiz apstiprināt savā pārlūkā</string>
     <string name="needs_you_approve_once">Apstiprināt vienreiz</string>
     <string name="needs_you_approve_once_with">Apstiprināt vienreiz ar %1$s</string>
+    <string name="needs_you_asked_in_chat">Jautāts sarunā: %1$s</string>
+    <string name="needs_you_asked_in_coach">Jautāts sarunā: Coach</string>
     <string name="needs_you_asks_lapses">%1$s lūdz: %2$s. %3$s. Derīgs līdz %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Šis pieprasījums mainījās. Pirms to noraidi, izlasi to vēlreiz.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Noraidīt: %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">Tavs paraksts tiek pievienots apakšā</string>
     <string name="needs_you_mail_subject">Temats</string>
     <string name="needs_you_mail_to">Kam</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="zero">Vēl %1$s gaida tevi</item>
+        <item quantity="one">Vēl %1$s gaida tevi</item>
+        <item quantity="other">Vēl %1$s gaida tevi</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">“Nē” atdod tā Card rezervi atpakaļ. Atbildot prasīs %1$s.</string>
     <string name="needs_you_nothing">Nekas tevi negaida.</string>
     <string name="needs_you_nothing_sent">Nekas netiek nosūtīts, kamēr tu neapstiprini.</string>

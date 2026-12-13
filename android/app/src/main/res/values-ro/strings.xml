@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">Aprobați din nou în browser</string>
     <string name="needs_you_approve_once">Aprobați o dată</string>
     <string name="needs_you_approve_once_with">Aprobați o dată cu %1$s</string>
+    <string name="needs_you_asked_in_chat">Cerut în conversația cu %1$s</string>
+    <string name="needs_you_asked_in_coach">Cerut în Coach</string>
     <string name="needs_you_asks_lapses">%1$s cere: %2$s. %3$s. Expiră la %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Această solicitare s-a schimbat. Citiți-o din nou înainte de a o respinge.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Respingeți: %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">Semnătura dumneavoastră se adaugă dedesubt</string>
     <string name="needs_you_mail_subject">Subiect</string>
     <string name="needs_you_mail_to">Către</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Încă %1$s vă așteaptă</item>
+        <item quantity="few">Încă %1$s vă așteaptă</item>
+        <item quantity="other">Încă %1$s vă așteaptă</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Nu îi redă Cardului spațiul. Răspunsul cere %1$s.</string>
     <string name="needs_you_nothing">Nimic nu vă așteaptă.</string>
     <string name="needs_you_nothing_sent">Nimic nu se trimite până nu aprobați.</string>

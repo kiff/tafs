@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">អនុម័តម្តងទៀតក្នុងកម្មវិធីរុករករបស់អ្នក</string>
     <string name="needs_you_approve_once">អនុម័តម្តង</string>
     <string name="needs_you_approve_once_with">អនុម័តម្តងដោយ %1$s</string>
+    <string name="needs_you_asked_in_chat">បានស្នើក្នុងការសន្ទនារបស់ %1$s</string>
+    <string name="needs_you_asked_in_coach">បានស្នើក្នុង Coach</string>
     <string name="needs_you_asks_lapses">%1$s សួរ៖ %2$s។ %3$s។ វាផុតកំណត់នៅ %4$s។ %5$s</string>
     <string name="needs_you_card_unit_changed">សំណើនេះបានផ្លាស់ប្តូរ។ អានវាម្តងទៀតមុនពេលបដិសេធចោល។</string>
     <string name="needs_you_card_unit_dismiss_prompt">បដិសេធចោល %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">ហត្ថលេខារបស់អ្នកត្រូវបានបន្ថែមខាងក្រោម</string>
     <string name="needs_you_mail_subject">ប្រធានបទ</string>
     <string name="needs_you_mail_to">ទៅ</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">នៅមាន %1$s ទៀតត្រូវការអ្នក</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«ទេ» ឱ្យកន្លែងត្រឡប់ទៅ Card វិញ។ ការឆ្លើយត្រូវការ %1$s។</string>
     <string name="needs_you_nothing">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="needs_you_nothing_sent">គ្មានអ្វីត្រូវបានផ្ញើទេ រហូតដល់អ្នកអនុម័ត។</string>

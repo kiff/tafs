@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">अपने ब्राउज़र में फिर मंज़ूर करें</string>
     <string name="needs_you_approve_once">एक बार मंज़ूर करें</string>
     <string name="needs_you_approve_once_with">%1$s से एक बार मंज़ूर करें</string>
+    <string name="needs_you_asked_in_chat">%1$s की चैट में पूछा गया</string>
+    <string name="needs_you_asked_in_coach">Coach में पूछा गया</string>
     <string name="needs_you_asks_lapses">%1$s पूछता है: %2$s। %3$s। यह %4$s पर खत्म हो जाता है। %5$s</string>
     <string name="needs_you_card_unit_changed">यह अनुरोध बदल गया। इसे खारिज करने से पहले फिर पढ़ें।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s खारिज करें</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">आपका हस्ताक्षर नीचे जुड़ जाता है</string>
     <string name="needs_you_mail_subject">विषय</string>
     <string name="needs_you_mail_to">प्रति</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">%1$s और को आपकी ज़रूरत है</item>
+        <item quantity="other">%1$s और को आपकी ज़रूरत है</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">अस्वीकार करना उसके Card को जगह लौटा देता है। उत्तर देने के लिए %1$s चाहिए।</string>
     <string name="needs_you_nothing">आपके लिए कुछ इंतज़ार में नहीं है।</string>
     <string name="needs_you_nothing_sent">आपके मंज़ूर करने तक कुछ नहीं भेजा जाता।</string>

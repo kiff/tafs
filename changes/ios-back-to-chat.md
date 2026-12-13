@@ -1,0 +1,1 @@
+- iPhone and iPad: an approval made on Needs you, the lock screen or the watch goes back to the chat that asked, with how many more need you. [Back to the chat](docs/ios-app.md)

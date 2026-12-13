@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Approve again in your browser</string>
     <string name="needs_you_approve_once">Approve once</string>
     <string name="needs_you_approve_once_with">Approve once with %1$s</string>
+    <string name="needs_you_asked_in_chat">Asked in %2$s chat</string>
+    <string name="needs_you_asked_in_coach">Asked in Coach</string>
     <string name="needs_you_asks_lapses">%1$s asks: %2$s. %3$s. It lapses at %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">This request changed. Read it again before dismissing it.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Dismiss %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Your signature is added below</string>
     <string name="needs_you_mail_subject">Subject</string>
     <string name="needs_you_mail_to">To</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">%1$s more needs you</item>
+        <item quantity="other">%1$s more need you</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">No gives its Card the room back. Answering asks for %1$s.</string>
     <string name="needs_you_nothing">Nothing needs you.</string>
     <string name="needs_you_nothing_sent">Nothing is sent until you approve.</string>
