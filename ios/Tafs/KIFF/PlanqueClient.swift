@@ -231,13 +231,38 @@ final class PlanqueClient {
         /// were signed for. planque's list gives them ("Your Chrome" 1); the phone verifies the first before it carries anything.
         var chromeSitesSig: String?
         var chromeSitesCarried: String?
+        /// The owner's Chrome with the full scope (planque's "The owner's Chrome with the full scope"): `chromeScope` is
+        /// "full" for a grant approved with it, `chromeScopeOffered` is "full" while it's on offer, and `chromeNamed` is the
+        /// Card's named sites with the kinds of write each may take, which the phone signs under `tafs-chrome/sites/v2`.
+        var chromeScope: String? = nil
+        var chromeScopeOffered: String? = nil
+        var chromeNamed: [ChromeNamed]? = nil
+        /// A grant that needs the whole web in the owner's Chrome: on offer as full, with no site list. It's approved only with
+        /// the full scope, on the phones' approval sheet (work#924's frame 1).
+        var asksFullScope: Bool {
+            request.browser?.driver == "extension" && chromeScopeOffered == "full" && (request.browser?.sites ?? []).isEmpty
+        }
+
+        /// One of a full grant's named sites, as planque lists it: its kinds of write (`sign_in`, `submit`, `upload`); none
+        /// names it to read only.
+        struct ChromeNamed: Decodable, Equatable {
+            let site: String
+            var acts: [String] = []
+            enum CodingKeys: String, CodingKey { case site, acts }
+            init(site: String, acts: [String]) { self.site = site; self.acts = acts }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                site = try c.decode(String.self, forKey: .site)
+                acts = (try? c.decodeIfPresent([String].self, forKey: .acts)) ?? []
+            }
+        }
         /// For an app that reaches only the files the owner picks (Google Sheets, `drive.file`): the files it may act on,
         /// as planque keeps them, and a pick waiting for this phone's signature. None for any other app, and none for a
         /// Sheets connection approved before picks, which keeps its old sign-in until it's connected anew.
         var pickedList: PickedList? = nil
         var picking: Picking? = nil
         var picked: [PickedFile]? { pickedList?.files }
-        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", pickedList = "picked", picking }
+        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking }
 
         /// One picked file: its id at the vendor, what a call names, and the vendor's title, which planque read with the
         /// connection's own token and made one line. Read leniently: an entry with no id is no file.
@@ -496,7 +521,9 @@ final class PlanqueClient {
         /// For a grant that uses the owner's own Chrome: this phone's signature over its sites (`tafs-chrome/sites/v1`),
         /// raw r‖s in base64url. planque approves such a grant only with it. Added by the phone, never by tafs cloud.
         var chromeSitesSig: String? = nil
-        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig" }
+        /// "full" when the owner approves the full scope: `chromeSitesSig` is then the v2 signature over the named sites.
+        var chromeScope: String? = nil
+        enum CodingKeys: String, CodingKey { case digest, kiffProfile = "kiff_profile", chromeSitesSig = "chrome_sites_sig", chromeScope = "chrome_scope" }
     }
 
     /// The body that approves `grant` as shown. Refused when the digest isn't the hash of the

@@ -31,6 +31,7 @@
   "voice.call.muted_cant_hear": "មីក្រូហ្វូនបានបិទ · taf មិនឮអ្នកទេ",
   "voice.call.no_plan": "ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។",
   "voice.call.note_label": "កំណត់ចំណាំរបស់សំឡេង · មិនផ្ញើទៅ taf របស់អ្នកទេ",
+  "voice.call.only_output": "សម្រាប់ពេលនេះ មានតែ {output} ប៉ុណ្ណោះ។ ភ្ជាប់កាស ឬ AirPods ដើម្បីជ្រើសរើសវានៅទីនេះ។",
   "voice.call.speaking": "កំពុងនិយាយ…",
   "voice.call.still_there": "នៅទីនោះទេ?",
   "voice.call.tap_to_go_on": "ចុចដើម្បីបន្ត",

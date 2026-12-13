@@ -400,7 +400,7 @@ speech model's languages, and the Speech to text locales):
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
    microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
-   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), the loudest sample
+   socket's sends and failed sends, whether voice processing is still on (`processed`: 1 on; 2 an iPad's own echo-cancelled input; 3 voice processing given up for the raw microphone, when the session also leaves the voice-call mode for the plain one, so an iPad plays on the media volume; 0 plain), the loudest sample
    (`peak`, 0 to 32768), and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the
    player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none,
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
