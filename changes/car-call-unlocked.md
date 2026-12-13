@@ -1,0 +1,1 @@
+- **A car call starts only from a phone unlocked once since it connected to the car.** One unlock per drive; until then the start is refused (`car_locked`). tafs cloud ([voice.md](../docs/voice.md))

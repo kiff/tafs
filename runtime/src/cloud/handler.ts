@@ -1324,7 +1324,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
-    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
+    if ("car_unlocked" in body && (typeof body.car_unlocked !== "boolean" || body.car !== true)) throw new HTTPError(400, "car_unlocked is true or false, on a car call only");
+    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true, carUnlocked: body.car_unlocked === true,
       bearer: bearer(event), app: appOf(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);

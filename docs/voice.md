@@ -227,7 +227,9 @@ docs/watch-wear.md, "Talk from the wrist".
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
    from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
-   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
+   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message),
+   `403 car_locked` (a car call, `car: true`, from a phone the app doesn't report unlocked once since it connected to
+   the car, `car_unlocked: true`: one unlock per drive; `car_unlocked` without `car: true` is a 400) and
    `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. The body may carry the phone's
    `time_zone` (an IANA zone) and `locale`: a zone this runtime knows is the call's, else the device's `X-Time-Zone`,

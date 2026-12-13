@@ -442,6 +442,11 @@ export interface MintInput {
   coach: boolean;
   lang: string;
   car: boolean;
+  /**
+   * A car call's phone has been unlocked once since it connected to the car, as the app reports it (the owner's "one
+   * unlock per drive"): a car call is never started from a phone nobody unlocked since. tafs cloud can't see the phone.
+   */
+  carUnlocked?: boolean;
   /** The person's own session, which KIFF mints the call's session on. */
   bearer: string;
   /** The app the start comes from (appBuildOf): with TAFS_VOICE_MIN_BUILDS set, one below its platform's build is refused. */
@@ -524,6 +529,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   if (!voiceOn(config, me.tenantID, me.accountKind) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
   if (!appBuildOK(config, input.app)) throw new VoiceRefusal(403, "voice_app_update", "update the app to call your taf");
   if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
+  if (input.car && !input.carUnlocked) throw new VoiceRefusal(403, "car_locked", "unlock your phone once to call your tafs from the car");
   if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
   if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
   const call = randomUUID();
