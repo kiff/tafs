@@ -1325,10 +1325,12 @@
     const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
     setter.call(el, "");
     el.dispatchEvent(new Event("input", { bubbles: true }));
+    let sofar = "";
     for (const ch of value) {
       const at = { key: ch, bubbles: true, cancelable: true, composed: true };
       el.dispatchEvent(new KeyboardEvent("keydown", at));
-      setter.call(el, el.value + ch);
+      sofar += ch;
+      setter.call(el, nextTyped(el, sofar, ch));
       el.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch, inputType: "insertText" }));
       el.dispatchEvent(new KeyboardEvent("keyup", at));
     }
@@ -1595,6 +1597,16 @@
   const LENGTH_TYPES = new Set(["text", "search", "url", "tel", "email", "password"]);
 
   /**
+   * What [el] is set to at the next key of a typing, [sofar] being all typed so far and [ch] that key. A text field holds what it
+   * has plus the key, so a page that rewrote it as it went (capitals, spaces in a card number) keeps its rewrite. A number or a
+   * date cleans each value it is given, and a part typed on the way ("1.", "-") reads empty: a person's own typing lives in the
+   * field's edit box, which no script reaches, so such a field gets all that's typed so far, and the whole of it at the last key.
+   */
+  function nextTyped(el, sofar, ch) {
+    return el.tagName === "TEXTAREA" || LENGTH_TYPES.has(el.type) ? el.value + ch : sofar;
+  }
+
+  /**
    * Whether [f]'s value is within its `maxlength` and `minlength`. The browser checks those only on a value a person typed
    * (`tooLong`, `tooShort`), never on one a script set, so `validity` passes a value set by a fill that a person couldn't
    * type (past `maxlength`) or that the browser would stop at the submit (short of `minlength`): read here instead. An
@@ -1625,7 +1637,11 @@
       return probe.value;
     }
     setter.call(probe, "");
-    for (const ch of text) setter.call(probe, probe.value + ch);
+    let sofar = "";
+    for (const ch of text) {
+      sofar += ch;
+      setter.call(probe, nextTyped(probe, sofar, ch));
+    }
     return probe.value;
   }
 

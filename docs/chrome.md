@@ -442,7 +442,9 @@ error = {code, detail?}      // detail never carries page text
   ref. A new document starts again from 1. An act still names the read it was planned from.
 - **The acts** (the guard, `guard.js`, then `page.js` `act`):
   - `click`, `fill`, `select` and `check` of a ref, as before. A `fill` with `keys: true` types one character at a time with
-    key events, for a field that opens its list as you type (a city, an airport). A fill submits nothing, with one exception:
+    key events, for a field that opens its list as you type (a city, an airport). A number or a date field empties a part
+    typed on the way ("1.", "-"), where a person's own typing waits in the field's edit box, so each key sets all that's
+    typed so far and the field ends with the whole of it ("1.5", "-2"), as a person's does. A fill submits nothing, with one exception:
     a line break at the end of what is typed key by key into a one-line field is the Enter a person would press there
     (planque passes such a step with `submits: true`). It's pressed as `press Enter` is, with its key events (a search box
     with no form, run by the page's own script, searches on them) and the form's `requestSubmit`, under the same refusals

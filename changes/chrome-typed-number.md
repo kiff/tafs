@@ -1,0 +1,1 @@
+- **Fixed: a number typed key by key keeps its decimal point and its minus sign.** "1.5" typed into a number field before Enter sent 5, and "-2" became 2: the field emptied the part typed on the way, and the next key started again. Each key now sets all that's typed so far, as a person's typing ends.
