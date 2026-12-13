@@ -146,13 +146,11 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   the newest are in the download.
 - **The row says what tafs cloud says.** `preparing`: "Preparing your data…" and "You can leave this screen. It'll be here when
   it's ready.", read again every 5 seconds while the row is on screen. A read tafs cloud refuses (401 or 403, the session
-  ended elsewhere or the right was taken) stops those reads and says why under the row ("You're signed out. Sign in again."),
-  as Linux and Windows do; a read that only failed keeps reading. `ready` (with an https `url`): "Ready · {size}" ("Ready" alone with no usable size), "The
+  ended elsewhere or the right was taken) stops those reads and says why under the row ("You're signed out. Sign in again." on
+  a 401, the not-allowed line on a 403), keeping what it showed until a read goes through, on every app (Android:
+  `AppModel.dataExportWhy`); a read that only failed keeps reading. `ready` (with an https `url`): "Ready · {size}" ("Ready" alone with no usable size), "The
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
   "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
-  A read tafs cloud refuses with 401 (the session ended elsewhere, or expired) says "You're signed out. Sign in again." under
-  the row, and a 403 its not-allowed line; either way the row keeps what it showed and stops reading until a read goes through
-  (Android: `AppModel.dataExportWhy`, as iPhone, Linux and Windows say it).
   tafs cloud checks the link first: a `ready` whose link from kiff/agents isn't https, has no host, or carries a user or
   password is answered `failed` (logged `data_export_link_refused`, with no link), so the apps' own check isn't the only one.
 - **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
