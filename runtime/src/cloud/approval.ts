@@ -72,6 +72,11 @@ export interface ApprovalGrant {
   } & Record<string, unknown>;
   /** The tools it had before the addition that waits now: a connected grant whose new tools wait for their approval. */
   connected?: unknown[];
+  /**
+   * Setup's reads asked again on a connected grant, while they wait for the owner (planque's re-ask,
+   * setup_reads_ask.go): KIFF's names of the reads, and the digest the owner's approve names.
+   */
+  setup_reads_ask?: { tools?: string[]; digest?: string };
   /** planque holds a confirmed sign-in for it (a reused one, or one made earlier): approving its tools needs no sign-in. */
   signed_in?: boolean;
   /** Its tools are declared in KIFF while they wait for approval, so a Card can be drafted and confirmed over them. */
@@ -892,6 +897,8 @@ interface Pending {
   made: string;
   /** The key the ask takes (Signing.key); an ask from before the window reads as "window". */
   key?: "window" | "critical";
+  /** Setup's reads asked again: the re-ask's digest the approve names; approved once planque no longer waits on it. */
+  reask?: string;
 }
 
 /** An ask waits this long for the phone's report. */
@@ -1741,6 +1748,25 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if ((takes(grant.request.browser?.look) || takes(grant.request.browser?.shots)) && !(await ctx.pictures?.().catch(() => false))) {
     return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
   }
+  // Setup's reads asked again on a connected grant (planque's re-ask): the card shows the re-ask, and its approve names
+  // the re-ask's digest, never the grant's. It's signed as {digest} alone, a tap inside the window: planque refuses KIFF's
+  // profile words on it, and the person's picks ("it only reads") are the phone's to add, never tafs cloud's. Any other
+  // digest the card showed is out of date, as for any approve.
+  const reask = grant.status === "connected" ? grant.setup_reads_ask?.digest : undefined;
+  if (reask && !ask.draft && ask.shown_digest === reask) {
+    await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
+    const id = ctx.newID();
+    const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "window", reask };
+    await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+    return {
+      outcome: "sign",
+      ask: {
+        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window",
+        planque: { grant: grant.id, body: { digest: reask } },
+      },
+    };
+  }
+  if (reask && !ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval
   // (splitApproval): never signed apart, whatever the phone showed (a read that drew Approve before the chat's check).
   if (!ask.draft) {
@@ -2076,6 +2102,16 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     await ctx.store.put(key, pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     await ctx.store.remove(`${key}#taken`);
     throw new ApprovalError(409, W.confirmFirst, "sign_in_not_confirmed");
+  }
+  // Setup's reads asked again: approved only once planque no longer waits on that re-ask (it clears it when KIFF has
+  // re-issued Setup's read Card). Still waiting, nothing was approved and nothing refused: the person approves it again.
+  if (pending.reask) {
+    if (grant?.status === "connected" && grant.setup_reads_ask?.digest !== pending.reask) {
+      await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
+      return { answer: "approved", ...connectionOf(grant) };
+    }
+    const why = report.result === "failed" && report.why ? report.why : "Setup's reads asked again still wait for the owner's approval";
+    return { answer: `failed: ${pending.vendor}'s Setup reads weren't approved again (${why}); not refused: show the approval again`, note: W.failed(report.why) };
   }
   if (grant && (grant.status === "connected" || grant.status === "listed")) {
     await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);

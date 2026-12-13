@@ -498,6 +498,34 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await w.coach.get(connectedKey("t_acme", "g_1"))).toEqual({ vendor: "Stripe", read_only: false });
   });
 
+  // Setup's reads asked again (planque's re-ask): the card shows the re-ask, and Approve names its digest. tafs cloud
+  // answers one tap to sign, planque's approve with {digest} alone: no profile words, no picks.
+  it("Setup's reads asked again: the re-ask's digest alone is signed, a tap in the window, nothing else in its body", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } }, { profile: PROFILE })];
+    const w = await world(s);
+    const words = { profile_sha256: sha256(PROFILE), words_sha256: "a".repeat(64) };
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: "sha256:reask-1", words });
+    expect(r.body).toMatchObject({ outcome: "sign" });
+    const signing = r.body.ask as Record<string, unknown>;
+    expect(signing).toMatchObject({ step: "connect", key: "window", message: "tafs.connect.v1|t_acme|g_1|sha256:reask-1" });
+    expect(signing.planque).toEqual({ grant: "g_1", body: { digest: "sha256:reask-1" } });
+    expect(signing.kiff).toBeUndefined();
+  });
+
+  it("Setup's reads asked again: a card that showed any other digest is out of date, never already approved", async () => {
+    const s = services();
+    const g = grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } });
+    s.grants = [g];
+    const w = await world(s);
+    for (const shown of [g.digest, "sha256:reask-0"]) {
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: shown });
+      expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    }
+    // A card that showed no digest at all is read again too.
+    expect((await w.call("POST", ASK, { grant: "g_1" })).body).toMatchObject({ outcome: "read_again" });
+  });
+
   it("a Card KIFF already confirmed was approved earlier, with its own signature: already approved, never failed", async () => {
     const s = services();
     s.grants = [grant({ status: "connected" })];
@@ -1492,6 +1520,36 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(s.checks).toEqual([{ method: "POST", uri: `${ASK}/${w.id}`, body_sha256: createHash("sha256").update(JSON.stringify({ result: "connected" })).digest("hex"), signature: "t=2026-10-16T12:00:30Z,v1=sig" }]);
     // The ask is spent: a second report finds nothing waiting.
     expect((await w.report({ result: "connected" })).status).toBe(404);
+  });
+
+  it("Setup's reads asked again: approved only once planque no longer waits on the re-ask; still waiting, not refused", async () => {
+    const asking = () => grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } });
+    const s = services();
+    s.grants = [asking()];
+    let w = await asked(s, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+    // A tap inside an open window: the device key's signature, as for any connect step.
+    s.signedKey = "device";
+    s.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: true };
+    s.grants = [grant({ status: "connected" })];
+    const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
+    expect((await w.report({ result: "connected" }, windowSig)).body).toMatchObject({ outcome: "answered", answer: "approved" });
+
+    // The window closed before the report: nothing approved and nothing refused, KIFF's window_required.
+    const s3 = services();
+    s3.grants = [asking()];
+    w = await asked(s3, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+    s3.signedKey = "device";
+    s3.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: false };
+    expect((await w.report({ result: "connected" }, windowSig)).body).toMatchObject({ code: "window_required" });
+
+    const s2 = services();
+    s2.grants = [asking()];
+    w = await asked(s2, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+    const r = await w.report({ result: "failed", why: "the approval window had closed" });
+    expect(r.body).toMatchObject({ outcome: "answered" });
+    const answer = (r.body as { answer: string }).answer;
+    expect(answer).toMatch(/^failed: Stripe's Setup reads weren't approved again \(the approval window had closed\); not refused/);
+    expect(answer).not.toMatch(/approved"|refused by|declined/);
   });
 
   // A taf moved to a new connection of an app (the phone's retest, 18 Nov): its kept tools held only the old
