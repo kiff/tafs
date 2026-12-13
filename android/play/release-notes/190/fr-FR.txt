@@ -1,0 +1,4 @@
+Nouveau :
+• Dans l'approbation de configuration de Coach, vous pouvez dire qu'un outil que KIFF ne connaît pas ne fait que lire, si son app le marque en lecture seule, ou rendre le type d'un outil plus strict.
+• Les outils que KIFF ne connaît pas sont marqués « inconnu ».
+• Un appel avec « Parler » passe par le kit mains libres de votre voiture ou un casque Bluetooth dès qu'il est connecté, même en cours d'appel, et la musique baisse ou se met en pause pendant l'appel.
