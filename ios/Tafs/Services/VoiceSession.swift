@@ -47,10 +47,15 @@ protocol VoiceAudio: AnyObject {
     func stop()
     /// What the microphone heard and converted so far, and its input's channels and rate.
     func micCounts() -> VoiceRelay.MicCounts
+    /// True while the microphone runs with no echo cancelling at all: voice processing heard only silence and the raw
+    /// microphone took over (`processed` 3). The voice from the loudspeaker then reaches it, so the session sends silence
+    /// while the voice plays (`VoiceSession.recorded`).
+    var echoUnguarded: Bool { get }
 }
 
 extension VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts { VoiceRelay.MicCounts() }
+    var echoUnguarded: Bool { false }
 }
 
 /// URLSession's WebSocket, and only that: the platform's TLS as it is (no trust override or pinning of our own), its own
@@ -278,10 +283,11 @@ final class VoiceSession: VoiceLineListener {
         }
     }
 
-    /// The microphone's sound, in the socket's frames, while the call is open: silence of the same length while muted.
+    /// The microphone's sound, in the socket's frames, while the call is open: silence of the same length while muted, and
+    /// while the voice is still heard from the loudspeaker on a microphone with no echo cancelling (`echoHeard`).
     func recorded(_ pcm: Data) {
         guard !over, opened else { return }
-        let sent = muted ? Data(count: pcm.count) : pcm
+        let sent = muted || echoHeard ? Data(count: pcm.count) : pcm
         // `mic.peak` is what went to the relay, never what the microphone heard while muted (as Android's).
         sentPeak = max(sentPeak, VoiceMicCounts.peak(sent))
         for frame in VoiceRelay.frames(sent) { line?.audio(frame) }
@@ -290,6 +296,18 @@ final class VoiceSession: VoiceLineListener {
     /// The loudest sample sent to the relay so far: zeros while muted, whatever the microphone heard.
     private var sentPeak = 0
 
+    /// Until when the voice queued so far is still playing: each frame starts where the last ends, at
+    /// `VoiceRelay.sampleRate`, and a flush stops it now.
+    private var playsUntil = Date.distantPast
+    /// The room's echo and the speaker's own delay after the last sample plays.
+    static let echoTail: TimeInterval = 0.3
+    /// The clock the voice's playing is counted on; tests set it.
+    var now: () -> Date = Date.init
+    /// The voice can reach a microphone with no echo cancelling (`VoiceAudio.echoUnguarded`, `processed` 3): until it's
+    /// played and its tail is over, the microphone goes as silence, so the taf never hears its own answer as a new turn
+    /// (the owner's 6689 call: slow turns, then the answer again). Then the person speaks as before.
+    private var echoHeard: Bool { audio.echoUnguarded && now() < playsUntil.addingTimeInterval(Self.echoTail) }
+
     /// A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't
     /// read.
     func lineText(_ message: String) {
@@ -297,7 +315,10 @@ final class VoiceSession: VoiceLineListener {
         // A type this build doesn't know yet (a message the relay added later) is read and left alone, never a hang-up;
         // a text that isn't the contract's at all still ends the call.
         guard let event = VoiceRelay.read(message) else { return VoiceRelay.isNewType(message) ? () : end() }
-        if event == .flush { audio.flush() }
+        if event == .flush {
+            audio.flush()
+            playsUntil = min(playsUntil, now())
+        }
         state = state.on(event)
         if case .ended = event { end() }
     }
@@ -310,6 +331,7 @@ final class VoiceSession: VoiceLineListener {
             return
         }
         audio.play(pcm)
+        playsUntil = max(playsUntil, now()).addingTimeInterval(Double(pcm.count / 2) / Double(VoiceRelay.sampleRate))
     }
 
     /// The relay's frames this call couldn't play, counted beside the speaker's own (`play_dropped`).
@@ -494,6 +516,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     private(set) var echoCancelled = false
     /// Voice processing heard only silence, so the raw microphone took over (`watchForNothing`): the relay's logs tell it (3).
     private(set) var fellBack = false
+    /// The raw microphone is the only path with no echo cancelling: the wrist's voice-call mode cancels its own.
+    var echoUnguarded: Bool { fellBack }
     private var watch: Task<Void, Never>?
     /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
     static let silentFor: UInt64 = 3_000_000_000
@@ -616,6 +640,8 @@ final class PhoneVoiceAudio: VoiceAudio {
             self.engine.stop()
             self.processed = false
             self.fellBack = true
+            // The raw microphone hears the loudspeaker: the iPad's voice back at −16 dBFS, as a phone's, so its echo is quieter.
+            self.loudness.aim = VoiceLoudness.target
             Self.log.notice("voice_mic_unprocessed buffers=\(self.counts.line.buffers, privacy: .public)")
             #if os(iOS)
             // With voice processing off there's no echo cancelling to keep, so the voice-call mode goes too: in it an iPad
@@ -780,7 +806,7 @@ struct VoiceLoudness {
     /// −13 dBFS on an iPad, whose speaker plays a voice quieter than a phone's at the same step:
     /// the same limiter holds its peaks under −1 dBFS.
     static let padTarget: Float = 0.2239
-    /// This call's speech level: `target`, or `padTarget` on an iPad.
+    /// This call's speech level: `target`, or `padTarget` on an iPad until the raw microphone takes over (`target` again).
     var aim: Float = VoiceLoudness.target
     /// +12 dB: the most it's raised.
     static let maxGain: Float = 3.981
