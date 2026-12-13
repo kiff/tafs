@@ -537,6 +537,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("nothing to withdraw");
   });
 
+  it("never draws a refused Card read in red: it's Coach's read, and nothing was made", async () => {
+    // The Refunds desk test, 13 Dec: Coach passed a word where an agent id goes, on a taf with no Card yet, and KIFF refused the
+    // read. Nothing was made or sent and no Card changed, so the step ends not made and KIFF's words stay with Coach.
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "kiff_card", input: { agent: "it" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "agent is only for Setup's key; kiff_card shows your own Card", is_error: true } } },
+      // Another tool's refusal is still the person's to see.
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "taf_run", input: { taf: "t_refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "the taf is paused", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps[0]).toEqual({ call_id: "c1", status: "not_made" });
+    expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
+    expect(r.raw).not.toContain("only for Setup's key");
+  });
+
   it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
     const w = world();
     w.agents.streamed.push(
