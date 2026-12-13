@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "مائیک بند ہے · taf آپ کو نہیں سن رہا",
   "voice.call.no_plan": "وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔",
   "voice.call.note_label": "آواز کا نوٹ · آپ کے taf کو نہیں بھیجا جاتا",
+  "voice.call.only_output": "ابھی صرف {output} ہے۔ یہاں منتخب کرنے کے لیے ہیڈ فونز یا AirPods جوڑیں۔",
   "voice.call.speaking": "بول رہا ہے…",
   "voice.call.still_there": "ابھی موجود ہیں؟",
   "voice.call.tap_to_go_on": "جاری رکھنے کے لیے ٹیپ کریں",

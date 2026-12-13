@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Muted · the taf can't hear you",
   "voice.call.no_plan": "Voice calls come with a plan. Choose one to talk to your tafs.",
   "voice.call.note_label": "The voice's note · not sent to your taf",
+  "voice.call.only_output": "{output} is the only one for now. Connect headphones or AirPods to choose them here.",
   "voice.call.speaking": "Speaking…",
   "voice.call.still_there": "Still there?",
   "voice.call.tap_to_go_on": "Tap to go on",
