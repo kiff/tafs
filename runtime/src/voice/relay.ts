@@ -232,12 +232,13 @@ export class RelayCall {
     return this.openedAt ? Math.min(this.holdSeconds, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
   }
   /**
-   * The seconds to report: the call's, but once the app has missed a ping (nothing from it for a check's time), only up to
-   * when it was last heard, so a call whose app is gone isn't counted, or charged, past it.
+   * The seconds to report: the call's, but once the app has missed a ping (nothing from it for a check and a half: a check's
+   * ping goes unanswered, with room for a late timer), only up to when it was last heard, so a call whose app is gone isn't
+   * counted, or charged, past it. An app quiet of its own (muted, before it speaks) still answers each ping.
    */
   private counted(): number {
     const seconds = this.seconds();
-    if (!this.openedAt || Date.now() - this.app.heardAt < this.checkEvery) return seconds;
+    if (!this.openedAt || Date.now() - this.app.heardAt < this.checkEvery * 1.5) return seconds;
     return Math.min(seconds, Math.max(0, Math.ceil((this.app.heardAt - this.openedAt) / 1000)));
   }
 
@@ -357,6 +358,8 @@ export class RelayCall {
     this.until(call.max_seconds, call.max_reason);
     this.checkEvery = this.d.timing?.checkMs ?? call.check_every_seconds * 1000;
     this.timers.push(setInterval(() => void this.check(), this.checkEvery));
+    // A ping at the open, so an app that sends nothing at first is heard from the open, not from its hello.
+    this.app.ping();
     this.log({ event: "open", max_seconds: call.max_seconds });
     if (this.muted) this.engine.appMute(true);
     await this.engine.start();

@@ -451,6 +451,18 @@ test("an app that goes quiet without closing (left with the call on, its network
   }
 });
 
+test("an app that sends nothing after its hello (muted at once) is counted from the call's open at every check, as it answers each ping", async () => {
+  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 600 } });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.filter((c) => c.path.endsWith("/check")).length >= 3, 4000);
+  const checked = r.apis.calls.filter((c) => c.path.endsWith("/check")).map((c) => Number(c.body.seconds));
+  assert.ok(checked[0]! >= 1, `the first check counted ${checked[0]} s`);
+  assert.deepEqual(checked, [...checked].sort((a, b) => a - b), `checks counted ${checked.join(", ")}`);
+  assert.ok(!r.logs.some((l) => l.event === "app_quiet"));
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+});
+
 test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
   const pcm = Buffer.alloc(MAX_AUDIO * 2 + 6, 0);
   for (let i = 0; i < pcm.length; i++) pcm[i] = i % 251;
