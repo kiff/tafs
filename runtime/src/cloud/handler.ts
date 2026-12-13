@@ -11552,10 +11552,11 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // Any connection call whose answer shows it signed in or connected clears the same too (a status read after a refused tools
     // call): "couldn't connect" never stands under "signed in".
     const connected = r.is_error !== true && r.state !== "held" && !notMade ? steps.requestTarget(callID) ?? steps.connectedBy(callID, r.text) : undefined;
-    // Only an answer that shows it signed in or connected counts for later calls: a request that went through may still wait
-    // on its sign-in, and a refusal for that is the person's to see.
-    const shown = r.is_error !== true && r.state !== "held" && !notMade ? steps.connectedBy(callID, r.text) : undefined;
-    if (shown !== undefined) steps.markConnected(shown, r.text);
+    // Only a grant an answer shows signed in or connected, by its own entry, counts for later calls (Steps.markConnected): a
+    // request that went through may still wait on its sign-in, and a refusal for that is the person's to see.
+    if (r.is_error !== true && r.state !== "held" && !notMade && typeof callID === "string" && steps.isConnection(callID)) {
+      steps.markConnected({ key: steps.targetOf(callID) }, r.text);
+    }
     if (connected !== undefined && runID) keep?.connected?.(runID, connected);
     // The agent a connection request was answered under, while its answer still exists (keeper.asked).
     if (runID && r.is_error !== true && r.state !== "held" && !notMade && steps.requestTarget(callID) !== undefined && typeof r.text === "string") {
