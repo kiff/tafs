@@ -1208,7 +1208,9 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met,
   a value longer than its `maxlength` or, not empty, shorter than its `minlength`) refuses the act as `form_invalid`, and
   nothing is sent. The browser checks those two lengths only on what a person typed, never on a value a script set, so the
-  page reads them itself: a fill a person couldn't have typed, or one the browser would stop, doesn't go. Without it the browser stopped the submit itself and the act came
+  page reads them itself: a fill a person couldn't have typed, or one the browser would stop, doesn't go. A value the page's
+  own script put in a field past its `maxlength` is refused the same way, though the browser would send it: the safe side,
+  and the run reads the page again. Without it the browser stopped the submit itself and the act came
   back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
   asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
   text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,

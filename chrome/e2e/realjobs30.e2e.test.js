@@ -14,6 +14,9 @@ const long = `<h1>Nickname</h1><form method="get" action="/nick">
   <label for="n">Nickname</label><input id="n" name="nick" minlength="6">
   <label for="t">Tag</label><input id="t" name="tag" minlength="3">
   <button type="submit">Save the nickname</button></form>`;
+const courier = `<h1>Courier</h1><form method="get" action="/courier">
+  <label for="c">Note to the courier</label><textarea id="c" name="note" maxlength="20"></textarea>
+  <button type="submit">Send the note</button></form>`;
 const custom = `<h1>Delivery</h1><form method="get" action="/deliver">
   <label for="d">Delivery day</label><input id="d" name="day">
   <button type="submit">Choose the day</button></form>
@@ -44,12 +47,13 @@ function answer(u) {
     case "/postcode": return page("Code", short);
     case "/nickname": return page("Nickname", long);
     case "/delivery": return page("Delivery", custom);
+    case "/couriers": return page("Courier", courier);
     case "/subscribe": return page("Subscribe", own);
     case "/visits": return page("Visit", when);
     case "/notes": return page("Note", note);
     case "/keywords": return page("Alerts", posted);
     case "/api/sub": return "ok";
-    case "/code": case "/nick": case "/deliver": case "/sub": case "/visit": case "/note":
+    case "/code": case "/courier": case "/nick": case "/deliver": case "/sub": case "/visit": case "/note":
       return page("Done", `<h1>Done</h1><p>${u.search}</p>`);
   }
   return null;
@@ -138,6 +142,19 @@ test("a value at the minlength goes, and an empty field with a minlength isn't h
   const { r } = await marked("nick", "/nickname", [["Nickname", "Alexis"]], "Save the nickname");
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(got("/nick"), ["GET shop.test /nick?nick=Alexis&tag="]);
+});
+
+test("a textarea filled past its maxlength, its line breaks counted, is refused at the submit, and nothing goes", { skip }, async () => {
+  const { r } = await marked("long-note", "/couriers", [["Note to the courier", "Ring twice\nthen wait\nby the door"]], "Send the note");
+  assert.equal(r.ok, false, "a note longer than the box takes went");
+  assert.equal(r.error.code, "form_invalid");
+  assert.deepEqual(got("/courier"), []);
+});
+
+test("the same textarea within its maxlength goes as it was filled", { skip }, async () => {
+  const { r } = await marked("note-ok", "/couriers", [["Note to the courier", "Ring twice\nthen wait"]], "Send the note");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.deepEqual(got("/courier"), ["GET shop.test /courier?note=Ring+twice%0D%0Athen+wait"]);
 });
 
 test("a message the page's own script sets on a field (setCustomValidity) refuses the submit, and nothing goes", { skip }, async () => {
