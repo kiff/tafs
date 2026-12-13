@@ -381,7 +381,7 @@ speech model's languages, and the Speech to text locales):
    - **The facts block.** At most once a minute, the relay renews the voice's instructions with the call's length so
      far and, once no more can be held, the minutes left and the rate: data for the voice, never a rule.
    **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent or a sign-out. Android's End call and
-   leaving the call screen also send `POST /v1/me/voice/end`, since the relay's socket may already be gone; a refusal there
+   leaving the call screen also send `POST /v1/me/voice/end` with the call's id (`{call}`, so only that call ends), since the relay's socket may already be gone; a refusal there
    changes nothing (`VoiceCalls.endOnCloud`, `VoiceCallsTest`). **Mute:** the app sends
    `{type: mute, on: true}` when the person turns their microphone off and `{type: mute, on: false}` when they turn it
    on, and sends silence frames while muted, never no frames (so a half-said turn ends as if they'd stopped, and the end

@@ -209,7 +209,11 @@ class TafsCloud(
    * (left with the call on, the network dropped) is ended here, so the next Talk isn't refused `voice_open`. Another's call is
    * never ended. Answers whether one was.
    */
-  suspend fun endVoice(): Boolean = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/me/voice/end")))
+  suspend fun endVoice(call: String? = null): Boolean = KiffClient.json.parseToJsonElement(String(
+    // Named by its id (`{call}`), tafs cloud ends only that call, never a newer one the person started elsewhere.
+    if (call.isNullOrBlank()) send("POST", "/v1/me/voice/end")
+    else sendJson("POST", "/v1/me/voice/end", kotlinx.serialization.json.JsonObject(mapOf("call" to kotlinx.serialization.json.JsonPrimitive(call)))),
+  ))
     .let { (it as? kotlinx.serialization.json.JsonObject)?.get("ended")?.let { e -> (e as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" } ?: false }
 
   /** Withdraws consent A. tafs cloud ends an open call at once. */
