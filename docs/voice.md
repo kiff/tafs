@@ -116,6 +116,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
   +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
   doesn't pump it, and ramped across each frame from the last one's, so it never steps. Nothing is kept.
+  The call's communication mode needs `MODIFY_AUDIO_SETTINGS`, which both apps' manifests ask for: without it the system
+  refuses the mode, and the call runs without the platform's call processing or call volume (`CallAudioTest`).
+  **On the watch only** (`micLift`), the person's voice is raised the same way before it goes to the relay, with the platform's
+  gain control where the watch has it: at arm's length the watch's mic was too quiet for the voice's turn detection (peaks near
+  3,000 of 32,767, no speech detected), while the phone's is heard at that distance as it is.
 - **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
   The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
   iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals

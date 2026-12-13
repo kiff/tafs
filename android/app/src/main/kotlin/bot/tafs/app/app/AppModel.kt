@@ -5570,25 +5570,6 @@ class AppModel(
   fun chromePin(chromeId: String): bot.tafs.app.kiff.ChromePins.Pin? = chromePins.pinned(chromeId)
 
   /** Unpairs a Chrome: planque deletes its key at once. It takes power away, so this phone's own signature is enough. */
-  /**
-   * Pins [chromeKey], the signing key the extension proved with the typed code, under the `chrome_id` planque confirmed it as
-   * (sealed fill v2: the phone takes that Chrome's encryption key only under this key's signature). Nothing when planque sent no id.
-   * The id is planque's word, and planque mints a new one for every confirm, a re-pairing's included: an id this phone already
-   * pinned is never pinned over, and the pairing doesn't complete. A Chrome this pairing [replaces] is retired, so its pin goes.
-   */
-  private fun pinChrome(chromeId: String, chromeKey: ByteArray, replaces: String?) {
-    if (chromeId.isEmpty()) return
-    if (chromePins.pinned(chromeId) != null) throw PinnedToAnother()
-    chromePins.pin(chromeId, chromeKey)
-    replaces?.takeIf { it != chromeId }?.let(chromePins::forget)
-  }
-
-  /** A confirm naming a Chrome already pinned: the pairing doesn't complete, in the app's usual words for that. */
-  private class PinnedToAnother : IllegalStateException()
-
-  /** The signing key pinned for [chromeId] at its pairing, or null for a Chrome paired before the pin. */
-  fun chromePin(chromeId: String): bot.tafs.app.kiff.ChromePins.Pin? = chromePins.pinned(chromeId)
-
   suspend fun removeChrome(chrome: bot.tafs.app.kiff.Chrome) {
     try {
       chromeCall { planque.removeChrome(chrome.id) } ?: return

@@ -450,6 +450,8 @@ from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impa
 off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
 `WatchTalkPhoneTest`, `WatchTalkTest`).
 
+- **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
+  `micLift`, docs/voice.md), so the voice hears a person at arm's length, not only with the watch at the mouth.
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
   byte for byte), never on a halted taf.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
