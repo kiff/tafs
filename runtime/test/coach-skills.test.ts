@@ -1263,6 +1263,13 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
     expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@31", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
+    // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
+    // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
+    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@31");
+    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@31");
+    for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
+      expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true })).not.toContain("a-browser-taf@31");
+    }
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@2", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });

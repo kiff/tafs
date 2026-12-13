@@ -216,14 +216,32 @@ export class Steps {
   }
 
   /**
-   * Keeps the grants an answer that showed them signed in or connected (connectedBy) names: the call's own grant, and any
-   * grant id in its answer (a request's new grant), so a later refusal of a call on one of them isn't said as a connection
-   * that failed (connectedBefore). By grant, never by the app's name: a second grant of the same app hasn't signed in.
+   * Keeps the grants an answer shows signed in or connected, each by its own entry (`{"id": "grt_…", "status": "signed_in"}`,
+   * `listed` or `connected`), so a later refusal of a call on one of them isn't said as a connection that failed
+   * (connectedBefore). An answer that lists other grants beside it (an expired one) marks only those whose own status says
+   * so, and an answer with no id marks the call's own grant (`c.key`) only when its own status does. By grant, never by the
+   * app's name: a second grant of the same app hasn't signed in.
    */
   markConnected(c: { key?: string }, text: unknown): void {
-    if (c.key && /^grt_/.test(c.key)) this.connectedKeys.add(c.key);
-    const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
-    for (const g of said.match(/\bgrt_[A-Za-z0-9_-]{6,64}\b/g) ?? []) this.connectedKeys.add(g);
+    const ok = (v: unknown) => v === "signed_in" || v === "listed" || v === "connected";
+    let doc: unknown;
+    try {
+      doc = typeof text === "string" ? JSON.parse(text) : text;
+    } catch {
+      return;
+    }
+    if (doc && typeof doc === "object" && !Array.isArray(doc) && c.key && /^grt_/.test(c.key)) {
+      const top = doc as Record<string, unknown>;
+      if (top.id === undefined && ok(top.status)) this.connectedKeys.add(c.key);
+    }
+    const walk = (v: unknown, depth: number): void => {
+      if (depth > 6 || !v || typeof v !== "object") return;
+      if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
+      const o = v as Record<string, unknown>;
+      if (typeof o.id === "string" && /^grt_[A-Za-z0-9_-]{1,64}$/.test(o.id) && ok(o.status)) this.connectedKeys.add(o.id);
+      for (const x of Object.values(o)) walk(x, depth + 1);
+    };
+    walk(doc, 0);
   }
 
   /**
@@ -241,6 +259,16 @@ export class Steps {
     if (key === undefined || !this.connectedKeys.has(key) || this.readsNotSetUp(callID, text)) return false;
     const kind = refusalKind(text, code);
     return kind !== "cant" && kind !== "not_served" && kind !== "draft";
+  }
+
+  /** Whether a call is a connection call (planque) of this run. */
+  isConnection(callID: string): boolean {
+    return this.connections.has(callID);
+  }
+
+  /** What a connection call connects: a request's server, description, entry or reused grant, or the grant it's on. */
+  targetOf(callID: string): string | undefined {
+    return this.targets.get(callID);
   }
 
   /** What a connection request was for, once it went through: earlier refusals for the same are past. */
