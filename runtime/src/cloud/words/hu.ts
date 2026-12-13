@@ -249,7 +249,7 @@ export const hu: Words = {
   approval_critical_key: "Ez kiterjeszti, mit tehet a taf, ezért az ujjlenyomatod kell hozzá. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_drive_key: "Ahhoz, hogy a Coach vezérelje az alkalmazást, az ujjlenyomatod kell. Semmi sem indult el; hagyd jóvá újra az ujjlenyomatoddal.",
   remove_signed: "Töröld az eszközödről: egy taf eltávolításához mindig kell a képernyőzárad. Semmi sem lett eltávolítva.",
-  version_signed: "Telepítsd az eszközödről: ehhez a verzióhoz kell a képernyőzárad. Semmi sem lett telepítve.",
+  version_signed: "Ez a verzió csak akkor települ, ha megerősíted a képernyőzáraddal. Semmi sem lett telepítve.",
   version_card_not_prepared: (n: number) => `A KIFF nem tudott Cardot előkészíteni a(z) ${n}. verzióhoz. Kérd meg Coachot, hogy nézze meg.`,
   version_no_cards_to_try: (n: number) => `Ennek a tafnak nincs Cardja, amely alatt kipróbálhatnád a(z) ${n}. verziót.`,
   version_card_draft_gone: (n: number) => `A(z) ${n}. verzió Card-tervezete már nincs meg. Kérd meg Coachot, hogy javítsa újra a tafot.`,

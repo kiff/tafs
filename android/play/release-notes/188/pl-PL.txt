@@ -1,0 +1,7 @@
+Nowości:
+• Przerwana rozmowa zakończona w aplikacji nie blokuje już następnej.
+• Nowa wersja prosi o odcisk palca, gdy go potrzebuje, zamiast nie dać się zainstalować.
+• „Mów” na zegarku słyszy Cię z większej odległości.
+• Rozmowa pokazuje pozostałe minuty i kończące się kredyty, a gdy taf pyta, czy kontynuować, możesz odpowiedzieć.
+• Pobrane dane mają datę Twojej strefy czasowej.
+• Nagłówki w hindi, nepalskim, bengalskim, tajskim, laotańskim i khmerskim są całe.

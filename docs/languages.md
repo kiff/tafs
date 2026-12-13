@@ -154,6 +154,8 @@ Korean or Japanese phone reads them in English (`recipesFor`). Their terms are k
 **Small section headings** (iOS's and Android's `Eyebrow`) are monospaced and letter-spaced in the Latin languages. A heading
 in Hangul, kana or Han keeps the plain face, untracked, since the monospaced face's wide spaces and the tracking pull its words
 apart ("내   TAFS"): `Eyebrow.ideographic` on iOS, `ideographic`/`eyebrowStyle` on Android (`EyebrowTest`).
+On Android the same holds for Arabic and for the scripts whose letters join or stack, Devanagari (Hindi, Nepali), Bengali, Thai,
+Lao and Khmer: their headings take the plain face too, and those languages never get the monospaced face (`JOINED_SCRIPTS`).
 
 | Language | Code | Address | Notes |
 |---|---|---|---|

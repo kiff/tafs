@@ -204,6 +204,14 @@ class TafsCloud(
     )))),
   )
 
+  /**
+   * Ends the person's own open call (`POST /v1/me/voice/end`), whatever the relay heard: a call whose socket went with the app
+   * (left with the call on, the network dropped) is ended here, so the next Talk isn't refused `voice_open`. Another's call is
+   * never ended. Answers whether one was.
+   */
+  suspend fun endVoice(): Boolean = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/me/voice/end")))
+    .let { (it as? kotlinx.serialization.json.JsonObject)?.get("ended")?.let { e -> (e as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" } ?: false }
+
   /** Withdraws consent A. tafs cloud ends an open call at once. */
   suspend fun withdrawVoiceConsent(): VoiceConsentRead = KiffClient.json.decodeFromString(String(send("DELETE", "/v1/me/voice/consent")))
 

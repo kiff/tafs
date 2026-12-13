@@ -253,7 +253,7 @@ export const ko: Words = {
   approval_critical_key: "taf가 할 수 있는 일을 넓히므로 내 지문이 필요합니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_drive_key: "Coach가 앱을 조작하게 하려면 내 지문이 필요합니다. 시작된 것은 없습니다. 지문으로 다시 승인하세요.",
   remove_signed: "기기에서 삭제하세요. taf를 삭제할 때마다 화면 잠금을 요청합니다. 삭제된 것은 없습니다.",
-  version_signed: "기기에서 설치하세요. 이 버전은 화면 잠금을 요청합니다. 설치된 것은 없습니다.",
+  version_signed: "이 버전은 화면 잠금으로 확인한 뒤에만 설치됩니다. 설치된 것은 없습니다.",
   version_card_not_prepared: (n: number) => `KIFF가 버전 ${n}의 Card를 준비하지 못했습니다. Coach에게 확인해 달라고 요청하세요.`,
   version_no_cards_to_try: (n: number) => `이 taf에는 버전 ${n}을(를) 시험할 Card가 없습니다.`,
   version_card_draft_gone: (n: number) => `버전 ${n}의 Card 초안이 없어졌습니다. Coach에게 taf를 다시 개선해 달라고 요청하세요.`,

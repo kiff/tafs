@@ -472,6 +472,8 @@ person checked Publishing overview's "Changes not yet submitted for review" hold
     names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
     own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
     releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
+    The phone's `release` and the watch's `wear-release` both read it (`play/test_release_jobs.py`); the watch's counts a read
+    for the phone's `versionCode` or its own, so a pull request that raises both commits both halves on the one read.
     No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
     pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
     after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
@@ -1409,7 +1411,10 @@ with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `
 a kind the app doesn't know, a `change` it can't read, or none, asks for the fingerprint and signs, as above. tafs cloud works
 the change out again at `…/live`. If it moved meanwhile (a Card revoked, say) and tafs cloud answers 403 `signature_required`,
 the app asks the fingerprint once and sends the install once more, signed; backed out, nothing more is sent and the switch is
-dropped. It never sends it again unsigned, and any other refusal is said as for any install. Signing out or switching accounts
+dropped. The same holds for a switch whose Card KIFF confirmed already: its fingerprint is only presence and `…/live` goes
+unsigned, so where tafs cloud finds no Card to go by and answers `signature_required`, the install is sent once more, signed by
+the approval key (`VersionsTest`). It never sends it again unsigned, and any other refusal is said as for any install; tafs
+cloud's own words show for `signature_required`, `critical_key_required` and `view_only` (`ErrorWords.CLOUD_WORDED`). Signing out or switching accounts
 answers an open tap with Cancel. Coach's held install, and a
 version whose Card KIFF still has to confirm, keep their fingerprints. **A view-only session** (KIFF's `approval_mode: view`)
 installs nothing, on a tap or signed: Versions offers it no Install and says `approval.view_only` instead, and the model begins

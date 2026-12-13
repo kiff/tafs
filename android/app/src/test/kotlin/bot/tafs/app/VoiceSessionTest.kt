@@ -325,14 +325,58 @@ class VoiceSessionTest {
     assertEquals(3, listeners.size)
   }
 
-  @Test fun aTextTheContractDoesntNameEndsTheCall() {
+  /** A type the relay adds later (here made up, and the relay's next ones) never hangs up the call: it's left as it is. */
+  @Test fun aMessageOfATypeTheAppDoesntReadYetKeepsTheCall() {
     val audio = FakeAudio()
     val session = VoiceSession(start, dialer, audio, TestScope())
     session.open(); listener!!.onOpen()
-    listener!!.onText("""{"type":"surprise"}""")
-    assertTrue(line.closed)
-    assertTrue(audio.stopped)
-    assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
+    listener!!.onText("""{"type":"state","state":"listening"}""")
+    for (m in listOf("""{"type":"surprise"}""", """{"type":"open_url","url":"https://example.test"}""",
+      """{"type":"next_thing","on":true,"n":3}""")) {
+      listener!!.onText(m)
+      assertFalse(m, line.closed)
+      assertEquals(m, VoiceCallState.Phase.Open, session.state.value.phase)
+    }
+    assertFalse(audio.stopped)
+    assertEquals("listening", session.state.value.state)
+  }
+
+  /** The voice's nudge shows until it's answered: Keep going (or "Don't ask again this call") tells the relay and clears it. */
+  @Test fun aNudgeIsAnsweredByKeepGoingOrRemindersOff() {
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, TestScope())
+    session.open(); listener!!.onOpen()
+    assertEquals(VoiceRelay.READS, KiffClient.json.parseToJsonElement(line.texts.first()).jsonObject["reads"]!!.jsonArray.map { it.jsonPrimitive.content })
+    listener!!.onText("""{"type":"nudge","on":true}""")
+    assertTrue(session.state.value.nudging)
+    session.keepGoing()
+    assertEquals("keep_going", type(line.texts.last()))
+    assertFalse(session.state.value.nudging)
+    listener!!.onText("""{"type":"nudge","on":true}""")
+    session.remindersOff()
+    assertEquals("reminders_off", type(line.texts.last()))
+    assertFalse(session.state.value.nudging)
+    listener!!.onText("""{"type":"minutes","included_seconds_left":540}""")
+    assertEquals(540, session.state.value.includedSecondsLeft)
+    assertFalse(line.closed)
+    session.hangUp()
+    val sent = line.texts.size
+    session.keepGoing()
+    assertEquals("nothing goes once the call is over", sent, line.texts.size)
+  }
+
+  /** What isn't a relay message, or a known type in the wrong shape, still ends the call: the app never acts on what it can't read. */
+  @Test fun aTextThatIsntAMessageOrAKnownTypeMisshapedEndsTheCall() {
+    for (bad in listOf("not json", """{"no_type":1}""", """{"type":7}""", """{"type":"held"}""", """{"type":"nudge"}""", "[1,2]")) {
+      line.closed = false
+      val audio = FakeAudio()
+      val session = VoiceSession(start, dialer, audio, TestScope())
+      session.open(); listener!!.onOpen()
+      listener!!.onText(bad)
+      assertTrue(bad, line.closed)
+      assertTrue(bad, audio.stopped)
+      assertEquals(bad, VoiceCallState.Phase.Ended, session.state.value.phase)
+    }
   }
 
   @Test fun onlyWholeAudioFramesOfAtMost16KbArePlayedAndFlushStopsPlaying() {

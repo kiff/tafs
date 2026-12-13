@@ -5,6 +5,9 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PlanqueClient
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.model.ExportWords
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.freshZip
+import bot.tafs.app.views.zipMissingWords
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -25,6 +28,26 @@ import org.junit.Test
 class DataExportTest {
   private val transport = FakeTransport()
   private val route = "/v1/me/data-export"
+
+  /**
+   * Save after the download's 24 hours: tafs cloud answers and it's no longer kept, so the person is told so and can start a new
+   * one. Only a read that failed is on our side; a ready one downloads.
+   */
+  @Test fun anExpiredDownloadSaysItsGoneNotThatItsOnOurSide() {
+    for (gone in listOf(DataExportStatus("none"), DataExportStatus("expired"))) {
+      assertNull(freshZip(gone))
+      assertEquals(gone.status, Words.Export.downloadGone, zipMissingWords(gone))
+    }
+    // Preparing or failed (a ready one with no link reads as failed): the fresh read is on the row, which says it; nothing more here.
+    for (onRow in listOf(DataExportStatus("preparing"), DataExportStatus("failed"), DataExportStatus("ready", url = null))) {
+      assertNull(freshZip(onRow))
+      assertNull(onRow.status, zipMissingWords(onRow))
+    }
+    assertNull(freshZip(null))
+    assertEquals(Words.Error.onOurSide, zipMissingWords(null))
+    val ready = DataExportStatus("ready", url = "https://example.test/z.zip")
+    assertEquals(ready, freshZip(ready))
+  }
 
   @Test fun theStatusIsReadAsTafsCloudSaysIt() {
     val ready = DataExportStatus.read("""{"status":"ready","at":"2026-12-08T17:00:00.000Z","size":1048576,"url":"https://files.example/x.zip?sig=1","expires":"2026-12-08T17:01:00Z"}""".toByteArray())!!
@@ -82,10 +105,17 @@ class DataExportTest {
     assertEquals("nothing is sent to planque: tafs cloud reads it", 0, transport.requests.size)
   }
 
-  @Test fun theZipIsNamedForTheTapsDay() {
-    assertEquals("tafs-data-2026-12-08.zip", ExportWords.zipName("2026-12-08T17:00:00.000Z"))
-    assertEquals("tafs-data.zip", ExportWords.zipName(null))
-    assertEquals("never a path", "tafs-data.zip", ExportWords.zipName("../../etc/x"))
+  @Test fun theZipIsNamedForTheTapsDayInThePhonesZone() {
+    val paris = java.time.ZoneId.of("Europe/Paris")
+    val la = java.time.ZoneId.of("America/Los_Angeles")
+    assertEquals("tafs-data-2026-12-08.zip", ExportWords.zipName("2026-12-08T17:00:00.000Z", paris))
+    // Past midnight in Paris, still the 8th in UTC: the person's own day names it.
+    assertEquals("tafs-data-2026-12-09.zip", ExportWords.zipName("2026-12-08T23:30:00.000Z", paris))
+    // Early in UTC, still the day before in California.
+    assertEquals("tafs-data-2026-12-07.zip", ExportWords.zipName("2026-12-08T03:00:00Z", la))
+    assertEquals("tafs-data.zip", ExportWords.zipName(null, paris))
+    assertEquals("a day alone isn't a time", "tafs-data.zip", ExportWords.zipName("2026-12-08", paris))
+    assertEquals("never a path", "tafs-data.zip", ExportWords.zipName("../../etc/x", paris))
   }
 
   /** Before each download, and after one that stopped, every earlier download goes, whole or partial; the chats' files stay. */
