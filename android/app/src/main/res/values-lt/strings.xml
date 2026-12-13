@@ -3444,6 +3444,7 @@
     <string name="voice_call_muted_cant_hear">Mikrofonas išjungtas · taf jūsų negirdi</string>
     <string name="voice_call_no_plan">Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.</string>
     <string name="voice_call_note_label">Balso pastaba · nesiunčiama jūsų taf</string>
+    <string name="voice_call_only_output">Kol kas yra tik %1$s. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia.</string>
     <string name="voice_call_speaking">Kalba…</string>
     <string name="voice_call_still_there">Vis dar čia?</string>
     <string name="voice_call_tap_to_go_on">Palieskite, kad tęstumėte</string>

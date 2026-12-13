@@ -3444,6 +3444,7 @@
     <string name="voice_call_muted_cant_hear">Ztlumeno · taf vás neslyší</string>
     <string name="voice_call_no_plan">Hlasové hovory jsou součástí tarifu. Vyberte si ho a mluvte se svými tafy.</string>
     <string name="voice_call_note_label">Poznámka hlasu · neodesílá se vašemu tafu</string>
+    <string name="voice_call_only_output">Zatím je k dispozici jen %1$s. Připojte sluchátka nebo AirPods a vyberte je zde.</string>
     <string name="voice_call_speaking">Mluví…</string>
     <string name="voice_call_still_there">Jste tam?</string>
     <string name="voice_call_tap_to_go_on">Klepnutím pokračujte</string>

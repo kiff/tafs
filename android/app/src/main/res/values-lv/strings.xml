@@ -3354,6 +3354,7 @@
     <string name="voice_call_muted_cant_hear">Mikrofons izslēgts · taf tevi nedzird</string>
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
     <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
+    <string name="voice_call_only_output">Pagaidām ir tikai %1$s. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit.</string>
     <string name="voice_call_speaking">Runā…</string>
     <string name="voice_call_still_there">Vēl esi šeit?</string>
     <string name="voice_call_tap_to_go_on">Pieskaries, lai turpinātu</string>

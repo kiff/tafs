@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Vaigistatud · taf ei kuule sind</string>
     <string name="voice_call_no_plan">Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida.</string>
     <string name="voice_call_note_label">Hääle märkus · su tafile seda ei saadeta</string>
+    <string name="voice_call_only_output">%1$s on praegu ainus valik. Ühenda kõrvaklapid või AirPods, et need siin valida.</string>
     <string name="voice_call_speaking">Räägib…</string>
     <string name="voice_call_still_there">Kas oled veel seal?</string>
     <string name="voice_call_tap_to_go_on">Puuduta, et jätkata</string>

@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Micròfon silenciat · el taf no et sent</string>
     <string name="voice_call_no_plan">Les trucades de veu formen part d\'un pla. Tria\'n un per parlar amb els teus taf.</string>
     <string name="voice_call_note_label">Nota de la veu · no s\'envia al teu taf</string>
+    <string name="voice_call_only_output">De moment només hi ha %1$s. Connecta uns auriculars o uns AirPods per triar-los aquí.</string>
     <string name="voice_call_speaking">Parlant…</string>
     <string name="voice_call_still_there">Encara hi ets?</string>
     <string name="voice_call_tap_to_go_on">Toca per continuar</string>

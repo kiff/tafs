@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">მიკროფონი გამორთულია · taf ვერ გისმენთ</string>
     <string name="voice_call_no_plan">ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ.</string>
     <string name="voice_call_note_label">ხმის შენიშვნა · არ იგზავნება თქვენს taf-თან</string>
+    <string name="voice_call_only_output">ჯერჯერობით მხოლოდ %1$s არის. ყურსასმენების ან AirPods-ის ასარჩევად დააკავშირეთ ისინი.</string>
     <string name="voice_call_speaking">საუბრობს…</string>
     <string name="voice_call_still_there">ისევ აქ ხართ?</string>
     <string name="voice_call_tap_to_go_on">შეეხეთ გასაგრძელებლად</string>

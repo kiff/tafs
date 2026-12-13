@@ -538,7 +538,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInReceiver, pad: false))
         XCTAssertTrue(CallAudioRoute.picks(multiple: true, output: .builtInSpeaker, pad: false), "headphones near: the list")
         XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .bluetoothA2DP, pad: false), "on headphones: the list")
-        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: true), "an iPad: always the list")
+        XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: true), "an iPad alone: no empty list, the line instead")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: true, output: .builtInSpeaker, pad: true), "an iPad with AirPods near: the list")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .bluetoothA2DP, pad: true), "an iPad on headphones: the list")
     }
 
     /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now

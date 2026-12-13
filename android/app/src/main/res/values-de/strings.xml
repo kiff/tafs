@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Stummgeschaltet · der taf hört dich nicht</string>
     <string name="voice_call_no_plan">Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen.</string>
     <string name="voice_call_note_label">Notiz der Stimme · nicht an deinen taf gesendet</string>
+    <string name="voice_call_only_output">%1$s ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen.</string>
     <string name="voice_call_speaking">Spricht…</string>
     <string name="voice_call_still_there">Noch da?</string>
     <string name="voice_call_tap_to_go_on">Tippen, um weiterzumachen</string>

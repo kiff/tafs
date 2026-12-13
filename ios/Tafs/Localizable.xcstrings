@@ -817777,6 +817777,269 @@
         }
       }
     },
+    "voice.call.only_output": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ هو الخيار الوحيد حاليًا. وصِّل سماعات رأس أو AirPods لاختيارها هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hələlik yalnız %1$@ var. Onları burada seçmək üçün qulaqlıq və ya AirPods qoşun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Засега е налично само %1$@. Свържете слушалки или AirPods, за да ги изберете тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন শুধু %1$@ আছে। এখানে বেছে নিতে হেডফোন বা AirPods সংযুক্ত করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De moment només hi ha %1$@. Connecta uns auriculars o uns AirPods per triar-los aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím je k dispozici jen %1$@. Připojte sluchátka nebo AirPods a vyberte je zde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist im Moment die einzige Option. Verbinde Kopfhörer oder AirPods, um sie hier auszuwählen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is the only one for now. Connect headphones or AirPods to choose them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ es la única opción por ahora. Conecta auriculares o AirPods para elegirlos aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on praegu ainus valik. Ühenda kõrvaklapid või AirPods, et need siin valida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est la seule option pour l'instant. Connectez un casque ou des AirPods pour les choisir ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כרגע יש רק %1$@. אפשר לחבר אוזניות או AirPods כדי לבחור בהן כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी सिर्फ़ %1$@ है। यहाँ चुनने के लिए हेडफ़ोन या AirPods कनेक्ट करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasad je dostupno samo %1$@. Povežite slušalice ili AirPods da biste ih odabrali ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egyelőre csak ez érhető el: %1$@. Csatlakoztass fejhallgatót vagy AirPodst, hogy itt kiválaszthasd."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Առայժմ միայն %1$@-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk saat ini hanya ada %1$@. Hubungkan headphone atau AirPods untuk memilihnya di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è l'unica opzione per ora. Collega cuffie o AirPods per sceglierli qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は%1$@のみです。ヘッドフォンかAirPodsを接続すると、ここで選べます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერჯერობით მხოლოდ %1$@ არის. ყურსასმენების ან AirPods-ის ასარჩევად დააკავშირეთ ისინი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សម្រាប់ពេលនេះ មានតែ %1$@ ប៉ុណ្ណោះ។ ភ្ជាប់កាស ឬ AirPods ដើម្បីជ្រើសរើសវានៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 %1$@만 사용할 수 있습니다. 헤드폰이나 AirPods를 연결하면 여기서 선택할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕອນນີ້ມີແຕ່ %1$@ ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ຫຼື AirPods ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kol kas yra tik %1$@. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagaidām ir tikai %1$@. Pievieno austiņas vai AirPods, lai tās izvēlētos šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Засега има само %1$@. Поврзи слушалки или AirPods за да ги избереш тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одоогоор зөвхөн %1$@ байна. Энд сонгохын тулд чихэвч эсвэл AirPods холбоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अहिलेलाई %1$@ मात्र छ। यहाँ छान्न हेडफोन वा AirPods जोड्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is voorlopig de enige optie. Verbind een koptelefoon of AirPods om die hier te kiezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to na razie jedyna opcja. Podłącz słuchawki lub AirPods, aby wybrać je tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é a única opção por agora. Ligue auscultadores ou AirPods para os escolher aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é a única opção por enquanto. Conecte fones de ouvido ou AirPods para escolhê-los aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deocamdată este disponibil doar %1$@. Conectați căști sau AirPods pentru a le alege aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ je k dispozícii len %1$@. Pripojte slúchadlá alebo AirPods a vyberte ich tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za zdaj je na voljo samo %1$@. Povežite slušalke ali AirPods, da jih izberete tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për momentin ka vetëm %1$@. Lidhni kufje ose AirPods për t'i zgjedhur këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasad je dostupno samo %1$@. Povežite slušalice ili AirPods da biste ih izabrali ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้มีเพียง %1$@ เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häzirlikçe diňe %1$@ bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdilik yalnızca %1$@ var. Burada seçmek için kulaklık veya AirPods bağlayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی صرف %1$@ ہے۔ یہاں منتخب کرنے کے لیے ہیڈ فونز یا AirPods جوڑیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chỉ có %1$@. Hãy kết nối tai nghe hoặc AirPods để chọn chúng ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前只有 %1$@。連接耳機或 AirPods 後即可在這裡選擇。"
+          }
+        }
+      }
+    },
     "voice.call.speaking": {
       "extractionState": "manual",
       "localizations": {

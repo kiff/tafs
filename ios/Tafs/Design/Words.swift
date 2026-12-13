@@ -6482,6 +6482,8 @@ enum Words {
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
             static var noteLabel: String { Words.line("voice.call.note_label") }
+            /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
+            static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Still there?

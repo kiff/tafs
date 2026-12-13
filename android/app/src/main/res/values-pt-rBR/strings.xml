@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Microfone desativado · o taf não o ouve</string>
     <string name="voice_call_no_plan">As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs.</string>
     <string name="voice_call_note_label">Nota da voz · não é enviada ao seu taf</string>
+    <string name="voice_call_only_output">%1$s é a única opção por enquanto. Conecte fones de ouvido ou AirPods para escolhê-los aqui.</string>
     <string name="voice_call_speaking">Falando…</string>
     <string name="voice_call_still_there">Ainda está aí?</string>
     <string name="voice_call_tap_to_go_on">Toque para continuar</string>

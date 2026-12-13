@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Gedempt · het taf hoort je niet</string>
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
     <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
+    <string name="voice_call_only_output">%1$s is voorlopig de enige optie. Verbind een koptelefoon of AirPods om die hier te kiezen.</string>
     <string name="voice_call_speaking">Spreekt…</string>
     <string name="voice_call_still_there">Ben je er nog?</string>
     <string name="voice_call_tap_to_go_on">Tik om door te gaan</string>

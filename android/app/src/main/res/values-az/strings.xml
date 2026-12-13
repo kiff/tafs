@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Mikrofon bağlıdır · taf sizi eşitmir</string>
     <string name="voice_call_no_plan">Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin.</string>
     <string name="voice_call_note_label">Səsin qeydi · taf-ınıza göndərilmir</string>
+    <string name="voice_call_only_output">Hələlik yalnız %1$s var. Onları burada seçmək üçün qulaqlıq və ya AirPods qoşun.</string>
     <string name="voice_call_speaking">Danışır…</string>
     <string name="voice_call_still_there">Hələ oradasınız?</string>
     <string name="voice_call_tap_to_go_on">Davam etmək üçün toxunun</string>

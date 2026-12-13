@@ -3174,6 +3174,7 @@
     <string name="voice_call_muted_cant_hear">មីក្រូហ្វូនបានបិទ · taf មិនឮអ្នកទេ</string>
     <string name="voice_call_no_plan">ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។</string>
     <string name="voice_call_note_label">កំណត់ចំណាំរបស់សំឡេង · មិនផ្ញើទៅ taf របស់អ្នកទេ</string>
+    <string name="voice_call_only_output">សម្រាប់ពេលនេះ មានតែ %1$s ប៉ុណ្ណោះ។ ភ្ជាប់កាស ឬ AirPods ដើម្បីជ្រើសរើសវានៅទីនេះ។</string>
     <string name="voice_call_speaking">កំពុងនិយាយ…</string>
     <string name="voice_call_still_there">នៅទីនោះទេ?</string>
     <string name="voice_call_tap_to_go_on">ចុចដើម្បីបន្ត</string>

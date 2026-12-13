@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Mikrofoni i çaktivizuar · taf-i nuk ju dëgjon</string>
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
     <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
+    <string name="voice_call_only_output">Për momentin ka vetëm %1$s. Lidhni kufje ose AirPods për t\'i zgjedhur këtu.</string>
     <string name="voice_call_speaking">Po flet…</string>
     <string name="voice_call_still_there">Jeni ende aty?</string>
     <string name="voice_call_tap_to_go_on">Prekni për të vazhduar</string>

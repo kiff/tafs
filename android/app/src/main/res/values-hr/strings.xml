@@ -3354,6 +3354,7 @@
     <string name="voice_call_muted_cant_hear">Mikrofon isključen · taf vas ne čuje</string>
     <string name="voice_call_no_plan">Glasovni pozivi dolaze uz plan. Odaberite ga kako biste razgovarali sa svojim tafovima.</string>
     <string name="voice_call_note_label">Bilješka glasa · ne šalje se vašem tafu</string>
+    <string name="voice_call_only_output">Zasad je dostupno samo %1$s. Povežite slušalice ili AirPods da biste ih odabrali ovdje.</string>
     <string name="voice_call_speaking">Govori…</string>
     <string name="voice_call_still_there">Jeste li još tu?</string>
     <string name="voice_call_tap_to_go_on">Dodirnite za nastavak</string>

@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Микрофонът е изключен · taf не ви чува</string>
     <string name="voice_call_no_plan">Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs.</string>
     <string name="voice_call_note_label">Бележка на гласа · не се изпраща на вашия taf</string>
+    <string name="voice_call_only_output">Засега е налично само %1$s. Свържете слушалки или AirPods, за да ги изберете тук.</string>
     <string name="voice_call_speaking">Говори…</string>
     <string name="voice_call_still_there">Още ли сте там?</string>
     <string name="voice_call_tap_to_go_on">Докоснете, за да продължите</string>

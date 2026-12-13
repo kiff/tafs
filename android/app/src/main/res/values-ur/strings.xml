@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">مائیک بند ہے · taf آپ کو نہیں سن رہا</string>
     <string name="voice_call_no_plan">وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔</string>
     <string name="voice_call_note_label">آواز کا نوٹ · آپ کے taf کو نہیں بھیجا جاتا</string>
+    <string name="voice_call_only_output">ابھی صرف %1$s ہے۔ یہاں منتخب کرنے کے لیے ہیڈ فونز یا AirPods جوڑیں۔</string>
     <string name="voice_call_speaking">بول رہا ہے…</string>
     <string name="voice_call_still_there">ابھی موجود ہیں؟</string>
     <string name="voice_call_tap_to_go_on">جاری رکھنے کے لیے ٹیپ کریں</string>

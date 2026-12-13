@@ -3354,6 +3354,7 @@
     <string name="voice_call_muted_cant_hear">מושתק · ה-taf לא שומע אותך</string>
     <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
     <string name="voice_call_note_label">הערת הקול · לא נשלחת ל-taf</string>
+    <string name="voice_call_only_output">כרגע יש רק %1$s. אפשר לחבר אוזניות או AirPods כדי לבחור בהן כאן.</string>
     <string name="voice_call_speaking">דיבור…</string>
     <string name="voice_call_still_there">עדיין שם?</string>
     <string name="voice_call_tap_to_go_on">הקש כדי להמשיך</string>

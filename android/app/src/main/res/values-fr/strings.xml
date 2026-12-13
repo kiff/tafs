@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Micro coupé · le taf ne vous entend pas</string>
     <string name="voice_call_no_plan">Les appels vocaux sont inclus dans un forfait. Choisissez-en un pour parler à vos tafs.</string>
     <string name="voice_call_note_label">Note de la voix · non envoyée à votre taf</string>
+    <string name="voice_call_only_output">%1$s est la seule option pour l\'instant. Connectez un casque ou des AirPods pour les choisir ici.</string>
     <string name="voice_call_speaking">Parle…</string>
     <string name="voice_call_still_there">Toujours là ?</string>
     <string name="voice_call_tap_to_go_on">Touchez pour continuer</string>

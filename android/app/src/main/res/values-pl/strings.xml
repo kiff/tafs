@@ -3444,6 +3444,7 @@
     <string name="voice_call_muted_cant_hear">Wyciszono · taf Cię nie słyszy</string>
     <string name="voice_call_no_plan">Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.</string>
     <string name="voice_call_note_label">Notatka głosu · nie trafia do Twojego tafa</string>
+    <string name="voice_call_only_output">%1$s to na razie jedyna opcja. Podłącz słuchawki lub AirPods, aby wybrać je tutaj.</string>
     <string name="voice_call_speaking">Mówi…</string>
     <string name="voice_call_still_there">Jesteś tam?</string>
     <string name="voice_call_tap_to_go_on">Dotknij, aby kontynuować</string>

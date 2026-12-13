@@ -3174,6 +3174,7 @@
     <string name="voice_call_muted_cant_hear">ປິດໄມຢູ່ · taf ບໍ່ໄດ້ຍິນທ່ານ</string>
     <string name="voice_call_no_plan">ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.</string>
     <string name="voice_call_note_label">ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ</string>
+    <string name="voice_call_only_output">ຕອນນີ້ມີແຕ່ %1$s ເທົ່ານັ້ນ. ເຊື່ອມຕໍ່ຫູຟັງ ຫຼື AirPods ເພື່ອເລືອກພວກມັນຢູ່ບ່ອນນີ້.</string>
     <string name="voice_call_speaking">ກຳລັງເວົ້າ…</string>
     <string name="voice_call_still_there">ຍັງຢູ່ບໍ່?</string>
     <string name="voice_call_tap_to_go_on">ແຕະເພື່ອສືບຕໍ່</string>

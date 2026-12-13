@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Muted · the taf can\'t hear you</string>
     <string name="voice_call_no_plan">Voice calls come with a plan. Choose one to talk to your tafs.</string>
     <string name="voice_call_note_label">The voice\'s note · not sent to your taf</string>
+    <string name="voice_call_only_output">%1$s is the only one for now. Connect headphones or AirPods to choose them here.</string>
     <string name="voice_call_speaking">Speaking…</string>
     <string name="voice_call_still_there">Still there?</string>
     <string name="voice_call_tap_to_go_on">Tap to go on</string>

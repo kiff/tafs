@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Խոսափողն անջատված է · taf-ը ձեզ չի լսում</string>
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
     <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
+    <string name="voice_call_only_output">Առայժմ միայն %1$s-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։</string>
     <string name="voice_call_speaking">Խոսում է…</string>
     <string name="voice_call_still_there">Դեռ այստե՞ղ եք</string>
     <string name="voice_call_tap_to_go_on">Հպեք՝ շարունակելու համար</string>

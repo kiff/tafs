@@ -3174,6 +3174,7 @@
     <string name="voice_call_muted_cant_hear">Đã tắt tiếng · taf không nghe thấy bạn</string>
     <string name="voice_call_no_plan">Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.</string>
     <string name="voice_call_note_label">Ghi chú của giọng nói · không gửi đến taf của bạn</string>
+    <string name="voice_call_only_output">Hiện chỉ có %1$s. Hãy kết nối tai nghe hoặc AirPods để chọn chúng ở đây.</string>
     <string name="voice_call_speaking">Đang nói…</string>
     <string name="voice_call_still_there">Bạn vẫn ở đó chứ?</string>
     <string name="voice_call_tap_to_go_on">Nhấn để tiếp tục</string>

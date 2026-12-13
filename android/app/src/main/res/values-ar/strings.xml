@@ -3624,6 +3624,7 @@
     <string name="voice_call_muted_cant_hear">الميكروفون مكتوم · لا يسمعك taf</string>
     <string name="voice_call_no_plan">المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.</string>
     <string name="voice_call_note_label">ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك</string>
+    <string name="voice_call_only_output">%1$s هو الخيار الوحيد حاليًا. وصِّل سماعات رأس أو AirPods لاختيارها هنا.</string>
     <string name="voice_call_speaking">يتحدّث…</string>
     <string name="voice_call_still_there">هل ما زلت هنا؟</string>
     <string name="voice_call_tap_to_go_on">انقر للمتابعة</string>

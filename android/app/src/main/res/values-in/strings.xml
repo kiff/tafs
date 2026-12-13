@@ -3174,6 +3174,7 @@
     <string name="voice_call_muted_cant_hear">Dibisukan · taf tidak mendengar Anda</string>
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
     <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
+    <string name="voice_call_only_output">Untuk saat ini hanya ada %1$s. Hubungkan headphone atau AirPods untuk memilihnya di sini.</string>
     <string name="voice_call_speaking">Berbicara…</string>
     <string name="voice_call_still_there">Masih di sana?</string>
     <string name="voice_call_tap_to_go_on">Ketuk untuk melanjutkan</string>

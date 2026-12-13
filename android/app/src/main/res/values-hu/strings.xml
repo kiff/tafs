@@ -3264,6 +3264,7 @@
     <string name="voice_call_muted_cant_hear">Némítva · a taf nem hall téged</string>
     <string name="voice_call_no_plan">A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.</string>
     <string name="voice_call_note_label">A hang jegyzete · nem megy el a tafodnak</string>
+    <string name="voice_call_only_output">Egyelőre csak ez érhető el: %1$s. Csatlakoztass fejhallgatót vagy AirPodst, hogy itt kiválaszthasd.</string>
     <string name="voice_call_speaking">Beszél…</string>
     <string name="voice_call_still_there">Ott vagy még?</string>
     <string name="voice_call_tap_to_go_on">Koppints a folytatáshoz</string>
