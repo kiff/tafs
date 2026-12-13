@@ -580,7 +580,8 @@ final class PhoneVoiceAudio: VoiceAudio {
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
                                     channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
-                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
+                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak,
+                                    padEC: padEC)
     }
 
     /// Whether the microphone may be used, asking the person the first time.
@@ -616,22 +617,30 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// keeps the loudspeaker's echo out of the microphone without voice processing's quieter output. False, with nothing
     /// asked of the system, anywhere else (the iPhone, the Mac, an older iPad, or a route where the system can't cancel the
     /// echo), and the call takes voice processing as before.
-    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool {
+    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool { padEchoCancel(session) == 0 }
+
+    /// The same, saying why not (the `mic` message's `pad_ec`): nil off an iPad, 0 taken, 1 an iPadOS before 18.2, 2 not
+    /// available on this iPad and route, 3 the session refused it. The owner's iPad took the raw microphone (`processed` 3)
+    /// on 13 Dec, and nothing said which of these kept it off the echo-cancelled input.
+    static func padEchoCancel(_ session: AVAudioSession) -> Int? {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
-        guard #available(iOS 18.2, *) else { return false }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }
+        guard #available(iOS 18.2, *) else { return 1 }
         do {
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
-            guard session.isEchoCancelledInputAvailable else { return false }
+            guard session.isEchoCancelledInputAvailable else { return 2 }
             try session.setPrefersEchoCancelledInput(true)
-            return true
+            return 0
         } catch {
-            return false
+            return 3
         }
         #else
-        return false
+        return nil
         #endif
     }
+
+    /// Why this call's iPad isn't on its echo-cancelled input, as `padEchoCancel` said at the start; nil off an iPad.
+    private(set) var padEC: Int?
 
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
@@ -644,7 +653,8 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
-            echoCancelled = Self.echoCancelledOnPad(session)
+            padEC = Self.padEchoCancel(session)
+            echoCancelled = padEC == 0
             if echoCancelled {
                 // The iPad: the system's echo-cancelled input in the plain mode, so the voice plays on the media volume, heard
                 // at every step. Voice processing's own output was heard on the owner's iPad only from step 11 of 16, with the
