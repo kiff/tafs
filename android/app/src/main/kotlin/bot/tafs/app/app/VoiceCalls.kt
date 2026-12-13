@@ -180,7 +180,20 @@ class VoiceCalls(
 
   /** The person's hang-up, or leaving the call. */
   fun hangUp() {
+    val open = session != null && !over()
     session?.hangUp()
+    if (open) endOnCloud()
+  }
+
+  private fun over() = _ui.value.call?.phase.let { it == VoiceCallState.Phase.Ended || it == VoiceCallState.Phase.MicRefused }
+
+  /**
+   * The hang-up goes over the relay's socket, which may already be gone (the app left with the call on, the network dropped), so
+   * tafs cloud is also told the person ended their own call (`POST /v1/me/voice/end`). Its answer changes nothing here, and a
+   * refusal or no connection is dropped: the relay's own end, or its hold running out, still closes the call.
+   */
+  private fun endOnCloud() {
+    scope.launch { runCatching { cloud.endVoice() } }
   }
 
   /** The call made small ([on]): a bar over its taf's chat, and the call goes on; false opens the full call screen again. */
@@ -215,9 +228,10 @@ class VoiceCalls(
    */
   fun leave() {
     // A call that already ended was read when it ended: leaving it after reads nothing more.
-    val over = _ui.value.call?.phase.let { it == VoiceCallState.Phase.Ended || it == VoiceCallState.Phase.MicRefused }
+    val over = over()
     val was = _ui.value.tafId?.takeIf { session != null && !over }
     session?.hangUp()
+    if (session != null && !over) endOnCloud()
     following?.cancel()
     session = null
     _ui.update { it.copy(call = null, tafId = null, small = false, muted = false, openedAt = null) }

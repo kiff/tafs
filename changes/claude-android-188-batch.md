@@ -4,7 +4,7 @@
 - Android: a call no longer hangs up on a message type the relay adds later. The call screen and bar now show when the voice asks whether to go on (Keep going, or no more reminders this call), when credits run low (counting down, under a minute at the end), the minutes left as the call uses them, and "Muted · the taf can't hear you".
 - Android: Save or Share on a data download that's no longer kept says so, and that a new one can be started, instead of an error on our side; one that's preparing or failed shows on its row, as on Windows and Linux.
 - Android: a section's small heading is capitalised in the app's own language: the dotted İ in Turkish and Azerbaijani, and Georgian as written.
-- Android: a taf's mascot moves its body as every app now does: Idle breathes and rests, Calling bobs, Working wiggles, Needs you hops, and Success jumps once when it's reached; with the phone's animations off it stays still.
 - Android: Download my data's file is named for the day the person tapped in their own time zone, not UTC's.
 - Android: an install tafs cloud refuses (a signature it needs, or a view-only session) says tafs cloud's reason, not "Your role on this account doesn't allow this".
 - Android: an install sent with only your presence, for a Card KIFF confirmed already, is sent once more signed by the approval key when tafs cloud asks for the signature, instead of failing.
+- Android: End call also tells tafs cloud the call ended, so a call whose connection already dropped doesn't keep the next Talk from starting.
