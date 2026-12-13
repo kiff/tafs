@@ -2129,7 +2129,13 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
 
 - **Your tafs**, the first screen: the tafs this phone talked to lately (`CarLately`, ids only, four at most), then the
   others, each with its state; a halted or stopped taf isn't listed. Pins stay on the watch, so the car doesn't show them.
-  A tap calls that taf.
+  A tap starts that taf's call. It reads Talk's state from tafs cloud first when nothing on the phone has (the car can open
+  the app), and a tap that can't start always says why on the car's screen, never nothing: the call's own error; "It didn't
+  reach the server" when Talk's state can't be read; Talk off for the account (`car.talk_off`); voice consent still to give
+  on the phone (`car.allow_voice_first`); a taf with no tafs cloud id (`car.cant_take_calls`). A car call takes a voice
+  call's mode with no loudspeaker override, so the car's microphone and speakers carry it, asks for the car's own input by
+  name (`CarAudio`, else Bluetooth hands-free), and lowers other audio while it runs, back at its end. The microphone's tap
+  is made again on every route change. The `mic` message says the input (`in_port`) and the route changes (`route_changes`).
 - **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
   an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
   the car or by voice.
