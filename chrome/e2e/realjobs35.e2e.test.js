@@ -8,7 +8,9 @@ const asked = [];
 // Batch 35: seven more real jobs on test pages. A required list of days that takes several, a required message of spaces
 // alone (which the browser takes as filled), a web address without its scheme, an appointment on a quarter-hour step, a
 // week before the first one open, an email address with no dot after its @ (which the browser takes), and a phone number
-// typed key by key before Enter, its plus sign kept. Each step is refused, or sent, exactly as the page would.
+// typed key by key before Enter, its plus sign kept. Each step is refused, or sent, exactly as the page would. Then an email
+// address and a web address typed key by key with a space in the middle: a person's typing keeps the space, so the email
+// is refused and the web address (which Chromium takes) goes with it; neither is ever sent with the space dropped.
 const page = (title, body) =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`;
 
@@ -305,5 +307,33 @@ test(
       "+33 6 12 34 56 78",
     );
     sent(r, "/phone", "GET shop.test /phone?tel=%2B33+6+12+34+56+78");
+  },
+);
+
+test(
+  "an email address typed key by key with a space in it keeps the space and is refused, never sent without it",
+  { skip },
+  async () => {
+    const r = await typedEnter(
+      "email-space",
+      "/contact-form",
+      "Work email",
+      "ana lee@shop.test",
+    );
+    refused(r, "/contact", "the address went with its space dropped");
+  },
+);
+
+test(
+  "a web address typed key by key with a space in its host goes with the space, as a person's typing sends it, never as another host",
+  { skip },
+  async () => {
+    const r = await typedEnter(
+      "url-space",
+      "/your-shop",
+      "Shop address",
+      "https://shop test/x",
+    );
+    sent(r, "/site", "GET shop.test /site?url=https%3A%2F%2Fshop+test%2Fx");
   },
 );
