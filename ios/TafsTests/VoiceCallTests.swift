@@ -72,6 +72,7 @@ final class VoiceCallTests: XCTestCase {
         func stop() { micOn = false; stopped += 1 }
         var counts = VoiceRelay.MicCounts()
         func micCounts() -> VoiceRelay.MicCounts { counts }
+        var echoUnguarded = false
     }
 
     private var start: VoiceStart {
@@ -255,6 +256,47 @@ final class VoiceCallTests: XCTestCase {
         session.mute(true)
         XCTAssertEqual(dialer.line.texts.count, afterEnd, "nothing once the call is over")
         XCTAssertEqual(VoiceRelay.mute(true), #"{"on":true,"type":"mute"}"#)
+    }
+
+    /// The raw microphone (`processed` 3, no echo cancelling) hears the loudspeaker: while the voice the app queued is still
+    /// playing, and for `echoTail` after, its frames go as silence of the same length, so the relay never takes the taf's
+    /// own answer as a turn (the owner's 6689 call). A flush stops it at once; once played, the person is heard again. With
+    /// echo cancelling, the microphone always goes as it came.
+    func testTheRawMicrophoneSendsSilenceWhileTheVoicePlays() throws {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        var clock = Date(timeIntervalSince1970: 1_000)
+        session.now = { clock }
+        session.open()
+        session.lineOpened()
+        let pcm = Data((0..<960).map { UInt8($0 % 251) })
+        // 1 s of voice at 24 kHz, 16-bit, in frames the socket allows (16 KB at most): three of a third of a second.
+        func playSecond() { for _ in 0..<3 { session.lineAudio(Data(count: 16_000)) } }
+        // With echo cancelling: the microphone as it came, voice playing or not.
+        playSecond()
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "echo cancelled: the microphone while the voice plays")
+        // The raw microphone, while two seconds of voice play.
+        clock = clock.addingTimeInterval(2)
+        sound.echoUnguarded = true
+        playSecond()
+        playSecond()
+        clock = clock.addingTimeInterval(1.5)
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, Data(count: 960), "raw: silence of the same length while the voice plays")
+        clock = clock.addingTimeInterval(0.7) // 2.2 s: inside the tail
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, Data(count: 960), "raw: silence for the echo's tail")
+        clock = clock.addingTimeInterval(0.2) // 2.4 s: played, tail over
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "raw: the person is heard once the voice has played")
+        // A flush (the relay heard the person) stops the voice now: only its tail is left silent.
+        playSecond()
+        session.lineText(#"{"type":"flush"}"#)
+        XCTAssertEqual(sound.flushed, 1)
+        clock = clock.addingTimeInterval(0.31)
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "raw: after a flush, heard once the tail is over")
     }
 
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).

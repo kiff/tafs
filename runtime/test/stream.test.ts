@@ -412,6 +412,65 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("The connection service is down");
   });
 
+  // The OPPO test, 5 Dec, step 2: a sign-in that worked, then "Coach couldn't connect" in red with "sign in again". An answer that
+  // showed the app signed in clears refusals before it; one refused after it, on the same app, ended red as well.
+  it("never says Coach couldn't connect an app this run's answers already showed signed in, while a true line still shows", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_1" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"id\":\"grt_1\",\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "tools", grant: "grt_1", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in is still being finished", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "tools", grant: "grt_1", tools: ["DELETE_ALL"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 403: forbidden: the access it gave has no such scope", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    // c2 ends not made, its reason kept for Coach; c3's line is true after a sign-in (the app doesn't allow it), so it shows.
+    expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "error", failed: true, why: "Coach couldn't connect the app yet" }]);
+    expect(r.raw).not.toContain("still being finished");
+  });
+
+  it("still says Coach couldn't connect a second grant of an app another grant of which showed signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_First12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"id\":\"grt_First12345\",\"vendor\":\"Gmail\",\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Second1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
+  });
+
+  it("never says Coach couldn't connect the grant a request's answer showed signed in, on a later call on it", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", server: "https://mcp.example.com/mcp", name: "replies" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grant\":{\"id\":\"grt_Example1234\",\"status\":\"signed_in\"}}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "catalog", grant: "grt_Example1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Draft replies" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }]);
+  });
+
+  it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", server: "https://mcp.example.com/mcp", name: "replies" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grant\":{\"id\":\"grt_Example1234\",\"status\":\"pending\"}}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Example1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Draft replies" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
+    expect(String((steps.at(-1) as { why?: string }).why)).toMatch(/couldn't connect/);
+  });
+
   // Android 85, 14 Nov: planque refused Coach's reuse request for its shape, Coach asked again and it went through, and the red
   // "Coach couldn't connect the app yet" stayed in the chat.
   // 27 Nov, twice on the owner's phone: a chat's GitHub sign-in stayed after the chat was deleted. kiff/agents keeps a tool

@@ -11552,6 +11552,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // Any connection call whose answer shows it signed in or connected clears the same too (a status read after a refused tools
     // call): "couldn't connect" never stands under "signed in".
     const connected = r.is_error !== true && r.state !== "held" && !notMade ? steps.requestTarget(callID) ?? steps.connectedBy(callID, r.text) : undefined;
+    // Only an answer that shows it signed in or connected counts for later calls: a request that went through may still wait
+    // on its sign-in, and a refusal for that is the person's to see.
+    const shown = r.is_error !== true && r.state !== "held" && !notMade ? steps.connectedBy(callID, r.text) : undefined;
+    if (shown !== undefined) steps.markConnected(shown, r.text);
     if (connected !== undefined && runID) keep?.connected?.(runID, connected);
     // The agent a connection request was answered under, while its answer still exists (keeper.asked).
     if (runID && r.is_error !== true && r.state !== "held" && !notMade && steps.requestTarget(callID) !== undefined && typeof r.text === "string") {
@@ -11590,7 +11594,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const plain = steps.connectionWhy(callID, r.text, r.code);
     // A connection call refused for how Coach wrote it (its order or its shape) isn't a failure of the person's app: nothing
     // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
-    if (plain && coachGuard(r.code)) {
+    // One refused after this run's answers showed its app signed in or connected isn't a connection that failed either
+    // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened.
+    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code))) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
