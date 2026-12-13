@@ -493,6 +493,10 @@ the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Vers
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own
 (`0.x` until it's on Play).
 
+**400,000,019 (0.4.14)** hears the wearer at arm's length: the call's microphone gets the phone's automatic gain and a lift
+(`micLift`), as `CallAudioTest` holds. It ships with the phone's Android 188 (1.88.0), to `wear:internal` first. Its notes
+lead with that; the other lines are 0.4.13's, all still true.
+
 **400,000,018 (0.4.13)** turns Talk from the wrist on (Talk from the wrist, above), with the phone's own check that a call
 starts only for a watch near it. It ships with the phone's Android 187 (1.87.0), to `wear:internal` first. Its notes lead with
 Talk; the other lines are 0.4.12's, all still true.
