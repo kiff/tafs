@@ -462,8 +462,10 @@
     <string name="calendar_weekday_tue">ثلاثاء</string>
     <string name="calendar_weekday_wed">أربعاء</string>
     <string name="calendar_yesterday_date">أمس · %1$s</string>
+    <string name="car_allow_voice_first">اضغط أولًا على «السماح بالصوت» في هاتفك، ثم تحدّث هنا.</string>
     <string name="car_approve_on_phone">%1$s ينتظرك: %2$s. وافق عليه على هاتفك بعد أن تركن السيارة.</string>
     <string name="car_call">تحدّث</string>
+    <string name="car_cant_take_calls">لا يستطيع هذا taf استقبال المكالمات بعد.</string>
     <string name="car_doing">يفعل</string>
     <string name="car_kind_access">تغيير في الوصول</string>
     <string name="car_kind_cancellation">إلغاء</string>
@@ -479,6 +481,7 @@
     <string name="car_now">الآن</string>
     <string name="car_say_bye">قل وداعًا لإنهاء المكالمة.</string>
     <string name="car_say_stop_skip">اطلب منه بكلماتك أن يتوقف أو أن ينتقل إلى ما بعده.</string>
+    <string name="car_talk_off">«تحدّث إلى tafs الخاصة بك» متوقف. شغّله من «الحساب» في هاتفك.</string>
     <string name="car_talked_lately">تحدّثت إليه مؤخرًا</string>
     <string name="car_unlock_once">افتح قفل هاتفك مرة واحدة للتحدث إلى tafs الخاصة بك.</string>
     <string name="car_your_tafs">tafs لديك</string>

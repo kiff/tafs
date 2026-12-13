@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Երք</string>
     <string name="calendar_weekday_wed">Չրք</string>
     <string name="calendar_yesterday_date">Երեկ · %1$s</string>
+    <string name="car_allow_voice_first">Նախ հեռախոսում հպեք «Թույլատրել ձայնը», հետո խոսեք այստեղ։</string>
     <string name="car_approve_on_phone">%1$s-ը սպասում է ձեզ՝ %2$s։ Հաստատեք հեռախոսում, երբ կայանեք մեքենան։</string>
     <string name="car_call">Խոսել</string>
+    <string name="car_cant_take_calls">Այս taf-ը դեռ չի կարող զանգեր ընդունել։</string>
     <string name="car_doing">Անում է</string>
     <string name="car_kind_access">մուտքի փոփոխություն</string>
     <string name="car_kind_cancellation">չեղարկում</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Հիմա</string>
     <string name="car_say_bye">Զանգն ավարտելու համար հրաժեշտ տվեք։</string>
     <string name="car_say_stop_skip">Ձեր բառերով խնդրեք, որ կանգ առնի կամ անցնի առաջ։</string>
+    <string name="car_talk_off">«Խոսեք ձեր taf-երի հետ»-ն անջատված է։ Միացրեք այն հեռախոսի «Հաշիվ» բաժնում։</string>
     <string name="car_talked_lately">Վերջերս խոսած</string>
     <string name="car_unlock_once">Ձեր tafs-երի հետ խոսելու համար մեկ անգամ ապակողպեք հեռախոսը։</string>
     <string name="car_your_tafs">Ձեր taf-երը</string>

@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">mar.</string>
     <string name="calendar_weekday_wed">mer.</string>
     <string name="calendar_yesterday_date">Hier · %1$s</string>
+    <string name="car_allow_voice_first">Touchez d\'abord « Autoriser la voix » sur votre téléphone, puis parlez ici.</string>
     <string name="car_approve_on_phone">%1$s vous attend : %2$s. Approuvez-le sur votre téléphone une fois garé.</string>
     <string name="car_call">Parler</string>
+    <string name="car_cant_take_calls">Ce taf ne peut pas encore prendre d\'appels.</string>
     <string name="car_doing">En cours</string>
     <string name="car_kind_access">un changement d\'accès</string>
     <string name="car_kind_cancellation">une résiliation</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Maintenant</string>
     <string name="car_say_bye">Dites au revoir pour terminer l\'appel.</string>
     <string name="car_say_stop_skip">Demandez-lui de s\'arrêter ou de passer à la suite, avec vos propres mots.</string>
+    <string name="car_talk_off">« Parlez à vos tafs » est désactivé. Activez-le dans « Compte » sur votre téléphone.</string>
     <string name="car_talked_lately">Récemment</string>
     <string name="car_unlock_once">Déverrouillez votre téléphone une fois pour parler à vos tafs.</string>
     <string name="car_your_tafs">Vos tafs</string>

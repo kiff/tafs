@@ -117,6 +117,10 @@ final class DownloadMyDataTests: XCTestCase {
         let now = Date()
         XCTAssertEqual(AppModel.exportDay(nil, now: now), ISO8601DateFormatter.string(from: now, timeZone: .current, formatOptions: [.withFullDate]))
         XCTAssertEqual(AppModel.exportDay("not a date", now: now), AppModel.exportDay(nil, now: now))
+        // tafs cloud's `at` carries milliseconds: a tap at 00:30 in Paris on 14 Dec is the 14th, whatever day it's saved.
+        let paris = TimeZone(identifier: "Europe/Paris")!
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00.000Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
+        XCTAssertEqual(AppModel.exportDay("2026-12-13T23:30:00Z", now: Date(timeIntervalSince1970: 0), zone: paris), "2026-12-14")
     }
 
     /// A sign-out while the proofs are made, or while the zip downloads, leaves nothing: no start for the person before,
@@ -351,5 +355,40 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertNil(AppModel.exportReadRefused(URLError(.timedOut)))
         XCTAssertNil(AppModel.exportReadRefused(TafsCloud.CloudError(status: 500, message: "x")))
         XCTAssertEqual(AppModel.exportReadRefused(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
+    }
+
+    /// Save at a moment the fresh read fails: the row's earlier Ready link is never fetched. A refusal says its words, and a
+    /// read with no answer says it's on our side (as Linux, Windows and Android).
+    func testASaveWhoseFreshReadFailsFetchesNoEarlierLink() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"ready","at":"2026-12-08T17:00:00Z","size":2,"url":"https://exports.test/old"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        await model.loadDataExport()
+        XCTAssertEqual(model.dataExport?.url?.absoluteString, "https://exports.test/old")
+        let kept = AppModel.exportDownload
+        defer { AppModel.exportDownload = kept }
+        var asked: [String] = []
+        AppModel.exportDownload = { link in asked.append(link.absoluteString); throw URLError(.notConnectedToInternet) }
+        // The session is refused at the tap: its words, and nothing fetched.
+        StubProtocol.responses["GET /v1/me/data-export"] = (401, #"{"error":"KIFF did not accept this sign-in"}"#)
+        let refused = await model.dataExportFile()
+        XCTAssertNil(refused.file)
+        XCTAssertEqual(refused.why, Words.Error.youreSignedOut)
+        // No answer at the tap (a 5xx): on our side, and nothing fetched.
+        StubProtocol.responses["GET /v1/me/data-export"] = (503, "")
+        let failed = await model.dataExportFile()
+        XCTAssertNil(failed.file)
+        XCTAssertEqual(failed.why, Words.Error.ours)
+        XCTAssertEqual(asked, [], "the earlier read's link is never fetched")
+        // Offline at the tap: it didn't reach the server, as the start says, never "on our side".
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.notConnectedToInternet)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.timedOut)), Words.Error.ours)
+        XCTAssertEqual(AppModel.exportTapWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
     }
 }

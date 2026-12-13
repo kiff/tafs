@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Mar</string>
     <string name="calendar_weekday_wed">Mër</string>
     <string name="calendar_yesterday_date">Dje · %1$s</string>
+    <string name="car_allow_voice_first">Fillimisht prekni “Lejo zërin” në telefon, pastaj flisni këtu.</string>
     <string name="car_approve_on_phone">%1$s ju pret: %2$s. Miratojeni në telefon pasi të keni parkuar.</string>
     <string name="car_call">Flisni</string>
+    <string name="car_cant_take_calls">Ky taf ende nuk mund të marrë thirrje.</string>
     <string name="car_doing">Po bën</string>
     <string name="car_kind_access">një ndryshim aksesi</string>
     <string name="car_kind_cancellation">një anulim</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Tani</string>
     <string name="car_say_bye">Thoni mirupafshim për ta mbyllur thirrjen.</string>
     <string name="car_say_stop_skip">Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej.</string>
+    <string name="car_talk_off">“Flisni me tafs-et tuaja” është i çaktivizuar. Aktivizojeni te “Llogaria” në telefon.</string>
     <string name="car_talked_lately">Folur së fundmi</string>
     <string name="car_unlock_once">Shkyçni telefonin një herë për të folur me tafs-at tuaj.</string>
     <string name="car_your_tafs">Tafs-et tuaj</string>

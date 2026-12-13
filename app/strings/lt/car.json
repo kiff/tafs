@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Pirmiausia telefone bakstelėkite „Leisti balsą“, tada kalbėkite čia.",
   "car.approve_on_phone": "{taf} jūsų laukia: {kind}. Patvirtinkite telefone, kai pastatysite automobilį.",
   "car.call": "Kalbėti",
+  "car.cant_take_calls": "Šis taf dar negali priimti skambučių.",
   "car.doing": "Daro",
   "car.kind_access": "prieigos pakeitimas",
   "car.kind_cancellation": "atšaukimas",
@@ -16,6 +18,7 @@
   "car.now": "Dabar",
   "car.say_bye": "Kad baigtumėte pokalbį, atsisveikinkite.",
   "car.say_stop_skip": "Savais žodžiais paprašykite sustoti arba tęsti toliau.",
+  "car.talk_off": "„Kalbėkite su savo taf“ išjungta. Įjunkite tai telefone, skiltyje „Paskyra“.",
   "car.talked_lately": "Neseniai kalbėta",
   "car.unlock_once": "Kad kalbėtumėte su savo tafais, vieną kartą atrakinkite telefoną.",
   "car.your_tafs": "Jūsų taf"

@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Əvvəlcə telefonunuzda “Səsə icazə ver”ə toxunun, sonra burada danışın.",
   "car.approve_on_phone": "{taf} sizi gözləyir: {kind}. Park etdikdən sonra telefonunuzda təsdiqləyin.",
   "car.call": "Danış",
+  "car.cant_take_calls": "Bu taf hələ zəngləri qəbul edə bilmir.",
   "car.doing": "Edir",
   "car.kind_access": "giriş dəyişikliyi",
   "car.kind_cancellation": "ləğvetmə",
@@ -16,6 +18,7 @@
   "car.now": "İndi",
   "car.say_bye": "Zəngi bitirmək üçün sağollaşın.",
   "car.say_stop_skip": "Öz sözlərinizlə dayanmasını və ya davam etməsini xahiş edin.",
+  "car.talk_off": "“Taf-larınızla danışın” söndürülüb. Onu telefonunuzda “Hesab” bölməsində yandırın.",
   "car.talked_lately": "Son danışılanlar",
   "car.unlock_once": "Taf-larınızla danışmaq üçün telefonunuzun kilidini bir dəfə açın.",
   "car.your_tafs": "Taf-larınız"

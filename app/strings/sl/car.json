@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Najprej na telefonu tapnite »Dovoli glas«, nato govorite tukaj.",
   "car.approve_on_phone": "{taf} vas čaka: {kind}. Odobrite v telefonu, ko parkirate.",
   "car.call": "Pogovor",
+  "car.cant_take_calls": "Ta taf še ne more sprejemati klicev.",
   "car.doing": "Dela",
   "car.kind_access": "sprememba dostopa",
   "car.kind_cancellation": "preklic",
@@ -16,6 +18,7 @@
   "car.now": "Zdaj",
   "car.say_bye": "Za konec klica se poslovite.",
   "car.say_stop_skip": "S svojimi besedami ga prosite, naj se ustavi ali nadaljuje.",
+  "car.talk_off": "»Govorite s svojimi tafi« je izklopljeno. Vklopite to na telefonu v razdelku »Račun«.",
   "car.talked_lately": "Nedavni pogovori",
   "car.unlock_once": "Enkrat odklenite telefon, da se boste lahko pogovarjali s svojimi tafi.",
   "car.your_tafs": "Vaši tafi"

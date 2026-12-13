@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Мя</string>
     <string name="calendar_weekday_wed">Лх</string>
     <string name="calendar_yesterday_date">Өчигдөр · %1$s</string>
+    <string name="car_allow_voice_first">Эхлээд утсан дээрээ «Дуу хоолойг зөвшөөрөх»-ийг товшоод, дараа нь энд ярина уу.</string>
     <string name="car_approve_on_phone">%1$s таныг хүлээж байна: %2$s. Машинаа зогсоосны дараа утсан дээрээ зөвшөөрнө үү.</string>
     <string name="car_call">Ярих</string>
+    <string name="car_cant_take_calls">Энэ taf одоогоор дуудлага хүлээн авах боломжгүй.</string>
     <string name="car_doing">Хийж байна</string>
     <string name="car_kind_access">хандалтын өөрчлөлт</string>
     <string name="car_kind_cancellation">цуцлалт</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Одоо</string>
     <string name="car_say_bye">Дуудлагыг дуусгахын тулд баяртай гэж хэлээрэй.</string>
     <string name="car_say_stop_skip">Өөрийн үгээр зогсох эсвэл үргэлжлүүлэхийг хүсээрэй.</string>
+    <string name="car_talk_off">«taf-уудтайгаа ярилцах» унтраалттай байна. Утсан дээрээ «Бүртгэл» хэсгээс асаана уу.</string>
     <string name="car_talked_lately">Саяхан ярьсан</string>
     <string name="car_unlock_once">Taf-уудтайгаа ярихын тулд утасныхаа түгжээг нэг удаа тайлна уу.</string>
     <string name="car_your_tafs">Таны taf-ууд</string>

@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Mai întâi atingeți „Permiteți vocea” pe telefon, apoi vorbiți aici.",
   "car.approve_on_phone": "{taf} vă așteaptă: {kind}. Aprobați pe telefon după ce ați parcat.",
   "car.call": "Vorbiți",
+  "car.cant_take_calls": "Acest taf nu poate primi încă apeluri.",
   "car.doing": "Face",
   "car.kind_access": "o modificare a accesului",
   "car.kind_cancellation": "o anulare",
@@ -16,6 +18,7 @@
   "car.now": "Acum",
   "car.say_bye": "Spuneți la revedere pentru a încheia apelul.",
   "car.say_stop_skip": "Cereți-i, cu propriile cuvinte, să se oprească sau să treacă mai departe.",
+  "car.talk_off": "„Vorbiți cu tafurile dvs.” este dezactivat. Activați-l în „Cont” pe telefon.",
   "car.talked_lately": "Recent",
   "car.unlock_once": "Deblocați telefonul o dată pentru a vorbi cu tafs-urile dvs.",
   "car.your_tafs": "Tafurile dvs."

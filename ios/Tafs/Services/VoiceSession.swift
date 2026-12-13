@@ -53,9 +53,13 @@ protocol VoiceAudio: AnyObject {
     var echoUnguarded: Bool { get }
     /// The call's own sounds, beside the taf's voice and never sent up the microphone (`VoiceCue`).
     func cue(_ cue: VoiceCue)
+    /// A call started from the car (CarPlay): the car's microphone and speakers, and other audio lowered while it runs.
+    /// Said before `startMic`.
+    func inCar(_ on: Bool)
 }
 
 extension VoiceAudio {
+    func inCar(_ on: Bool) {}
     func micCounts() -> VoiceRelay.MicCounts { VoiceRelay.MicCounts() }
     var echoUnguarded: Bool { false }
     func cue(_ cue: VoiceCue) {}
@@ -581,8 +585,35 @@ final class PhoneVoiceAudio: VoiceAudio {
                                     channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
                                     voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak,
-                                    padEC: padEC)
+                                    padEC: padEC, inPort: Self.portCode(AVAudioSession.sharedInstance().currentRoute.inputs.first?.portType),
+                                    routeChanges: routeChanges)
     }
+
+    /// Which input the call's microphone is on, for the `mic` message's `in_port`: 0 the phone's own, 1 Bluetooth hands-free,
+    /// 2 the car (CarPlay), 3 another, 4 none. A car call that heard nothing (13 Dec, `buffers` 0) said nothing of its input.
+    /// By the ports' own names (`AVAudioSession.Port`'s raw values), which every platform this file builds for reads.
+    nonisolated static func portCode(_ port: AVAudioSession.Port?) -> Int {
+        guard let port else { return 4 }
+        switch port.rawValue {
+        case "MicrophoneBuiltIn": return 0
+        case "BluetoothHFP": return 1
+        case "CarAudio": return 2
+        default: return 3
+        }
+    }
+
+    /// The input a car call takes: the car's own, else its Bluetooth hands-free; nil when neither is there.
+    nonisolated static func carInput(_ inputs: [AVAudioSessionPortDescription]) -> AVAudioSessionPortDescription? {
+        inputs.first { $0.portType.rawValue == "CarAudio" } ?? inputs.first { $0.portType.rawValue == "BluetoothHFP" }
+    }
+
+    /// A car call (`inCar`), and how many times the route changed during the call (`route_changes`).
+    private var car = false
+    private var routeChanges = 0
+    /// The input the tap is on, by its port's id: a route notification that leaves it the same (the app's own
+    /// `setCategory` or `setPreferredInput`, an output change) neither counts nor restarts anything.
+    private var tappedInput: String?
+    func inCar(_ on: Bool) { car = on }
 
     /// Whether the microphone may be used, asking the person the first time.
     nonisolated static func microphoneAllowed() async -> Bool {
@@ -653,6 +684,16 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
+            if car {
+                // The car (CarPlay): a voice call's mode with no loudspeaker override, so the car's microphone and speakers
+                // carry it, and other audio lowered while it runs (Spotify, a podcast), back at the end
+                // (`.notifyOthersOnDeactivation` in `stop`). The car's own input is asked for by name, so the phone's mic
+                // never stays on while the car's hands-free holds the route.
+                try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .duckOthers])
+                try session.setActive(true)
+                if let port = Self.carInput(session.availableInputs ?? []) { try? session.setPreferredInput(port) }
+                processed = true
+            } else {
             padEC = Self.padEchoCancel(session)
             echoCancelled = padEC == 0
             if echoCancelled {
@@ -663,6 +704,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             } else {
                 try session.setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])
                 processed = true
+            }
             }
             #endif
             try session.setActive(true)
@@ -680,6 +722,7 @@ final class PhoneVoiceAudio: VoiceAudio {
                 return false
             }
             running = true
+            tappedInput = session.currentRoute.inputs.first?.uid
             engine.prepare()
             try engine.start()
             player.play()
@@ -818,17 +861,48 @@ final class PhoneVoiceAudio: VoiceAudio {
         resumers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.resume() }
         })
+        // The route changed during the call (the car's audio joined, headphones came or went): counted, and the microphone
+        // captured again on the input now in use, even if the engine kept running. A running engine's old tap can sit on the
+        // input that left and hear nothing, as the car's call did on 13 Dec (`buffers` 0, processed and raw).
+        resumers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.routeChanged() }
+        })
     }
 
     /// The call's audio after an interruption or a route change: the session active again, and, where the engine stopped,
     /// the microphone captured again from scratch, as the silent-tap fallback does (a mode or route change can change the
     /// input's format, so the old tap and its converter don't carry over), then the engine and the player started again.
     /// Nothing once the call has stopped; a capture that can't be made again ends the call.
+    func routeChanged() {
+        guard running else { return }
+        #if os(iOS)
+        // On a car call, the car's input asked for again first: it can come after the call started.
+        if car, let port = Self.carInput(AVAudioSession.sharedInstance().availableInputs ?? []),
+           AVAudioSession.sharedInstance().currentRoute.inputs.first?.portType != port.portType {
+            try? AVAudioSession.sharedInstance().setPreferredInput(port)
+        }
+        #endif
+        // Only a change of the input itself: one real change is one count and one restart, whatever notifications it posts.
+        let now = AVAudioSession.sharedInstance().currentRoute.inputs.first?.uid
+        guard now != tappedInput else { return }
+        tappedInput = now
+        routeChanges += 1
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        guard capture(processed: processed) else { return stop() }
+        engine.prepare()
+        do { try engine.start() } catch { return stop() }
+        player.play()
+        cuePlayer.play()
+    }
+
     func resume() {
         guard running else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
         if !engine.isRunning {
             engine.inputNode.removeTap(onBus: 0)
+            // The input it's tapped on now, so the route notification of the same change doesn't restart it a second time.
+            tappedInput = AVAudioSession.sharedInstance().currentRoute.inputs.first?.uid
             guard capture(processed: processed) else { return stop() }
             engine.prepare()
             do { try engine.start() } catch { return stop() }

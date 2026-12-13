@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">화</string>
     <string name="calendar_weekday_wed">수</string>
     <string name="calendar_yesterday_date">어제 · %1$s</string>
+    <string name="car_allow_voice_first">먼저 휴대폰에서 ‘음성 허용’을 탭한 뒤 여기서 말하세요.</string>
     <string name="car_approve_on_phone">%1$s이(가) 기다리고 있습니다: %2$s. 주차한 뒤 휴대폰에서 승인하세요.</string>
     <string name="car_call">말하기</string>
+    <string name="car_cant_take_calls">이 taf는 아직 통화를 받을 수 없습니다.</string>
     <string name="car_doing">하는 일</string>
     <string name="car_kind_access">접근 권한 변경</string>
     <string name="car_kind_cancellation">해지</string>
@@ -429,6 +431,7 @@
     <string name="car_now">지금</string>
     <string name="car_say_bye">통화를 끝내려면 작별 인사를 하세요.</string>
     <string name="car_say_stop_skip">멈추거나 넘어가 달라고 편하게 말씀하세요.</string>
+    <string name="car_talk_off">‘tafs와 대화하기’가 꺼져 있습니다. 휴대폰의 ‘계정’에서 켜세요.</string>
     <string name="car_talked_lately">최근 대화</string>
     <string name="car_unlock_once">tafs와 말하려면 휴대폰 잠금을 한 번 해제하세요.</string>
     <string name="car_your_tafs">내 tafs</string>

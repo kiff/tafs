@@ -442,8 +442,10 @@
     <string name="calendar_weekday_tue">An</string>
     <string name="calendar_weekday_wed">Tr</string>
     <string name="calendar_yesterday_date">Vakar · %1$s</string>
+    <string name="car_allow_voice_first">Pirmiausia telefone bakstelėkite „Leisti balsą“, tada kalbėkite čia.</string>
     <string name="car_approve_on_phone">%1$s jūsų laukia: %2$s. Patvirtinkite telefone, kai pastatysite automobilį.</string>
     <string name="car_call">Kalbėti</string>
+    <string name="car_cant_take_calls">Šis taf dar negali priimti skambučių.</string>
     <string name="car_doing">Daro</string>
     <string name="car_kind_access">prieigos pakeitimas</string>
     <string name="car_kind_cancellation">atšaukimas</string>
@@ -459,6 +461,7 @@
     <string name="car_now">Dabar</string>
     <string name="car_say_bye">Kad baigtumėte pokalbį, atsisveikinkite.</string>
     <string name="car_say_stop_skip">Savais žodžiais paprašykite sustoti arba tęsti toliau.</string>
+    <string name="car_talk_off">„Kalbėkite su savo taf“ išjungta. Įjunkite tai telefone, skiltyje „Paskyra“.</string>
     <string name="car_talked_lately">Neseniai kalbėta</string>
     <string name="car_unlock_once">Kad kalbėtumėte su savo tafais, vieną kartą atrakinkite telefoną.</string>
     <string name="car_your_tafs">Jūsų taf</string>

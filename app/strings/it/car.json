@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Prima tocca «Consenti la voce» sul telefono, poi parla qui.",
   "car.approve_on_phone": "{taf} ti aspetta: {kind}. Approvalo sul telefono quando sei parcheggiato.",
   "car.call": "Parla",
+  "car.cant_take_calls": "Questo taf non può ancora ricevere chiamate.",
   "car.doing": "In corso",
   "car.kind_access": "una modifica degli accessi",
   "car.kind_cancellation": "una disdetta",
@@ -16,6 +18,7 @@
   "car.now": "Ora",
   "car.say_bye": "Di’ ciao per chiudere la chiamata.",
   "car.say_stop_skip": "Chiedigli di fermarsi o di andare avanti, con parole tue.",
+  "car.talk_off": "«Parla con i tuoi tafs» è disattivato. Attivalo in «Account» sul telefono.",
   "car.talked_lately": "Parlato di recente",
   "car.unlock_once": "Sblocca il telefono una volta per parlare con i tuoi taf.",
   "car.your_tafs": "I tuoi tafs"

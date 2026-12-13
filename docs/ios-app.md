@@ -1017,6 +1017,23 @@ A tool KIFF doesn't know (`kind_known: false`, its class irreversible only becau
 - **Picking "It only reads"** shows `may_do.kind.you_say_reads` before signing: it runs without asking within this Card's limits, a call that names an amount still asks, and a changed Card asks again. The row is then marked "you said it only reads" (`may_do.kind.you_said_reads`).
 - **If KIFF refuses the pick** because it knows the tool, the row says `may_do.kind.kept`.
 
+**On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_floor: read` above a
+read class, which KIFF sets only for a tool no rule knows that its app marks read-only. Its choices are `read`, or its class and
+stricter, never `write` (`kindBelowFloor`). The section counts those rows. A tap says `unknown_why` and offers "It only reads",
+whose line shows before OK keeps the pick. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
+its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
+asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
+description and a mark for which rows they fit.
+
+**The pick, signed** (kiff/cloud k4 › the setup's one approval): a pick reads KIFF's preview of the draft with it
+(`GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>`, `KIFFClient.draft(id:kinds:)`), and the approval draws that preview's
+lines, "You said…" included. Every setup confirm of that version (`connect`, `approveKeyAndCard`, `approveToolsAndCard`,
+`makeAskedCall`) then sends `kinds` and each previewed Card's `kinds_said` beside `version` (`KIFFClient.ConfirmBody`, sorted
+keys), in the body the approval key signs behind Face ID. With no pick, the confirm is the one it always was. A preview KIFF
+refuses, or one for another version, drops the pick, never signs it unshown. A pick sent before its preview came goes with no
+digest, and KIFF refuses it (`read_again`), never a confirm that drops the person's word. A confirm with picks that didn't go
+through reads the preview again, so the next try signs KIFF's new lines.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
@@ -2112,7 +2129,13 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
 
 - **Your tafs**, the first screen: the tafs this phone talked to lately (`CarLately`, ids only, four at most), then the
   others, each with its state; a halted or stopped taf isn't listed. Pins stay on the watch, so the car doesn't show them.
-  A tap calls that taf.
+  A tap starts that taf's call. It reads Talk's state from tafs cloud first when nothing on the phone has (the car can open
+  the app), and a tap that can't start always says why on the car's screen, never nothing: the call's own error; "It didn't
+  reach the server" when Talk's state can't be read; Talk off for the account (`car.talk_off`); voice consent still to give
+  on the phone (`car.allow_voice_first`); a taf with no tafs cloud id (`car.cant_take_calls`). A car call takes a voice
+  call's mode with no loudspeaker override, so the car's microphone and speakers carry it, asks for the car's own input by
+  name (`CarAudio`, else Bluetooth hands-free), and lowers other audio while it runs, back at its end. The microphone's tap
+  is made again on every route change. The `mic` message says the input (`in_port`) and the route changes (`route_changes`).
 - **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
   an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
   the car or by voice.

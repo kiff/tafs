@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Tue</string>
     <string name="calendar_weekday_wed">Wed</string>
     <string name="calendar_yesterday_date">Yesterday · %1$s</string>
+    <string name="car_allow_voice_first">Allow voice on your phone first, then talk here.</string>
     <string name="car_approve_on_phone">%1$s is waiting for you: %2$s. Approve it on your phone once you\'re parked.</string>
     <string name="car_call">Talk</string>
+    <string name="car_cant_take_calls">This taf can\'t take calls yet.</string>
     <string name="car_doing">Doing</string>
     <string name="car_kind_access">an access change</string>
     <string name="car_kind_cancellation">a cancellation</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Now</string>
     <string name="car_say_bye">Say goodbye to end the call.</string>
     <string name="car_say_stop_skip">Ask it to stop or move on, in your own words.</string>
+    <string name="car_talk_off">Talk to your tafs is off. Turn it on in Account on your phone.</string>
     <string name="car_talked_lately">Talked to lately</string>
     <string name="car_unlock_once">Unlock your phone once to talk to your tafs.</string>
     <string name="car_your_tafs">Your tafs</string>

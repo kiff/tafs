@@ -851,10 +851,14 @@ enum Words {
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
     enum Car {
+        /// Allow voice on your phone first, then talk here.
+        static var allowVoiceFirst: String { Words.line("car.allow_voice_first") }
         /// {taf} is waiting for you: {kind}. Approve it on your phone once you're parked.
         static func approveOnPhone(taf: String, kind: String) -> String { Words.line("car.approve_on_phone", taf, kind) }
         /// Talk
         static var call: String { Words.line("car.call") }
+        /// This taf can't take calls yet.
+        static var cantTakeCalls: String { Words.line("car.cant_take_calls") }
         /// Doing
         static var doing: String { Words.line("car.doing") }
         /// an access change
@@ -885,6 +889,8 @@ enum Words {
         static var sayBye: String { Words.line("car.say_bye") }
         /// Ask it to stop or move on, in your own words.
         static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        /// Talk to your tafs is off. Turn it on in Account on your phone.
+        static var talkOff: String { Words.line("car.talk_off") }
         /// Talked to lately
         static var talkedLately: String { Words.line("car.talked_lately") }
         /// Unlock your phone once to talk to your tafs.
