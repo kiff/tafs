@@ -118,6 +118,8 @@ private fun ScalingLazyListScope.tafPage(
         modifier = Modifier.fillMaxWidth())
     }
   }
+  // Talk from the wrist: under its name and state, where Talk is on and the taf isn't halted.
+  if (bot.tafs.watchlink.WatchLink.TALK && page != null && !page.halted) talkButton(open.tafId, open.name, act)
   outcome?.let { item { OutcomeCard(it, act) } }
   if (page == null) {
     notReadTaf(open, act)

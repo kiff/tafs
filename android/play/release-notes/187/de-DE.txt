@@ -1,0 +1,6 @@
+Neu:
+• Ein stummgeschalteter Anruf bleibt bestehen: 30 Sekunden Stille beenden ihn nicht mehr, solange du auf Stummschalten bist.
+• Die Stimme im Anruf ist über den Lautsprecher deines Telefons lauter, ohne Verzerrung.
+• TalkBack benennt die Taste, die einen Anruf verkleinert: „Anruf verkleinern“.
+• Rufe einen taf von deiner Wear OS-Uhr aus an, mit deinem Telefon in der Nähe.
+• „Meine Daten herunterladen“ speichert und teilt jedes Mal die neueste Kopie.

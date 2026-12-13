@@ -114,6 +114,7 @@
   "watch.signed_out_here": "יצאת בשעון הזה. הטלפון שלך נשאר מחובר.",
   "watch.stopped_at_limit": "נעצר במגבלה של {limit}. מה שנשמע מופיע למטה.",
   "watch.swipe_settings": "החלקה ימינה להגדרות שלו",
+  "watch.talk_line": "הקול שלך עובר דרך tafs cloud אל Microsoft Azure באיחוד האירופי.",
   "watch.tap_start": "יש ללחוץ על «התחלה» ואז לדבר. המילים שלך מוצגות כאן תוך כדי דיבור.",
   "watch.timing": "האזנה {listen} אלפיות שנייה · קבלה {receipt} אלפיות שנייה · תוצאה {result} אלפיות שנייה",
   "watch.transcribing": "הופך את זה לטקסט בטלפון שלך…",

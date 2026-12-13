@@ -13,6 +13,7 @@
     {"route": "account/time-zone", "opened": false, "title_shown": false, "refused_because": "signed-in"},
     {"route": "account/usage", "opened": false, "title_shown": false, "refused_because": "signed-in"},
     {"route": "account/usage/requests", "opened": false, "title_shown": false, "refused_because": "signed-in"},
+    {"route": "account/voice", "opened": false, "title_shown": false, "refused_because": "signed-in"},
     {"route": "calendar", "opened": false, "title_shown": false, "refused_because": "signed-in"},
     {"route": "coach", "opened": false, "title_shown": false, "refused_because": "signed-in"},
     {"route": "halt-all", "opened": false, "title_shown": false, "refused_because": "signed-in"},

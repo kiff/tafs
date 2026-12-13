@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Togtatmak</string>
     <string name="taf_pause">Bes ediň</string>
     <string name="taf_state_halted">Togtadyldy</string>
+    <string name="voice_bubble_label">Gürleş: %1$s</string>
+    <string name="voice_bubble_talk">Gürleşiň</string>
+    <string name="voice_call_connecting">Birikdirilýär…</string>
+    <string name="voice_call_end_call">Jaňy tamamlaň</string>
+    <string name="voice_call_ended">Jaň tamamlandy.</string>
+    <string name="voice_call_ended_credits">Jaň tamamlandy: ses minutlaryňyz we kreditleriňiz gutardy.</string>
+    <string name="voice_call_ended_limit">Jaň öz wagt çägine ýetdi.</string>
+    <string name="voice_call_listening">Diňleýär…</string>
+    <string name="voice_call_mic_refused">tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.</string>
+    <string name="voice_call_speaking">Gürleýär…</string>
+    <string name="voice_call_thinking">Pikirlenýär…</string>
+    <string name="voice_minutes_out">Şu gün ses minutlary galmady.</string>
     <string name="watch_all_chats">Ähli söhbetdeşlikler</string>
     <string name="watch_all_your_tafs">Ähli tafs-laryňyz</string>
     <string name="watch_already_answered">Eýýäm jogap berildi, ýa-da ol gutardy.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Bu sagatda çykyldy. Telefonyňyz girilen galýar.</string>
     <string name="watch_stopped_at_limit">%1$s çäginde togtady. Eşidilen aşakda.</string>
     <string name="watch_swipe_settings">Sazlamalary üçin çepe süýşüriň</string>
+    <string name="watch_talk_line">Sesiňiz tafs cloud arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär.</string>
     <string name="watch_tap_start">Başla basyň, soňra gürläň. Sözleriňiz gürleýşiňiz bilen şu ýerde görünýär.</string>
     <string name="watch_timing">Diňlemek %1$s ms · kwitansiýa %2$s ms · netije %3$s ms</string>
     <string name="watch_transcribing">Telefonyňyzda tekste öwrülýär…</string>

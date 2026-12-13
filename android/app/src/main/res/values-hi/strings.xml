@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">KIFF से साइन आउट हो गए। फिर साइन इन करें।</string>
     <string name="error_slow_down">KIFF से बहुत बार पूछा गया; धीमा हो रहा है।</string>
     <string name="error_youre_signed_out">आप साइन आउट हैं। फिर साइन इन करें।</string>
+    <string name="export_device_not_saved">यह %1$s फ़ाइलें सहेज नहीं सका।</string>
     <string name="export_download_about">आपकी चैट और नोट, आपकी मंज़ूरियाँ और डिवाइस, और खाते के taf, Card और कनेक्शन में से जितना आपकी भूमिका आपको देखने देती है, सब एक डाउनलोड में।</string>
     <string name="export_download_failed">आपका डेटा तैयार नहीं किया जा सका।</string>
     <string name="export_download_gone">यह डाउनलोड अब नहीं रखा गया है। मेरा डेटा डाउनलोड करें से नया शुरू करें।</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">गोपनीयता नीति</string>
     <string name="settings_read_alerts">अलर्ट के विकल्प पढ़ें</string>
     <string name="settings_refunds_answered_maria">सपोर्ट उत्तरों ने maria@… को उत्तर दिया</string>
+    <string name="settings_saved_signins_add">साइन-इन जोड़ें</string>
+    <string name="settings_saved_signins_cleared">इस फ़ोन का स्क्रीन लॉक, फ़िंगरप्रिंट या चेहरा बदल गया, इसलिए आपके सहेजे गए साइन-इन हटा दिए गए। फ़ोन से भरने के लिए उन्हें फिर से सहेजें।</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">इस फ़ोन पर %1$s सहेजे गए</item>
+        <item quantity="other">इस फ़ोन पर %1$s सहेजे गए</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">यहाँ सहेजा गया साइन-इन इसी फ़ोन पर रहता है। इसे कभी किसी सर्वर पर नहीं भेजा जाता और कभी किसी बैकअप में नहीं रखा जाता।</string>
+    <string name="settings_saved_signins_lead_fill">जब कोई taf आपके Chrome में ठीक उसी साइट के साइन-इन तक पहुँचता है, तो आप उसे अपने फ़िंगरप्रिंट या चेहरे से फ़ोन से भर सकते हैं। कोई taf यह सूची कभी नहीं देखता।</string>
+    <string name="settings_saved_signins_lead_short">सिर्फ़ इसी फ़ोन पर। कोई taf यह सूची कभी नहीं देखता।</string>
+    <string name="settings_saved_signins_none">अभी तक कोई सहेजा गया साइन-इन नहीं है।</string>
+    <string name="settings_saved_signins_password">पासवर्ड</string>
+    <string name="settings_saved_signins_password_hint">सहेजे जाने के बाद यह फिर कभी नहीं दिखाया जाता: सिर्फ़ भरा जाता है।</string>
+    <string name="settings_saved_signins_prompt">यह साइन-इन सहेजें</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s के लिए, सिर्फ़ इसी फ़ोन पर</string>
+    <string name="settings_saved_signins_remove">हटाएँ</string>
+    <string name="settings_saved_signins_remove_body">कोई taf अब इसे इस फ़ोन से नहीं भर सकता। आप इसे फिर से सहेज सकते हैं।</string>
+    <string name="settings_saved_signins_remove_title">%1$s का साइन-इन हटाएँ?</string>
+    <string name="settings_saved_signins_save">सहेजें</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s सहेजे गए</item>
+        <item quantity="other">%1$s सहेजे गए</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s को सहेजा गया</string>
+    <string name="settings_saved_signins_site">साइट</string>
+    <string name="settings_saved_signins_site_hint">सिर्फ़ %1$s। %2$s या उसके दूसरे पते नहीं।</string>
+    <string name="settings_saved_signins_site_invalid">यह ऐसी साइट नहीं है जिसे यह फ़ोन भर सके। पता वैसे ही लिखें जैसा Chrome में दिखता है।</string>
+    <string name="settings_saved_signins_site_replaces">आप %1$s के लिए पहले ही एक साइन-इन सहेज चुके हैं। इसे सहेजने पर वह बदल जाएगा।</string>
+    <string name="settings_saved_signins_title">सहेजे गए साइन-इन</string>
+    <string name="settings_saved_signins_username">उपयोगकर्ता नाम या ईमेल</string>
     <string name="settings_search_time_zones">समय क्षेत्र खोजें</string>
     <string name="settings_show_suggestions">सुझाव दिखाएँ</string>
     <string name="settings_sign_in_again_confirm_body_device">यह %1$s पहले KIFF से साइन आउट होता है, फिर आप अपने ब्राउज़र में फिर साइन इन करते हैं।</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">इस घड़ी पर साइन आउट हुआ। आपका फ़ोन साइन इन रहता है।</string>
     <string name="watch_stopped_at_limit">%1$s की सीमा पर रुका। जो सुना गया वह नीचे है।</string>
     <string name="watch_swipe_settings">इसकी सेटिंग के लिए बाईं ओर स्वाइप करें</string>
+    <string name="watch_talk_line">आपकी आवाज़ tafs cloud के ज़रिए यूरोपीय संघ में Microsoft Azure को जाती है।</string>
     <string name="watch_tap_start">शुरू करें पर टैप करें, फिर बोलें। आपके शब्द बोलते समय यहाँ दिखते हैं।</string>
     <string name="watch_timing">सुना %1$s ms · रसीद %2$s ms · नतीजा %3$s ms</string>
     <string name="watch_transcribing">आपके फ़ोन पर टेक्स्ट बनाया जा रहा है…</string>

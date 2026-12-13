@@ -25,6 +25,10 @@ class DataLayerPhone(context: Context, private val timeoutMs: Long = 10_000) : P
         .nodes.let { nodes -> nodes.firstOrNull { it.isNearby } ?: nodes.firstOrNull() }?.id
     },
     send = { node, path, data -> messages.sendRequest(node, path, data).await() },
+    near = {
+      capabilities.getCapability(WatchLink.PHONE_CAPABILITY, CapabilityClient.FILTER_REACHABLE).await()
+        .nodes.firstOrNull { it.isNearby }?.id
+    },
   )
 
   override suspend fun ask(request: WatchRequest): Asked = ask(request, null)

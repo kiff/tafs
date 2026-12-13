@@ -114,6 +114,7 @@
   "watch.signed_out_here": "Atsijungta šiame laikrodyje. Telefonas lieka prisijungęs.",
   "watch.stopped_at_limit": "Sustabdyta ties {limit} riba. Tai, kas išgirsta, yra žemiau.",
   "watch.swipe_settings": "Braukite kairėn – jo nustatymai",
+  "watch.talk_line": "Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje.",
   "watch.tap_start": "Palieskite „Pradėti“ ir kalbėkite. Jūsų žodžiai čia rodomi kalbant.",
   "watch.timing": "Klausymas {listen} ms · gavimas {receipt} ms · rezultatas {result} ms",
   "watch.transcribing": "Telefone verčiama tekstu…",

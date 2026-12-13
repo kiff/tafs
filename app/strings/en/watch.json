@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Signed out on this watch. Your phone stays signed in.",
   "watch.stopped_at_limit": "Stopped at the {limit} limit. What was heard is below.",
   "watch.swipe_settings": "Swipe left for its settings",
+  "watch.talk_line": "Your voice goes through tafs cloud to Microsoft Azure in the EU.",
   "watch.tap_start": "Tap Start, then speak. Your words show here as you talk.",
   "watch.timing": "Listen {listen} ms · receipt {receipt} ms · result {result} ms",
   "watch.transcribing": "Turning it into text on your phone…",

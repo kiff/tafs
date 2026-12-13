@@ -455,6 +455,10 @@ that does the same:
 7. **Letting it go.** "Jump to the latest" lets the pin go and goes to the end. It shows while
    the end is off screen and the thread doesn't follow, with a dot when something new came.
    Seeing the end under a pinned message doesn't make the thread follow.
+   It sits just above the message box, centred, beside Talk rather than above it: Talk floats at the
+   end, so the two never meet (iPhone and iPad: 10 pt over the box; Android: 8 dp,
+   `theWayBackDownSitsJustAboveTheBoxBesideTalk`). Needs you's pill, as wide as its words, stays above
+   Talk and above the arrow.
 8. **Coming back from another app changes nothing.** Taking the room away left a shorter
    thread scrolled past its end, blank (the 845 test).
 
@@ -608,6 +612,9 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
 - Answering it is the same as anywhere ([approvals.md](approvals.md)). The answer and
   what became of the call ("Approved once by you · 22:41 · Refund €150.00") stay where
   the card was.
+- Answered in the chat, the thread follows again, as after a send: what the taf writes once
+  the run goes on lands at the end and is shown, never left below the fold under a still
+  screen (Android, `answeringAHeldCallInTheChatFollowsToTheTafsNextWords`).
 - The run paused on the call goes on once it's answered. The app asks tafs cloud to
   continue it at once (`POST /v1/tafs/{id}/holds/{exception}/continue`), and shows the
   taf working again. When tafs cloud answers **404 `run_ended`** (no run waits on that call: the run had

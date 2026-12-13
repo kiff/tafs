@@ -16,6 +16,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,6 +37,7 @@ class ChromesTest {
   private val open = "POST /v1/accounts/t_01/chromes/pairings"
   private val read = "GET /v1/accounts/t_01/chromes/pairings/pr_1"
   private val confirm = "POST /v1/accounts/t_01/chromes/pairings/pr_1/confirm"
+  private val pins = bot.tafs.app.kiff.ChromePins.InMemory()
 
   private suspend fun model(): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
@@ -49,7 +51,7 @@ class ChromesTest {
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
     secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
-    return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false).also {
+    return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false, chromePins = pins).also {
       it.restore()
       it.refreshConnections()
     }
@@ -157,6 +159,31 @@ class ChromesTest {
     assertFalse("never the key that signs with no prompt", Signature.getInstance("SHA256withECDSAinP1363Format").run { initVerify(device); update(signed); verify(raw) })
     assertFalse(String(transport.requestsTo(confirm).single().body!!).contains(p.secret))
     assertEquals(listOf("Work Mac"), m.state.value.chromes?.map { it.name })
+    // The key the extension proved with the code is pinned under the chrome_id planque confirmed (sealed fill v2).
+    assertArrayEquals(extension.public.encoded, m.chromePin("chr_1")!!.signingKey)
+    assertNull(m.chromePin("chr_2"))
+  }
+
+  /**
+   * planque mints a new chrome_id for every confirm: one naming a Chrome this phone already pinned never moves that pin, with
+   * any key, and the pairing doesn't complete.
+   */
+  @Test fun aConfirmNamingAPinnedChromeMovesNoPinAndDoesntComplete() = runTest {
+    val m = model()
+    transport.answer(open, 201, """{"pairing":"pr_1","lookup":"K7QF"}""")
+    val p = m.openChromePairing()!!
+    transport.answer(read, 200, offer(p.secret))
+    val offered = (m.chromePairingStep(p) as AppModel.ChromePairingStep.Offered).offer
+    val before = byteArrayOf(7, 7, 7)
+    pins.pin("chr_1", before)
+    transport.answer(confirm, 200, """{"chrome_id":"chr_1","name":"Work Mac"}""")
+    assertFalse(m.confirmChrome(p, offered, "Work Mac"))
+    assertArrayEquals(before, m.chromePin("chr_1")!!.signingKey)
+    assertTrue(m.state.value.chromesError != null)
+    // The same key again is no exception: planque never sends an id twice.
+    pins.pin("chr_2", extension.public.encoded)
+    transport.answer(confirm, 200, """{"chrome_id":"chr_2","name":"Work Mac"}""")
+    assertFalse(m.confirmChrome(p, offered, "Work Mac"))
   }
 
   /**
@@ -213,7 +240,11 @@ class ChromesTest {
     transport.answer(chromes, 200, live)
     transport.answer("GET /v1/accounts/t_01/grants", 200, grant)
     transport.answer(confirm, 200, """{"chrome_id":"chr_1","name":"Work Mac"}""")
+    pins.pin("chr_old", byteArrayOf(9, 9))
     assertTrue(m.confirmChrome(p, offered, "Work Mac", old, shown))
+    // The new Chrome's key is pinned under its new id, and the Chrome it replaces is retired with its pin.
+    assertArrayEquals(extension.public.encoded, m.chromePin("chr_1")!!.signingKey)
+    assertNull(m.chromePin("chr_old"))
     assertEquals(listOf("Pair Work Mac with your tafs"), auth.fingerprints)
     val body = KiffClient.json.parseToJsonElement(String(transport.requestsTo(confirm).single().body!!)).jsonObject
     assertEquals("chr_old", body["replaces"]!!.jsonPrimitive.content)
@@ -313,6 +344,8 @@ class ChromesTest {
     transport.answer(confirm, 200, """{"chrome_id":"chr_1","name":"Work Mac"}""")
     transport.answer(chromes, 200, """{"chromes":[{"chrome_id":"chr_1","name":"Work Mac"}]}""")
     assertTrue(m.confirmChrome(p, offered, "Work Mac"))
+    // One touch pins the same key, under the same id.
+    assertArrayEquals(extension.public.encoded, m.chromePin("chr_1")!!.signingKey)
     assertEquals("one prompt for both", listOf("Pair Work Mac with your tafs"), auth.fingerprints)
     val sent = transport.requests.map { "${it.method} ${java.net.URI(it.url).path}" }
     assertTrue("KIFF's device first", sent.indexOf(kiffPair) in 0 until sent.indexOf(confirm))
@@ -402,7 +435,10 @@ class ChromesTest {
     m.refreshChromes()
     transport.answer("DELETE /v1/accounts/t_01/chromes/chr_1", 200, """{"chrome_id":"chr_1","status":"unpaired"}""")
     transport.answer(chromes, 200, """{"chromes":[]}""")
+    // A pin from its pairing goes when it's unpaired.
+    pins.pin("chr_1", extension.public.encoded)
     m.removeChrome(m.state.value.chromes!!.single())
+    assertNull(m.chromePin("chr_1"))
     assertTrue(auth.fingerprints.isEmpty())
     assertEquals(1, transport.requestsTo("DELETE /v1/accounts/t_01/chromes/chr_1").size)
     assertEquals(emptyList<String>(), m.state.value.chromes?.map { it.name })

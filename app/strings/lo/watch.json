@@ -104,6 +104,7 @@
   "watch.signed_out_here": "ອອກຈາກລະບົບໃນໂມງນີ້ແລ້ວ. ໂທລະສັບຂອງທ່ານຍັງເຂົ້າສູ່ລະບົບຢູ່.",
   "watch.stopped_at_limit": "ຢຸດທີ່ຂີດຈຳກັດ {limit}. ສິ່ງທີ່ໄດ້ຍິນຢູ່ລຸ່ມນີ້.",
   "watch.swipe_settings": "ປັດຊ້າຍເພື່ອເບິ່ງການຕັ້ງຄ່າຂອງມັນ",
+  "watch.talk_line": "ສຽງຂອງທ່ານຖືກສົ່ງຜ່ານ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ.",
   "watch.tap_start": "ແຕະ ເລີ່ມ ແລ້ວເວົ້າ. ຄຳເວົ້າຂອງທ່ານສະແດງຢູ່ທີ່ນີ້ໃນຂະນະທີ່ທ່ານເວົ້າ.",
   "watch.timing": "ຟັງ {listen} ms · ໃບຮັບເງິນ {receipt} ms · ຜົນ {result} ms",
   "watch.transcribing": "ກຳລັງປ່ຽນເປັນຂໍ້ຄວາມໃນໂທລະສັບຂອງທ່ານ…",

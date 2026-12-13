@@ -712,7 +712,11 @@ class PlanqueClient(
    * is the one `kiff.requests.v1` signature over the pairing and KIFF's device, and the confirm carries what the extension
    * rebuilds it from (`tenant`, `signed_at`, `kiff_request_sha256`), which planque relays beside it.
    */
-  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null) {
+  /**
+   * Confirms pairing [id]; the answer's `chrome_id`, which the phone pins the proven key under ([ChromePins]), or empty when
+   * planque sent none.
+   */
+  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null): String {
     val fields = linkedMapOf<String, JsonElement>(
       "chrome_key_sha256" to JsonPrimitive(c.chromeKeySha256), "name" to JsonPrimitive(c.name), "phone_key" to JsonPrimitive(c.phoneKey),
       "phone_proof" to JsonPrimitive(c.phoneProof), "phone_sig" to JsonPrimitive(phoneSig),
@@ -731,7 +735,10 @@ class PlanqueClient(
       fields["kiff_request_sha256"] = JsonPrimitive(it.kiffRequestSha256)
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
-    raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    val answer = raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    return runCatching {
+      KiffClient.json.parseToJsonElement(String(answer)).let { it as JsonObject }["chrome_id"]?.let { (it as JsonPrimitive).content }
+    }.getOrNull().orEmpty()
   }
 
   /**
