@@ -451,7 +451,7 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
 `WatchTalkPhoneTest`, `WatchTalkTest`).
 
 - **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
-  `micLift`, docs/voice.md), so the voice hears a person at arm's length, not only with the watch at the mouth.
+  `micLift`, docs/voice.md), for a voice that reached the relay too quietly to start a turn at arm's length (a peak near 3,000 of 32,767).
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
   byte for byte), never on a halted taf.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the

@@ -1,3 +1,3 @@
 - Android releases: a merge that raises the watch's version now commits the watch build to Play's Wear OS internal track on the console read before the merge, as the phone's release does, instead of waiting for a run by hand.
-- Talk on the watch hears you at arm's length: the watch raises your voice before it goes to the call, and both apps now get the call's own audio mode (voice processing and call volume).
+- Talk on the watch raises your voice's level before it goes to the call, so a call can hear you further from the watch, and both apps now use the call's own audio mode (voice processing and call volume).
 - Small headings in Hindi, Nepali, Bengali, Thai, Lao and Khmer keep their letters whole on Android: no monospaced face or letter-spacing that pulls them apart.
