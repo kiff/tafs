@@ -1350,3 +1350,48 @@ test("a goodbye releases nothing: held words stay held, and a request in its sen
   await vi.advanceTimersByTimeAsync(10000);
   assert.deepEqual(v.sent, []);
 });
+
+test("the stop tap quiets the voice: in the car it stops only the voice, a run at work goes on; off the road as before", async () => {
+  const car = harness({ car: true });
+  await car.call.start();
+  car.turn("Find my train times");
+  car.tool("send_to_taf", { request: "find my train times" });
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.equal(car.sent.length, 1);
+  car.call.onHeard({ kind: "response_created", response: "resp_c" });
+  car.call.onHeard({ kind: "audio", response: "resp_c", pcm: Buffer.alloc(48 * 2000) });
+  car.call.appStop();
+  assert.ok(car.logs.includes("voice:stop_tap"));
+  assert.ok(car.app.some((m) => m.type === "flush"));
+  assert.ok(car.voice.some((e) => e.type === "response.cancel"));
+  await vi.advanceTimersByTimeAsync(100);
+  assert.equal(car.stops(), 0);
+  // A second tap, with the voice quiet, stops the run.
+  car.call.appStop();
+  await vi.advanceTimersByTimeAsync(100);
+  assert.equal(car.stops(), 1);
+  // In the car, a tap while it speaks with a send still in its window: the voice stops and the send is cancelled.
+  const win = harness({ car: true });
+  await win.call.start();
+  win.turn("Send the invoice to Ana");
+  win.tool("send_to_taf", { request: "send the invoice to Ana" });
+  await vi.advanceTimersByTimeAsync(10);
+  win.call.onHeard({ kind: "response_created", response: "resp_w" });
+  win.call.onHeard({ kind: "audio", response: "resp_w", pcm: Buffer.alloc(48 * 1000) });
+  win.call.appStop();
+  assert.ok(win.logs.includes("voice:stop_tap") && win.logs.includes("window:cancelled:tap"));
+  await vi.advanceTimersByTimeAsync(3000);
+  assert.deepEqual(win.sent, []);
+  // Off the road: the voice is quieted and the run is stopped, as before.
+  const home = harness();
+  await home.call.start();
+  home.turn("Find my train times");
+  home.tool("send_to_taf", { request: "find my train times" });
+  await vi.advanceTimersByTimeAsync(2600);
+  home.call.onHeard({ kind: "response_created", response: "resp_h" });
+  home.call.onHeard({ kind: "audio", response: "resp_h", pcm: Buffer.alloc(48 * 2000) });
+  home.call.appStop();
+  assert.ok(home.app.some((m) => m.type === "flush"));
+  await vi.advanceTimersByTimeAsync(100);
+  assert.equal(home.stops(), 1);
+});
