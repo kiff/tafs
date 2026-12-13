@@ -1,0 +1,189 @@
+#if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+import CarPlay
+import Combine
+import UIKit
+
+/// tafs in the car (docs/ios-app.md › CarPlay; design/carplay-mockup, the owner's answers of 13 Dec): two lists, Your tafs
+/// and Needs you, and the call on tafs's own information screen (2b: what it's doing, Mute, End on the right). Tafs only,
+/// never Coach, and never an approval: Needs you says the taf and the kind of what it asks, and to approve on the phone.
+/// The car shows a taf's name, its state and that kind, never the taf's own words, an amount or a customer's name
+/// (`CarLines`). A call needs the phone unlocked once since it connected to this car (the owner's "one unlock per drive").
+@MainActor
+final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
+    /// The app's model, set by `TafsApp` once its window's model is up. The car can connect first (the phone in a pocket),
+    /// so a scene already connected fills its lists when it's set.
+    static weak var model: AppModel? {
+        didSet { NotificationCenter.default.post(name: modelSet, object: nil) }
+    }
+    static let modelSet = Notification.Name("CarScene.modelSet")
+    private var modelWatch: NSObjectProtocol?
+
+    private var interface: CPInterfaceController?
+    /// Whether the phone has been unlocked since this car connected: protected data was available at the connect, or
+    /// became available after it.
+    private(set) var unlocked = false
+    private var unlock: NSObjectProtocol?
+    private var watching: Set<AnyCancellable> = []
+    /// The call's screen while a car call runs.
+    private var callScreen: CPInformationTemplate?
+
+    func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
+        interface = interfaceController
+        unlocked = UIApplication.shared.isProtectedDataAvailable
+        unlock = NotificationCenter.default.addObserver(
+            forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.unlocked = true }
+        }
+        interfaceController.setRootTemplate(tabs(), animated: false, completion: nil)
+        watch()
+        modelWatch = NotificationCenter.default.addObserver(forName: Self.modelSet, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.watching.isEmpty else { return }
+                self.refresh()
+                self.watch()
+            }
+        }
+    }
+
+    func templateApplicationScene(_ scene: CPTemplateApplicationScene,
+                                  didDisconnectInterfaceController interfaceController: CPInterfaceController) {
+        watching.removeAll()
+        interface = nil
+        callScreen = nil
+        unlocked = false
+        if let unlock { NotificationCenter.default.removeObserver(unlock) }
+        unlock = nil
+        if let modelWatch { NotificationCenter.default.removeObserver(modelWatch) }
+        modelWatch = nil
+    }
+
+    /// The lists follow the app's tafs and Needs you; the call's screen follows the call.
+    private func watch() {
+        guard let model = Self.model else { return }
+        // `objectWillChange` fires before the change lands, so each is read on the next turn of the main queue.
+        model.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.refresh() }.store(in: &watching)
+        model.voice.objectWillChange.receive(on: RunLoop.main).sink { [weak self] _ in self?.follow(Self.model?.voice.call) }
+            .store(in: &watching)
+    }
+
+    private func refresh() {
+        guard let tabs = interface?.rootTemplate as? CPTabBarTemplate else { return }
+        tabs.updateTemplates([yourTafs(), needsYou()])
+    }
+
+    // MARK: The lists
+
+    private func tabs() -> CPTabBarTemplate {
+        CPTabBarTemplate(templates: [yourTafs(), needsYou()])
+    }
+
+    /// The first screen: the tafs talked to lately from this phone (`CarLately`), then the others, each with its state; a tap
+    /// calls it. Pins stay on the watch (the owner's choice), so the car orders by the last calls.
+    private func yourTafs() -> CPListTemplate {
+        let tafs = Self.model?.tafs ?? []
+        // The cloud ids read here, on the main actor, so the split itself touches no model.
+        let ids = Dictionary(uniqueKeysWithValues: tafs.compactMap { taf in Self.model?.cloudTaf(for: taf.id).map { (taf.id, $0.id) } })
+        let rows = CarLines.rows(tafs: tafs, cloudID: { ids[$0] }, lately: CarLately.list())
+        let items: (([Taf]) -> [CPListItem]) = { tafs in
+            tafs.map { taf in
+                let item = CPListItem(text: taf.name, detailText: taf.state.label)
+                item.accessoryType = .none
+                item.handler = { [weak self] _, done in
+                    Task { @MainActor in
+                        await self?.call(taf)
+                        done()
+                    }
+                }
+                return item
+            }
+        }
+        var sections: [CPListSection] = []
+        if !rows.lately.isEmpty { sections.append(CPListSection(items: items(rows.lately))) }
+        if !rows.others.isEmpty {
+            sections.append(CPListSection(items: items(rows.others), header: rows.lately.isEmpty ? nil : Words.Car.others, sectionIndexTitle: nil))
+        }
+        let template = CPListTemplate(title: Words.Car.yourTafs, sections: sections)
+        template.tabImage = UIImage(systemName: "person.wave.2")
+        return template
+    }
+
+    /// What waits, one row each: the taf and the kind of what it asks, never its words or amounts. A tap says to approve it on
+    /// the phone; nothing is approved in the car.
+    private func needsYou() -> CPListTemplate {
+        let lines = Self.waiting(Self.model)
+        let items: [CPListItem] = lines.map { line in
+            let item = CPListItem(text: line.taf, detailText: line.kind)
+            item.handler = { [weak self] _, done in
+                Task { @MainActor in
+                    self?.say(Words.Car.approveOnPhone(taf: line.taf, kind: line.kind))
+                    done()
+                }
+            }
+            return item
+        }
+        let template = CPListTemplate(title: Words.Car.needsYou, sections: [CPListSection(items: items)])
+        template.emptyViewTitleVariants = [Words.Car.nothingWaits]
+        template.tabImage = UIImage(systemName: "exclamationmark.bubble")
+        return template
+    }
+
+    /// Needs you as the car may show it: each held call's taf and the kind of its action, soonest to lapse first.
+    static func waiting(_ model: AppModel?) -> [(taf: String, kind: String)] {
+        guard let model else { return [] }
+        return model.held.sorted { $0.expiresAt < $1.expiresAt }.map {
+            (model.taf($0.tafID)?.name ?? Words.Chat.yourTaf, CarLines.kind(of: $0.proposed.action).words)
+        }
+    }
+
+    private func say(_ line: String) {
+        let ok = CPAlertAction(title: Words.Common.ok, style: .default) { [weak self] _ in
+            Task { @MainActor in self?.interface?.dismissTemplate(animated: true, completion: nil) }
+        }
+        interface?.presentTemplate(CPAlertTemplate(titleVariants: [line], actions: [ok]), animated: true, completion: nil)
+    }
+
+    // MARK: The call
+
+    /// A tap on a taf: with the phone not unlocked on this drive, the car says so and asks for nothing. Otherwise the call
+    /// starts as Talk does, with the car's mark, and tafs cloud refuses it too without the unlock (`car_locked`).
+    private func call(_ taf: Taf) async {
+        guard let model = Self.model, let cloudID = model.cloudTaf(for: taf.id)?.id else { return }
+        guard unlocked else { return say(Words.Car.unlockOnce) }
+        await model.voice.talk(cloudID: cloudID, name: taf.name, car: VoiceCar(unlocked: unlocked))
+        if model.voice.call == nil, let error = model.voice.error { say(error) }
+    }
+
+    /// The call's screen (2b): Now (its state), Doing (the taf's state), and Mute and End, End on the right. It goes when
+    /// the call is closed.
+    private func follow(_ call: VoiceCalls.Call?) {
+        guard let interface, let voice = Self.model?.voice, voice.car != nil else { return }
+        guard let call else {
+            if callScreen != nil { interface.popToRootTemplate(animated: true, completion: nil) }
+            callScreen = nil
+            return
+        }
+        let doing = Self.model?.tafs.first { Self.model?.cloudTaf(for: $0.id)?.id == call.cloudID }?.state.label
+        var items = [CPInformationItem(title: Words.Car.now, detail: voice.muted ? Words.Voice.Call.muted : call.state.stateWords)]
+        if let doing { items.append(CPInformationItem(title: Words.Car.doing, detail: doing)) }
+        items.append(CPInformationItem(title: nil, detail: Words.Car.sayBye))
+        let mute = CPTextButton(title: voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute, textStyle: .normal) { _ in
+            Task { @MainActor in voice.mute(!voice.muted) }
+        }
+        let end = CPTextButton(title: Words.Voice.Call.endCall, textStyle: .cancel) { _ in
+            Task { @MainActor in voice.hangUp(); voice.close() }
+        }
+        if call.state.over {
+            voice.close()
+            return
+        }
+        if let callScreen {
+            callScreen.items = items
+            callScreen.actions = [mute, end]
+        } else {
+            let screen = CPInformationTemplate(title: call.name, layout: .leading, items: items, actions: [mute, end])
+            callScreen = screen
+            interface.pushTemplate(screen, animated: true, completion: nil)
+        }
+    }
+}
+#endif

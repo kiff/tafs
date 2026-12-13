@@ -2084,3 +2084,24 @@ field draws tafs cloud's help line under it when `words.help` gives one for its 
   where the preview was.
 - **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
   a check the phone rebuilt (`BrandCheck.signable`).
+
+## CarPlay
+
+`CarPlay/CarScene.swift`, `Services/CarLines.swift` (`design/carplay-mockup`, the owner's answers of 13 Dec). The car lists
+the app only once the CarPlay "Voice Based Conversation" capability is in the iPhone app's profile. Not on the Mac.
+
+- **Your tafs**, the first screen: the tafs this phone talked to lately (`CarLately`, ids only, four at most), then the
+  others, each with its state; a halted or stopped taf isn't listed. Pins stay on the watch, so the car doesn't show them.
+  A tap calls that taf.
+- **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
+  an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
+  the car or by voice.
+- **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
+  state, or Muted), Doing (the taf's state), "Say goodbye to end the call.", and Mute and End, End on the right. A car call
+  opens with the phone's own screen away (`VoiceCalls.car`), since the car's screen is where the person sees it.
+- **One unlock per drive:** the phone must have been unlocked once since it connected to the car (protected data at the
+  connect, or `protectedDataDidBecomeAvailable` after it). Without it the car says `car.unlock_once` and asks for no
+  ticket; the start sends `car: true` with `car_unlocked`, and tafs cloud refuses a car call without the unlock
+  (`car_locked`, docs/voice.md).
+- The car can connect before the phone's window (the phone in a pocket): its lists fill once `TafsApp` sets
+  `CarScene.model`.

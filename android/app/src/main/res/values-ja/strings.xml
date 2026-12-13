@@ -410,6 +410,26 @@
     <string name="calendar_weekday_tue">火</string>
     <string name="calendar_weekday_wed">水</string>
     <string name="calendar_yesterday_date">昨日・%1$s</string>
+    <string name="car_approve_on_phone">%1$sがあなたを待っています：%2$s。駐車してからスマートフォンで承認してください。</string>
+    <string name="car_call">話す</string>
+    <string name="car_doing">実行中</string>
+    <string name="car_kind_access">アクセス権の変更</string>
+    <string name="car_kind_cancellation">解約</string>
+    <string name="car_kind_change">変更</string>
+    <string name="car_kind_payment">支払い</string>
+    <string name="car_kind_refund">返金</string>
+    <string name="car_kind_reply">返信</string>
+    <string name="car_kind_request">リクエスト</string>
+    <string name="car_kind_shipment">配送</string>
+    <string name="car_needs_you">要確認</string>
+    <string name="car_nothing_waits">要確認の項目はありません</string>
+    <string name="car_now">今</string>
+    <string name="car_others">その他</string>
+    <string name="car_pinned">固定済み</string>
+    <string name="car_say_bye">通話を終えるには、さよならと言ってください。</string>
+    <string name="car_say_stop_skip">「止めて」または「スキップ」と言う</string>
+    <string name="car_unlock_once">tafsと話すには、スマートフォンのロックを一度解除してください。</string>
+    <string name="car_your_tafs">あなたのtafs</string>
     <plurals name="card_all_of">
         <item quantity="other">すべてのCard</item>
     </plurals>

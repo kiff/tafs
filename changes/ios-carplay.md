@@ -1,0 +1,1 @@
+- iPhone: tafs in CarPlay. Your tafs lists the tafs you talked to lately first, and a tap calls one on tafs's own call screen, with Mute and End; Needs you shows each taf and the kind of what it asks, and says to approve on your phone once parked. A car call needs your phone unlocked once since it connected to the car. [iOS app](docs/ios-app.md#carplay)

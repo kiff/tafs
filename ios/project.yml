@@ -76,6 +76,15 @@ targets:
         # It should match the App Store listing's primary category (docs/mac-app.md).
         LSApplicationCategoryType: public.app-category.business
         NSSupportsLiveActivities: true
+        # CarPlay (docs/ios-app.md › CarPlay): the car's scene, beside SwiftUI's own window scene. The car lists the app
+        # only once the CarPlay capability is in the profile (the tafs iPhone app ID's, turned on by mac-local).
+        UIApplicationSceneManifest:
+          # One window, as before: the car's scene isn't a second window of the app.
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarScene
         # A silent push says a held call was answered elsewhere, so its alert goes. Audio keeps an open voice call alive
         # outside the app, like a phone call (design/call-stays-alive-mockup); nothing plays or listens without a call.
         UIBackgroundModes: [remote-notification, audio]

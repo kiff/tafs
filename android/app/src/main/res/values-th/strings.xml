@@ -410,6 +410,26 @@
     <string name="calendar_weekday_tue">อ.</string>
     <string name="calendar_weekday_wed">พ.</string>
     <string name="calendar_yesterday_date">เมื่อวาน · %1$s</string>
+    <string name="car_approve_on_phone">%1$s กำลังรอคุณ: %2$s อนุมัติบนโทรศัพท์เมื่อจอดรถแล้ว</string>
+    <string name="car_call">คุย</string>
+    <string name="car_doing">กำลังทำ</string>
+    <string name="car_kind_access">การเปลี่ยนแปลงสิทธิ์เข้าถึง</string>
+    <string name="car_kind_cancellation">การยกเลิก</string>
+    <string name="car_kind_change">การเปลี่ยนแปลง</string>
+    <string name="car_kind_payment">การชำระเงิน</string>
+    <string name="car_kind_refund">การคืนเงิน</string>
+    <string name="car_kind_reply">การตอบกลับ</string>
+    <string name="car_kind_request">คำขอ</string>
+    <string name="car_kind_shipment">การจัดส่ง</string>
+    <string name="car_needs_you">รอคุณอยู่</string>
+    <string name="car_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
+    <string name="car_now">ตอนนี้</string>
+    <string name="car_others">อื่นๆ</string>
+    <string name="car_pinned">ปักหมุดแล้ว</string>
+    <string name="car_say_bye">พูดลาก่อนเพื่อวางสาย</string>
+    <string name="car_say_stop_skip">พูดว่า “หยุด” หรือ “ข้าม”</string>
+    <string name="car_unlock_once">ปลดล็อกโทรศัพท์หนึ่งครั้งเพื่อคุยกับ tafs ของคุณ</string>
+    <string name="car_your_tafs">taf ของคุณ</string>
     <plurals name="card_all_of">
         <item quantity="other">Card ทั้งหมด</item>
     </plurals>

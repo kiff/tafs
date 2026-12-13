@@ -846,6 +846,48 @@ enum Words {
         /// Yesterday · {date}
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
+    enum Car {
+        /// {taf} is waiting for you: {kind}. Approve it on your phone once you're parked.
+        static func approveOnPhone(taf: String, kind: String) -> String { Words.line("car.approve_on_phone", taf, kind) }
+        /// Talk
+        static var call: String { Words.line("car.call") }
+        /// Doing
+        static var doing: String { Words.line("car.doing") }
+        /// an access change
+        static var kindAccess: String { Words.line("car.kind_access") }
+        /// a cancellation
+        static var kindCancellation: String { Words.line("car.kind_cancellation") }
+        /// a change
+        static var kindChange: String { Words.line("car.kind_change") }
+        /// a payment
+        static var kindPayment: String { Words.line("car.kind_payment") }
+        /// a refund
+        static var kindRefund: String { Words.line("car.kind_refund") }
+        /// a reply
+        static var kindReply: String { Words.line("car.kind_reply") }
+        /// a request
+        static var kindRequest: String { Words.line("car.kind_request") }
+        /// a shipment
+        static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Needs you
+        static var needsYou: String { Words.line("car.needs_you") }
+        /// Nothing needs you
+        static var nothingWaits: String { Words.line("car.nothing_waits") }
+        /// Now
+        static var now: String { Words.line("car.now") }
+        /// Others
+        static var others: String { Words.line("car.others") }
+        /// Pinned
+        static var pinned: String { Words.line("car.pinned") }
+        /// Say goodbye to end the call.
+        static var sayBye: String { Words.line("car.say_bye") }
+        /// Say “stop” or “skip”
+        static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        /// Unlock your phone once to talk to your tafs.
+        static var unlockOnce: String { Words.line("car.unlock_once") }
+        /// Your tafs
+        static var yourTafs: String { Words.line("car.your_tafs") }
+    }
     enum Card {
         /// All of the Cards
         static func allOf(count: Int) -> String { Words.count("card.all_of", count) }

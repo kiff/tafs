@@ -27,7 +27,29 @@ extension TafsCloud {
     /// before the requests' 70 s and Talk can be tapped again.
     static let voiceStartWait: TimeInterval = 15
 
-    func startVoice(cloudID: String, lang: String) async throws -> VoiceStart {
-        try await send("POST", "/v1/tafs/\(escaped(cloudID))/voice/session", body: ["lang": lang], timeout: Self.voiceStartWait)
+    func startVoice(cloudID: String, lang: String, car: VoiceCar? = nil) async throws -> VoiceStart {
+        try await send("POST", "/v1/tafs/\(escaped(cloudID))/voice/session", body: VoiceStartBody(lang: lang, car: car),
+                       timeout: Self.voiceStartWait)
     }
+}
+
+/// A call from the car (docs/voice.md, "In the car"): the phone says whether it was unlocked since it connected to the car,
+/// and tafs cloud refuses a car call without it (`car_locked`). tafs cloud can't see the phone; this is the app's own report.
+struct VoiceCar: Equatable {
+    let unlocked: Bool
+}
+
+/// The start's body: the language, and for a car call `car` with `car_unlocked`; a phone call sends the language alone.
+struct VoiceStartBody: Encodable, Equatable {
+    let lang: String
+    let car: Bool?
+    let carUnlocked: Bool?
+
+    init(lang: String, car: VoiceCar?) {
+        self.lang = lang
+        self.car = car == nil ? nil : true
+        carUnlocked = car?.unlocked
+    }
+
+    enum CodingKeys: String, CodingKey { case lang, car, carUnlocked = "car_unlocked" }
 }
