@@ -474,7 +474,11 @@ error = {code, detail?}      // detail never carries page text
     checks. A plain `type=button` or a reset button is never the default; a hidden one still is. A field the read saw Enter
     send nothing from carries no `form` mark, so its Enter has no submit hold: if the page changes between the read and the
     Enter (it opens a disabled button as the text is typed, or drops a field), so that Enter there would now send, nothing is
-    pressed and the step is refused (`form_mismatch`). `Enter` on a checkout or payment page, in a form that takes a card
+    pressed and the step is refused (`form_mismatch`). While such a step types and presses Enter, every submit on the page is
+    stopped, whoever makes it: one the page's own Enter key listener makes (it opens Join, or calls `requestSubmit`) is
+    refused the same way, and a form the page sends with its own `form.submit()`, which fires no submit event, has its
+    navigation stopped until the next step starts (a second at most), so nothing goes and the step answers what went out.
+    `Enter` on a checkout or payment page, in a form that takes a card
     or whose default button places an order (the browser's: the first control in page order that sends that form, an image
     button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
     refused, as a click there is.
