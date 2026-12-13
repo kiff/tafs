@@ -28,6 +28,11 @@ describe("Your step: a step a taf handed its owner", () => {
     });
   });
 
+  it("names the chat its run is in, so the app goes back to it once the step is answered", () => {
+    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }))[0]).toMatchObject({ run: "r1", session: "chat_7" });
+    expect(yourStepsOf(run({ session: "", requirements: [step()] }))[0]!.session).toBeUndefined();
+  });
+
   it("passes only an https link to a named host: anything else is no link, only the words", () => {
     for (const bad of ["http://app.example.com/x", "javascript:alert(1)", "intent://x#Intent;end", "https://10.0.0.1/x", "https://localhost/x", "https://u:p@app.example.com/", "", 42]) {
       expect(linkHost(bad), String(bad)).toBeUndefined();

@@ -23,6 +23,11 @@ export interface YourStepView {
   /** KIFF's hand-off id: what the app answers (POST /v1/me/handoffs/{id}/answer) and signs. */
   handoff: string;
   run: string;
+  /**
+   * The chat the run is in: the taf's own chat where it started, so an app opens it once the step is answered on Needs you,
+   * the lock screen or the watch (back to the chat that asked). Absent when the run names none.
+   */
+  session?: string;
   what: string;
   why: string;
   /** The vendor's https link, as the taf gave it; absent when it gave none, or anything but https. */
@@ -125,7 +130,7 @@ export function yourStepsOf(r: Run, lang: Lang = "en", reach: readonly string[] 
     const https = linkHost(input.link);
     const host = https && vouched(https, reach) ? https : undefined;
     out.push({
-      handoff: q.exception, run: r.id, what, why,
+      handoff: q.exception, run: r.id, ...(r.session ? { session: r.session } : {}), what, why,
       ...(host ? { link: (input.link as string).trim(), link_host: host } : {}),
       since: handedAt(q, r), expires: q.expires,
       words: { title: w.your_step_title, done: w.your_step_done, skip: w.your_step_skip, ...(host ? { open: w.your_step_open(vendorOf(host)) } : {}), line: w.your_step_line(what) },
