@@ -5,6 +5,7 @@
   "car.kind_access": "մուտքի փոփոխություն",
   "car.kind_cancellation": "չեղարկում",
   "car.kind_change": "փոփոխություն",
+  "car.kind_delete": "ջնջում",
   "car.kind_payment": "վճարում",
   "car.kind_refund": "գումարի վերադարձ",
   "car.kind_reply": "պատասխան",

@@ -5,6 +5,7 @@
   "car.kind_access": "접근 권한 변경",
   "car.kind_cancellation": "해지",
   "car.kind_change": "변경",
+  "car.kind_delete": "삭제",
   "car.kind_payment": "결제",
   "car.kind_refund": "환불",
   "car.kind_reply": "답장",

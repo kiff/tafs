@@ -5,6 +5,7 @@
   "car.kind_access": "piekļuves izmaiņa",
   "car.kind_cancellation": "atcelšana",
   "car.kind_change": "izmaiņa",
+  "car.kind_delete": "dzēšana",
   "car.kind_payment": "maksājums",
   "car.kind_refund": "naudas atmaksa",
   "car.kind_reply": "atbilde",

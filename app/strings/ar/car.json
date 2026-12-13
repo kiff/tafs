@@ -5,6 +5,7 @@
   "car.kind_access": "تغيير في الوصول",
   "car.kind_cancellation": "إلغاء",
   "car.kind_change": "تغيير",
+  "car.kind_delete": "حذف",
   "car.kind_payment": "دفعة",
   "car.kind_refund": "استرداد",
   "car.kind_reply": "رد",

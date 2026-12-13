@@ -5,6 +5,7 @@
   "car.kind_access": "một thay đổi quyền truy cập",
   "car.kind_cancellation": "một lần hủy",
   "car.kind_change": "một thay đổi",
+  "car.kind_delete": "một lần xóa",
   "car.kind_payment": "một khoản thanh toán",
   "car.kind_refund": "một khoản hoàn tiền",
   "car.kind_reply": "một câu trả lời",

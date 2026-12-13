@@ -5,6 +5,7 @@
   "car.kind_access": "hozzáférés-módosítás",
   "car.kind_cancellation": "lemondás",
   "car.kind_change": "módosítás",
+  "car.kind_delete": "törlés",
   "car.kind_payment": "fizetés",
   "car.kind_refund": "visszatérítés",
   "car.kind_reply": "válasz",

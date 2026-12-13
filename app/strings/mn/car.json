@@ -5,6 +5,7 @@
   "car.kind_access": "хандалтын өөрчлөлт",
   "car.kind_cancellation": "цуцлалт",
   "car.kind_change": "өөрчлөлт",
+  "car.kind_delete": "устгал",
   "car.kind_payment": "төлбөр",
   "car.kind_refund": "буцаан олголт",
   "car.kind_reply": "хариу",

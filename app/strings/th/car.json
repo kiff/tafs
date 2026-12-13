@@ -5,6 +5,7 @@
   "car.kind_access": "การเปลี่ยนแปลงสิทธิ์เข้าถึง",
   "car.kind_cancellation": "การยกเลิก",
   "car.kind_change": "การเปลี่ยนแปลง",
+  "car.kind_delete": "การลบ",
   "car.kind_payment": "การชำระเงิน",
   "car.kind_refund": "การคืนเงิน",
   "car.kind_reply": "การตอบกลับ",

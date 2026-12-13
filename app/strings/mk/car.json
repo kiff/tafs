@@ -5,6 +5,7 @@
   "car.kind_access": "промена на пристапот",
   "car.kind_cancellation": "откажување",
   "car.kind_change": "промена",
+  "car.kind_delete": "бришење",
   "car.kind_payment": "плаќање",
   "car.kind_refund": "враќање пари",
   "car.kind_reply": "одговор",
