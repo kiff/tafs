@@ -25,6 +25,10 @@
   let prints = new Map();
   // What the last read saw each marked submit would send, by its ref (`expectOf`): held only here.
   let expects = new Map();
+  // The one-line fields the last read saw Enter send nothing from (no form, a disabled default button, or a form with no button
+  // and another field that blocks Enter): they carry no form mark, so their Enter has no submit hold. If the page changes while a
+  // step runs so that Enter there would now send, nothing is pressed and the step is refused (form_mismatch).
+  let quietEnter = new WeakSet();
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -464,6 +468,7 @@
       if (personalField(el)) field.personal = true;
       // Enter in a one-line field sends its form as its default button would (`enter`), and a form with no button only when
       // nothing else in it blocks Enter (`enterSubmits`): where Enter sends nothing, the field says no form.
+      if (el.tagName === "INPUT" && !(el.form && enterSubmits(el.form, el))) quietEnter.add(el);
       if (el.tagName === "INPUT" && el.form && enterSubmits(el.form, el)) {
         if (!marks.has(el.form)) {
           const button = defaultButton(el.form);
@@ -1196,6 +1201,7 @@
     refs = new Map();
     prints = new Map();
     expects = new Map();
+    quietEnter = new WeakSet();
     const text = M.maskText(maskSealed(bodyText(!!(opts && opts.withoutEditable))).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
@@ -1312,7 +1318,6 @@
       // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
       // disabled one submits nothing.
       const button = defaultButton(el.form);
-      if (button && button.disabled) return;
       if (!enterSubmits(el.form, el)) return;
       if (el.form.target) el.form.target = "_self";
       // A default button's own formtarget wins over its form's target: it goes in this tab too.
@@ -1331,15 +1336,23 @@
   const SENDS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "number"]);
 
   /**
-   * Whether Enter on [el] sends [form]: a form with a submit button is sent by it (a disabled one sends nothing, checked
-   * apart), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
+   * Whether Enter on [el] sends [form]: a form with a submit button is sent by its first (nothing when that one is disabled,
+   * by itself or by its fieldset, as Chromium), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
    * that blocks implicit submission (`BLOCKS_ENTER`), a field that names it by form= from outside counted. A newsletter form
    * with a name and an email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date there.
    */
   function enterSubmits(form, el) {
-    if (defaultButton(form)) return true;
+    // The browser's default button is the first that sends the form: a disabled one (its own attribute, or a disabled
+    // fieldset around it) sends nothing on Enter, even with an enabled button after it.
+    const button = defaultButton(form);
+    if (button) return !button.matches(":disabled");
     if (!el || el.tagName !== "INPUT" || !SENDS_ENTER.has(el.type)) return false;
     return Array.from(FORM_GETS.elements.call(form)).filter((f) => f.tagName === "INPUT" && BLOCKS_ENTER.has(f.type)).length <= 1;
+  }
+
+  /** Whether Enter on [el], which the last read saw send nothing (`quietEnter`), would now send its form: never let go unheld. */
+  function enterTurnedOn(el) {
+    return quietEnter.has(el) && el.matches("input") && !!el.form && enterSubmits(el.form, el);
   }
 
   /** Types `value` into `el` one character at a time, each with its key events, as a person typing it would. */
@@ -1758,6 +1771,9 @@
           // Typed key by key, the field must end with the text approved, as one set of it would leave it; else nothing is typed.
           if (!typesWhole(el, text)) return { ok: false, code: "bad_step" };
           typeInto(el, text);
+          // A field the read saw Enter send nothing from has no submit hold: if the page changed as the text went in (it opened
+          // a disabled button, or dropped a field) so that Enter would now send, nothing is pressed.
+          if (enterTurnedOn(el)) return { ok: false, code: "form_mismatch" };
           // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
           // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as the
           // text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
@@ -1777,6 +1793,7 @@
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
         if (a.value === "Enter" && enterPays(el)) return { ok: false, code: "payment_step" };
+        if (a.value === "Enter" && enterTurnedOn(el)) return { ok: false, code: "form_mismatch" };
         if (a.value === "Enter") enter(el);
         else key(el, a.value);
         break;
