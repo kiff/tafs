@@ -25,7 +25,7 @@
       ]
     },
     {
-      "text": "It needs Connecteam, to read the schedule. Here's the connection to approve.",
+      "text": "I can't tell yet how many credits it will use. After its first week, you'll see what it really uses. It needs Connecteam, to read the schedule. Here's the connection to approve.",
       "calls": [
         {
           "tool": "planque",

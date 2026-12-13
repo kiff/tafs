@@ -209,6 +209,22 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     const card = t.calls.slice(i + 1).some((k) => k.tool === "show" && (k.input.type === "approval" || k.input.type === "sign_in") && k.input.grant === grant);
     return typeof grant === "string" && card ? [] : [`turn ${n + 1}: ${String(c.input.entry)}`];
   }));
+  // taf_estimate's own say: Coach says its words as given, in its message right before the approval card. Where an
+  // estimate answers words and an approval card follows, that card's turn carries them verbatim.
+  it("says the estimate's words as given, right before the approval card", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      r.turns.forEach((t, i) => {
+        for (const c of t.calls) {
+          const words = c.tool === "taf_estimate" ? (c.result as { words?: unknown } | null)?.words : undefined;
+          if (typeof words !== "string" || !words) continue;
+          const card = r.turns.slice(i).find((u) => u.calls.some((x) => x.tool === "show"));
+          if (card) expect(card.text ?? "", `${f}: the turn before the approval card`).toContain(words);
+        }
+      });
+    }
+  });
+
   it("asks the owner for each connection on a card of its own", () => {
     for (const f of files) {
       const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
