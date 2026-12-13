@@ -1,0 +1,1 @@
+- Talk on iPhone, iPad and Apple Watch: a short rising tone when the call starts listening, and soft, uneven taps while the taf works, which stop when it answers.
