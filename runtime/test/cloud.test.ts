@@ -10459,7 +10459,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@30,cards-and-holds@3,connect-an-app@43,draft-the-card@85,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@31,cards-and-holds@3,connect-an-app@43,draft-the-card@85,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // A message that only names the taf in its words isn't an improvement of it: no browser skill.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
@@ -11160,6 +11160,9 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(skill).not.toMatch(/has no browse_checkout|step that's the owner's is done in this browser's live view/);
     // Picking a paired Chrome is the owner's Chrome only.
     expect(skill).toContain("In the hosted browser, the request names no driver and the owner approves its sites on the phone.");
+    // A product read is asked for by name, beside the page reads, in the hosted browser only: planque never offers it unasked.
+    expect(skill).toContain("browse_product only in the hosted browser, when the job compares or picks products: it keeps a product page's own facts");
+    expect(skill).toContain("Ask for it beside browse_open and browse_read, never instead of them");
     const paying = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: true } }), { status: 200 }));
     expect((await firstMessage(w, (await send(paying, `/v1/tafs/${COACH}/messages`, { text: "a taf that can pay", new_chat: true })).session))!)
       .toContain("- Hosted browser: offered; it pays, each pay held for the owner\n");

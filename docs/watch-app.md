@@ -642,7 +642,20 @@ From `design/watch-talk-mockup` (owner-validated 12 Dec, frames 4, 5, 9 and 10),
   owner's yes), the Smart Stack widget and complication of pinned tafs, the link line ("On the watch's Wi-Fi"), and
   "Tell me when I can call". Their words come as one watch Talk set, shared with Wear OS.
 
-## The illustration
+## Talk first (behind `WatchTalkSwitch`)
+
+`design/watch-talk-mockup`, frames 0, 0b and 0d; the owner's (b) of 13 Dec: talking to a taf comes first, and pins live on the
+watch. Off with `WatchTalkSwitch` until a call has worked on a real Apple Watch.
+
+- **Coach's home** (`WatchTalkFirst`) lists, above the conversation, the pinned tafs in their order, each with Talk; with none
+  pinned, up to two tafs talked to lately from this watch, under "Talked to lately", with how to pin. With neither, Coach's
+  home is as before. A halted taf isn't listed. A tap opens the call, as Talk on the taf's page does.
+- **Pin and Unpin** are on the taf's page (`WatchPinButton`), four at most: the oldest pin goes.
+- **Kept on the watch only** (`WatchPins`), as tafs cloud's ids, never a name or anything said: the pins and the last four
+  tafs a call was started for. Both go at sign-out and with the account's change (`WatchAccountMark.clearAllStored`).
+- CarPlay doesn't show the watch's pins: the car lists the tafs the phone talked to lately.
+
+
 
 Needs you with nothing waiting shows the approved board 11 (`AllClearArt`): a calm check in a green
 circle above "Nothing waiting". It's drawn in code with shapes and one symbol, and holds no letter,

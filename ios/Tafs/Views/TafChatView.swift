@@ -193,7 +193,7 @@ struct TafChatView: View {
                                         ChatSentTime(date: m.at)
                                     }
                                 case .held(let call):
-                                    HeldCallCard(call: call)
+                                    HeldCallCard(call: call, inChat: true)
                                         .onAppear { heldInView.insert(call.id) }
                                         .onDisappear { heldInView.remove(call.id) }
                                 case .outcome(let entry):
@@ -427,6 +427,8 @@ struct TafChatView: View {
             // pinned message away left the view scrolled past the end of a shorter thread, blank,
             // until a reload. The pin and its room, sized to the turn, stay where they were.
         }
+        // Back here after an approval made elsewhere: how many more need the person.
+        .overlay(alignment: .top) { MoreNeedYouPill() }
     }
 
     private static let bottom = "bottom"

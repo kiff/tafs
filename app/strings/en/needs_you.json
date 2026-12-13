@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Approve again in your browser",
   "needs_you.approve_once": "Approve once",
   "needs_you.approve_once_with": "Approve once with {biometry}",
+  "needs_you.asked_in_chat": "Asked in {taf|possessive} chat",
+  "needs_you.asked_in_coach": "Asked in Coach",
   "needs_you.asks_lapses": "{taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "This request changed. Read it again before dismissing it.",
   "needs_you.card_unit.dismiss_prompt": "Dismiss {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Your signature is added below",
   "needs_you.mail.subject": "Subject",
   "needs_you.mail.to": "To",
+  "needs_you.more_need_you": {
+    "one": "{count} more needs you",
+    "other": "{count} more need you"
+  },
   "needs_you.no_gives_card_room_back": "No gives its Card the room back. Answering asks for {biometry}.",
   "needs_you.nothing": "Nothing needs you.",
   "needs_you.nothing_sent": "Nothing is sent until you approve.",

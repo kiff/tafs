@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 17, a random Composio app (Jotform, drawn with Linear and Xero from Composio's toolkit list): a real job with no recipe, asked in German, every morning the owner hears which Jotform submissions came in the day before. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Jotform with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Sag mir jeden Morgen um 9, welche Jotform-Einsendungen gestern reingekommen sind.",
+      "text": "Mach ich: Jeden Morgen um 9 lese ich die Einsendungen in Jotform und sage dir, welche gestern reingekommen sind.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "de"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Ich kann noch nicht sagen, wie viele Credits er verbrauchen wird. Nach seiner ersten Woche siehst du, was er wirklich verbraucht.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Ich kann noch nicht sagen, wie viele Credits er verbrauchen wird. Nach seiner ersten Woche siehst du, was er wirklich verbraucht. Dafür braucht er Jotform, um die Einsendungen zu lesen. Hier ist die Verbindung zum Freigeben.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:jotform",
+            "name": "daily-submissions",
+            "taf_name": "Neue Einsendungen von gestern"
+          },
+          "result": {
+            "id": "grt_b17jotform",
+            "agent": "daily-submissions-k7d3m9qa",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-jotform",
+            "grant": "grt_b17jotform"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Jotform ist verbunden. Jetzt bereite ich seine Card vor: nur die Einsendungen lesen, und jeden Morgen eine Nachricht.",
+      "calls": []
+    }
+  ]
+}

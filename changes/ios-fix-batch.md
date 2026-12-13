@@ -1,0 +1,6 @@
+- iPhone and iPad: the mascot floats and breathes with its rings again, as before the body motion; the body's own motion is drawn only where tafs cloud serves `rich`. [Brand](docs/ios-app.md)
+- iPhone and iPad: End always ends the call on tafs cloud too, so a call ended after the app was left with its Live Activity (or after iPadOS ended the app) never stays open and blocks the next Talk. [Voice](docs/voice.md)
+- iPad: a call's voice is raised to a louder speech level than on a phone, under the same limiter. [Voice](docs/voice.md)
+- iPhone and iPad: an approval made on Needs you, the lock screen or the watch goes back to the chat that asked, with how many more need you. [Back to the chat](docs/ios-app.md)
+- iPhone and iPad: Download my data tapped with no connection says it didn't reach the server, not that the data couldn't be prepared. [Your data](docs/ios-app.md)
+- Apple Watch: with Talk on, Coach's home lists your pinned tafs first, each with Talk, or the tafs you talked to lately; Pin and Unpin are on a taf's page, kept on the watch only. Talk stays off on the Apple Watch until a call has worked on a real watch. [Watch app](docs/watch-app.md#talk-first-behind-watchtalkswitch)

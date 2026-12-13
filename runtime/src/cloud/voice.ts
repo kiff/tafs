@@ -418,6 +418,25 @@ export async function withdrawVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, la
   return voiceStatus(deps, me, lang);
 }
 
+/**
+ * POST /v1/me/voice/end {call?}: the person ends their own open call from the app, whatever the relay knows. The app's End
+ * closes its socket and the relay posts the end; but an app that left with the call on (its Live Activity running)
+ * and came back can have no socket the relay still hears, so that end never came, and the account's call stayed open
+ * ("A voice call is already open on this account") until its hold ran out. Only the person's own call: another's is
+ * never ended here. `call`, the id the start answered, ends only that call: an End sent late, after the person has
+ * started another, can't close the new one. An app that sends none (Android 188) ends the open call they started.
+ * The relay's next check finds it ended and closes the voice. Answers whether one was ended.
+ */
+export async function endOwnVoiceCall(deps: VoiceDeps, me: KIFFIdentity, body: Record<string, unknown>, now: Date): Promise<{ ended: boolean }> {
+  if (body.call !== undefined && (typeof body.call !== "string" || !body.call)) throw new VoiceRefusal(400, "voice_end_invalid", "call is the id the call's start answered");
+  const open = (await deps.store.get(keys.open(me.tenantID))) as OpenCall | undefined;
+  if (!open || open.subject !== me.subject) return { ended: false };
+  if (body.call !== undefined && body.call !== open.call) return { ended: false };
+  await endRecord(deps, me.tenantID, open.call, "hangup", undefined, now);
+  console.log(JSON.stringify({ event: "voice_ended_by_person" }));
+  return { ended: true };
+}
+
 const utcDay = (now: Date) => now.toISOString().slice(0, 10);
 
 /** Adds seconds to the account's day, read and written as one change. */
@@ -538,6 +557,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString(), by };
   if (!await deps.store.create(keys.open(me.tenantID), slot, expires)
     && !(await endUnredeemed(deps, me.tenantID, now, me.subject, by) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
+    console.log(JSON.stringify({ event: "voice_open_refused", by: "tafs" }));
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
   // The relay scales to zero between calls and takes longer to start than the app waits: it starts while KIFF answers.
@@ -689,7 +709,10 @@ async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: num
   if (res.status === 402 && code === "no_plan") throw new VoiceRefusal(402, "no_plan", "a voice call needs a plan");
   if (res.status === 402 && code === "company_limit") throw new VoiceRefusal(402, "company_limit", "the company's monthly spend limit is reached");
   if (res.status === 402) throw new VoiceRefusal(402, "voice_credits", "there aren't enough voice minutes or credits left for a call");
-  if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
+  if (res.status === 409) {
+    console.log(JSON.stringify({ event: "voice_open_refused", by: "kiff" }));
+    throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
+  }
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
   if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
   unavailable("kiff_status", res.status, kiffFailure(code) ?? code);

@@ -1,6 +1,6 @@
 import { afterEach, test, vi } from "vitest";
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
@@ -397,6 +397,88 @@ test("a call goes on past its first hold while tafs cloud extends it, and ends a
   assert.ok(apis.calls.filter((c) => c.path.endsWith("/check")).some((c) => Number(c.body.seconds) > 1));
 });
 
+/** A text frame as an app sends it: masked, as the RFC requires of a client. */
+function maskedText(text: string): Buffer {
+  const payload = Buffer.from(text, "utf8");
+  const mask = Buffer.from([1, 2, 3, 4]);
+  return Buffer.concat([Buffer.from([0x81, 0x80 | payload.length]), mask, Buffer.from(payload.map((b, i) => b ^ mask[i % 4]!))]);
+}
+
+test("an app that goes quiet without closing (left with the call on, its network gone) ends the call, counted only to when it was last heard", async () => {
+  const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ left_seconds: 60, more: true }), { status: 200 }) });
+  const logs: Record<string, string | number>[] = [];
+  const server = relayServer({
+    endpoints: { tafs: "https://tafs.test", stream: "https://stream.test", kiff: "https://kiff.test" },
+    live, relayToken: async () => "relay-token", voiceToken: async () => "voice-token", openVoice: fakeVoice().open,
+    fetch: apis.f, log: (x) => logs.push(x),
+    timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, appQuietMs: 2500 },
+  });
+  servers.push(server);
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  // A socket that never answers a ping and never closes: what the relay saw of an app left with the call on.
+  const app = connect((server.address() as AddressInfo).port, "127.0.0.1");
+  const pings: number[] = [];
+  let upgraded = false;
+  app.on("data", (c: Buffer) => {
+    if (c.toString("latin1").startsWith("HTTP/1.1 101")) upgraded = true;
+    else if (c[0] === 0x89) pings.push(Date.now());
+  });
+  await new Promise<void>((ok) => app.once("connect", () => ok()));
+  app.write("GET /v1/call HTTP/1.1\r\nHost: relay\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n");
+  await until(() => upgraded);
+  app.write(maskedText(hello));
+  await until(() => logs.some((l) => l.event === "open"));
+  const opened = Date.now();
+  // The app talks for about a second (its mute state, as any message), then nothing more ever comes from it.
+  for (let i = 0; i < 6; i++) {
+    app.write(maskedText(JSON.stringify({ type: "mute", on: false })));
+    await new Promise((ok) => setTimeout(ok, 200));
+  }
+  const lastHeard = Math.ceil((Date.now() - opened) / 1000);
+  await until(() => logs.some((l) => l.event === "ended"), 6000);
+  try {
+    assert.ok(Date.now() - opened >= 3500, "the call ended before its app had been quiet long enough");
+    assert.ok(pings.length >= 2, `${pings.length} pings`);
+    assert.ok(logs.some((l) => l.event === "app_quiet"));
+    const end = apis.calls.find((c) => c.path.endsWith("/end"))!;
+    assert.equal(end.body.reason, "error");
+    // Neither the end nor any check counts the quiet: the person isn't charged past when their app was last heard.
+    assert.ok((end.body.seconds as number) <= lastHeard, `ended at ${end.body.seconds} s, last heard at ${lastHeard} s`);
+    const checked = apis.calls.filter((c) => c.path.endsWith("/check")).map((c) => Number(c.body.seconds));
+    assert.ok(Math.max(...checked) <= lastHeard, `checks counted ${Math.max(...checked)} s`);
+  } finally {
+    app.destroy();
+  }
+});
+
+test("an app that sends nothing after its hello (muted at once) is counted from the call's open at every check, as it answers each ping", async () => {
+  const r = await relay({ timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 600 } });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.filter((c) => c.path.endsWith("/check")).length >= 3, 4000);
+  const checked = r.apis.calls.filter((c) => c.path.endsWith("/check")).map((c) => Number(c.body.seconds));
+  assert.ok(checked[0]! >= 1, `the first check counted ${checked[0]} s`);
+  assert.deepEqual(checked, [...checked].sort((a, b) => a - b), `checks counted ${checked.join(", ")}`);
+  assert.ok(!r.logs.some((l) => l.event === "app_quiet"));
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+});
+
+test("a call whose voice opens late (its hello long before the open) is counted from the open, as the relay pings at the open", async () => {
+  // Voice Live takes 700 ms to open, more than a check and a half (300 ms) after the hello: without the ping at the open,
+  // the app would last be heard at its hello, and the first check would count it from before the open (0 s).
+  const late = fakeVoice();
+  const r = await relay({
+    openVoice: async (url, token, on) => { await new Promise((ok) => setTimeout(ok, 700)); return late.open(url, token, on); },
+    timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 200 },
+  });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.filter((c) => c.path.endsWith("/check")).length >= 2, 4000);
+  const checked = r.apis.calls.filter((c) => c.path.endsWith("/check")).map((c) => Number(c.body.seconds));
+  assert.ok(checked[0]! >= 1, `the first check counted ${checked[0]} s`);
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+});
+
 test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
   const pcm = Buffer.alloc(MAX_AUDIO * 2 + 6, 0);
   for (let i = 0; i < pcm.length; i++) pcm[i] = i % 251;
@@ -430,7 +512,8 @@ test("the redeem's taf name and zone reach the voice's first session.update", as
 // set at the relay with no new code, and each call's ended line says which way it ran.
 test("VOICE_ALL_TO_TAF reaches the voice's instructions and the call's ended line", async () => {
   const run = async (allToTaf: boolean) => {
-    const r = await relay({ live: { ...live, ...(allToTaf ? { allToTaf: true } : {}) } });
+    // The clock jumps a minute below, past the app's quiet limit: a quiet app isn't what this checks.
+    const r = await relay({ live: { ...live, ...(allToTaf ? { allToTaf: true } : {}) }, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, appQuietMs: 10 * FACTS_EVERY_MS } });
     r.ws.send(hello);
     await until(() => r.voice.sent.some((e) => e.type === "session.update"));
     await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));

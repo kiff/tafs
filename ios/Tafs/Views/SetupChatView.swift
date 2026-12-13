@@ -632,6 +632,8 @@ struct SetupChatView: View {
             .onChange(of: model.setupChat) { _ in drawn = [] }
             .onChange(of: model.setupFresh) { _ in drawn = [] }
         }
+        // Back here after an approval made elsewhere: how many more need the person.
+        .overlay(alignment: .top) { MoreNeedYouPill() }
     }
 
     private static let bottom = "bottom"
@@ -2007,6 +2009,8 @@ struct SetupApproval: View {
                     ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
                         Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
                     }
+                    // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
+                    ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? []), app: grant.map { model.appName($0) } ?? "")
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)

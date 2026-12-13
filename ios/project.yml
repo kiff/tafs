@@ -76,6 +76,15 @@ targets:
         # It should match the App Store listing's primary category (docs/mac-app.md).
         LSApplicationCategoryType: public.app-category.business
         NSSupportsLiveActivities: true
+        # CarPlay (docs/ios-app.md › CarPlay): the car's scene, beside SwiftUI's own window scene. The car lists the app
+        # only once the CarPlay capability is in the profile (on for the tafs iPhone app ID).
+        UIApplicationSceneManifest:
+          # One window, as before: the car's scene isn't a second window of the app.
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarScene
         # A silent push says a held call was answered elsewhere, so its alert goes. Audio keeps an open voice call alive
         # outside the app, like a phone call (design/call-stays-alive-mockup); nothing plays or listens without a call.
         UIBackgroundModes: [remote-notification, audio]
@@ -95,6 +104,9 @@ targets:
         aps-environment: $(TAFS_APS_ENVIRONMENT)
         # A hold and a halt come through a Focus (kiff/tafs#210).
         com.apple.developer.usernotifications.time-sensitive: true
+        # CarPlay, as a voice-based conversation app (iOS 26.4 and later; docs/ios-app.md › CarPlay). The Mac's own
+        # entitlements file doesn't take it.
+        com.apple.developer.carplay-voice-based-conversation: true
         # The app's own Keychain group, named so the notification extension shares it: the
         # app's items stay where they are, since this is the group it used by default.
         keychain-access-groups:

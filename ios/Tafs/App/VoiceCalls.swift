@@ -57,6 +57,8 @@ final class VoiceCalls: ObservableObject {
     /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
     /// Android's `onScreen`. No call runs unseen.
     var onScreen = true
+    /// The call is the car's (`CarScene`): the car's screen is where the person sees it, so it opens with the phone away.
+    private(set) var car: VoiceCar?
 
     init(cloud: @escaping () -> TafsCloud, dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
          audio: @escaping @MainActor () -> VoiceAudio = { PhoneVoiceAudio() }, microphone: @escaping () async -> Bool = { await PhoneVoiceAudio.microphoneAllowed() },
@@ -90,8 +92,9 @@ final class VoiceCalls: ObservableObject {
     /// Talk on a taf's chat: consent A first if it isn't given for the words in force, and only then the microphone and the
     /// call, so the system's microphone prompt never comes before consent A (as Android's). `cloudID` is tafs cloud's id for
     /// the taf; Coach's chat has no Talk.
-    func talk(cloudID: String, name: String) async {
+    func talk(cloudID: String, name: String, car: VoiceCar? = nil) async {
         guard !busy, call == nil, let read, read.on else { return }
+        self.car = car
         error = nil
         errorTaf = cloudID
         if read.given {
@@ -211,7 +214,15 @@ final class VoiceCalls: ObservableObject {
     /// The person's hang-up, or leaving the call.
     func hangUp() {
         hungUp = true
+        // tafs cloud ends the person's own open call too, whatever the relay heard: a socket that went while the app was
+        // away, or an app iPadOS ended while its Live Activity stayed, never leaves the call open on the account.
+        // Only for a call this process holds: tafs cloud's End names no call yet, so one sent for a stale Live Activity
+        // could end the person's live call on another device. A call left by a process that's gone is ended by the relay
+        // once its app goes quiet (`app_quiet`).
+        if session != nil || call != nil { endOnCloud(call: startedCall) }
         if let session { session.hangUp(); return }
+        // No session (the app was started again under the call's Live Activity): its Live Activity goes too.
+        if call == nil { activity.end() }
         // The screenshots' sample has no session to say the call is over: it ends here, by the same path as a relay's end.
         guard Screenshots.voice, let call, !call.state.over else { return }
         var state = call.state
@@ -256,6 +267,30 @@ final class VoiceCalls: ObservableObject {
         muted = false
         openedAt = nil
         sentTold = 0
+    }
+
+    /// Ends the person's own open call on tafs cloud: the one this process started (`call`, the id its start answered), so a
+    /// late End ends nothing when another call is open by then, here or on another device. The next start here also waits
+    /// for it (`start`).
+    func endOnCloud(call: String? = nil) {
+        let cloud = cloud
+        let before = ending
+        ending = Task { await before?.value; _ = try? await cloud().endVoice(call: call) }
+    }
+
+    /// The id tafs cloud's start answered for this process's call, for End to name.
+    private var startedCall: String?
+
+    /// The End on its way to tafs cloud, if any.
+    private var ending: Task<Void, Never>?
+
+    /// At each launch of the window: a call's Live Activity left by a process that's gone ends. Its call isn't ended on
+    /// tafs cloud from here: End names no call yet, so it could end the person's live call on another device, and the
+    /// relay ends a call whose app went quiet by itself. Never while this process holds a call: a window connected again
+    /// mid-call (the call keeps the process alive in the background) leaves the live call and its Live Activity alone.
+    func endLeftovers(_ leftovers: () async -> Bool = { await CallLiveActivity.endLeftovers() }) async {
+        guard call == nil, session == nil else { return }
+        _ = await leftovers()
     }
 
     /// Clears a refusal shown above the box.
@@ -316,9 +351,12 @@ final class VoiceCalls: ObservableObject {
         error = nil
         errorTaf = cloudID
         let gen = generation
+        // An End still on its way ends the last call first, never this one.
+        if let ending { await ending.value; self.ending = nil }
+        guard gen == generation else { busy = false; return }
         let started: VoiceStart
         do {
-            started = try await cloud().startVoice(cloudID: cloudID, lang: language())
+            started = try await cloud().startVoice(cloudID: cloudID, lang: language(), car: car)
         } catch let refused as TafsCloud.CloudError {
             guard gen == generation else { return }
             busy = false
@@ -340,10 +378,12 @@ final class VoiceCalls: ObservableObject {
         guard gen == generation else { return }
         busy = false
         // Left the screen while the start was on its way: nothing is opened, so no microphone runs unseen.
-        guard onScreen, started.openable else { return }
+        guard onScreen || car != nil, started.openable else { return }
+        CarLately.note(cloudID)
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
+        startedCall = started.call.isEmpty ? nil : started.call
         hungUp = false
         small = false
         muted = false

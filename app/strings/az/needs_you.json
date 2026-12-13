@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Brauzerinizdə yenidən təsdiq edin",
   "needs_you.approve_once": "Bir dəfə təsdiq edin",
   "needs_you.approve_once_with": "Bir dəfə təsdiq edin: {biometry}",
+  "needs_you.asked_in_chat": "Söhbətdə istənib: {taf}",
+  "needs_you.asked_in_coach": "Söhbətdə istənib: Coach",
   "needs_you.asks_lapses": "{taf} soruşur: {what}. {reason}. Vaxtı {time}-da bitir. {nothing_sent}",
   "needs_you.card_unit.changed": "Bu sorğu dəyişdi. Onu bağlamazdan əvvəl yenidən oxuyun.",
   "needs_you.card_unit.dismiss_prompt": "{title} bağlansın",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "İmzanız aşağıda əlavə olunur",
   "needs_you.mail.subject": "Mövzu",
   "needs_you.mail.to": "Kimə",
+  "needs_you.more_need_you": {
+    "one": "Daha {count} sizi gözləyir",
+    "other": "Daha {count} sizi gözləyir"
+  },
   "needs_you.no_gives_card_room_back": "«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün {biometry} tələb olunur.",
   "needs_you.nothing": "Sizi gözləyən heç nə yoxdur.",
   "needs_you.nothing_sent": "Siz təsdiq edənə qədər heç nə göndərilmir.",

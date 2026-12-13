@@ -997,6 +997,18 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
 
 As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
 
+## Back to the chat that asked
+
+An approval made on Needs you, the lock screen or the watch goes back to the chat that asked, at the request (`design/approve-back-to-chat-mockup`):
+
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on `holds/{id}/continue`, only for this person's own chat with that taf). Only the held call's own taf's chat, or Coach's (`setup`), is opened (`AppModel.backTo`); another taf's chat never is. Extra room goes back too, and so does Allow this from now on when the call goes with it (its run goes on at once). Approved on the chat's own card or the taf's own page (`HeldCallCard(inChat: true)`), nothing moves. Refused, failed or with no chat named, Needs you stays.
+- **A step a taf handed its owner:** Done on Needs you goes back to `your_steps[].session`. The row says "Asked in {taf}'s chat" when it names one. Skip, or Done on the taf's own page, stays.
+- **The pill:** back in the chat, "{n} more need you" at its top while others wait. A tap opens Needs you.
+
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). A row is ? guessed when KIFF's `kind_floor` is below the tool's class, ✓ known only when KIFF serves `kind_known: true`, and unmarked otherwise; a tap on a mark says why. Hands-out tools sit under their class until KIFF marks them. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
@@ -2084,3 +2096,26 @@ field draws tafs cloud's help line under it when `words.help` gives one for its 
   where the preview was.
 - **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
   a check the phone rebuilt (`BrandCheck.signable`).
+
+## CarPlay
+
+`CarPlay/CarScene.swift`, `Services/CarLines.swift` (`design/carplay-mockup`, the owner's answers of 13 Dec). The car lists
+the app only once the CarPlay "Voice Based Conversation" capability is in the iPhone app's profile. Not on the Mac.
+
+- **Your tafs**, the first screen: the tafs this phone talked to lately (`CarLately`, ids only, four at most), then the
+  others, each with its state; a halted or stopped taf isn't listed. Pins stay on the watch, so the car doesn't show them.
+  A tap calls that taf.
+- **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
+  an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
+  the car or by voice.
+- **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
+  state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
+  Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way
+  to stop it mid-sentence. A car call
+  opens with the phone's own screen away (`VoiceCalls.car`), since the car's screen is where the person sees it.
+- **One unlock per drive:** the phone must have been unlocked once since it connected to the car (protected data at the
+  connect, or `protectedDataDidBecomeAvailable` after it). Without it the car says `car.unlock_once` and asks for no
+  ticket; the start sends `car: true` with `car_unlocked`, and tafs cloud refuses a car call without the unlock
+  (`car_locked`, docs/voice.md).
+- The car can connect before the phone's window (the phone in a pocket): its lists fill once `TafsApp` sets
+  `CarScene.model`.

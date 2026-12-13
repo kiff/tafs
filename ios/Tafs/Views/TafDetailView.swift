@@ -284,7 +284,7 @@ struct TafDetailView: View {
             let held = model.heldCalls(for: taf.id)
             if !held.isEmpty {
                 Eyebrow(text: Words.NeedsYou.title, color: Theme.amber)
-                ForEach(held) { HeldCallCard(call: $0) }
+                ForEach(held) { HeldCallCard(call: $0, inChat: true) }
             }
         }
         HStack(spacing: 6) {
@@ -383,7 +383,7 @@ struct TafDetailView: View {
             let held = model.heldCalls(for: taf.id)
             if !held.isEmpty {
                 Eyebrow(text: Words.NeedsYou.title, color: Theme.amber)
-                ForEach(held) { HeldCallCard(call: $0) }
+                ForEach(held) { HeldCallCard(call: $0, inChat: true) }
             }
             let cards = taf.shownCards
             Eyebrow(text: Words.Card.heading(count: cards.count))

@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} wacht op je: {kind}. Keur het goed op je telefoon zodra je geparkeerd staat.",
+  "car.call": "Praten",
+  "car.doing": "Bezig met",
+  "car.kind_access": "een toegangswijziging",
+  "car.kind_cancellation": "een opzegging",
+  "car.kind_change": "een wijziging",
+  "car.kind_delete": "een verwijdering",
+  "car.kind_payment": "een betaling",
+  "car.kind_refund": "een terugbetaling",
+  "car.kind_reply": "een antwoord",
+  "car.kind_request": "een verzoek",
+  "car.kind_shipment": "een zending",
+  "car.needs_you": "Wacht op jou",
+  "car.nothing_waits": "Niets wacht op jou",
+  "car.now": "Nu",
+  "car.say_bye": "Zeg doei om het gesprek te beëindigen.",
+  "car.say_stop_skip": "Vraag het te stoppen of verder te gaan, in je eigen woorden.",
+  "car.talked_lately": "Onlangs gesproken",
+  "car.unlock_once": "Ontgrendel je telefoon één keer om met je tafs te praten.",
+  "car.your_tafs": "Je tafs"
+}

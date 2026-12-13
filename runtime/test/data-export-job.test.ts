@@ -135,6 +135,31 @@ describe("Download my data: the job", () => {
     expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", AGENTS_EXPORT_CREATE.export.id);
   });
 
+  it("keeps a download 24 hours from the tap, then answers none, by the clock and by the store", async () => {
+    const t = setup();
+    await startDataExport(ana, new Map(), t.deps);
+    await runDataExport(t.invoked[0] as never, t.deps);
+    t.later(24 * 3600_000 - 60_000);
+    expect((await dataExportStatus(ana, t.deps)).status).toBe("ready");
+    // The status says none at 24 hours even if the store still answers the record.
+    const kept = await t.store.get(jobKey("t_acme", "u_ana"));
+    t.later(60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeUndefined();
+    await t.store.put(jobKey("t_acme", "u_ana"), kept, new Date(Date.parse(TAP) + 48 * 3600_000));
+    expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "none" });
+    expect(t.exportDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the record of a tap whose job never ran 24 hours too", async () => {
+    const t = setup();
+    await startDataExport(ana, new Map(), t.deps);
+    t.later(24 * 3600_000 - 60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeDefined();
+    t.later(60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeUndefined();
+    expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "none" });
+  });
+
   it("gives the download only to its own person's session", async () => {
     const t = setup();
     await startDataExport(ana, new Map(), t.deps);

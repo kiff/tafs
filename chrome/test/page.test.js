@@ -1064,7 +1064,7 @@ test("a pin never refuses the taf's own later act or the person's edit: a date o
   await page.keyboard.press("End");
   await page.keyboard.type(" green");
   const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
-  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0Ab&pack=one", JSON.stringify(exact));
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "byte for byte");
@@ -1137,19 +1137,44 @@ test("a submit input with no value sends Chrome's own label, so its step is refu
   await page.close();
 });
 
-test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its ends as the browser does, and keeps a space typed inside", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
   const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
   const held = await page.evaluate(() => {
     const p = document.createElement("input");
     p.type = "url";
-    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    p.value = "  https://shop.example/a b ";
     return p.value;
   });
-  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  assert.equal(held, "https://shop.example/a b", "the ends cleaned, the space inside kept");
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, with its space");
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");
+  await page.close();
+});
+
+test("a typing that would end anywhere but where one set of the whole text would is refused before any key, and nothing is typed", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form action="/call"><input type="tel" name="p" aria-label="Phone"><button>Go</button></form></body></html>`);
+  // A field whose cleaning the key-by-key table doesn't know: a phone field made to drop a space at its end, as an email
+  // field does. Typed key by key, "06 12" would end as "0612"; set in one go, it keeps its space.
+  await page.evaluate(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(HTMLInputElement.prototype, "value", { ...d, set(v) { d.set.call(this, this.type === "tel" ? String(v).trimEnd() : v); } });
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const f = read.fields.find((x) => x.label === "Phone");
+  for (const value of ["06 12", "06 12\n"]) {
+    const r = await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: f.ref, keys: true, value, ...(value.endsWith("\n") ? { submits: true } : {}) }, read.read_id]);
+    assert.equal(r.ok, false, JSON.stringify(value));
+    assert.equal(r.code, "bad_step", JSON.stringify(r));
+    assert.equal(await page.$eval("[name=p]", (e) => e.value), "", "nothing typed");
+  }
+  // Where the two agree (no space to lose), the same field takes the typing.
+  const again = await page.evaluate(() => TafsPage.read());
+  const g = again.fields.find((x) => x.label === "Phone");
+  assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: g.ref, keys: true, value: "0612" }, again.read_id]), { ok: true });
+  assert.equal(await page.$eval("[name=p]", (e) => e.value), "0612");
   await page.close();
 });
 
