@@ -21,6 +21,12 @@ class EyebrowTest {
     for (t in listOf("YOUR TAFS", "Needs you", "À VOUS", "Ваши")) assertFalse(t, ideographic(t))
   }
 
+  @Test fun scriptsWhoseLettersJoinOrStackArePlainToo() {
+    // One heading per script, in the app's own words: Hindi and Nepali (Devanagari), Bengali, Thai, Lao and Khmer.
+    for (t in listOf("आपके टैफ़्स", "तपाईंका ट्याफहरू", "আপনার ট্যাফ", "แท็ฟของคุณ", "ແທັບຂອງທ່ານ", "តាហ្វរបស់អ្នក")) assertTrue(t, ideographic(t))
+    assertEquals(setOf("ar", "ur", "hi", "bn", "ne", "th", "lo", "km"), bot.tafs.app.design.JOINED_SCRIPTS)
+  }
+
   @Test fun anIdeographicHeadingIsPlainAndUntrackedALatinOneStaysMonospacedAndTracked() {
     val ko = eyebrowStyle("확인 필요")
     assertEquals(null, ko.fontFamily)
