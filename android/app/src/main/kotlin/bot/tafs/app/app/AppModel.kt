@@ -1333,7 +1333,9 @@ class AppModel(
       return
     }
     val read = try {
-      kiff.draftPicked(key.substringBeforeLast('@'), picks.mapValues { it.value.wire })
+      val reask = reaskAsks[key]
+      if (reask != null) kiff.setupReadsPreview(reask.first, reask.second, picks.mapValues { it.value.wire })
+      else kiff.draftPicked(key.substringBeforeLast('@'), picks.mapValues { it.value.wire })
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -1362,6 +1364,72 @@ class AppModel(
     val said = preview.cards.orEmpty().mapNotNull { c -> c.id?.let { id -> c.kindsSaid?.let { id to it } } }.toMap()
     if (said.isEmpty()) return KindsToConfirm.Refused
     return KindsToConfirm.Picked(picks.mapValues { it.value.wire }, said)
+  }
+
+  /** Each re-ask's preview key (`reask:<grant>@<digest>`) to its grant and re-ask: what a pick's preview is read for. */
+  private val reaskAsks = java.util.concurrent.ConcurrentHashMap<String, Pair<String, bot.tafs.app.kiff.SetupReadsAsk>>()
+
+  /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. Apart from AppState. */
+  private val _reaskCards = MutableStateFlow<Map<String, AgentDraft>>(emptyMap())
+  val reaskCards: StateFlow<Map<String, AgentDraft>> = _reaskCards
+
+  /**
+   * Reads Setup's read Card for [grantId]'s re-ask (planque's `setup_reads_ask`) from KIFF's preview: the approval draws it, and offers
+   * "It only reads" only where KIFF's answer does. Kept only for the same account; a read that fails leaves the card reading.
+   */
+  fun loadReask(grantId: String) {
+    val grant = _state.value.grants.firstOrNull { it.id == grantId } ?: return
+    scope.launch { readReask(grant) }
+  }
+
+  internal suspend fun readReask(grant: Grant) {
+    val ask = grant.setupReadsAsk ?: return
+    val generation = accountGeneration
+    val read = try {
+      kiff.setupReadsPreview(grant.id, ask)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    } ?: return
+    if (generation != accountGeneration) return
+    reaskAsks[bot.tafs.app.model.ToolKinds.pickKey(read)] = grant.id to ask
+    _reaskCards.update { it + (grant.id to read) }
+  }
+
+  /**
+   * The owner's approve of planque's re-ask of [grant]'s Setup reads: its digest and, where the person said a tool only reads, the
+   * kinds and `kinds_said` from KIFF's preview for exactly those picks. Signed after the fingerprint by the approval key, never a
+   * window. Nothing is signed when the re-ask changed since it was shown, or the picks have no preview.
+   */
+  private suspend fun approveReask(
+    cardId: String, grant: Grant, ask: bot.tafs.app.kiff.SetupReadsAsk, shown: String?, tenant: String, sign: (ByteArray) -> String, generation: Int,
+  ): Connected {
+    val base = _reaskCards.value[grant.id]?.takeIf { it.version == ask.digest }
+    if (ask.digest != shown || base == null) {
+      note(cardId, VersionWords.OUT_OF_DATE_CARD)
+      return Connected.Stopped
+    }
+    try {
+      val kinds = kindsToConfirm(base)
+      if (kinds == KindsToConfirm.Refused) {
+        note(cardId, VersionWords.OUT_OF_DATE_CARD)
+        return Connected.Stopped
+      }
+      val prompt = bot.tafs.app.model.ConnectionWords.connectPrompt(grant, _state.value.connectApps) { _state.value.taf(it)?.name }
+      confirmGrant("tafs.setup-reads.v1|$tenant|${grant.id}|${ask.digest}", prompt)
+      if (generation != accountGeneration) return Connected.Stopped
+      val picked = kinds as? KindsToConfirm.Picked
+      planque.approveReask(grant, picked?.kinds, picked?.said, sign)
+    } catch (e: SignerException) {
+      note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
+      return Connected.Stopped
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      return Connected.Failed(Words.Connect.cardsNotIssued(why = ErrorWords.of(e)), "planque didn't take the approval of Setup's reads: ${e.message}")
+    }
+    return Connected.Done(grant)
   }
 
   internal sealed class KindsToConfirm {
@@ -6821,6 +6889,8 @@ class AppModel(
         // The second approval: the vendor is connected, and the taf's Cards over its tools wait as a draft. One confirmation confirms them.
         // Done only after a signature made here: a connection already connected with no Cards left to confirm signs nothing, so it
         // isn't approved. Coach hears that, and asks for what it needs as a new grant.
+        // planque asks again for Setup's reads on it (a re-ask): the owner's approve of that, with any "It only reads" said.
+        grant.setupReadsAsk?.takeIf { draftId == null }?.let { return approveReask(cardId, grant, it, shownDraft, tenant, sign, generation) }
         val d = draft
         if (d == null) return Connected.Failed(CoachWords.nothingToApprove(grant.vendor), "${grant.vendor} is already connected; nothing new to approve")
         // Its Card confirmed already: a real approval, signed earlier. Said as that, never as done here, nor as failed.

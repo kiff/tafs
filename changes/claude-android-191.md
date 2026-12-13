@@ -1,1 +1,2 @@
 - Android: Download my data takes a download link only when it carries no user name or password, as the other apps do.
+- Android: when planque asks again for Setup's reads on a connected app, the approval shows Setup's read Card and lets the person say a tool KIFF doesn't know only reads, signed with the approval key behind the fingerprint.

@@ -48,6 +48,10 @@ data class KindPicking(
   /** The draft read with each key's picks written in, and the picks it was read for: KIFF's "You said…" lines come from it. */
   val previews: Map<String, Pair<Map<String, ToolKind>, bot.tafs.app.kiff.AgentDraft>> = emptyMap(),
   val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
+  /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. */
+  val reasks: Map<String, bot.tafs.app.kiff.AgentDraft> = emptyMap(),
+  /** Reads [reasks] for a grant's re-ask. */
+  val loadReask: (grant: String) -> Unit = {},
 ) {
   companion object {
     const val ON = true

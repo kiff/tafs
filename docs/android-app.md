@@ -1705,6 +1705,17 @@ doesn't know" sits at the top. Each pick reads the draft again with the picks wr
 or a read without the digests, it refuses before the fingerprint and asks to read the Card again. Picks are kept by draft id
 and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and `KindConfirmTest` pin it.
 
+**Setup's reads asked again** (planque's re-ask on a connection already signed in, `Grant.setupReadsAsk`: every Setup read on it,
+in KIFF's names, and the digest the owner signs). Coach's approval for that connected grant, with no draft, draws Setup's read
+Card from KIFF's `GET /v1/me/setup-reads/preview?grant=…&tool=…` (`KiffClient.setupReadsPreview`, `AppModel.loadReask`), read as
+a one-Card draft keyed `reask:<grant>@<digest>`, so a new re-ask asks again, and the same kinds section and change sheet as a
+draft: "It only reads" only where KIFF's answer gives a tool `kind_floor: read` above its class. A pick reads the preview again
+with `kind=<tool>:read`. Approve reads the grant again, refuses before the fingerprint when the re-ask's digest isn't the one
+shown or a pick has no preview read for exactly it, then signs planque's `POST …/grants/{grant}/approve` with
+`{"digest", "kinds"?, "kinds_said"?}` and nothing else (`PlanqueClient.approveReask`), as a `planque.request.v1` by the approval
+key behind the fingerprint, with or without picks: never a tap inside an approval window. planque sends it on to KIFF, which
+alone judges the kinds. `SetupReadsReaskTest` pins it.
+
 ## A taf's question
 
 A taf that can't go on without a word or a choice from the person its run acts for asks with kiff/agents'

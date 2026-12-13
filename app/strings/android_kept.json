@@ -43,7 +43,8 @@
     "item Cards: $it": "the diagnostics, never shown",
     "card names no grant and no draft": "the diagnostics, never shown",
     "card's grant not in planque's list (${grants.size} listed)": "the diagnostics, never shown",
-    "welcome: Let's go not kept by tafs cloud": "the diagnostics, never shown"
+    "welcome: Let's go not kept by tafs cloud": "the diagnostics, never shown",
+    "planque didn't take the approval of Setup's reads: ${e.message}": "told to Coach, which reads English"
   },
   "design/AvatarDoorRim.kt": {
     "Door rim": "an animation's label, for tools",
@@ -141,7 +142,8 @@
     "v2 without its words or language": "diagnostics, for logcat only: never shown to a person",
     "a digest_v the app doesn't know": "diagnostics, for logcat only: never shown to a person",
     "the hash differs": "diagnostics, for logcat only: never shown to a person",
-    "an id repeated in the list": "diagnostics, for logcat only: never shown to a person"
+    "an id repeated in the list": "diagnostics, for logcat only: never shown to a person",
+    "kinds go with kinds_said": "a guard's message, never shown: the phone never builds kinds without kinds_said"
   },
   "kiff/Passkeys.kt": {
     "Android phone": "a passkey's name, stored at KIFF and read in every language, as the phone's model is when it has one",

@@ -137,6 +137,13 @@ data class GrantAction(val id: String = "", val words: String = "", val how: Str
   companion object { val KNOWN = setOf("approve", "key", "delete") }
 }
 
+/**
+ * planque's re-ask of Setup's reads on a connection already signed in: every Setup read on it, in KIFF's names, sorted, and the
+ * digest that binds the account, the connection, those tools and the re-ask's id. The owner's approve signs [digest].
+ */
+@Serializable
+data class SetupReadsAsk(val tools: List<String> = emptyList(), val digest: String = "")
+
 /** A connection planque keeps for the account, or one waiting for the owner. */
 @Serializable
 data class Grant(
@@ -194,6 +201,11 @@ data class Grant(
   @SerialName("used_by") val usedBy: List<String>? = null,
   @SerialName("health") val healthRead: JsonElement? = null,
   @SerialName("actions") val actionsRead: JsonElement? = null,
+  /**
+   * A re-ask of Setup's reads on this connection, already signed in: the tools Setup reads on it, in KIFF's names, and the
+   * digest the owner's approve signs. None when nothing waits.
+   */
+  @SerialName("setup_reads_ask") val setupReadsAsk: SetupReadsAsk? = null,
 ) {
   /** How it is, in planque's words ("Working · last used 00:32"); read leniently, so a shape this build doesn't know is none. */
   val health: GrantHealth? get() = healthRead?.let { runCatching { KiffClient.json.decodeFromJsonElement(GrantHealth.serializer(), it) }.getOrNull() }
@@ -435,6 +447,34 @@ class PlanqueClient(
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
     return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body))
+  }
+
+  /**
+   * Approves the re-ask of Setup's reads on [grant]: the body is its digest and, where the person said a tool only reads, the
+   * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. With kinds it's signed by [critical],
+   * the approval key behind the fingerprint, as a `planque.request.v1`, never inside an approval window (KIFF refuses a window
+   * for a pick that lowers a kind); without, as any approve.
+   */
+  internal fun reaskBody(ask: SetupReadsAsk, kinds: Map<String, String>?, kindsSaid: Map<String, String>?): ByteArray {
+    val fields = buildMap {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(ask.digest))
+      if (!kinds.isNullOrEmpty()) {
+        // The two go together: planque and KIFF refuse one without the other.
+        require(!kindsSaid.isNullOrEmpty()) { "kinds go with kinds_said" }
+        put("kinds", JsonObject(kinds.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+        put("kinds_said", JsonObject(kindsSaid.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+      }
+    }
+    return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
+  }
+
+  suspend fun approveReask(grant: Grant, kinds: Map<String, String>?, kindsSaid: Map<String, String>?, critical: ((ByteArray) -> String)?): Approved {
+    val ask = grant.setupReadsAsk ?: throw PlanqueError.DigestMismatch
+    val body = reaskBody(ask, kinds, kindsSaid)
+    val picked = !kinds.isNullOrEmpty()
+    if (picked && critical == null) throw PlanqueError.NotSigning
+    // Given, [critical] signs it with or without picks: a v1 by the approval key, never a tap inside a window.
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, override = critical))
   }
 
   /**
