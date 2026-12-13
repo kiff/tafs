@@ -35,4 +35,29 @@ class CallRouteTest {
     val leave = audio.substringAfter("private fun leaveCall() {")
     assertTrue(leave.indexOf("abandonAudioFocusRequest") < leave.indexOf("if (mediaPlayback) return"))
   }
+
+  @Test fun aDeviceThatJoinsOrLeavesMidCallIsFollowedAndTheMicsInputIsCounted() {
+    val audio = File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()
+    // Devices coming or going during the call pick the call's device again, by the same order; the callback goes with the call.
+    assertTrue(audio.contains("override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = followDevice()"))
+    assertTrue(audio.contains("override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = followDevice()"))
+    val follow = audio.substringAfter("private fun followDevice() {").substringBefore("\n  }\n")
+    assertTrue(follow.contains("val pick = callDevice(devices.map { it.type }) ?: return"))
+    assertTrue(follow.contains("if (am.communicationDevice?.type == pick) return"))
+    assertTrue(audio.substringAfter("private fun leaveCall() {").contains("am.unregisterAudioDeviceCallback(it)"))
+    // Android 11: SCO stops when the hands-free leaves mid-call, not only at the end.
+    assertTrue(audio.contains("} else if (!hands && scoStarted) {"))
+    // The mic's own input, read from the recorder, and its changes.
+    assertTrue(audio.contains("noteInput(mic.routedDevice)"))
+    assertTrue(audio.contains("inPort = portCode(inType), routeChanges = routeChanges.get()"))
+  }
+
+  @Test fun theMicsInputIsSaidInTheRelaysCodes() {
+    assertEquals(0L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BUILTIN_MIC))
+    assertEquals(1L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BLUETOOTH_SCO))
+    assertEquals(1L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BLE_HEADSET))
+    assertEquals(2L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_BUS))
+    assertEquals(3L, AndroidVoiceAudio.portCode(AudioDeviceInfo.TYPE_WIRED_HEADSET))
+    assertEquals("no input", 4L, AndroidVoiceAudio.portCode(null))
+  }
 }

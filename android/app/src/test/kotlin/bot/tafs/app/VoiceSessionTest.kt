@@ -216,6 +216,11 @@ class VoiceSessionTest {
     assertEquals(Int.MAX_VALUE.toString(), o["bytes"]!!.jsonPrimitive.content)
     assertEquals("0", o["failed"]!!.jsonPrimitive.content)
     assertEquals("1", o["processed"]!!.jsonPrimitive.content)
+    // The input and its changes only where the audio says them, each held to the relay's range.
+    assertTrue(o["in_port"] == null && o["route_changes"] == null)
+    val car = KiffClient.json.parseToJsonElement(VoiceRelay.mic(MicCounts(inPort = 9, routeChanges = 3))).jsonObject
+    assertEquals("4", car["in_port"]!!.jsonPrimitive.content)
+    assertEquals("3", car["route_changes"]!!.jsonPrimitive.content)
   }
 
   @Test fun aStartThatIsntWholeIsNeverDialled() {
