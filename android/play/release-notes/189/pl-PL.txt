@@ -1,0 +1,6 @@
+Nowości:
+• Zatwierdź w „Czeka na Ciebie” i wracasz do czatu, który o to prosił, z liczbą próśb, które jeszcze czekają.
+• Zatwierdzenie konfiguracji w Coachu pokazuje, co taf może robić, rodzaj po rodzaju.
+• „Mów” gra rosnący ton, gdy słucha, i ciche stuknięcia, gdy taf pracuje.
+• Na telefonie bez tłumienia echa rozmowa przez głośnik nie bierze już głosu tafa za Twój.
+• „Pobierz moje dane” mówi, gdy jesteś wylogowany, i przestaje sprawdzać.

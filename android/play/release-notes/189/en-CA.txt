@@ -1,0 +1,6 @@
+New:
+• Approve on Needs you, and you're back in the chat that asked, with how many more need you.
+• Coach's setup approval shows what a taf may do, kind by kind.
+• Talk plays a rising tone when it listens and soft taps while the taf works.
+• On a phone with no echo cancelling, a call on the loudspeaker no longer hears the taf's own voice as you.
+• Download my data says when you're signed out, and stops checking.
