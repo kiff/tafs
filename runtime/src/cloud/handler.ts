@@ -7310,7 +7310,9 @@ async function coachStartState(me: KIFFIdentity, event: HTTPEvent, deps: Deps, t
   // The taf an improvement opens on ("[improve taf <id>]", improve.ts), read from tafs cloud's record, never the model's.
   const improving = /^\[improve taf ([^\]\s]+)\]/.exec(text.trimStart())?.[1];
   const browserTaf = !!improving && tafs.some((t) => t.id === improving && !t.removing && t.browse !== undefined);
-  return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB), ...(browserTaf ? { browserTaf } : {}) };
+  const hasBrowserTaf = tafs.some((t) => !t.removing && t.browse !== undefined);
+  return { heldCall: held.length > 0, halted: halt?.halted === true, hasTaf: tafs.some((t) => !t.removing && t.job !== SETUP_JOB),
+    ...(browserTaf ? { browserTaf } : {}), ...(hasBrowserTaf ? { hasBrowserTaf } : {}) };
 }
 
 /** Stores the skills a taf's definition names in kiff/agents, each at its version, before the definition is written. */
