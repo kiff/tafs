@@ -124,7 +124,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
   The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
   iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
-  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on; the
+  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on, 0 on a phone with none (then, on the loudspeaker, the
+  microphone goes as silence of the same length while the voice plays and for 0.3 s after, as iPhone's raw microphone does, so
+  the voice's own sound is never heard as a turn: `EchoGate`, `EchoGateTest`; a flush ends it, leaving the tail); the
   socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
   spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
   end. They start once the microphone does and stop with the call.
@@ -267,9 +269,11 @@ docs/watch-wear.md, "Talk from the wrist".
    the time there too, as a typed message says the device's (`X-Time-Zone`, else the account's): kiff/agents' own date
    line is in UTC. Coach's instructions name it Gabi, its answer to the same question; the apps call it Coach.
 
-### The call's own sounds (iPhone, iPad and the watch: `VoiceCue`, `VoiceCues`)
+### The call's own sounds (every app and watch: `VoiceCue`, `VoiceCues`)
 
 The sounds the owner heard on the voice test page, made in code from its numbers, with no sound file: a **listening** tone each time the relay's `state` turns to `listening` (440 Hz rising to 880 Hz over 160 ms, at most 0.12), and the **working** taps while it's `working` (about 1.6 s of eight soft, uneven taps through a 2.4 kHz band-pass at 0.05, looped), stopped at the voice's first frame. They play on their own player beside the voice, never through its loudness and never up the microphone. On the raw microphone (`processed` 3) there are no taps, which it would hear through the whole wait, and the tone counts as voice for the echo's silence.
+
+On Android and Wear OS, `VoiceCues` makes the same samples from the same numbers, the taps from the same seed. `VoiceSession` plays the tone each time the `state` turns to `listening`, starts the taps on `working` and stops them at the voice's first frame or when the state moves on. `AndroidVoiceAudio` plays each on its own static player with the voice's attributes, never through the voice's loudness. Where nothing cancels the echo (no echo canceller, on the loudspeaker: `echoUnguarded`) there are no taps, and the tone counts as voice for `EchoGate`'s silence. `VoiceCuesTest` pins the sounds and when they play.
 
 ## Languages
 
@@ -415,7 +419,10 @@ speech model's languages, and the Speech to text locales):
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
    it after its own gain (`loud_rms`, `loud_peak`), so a call found too quiet says whether the voice came quiet or was
    played quiet; and on an iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too
-   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key). The relay keeps the last one (at most one a second, also before the voice is open)
+   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key);
+   the input the microphone's tap is on (`in_port`: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another,
+   4 none) and how many times the audio route changed during the call (`route_changes`), so a car call with no buffers
+   says which input it listened to (absent from an app before the keys). The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
@@ -492,8 +499,8 @@ capture: the switch changes the output's format, and a player joined before it p
 waits at most 15 s for tafs cloud, so Talk, off while it waits, comes back even when the start went over a line that dropped.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak"}`
-(`processed` 1 while voice processing is on, 0 once it fell back for a tap that heard nothing, 2 on an iPad using the system's echo-cancelled input instead; on an iPad, `pad_ec` says why that input wasn't taken: 0 it was, 1 an iPadOS before 18.2, 2 not available on that iPad and route, 3 the session refused it, and no key off an iPad; on that raw path, with no echo cancelling, the app sends silence of the same length while the voice it queued is still playing and for 0.3 s after, so the relay never takes the taf's own answer as a turn, and the iPad's voice goes back to −16 dBFS; `peak` the loudest sample, 0 to 32768; `played` and
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak","in_port","route_changes"}`
+(`processed` 1 while voice processing is on, 0 once it fell back for a tap that heard nothing, 2 on an iPad using the system's echo-cancelled input instead; on an iPad, `pad_ec` says why that input wasn't taken: 0 it was, 1 an iPadOS before 18.2, 2 not available on that iPad and route, 3 the session refused it, and no key off an iPad; `in_port` the input the tap is on, 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none, and `route_changes` how many times the audio route changed during the call; on that raw path, with no echo cancelling, the app sends silence of the same length while the voice it queued is still playing and for 0.3 s after, so the relay never takes the taf's own answer as a turn, and the iPad's voice goes back to −16 dBFS; `peak` the loudest sample, 0 to 32768; `played` and
 `play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard;
 `voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs on the call's
 end), whole numbers

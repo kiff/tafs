@@ -1288,6 +1288,87 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /**
+   * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
+   * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
+   */
+  private val _moreNeedYou = MutableStateFlow<Int?>(null)
+  val moreNeedYou: StateFlow<Int?> = _moreNeedYou
+
+  /** The pill was tapped, or its chat closed: it goes. */
+  fun moreNeedYouSeen() { _moreNeedYou.value = null }
+
+  /**
+   * The person's picks on the change sheet (design/coach-tool-kinds.md §3), by draft and tool: only a kind the row offers
+   * ([bot.tafs.app.model.ToolKinds.pick]). The setup approval's confirm carries them. Apart from AppState, at its size limit; emptied
+   * when the account changes.
+   */
+  private val _kindPicks = MutableStateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>>(emptyMap())
+  val kindPicks: StateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>> = _kindPicks
+
+  fun pickKind(draft: String, rows: List<bot.tafs.app.model.ToolKindRow>, action: String, kind: bot.tafs.app.model.ToolKind) {
+    _kindPicks.update { all ->
+      val next = bot.tafs.app.model.ToolKinds.pick(rows, all[draft].orEmpty(), action, kind) ?: return@update all
+      if (next.isEmpty()) all - draft else all + (draft to next)
+    }
+    val generation = accountGeneration
+    scope.launch { readKindPreview(draft, generation) }
+  }
+
+  /**
+   * The draft as KIFF answers it with the person's picks written in, by the picks' key, and the picks it was read for: its Cards'
+   * "You said…" lines are drawn in the approval, and its `kinds_said` go in the confirm. Apart from AppState, at its size limit.
+   */
+  private val _kindPreviews = MutableStateFlow<Map<String, Pair<Map<String, bot.tafs.app.model.ToolKind>, AgentDraft>>>(emptyMap())
+  val kindPreviews: StateFlow<Map<String, Pair<Map<String, bot.tafs.app.model.ToolKind>, AgentDraft>>> = _kindPreviews
+
+  /**
+   * Reads the preview for the picks under [key] (`<draft id>@<version>`), kept only if the picks are still those and the account
+   * the same. With no picks, or a read that fails, there's none: the confirm then refuses until it's read again.
+   */
+  internal suspend fun readKindPreview(key: String, generation: Int = accountGeneration) {
+    val picks = _kindPicks.value[key]
+    if (picks.isNullOrEmpty()) {
+      _kindPreviews.update { it - key }
+      return
+    }
+    val read = try {
+      kiff.draftPicked(key.substringBeforeLast('@'), picks.mapValues { it.value.wire })
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+    if (generation != accountGeneration) return
+    _kindPreviews.update { all ->
+      when {
+        _kindPicks.value[key] != picks -> all
+        read == null || bot.tafs.app.model.ToolKinds.pickKey(read) != key -> all - key
+        else -> all + (key to (picks to read))
+      }
+    }
+  }
+
+  /**
+   * What a setup confirm carries for [draft]'s picks: the kinds by tool and each Card's `kinds_said`, from a preview read for exactly
+   * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview.
+   */
+  internal fun kindsToConfirm(draft: AgentDraft, on: Boolean = bot.tafs.app.model.KindPicking.ON): KindsToConfirm? {
+    if (!on) return null
+    val key = bot.tafs.app.model.ToolKinds.pickKey(draft)
+    val picks = _kindPicks.value[key]?.takeIf { it.isNotEmpty() } ?: return null
+    val (readFor, preview) = _kindPreviews.value[key] ?: return KindsToConfirm.Refused
+    if (readFor != picks) return KindsToConfirm.Refused
+    val said = preview.cards.orEmpty().mapNotNull { c -> c.id?.let { id -> c.kindsSaid?.let { id to it } } }.toMap()
+    if (said.isEmpty()) return KindsToConfirm.Refused
+    return KindsToConfirm.Picked(picks.mapValues { it.value.wire }, said)
+  }
+
+  internal sealed class KindsToConfirm {
+    data class Picked(val kinds: Map<String, String>, val said: Map<String, String>) : KindsToConfirm()
+    data object Refused : KindsToConfirm()
+  }
+
   /** A computer's open asks this phone answers (design/add-this-mac.md): KIFF's list, read on a refresh and on a `computer_ask` push. */
   private val _asks = MutableStateFlow<List<bot.tafs.app.kiff.Ask>>(emptyList())
   val asks: StateFlow<List<bot.tafs.app.kiff.Ask>> = _asks
@@ -1774,6 +1855,9 @@ class AppModel(
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     _dataExport.value = null
+    _dataExportWhy.value = null
+    _kindPicks.value = emptyMap()
+    _kindPreviews.value = emptyMap()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
     openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
@@ -2469,6 +2553,9 @@ class AppModel(
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     _dataExport.value = null
+    _dataExportWhy.value = null
+    _kindPicks.value = emptyMap()
+    _kindPreviews.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -3064,6 +3151,11 @@ class AppModel(
       if (generation != accountGeneration) return
       drop(current.id)
       refresh()
+      // Done on Needs you: back to the chat that asked, when tafs cloud named it. Skip stays.
+      val taf = step.taf?.id.orEmpty()
+      if (done && taf.isNotEmpty() && step.session.isNotEmpty() && generation == accountGeneration) {
+        goBack(bot.tafs.app.kiff.AskingChat(taf, step.session))
+      }
     } catch (e: SignerException) {
       // The step is still waiting, so a closed prompt says the request is kept, as Refuse does.
       if (generation == accountGeneration) {
@@ -6739,10 +6831,17 @@ class AppModel(
           return Connected.Stopped
         }
         try {
+          // The person's kinds, if any, go with the confirm under this one fingerprint, held to the lines they read (the preview's
+          // kinds_said); with picks but no preview read for them, nothing is signed: the Card is read again first.
+          val kinds = kindsToConfirm(d)
+          if (kinds == KindsToConfirm.Refused) {
+            note(cardId, VersionWords.OUT_OF_DATE_CARD)
+            return Connected.Stopped
+          }
           confirmGrant("tafs.cards.v1|$tenant|${d.id}|${d.version}", Words.Connect.Prompt.giveCard(agent = d.agentId))
           if (generation != accountGeneration) return Connected.Stopped
           kiff.setupSigner = sign
-          kiff.confirmDraft(d.id, d.version)
+          if (kinds is KindsToConfirm.Picked) kiff.confirmDraft(d.id, d.version, kinds.kinds, kinds.said) else kiff.confirmDraft(d.id, d.version)
           keepKiffAlerts()
         } catch (e: SignerException) {
           note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
@@ -7893,6 +7992,14 @@ class AppModel(
   private val _dataExport = MutableStateFlow<bot.tafs.app.kiff.DataExportStatus?>(null)
   val dataExport: StateFlow<bot.tafs.app.kiff.DataExportStatus?> = _dataExport
 
+  /**
+   * Why the download's status can't be read now, in the app's words: tafs cloud refused the session (401, signed out elsewhere or
+   * expired), so "You're signed out" shows under the row and its poll stops, as on Linux and Windows. Null once a read goes
+   * through, and when the account changes. Apart from AppState, at its size limit.
+   */
+  private val _dataExportWhy = MutableStateFlow<String?>(null)
+  val dataExportWhy: StateFlow<String?> = _dataExportWhy
+
   /** Reads the download's status again, and answers it; a read that fails keeps what was shown. */
   suspend fun readDataExport(): bot.tafs.app.kiff.DataExportStatus? {
     if (_state.value.mode != Mode.kiff) return null
@@ -7901,10 +8008,19 @@ class AppModel(
       cloud.dataExport()
     } catch (e: CancellationException) {
       throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      // The session is gone: said under the row, and the row stops reading. Any other refusal keeps what was shown.
+      // Signed out, or not allowed (as iPhone, Windows and Linux): said under the row, which stops reading until a read goes through.
+      if (generation == accountGeneration) when (e.status) {
+        401 -> _dataExportWhy.value = ErrorWords.SIGNED_OUT
+        403 -> _dataExportWhy.value = ErrorWords.NOT_ALLOWED
+      }
+      return _dataExport.value
     } catch (_: Exception) {
       return _dataExport.value
     }
     if (generation != accountGeneration) return null
+    _dataExportWhy.value = null
     _dataExport.value = read
     return read
   }
@@ -8989,7 +9105,8 @@ class AppModel(
    * [confirmed]: the owner confirmed this step already (installing the version Coach asked for), so the answer is signed
    * without asking again. [installed]: the version Coach's held call names is live already. [approvedWithCard]: KIFF approved
    * the call with the Card's confirm, under its one fingerprint, so nothing is signed or sent. [presigned]: the answer was signed
-   * before the version went live, under the install's one fingerprint.
+   * before the version went live, under the install's one fingerprint. [back]: answered on Needs you, so an approval goes back to
+   * the chat that asked once tafs cloud names it (design/approve-back-to-chat-mockup); the chat's own card and the taf's page stay.
    */
   suspend fun answer(
     call: HeldCall,
@@ -8999,9 +9116,10 @@ class AppModel(
     approvedWithCard: Boolean = false,
     presigned: SignedAnswer? = null,
     shownPurchase: bot.tafs.app.model.PurchaseApproval? = null,
+    back: Boolean = false,
   ): Boolean =
     // A held call's answer that goes through ticks success; one that doesn't, a warning.
-    answerNow(call, answer, confirmed, installed, approvedWithCard, presigned, shownPurchase).also { done ->
+    answerNow(call, answer, confirmed, installed, approvedWithCard, presigned, shownPurchase, back).also { done ->
       if (done) bot.tafs.app.design.Haptics.success() else bot.tafs.app.design.Haptics.warning()
     }
 
@@ -9013,8 +9131,11 @@ class AppModel(
     approvedWithCard: Boolean,
     presigned: SignedAnswer?,
     shownPurchase: bot.tafs.app.model.PurchaseApproval?,
+    back: Boolean = false,
   ): Boolean {
     val before = _state.value
+    // Only an approval goes back to the chat that asked: Approve once and Extra room. A refusal stays on Needs you.
+    val backAfter = back && (answer is Answer.ApproveOnce || answer is Answer.ExtraRoom)
     if (before.held.none { it.id == call.id }) return false
     // A held purchase (docs/purchases.md) is answered with Approve once or Refuse only, and every answer signs its case's line.
     // Approve once only from its own card, the case it drew being the case held ([shownPurchase]): never from another screen, a
@@ -9053,7 +9174,7 @@ class AppModel(
     if (approvedWithCard && kiffId != null) {
       // KIFF holds the answer already: the Record says so, and the paused run goes on.
       applyAnswer(call, answer, null)
-      goOn(call.tafId, kiffId)
+      goOn(call.tafId, kiffId, backAfter)
       refresh()
       return true
     }
@@ -9135,13 +9256,13 @@ class AppModel(
     // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
     if (_state.value.held.none { it.id == call.id }) {
       if (kiffId == null) return false
-      goOn(call.tafId, kiffId)
+      goOn(call.tafId, kiffId, backAfter)
       refresh()
       return true
     }
     applyAnswer(call, answer, signature)
     if (kiffId != null) {
-      goOn(call.tafId, kiffId)
+      goOn(call.tafId, kiffId, backAfter)
       // KIFF is read again for the Card's use and the call's outcome.
       refresh()
     }
@@ -9237,14 +9358,15 @@ class AppModel(
    * and then its reply, as after a message. It is asked to go on now, not when KIFF's alert reaches it
    * (kiff/tafs#206), best effort: the alert and the hold's expiry still continue it. Only a taf's call has a run.
    */
-  private fun goOn(tafId: String, kiffId: String) {
+  private fun goOn(tafId: String, kiffId: String, back: Boolean = false) {
     val cloudId = _state.value.taf(tafId)?.cloudId ?: return
     val generation = accountGeneration
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (tafId to clock())) }
     scope.launch {
       var runEnded: String? = null
+      var asking: bot.tafs.app.kiff.AskingChat? = null
       try {
-        cloud.continueHeld(cloudId, kiffId)
+        asking = cloud.continueHeld(cloudId, kiffId).chat
       } catch (e: CancellationException) {
         throw e
       } catch (e: bot.tafs.app.kiff.CloudError) {
@@ -9261,7 +9383,28 @@ class AppModel(
       }
       readThread(tafId)
       followChat(tafId)
+      // Approved on Needs you: back to the chat that asked, at the request.
+      if (back) backTo(asking, heldBy = cloudId)?.let { goBack(it) }
     }
+  }
+
+  /**
+   * Back to the chat that asked after an approval made on Needs you (design/approve-back-to-chat-mockup): Coach's own chat for
+   * Coach, for someone who may use Coach; else the taf's page on its chat. A taf this phone doesn't list opens nothing, and Needs you
+   * stays. Then "{n} more need you" at that chat's top while others wait.
+   */
+  private suspend fun goBack(chat: bot.tafs.app.kiff.AskingChat) {
+    val s = _state.value
+    if (s.mode != Mode.kiff) return
+    if (chat.taf == COACH_AGENT) {
+      if (!s.mayUseCoach) return
+      openCoachChat(chat.session)
+      open(AppRoute.Coach)
+    } else {
+      if (s.tafs.none { it.cloudId == chat.taf }) return
+      requestOpen(bot.tafs.app.push.AlertPayload.chat(chat.taf))
+    }
+    _moreNeedYou.value = _state.value.needsYouCount.takeIf { it > 0 }
   }
 
   /**
@@ -12181,6 +12324,13 @@ class AppModel(
   }
 
   companion object {
+    /**
+     * The chat an approval goes back to: only the held call's own taf's chat ([heldBy], its id in tafs cloud), or Coach's. Another
+     * taf's chat is never opened, whatever tafs cloud named; none named, none.
+     */
+    fun backTo(chat: bot.tafs.app.kiff.AskingChat?, heldBy: String): bot.tafs.app.kiff.AskingChat? =
+      chat?.takeIf { it.taf == heldBy || it.taf == COACH_AGENT }
+
     /** The purchase confirmation's waits before each read of KIFF's offering, backing off: 6 reads in 52 s. The buy has just read it. */
     val CONFIRM_WAITS_MS = longArrayOf(2_000, 3_000, 5_000, 8_000, 13_000, 21_000)
     /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */

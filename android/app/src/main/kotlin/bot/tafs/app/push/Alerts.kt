@@ -214,9 +214,17 @@ object AlertPayload {
   /** Where a door's knock goes: its taf, on Activity, where its knocks are answered. */
   fun knock(cloudId: String) = "$KNOCK:$cloudId"
 
+  private const val CHAT = "chat"
+
+  /** Where an approval made on Needs you goes back to (design/approve-back-to-chat-mockup): its taf, on its chat. */
+  fun chat(cloudId: String) = "$CHAT:$cloudId"
+
+  /** Whether a destination opens its taf on its chat: going back after an approval does. */
+  fun opensChat(open: String?): Boolean = open?.startsWith("$CHAT:") == true
+
   /** The taf a destination opens, by its id in tafs cloud; null for any other destination. */
   fun tafOf(open: String?): String? =
-    open?.let { o -> listOf("$TAF:", "$KNOCK:", "$GO_BACK:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
+    open?.let { o -> listOf("$TAF:", "$KNOCK:", "$GO_BACK:", "$CHAT:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
 
   /**
    * Where the Wear OS watch's Open on phone goes (docs/watch-wear.md): `tafs://open/needs-you` opens Needs you, and

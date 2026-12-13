@@ -656,7 +656,22 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             signsCard -> {
               Eyebrow(Words.Card.itsCard)
               when {
-                draft != null -> DraftCardsView(draft)
+                draft != null -> {
+                  // With the person's picks, the Cards as KIFF answers them with those picks written in ("You said…" lines included),
+                  // once read for exactly these picks; otherwise the draft as drafted.
+                  val kindKey = bot.tafs.app.model.ToolKinds.pickKey(draft)
+                  val picked = LocalKindPicking.current.let { p -> p.previews[kindKey]?.takeIf { it.first == p.picks[kindKey] }?.second }
+                  DraftCardsView(picked ?: draft)
+                  // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
+                  val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
+                  val picking = LocalKindPicking.current
+                  ToolKindsSection(
+                    kindRows, bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
+                    picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
+                    // The change sheet only while it's on and the draft isn't confirmed: a pick is signed with the confirm.
+                    onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(bot.tafs.app.model.ToolKinds.pickKey(draft), kindRows, action, kind) }) else null,
+                  )
+                }
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
                 state.draftErrors[c.draft] != null -> DraftNotRead(state.draftErrors.getValue(c.draft)) { actions.loadDraft(c.draft) }
                 else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))

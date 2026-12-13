@@ -117,6 +117,11 @@ class VoiceLoudnessTest {
     val source = File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()
     assertTrue(source.contains("loudness.apply(out)"))
     assertTrue(source.contains("speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING)"))
-    assertTrue("no frame written unraised", !source.contains("write(pcm, 0, pcm.size"))
+    // The voice's frames are written raised, and only to the voice's player. The one raw write is the cues' own static player
+    // (cueTrack): the call's tone and taps play as made, never through the voice's loudness (docs/voice.md).
+    assertTrue("no frame written unraised", !source.contains("speaker()?.write(pcm"))
+    assertEquals(1, Regex("""write\(pcm, 0, pcm\.size""").findAll(source).count())
+    val cue = source.substringAfter("private fun cueTrack(pcm: ByteArray)").substringBefore("override fun flush()")
+    assertTrue("the raw write is the cues' player's", cue.contains("t.write(pcm, 0, pcm.size)"))
   }
 }
