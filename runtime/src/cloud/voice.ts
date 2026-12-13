@@ -419,15 +419,19 @@ export async function withdrawVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, la
 }
 
 /**
- * POST /v1/me/voice/end: the person ends their own open call from the app, whatever the relay knows. The app's End
+ * POST /v1/me/voice/end {call?}: the person ends their own open call from the app, whatever the relay knows. The app's End
  * closes its socket and the relay posts the end; but an app that left with the call on (its Live Activity running)
  * and came back can have no socket the relay still hears, so that end never came, and the account's call stayed open
  * ("A voice call is already open on this account") until its hold ran out. Only the person's own call: another's is
- * never ended here. The relay's next check finds it ended and closes the voice. Answers whether one was ended.
+ * never ended here. `call`, the id the start answered, ends only that call: an End sent late, after the person has
+ * started another, can't close the new one. An app that sends none (Android 188) ends the open call they started.
+ * The relay's next check finds it ended and closes the voice. Answers whether one was ended.
  */
-export async function endOwnVoiceCall(deps: VoiceDeps, me: KIFFIdentity, now: Date): Promise<{ ended: boolean }> {
+export async function endOwnVoiceCall(deps: VoiceDeps, me: KIFFIdentity, body: Record<string, unknown>, now: Date): Promise<{ ended: boolean }> {
+  if (body.call !== undefined && (typeof body.call !== "string" || !body.call)) throw new VoiceRefusal(400, "voice_end_invalid", "call is the id the call's start answered");
   const open = (await deps.store.get(keys.open(me.tenantID))) as OpenCall | undefined;
   if (!open || open.subject !== me.subject) return { ended: false };
+  if (body.call !== undefined && body.call !== open.call) return { ended: false };
   await endRecord(deps, me.tenantID, open.call, "hangup", undefined, now);
   console.log(JSON.stringify({ event: "voice_ended_by_person" }));
   return { ended: true };

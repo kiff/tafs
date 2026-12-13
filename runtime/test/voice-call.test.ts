@@ -498,6 +498,31 @@ describe("starting a voice call", () => {
     }
   });
 
+  // An End sent late, after the person hung up and tapped Talk again, names the call it ends: it never closes the new one.
+  it("ends only the call its End names, so a late End can't close the person's next call; an End naming none still ends theirs", async () => {
+    const w = world();
+    await w.allow();
+    const first = await w.open();
+    // Her End for the first call lands: it ends that call.
+    expect((await w.call("POST", "/v1/me/voice/end", { token: "ana", body: { call: first.call } })).body).toEqual({ ended: true });
+    expect(await w.store.get(`t_acme#voice-call#${first.call}`)).toMatchObject({ state: "ended", reason: "hangup" });
+    // She taps Talk again; the new call opens.
+    w.later(VOICE.ticketMs);
+    const next = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(next.status).toBe(200);
+    const second = String(next.body.call);
+    // A late copy of the first End, naming the first call, ends nothing: the new call stays open.
+    expect((await w.call("POST", "/v1/me/voice/end", { token: "ana", body: { call: first.call } })).body).toEqual({ ended: false });
+    expect(await w.store.get(`t_acme#voice-call#${second}`)).not.toMatchObject({ state: "ended" });
+    expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: second });
+    // A call that isn't an id is refused, and ends nothing.
+    expect((await w.call("POST", "/v1/me/voice/end", { token: "ana", body: { call: 7 } })).status).toBe(400);
+    expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: second });
+    // An app that names no call (Android 188) ends the open call she started, as before.
+    expect((await w.call("POST", "/v1/me/voice/end", { token: "ana" })).body).toEqual({ ended: true });
+    expect(await w.store.get(`t_acme#voice-call#${second}`)).toMatchObject({ state: "ended", reason: "hangup" });
+  });
+
   // The relay gave up on a redeem that answered late, or crashed after it: the call opened, and nothing checks or ends it.
   it("ends an open call the relay stopped checking at the next start, two checks' time on, at the seconds counted", async () => {
     const w = world();
