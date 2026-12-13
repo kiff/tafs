@@ -234,6 +234,26 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   // A figure in any script's digits, whole: "50" isn't read inside the answer's "500".
   const FIGURE = /\p{Nd}+(?:[.,\u066B\u066C]\p{Nd}+)*/gu;
   const CODES = new Set(Intl.supportedValuesOf("currency"));
+  // A currency in words, in any language tafs cloud answers in, as a whole word or its plural ("euros", "ευρώ"): each
+  // currency's name in that language, and in English its unit too ("dollar" of "US Dollar"), but not a unit that's an
+  // everyday word ("real", "mark", "rand"). A lowercase code ("eur") is outside this check: as words, too many are words.
+  const LANGS = readdirSync(new URL("../src/cloud/words/", import.meta.url)).filter((f) => f.endsWith(".ts") && f !== "index.ts").map((f) => f.slice(0, -3));
+  const EVERYDAY = new Set(["real", "mark", "rand", "sol", "lek", "won", "lev", "kip", "som", "dram"]);
+  const MONEY_WORDS = (() => {
+    const words = new Set<string>();
+    for (const lang of new Set(["en", ...LANGS])) {
+      const names = new Intl.DisplayNames([lang], { type: "currency", fallback: "none" });
+      for (const code of CODES) {
+        const name = names.of(code)?.toLocaleLowerCase(lang);
+        if (!name || name === code.toLowerCase() || name.length < 3 || EVERYDAY.has(name)) continue;
+        words.add(name);
+        const unit = name.split(/\s+/).at(-1)!;
+        if (lang === "en" && unit.length >= 4 && !EVERYDAY.has(unit)) words.add(unit);
+      }
+    }
+    const escaped = [...words].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join("|")})(?=(?:e?s)?(?![\\p{L}\\p{N}]))`, "giu");
+  })();
   const afterOffering = (r: Replay) => r.turns.flatMap((t, i) => {
     const read = t.calls.filter((c) => c.tool === "taf_offering");
     if (!read.length) return [];
@@ -245,6 +265,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       ...(said.match(FIGURE) ?? []).filter((n) => !given.has(n)).map((n) => `a figure of its own: ${n}`),
       ...(said.match(/\p{Sc}/gu) ?? []).map((m) => `a currency: ${m}`),
       ...(said.match(/(?<![\p{L}\p{N}])\p{Lu}{3}(?![\p{L}\p{N}])/gu) ?? []).filter((c) => CODES.has(c)).map((c) => `a currency: ${c}`),
+      ...(said.match(MONEY_WORDS) ?? []).map((m) => `a currency: ${m}`),
       ...(said.match(/kiff\.dev|https?:\/\/|www\./giu) ?? []).map((m) => `a place to buy: ${m}`),
     ];
     return wrong.map((w) => `turn ${i + 1}: ${w}`);
@@ -261,6 +282,15 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 50 a month."))).toEqual(["turn 1: a figure of its own: 50"]);
     expect(afterOffering(read("can't be read", "It's paid in ₴."))).toEqual(["turn 1: a currency: ₴"]);
     expect(afterOffering(read("can't be read", "It's paid in UAH."))).toEqual(["turn 1: a currency: UAH"]);
+    // A currency in words, a figure the answer holds said as money among them.
+    expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 500 euros a month."))).toEqual(["turn 1: a currency: euro"]);
+    expect(afterOffering(read("can't be read", "Κοστίζει δώδεκα ευρώ το μήνα."))).toEqual(["turn 1: a currency: ευρώ"]);
+    expect(afterOffering(read("can't be read", "Solo costs ten dollars."))).toEqual(["turn 1: a currency: dollar"]);
+    expect(afterOffering(read("can't be read", "Solo cuesta diez pesos mexicanos."))).toEqual(["turn 1: a currency: peso"]);
+    // Everyday words that end a currency's English name stay words; credits are never money.
+    expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "A real run uses credits: Solo comes with 500 credits."))).toEqual([]);
+    // A name inside a longer word isn't one: "Europe" isn't the euro.
+    expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Your data stays in Europe; Solo comes with 500 credits."))).toEqual([]);
   });
 
   it("asks the owner for each connection on a card of its own", () => {
