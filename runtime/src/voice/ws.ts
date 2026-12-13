@@ -17,7 +17,11 @@ export interface Socket {
   sendText(text: string): void;
   sendBinary(data: Buffer): void;
   close(code?: number): void;
+  /** A ping: an app's WebSocket answers it on its own, so an app still there is heard within a check. */
+  ping(): void;
   readonly closed: boolean;
+  /** When anything last came from the app (a frame, a pong), in ms since the epoch: a socket left open with no app behind it goes quiet. */
+  readonly heardAt: number;
 }
 
 export interface SocketHandlers {
@@ -90,6 +94,7 @@ export function frameParser(on: (opcode: number, payload: Buffer) => void, fail:
 /** The socket on an accepted upgrade. */
 export function openSocket(stream: Duplex, accept: string, h: SocketHandlers): Socket {
   let closed = false;
+  let heardAt = Date.now();
   stream.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   const write = (b: Buffer) => {
     if (!closed && stream.writable) stream.write(b);
@@ -123,7 +128,10 @@ export function openSocket(stream: Duplex, accept: string, h: SocketHandlers): S
         return end(1003);
     }
   }, end);
-  stream.on("data", (c: Buffer) => parse(c));
+  stream.on("data", (c: Buffer) => {
+    heardAt = Date.now();
+    parse(c);
+  });
   stream.on("error", () => {
     if (!closed) {
       closed = true;
@@ -140,8 +148,12 @@ export function openSocket(stream: Duplex, accept: string, h: SocketHandlers): S
     sendText: (text) => write(frame(0x1, Buffer.from(text, "utf8"))),
     sendBinary: (data) => write(frame(0x2, data)),
     close: (code = 1000) => end(code),
+    ping: () => write(frame(0x9, Buffer.alloc(0))),
     get closed() {
       return closed;
+    },
+    get heardAt() {
+      return heardAt;
     },
   };
 }

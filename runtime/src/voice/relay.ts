@@ -42,6 +42,11 @@ export function audioFrames(pcm: Buffer): Buffer[] {
 }
 /** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
 export const NO_ACK_MS = 30_000;
+/**
+ * An app that has sent nothing, not even a ping's answer, for this long is gone (an app left with the call on, a dropped
+ * network, a socket that never closed): the call ends, counted only to when the app was last heard. Two checks' time.
+ */
+export const APP_QUIET_MS = 30_000;
 
 /** The voice's facts (the call's length, the credits' minutes left) are renewed at most this often. */
 export const FACTS_EVERY_MS = 60_000;
@@ -115,7 +120,7 @@ export interface RelayDeps {
   /** Codes and counts only. */
   log?(fields: Record<string, string | number>): void;
   /** Tests only: shorter waits. */
-  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number; upstreamMs?: number };
+  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number; appQuietMs?: number; upstreamMs?: number };
 }
 
 /** Voice Live over Node's own WebSocket client; the token goes in a header, never in the URL. */
@@ -191,6 +196,8 @@ export class RelayCall {
   private endTimer?: NodeJS.Timeout;
   /** The call's hold, in seconds from its open: the first hold's, then as each check says (an extend makes it longer). */
   private holdSeconds = 0;
+  /** The time between checks, in ms, set at the call's open. */
+  private checkEvery = 15_000;
   private factsAt = Date.now();
   private ended = false;
   private hello = false;
@@ -223,6 +230,15 @@ export class RelayCall {
   }
   private seconds(): number {
     return this.openedAt ? Math.min(this.holdSeconds, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
+  }
+  /**
+   * The seconds to report: the call's, but once the app has missed a ping (nothing from it for a check's time), only up to
+   * when it was last heard, so a call whose app is gone isn't counted, or charged, past it.
+   */
+  private counted(): number {
+    const seconds = this.seconds();
+    if (!this.openedAt || Date.now() - this.app.heardAt < this.checkEvery) return seconds;
+    return Math.min(seconds, Math.max(0, Math.ceil((this.app.heardAt - this.openedAt) / 1000)));
   }
 
   onFrame(f: Frame): void {
@@ -339,7 +355,8 @@ export class RelayCall {
     // The call lasts while its hold does: each check sets how long that is now (an extend makes it longer).
     this.holdSeconds = call.max_seconds;
     this.until(call.max_seconds, call.max_reason);
-    this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
+    this.checkEvery = this.d.timing?.checkMs ?? call.check_every_seconds * 1000;
+    this.timers.push(setInterval(() => void this.check(), this.checkEvery));
     this.log({ event: "open", max_seconds: call.max_seconds });
     if (this.muted) this.engine.appMute(true);
     await this.engine.start();
@@ -361,11 +378,17 @@ export class RelayCall {
 
   private async check() {
     if (this.ended || !this.link) return;
+    // An app that stopped answering ends the call, counted to when it was last heard (counted).
+    if (Date.now() - this.app.heardAt >= (this.d.timing?.appQuietMs ?? APP_QUIET_MS)) {
+      this.log({ event: "app_quiet" });
+      return void this.end("error");
+    }
+    this.app.ping();
     // A check still on its way (one that hangs) isn't sent again; the call ends once 30 s pass with no acknowledgement.
     if (this.checking) return void (this.unacknowledged() && this.end("error"));
     this.checking = true;
     try {
-      const seconds = this.seconds();
+      const seconds = this.counted();
       const answer = await this.link.check(seconds);
       const { more, credits_per_minute } = answer;
       this.ackedAt = Date.now();
@@ -414,7 +437,7 @@ export class RelayCall {
     this.timers.forEach((t) => clearTimeout(t));
     this.ready();
     this.engine?.close();
-    const seconds = this.seconds();
+    const seconds = this.counted();
     this.toApp({ type: "ended", reason });
     this.app.close(1000);
     try {
