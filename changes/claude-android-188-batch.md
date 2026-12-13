@@ -1,0 +1,1 @@
+- Android releases: a merge that raises the watch's version now commits the watch build to Play's Wear OS internal track on the console read before the merge, as the phone's release does, instead of waiting for a run by hand.
