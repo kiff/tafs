@@ -11530,7 +11530,13 @@ final class AppModel: ObservableObject {
             if let grant = grants.first(where: { $0.id == p.grant }), grant.request.browser?.driver == "extension" {
                 guard grant.digestMatches, grant.digest == p.body.digest else { throw PlanqueClient.PlanqueError.digestMismatch }
                 let signer = self.signer
-                body.chromeSitesSig = try ChromePairing.sitesSignature(of: grant.request.browser, grant: grant.id) { try signer.signApprovalConfirmed($0) }
+                if grant.asksFullScope {
+                    // The whole web in the owner's Chrome: approved only with the full scope, v2 over the named sites.
+                    body.chromeSitesSig = try ChromePairing.fullSignature(of: grant) { try signer.signApprovalConfirmed($0) }
+                    body.chromeScope = "full"
+                } else {
+                    body.chromeSitesSig = try ChromePairing.sitesSignature(of: grant.request.browser, grant: grant.id) { try signer.signApprovalConfirmed($0) }
+                }
             }
             let approved = try await planque.approve(grantID: p.grant, body: body)
             return try await connectedAfter(approved, grantID: p.grant, tenant: tenant, gen: gen)

@@ -186,6 +186,16 @@ enum ChromePairing {
         return try rawSignature(fromDER: try sign(try sitesBytes(chromeID: chrome, grant: grant, sites: sites)))
     }
 
+    /// The v2 signature `chrome_sites_sig` carries when the owner approves a grant with the full scope: over
+    /// `{chrome_id, grant, scope: "full", sites}`, the named sites planque lists (`chrome_named`) with their kinds, signed with
+    /// the approval key under the Face ID of the approval, as raw r‖s. Nil for a grant that doesn't ask for the full scope.
+    static func fullSignature(of grant: PlanqueClient.Grant, sign: (Data) throws -> String) throws -> String? {
+        guard grant.asksFullScope else { return nil }
+        guard let chrome = grant.request.browser?.chrome, !chrome.isEmpty else { throw PlanqueClient.PlanqueError.digestMismatch }
+        let named = (grant.chromeNamed ?? []).map { NamedSite(site: $0.site, acts: $0.acts) }
+        return try rawSignature(fromDER: try sign(try fullSitesBytes(chromeID: chrome, grant: grant.id, sites: named)))
+    }
+
     /// The bytes the phone signs for `PUT …/grants/{grant}/chrome`: `{chrome_id, grant, sites}` for the Chrome the connection moves
     /// **to**, over the sites it already has (the ones the owner approved), signed with the approval key under a Face ID and sent
     /// as raw r‖s (`rawSignature(fromDER:)`). Refused when there is no Chrome or no sites: nothing is signed over an open list.
