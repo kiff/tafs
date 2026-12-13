@@ -18,8 +18,11 @@ struct ToolKindRow: Equatable, Identifiable {
     /// The kind the Card signs: the grant's own, else the tool's class.
     let kind: ToolKind
     let toolClass: ToolKind
-    /// The floor is the class: nothing reviewed or marked lets it be less strict.
-    let known: Bool
+    /// How sure KIFF is of the kind: known only when KIFF says review covers the tool (`kind_known`), guessed when its floor
+    /// is below its class (KIFF guessed from the name and lets the person lower it a step), else unmarked: a floor at the
+    /// class alone doesn't say anything was reviewed (a name-guessed write, a tool held as unknown).
+    let sureness: Sureness
+    enum Sureness: Equatable { case known, guessed, unmarked }
     /// The kinds the person may pick for it, least strict first: from the floor up, never into money unless it is money.
     let choices: [ToolKind]
     var id: String { action }
@@ -37,7 +40,8 @@ enum ToolKinds {
                 let kind = g.kind.flatMap(ToolKind.init(rawValue:)) ?? cls
                 let floor = g.kindFloor.flatMap(ToolKind.init(rawValue:)) ?? cls
                 let title = (g.title?.isEmpty == false ? g.title : nil) ?? g.action
-                rows.append(ToolKindRow(action: g.action, title: title, kind: kind, toolClass: cls, known: floor >= cls,
+                let sureness: ToolKindRow.Sureness = g.kindKnown ? .known : (floor < cls ? .guessed : .unmarked)
+                rows.append(ToolKindRow(action: g.action, title: title, kind: kind, toolClass: cls, sureness: sureness,
                                         choices: choices(floor: floor, toolClass: cls)))
             }
         }

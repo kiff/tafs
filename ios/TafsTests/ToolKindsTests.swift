@@ -21,14 +21,20 @@ final class ToolKindsTests: XCTestCase {
         """))
         XCTAssertEqual(rows.map(\.action), ["gmail.list", "gmail.label", "gmail.draft", "shop.refund", "gmail.trash"], "a grant with no class isn't drawn")
         let label = try XCTUnwrap(rows.first { $0.action == "gmail.label" })
-        XCTAssertFalse(label.known, "its floor is below its class: guessed")
+        XCTAssertEqual(label.sureness, .guessed, "its floor is below its class: guessed")
         XCTAssertEqual(label.choices, [.write, .irreversible, .delete], "one step less strict, or stricter; never a read")
         let draft = try XCTUnwrap(rows.first { $0.action == "gmail.draft" })
-        XCTAssertTrue(draft.known)
+        XCTAssertEqual(draft.sureness, .unmarked, "a floor at the class alone says nothing was reviewed")
         XCTAssertEqual(draft.choices, [.write, .irreversible, .delete], "only stricter")
         XCTAssertEqual(rows.first { $0.action == "shop.refund" }?.choices, [.money], "money stays money")
         XCTAssertEqual(rows.first { $0.action == "gmail.trash" }?.kind, .delete, "the Card's own kind")
         XCTAssertEqual(ToolKinds.groups(rows).map(\.kind), [.read, .write, .irreversible, .delete, .money])
+    }
+
+    /// Known only on KIFF's own word (`kind_known: true`); anything else isn't.
+    func testKnownOnlyWhenKIFFSaysReviewCoversTheTool() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"a.r","tool_class":"write","kind_floor":"write","kind_known":true},{"action":"a.s","tool_class":"write","kind_floor":"write","kind_known":"yes"},{"action":"a.t","tool_class":"irreversible","kind_floor":"write","kind_known":false}"#))
+        XCTAssertEqual(rows.map(\.sureness), [.known, .unmarked, .guessed])
     }
 
     func testAKindOfAnotherShapeIsNoneNeverTheDraft() throws {

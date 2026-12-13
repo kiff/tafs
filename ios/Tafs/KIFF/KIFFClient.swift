@@ -1666,6 +1666,16 @@ final class KIFFClient {
             var kindText: Loose?
             var toolClassText: Loose?
             var kindFloorText: Loose?
+            /// Whether review says what the tool does (`kind_known`: a reviewed row or profile, a control-host tool, the app's
+            /// destructive mark). Only `true` is known; anything else, or nothing, isn't.
+            var kindKnownFlag: LooseBool?
+            var kindKnown: Bool { kindKnownFlag?.value == true }
+            /// A boolean, or nothing when it's of another shape.
+            struct LooseBool: Decodable, Equatable {
+                let value: Bool?
+                init(_ value: Bool?) { self.value = value }
+                init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
+            }
             var kind: String? { kindText?.value }
             var toolClass: String? { toolClassText?.value }
             var kindFloor: String? { kindFloorText?.value }
@@ -1680,7 +1690,7 @@ final class KIFFClient {
             }
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
-                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor"
+                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known"
             }
         }
         struct Aggregate: Decodable, Equatable {

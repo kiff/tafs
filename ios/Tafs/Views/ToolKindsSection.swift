@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// "What this taf may do", by kind (design/coach-tool-kinds.md §2): reads, changes, can't be undone, deletes and money, each
-/// with how it runs, and each tool marked known or guessed. A tap on a mark says why, in KIFF's terms. Nothing here changes
+/// with how it runs. A tool is marked ? guessed where KIFF's floor is below its class, and ✓ known only where KIFF says review
+/// covers it (`kind_known`); others are unmarked. A tap on a mark says why, in KIFF's terms. Hands-out tools aren't drawn
+/// apart yet: KIFF serves no mark for them on a drafted grant, so they sit under their class. Nothing here changes
 /// the Card: a kind is changed only on the sheet that signs it (the signing half, after the route is settled).
 struct ToolKindsSection: View {
     let rows: [ToolKindRow]
@@ -23,14 +25,21 @@ struct ToolKindsSection: View {
                                 HStack {
                                     Text(row.title).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.ink)
                                     Spacer()
-                                    Text(row.known ? "✓ " + Words.MayDo.Kind.known : "? " + Words.MayDo.Kind.guessed)
-                                        .scaledFont(12, relativeTo: .caption).foregroundColor(row.known ? Theme.ok : Theme.amber)
+                                    switch row.sureness {
+                                    case .known:
+                                        Text("✓ " + Words.MayDo.Kind.known).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ok)
+                                    case .guessed:
+                                        Text("? " + Words.MayDo.Kind.guessed).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.amber)
+                                    case .unmarked:
+                                        EmptyView()
+                                    }
                                 }
                             }
                             .buttonStyle(.plain)
+                            .disabled(row.sureness == .unmarked)
                             .accessibilityIdentifier("kinds.row.\(row.action)")
-                            if explained == row.action {
-                                Text(row.known ? Words.MayDo.Kind.knownWhy(app: app) : Words.MayDo.Kind.guessedWhy)
+                            if explained == row.action, row.sureness != .unmarked {
+                                Text(row.sureness == .known ? Words.MayDo.Kind.knownWhy(app: app) : Words.MayDo.Kind.guessedWhy)
                                     .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
