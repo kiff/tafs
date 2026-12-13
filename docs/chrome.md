@@ -1280,10 +1280,12 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   next step; one that sends after that step has started sends under that step, as any page does. **A site's service
   worker serves it in every tab:** the held fence keeps the workers' rule only while the person has no other tab on those
   sites (none when the act ends, and none they go to while it holds). Once they do, the rule comes down, since it would stop
-  their own sends too: a worker's send to the run's sites or a payment host in the held window isn't stopped, but it's
-  seen, and the next step answers `sent_data` as for any late send (and so does one the person's own tab made then). Tabs
-  that can't be listed count as theirs. A page's script that sends in the very moment of the person's first key (not a
-  form's submit, which waits, above) can still meet the fence: stopped, and theirs, never the act's.
+  their own sends too. Any open tab on those sites that isn't the run's counts, an earlier run's tab given back on Chrome's
+  block page included (the extension reads it at the address it failed to load). A worker's send to the run's sites or a
+  payment host in the held window isn't stopped, but it's seen, and the next step answers `sent_data` as for any late send
+  (and so does one the person's own tab made then). Tabs that can't be listed count as theirs. A page's script that sends in
+  the very moment of the person's first key (not a form's submit, which waits, above) can still meet the fence: stopped, and
+  theirs, never the act's.
 
 ## Masking
 

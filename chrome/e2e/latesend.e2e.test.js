@@ -160,8 +160,9 @@ for (const [how, theirs, reaches] of [
   test(`a service worker's post two seconds after a click, ${how}, and the next step answers sent_data`, { skip }, async () => {
     const run = newRun("worker" + (theirs ? "-theirs" : ""));
     const url = h.sites.url("shop.test", "/worker?case=" + (theirs ? "theirs" : "kept"));
-    // Earlier runs' tabs on the shop count as tabs on the site: none is left before this run opens.
-    for (const p of h.context.pages()) if (p.url().includes("shop.test")) await p.close();
+    // Earlier runs' tabs on the shop count as tabs on the site: none is left before this run opens. A tab on Chrome's block page
+    // counts too: Playwright reads it as chrome-error://, but the extension's tabs.query gives the address it failed to load.
+    for (const p of h.context.pages()) if (p.url().includes("shop.test") || p.url().startsWith("chrome-error:")) await p.close();
     const o = await send({ op: "open", run, url });
     assert.equal(o.ok, true, JSON.stringify(o.error));
     const tab = tabAt(h, url);
