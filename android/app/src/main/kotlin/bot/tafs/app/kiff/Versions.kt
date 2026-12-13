@@ -256,11 +256,14 @@ data class DraftGrant(
   @SerialName("kind") val kindValue: JsonElement? = null,
   @SerialName("kind_floor") val kindFloorValue: JsonElement? = null,
   @SerialName("kind_known") val kindKnownValue: JsonElement? = null,
+  /** KIFF doesn't know what the tool does (`ToolClass.Unknown`): display only, never a decision on the phone. */
+  @SerialName("kind_unknown") val kindUnknownValue: JsonElement? = null,
 ) {
   val toolClass: String? get() = text(toolClassValue)
   val kind: String? get() = text(kindValue)
   val kindFloor: String? get() = text(kindFloorValue)
   val kindKnown: Boolean get() = (kindKnownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+  val kindUnknown: Boolean get() = (kindUnknownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   private fun text(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
 
   /** Its openings as comparable text, each a canonical JSON object, in order. */

@@ -90,7 +90,28 @@ class ToolKindsTest {
     assertTrue(coach.contains("val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))
     // The change sheet only while its switch is on and the draft isn't confirmed; the picks come from the model.
     assertTrue(coach.contains("onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true)"))
-    assertTrue(coach.contains("picks = picking.picks[draft.id].orEmpty()"))
+    assertTrue(coach.contains("picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty()"))
+  }
+
+  @Test fun notKnownIsKiffsWordAndOnlyOnAReadFloor() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},""" +
+        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind_unknown":"true"},""" +
+        """{"action":"floorOnly","tool_class":"irreversible","kind_floor":"read"},""" +
+        """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true}""",
+    ))
+    assertEquals(listOf("details"), rows.filter { it.notKnown }.map { it.action })
+    assertTrue("a quoted true isn't KIFF's word", !rows.single { it.action == "quoted" }.unknown)
+  }
+
+  @Test fun aPickKeepsItsRowWhereKiffPutItAndAChangedCardAsksAgain() {
+    val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
+    assertTrue(section.contains("ToolKinds.groups(rows).forEach"))
+    assertTrue("never grouped by the pick", !section.contains("groups(shown)") && !section.contains("withPicks"))
+    assertTrue("no check mark on the person's word", !section.contains("\"✓ \" + Words.MayDo.Kind.youSaidReads"))
+    val v1 = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "3")
+    assertEquals("d1@3", ToolKinds.pickKey(v1))
+    assertTrue(ToolKinds.pickKey(v1) != ToolKinds.pickKey(v1.copy(version = "4")))
   }
 
   @Test fun theSheetStaysOffUntilTheConfirmSignsThePicks() {

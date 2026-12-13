@@ -45,16 +45,17 @@ fun ToolKindsSection(
 ) {
   if (rows.isEmpty()) return
   var open by rememberSaveable { mutableStateOf<String?>(null) }
-  val shown = ToolKinds.withPicks(rows, picks)
   Column(Modifier.padding(top = 6.dp).testTag("approval.kinds"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Eyebrow(Words.Taf.App.whatItMayDo)
-    ToolKinds.groups(shown).forEach { (kind, these) ->
+    // Grouped by the drafted kind: a tool the person says only reads stays where KIFF put it, with its mark, never under "Reads ·
+    // always allowed" (it runs on its own only within the Card's count).
+    ToolKinds.groups(rows).forEach { (kind, these) ->
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(kind), style = scaled(13, FontWeight.SemiBold, Theme.ink))
         these.forEach { row ->
-          val drafted = rows.first { it.action == row.action }
+          val drafted = row
           val changeable = onPick != null && drafted.choices.size > 1
-          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.readFloor
+          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
               .then(if (opens) Modifier.tapping { open = if (open == row.action) null else row.action } else Modifier)
@@ -65,7 +66,7 @@ fun ToolKindsSection(
             when {
               picks[row.action] == ToolKind.read && drafted.readFloor -> Text(Words.MayDo.Kind.youSaidReads, style = scaled(12, color = Theme.blue))
               picks[row.action] != null -> Text(Words.MayDo.Kind.youChanged, style = scaled(12, color = Theme.blue))
-              drafted.readFloor -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
+              drafted.notKnown -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
               row.sureness == ToolKindRow.Sureness.known -> Text("✓ " + Words.MayDo.Kind.known, style = scaled(12, color = Theme.ok))
               row.sureness == ToolKindRow.Sureness.guessed -> Text("? " + Words.MayDo.Kind.guessed, style = scaled(12, color = Theme.amberText))
               else -> Unit
@@ -73,7 +74,7 @@ fun ToolKindsSection(
           }
           if (open == row.action && opens) {
             val why = when {
-              drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)
+              drafted.notKnown -> Words.MayDo.Kind.unknownWhy(app)
               row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
               row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
               else -> null
@@ -83,7 +84,7 @@ fun ToolKindsSection(
             if (changeable) {
               drafted.choices.forEach { k ->
                 val label = if (k == ToolKind.read && drafted.readFloor) Words.MayDo.Kind.sayReads else ToolKinds.name(k)
-                val chosen = row.kind == k
+                val chosen = (picks[row.action] ?: row.kind) == k
                 Text(
                   (if (chosen) "● " else "○ ") + label,
                   style = scaled(13, if (chosen) FontWeight.SemiBold else FontWeight.Normal, Theme.ink),

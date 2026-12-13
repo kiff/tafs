@@ -22,6 +22,8 @@ data class ToolKindRow(
   val toolClass: ToolKind,
   val sureness: Sureness,
   val choices: List<ToolKind>,
+  /** KIFF says it doesn't know what the tool does (`kind_unknown`). */
+  val unknown: Boolean = false,
 ) {
   /**
    * Known only when KIFF says review covers the tool (`kind_known`); guessed when its floor is below its class (KIFF guessed from
@@ -31,6 +33,9 @@ data class ToolKindRow(
 
   /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
   val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
+
+  /** "not known" is drawn only where KIFF says so and the person may say it only reads, the one case its words cover now. */
+  val notKnown: Boolean get() = unknown && readFloor
 }
 
 /**
@@ -52,6 +57,9 @@ data class KindPicking(
  * the floor, and checks them again at issue and on every call. As the iPhone's `ToolKinds`.
  */
 object ToolKinds {
+  /** The key a draft's picks are kept by: its id and version, so a changed Card asks again. */
+  fun pickKey(draft: bot.tafs.app.kiff.AgentDraft): String = draft.id + "@" + draft.version
+
   /** Every grant KIFF shows a class for, in the drafted Cards' order, each action once. A grant with no class isn't drawn. */
   fun rows(cards: List<DraftCard>): List<ToolKindRow> {
     val seen = mutableSetOf<String>()
@@ -66,7 +74,7 @@ object ToolKinds {
         floor < cls -> ToolKindRow.Sureness.guessed
         else -> ToolKindRow.Sureness.unmarked
       }
-      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls))
+      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls), g.kindUnknown)
     }
     return rows
   }
@@ -92,7 +100,7 @@ object ToolKinds {
     return if (kind == row.kind) picks - action else picks + (action to kind)
   }
 
-  /** The rows as the person sees them now: each picked kind in place of the drafted one, grouped by it on the screen. */
+  /** The rows with each picked kind in place of the drafted one (what the confirm would carry); the screen still groups by the drafted kind. */
   fun withPicks(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<ToolKindRow> =
     rows.map { r -> picks[r.action]?.takeIf { it in r.choices }?.let { r.copy(kind = it) } ?: r }
 

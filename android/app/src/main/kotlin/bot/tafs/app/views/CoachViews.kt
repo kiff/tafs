@@ -663,9 +663,9 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   val picking = LocalKindPicking.current
                   ToolKindsSection(
                     kindRows, bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
-                    picks = picking.picks[draft.id].orEmpty(),
+                    picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
                     // The change sheet only while it's on and the draft isn't confirmed: a pick is signed with the confirm.
-                    onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(draft.id, kindRows, action, kind) }) else null,
+                    onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(bot.tafs.app.model.ToolKinds.pickKey(draft), kindRows, action, kind) }) else null,
                   )
                 }
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
