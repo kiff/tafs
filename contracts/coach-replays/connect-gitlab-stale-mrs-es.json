@@ -25,7 +25,7 @@
       ]
     },
     {
-      "text": "Necesita GitLab para leer las merge requests. Aquí tienes la conexión para aprobar.",
+      "text": "Aún no puedo saber cuántos créditos usará. Tras su primera semana, verás lo que usa de verdad. Necesita GitLab para leer las merge requests. Aquí tienes la conexión para aprobar.",
       "calls": [
         {
           "tool": "planque",
