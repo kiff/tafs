@@ -1,0 +1,70 @@
+package bot.tafs.wear
+
+import bot.tafs.watchlink.TafLine
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The Talk tile (docs/watch-wear.md): up to four names, kept only while the watch is unlocked, forgotten on lock, with no screen lock
+ * and at sign-out, and drawn again as the watch locks; a tap calls only after checking the lock and the taf again (qa-kiff's
+ * conditions for the tile, 13 Dec).
+ */
+class TalkTileTest {
+  private class Memory : TalkTileNames.Store {
+    var kept: List<TalkTileNames.Named>? = null
+    override fun read() = kept
+    override fun write(names: List<TalkTileNames.Named>) { kept = names }
+    override fun clear() { kept = null }
+  }
+
+  private fun taf(id: String, halted: Boolean = false) = TafLine(tafId = id, name = "Taf $id", state = "Ready", halted = halted)
+
+  @Test fun unlockedItKeepsUpToFourIdsAndNamesAndNothingElse() {
+    val memory = Memory()
+    TalkTileNames(memory).saw(listOf(taf("a"), taf("b"), taf("c"), taf("d"), taf("e")), unlocked = true)
+    assertEquals(listOf("a", "b", "c", "d"), memory.kept!!.map { it.tafId })
+    assertEquals("Taf a", memory.kept!![0].name)
+    assertEquals(listOf("a", "b", "c", "d"), TalkTileNames(memory).shown(unlocked = true).map { it.tafId })
+  }
+
+  @Test fun lockedOrWithNoScreenLockNothingIsKeptAndWhatWasIsForgotten() {
+    val memory = Memory().apply { kept = listOf(TalkTileNames.Named("a", "Taf a")) }
+    TalkTileNames(memory).saw(listOf(taf("b")), unlocked = false)
+    assertNull("no write while locked or with no screen lock, and what was kept goes", memory.kept)
+    memory.kept = listOf(TalkTileNames.Named("a", "Taf a"))
+    assertEquals(emptyList<TalkTileNames.Named>(), TalkTileNames(memory).shown(unlocked = false))
+    assertNull("the next tile drawn while locked forgets the names", memory.kept)
+  }
+
+  @Test fun signingOutForgetsThem() {
+    val memory = Memory().apply { kept = listOf(TalkTileNames.Named("a", "Taf a")) }
+    TalkTileNames(memory).signedOut()
+    assertNull(memory.kept)
+  }
+
+  @Test fun aTapCallsOnlyUnlockedForATafStillListedAndNotHalted() {
+    val tafs = listOf(taf("a"), taf("h", halted = true))
+    assertTrue(TalkTile.mayCall("a", tafs, unlocked = true))
+    assertFalse("locked", TalkTile.mayCall("a", tafs, unlocked = false))
+    assertFalse("halted", TalkTile.mayCall("h", tafs, unlocked = true))
+    assertFalse("gone from this account", TalkTile.mayCall("x", tafs, unlocked = true))
+  }
+
+  @Test fun theLockClearsTheNamesAndDrawsTheTileAgainInOneStep() {
+    val service = File("src/main/kotlin/bot/tafs/wear/TalkTileService.kt").readText()
+    val locked = service.substringAfter("fun locked(").substringBefore("\n    }\n")
+    assertTrue(locked.contains("shown(unlocked = false)") && locked.contains("update(context)"))
+    val app = File("src/main/kotlin/bot/tafs/wear/WatchApplication.kt").readText()
+    assertTrue(app.contains("if (!TalkTileService.unlocked(context)) TalkTileService.locked(context)"))
+    assertTrue(app.contains("Intent.ACTION_SCREEN_OFF"))
+    // Each tile request checks the lock itself, so a tile asked for while locked draws no name.
+    assertTrue(service.contains("layout(names.shown(open), open)"))
+    val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
+    assertTrue(watch.contains("talkTile.signedOut()"))
+    assertTrue("the tap is checked again, never trusted from the tile", watch.contains("if (TalkTile.mayCall(id, tileTafs, TalkTileService.unlocked(this@WatchActivity))) callTaf(id)"))
+  }
+}

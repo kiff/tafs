@@ -13,5 +13,14 @@ class WatchApplication : Application() {
     }
     // The platform's currency data, read once in the background, so the first line a watch strips of amounts doesn't wait.
     java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
+    // The Talk tile's names go as the watch locks, and the tile is drawn again at once (TalkTileService.locked).
+    registerReceiver(
+      object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+          if (!TalkTileService.unlocked(context)) TalkTileService.locked(context)
+        }
+      },
+      android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF),
+    )
   }
 }

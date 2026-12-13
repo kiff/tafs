@@ -84,6 +84,20 @@
                 android:resource="@drawable/ic_launcher_foreground" />
         </service>
 
+        <!-- The Talk tile: the pinned tafs, a tap from their call, only while the watch is unlocked (docs/watch-wear.md). -->
+        <service
+            android:name=".TalkTileService"
+            android:exported="true"
+            android:label="@string/watch_call_tile"
+            android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
+            <intent-filter>
+                <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
+            </intent-filter>
+            <meta-data
+                android:name="androidx.wear.tiles.PREVIEW"
+                android:resource="@drawable/ic_launcher_foreground" />
+        </service>
+
         <!-- Ask tafs on the watch face (docs/watch-wear.md): a microphone that opens the app listening, and nothing else. -->
         <service
             android:name=".AskComplicationService"

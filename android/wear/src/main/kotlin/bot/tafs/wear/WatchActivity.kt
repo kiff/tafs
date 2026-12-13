@@ -78,6 +78,12 @@ class WatchActivity : ComponentActivity() {
   private var pendingTalk = false
   /** Talk from the wrist: the taf whose call waits on the microphone permission, asked before the phone starts anything. */
   private var pendingCall: String? = null
+
+  /** The Talk tile's names (TalkTileNames): what the first screen's Talk rows show, kept only while unlocked. */
+  private val talkTile by lazy { TalkTileNames(EncryptedTalkTileStore.of(this)) }
+
+  /** A taf the Talk tile asked to call, held until this account's taf list is read, then checked again before any call. */
+  private val tileCall = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
   /** The relay's socket for a call from the wrist: the phone's own dialer (`:voice`). */
   private val dialer by lazy { bot.tafs.app.kiff.OkHttpVoiceDialer() }
 
@@ -207,6 +213,23 @@ class WatchActivity : ComponentActivity() {
         }
         val pins by pinned.pinned.collectAsState()
         val lately by pinned.lately.collectAsState()
+        // The Talk tile: the same rows as the first screen's Talk, kept for the tile only while unlocked, and the tile drawn again.
+        val tileTafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs
+        androidx.compose.runtime.LaunchedEffect(pins, lately, tileTafs) {
+          if (bot.tafs.watchlink.WatchLink.TALK && tileTafs != null) {
+            talkTile.saw(PinnedTafs.rows(pins, lately, tileTafs).tafs, TalkTileService.unlocked(this@WatchActivity))
+            TalkTileService.update(this@WatchActivity)
+          }
+        }
+        // A tap on the Talk tile: the call only if the watch is unlocked and the taf is still this account's and not halted, checked
+        // now, never from what the tile drew. Otherwise the app opens as it is (its own sign-in, or the lock's line).
+        val asked by tileCall.collectAsState()
+        androidx.compose.runtime.LaunchedEffect(asked, tileTafs) {
+          val id = asked ?: return@LaunchedEffect
+          if (tileTafs == null) return@LaunchedEffect
+          tileCall.value = null
+          if (TalkTile.mayCall(id, tileTafs, TalkTileService.unlocked(this@WatchActivity))) callTaf(id)
+        }
         val actions = Actions(
           openOnPhone = ::openOnPhone,
           tryAgain = { lifecycleScope.launch { model.refresh() } },
@@ -318,6 +341,10 @@ class WatchActivity : ComponentActivity() {
   /** A result's notification opens its card; the tile's "Ask tafs" starts listening. */
   private fun handle(intent: Intent?) {
     intent?.getByteArrayExtra(AskResults.EXTRA_ASK)?.let(WatchLink::decodeResult)?.let { model.took(it); model.open(it) }
+    intent?.getStringExtra(EXTRA_CALL)?.let { id ->
+      intent.removeExtra(EXTRA_CALL)
+      if (bot.tafs.watchlink.WatchLink.TALK) tileCall.value = id
+    }
     if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true) {
       intent.removeExtra(EXTRA_LISTEN)
       if (WATCH_V2) talk() else listen()
@@ -417,6 +444,8 @@ class WatchActivity : ComponentActivity() {
     playback.release()
     model.signOutHere()
     pinned.clear()
+    talkTile.signedOut()
+    TalkTileService.update(this)
     VoiceFiles.sweep(VoiceFiles.dir(this))
     runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancelAll() }
     NeedsYouTileService.update(this)
@@ -442,6 +471,9 @@ class WatchActivity : ComponentActivity() {
   companion object {
     /** The tile's "Ask tafs": open listening. */
     const val EXTRA_LISTEN = "bot.tafs.wear.LISTEN"
+
+    /** The Talk tile's tap: the taf whose call it asks for, checked again before any call. */
+    const val EXTRA_CALL = "bot.tafs.wear.CALL"
 
     private const val TYPED = "typed"
     private const val ACTION_REMOTE_INPUT = "android.support.wearable.input.action.REMOTE_INPUT"

@@ -462,6 +462,15 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   talk". **Pin** and **Unpin** sit under Talk on a taf's page; a fifth pin isn't offered. The pins and the last calls are taf ids
   only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out (`PinnedTafsTest`,
   `TalkFirstTest`).
+- **The Talk tile** (`TalkTileService`, `TalkTile.kt`): the same rows as Talk first, up to four, each a tap from its call, under
+  "Talk". Its names are kept encrypted (`watch-talk-tile.bin`, AES-GCM under the watch's Keystore key, as the count and the Inbox
+  are): each taf's id and name only, written only while the watch has a screen lock and is unlocked. They're forgotten, and the tile
+  is drawn again in the same step, when the watch locks (`WatchApplication`'s screen-off receiver, `TalkTileService.locked`), when
+  a tile is asked for while it's locked or has no screen lock, and at sign-out. Locked, the tile shows tafs's name and "Unlock to
+  talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
+  watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
+  The screen-off receiver lives with the app's process: if Android has ended it while the watch was unlocked, the names go at the
+  next tile request instead, which checks the lock itself. `TalkTileTest` pins it.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
   watch asks the phone (`voice-start`, the phone's taf id, under the account mark; a start without the phone's own mark is
   answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
