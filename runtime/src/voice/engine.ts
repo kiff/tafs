@@ -425,8 +425,8 @@ export class VoiceCall {
 
   /**
    * The app's stop tap: the voice stops speaking, and the send in its window is cancelled, or the run is stopped. In the
-   * car, where speech doesn't cut the voice off, a tap while it speaks stops only the voice: it's the sure way to quiet
-   * it, and a run at work goes on (the stop button).
+   * car, where speech doesn't cut the voice off, a tap while it speaks quiets it and cancels a send still in its window,
+   * but a run already at work goes on: it's the sure way to quiet the voice (the stop button). A second tap stops the run.
    */
   appStop(): void {
     const spoke = this.speaking;

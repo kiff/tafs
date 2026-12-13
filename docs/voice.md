@@ -349,7 +349,7 @@ speech model's languages, and the Speech to text locales):
    - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
      `interrupt_response` is off): road noise, a passenger or the radio would. The voice reads the person: when they want it
      to stop speaking or move on, it calls `skip` (a car call's tool only), which stops what it was saying
-     (`voice:skip`). The tool texts say only what each tool is for, with no words to match. The app's stop button is the sure path: a tap while the voice speaks stops it at once (`voice:stop_tap`), and in the car stops only the voice, so a run at work goes on; a second tap, the voice quiet, stops the run. Off the road a tap quiets the voice too, then cancels the send in its window or stops the run, as before. A car call starts only from a
+     (`voice:skip`). The tool texts say only what each tool is for, with no words to match. The app's stop button is the sure path: a tap while the voice speaks stops it at once (`voice:stop_tap`). In the car it also cancels a send still in its window, but a run already at work goes on; a second tap, the voice quiet, stops the run. Off the road a tap quiets the voice too, then cancels the send in its window or stops the run, as before. A car call starts only from a
      phone the app reports unlocked once since it connected to the car (`car_locked`).
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call

@@ -1370,6 +1370,18 @@ test("the stop tap quiets the voice: in the car it stops only the voice, a run a
   car.call.appStop();
   await vi.advanceTimersByTimeAsync(100);
   assert.equal(car.stops(), 1);
+  // In the car, a tap while it speaks with a send still in its window: the voice stops and the send is cancelled.
+  const win = harness({ car: true });
+  await win.call.start();
+  win.turn("Send the invoice to Ana");
+  win.tool("send_to_taf", { request: "send the invoice to Ana" });
+  await vi.advanceTimersByTimeAsync(10);
+  win.call.onHeard({ kind: "response_created", response: "resp_w" });
+  win.call.onHeard({ kind: "audio", response: "resp_w", pcm: Buffer.alloc(48 * 1000) });
+  win.call.appStop();
+  assert.ok(win.logs.includes("voice:stop_tap") && win.logs.includes("window:cancelled:tap"));
+  await vi.advanceTimersByTimeAsync(3000);
+  assert.deepEqual(win.sent, []);
   // Off the road: the voice is quieted and the run is stopped, as before.
   const home = harness();
   await home.call.start();
