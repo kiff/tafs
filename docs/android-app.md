@@ -2255,8 +2255,8 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch,
   go-back or live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
-  from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says a phone can't
-  approve it, and offers only Decline.
+  from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says it can't be
+  approved here ("This request can't be approved here. You can decline it."), and offers only Decline.
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
