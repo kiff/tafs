@@ -249,7 +249,7 @@ export const vi: Words = {
   approval_critical_key: "Việc này mở rộng những gì taf được phép làm, nên cần vân tay của bạn. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_drive_key: "Cho phép Coach điều khiển ứng dụng cần vân tay của bạn. Chưa có gì bắt đầu; hãy phê duyệt lại bằng vân tay.",
   remove_signed: "Hãy gỡ nó khỏi thiết bị của bạn: gỡ một taf luôn cần khóa màn hình của bạn. Chưa có gì bị gỡ.",
-  version_signed: "Hãy cài đặt từ thiết bị của bạn: phiên bản này cần khóa màn hình của bạn. Chưa có gì được cài đặt.",
+  version_signed: "Phiên bản này chỉ được cài đặt khi bạn xác nhận bằng khóa màn hình. Chưa có gì được cài đặt.",
   version_card_not_prepared: (n: number) => `KIFF không thể chuẩn bị Card cho phiên bản ${n}. Hãy nhờ Coach xem giúp.`,
   version_no_cards_to_try: (n: number) => `Taf này không có Card nào để thử phiên bản ${n}.`,
   version_card_draft_gone: (n: number) => `Bản nháp Card của phiên bản ${n} không còn nữa. Hãy nhờ Coach cải thiện taf lại.`,

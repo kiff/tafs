@@ -256,7 +256,7 @@ export const ja: Words = {
   approval_critical_key: "tafができることが広がるため、指紋が必要です。何も承認されていません。指紋でもう一度承認してください。",
   approval_drive_key: "Coachにアプリを操作させるには指紋が必要です。何も開始されていません。指紋でもう一度承認してください。",
   remove_signed: "デバイスから削除してください：tafを削除するたびに画面ロックが求められます。何も削除されていません。",
-  version_signed: "デバイスからインストールしてください：このバージョンには画面ロックが必要です。何もインストールされていません。",
+  version_signed: "このバージョンは、画面ロックで確認したときにだけインストールされます。何もインストールされていません。",
   version_card_not_prepared: (n: number) => `KIFFはバージョン${n}のCardを用意できませんでした。Coachに確認を頼んでください。`,
   version_no_cards_to_try: (n: number) => `このtafには、バージョン${n}を試すためのCardがありません。`,
   version_card_draft_gone: (n: number) => `バージョン${n}のCard下書きはもうありません。Coachにもう一度tafの改善を頼んでください。`,

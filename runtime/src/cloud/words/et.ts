@@ -249,7 +249,7 @@ export const et: Words = {
   approval_critical_key: "See laiendab seda, mida taf tohib teha, seega vajab see sinu sõrmejälge. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_drive_key: "Coachi lubamine rakendust juhtida vajab sinu sõrmejälge. Midagi ei alanud; kinnita see uuesti oma sõrmejäljega.",
   remove_signed: "Eemalda see oma seadmest: tafi eemaldamine küsib iga kord sinu ekraanilukku. Midagi ei eemaldatud.",
-  version_signed: "Paigalda see oma seadmest: see versioon küsib sinu ekraanilukku. Midagi ei paigaldatud.",
+  version_signed: "See versioon paigaldatakse alles siis, kui kinnitad selle oma ekraanilukuga. Midagi ei paigaldatud.",
   version_card_not_prepared: (n: number) => `KIFF ei saanud versiooni ${n} jaoks Cardi ette valmistada. Palu Coachil seda vaadata.`,
   version_no_cards_to_try: (n: number) => `Sellel tafil pole Cardi, mille all versiooni ${n} proovida.`,
   version_card_draft_gone: (n: number) => `Versiooni ${n} Cardi mustand on kadunud. Palu Coachil tafi uuesti parandada.`,
