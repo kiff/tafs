@@ -149,7 +149,7 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
   "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
 - **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
-  cache (`exports/tafs-data-<day>.zip`, the day tafs cloud dated the tap) with no token of the person's, https only and no
+  cache (`exports/tafs-data-<day>.zip`, the day of tafs cloud's time for the tap in the phone's own time zone) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
   share sheet through the app's FileProvider. Only one download stays on the phone: an earlier one, or a stream that stopped
   halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.

@@ -1698,6 +1698,13 @@
           if (/[\r\n]/.test(text)) return { ok: false, code: "bad_step" };
           if (enterPays(el, true)) return { ok: false, code: "payment_step" };
           typeInto(el, text);
+          // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
+          // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as the
+          // text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
+          if (el.form && !passesValidation(el.form, defaultButton(el.form), null)) {
+            TYPED.set(el, stepValue(el, text, true));
+            return { ok: false, code: "form_invalid" };
+          }
           enter(el);
         } else if (a.keys === true) typeInto(el, String(a.value));
         else setValue(el, String(a.value));

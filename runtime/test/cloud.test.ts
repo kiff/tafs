@@ -5966,7 +5966,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       w.account.mandates = [opens(20), reads] as never;
       const refused = await install();
       expect(refused.statusCode).toBe(403);
-      expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "Install it from your device: this version asks for your screen lock. Nothing was installed." });
+      expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "This version installs only once you confirm it with your screen lock. Nothing was installed." });
       expect(JSON.parse((await install(sig, "device")).body)).toMatchObject({ code: "critical_key_required" });
       expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!.live).toBe(false);
       // A switch begun to it, with no Card to confirm: a refused install ends the switch at once, so the live version

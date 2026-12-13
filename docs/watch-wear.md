@@ -450,6 +450,8 @@ from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impa
 off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
 `WatchTalkPhoneTest`, `WatchTalkTest`).
 
+- **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
+  `micLift`, docs/voice.md), for a voice that reached the relay too quietly to start a turn at arm's length (a peak near 3,000 of 32,767).
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
   byte for byte), never on a halted taf.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
@@ -490,6 +492,10 @@ The watch shares the phone's package, and Play needs every `versionCode` on the 
 the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Versions). **The watch has its own band: it
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own
 (`0.x` until it's on Play).
+
+**400,000,019 (0.4.14)** hears the wearer at arm's length: the call's microphone gets the phone's automatic gain and a lift
+(`micLift`), as `CallAudioTest` holds. It ships with the phone's Android 188 (1.88.0), to `wear:internal` first. Its notes
+lead with that; the other lines are 0.4.13's, all still true.
 
 **400,000,018 (0.4.13)** turns Talk from the wrist on (Talk from the wrist, above), with the phone's own check that a call
 starts only for a watch near it. It ships with the phone's Android 187 (1.87.0), to `wear:internal` first. Its notes lead with

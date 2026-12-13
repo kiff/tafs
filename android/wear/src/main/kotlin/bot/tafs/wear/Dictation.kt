@@ -1,7 +1,7 @@
 package bot.tafs.wear
 
 /**
- * Dictation that isn't cut off midway (row 44, A; the owner's Galaxy Watch review: "it stops while I'm still talking"). The
+ * Dictation that isn't cut off midway (row 44, A; a Galaxy Watch review: "it stops while I'm still talking"). The
  * system's recognizer ends a stretch on its own silence rule, or says it heard no match; the watch keeps listening across
  * those, joining what each stretch heard, and ends only when the person taps ✓ (Stop, or the 30 s limit: [stopping]) or after
  * [quietMs] with no new words. A recognizer that fails outright (no network, busy) ends it with what was heard so far.
