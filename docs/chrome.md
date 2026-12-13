@@ -1096,9 +1096,11 @@ minute after the click that set it off (a timer, a delayed save of what a fill t
 that send is still the act's: it's stopped, every way out of the tab alike, as during the act. The act has answered by then, so the send
 is told on the next step: that step answers `sent_data` with the act's kind as `late` (`{code: "sent_data", late: "click"}`),
 and doesn't run on a page that tried to send. After the last step it's the close that answers so, and the run is closed all
-the same. A run that ends another way (planque's `stop`, the person's Stop, the idle sweep), or a tab that's the person's
-again (their touch, Pause, a tab given back), lifts the fence at once; a send it stopped before then is in the run's step log
-and its `sent_data` tally, by the act's kind, never lost. Whatever held the tab to a GET form's host or a view act's page comes
+the same. A tab that's the person's again (their touch, Pause, a pause for failures, a tab given back, Chrome's page for a
+late form post the fence stopped among them) lifts the fence at once, and a send it stopped before then answers the run's
+next step the same way, before anything else is said of the tab. A run that ends another way (planque's `stop`, the person's
+Stop, the idle sweep) lifts it too, and a send it stopped is in the run's step log and its `sent_data` tally, by the act's
+kind. Either way it's never lost, and counted once. Whatever held the tab to a GET form's host or a view act's page comes
 down when the act answers; only the sends stay fenced. An act that submits, or one the fence already failed, holds nothing.
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads

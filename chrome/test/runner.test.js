@@ -4117,23 +4117,35 @@ test("a send the page tries after its act has answered, while it's read back or 
   }
 });
 
-test("the held fence comes down when the run stops or pauses, or a submitting act runs next; a send it stopped is in the record once", async () => {
+test("the held fence comes down when the run stops or pauses, or a submitting act runs next; a send it stopped is told once", async () => {
   for (const [what, end, sent] of [
     ["stop", (r) => r.stop("run_1"), true],
     ["stop, nothing sent", (r) => r.stop("run_1"), false],
-    ["pause", async (r) => { r.pause("run_1"); await new Promise((go) => setTimeout(go, 5)); }, true],
+    [
+      "pause, then Resume and the next step",
+      async (r, c) => {
+        r.pause("run_1");
+        await new Promise((go) => setTimeout(go, 5));
+        assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted at the pause");
+        assert.deepEqual(r.runs.get("run_1").sentData, {}, "not yet told");
+        r.resume("run_1");
+        // The step after the pause tells it, before it runs.
+        assert.deepEqual((await r.handle(step({ id: "op7", op: "read" }))).error, { code: "sent_data", late: "click" });
+      },
+      true,
+    ],
   ]) {
     const c = fakeChrome();
     const { r, read } = await actRun(c);
     if (sent) c.blockedOnRead = [{ url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
     assert.equal((await r.handle(fencedAct(read, { kind: "click", ref: "c1" }))).error, undefined, what);
     assert.ok(r.runs.get("run_1").held, what + ": held after the act");
-    await end(r);
+    await end(r, c);
     const run = r.runs.get("run_1");
     assert.equal(run.held, null, what + ": dropped");
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, what + ": lifted");
     assert.deepEqual(run.sentData, sent ? { click: 1 } : {}, what + ": counted once, for the click");
-    if (sent) assert.ok(run.steps.some((x) => x.op === "act" && x.kind === "click" && x.error === "sent_data" && x.late), what + ": in the record");
+    if (sent) assert.equal(run.steps.filter((x) => x.kind === "click" && x.error === "sent_data" && x.late).length, 1, what + ": in the record once");
   }
   // A submitting act after a held fence: the fence comes down first, and the act runs unfenced, as the page says it submits.
   const c = fakeChrome();

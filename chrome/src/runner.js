@@ -1107,6 +1107,7 @@ export class Runner {
     if (!run || run.stopped) return;
     run.stopped = true;
     if (run.held) await this.dropHeld(run);
+    this.tellLate(run);
     this.record(run, by ? { op: "stop", by } : { op: "stop" });
     // A run that never loaded a page has nothing of the person's to keep: its blank tab goes, as before. One the person stopped
     // says done at once: nothing of the taf's will follow it in the grace.
@@ -1292,6 +1293,7 @@ export class Runner {
     // After the last step there's no next one: the held fence stays up until the run lets its tabs go, here, and a send it
     // stopped is in the run's record.
     if (run.held) await this.dropHeld(run);
+    this.tellLate(run);
     // A step still handed to the person ends with the run: planque is told "not now", not left to its 30 minutes.
     if (run.hand) this.endHand(run, "declined");
     for (const t of run.tabs) {
@@ -1392,6 +1394,7 @@ export class Runner {
         run.stopped = true;
         run.waiting = null;
         if (run.held) await this.dropHeld(run);
+        this.tellLate(run);
         this.record(run, { op: "stop", by: "idle" });
         await this.closeRun(run, false, true);
       }
@@ -1575,7 +1578,12 @@ export class Runner {
   async dispatchStep(run, step) {
     // The last act's held fence comes down as this step starts: a send it stopped since is this step's answer (`sent_data`, with
     // the act's kind as `late`), and the step doesn't run on a page that tried to send. A close still closes, and answers it too.
-    const late = run.held ? await this.dropHeld(run, false) : null;
+    let late = run.held ? await this.dropHeld(run, false) : null;
+    // One a pause, a touch or a tab given back found is told here, the step after it, before anything else is said of the tab.
+    if (!late && run.late) {
+      late = run.late.kind;
+      run.late = null;
+    }
     if (late && step.op !== "close") return { error: { code: "sent_data", late } };
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
@@ -2774,13 +2782,25 @@ export class Runner {
    * `sent_data` in the run's record and tally (`late`), and the kind is returned, so the next step answers `sent_data` with it.
    * A step it answers is recorded as that step (`tell` false), with the act's kind, so the send is counted once.
    */
+  /** A late send no step will tell (the run is ending): in the run's record and tally, as the act's. */
+  tellLate(run) {
+    const l = run.late;
+    if (!l) return;
+    run.late = null;
+    this.record(run, { op: l.op, kind: l.kind, error: "sent_data", late: true });
+  }
+
   dropHeld(run, tell = true) {
     const h = run && run.held;
     if (!h) return Promise.resolve(null);
     run.held = null;
     // What it stopped up to now, never after: a send once the tab is the person's again is none of the act's.
     const sent = h.fence.sent;
-    if (sent && tell) this.record(run, { op: h.op, kind: h.kind, error: "sent_data", late: true });
+    // Dropped for a pause, a touch or a tab given back, the run's next step tells it (`run.late`); one that's ending records it.
+    if (sent && tell) {
+      run.late = { op: h.op, kind: h.kind };
+      if (run.stopped) this.tellLate(run);
+    }
     // The tab's next fence uses the same rule ids: it waits for this lift (`sendFence`), so this never takes the new one down.
     const lifting = h.fence.lift().catch(() => {});
     run.lifting = lifting;
