@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Előbb koppints a telefonodon a „Hang engedélyezése” gombra, aztán beszélj itt.",
   "car.approve_on_phone": "{taf} rád vár: {kind}. Hagyd jóvá a telefonodon, ha leparkoltál.",
   "car.call": "Beszélgetés",
+  "car.cant_take_calls": "Ez a taf még nem tud hívásokat fogadni.",
   "car.doing": "Épp ezt csinálja",
   "car.kind_access": "hozzáférés-módosítás",
   "car.kind_cancellation": "lemondás",
@@ -16,6 +18,7 @@
   "car.now": "Most",
   "car.say_bye": "A hívás befejezéséhez köszönj el.",
   "car.say_stop_skip": "Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább.",
+  "car.talk_off": "A „Beszélj a tafjaiddal” ki van kapcsolva. Kapcsold be a telefonodon a „Fiók” részben.",
   "car.talked_lately": "Legutóbbi beszélgetések",
   "car.unlock_once": "Oldd fel egyszer a telefonod, hogy beszélhess a tafjaiddal.",
   "car.your_tafs": "Tafjaid"

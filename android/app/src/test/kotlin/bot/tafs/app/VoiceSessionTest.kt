@@ -154,11 +154,13 @@ class VoiceSessionTest {
     val o = KiffClient.json.parseToJsonElement(mic.single()).jsonObject
     val relayKeys = Regex("""MIC_KEYS = \[([^\]]*)\]""").find(File("../../runtime/src/voice/relay.ts").readText())!!.groupValues[1]
       .let { Regex("\"([a-z_]+)\"").findAll(it).map { m -> m.groupValues[1] }.toSet() }
-    assertEquals(17, relayKeys.size)
-    // pad_ec is an iPad's reason for its raw microphone: the relay keeps it, and Android never sends it.
-    assertTrue("pad_ec is the relay's", "pad_ec" in relayKeys)
-    assertTrue("Android sends no pad_ec", "pad_ec" !in o.keys)
-    assertEquals(relayKeys - "pad_ec" + "type", o.keys)
+    assertEquals(19, relayKeys.size)
+    // pad_ec is an iPad's reason for its raw microphone, and in_port and route_changes are the iPhone's car route: the relay
+    // keeps them, and Android sends none of them.
+    val appleOnly = setOf("pad_ec", "in_port", "route_changes")
+    assertTrue("they're the relay's", relayKeys.containsAll(appleOnly))
+    assertTrue("Android sends none of them", appleOnly.none { it in o.keys })
+    assertEquals(relayKeys - appleOnly + "type", o.keys)
     // The socket's two frames (20,000 bytes in 16 KB frames), with the audio's own counts.
     assertEquals(2, o["sent"]!!.jsonPrimitive.content.toInt())
     assertEquals(0, o["send_failed"]!!.jsonPrimitive.content.toInt())

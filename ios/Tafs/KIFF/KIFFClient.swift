@@ -1731,10 +1731,14 @@ final class KIFFClient {
         var validUntil: String?
         var holdExpiry: String?
         var revokedAt: String?
+        /// The Card's id in the draft, and, on a preview with the person's picks, the digest of its "You said…" lines that the
+        /// confirm is held to (`kinds_said`, kiff/cloud k4 › the setup's one approval).
+        var id: String? = nil
+        var kindsSaid: String? = nil
         enum CodingKeys: String, CodingKey {
             case grants, aggregates, revises, current, unchanged, onExceed = "on_exceed", kiffLines = "lines"
             case subject, subjects, domain, environment, location, validFrom = "valid_from", validUntil = "valid_until"
-            case holdExpiry = "hold_expiry", revokedAt = "revoked_at"
+            case holdExpiry = "hold_expiry", revokedAt = "revoked_at", id, kindsSaid = "kinds_said"
         }
 
         /// A Card's terms alone: what `current` holds.
@@ -1849,8 +1853,44 @@ final class KIFFClient {
     /// A draft as it is now: has someone confirmed it since it was submitted? One whose Card opens a category
     /// without KIFF's words for it is refused here (`CardWordsMissing`), so no path draws or signs it: Coach's
     /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
+    /// The person's kinds on a setup approval, sent with its confirm: each pick, by action, and each previewed Card's
+    /// digest of the lines it was shown (`kinds` and `kinds_said`, kiff/cloud k4 › the setup's one approval).
+    struct KindPicks: Equatable {
+        let kinds: [String: String]
+        let kindsSaid: [String: String]
+    }
+
+    /// The confirm's body: `version`, and the person's kinds when there are any. With none, the confirm it always was.
+    struct ConfirmBody: Encodable {
+        let version: String
+        var kinds: [String: String]? = nil
+        var kindsSaid: [String: String]? = nil
+        init(version: String, picks: KindPicks? = nil) {
+            self.version = version
+            if let picks, !picks.kinds.isEmpty { kinds = picks.kinds; kindsSaid = picks.kindsSaid }
+        }
+        enum CodingKeys: String, CodingKey { case version, kinds, kindsSaid = "kinds_said" }
+        /// Its exact bytes: sorted keys, so what's signed is what's sent, whatever the dictionaries' order.
+        func encoded() throws -> Data {
+            let e = JSONEncoder()
+            e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+            return try e.encode(self)
+        }
+    }
+
+    /// The draft as KIFF shows it with the person's picks written into its Cards (`?kind=<action>:<kind>`, once each, in
+    /// order): its "You said…" lines and each Card's `kinds_said`. With no picks, the draft as it is.
+    func draft(id: String, kinds: [String: String]) async throws -> AgentDraft {
+        let query = kinds.keys.sorted().map { "kind=" + escapedQuery("\($0):\(kinds[$0] ?? "")") }.joined(separator: "&")
+        return try await draft(path: "/v1/me/agent-drafts/\(escaped(id))" + (query.isEmpty ? "" : "?" + query))
+    }
+
     func draft(id: String) async throws -> AgentDraft {
-        let raw: RawBody = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        try await draft(path: "/v1/me/agent-drafts/\(escaped(id))")
+    }
+
+    private func draft(path: String) async throws -> AgentDraft {
+        let raw: RawBody = try await send("GET", path)
         var draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
         if draft.refusedUnworded { throw CardWordsMissing() }
         // Its Cards as KIFF sent them, for the no-app check that reads every key (`ItemCards.only`).
@@ -1911,8 +1951,8 @@ final class KIFFClient {
 
     /// Confirms a draft another agent submitted, exactly the version the owner was shown:
     /// KIFF issues its Cards. A signed setup call.
-    func confirmDraft(id: String, version: String) async throws -> AgentDraft {
-        try await send("POST", "/v1/me/agent-drafts/\(escaped(id))/confirm", body: ["version": version])
+    func confirmDraft(id: String, version: String, kinds: KindPicks? = nil) async throws -> AgentDraft {
+        try await send("POST", "/v1/me/agent-drafts/\(escaped(id))/confirm", body: RawJSON(data: try ConfirmBody(version: version, picks: kinds).encoded()))
     }
 
     /// A request built in full before it's signed, so its message can be signed together with
@@ -1929,11 +1969,11 @@ final class KIFFClient {
     }
 
     /// The confirm of a draft, at exactly `version`, built to be signed together with another request.
-    func prepareConfirmDraft(id: String, version: String, signedAt: String) throws -> Prepared {
+    func prepareConfirmDraft(id: String, version: String, signedAt: String, kinds: KindPicks? = nil) throws -> Prepared {
         guard let tenant else { throw KIFFError.unauthorized }
         let path = "/v1/me/agent-drafts/\(escaped(id))/confirm"
         guard let url = URL(string: path, relativeTo: baseURL) else { throw KIFFError.server(status: 0, message: Words.Error.badPath) }
-        let body = try JSONEncoder().encode(["version": version])
+        let body = try ConfirmBody(version: version, picks: kinds).encoded()
         let uri = url.path + (url.query.map { "?" + $0 } ?? "")
         return Prepared(method: "POST", path: path, body: body, signedAt: signedAt,
                         message: Self.requestMessage(tenant: tenant, method: "POST", uri: uri, body: body, signedAt: signedAt))

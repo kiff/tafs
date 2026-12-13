@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">ອັງຄານ</string>
     <string name="calendar_weekday_wed">ພຸດ</string>
     <string name="calendar_yesterday_date">ມື້ວານ · %1$s</string>
+    <string name="car_allow_voice_first">ແຕະ “ອະນຸຍາດສຽງ” ໃນໂທລະສັບຂອງທ່ານກ່ອນ, ແລ້ວລົມຢູ່ນີ້.</string>
     <string name="car_approve_on_phone">%1$s ກຳລັງລໍຖ້າທ່ານ: %2$s. ອະນຸມັດຢູ່ໂທລະສັບເມື່ອທ່ານຈອດລົດແລ້ວ.</string>
     <string name="car_call">ລົມ</string>
+    <string name="car_cant_take_calls">taf ນີ້ຍັງຮັບສາຍບໍ່ໄດ້.</string>
     <string name="car_doing">ກຳລັງເຮັດ</string>
     <string name="car_kind_access">ການປ່ຽນແປງສິດເຂົ້າເຖິງ</string>
     <string name="car_kind_cancellation">ການຍົກເລີກ</string>
@@ -429,6 +431,7 @@
     <string name="car_now">ຕອນນີ້</string>
     <string name="car_say_bye">ເວົ້າລາກ່ອນເພື່ອວາງສາຍ.</string>
     <string name="car_say_stop_skip">ຂໍໃຫ້ມັນຢຸດ ຫຼື ໄປຕໍ່ ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ.</string>
+    <string name="car_talk_off">“ລົມກັບ taf ຂອງທ່ານ” ປິດຢູ່. ເປີດມັນໄດ້ໃນ “ບັນຊີ” ໃນໂທລະສັບຂອງທ່ານ.</string>
     <string name="car_talked_lately">ລົມລ່າສຸດ</string>
     <string name="car_unlock_once">ປົດລັອກໂທລະສັບຂອງທ່ານໜຶ່ງຄັ້ງເພື່ອລົມກັບ tafs ຂອງທ່ານ.</string>
     <string name="car_your_tafs">taf ຂອງທ່ານ</string>

@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Sal</string>
     <string name="calendar_weekday_wed">Çar</string>
     <string name="calendar_yesterday_date">Dün · %1$s</string>
+    <string name="car_allow_voice_first">Önce telefonunuzda “Sese izin ver”e dokunun, sonra burada konuşun.</string>
     <string name="car_approve_on_phone">%1$s sizi bekliyor: %2$s. Park ettiğinizde telefonunuzdan onaylayın.</string>
     <string name="car_call">Konuş</string>
+    <string name="car_cant_take_calls">Bu taf henüz arama alamıyor.</string>
     <string name="car_doing">Yaptığı</string>
     <string name="car_kind_access">bir erişim değişikliği</string>
     <string name="car_kind_cancellation">bir iptal</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Şimdi</string>
     <string name="car_say_bye">Aramayı bitirmek için hoşça kal deyin.</string>
     <string name="car_say_stop_skip">Kendi sözlerinizle durmasını ya da devam etmesini isteyin.</string>
+    <string name="car_talk_off">“Tafs\'larınızla konuşun” kapalı. Telefonunuzda “Hesap” bölümünden açın.</string>
     <string name="car_talked_lately">Son konuşulanlar</string>
     <string name="car_unlock_once">Taf\'larınızla konuşmak için telefonunuzun kilidini bir kez açın.</string>
     <string name="car_your_tafs">tafs\'larınız</string>

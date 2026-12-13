@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">मङ्गल</string>
     <string name="calendar_weekday_wed">बुध</string>
     <string name="calendar_yesterday_date">हिजो · %1$s</string>
+    <string name="car_allow_voice_first">पहिले आफ्नो फोनमा “आवाजलाई अनुमति दिनुहोस्” मा ट्याप गर्नुहोस्, अनि यहाँ कुरा गर्नुहोस्।</string>
     <string name="car_approve_on_phone">%1$s तपाईंलाई पर्खिरहेको छ: %2$s। गाडी पार्क गरेपछि फोनमा स्वीकृत गर्नुहोस्।</string>
     <string name="car_call">कुरा गर्नुहोस्</string>
+    <string name="car_cant_take_calls">यो taf ले अझै कल लिन सक्दैन।</string>
     <string name="car_doing">गर्दै</string>
     <string name="car_kind_access">एउटा पहुँच परिवर्तन</string>
     <string name="car_kind_cancellation">एउटा रद्द</string>
@@ -439,6 +441,7 @@
     <string name="car_now">अहिले</string>
     <string name="car_say_bye">कल अन्त्य गर्न बिदाइ भन्नुहोस्।</string>
     <string name="car_say_stop_skip">आफ्नै शब्दमा रोक्न वा अगाडि बढ्न भन्नुहोस्।</string>
+    <string name="car_talk_off">“आफ्ना tafs सँग कुरा गर्नुहोस्” बन्द छ। यसलाई आफ्नो फोनमा “खाता” मा खोल्नुहोस्।</string>
     <string name="car_talked_lately">हालै कुरा भएका</string>
     <string name="car_unlock_once">आफ्ना tafs सँग कुरा गर्न फोन एक पटक अनलक गर्नुहोस्।</string>
     <string name="car_your_tafs">तपाईंका taf</string>

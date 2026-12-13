@@ -46,6 +46,9 @@ export function stepWords(tool: string, titles: ToolTitles = new Map(), lang: La
 }
 
 /** A run's steps: it remembers which vendor each grant is with, from the requests it saw. */
+/** The planque actions that connect, sign in or read an app; any other is a lookup (Steps.isLookup). */
+const CONNECTING = new Set(["request", "status", "catalog", "tools", "read"]);
+
 export class Steps {
   private vendors = new Map<string, string>();
   private asked = new Map<string, string>(); // call id → vendor, for a request whose grant id comes in its result
@@ -60,6 +63,7 @@ export class Steps {
   private keyRequests = new Set<string>(); // call ids of connection requests by a key (api)
   private newConnections = new Set<string>(); // call ids of `request` calls: each asks for a connection of its own
   private connectedKeys = new Set<string>(); // grant ids this run's answers showed signed in or connected
+  private lookups = new Set<string>(); // call ids of planque lookups: none connects, signs in or reads an app
 
   constructor(private readonly titles: ToolTitles = new Map(), private readonly lang: Lang = "en") {}
 
@@ -90,6 +94,7 @@ export class Steps {
         if (callID) this.connections.set(callID, i.action === "request" ? asked : grant);
         if (callID && i.action === "read") this.reads.add(callID);
         if (callID && i.action === "request") this.newConnections.add(callID);
+        if (callID && !CONNECTING.has(String(i.action))) this.lookups.add(callID);
         const target = i.action === "request" ? i.server ?? api ?? entry ?? reuse : i.grant;
         // Setting a grant's tools that went through is Coach's corrected ask for that grant, whatever planque answers
         // (pending: the owner's approval comes next): an earlier refused tools call on it is past (14 Nov, 13:13 UTC:
@@ -259,6 +264,18 @@ export class Steps {
     if (key === undefined || !this.connectedKeys.has(key) || this.readsNotSetUp(callID, text)) return false;
     const kind = refusalKind(text, code);
     return kind !== "cant" && kind !== "not_served" && kind !== "draft";
+  }
+
+  /**
+   * Whether a refused planque call is a lookup: an action other than a request, a grant's status, its catalog, its tools or
+   * a read: search, events, guide, describe (a key API's operations), grants, and withdraw (taking back tools the owner
+   * declined). None of them signs in or connects an app, and tafs cloud keeps no app or grant for them, so their refusal
+   * is Coach's to handle, never the person's:
+   * "Coach couldn't connect the app yet" and "sign in again" would stand over a connection nothing was wrong with (the
+   * Refunds desk test, 13 Dec: three such steps in red after the owner's approval of a reused Stripe sign-in).
+   */
+  isLookup(callID: unknown): boolean {
+    return typeof callID === "string" && this.lookups.has(callID);
   }
 
   /** Whether a call is a connection call (planque) of this run. */
@@ -477,6 +494,8 @@ export const CONNECTION_TOOL = "planque";
  * (customer zero, 2 Dec: "1 step, 1 failed" on the result card sent with `taf.job`, sent again right after).
  */
 export const OWN_CARD_TOOL = "show";
+/** KIFF's read of a taf's live Cards: a read for Coach, which makes and sends nothing. */
+export const CARD_READ_TOOL = "kiff_card";
 
 export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
   return steps.map((s) => {

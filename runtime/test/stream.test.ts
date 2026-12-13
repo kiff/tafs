@@ -492,6 +492,83 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }]);
   });
 
+  // The Refunds desk test, 13 Dec: after the owner approved a reused Stripe sign-in, three steps drawn "Working on the connection"
+  // ended red with "Coach couldn't connect the app yet" and "sign in again". Each was a lookup (search, guide, an operation's
+  // call), which signs in or connects nothing: its refusal is Coach's to handle.
+  it("never says Coach couldn't connect for a refused lookup, while a refused status still shows", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 503: search is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "guide", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 404: no guide for this app", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "describe", grant: "grt_Stripe12345", operation: "GetCharges" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 400: no such operation", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "status", grant: "grt_Other123456" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.slice(0, 3)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "not_made" }]);
+    // A grant's status is a connection call: its refusal is still the person's to see.
+    expect(steps.at(-1)).toMatchObject({ call_id: "c4", status: "error", failed: true });
+    expect(r.raw).not.toContain("no guide for this app");
+    expect(r.raw).not.toContain("no such operation");
+  });
+
+  it("still shows a paired Chrome that's off when a lookup is refused for it, and takes back declined tools as Coach's to handle", async () => {
+    // A lookup refused with planque's own chrome_offline code is the person's to fix (their Chrome), so it keeps its line;
+    // a refused withdraw (taking back tools the owner declined) signs in nothing and is Coach's to handle.
+    const planque = "Refused by planque: the owner's Chrome isn't connected to planque right now, and planque can't tell why; its tafs side panel says whether it's connected. This step can run once it is. Nothing was sent.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "shop orders" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: planque, is_error: true, state: "forwarded", code: "chrome_offline" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "withdraw", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: nothing to withdraw", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "List yesterday's shop orders" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    const line = "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.";
+    expect(steps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
+      { call_id: "c2", status: "not_made" },
+    ]));
+    expect(r.raw).not.toContain("nothing to withdraw");
+  });
+
+  it("never draws a refused Card read in red: it's Coach's read, and nothing was made", async () => {
+    // The Refunds desk test, 13 Dec: Coach passed a word where an agent id goes, on a taf with no Card yet, and KIFF refused the
+    // read. Nothing was made or sent and no Card changed, so the step ends not made and KIFF's words stay with Coach.
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "kiff_card", input: { agent: "it" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "agent is only for Setup's key; kiff_card shows your own Card", is_error: true } } },
+      // Another tool's refusal is still the person's to see.
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "taf_run", input: { taf: "t_refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "the taf is paused", is_error: true } } },
+      // Coach's own card refused as written: not made the same way, its reason kept.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "show", input: { type: "approval" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the approval card needs its taf", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual(expect.arrayContaining([
+      { call_id: "c1", status: "not_made" },
+      expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+      { call_id: "c3", status: "not_made" },
+    ]));
+    expect(r.raw).not.toContain("only for Setup's key");
+    expect(r.raw).not.toContain("needs its taf");
+    // KIFF's reason and the card's are kept for Coach and the thread's reread, as not made, never shown in the stream.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call: "c1", tool: "kiff_card", not_made: true, why: expect.stringContaining("Setup's key") }),
+      expect.objectContaining({ call: "c3", tool: "show", not_made: true, why: expect.stringContaining("needs its taf") }),
+    ]));
+  });
+
   it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
     const w = world();
     w.agents.streamed.push(

@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
  */
 class WatchActivity : ComponentActivity() {
   /** The pinned tafs and the ones called lately, kept on this watch only (PinnedTafs). */
-  private val pinned by lazy { PinnedTafs(getSharedPreferences("pinned_tafs", MODE_PRIVATE)) }
+  private val pinned by lazy { PinnedTafs(getSharedPreferences(PinnedTafs.PREFS, MODE_PRIVATE)) }
   private val model by lazy {
     val keyguard = getSystemService(android.app.KeyguardManager::class.java)
     // A screen lock set and the watch unlocked now: the confirmation for an ask, a Refuse and a Halt (docs/watch-wear.md).
@@ -59,10 +59,14 @@ class WatchActivity : ComponentActivity() {
       thread = if (WATCH_V2 && KEEP_THREADS) KeptThreadStore.of(this) else null,
       // The phone's account mark: what's kept is drawn only once a reply this open says it's the same sign-in (AccountMark).
       marks = PreferencesMarkStore(this),
-      // An account wiped: its answers' notifications and any recording go with it.
+      // An account wiped: its answers' notifications and any recording go with it, and the pins, the last calls and the Talk
+      // tile's names, which the model doesn't hold, with the tile drawn again with none.
       wiped = {
         runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancelAll() }
         runCatching { VoiceFiles.dir(this).deleteRecursively() }
+        pinned.clear()
+        talkTile.signedOut()
+        TalkTileService.update(this)
       },
     )
   }

@@ -442,8 +442,10 @@
     <string name="calendar_weekday_tue">wt.</string>
     <string name="calendar_weekday_wed">śr.</string>
     <string name="calendar_yesterday_date">Wczoraj · %1$s</string>
+    <string name="car_allow_voice_first">Najpierw dotknij „Zezwól na głos” na telefonie, a potem mów tutaj.</string>
     <string name="car_approve_on_phone">%1$s czeka na Ciebie: %2$s. Zatwierdź na telefonie, gdy zaparkujesz.</string>
     <string name="car_call">Mów</string>
+    <string name="car_cant_take_calls">Ten taf nie może jeszcze odbierać rozmów.</string>
     <string name="car_doing">Robi</string>
     <string name="car_kind_access">zmiana dostępu</string>
     <string name="car_kind_cancellation">anulowanie</string>
@@ -459,6 +461,7 @@
     <string name="car_now">Teraz</string>
     <string name="car_say_bye">Powiedz „do widzenia”, aby zakończyć rozmowę.</string>
     <string name="car_say_stop_skip">Poproś go własnymi słowami, żeby przestał albo przeszedł dalej.</string>
+    <string name="car_talk_off">„Mów do swoich tafs” jest wyłączone. Włącz to w „Konto” na telefonie.</string>
     <string name="car_talked_lately">Ostatnie rozmowy</string>
     <string name="car_unlock_once">Odblokuj telefon raz, aby rozmawiać ze swoimi tafami.</string>
     <string name="car_your_tafs">Twoje tafs</string>

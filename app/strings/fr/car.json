@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Touchez d'abord « Autoriser la voix » sur votre téléphone, puis parlez ici.",
   "car.approve_on_phone": "{taf} vous attend : {kind}. Approuvez-le sur votre téléphone une fois garé.",
   "car.call": "Parler",
+  "car.cant_take_calls": "Ce taf ne peut pas encore prendre d'appels.",
   "car.doing": "En cours",
   "car.kind_access": "un changement d'accès",
   "car.kind_cancellation": "une résiliation",
@@ -16,6 +18,7 @@
   "car.now": "Maintenant",
   "car.say_bye": "Dites au revoir pour terminer l'appel.",
   "car.say_stop_skip": "Demandez-lui de s'arrêter ou de passer à la suite, avec vos propres mots.",
+  "car.talk_off": "« Parlez à vos tafs » est désactivé. Activez-le dans « Compte » sur votre téléphone.",
   "car.talked_lately": "Récemment",
   "car.unlock_once": "Déverrouillez votre téléphone une fois pour parler à vos tafs.",
   "car.your_tafs": "Vos tafs"

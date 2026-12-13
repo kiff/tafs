@@ -1116,7 +1116,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -2240,7 +2240,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -8599,10 +8599,13 @@ final class AppModel: ObservableObject {
             }
             guard gen == accountGeneration else { return nil }
             kiff.setupSigner = { try signer.signConfirmed($0) }
+            // The person's kinds go with it, in the body the approval key signs (kiff/cloud k4 › the setup's one approval).
+            let kinds = kindsToSign(draft.id, version: draft.version)
             do {
-                _ = try await kiff.confirmDraft(id: draft.id, version: draft.version)
+                _ = try await kiff.confirmDraft(id: draft.id, version: draft.version, kinds: kinds)
             } catch {
                 lastError = Words.Connect.cardsNotIssued(why: "\(error.localizedDescription)")
+                if kinds != nil { await readKindsAgain(draft.id, version: draft.version) }
                 return nil
             }
             await keepKIFFAlerts(tenant: tenant, gen: gen)
@@ -9015,6 +9018,72 @@ final class AppModel: ObservableObject {
     @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:]
     /// Why KIFF's draft of a card's Card couldn't be read, by draft id: KIFF's reason, for the card.
     @Published private(set) var setupDraftErrors: [String: String] = [:]
+    /// The kinds the person picked on a setup approval ("It only reads"), by the draft's version (`kindPicksKey`), then
+    /// action. Kept only for that version: a changed Card asks again. Signed only with the Card's confirm.
+    @Published private(set) var kindPicks: [String: [String: ToolKind]] = [:]
+    /// The draft as KIFF shows it with those picks (`KIFFClient.draft(id:kinds:)`): its "You said…" lines are what the
+    /// approval draws, and its Cards' `kinds_said` are what the confirm is held to. By the same key.
+    @Published private(set) var kindPreviews: [String: KIFFClient.AgentDraft] = [:]
+    /// Why a pick couldn't be shown with KIFF's lines (KIFF's words): the pick is dropped, never signed unshown.
+    @Published private(set) var kindPickWhy: [String: String] = [:]
+    nonisolated static func kindPicksKey(_ draft: KIFFClient.AgentDraft) -> String { kindPicksKey(draft.id, version: draft.version) }
+    nonisolated static func kindPicksKey(_ id: String, version: String) -> String { id + "@" + version }
+
+    /// The person's picks on a setup approval: kept, then KIFF's preview of the draft with them is read, so the lines drawn
+    /// and signed are KIFF's. No picks: the draft as it is.
+    func pickKinds(_ picks: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
+        let key = Self.kindPicksKey(draft)
+        kindPicks[key] = picks.isEmpty ? nil : picks
+        kindPickWhy[key] = nil
+        kindPreviews[key] = nil
+        guard !picks.isEmpty else { return }
+        let gen = accountGeneration
+        Task { await previewKinds(id: draft.id, version: draft.version, picks: picks, gen: gen) }
+    }
+
+    private func previewKinds(id: String, version: String, picks: [String: ToolKind], gen: Int) async {
+        let key = Self.kindPicksKey(id, version: version)
+        do {
+            let shown = try await kiff.draft(id: id, kinds: picks.mapValues(\.rawValue))
+            // Signed out, or picked again meanwhile: this answer is for nothing on screen.
+            guard gen == accountGeneration, kindPicks[key] == picks else { return }
+            // KIFF answered another version: the Card changed, so the pick is asked again.
+            guard shown.version == version else { kindPicks[key] = nil; return }
+            kindPreviews[key] = shown
+        } catch {
+            guard gen == accountGeneration, kindPicks[key] == picks else { return }
+            kindPicks[key] = nil
+            kindPickWhy[key] = error.localizedDescription
+        }
+    }
+
+    /// What a setup confirm of this draft's version sends of the person's kinds: each pick, and each previewed Card's
+    /// `kinds_said`. Nil with no picks, so the confirm is the one it always was. The setup card doesn't sign before the
+    /// preview came (`kindsWaiting`); any other way here sends the pick with what it has, and KIFF refuses a missing digest
+    /// (`read_again`), never a confirm that drops the person's word.
+    func kindsToSign(_ id: String, version: String) -> KIFFClient.KindPicks? {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let picks = kindPicks[key], !picks.isEmpty else { return nil }
+        var said: [String: String] = [:]
+        for card in kindPreviews[key]?.cards ?? [] { if let id = card.id, let digest = card.kindsSaid { said[id] = digest } }
+        return KIFFClient.KindPicks(kinds: picks.mapValues(\.rawValue), kindsSaid: said)
+    }
+
+    /// Whether this draft's version has a pick whose KIFF preview hasn't come: its confirm waits, signed by nothing.
+    func kindsWaiting(_ id: String, version: String) -> Bool {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let picks = kindPicks[key], !picks.isEmpty else { return false }
+        return kindPreviews[key] == nil
+    }
+
+    /// A confirm with picks that didn't go through: KIFF's lines may have moved since they were shown, so they're read
+    /// again, and the next try signs the new ones, never the stale.
+    func readKindsAgain(_ id: String, version: String) async {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let picks = kindPicks[key], !picks.isEmpty else { return }
+        kindPreviews[key] = nil
+        await previewKinds(id: id, version: version, picks: picks, gen: accountGeneration)
+    }
     /// Cards the owner answered on this phone, by `ShownComponent.ref`, so their buttons go
     /// quiet. Never by id alone: Coach can use an id again, and a card answered in one
     /// conversation is never answered in the next (kiff/tafs#387). A card is the thread's once
@@ -11073,6 +11142,12 @@ final class AppModel: ObservableObject {
     private func approveAsked(_ component: SetupComponent, shown: String?, shownDraft: String?) async {
         // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
         if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
+        // A pick whose KIFF lines haven't come yet: nothing is signed, since KIFF would refuse a confirm without them. The
+        // Face ID isn't spent on it; the card says it's still reading (as Android's `KindsToConfirm.Refused`).
+        if let id = component.draft, let version = shownDraft, kindsWaiting(id, version: version) {
+            cardNotes[component.id] = Words.Connect.readingRequest
+            return
+        }
         // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
         // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
         // grant is never approved on that alone. As Android's `approveCoach`.
@@ -11325,7 +11400,8 @@ final class AppModel: ObservableObject {
             }
             let signedAt = SigningTime.next()
             let keyRequest = try planque.prepareKey(grant, key: key, words: words, signedAt: signedAt)
-            let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt)
+            let kinds = kindsToSign(draftID, version: shownDraft)
+            let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt, kinds: kinds)
             let keyHash = RequestsTogether.hash(keyRequest.message), confirmHash = RequestsTogether.hash(confirm.message)
             let signature: String
             do {
@@ -11346,6 +11422,7 @@ final class AppModel: ObservableObject {
                         came = Came(result: "confirmed")
                     } catch {
                         came = Came(result: "failed", why: error.localizedDescription)
+                        if kinds != nil { await readKindsAgain(draftID, version: shownDraft) }
                     }
                 } else {
                     came = Came(result: "not_connected", status: given.status)
@@ -11404,7 +11481,8 @@ final class AppModel: ObservableObject {
         }
         let signedAt = SigningTime.next()
         let approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
-        let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt)
+        let kinds = kindsToSign(draftID, version: shownDraft)
+        let confirm = try kiff.prepareConfirmDraft(id: draftID, version: shownDraft, signedAt: signedAt, kinds: kinds)
         let approveHash = RequestsTogether.hash(approveRequest.message), confirmHash = RequestsTogether.hash(confirm.message)
         let signature: String
         do {
@@ -11430,6 +11508,7 @@ final class AppModel: ObservableObject {
             await keepKIFFAlerts(tenant: tenant, gen: gen)
             return Came(result: "confirmed")
         } catch {
+            if kinds != nil { await readKindsAgain(draftID, version: shownDraft) }
             return Came(result: "failed", why: error.localizedDescription)
         }
     }
@@ -11571,7 +11650,13 @@ final class AppModel: ObservableObject {
         do {
             if ask.step == "cards" {
                 guard let k = ask.kiff else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
-                _ = try await kiff.confirmDraft(id: k.draft, version: k.version)
+                let kinds = kindsToSign(k.draft, version: k.version)
+                do {
+                    _ = try await kiff.confirmDraft(id: k.draft, version: k.version, kinds: kinds)
+                } catch {
+                    if kinds != nil { await readKindsAgain(k.draft, version: k.version) }
+                    throw error
+                }
                 await keepKIFFAlerts(tenant: tenant, gen: gen)
                 return Came(result: "confirmed")
             }

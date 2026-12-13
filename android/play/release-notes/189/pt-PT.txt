@@ -1,0 +1,6 @@
+Novidades:
+• Aprove em «Precisa de si» e volta ao chat que o pediu, com quantos mais precisam de si.
+• A aprovação de configuração do Coach mostra o que um taf pode fazer, tipo a tipo.
+• «Falar» toca um som ascendente quando ouve e toques suaves enquanto o taf trabalha.
+• Num telemóvel sem cancelamento de eco, uma chamada em alta-voz já não confunde a voz do taf com a sua.
+• «Transferir os meus dados» diz quando terminou sessão e deixa de verificar.

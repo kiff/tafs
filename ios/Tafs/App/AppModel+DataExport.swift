@@ -17,10 +17,14 @@ extension AppModel {
     static var exportDownload: (URL) async throws -> (URL, URLResponse) = { try await exportSession.download(from: $0) }
 
     /// The zip's day for its name: the day of the tap that made it (tafs cloud's `at`), else today, in the phone's zone.
-    nonisolated static func exportDay(_ at: String?, now: Date = Date()) -> String {
-        let read = ISO8601DateFormatter()
-        let when = at.flatMap { read.date(from: $0) } ?? now
-        return ISO8601DateFormatter.string(from: when, timeZone: .current, formatOptions: [.withFullDate])
+    nonisolated static func exportDay(_ at: String?, now: Date = Date(), zone: TimeZone = .current) -> String {
+        // tafs cloud sends milliseconds (`2026-12-13T23:30:00.000Z`): read with fractions first, then without, as the app's
+        // other readers of its times do. A default formatter takes no fraction, and the zip got the save's day.
+        let fraction = ISO8601DateFormatter()
+        fraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let when = at.flatMap { fraction.date(from: $0) ?? plain.date(from: $0) } ?? now
+        return ISO8601DateFormatter.string(from: when, timeZone: zone, formatOptions: [.withFullDate])
     }
 
     /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).
@@ -42,6 +46,14 @@ extension AppModel {
             guard gen == accountGeneration, let refused = Self.exportReadRefused(error) else { return nil }
             return refused
         }
+    }
+
+    /// What Save or Share says when the read at its tap fails: a refusal's words; offline where nothing was sent (as the start
+    /// says it); anything else on our side (`error.ours`, as Linux, Windows and Android).
+    static func exportTapWords(_ error: Error) -> String {
+        if let refused = exportReadRefused(error) { return refused }
+        if let e = error as? URLError, exportNeverSent.contains(e.code) { return Words.Error.offline }
+        return Words.Error.ours
     }
 
     /// A state read tafs cloud refused for the session or the right: its words, else the plain ones for 401 and 403.
@@ -112,8 +124,18 @@ extension AppModel {
     /// temporary file named for the day. Nil, with the why, when it can't be had now.
     func dataExportFile() async -> (file: URL?, why: String?) {
         let gen = accountGeneration
-        await loadDataExport()
+        // The link comes only from a read made at this tap: one that fails says why, and the earlier read's link, which may
+        // have run out or be for a session tafs cloud now refuses, is never fetched (as Linux, Windows and Android).
+        let fresh: TafsCloud.DataExport?
+        do {
+            fresh = try await cloud.dataExport()
+        } catch {
+            guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+            return (nil, Self.exportTapWords(error))
+        }
         guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+        dataExportOn = fresh != nil
+        dataExport = fresh
         // tafs cloud has none now: the 24 hours the row promised are over (or it was never made). It was prepared, so it's
         // not "couldn't be prepared": it's no longer kept, and a new one starts from the row (shared `export.download_gone`).
         if dataExport?.status == TafsCloud.DataExport.Status.none { return (nil, Words.Export.downloadGone) }

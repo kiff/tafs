@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">di</string>
     <string name="calendar_weekday_wed">wo</string>
     <string name="calendar_yesterday_date">Gisteren · %1$s</string>
+    <string name="car_allow_voice_first">Tik eerst op je telefoon op ‘Stem toestaan’ en praat dan hier.</string>
     <string name="car_approve_on_phone">%1$s wacht op je: %2$s. Keur het goed op je telefoon zodra je geparkeerd staat.</string>
     <string name="car_call">Praten</string>
+    <string name="car_cant_take_calls">Dit taf kan nog geen gesprekken aannemen.</string>
     <string name="car_doing">Bezig met</string>
     <string name="car_kind_access">een toegangswijziging</string>
     <string name="car_kind_cancellation">een opzegging</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Nu</string>
     <string name="car_say_bye">Zeg doei om het gesprek te beëindigen.</string>
     <string name="car_say_stop_skip">Vraag het te stoppen of verder te gaan, in je eigen woorden.</string>
+    <string name="car_talk_off">‘Praat met je tafs’ staat uit. Zet het aan bij ‘Account’ op je telefoon.</string>
     <string name="car_talked_lately">Onlangs gesproken</string>
     <string name="car_unlock_once">Ontgrendel je telefoon één keer om met je tafs te praten.</string>
     <string name="car_your_tafs">Je tafs</string>

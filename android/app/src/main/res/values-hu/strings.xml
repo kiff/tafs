@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">K</string>
     <string name="calendar_weekday_wed">Sze</string>
     <string name="calendar_yesterday_date">Tegnap · %1$s</string>
+    <string name="car_allow_voice_first">Előbb koppints a telefonodon a „Hang engedélyezése” gombra, aztán beszélj itt.</string>
     <string name="car_approve_on_phone">%1$s rád vár: %2$s. Hagyd jóvá a telefonodon, ha leparkoltál.</string>
     <string name="car_call">Beszélgetés</string>
+    <string name="car_cant_take_calls">Ez a taf még nem tud hívásokat fogadni.</string>
     <string name="car_doing">Épp ezt csinálja</string>
     <string name="car_kind_access">hozzáférés-módosítás</string>
     <string name="car_kind_cancellation">lemondás</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Most</string>
     <string name="car_say_bye">A hívás befejezéséhez köszönj el.</string>
     <string name="car_say_stop_skip">Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább.</string>
+    <string name="car_talk_off">A „Beszélj a tafjaiddal” ki van kapcsolva. Kapcsold be a telefonodon a „Fiók” részben.</string>
     <string name="car_talked_lately">Legutóbbi beszélgetések</string>
     <string name="car_unlock_once">Oldd fel egyszer a telefonod, hogy beszélhess a tafjaiddal.</string>
     <string name="car_your_tafs">Tafjaid</string>

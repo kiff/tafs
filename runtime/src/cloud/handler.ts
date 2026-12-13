@@ -84,7 +84,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
@@ -11583,6 +11583,13 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
+    // A Card read Coach asked KIFF for and KIFF refused (an agent named by a word, not an id; a Card it couldn't read just then):
+    // nothing was made or sent, and no Card changed. It's Coach's to handle, never a red line for the person (the Refunds desk
+    // test, 13 Dec: kiff_card {agent: "it"} on a taf with no Card yet). Its reason is kept for Coach and the thread.
+    if (toolOf.get(id) === CARD_READ_TOOL) {
+      keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
+      return sse("step", { call_id: id, status: "not_made" });
+    }
     // A trial's call that would ask the owner first (KIFF's own trial_would_ask refusal, by its state and form, never by a
     // mention of the code in a tool's answer): a trial never waits on anyone, so it isn't
     // done and nothing was sent. Not a failure, never red: not made, and its line says why in tafs cloud's words, never
@@ -11598,8 +11605,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // A connection call refused for how Coach wrote it (its order or its shape) isn't a failure of the person's app: nothing
     // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
     // One refused after this run's answers showed its app signed in or connected isn't a connection that failed either
-    // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened.
-    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code))) {
+    // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened. Nor is a refused
+    // lookup (isLookup: a search, a guide, a describe, the grants, a withdraw of declined tools), which signs in or connects nothing: unless it's the person's
+    // paired Chrome that's off, whose own line follows.
+    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }

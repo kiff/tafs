@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Najpierw dotknij „Zezwól na głos” na telefonie, a potem mów tutaj.",
   "car.approve_on_phone": "{taf} czeka na Ciebie: {kind}. Zatwierdź na telefonie, gdy zaparkujesz.",
   "car.call": "Mów",
+  "car.cant_take_calls": "Ten taf nie może jeszcze odbierać rozmów.",
   "car.doing": "Robi",
   "car.kind_access": "zmiana dostępu",
   "car.kind_cancellation": "anulowanie",
@@ -16,6 +18,7 @@
   "car.now": "Teraz",
   "car.say_bye": "Powiedz „do widzenia”, aby zakończyć rozmowę.",
   "car.say_stop_skip": "Poproś go własnymi słowami, żeby przestał albo przeszedł dalej.",
+  "car.talk_off": "„Mów do swoich tafs” jest wyłączone. Włącz to w „Konto” na telefonie.",
   "car.talked_lately": "Ostatnie rozmowy",
   "car.unlock_once": "Odblokuj telefon raz, aby rozmawiać ze swoimi tafami.",
   "car.your_tafs": "Twoje tafs"

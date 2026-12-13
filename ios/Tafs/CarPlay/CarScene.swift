@@ -148,10 +148,18 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     /// A tap on a taf: with the phone not unlocked on this drive, the car says so and asks for nothing. Otherwise the call
     /// starts as Talk does, with the car's mark, and tafs cloud refuses it too without the unlock (`car_locked`).
     private func call(_ taf: Taf) async {
-        guard let model = Self.model, let cloudID = model.cloudTaf(for: taf.id)?.id else { return }
+        guard let model = Self.model else { return }
+        guard let cloudID = model.cloudTaf(for: taf.id)?.id else { return say(Words.Car.cantTakeCalls) }
         guard unlocked else { return say(Words.Car.unlockOnce) }
         await model.voice.talk(cloudID: cloudID, name: taf.name, car: VoiceCar(unlocked: unlocked))
-        if model.voice.call == nil, let error = model.voice.error { say(error) }
+        // A tap that didn't start a call always says why in the car, never nothing: its error, or, when Talk's state
+        // couldn't be read, that it didn't reach tafs cloud.
+        guard model.voice.call == nil else { return }
+        if let error = model.voice.error { return say(error) }
+        guard let read = model.voice.read else { return say(Words.Error.offline) }
+        // Talk off for the account, or consent A still to give on the phone (its sheet waits there): said here, in the car.
+        if !read.on { return say(Words.Car.talkOff) }
+        if model.voice.asking != nil { say(Words.Car.allowVoiceFirst) }
     }
 
     /// The call's screen (2b): Now (its state), Doing (the taf's state), and Mute and End, End on the right. It goes when

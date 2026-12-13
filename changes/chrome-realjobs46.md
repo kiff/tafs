@@ -1,0 +1,1 @@
+Chrome: ten more real jobs in the extension, each a button that isn't a submit, or a field the page reacts to, sending another way (an XMLHttpRequest, a DELETE, a keepalive fetch to another site, a send a moment later, a form's requestSubmit, a save when a field changes, a GET by location.assign), and a Save button read as one that submits.

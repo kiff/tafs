@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Najprije na telefonu dodirnite „Dopusti glas”, a zatim govorite ovdje.",
   "car.approve_on_phone": "{taf} vas čeka: {kind}. Odobrite to na telefonu kad parkirate.",
   "car.call": "Razgovarajte",
+  "car.cant_take_calls": "Ovaj taf još ne može primati pozive.",
   "car.doing": "Radi",
   "car.kind_access": "promjena pristupa",
   "car.kind_cancellation": "otkazivanje",
@@ -16,6 +18,7 @@
   "car.now": "Sada",
   "car.say_bye": "Za kraj poziva recite doviđenja.",
   "car.say_stop_skip": "Svojim riječima zamolite ga da stane ili nastavi dalje.",
+  "car.talk_off": "„Razgovarajte sa svojim tafovima” je isključeno. Uključite to na telefonu u odjeljku „Račun”.",
   "car.talked_lately": "Nedavni razgovori",
   "car.unlock_once": "Otključajte telefon jednom da biste razgovarali sa svojim tafovima.",
   "car.your_tafs": "Vaši tafovi"
