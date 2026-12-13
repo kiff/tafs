@@ -124,7 +124,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
   The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
   iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
-  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on; the
+  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on, 0 on a phone with none (then, on the loudspeaker, the
+  microphone goes as silence of the same length while the voice plays and for 0.3 s after, as iPhone's raw microphone does, so
+  the voice's own sound is never heard as a turn: `EchoGate`, `EchoGateTest`; a flush ends it, leaving the tail); the
   socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
   spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
   end. They start once the microphone does and stop with the call.

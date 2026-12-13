@@ -14,6 +14,7 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -55,6 +56,10 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
   private val played = java.util.concurrent.atomic.AtomicLong()
   private val playDropped = java.util.concurrent.atomic.AtomicLong()
   @Volatile private var processed = 0L
+
+  /** The voice's own sound kept out of the mic where nothing cancels its echo (`processed` 0 on the loudspeaker). */
+  private val echo = EchoGate()
+  @Volatile private var loudspeaker = false
 
   override fun startMic(onPcm: (ByteArray, Int) -> Unit): Boolean {
     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
@@ -99,6 +104,7 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
           buffers.incrementAndGet()
           bytes.addAndGet(n.toLong())
           if (micLift) micLoudness.apply(buffer, n)
+          if (echo.silences(SystemClock.elapsedRealtime(), processed == 1L, loudspeaker)) buffer.fill(0, 0, n)
           onPcm(buffer, n)
         } else if (n < 0) {
           failed.incrementAndGet()
@@ -116,12 +122,18 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
       val out = pcm.copyOf()
       loudness.apply(out)
       val wrote = speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING) ?: -1
-      if (wrote > 0) played.incrementAndGet() else playDropped.incrementAndGet()
+      if (wrote > 0) {
+        played.incrementAndGet()
+        echo.played(SystemClock.elapsedRealtime(), wrote, RATE)
+      } else {
+        playDropped.incrementAndGet()
+      }
     }
   }
 
   override fun flush() {
     generation.incrementAndGet()
+    echo.cut(SystemClock.elapsedRealtime())
     speak {
       track?.let {
         it.pause()
@@ -199,10 +211,14 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
     am.mode = AudioManager.MODE_IN_COMMUNICATION
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val devices = am.availableCommunicationDevices
-      if (devices.none { it.type in HEADSETS }) devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.let { am.setCommunicationDevice(it) }
+      val speaker = devices.none { it.type in HEADSETS }
+      if (speaker) devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.let { am.setCommunicationDevice(it) }
+      loudspeaker = speaker
     } else {
       @Suppress("DEPRECATION")
       am.isSpeakerphoneOn = !am.isWiredHeadsetOn && !am.isBluetoothScoOn
+      @Suppress("DEPRECATION")
+      loudspeaker = am.isSpeakerphoneOn
     }
   }
 

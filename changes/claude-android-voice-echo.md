@@ -1,0 +1,1 @@
+- Android: on a phone with no echo canceller, a call on the loudspeaker sends silence while the voice plays, so its answer is never heard back as a new question.
