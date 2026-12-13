@@ -68,6 +68,14 @@ function answer(u) {
       return page("Opening hours", hidden);
     case "/your-review":
       return page("Your review", draft);
+    case "/live-join":
+      return page("Live join", liveJoin, liveScript);
+    case "/live-join-get":
+      return page("Live join", liveJoinGet, liveScript);
+    case "/one-field":
+      return page("Ask us", shrink, shrinkScript);
+    case "/timed-join":
+      return page("Live join", liveJoinGet, timedScript);
     case "/gift-wrap":
       return page("Gift wrap", locked);
     case "/quick-note":
@@ -82,6 +90,8 @@ function answer(u) {
     case "/review":
     case "/note":
     case "/wrap":
+    case "/livejoined":
+    case "/ask":
       return page("Done", `<h1>Done</h1><p>${u.search}</p>`);
   }
   return null;
@@ -358,5 +368,106 @@ test(
       "a field whose Enter sends nothing has a form mark",
     );
     await nothing(r, "/wrap", "Enter went by a button in a disabled fieldset");
+  },
+);
+
+// A page that opens its button, or drops a field, while the keys go in: the read saw Enter send nothing there, so the field has
+// no form mark and its Enter no submit hold. Enter must not go unheld when the page turns it on during the step.
+const liveJoin = `<h1>Live join</h1><form method="post" action="/livejoined">
+  <label for="le">Your email</label><input id="le" name="email" type="email">
+  <button id="lb" type="submit" disabled>Join</button></form>`;
+const liveJoinGet = liveJoin.replace('method="post"', 'method="get"');
+const liveScript = `<script>document.getElementById("le").addEventListener("input", (e) => {
+  document.getElementById("lb").disabled = !e.target.value.includes("."); });</script>`;
+const shrink = `<h1>Ask us</h1><form method="get" action="/ask">
+  <label for="aq">Your question</label><input id="aq" name="q" type="text">
+  <label id="anl" for="an">Order number</label><input id="an" name="n" type="text"></form>`;
+const shrinkScript = `<script>document.getElementById("aq").addEventListener("input", () => {
+  for (const id of ["an", "anl"]) { const x = document.getElementById(id); if (x) x.remove(); } });</script>`;
+
+for (const [name, path, method] of [
+  ["post", "/live-join", "POST"],
+  ["get", "/live-join-get", "GET"],
+]) {
+  test(
+    `Enter in a ${method} form whose Join opens while the email is typed is refused, and nothing is sent`,
+    { skip },
+    async () => {
+      const { p, r } = await typedEnter(
+        "live-" + name,
+        path,
+        "Your email",
+        "ana@shop.test",
+      );
+      assert.equal(
+        the(p, "Your email", "fields").form,
+        undefined,
+        "the read marked a field whose Enter sent nothing then",
+      );
+      assert.equal(
+        r.ok,
+        false,
+        "an Enter the page turned on during the step went unheld",
+      );
+      assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+      await wait(500);
+      assert.deepEqual(got("/livejoined"), []);
+    },
+  );
+}
+
+test(
+  "Enter in a form whose second field the page drops as the question is typed is refused, and nothing is sent",
+  { skip },
+  async () => {
+    const { p, r } = await typedEnter(
+      "shrink",
+      "/one-field",
+      "Your question",
+      "Where is my order",
+    );
+    assert.equal(the(p, "Your question", "fields").form, undefined);
+    assert.equal(
+      r.ok,
+      false,
+      "an Enter the page turned on during the step went unheld",
+    );
+    assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(got("/ask"), []);
+  },
+);
+
+const timedScript = `<script>setTimeout(() => { document.getElementById("lb").disabled = false; }, 1500);</script>`;
+
+test(
+  "a pressed Enter on a field whose Join the page opens after the read is refused, and nothing is sent",
+  { skip },
+  async () => {
+    const run = newRun("timed");
+    asked.length = 0;
+    const p = await open(run, "/timed-join");
+    const f = the(p, "Your email", "fields");
+    assert.equal(
+      f.form,
+      undefined,
+      "the read marked a field whose Join was still disabled",
+    );
+    await wait(2000);
+    const r = await act(run, p, {
+      kind: "press",
+      ref: f.ref,
+      label: f.label,
+      value: "Enter",
+      submits: true,
+    });
+    assert.equal(
+      r.ok,
+      false,
+      "an Enter the page turned on after the read went unheld",
+    );
+    assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(got("/livejoined"), []);
   },
 );
