@@ -13,10 +13,9 @@
   "car.needs_you": "Те чека",
   "car.nothing_waits": "Ништо не те чека",
   "car.now": "Сега",
-  "car.others": "Други",
-  "car.pinned": "Закачени",
   "car.say_bye": "Кажи збогум за да го завршиш повикот.",
   "car.say_stop_skip": "Кажи „стоп“ или „следно“",
+  "car.talked_lately": "Неодамнешни разговори",
   "car.unlock_once": "Отклучи го телефонот еднаш за да зборуваш со твоите tafs.",
   "car.your_tafs": "Твоите tafови"
 }

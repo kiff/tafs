@@ -13,10 +13,9 @@
   "car.needs_you": "זקוק לך",
   "car.nothing_waits": "אף אחד לא זקוק לך",
   "car.now": "עכשיו",
-  "car.others": "אחרים",
-  "car.pinned": "מוצמדים",
   "car.say_bye": "כדי לסיים את השיחה, אפשר לומר להתראות.",
   "car.say_stop_skip": "אפשר לומר “עצור” או “דלג”",
+  "car.talked_lately": "דיברת לאחרונה",
   "car.unlock_once": "כדי לדבר עם ה-tafs שלך, יש לבטל את נעילת הטלפון פעם אחת.",
   "car.your_tafs": "ה-taf שלך"
 }

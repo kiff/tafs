@@ -13,10 +13,9 @@
   "car.needs_you": "Precisa de si",
   "car.nothing_waits": "Nada precisa de si",
   "car.now": "Agora",
-  "car.others": "Outros",
-  "car.pinned": "Fixados",
   "car.say_bye": "Diga adeus para terminar a chamada.",
   "car.say_stop_skip": "Diga «para» ou «seguinte»",
+  "car.talked_lately": "Falou recentemente",
   "car.unlock_once": "Desbloqueie o telemóvel uma vez para falar com os seus tafs.",
   "car.your_tafs": "Os seus tafs"
 }
