@@ -21,6 +21,5 @@ LO QUE VES
 NOVEDADES DE LA 1.3.2
 • Habla con un taf: toca Hablar en su chat y di lo que necesitas, y te responde en voz alta. Toda la llamada queda escrita en el chat. La voz no puede aprobar, rechazar ni pagar. Las llamadas de voz vienen con un plan.
 • Minimiza una llamada: se convierte en una barra en la parte superior de la app, sobre todas las pantallas, con Desactivar micrófono y Finalizar llamada. La llamada sigue cuando sales del chat o de la app, o bloqueas la pantalla, hasta que la terminas. En iOS 17 y posteriores, la pantalla de bloqueo la muestra, con Desactivar micrófono y Finalizar llamada.
-• Habla en el coche: con CarPlay en iOS 26.4 y posteriores, toca un taf en la pantalla de tu coche para hablar con él. Las aprobaciones esperan a que aparques.
 • Aprueba en Te necesita y vuelves al chat que lo pidió, con cuántas más te necesitan.
 • Descargar mis datos dice por qué una descarga se detuvo, no se pudo guardar o ya no se conserva, y qué hacer a continuación.
