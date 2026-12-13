@@ -1,0 +1,7 @@
+Novità:
+• Una chiamata caduta che chiudi nell'app non blocca più la successiva.
+• Una nuova versione chiede la tua impronta quando serve, invece di non installarsi.
+• «Parla» sull'orologio ti sente da più lontano.
+• Le chiamate mostrano i minuti rimasti e i crediti bassi, e rispondi quando il taf chiede se continuare.
+• Il download dei tuoi dati porta il giorno del tuo fuso orario.
+• I titoli in hindi, nepalese, bengalese, thai, lao e khmer restano interi.
