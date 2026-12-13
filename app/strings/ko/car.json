@@ -13,10 +13,9 @@
   "car.needs_you": "확인 필요",
   "car.nothing_waits": "확인할 것이 없습니다",
   "car.now": "지금",
-  "car.others": "기타",
-  "car.pinned": "고정됨",
   "car.say_bye": "통화를 끝내려면 작별 인사를 하세요.",
   "car.say_stop_skip": "‘멈춰’ 또는 ‘건너뛰어’라고 말하세요",
+  "car.talked_lately": "최근 대화",
   "car.unlock_once": "tafs와 말하려면 휴대폰 잠금을 한 번 해제하세요.",
   "car.your_tafs": "내 tafs"
 }

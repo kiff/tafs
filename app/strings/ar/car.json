@@ -13,10 +13,9 @@
   "car.needs_you": "بانتظارك",
   "car.nothing_waits": "لا شيء بانتظارك",
   "car.now": "الآن",
-  "car.others": "أخرى",
-  "car.pinned": "مثبّتة",
   "car.say_bye": "قل وداعًا لإنهاء المكالمة.",
   "car.say_stop_skip": "قل «توقّف» أو «تخطَّ»",
+  "car.talked_lately": "تحدّثت إليه مؤخرًا",
   "car.unlock_once": "افتح قفل هاتفك مرة واحدة للتحدث إلى tafs الخاصة بك.",
   "car.your_tafs": "tafs لديك"
 }

@@ -13,10 +13,9 @@
   "car.needs_you": "รอคุณอยู่",
   "car.nothing_waits": "ไม่มีอะไรรอคุณอยู่",
   "car.now": "ตอนนี้",
-  "car.others": "อื่นๆ",
-  "car.pinned": "ปักหมุดแล้ว",
   "car.say_bye": "พูดลาก่อนเพื่อวางสาย",
   "car.say_stop_skip": "พูดว่า “หยุด” หรือ “ข้าม”",
+  "car.talked_lately": "คุยล่าสุด",
   "car.unlock_once": "ปลดล็อกโทรศัพท์หนึ่งครั้งเพื่อคุยกับ tafs ของคุณ",
   "car.your_tafs": "taf ของคุณ"
 }

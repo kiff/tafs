@@ -13,10 +13,9 @@
   "car.needs_you": "Vous attend",
   "car.nothing_waits": "Rien ne vous attend",
   "car.now": "Maintenant",
-  "car.others": "Autres",
-  "car.pinned": "Épinglés",
   "car.say_bye": "Dites au revoir pour terminer l'appel.",
   "car.say_stop_skip": "Dites « stop » ou « suivant »",
+  "car.talked_lately": "Récemment",
   "car.unlock_once": "Déverrouillez votre téléphone une fois pour parler à vos tafs.",
   "car.your_tafs": "Vos tafs"
 }

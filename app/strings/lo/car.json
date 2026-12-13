@@ -13,10 +13,9 @@
   "car.needs_you": "ຕ້ອງການທ່ານ",
   "car.nothing_waits": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ",
   "car.now": "ຕອນນີ້",
-  "car.others": "ອື່ນໆ",
-  "car.pinned": "ປັກໝຸດແລ້ວ",
   "car.say_bye": "ເວົ້າລາກ່ອນເພື່ອວາງສາຍ.",
   "car.say_stop_skip": "ເວົ້າ “ຢຸດ” ຫຼື “ຂ້າມ”",
+  "car.talked_lately": "ລົມລ່າສຸດ",
   "car.unlock_once": "ປົດລັອກໂທລະສັບຂອງທ່ານໜຶ່ງຄັ້ງເພື່ອລົມກັບ tafs ຂອງທ່ານ.",
   "car.your_tafs": "taf ຂອງທ່ານ"
 }

@@ -13,10 +13,9 @@
   "car.needs_you": "Đang chờ bạn",
   "car.nothing_waits": "Không có gì đang chờ bạn",
   "car.now": "Bây giờ",
-  "car.others": "Khác",
-  "car.pinned": "Đã ghim",
   "car.say_bye": "Nói tạm biệt để kết thúc cuộc gọi.",
   "car.say_stop_skip": "Nói “dừng” hoặc “bỏ qua”",
+  "car.talked_lately": "Đã nói chuyện gần đây",
   "car.unlock_once": "Mở khóa điện thoại một lần để nói chuyện với các taf của bạn.",
   "car.your_tafs": "Các tafs của bạn"
 }
