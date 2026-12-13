@@ -559,10 +559,14 @@ class TafsCloud(
   /**
    * The owner just answered one of the taf's held calls in KIFF (kiff/tafs#206): the run that paused on it goes
    * on now, not when KIFF's alert reaches it. tafs cloud asks KIFF for the answer itself, so this only asks
-   * sooner. Returns the run's status, or "waiting" while KIFF still holds one of its calls.
+   * sooner. Returns the run's status, or "waiting" while KIFF still holds one of its calls, and the chat that asked
+   * (`chat: {taf, session}`), when tafs cloud names this person's own; anything else there is none.
    */
-  suspend fun continueHeld(id: String, exception: String): String =
-    KiffClient.json.decodeFromString<Steered>(String(send("POST", "/v1/tafs/${escaped(id)}/holds/${escaped(exception)}/continue"))).status
+  suspend fun continueHeld(id: String, exception: String): HeldContinued {
+    val body = String(send("POST", "/v1/tafs/${escaped(id)}/holds/${escaped(exception)}/continue"))
+    val o = runCatching { KiffClient.json.parseToJsonElement(body) }.getOrNull() as? JsonObject
+    return HeldContinued(AskingChat.text(o?.get("status")), AskingChat.of(o?.get("chat")))
+  }
 
   /** The balance now, in tafs cloud's words; null from a tafs cloud from before the balance (404). */
   suspend fun balance(): Balance? = orNone { get<Balance>("/v1/usage/balance") }

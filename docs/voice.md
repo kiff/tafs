@@ -124,7 +124,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
   The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
   iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
-  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on; the
+  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on, 0 on a phone with none (then, on the loudspeaker, the
+  microphone goes as silence of the same length while the voice plays and for 0.3 s after, as iPhone's raw microphone does, so
+  the voice's own sound is never heard as a turn: `EchoGate`, `EchoGateTest`; a flush ends it, leaving the tail); the
   socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
   spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
   end. They start once the microphone does and stop with the call.
@@ -267,9 +269,11 @@ docs/watch-wear.md, "Talk from the wrist".
    the time there too, as a typed message says the device's (`X-Time-Zone`, else the account's): kiff/agents' own date
    line is in UTC. Coach's instructions name it Gabi, its answer to the same question; the apps call it Coach.
 
-### The call's own sounds (iPhone, iPad and the watch: `VoiceCue`, `VoiceCues`)
+### The call's own sounds (every app and watch: `VoiceCue`, `VoiceCues`)
 
 The sounds the owner heard on the voice test page, made in code from its numbers, with no sound file: a **listening** tone each time the relay's `state` turns to `listening` (440 Hz rising to 880 Hz over 160 ms, at most 0.12), and the **working** taps while it's `working` (about 1.6 s of eight soft, uneven taps through a 2.4 kHz band-pass at 0.05, looped), stopped at the voice's first frame. They play on their own player beside the voice, never through its loudness and never up the microphone. On the raw microphone (`processed` 3) there are no taps, which it would hear through the whole wait, and the tone counts as voice for the echo's silence.
+
+On Android and Wear OS, `VoiceCues` makes the same samples from the same numbers, the taps from the same seed. `VoiceSession` plays the tone each time the `state` turns to `listening`, starts the taps on `working` and stops them at the voice's first frame or when the state moves on. `AndroidVoiceAudio` plays each on its own static player with the voice's attributes, never through the voice's loudness. Where nothing cancels the echo (no echo canceller, on the loudspeaker: `echoUnguarded`) there are no taps, and the tone counts as voice for `EchoGate`'s silence. `VoiceCuesTest` pins the sounds and when they play.
 
 ## Languages
 
