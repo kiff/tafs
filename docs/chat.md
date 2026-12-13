@@ -388,6 +388,8 @@ A refused lookup ends `not_made` the same way: a connection server call that isn
 catalog, its tools or a read (a search, a guide, a describe of a key API's operations, the list of grants, events,
 or taking back tools the owner declined). None of them signs in or connects an app, so its refusal is Coach's to handle, never "Coach couldn't
 connect" or "sign in again" (`Steps.isLookup`). A paired Chrome that's off still shows its own line.
+A refused read of a taf's Cards (`kiff_card`) ends `not_made` too: it's Coach's read, it makes and sends nothing,
+and KIFF's reason (an agent named by a word, not an id; a Card it couldn't read just then) is kept for Coach.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,

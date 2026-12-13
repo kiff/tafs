@@ -494,6 +494,8 @@ export const CONNECTION_TOOL = "planque";
  * (customer zero, 2 Dec: "1 step, 1 failed" on the result card sent with `taf.job`, sent again right after).
  */
 export const OWN_CARD_TOOL = "show";
+/** KIFF's read of a taf's live Cards: a read for Coach, which makes and sends nothing. */
+export const CARD_READ_TOOL = "kiff_card";
 
 export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
   return steps.map((s) => {

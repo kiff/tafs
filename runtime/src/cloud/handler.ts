@@ -84,7 +84,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
-import { attachWhys, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
@@ -11580,6 +11580,13 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // Coach's own card refused as Coach wrote it: nothing was shown or made, and Coach writes it again. Not made, never red;
     // its reason is kept for Coach and the thread, never shown as the step's.
     if (toolOf.get(id) === OWN_CARD_TOOL) {
+      keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
+      return sse("step", { call_id: id, status: "not_made" });
+    }
+    // A Card read Coach asked KIFF for and KIFF refused (an agent named by a word, not an id; a Card it couldn't read just then):
+    // nothing was made or sent, and no Card changed. It's Coach's to handle, never a red line for the person (the Refunds desk
+    // test, 13 Dec: kiff_card {agent: "it"} on a taf with no Card yet). Its reason is kept for Coach and the thread.
+    if (toolOf.get(id) === CARD_READ_TOOL) {
       keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
