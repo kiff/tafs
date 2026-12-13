@@ -1215,8 +1215,11 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   and the run reads the page again. Without it the browser stopped the submit itself and the act came
   back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
   asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
-  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,
-  and a message the page's own script set on that field doesn't.
+  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy.
+  Then, once the text is typed in and the page's own listeners have run on it, and before the Enter, the form is read again
+  on the page itself, as the browser reads it at a person's Enter. A message the page's script put on the field
+  (`setCustomValidity`), whether when the page opened or as the text went in, refuses the act as `form_invalid`: the text
+  stays typed, and nothing is sent. One the page clears once the field is filled doesn't stop it.
 
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
