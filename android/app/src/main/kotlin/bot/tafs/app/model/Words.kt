@@ -468,6 +468,7 @@ object Words {
     val kindAccess: String get() = Res.s(R.string.car_kind_access)
     val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
     val kindChange: String get() = Res.s(R.string.car_kind_change)
+    val kindDelete: String get() = Res.s(R.string.car_kind_delete)
     val kindPayment: String get() = Res.s(R.string.car_kind_payment)
     val kindRefund: String get() = Res.s(R.string.car_kind_refund)
     val kindReply: String get() = Res.s(R.string.car_kind_reply)

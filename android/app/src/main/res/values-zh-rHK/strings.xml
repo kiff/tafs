@@ -416,6 +416,7 @@
     <string name="car_kind_access">存取權變更</string>
     <string name="car_kind_cancellation">取消</string>
     <string name="car_kind_change">變更</string>
+    <string name="car_kind_delete">刪除</string>
     <string name="car_kind_payment">付款</string>
     <string name="car_kind_refund">退款</string>
     <string name="car_kind_reply">回覆</string>

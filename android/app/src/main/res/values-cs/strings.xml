@@ -446,6 +446,7 @@
     <string name="car_kind_access">změna přístupu</string>
     <string name="car_kind_cancellation">zrušení</string>
     <string name="car_kind_change">změna</string>
+    <string name="car_kind_delete">smazání</string>
     <string name="car_kind_payment">platba</string>
     <string name="car_kind_refund">vrácení peněz</string>
     <string name="car_kind_reply">odpověď</string>

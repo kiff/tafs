@@ -416,6 +416,7 @@
     <string name="car_kind_access">アクセス権の変更</string>
     <string name="car_kind_cancellation">解約</string>
     <string name="car_kind_change">変更</string>
+    <string name="car_kind_delete">削除</string>
     <string name="car_kind_payment">支払い</string>
     <string name="car_kind_refund">返金</string>
     <string name="car_kind_reply">返信</string>

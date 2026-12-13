@@ -426,6 +426,7 @@
     <string name="car_kind_access">एक एक्सेस बदलाव</string>
     <string name="car_kind_cancellation">एक रद्दीकरण</string>
     <string name="car_kind_change">एक बदलाव</string>
+    <string name="car_kind_delete">एक विलोपन</string>
     <string name="car_kind_payment">एक भुगतान</string>
     <string name="car_kind_refund">एक रिफ़ंड</string>
     <string name="car_kind_reply">एक जवाब</string>

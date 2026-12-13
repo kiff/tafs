@@ -426,6 +426,7 @@
     <string name="car_kind_access">hozzáférés-módosítás</string>
     <string name="car_kind_cancellation">lemondás</string>
     <string name="car_kind_change">módosítás</string>
+    <string name="car_kind_delete">törlés</string>
     <string name="car_kind_payment">fizetés</string>
     <string name="car_kind_refund">visszatérítés</string>
     <string name="car_kind_reply">válasz</string>

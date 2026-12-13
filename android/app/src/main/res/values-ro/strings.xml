@@ -436,6 +436,7 @@
     <string name="car_kind_access">o modificare a accesului</string>
     <string name="car_kind_cancellation">o anulare</string>
     <string name="car_kind_change">o modificare</string>
+    <string name="car_kind_delete">o ștergere</string>
     <string name="car_kind_payment">o plată</string>
     <string name="car_kind_refund">o rambursare</string>
     <string name="car_kind_reply">un răspuns</string>

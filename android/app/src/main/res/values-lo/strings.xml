@@ -416,6 +416,7 @@
     <string name="car_kind_access">ການປ່ຽນແປງສິດເຂົ້າເຖິງ</string>
     <string name="car_kind_cancellation">ການຍົກເລີກ</string>
     <string name="car_kind_change">ການປ່ຽນແປງ</string>
+    <string name="car_kind_delete">ການລຶບ</string>
     <string name="car_kind_payment">ການຈ່າຍເງິນ</string>
     <string name="car_kind_refund">ການຄືນເງິນ</string>
     <string name="car_kind_reply">ການຕອບກັບ</string>

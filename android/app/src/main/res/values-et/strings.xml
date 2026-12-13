@@ -426,6 +426,7 @@
     <string name="car_kind_access">juurdepääsu muudatus</string>
     <string name="car_kind_cancellation">tühistamine</string>
     <string name="car_kind_change">muudatus</string>
+    <string name="car_kind_delete">kustutamine</string>
     <string name="car_kind_payment">makse</string>
     <string name="car_kind_refund">raha tagastamine</string>
     <string name="car_kind_reply">vastus</string>

@@ -426,6 +426,7 @@
     <string name="car_kind_access">bir erişim değişikliği</string>
     <string name="car_kind_cancellation">bir iptal</string>
     <string name="car_kind_change">bir değişiklik</string>
+    <string name="car_kind_delete">bir silme</string>
     <string name="car_kind_payment">bir ödeme</string>
     <string name="car_kind_refund">bir para iadesi</string>
     <string name="car_kind_reply">bir yanıt</string>

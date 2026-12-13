@@ -426,6 +426,7 @@
     <string name="car_kind_access">մուտքի փոփոխություն</string>
     <string name="car_kind_cancellation">չեղարկում</string>
     <string name="car_kind_change">փոփոխություն</string>
+    <string name="car_kind_delete">ջնջում</string>
     <string name="car_kind_payment">վճարում</string>
     <string name="car_kind_refund">գումարի վերադարձ</string>
     <string name="car_kind_reply">պատասխան</string>

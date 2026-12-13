@@ -426,6 +426,7 @@
     <string name="car_kind_access">промена на пристапот</string>
     <string name="car_kind_cancellation">откажување</string>
     <string name="car_kind_change">промена</string>
+    <string name="car_kind_delete">бришење</string>
     <string name="car_kind_payment">плаќање</string>
     <string name="car_kind_refund">враќање пари</string>
     <string name="car_kind_reply">одговор</string>

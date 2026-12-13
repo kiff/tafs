@@ -426,6 +426,7 @@
     <string name="car_kind_access">an access change</string>
     <string name="car_kind_cancellation">a cancellation</string>
     <string name="car_kind_change">a change</string>
+    <string name="car_kind_delete">a deletion</string>
     <string name="car_kind_payment">a payment</string>
     <string name="car_kind_refund">a refund</string>
     <string name="car_kind_reply">a reply</string>

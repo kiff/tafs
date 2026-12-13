@@ -446,6 +446,7 @@
     <string name="car_kind_access">prieigos pakeitimas</string>
     <string name="car_kind_cancellation">atšaukimas</string>
     <string name="car_kind_change">pakeitimas</string>
+    <string name="car_kind_delete">ištrynimas</string>
     <string name="car_kind_payment">mokėjimas</string>
     <string name="car_kind_refund">pinigų grąžinimas</string>
     <string name="car_kind_reply">atsakymas</string>

@@ -446,6 +446,7 @@
     <string name="car_kind_access">sprememba dostopa</string>
     <string name="car_kind_cancellation">preklic</string>
     <string name="car_kind_change">sprememba</string>
+    <string name="car_kind_delete">izbris</string>
     <string name="car_kind_payment">plačilo</string>
     <string name="car_kind_refund">vračilo denarja</string>
     <string name="car_kind_reply">odgovor</string>

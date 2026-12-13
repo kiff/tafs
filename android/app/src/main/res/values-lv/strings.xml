@@ -436,6 +436,7 @@
     <string name="car_kind_access">piekļuves izmaiņa</string>
     <string name="car_kind_cancellation">atcelšana</string>
     <string name="car_kind_change">izmaiņa</string>
+    <string name="car_kind_delete">dzēšana</string>
     <string name="car_kind_payment">maksājums</string>
     <string name="car_kind_refund">naudas atmaksa</string>
     <string name="car_kind_reply">atbilde</string>

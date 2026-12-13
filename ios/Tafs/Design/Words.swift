@@ -859,6 +859,8 @@ enum Words {
         static var kindCancellation: String { Words.line("car.kind_cancellation") }
         /// a change
         static var kindChange: String { Words.line("car.kind_change") }
+        /// a deletion
+        static var kindDelete: String { Words.line("car.kind_delete") }
         /// a payment
         static var kindPayment: String { Words.line("car.kind_payment") }
         /// a refund

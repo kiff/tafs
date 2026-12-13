@@ -416,6 +416,7 @@
     <string name="car_kind_access">một thay đổi quyền truy cập</string>
     <string name="car_kind_cancellation">một lần hủy</string>
     <string name="car_kind_change">một thay đổi</string>
+    <string name="car_kind_delete">một lần xóa</string>
     <string name="car_kind_payment">một khoản thanh toán</string>
     <string name="car_kind_refund">một khoản hoàn tiền</string>
     <string name="car_kind_reply">một câu trả lời</string>

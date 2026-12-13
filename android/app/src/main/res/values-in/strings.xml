@@ -416,6 +416,7 @@
     <string name="car_kind_access">perubahan akses</string>
     <string name="car_kind_cancellation">pembatalan</string>
     <string name="car_kind_change">perubahan</string>
+    <string name="car_kind_delete">penghapusan</string>
     <string name="car_kind_payment">pembayaran</string>
     <string name="car_kind_refund">pengembalian dana</string>
     <string name="car_kind_reply">balasan</string>

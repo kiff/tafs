@@ -426,6 +426,7 @@
     <string name="car_kind_access">un cambio de acceso</string>
     <string name="car_kind_cancellation">una cancelación</string>
     <string name="car_kind_change">un cambio</string>
+    <string name="car_kind_delete">una eliminación</string>
     <string name="car_kind_payment">un pago</string>
     <string name="car_kind_refund">un reembolso</string>
     <string name="car_kind_reply">una respuesta</string>

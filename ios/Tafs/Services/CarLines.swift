@@ -7,7 +7,7 @@ enum CarLines {
     /// The kind of thing a held call asks, from its action's name alone (`ProposedAction.action`, e.g. "refund",
     /// "pay_invoice", "grant_access"). Anything this list doesn't know is just "a request".
     enum Kind: String, CaseIterable, Equatable {
-        case refund, payment, reply, shipment, access, cancellation, change, request
+        case refund, payment, reply, shipment, access, cancellation, deletion, change, request
     }
 
     static func kind(of action: String) -> Kind {
@@ -16,16 +16,18 @@ enum CarLines {
         return .request
     }
 
-    /// The order the kinds are tried in, so "refund_payment" reads as a refund and "cancel_subscription" as a
-    /// cancellation, never a payment.
+    /// The order the kinds are tried in, so "refund_payment" reads as a refund, "cancel_subscription" as a cancellation,
+    /// never a payment, and "delete_customer" as a deletion, never a change.
     private static let marks: [(Kind, Set<String>)] = [
         (.refund, ["refund", "refunds", "chargeback", "credit"]),
         (.cancellation, ["cancel", "cancellation", "unsubscribe", "terminate"]),
+        // Before a change: a deletion never sounds like an edit where the person only hears what waits.
+        (.deletion, ["delete", "deletion", "remove", "removal", "purge", "erase", "destroy", "wipe", "trash"]),
         (.access, ["access", "grant", "revoke", "permission", "invite", "offboard", "onboard", "seat"]),
         (.shipment, ["ship", "reship", "shipment", "shipping", "label", "return", "parcel", "fulfil", "fulfill"]),
         (.payment, ["pay", "payment", "invoice", "charge", "transfer", "payout", "purchase", "buy", "order"]),
         (.reply, ["reply", "send", "email", "mail", "message", "post", "respond", "sms"]),
-        (.change, ["update", "edit", "change", "set", "delete", "remove", "create", "add"]),
+        (.change, ["update", "edit", "change", "set", "create", "add"]),
     ]
 
     /// The car's first screen: the tafs talked to lately, in that order, then the others as Your tafs lists them. A halted
@@ -48,6 +50,7 @@ extension CarLines.Kind {
         case .shipment: return Words.Car.kindShipment
         case .access: return Words.Car.kindAccess
         case .cancellation: return Words.Car.kindCancellation
+        case .deletion: return Words.Car.kindDelete
         case .change: return Words.Car.kindChange
         case .request: return Words.Car.kindRequest
         }

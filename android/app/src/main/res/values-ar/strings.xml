@@ -466,6 +466,7 @@
     <string name="car_kind_access">تغيير في الوصول</string>
     <string name="car_kind_cancellation">إلغاء</string>
     <string name="car_kind_change">تغيير</string>
+    <string name="car_kind_delete">حذف</string>
     <string name="car_kind_payment">دفعة</string>
     <string name="car_kind_refund">استرداد</string>
     <string name="car_kind_reply">رد</string>

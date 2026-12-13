@@ -426,6 +426,7 @@
     <string name="car_kind_access">një ndryshim aksesi</string>
     <string name="car_kind_cancellation">një anulim</string>
     <string name="car_kind_change">një ndryshim</string>
+    <string name="car_kind_delete">një fshirje</string>
     <string name="car_kind_payment">një pagesë</string>
     <string name="car_kind_refund">një rimbursim</string>
     <string name="car_kind_reply">një përgjigje</string>

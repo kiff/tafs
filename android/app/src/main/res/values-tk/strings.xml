@@ -426,6 +426,7 @@
     <string name="car_kind_access">giriş üýtgeşmesi</string>
     <string name="car_kind_cancellation">ýatyrmak</string>
     <string name="car_kind_change">üýtgeşme</string>
+    <string name="car_kind_delete">pozmak</string>
     <string name="car_kind_payment">töleg</string>
     <string name="car_kind_refund">puly yzyna gaýtarmak</string>
     <string name="car_kind_reply">jogap</string>

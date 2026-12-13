@@ -436,6 +436,7 @@
     <string name="car_kind_access">שינוי בהרשאות גישה</string>
     <string name="car_kind_cancellation">ביטול</string>
     <string name="car_kind_change">שינוי</string>
+    <string name="car_kind_delete">מחיקה</string>
     <string name="car_kind_payment">תשלום</string>
     <string name="car_kind_refund">החזר כספי</string>
     <string name="car_kind_reply">תשובה</string>

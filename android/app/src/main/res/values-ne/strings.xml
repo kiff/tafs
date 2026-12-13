@@ -426,6 +426,7 @@
     <string name="car_kind_access">एउटा पहुँच परिवर्तन</string>
     <string name="car_kind_cancellation">एउटा रद्द</string>
     <string name="car_kind_change">एउटा परिवर्तन</string>
+    <string name="car_kind_delete">एउटा मेटाइ</string>
     <string name="car_kind_payment">एउटा भुक्तानी</string>
     <string name="car_kind_refund">एउटा फिर्ता</string>
     <string name="car_kind_reply">एउटा जवाफ</string>

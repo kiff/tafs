@@ -426,6 +426,7 @@
     <string name="car_kind_access">een toegangswijziging</string>
     <string name="car_kind_cancellation">een opzegging</string>
     <string name="car_kind_change">een wijziging</string>
+    <string name="car_kind_delete">een verwijdering</string>
     <string name="car_kind_payment">een betaling</string>
     <string name="car_kind_refund">een terugbetaling</string>
     <string name="car_kind_reply">een antwoord</string>

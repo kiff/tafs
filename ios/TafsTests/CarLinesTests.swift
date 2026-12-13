@@ -12,6 +12,11 @@ final class CarLinesTests: XCTestCase {
         XCTAssertEqual(CarLines.kind(of: "create_return_label"), .shipment)
         XCTAssertEqual(CarLines.kind(of: "gmail.send_email"), .reply)
         XCTAssertEqual(CarLines.kind(of: "update_customer"), .change)
+        // A deletion is never "a change": the car is where the person only hears what waits.
+        XCTAssertEqual(CarLines.kind(of: "delete_customer"), .deletion)
+        XCTAssertEqual(CarLines.kind(of: "remove_member"), .deletion)
+        XCTAssertEqual(CarLines.kind(of: "purge_inbox"), .deletion)
+        XCTAssertEqual(CarLines.kind(of: "gmail.trash_message"), .deletion)
     }
 
     func testAnUnknownActionIsJustARequest() {

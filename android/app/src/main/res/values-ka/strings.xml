@@ -426,6 +426,7 @@
     <string name="car_kind_access">წვდომის ცვლილება</string>
     <string name="car_kind_cancellation">გაუქმება</string>
     <string name="car_kind_change">ცვლილება</string>
+    <string name="car_kind_delete">წაშლა</string>
     <string name="car_kind_payment">გადახდა</string>
     <string name="car_kind_refund">თანხის დაბრუნება</string>
     <string name="car_kind_reply">პასუხი</string>

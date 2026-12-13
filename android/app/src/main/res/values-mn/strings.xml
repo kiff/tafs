@@ -426,6 +426,7 @@
     <string name="car_kind_access">хандалтын өөрчлөлт</string>
     <string name="car_kind_cancellation">цуцлалт</string>
     <string name="car_kind_change">өөрчлөлт</string>
+    <string name="car_kind_delete">устгал</string>
     <string name="car_kind_payment">төлбөр</string>
     <string name="car_kind_refund">буцаан олголт</string>
     <string name="car_kind_reply">хариу</string>
