@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 15, a random Composio app (ClickUp, drawn with Intercom and Trello from Composio's toolkit list): a real job with no recipe, asked in French, every Monday morning the owner hears which ClickUp tasks are overdue and who has them. Coach asks tafs cloud's estimate in the owner's language and says its words as given, never a figure of its own, then asks for ClickUp with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Chaque lundi matin, dis-moi quelles tâches ClickUp sont en retard et qui s'en occupe.",
+      "text": "Je vais mettre ça en place : chaque lundi matin, je lirai les tâches ClickUp et je vous dirai celles en retard, avec la personne qui s'en occupe.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "fr"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Je ne peux pas encore dire combien de crédits il utilisera. Après sa première semaine, vous verrez ce qu'il utilise vraiment.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Il faut ClickUp pour lire les tâches. Voici la connexion à approuver.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:clickup",
+            "name": "overdue-tasks",
+            "taf_name": "Tâches en retard du lundi"
+          },
+          "result": {
+            "id": "grt_b15clickup",
+            "agent": "overdue-tasks-monday-p7r2m4xa",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-clickup",
+            "grant": "grt_b15clickup"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "ClickUp est connecté. Je prépare maintenant sa Card : lecture des tâches seulement, et un message chaque lundi.",
+      "calls": []
+    }
+  ]
+}
