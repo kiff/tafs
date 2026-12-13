@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * The Talk tile (docs/watch-wear.md): up to four names, kept only while the watch is unlocked, forgotten on lock, with no screen lock
- * and at sign-out, and drawn again as the watch locks; a tap calls only after checking the lock and the taf again (qa-kiff's
+ * and at sign-out, and drawn again as the watch locks; a tap calls only after checking the lock and the taf again (the
  * conditions for the tile, 13 Dec).
  */
 class TalkTileTest {
@@ -54,6 +54,20 @@ class TalkTileTest {
     assertFalse("gone from this account", TalkTile.mayCall("x", tafs, unlocked = true))
   }
 
+  @Test fun theNamedEntryEndsWithinTheWindowAndANameFreeDefaultFollows() {
+    val now = 1_765_640_000_000L
+    val names = listOf(TalkTileNames.Named("a", "Taf a"))
+    val entries = TalkTile.timeline(names, now)
+    assertEquals(2, entries.size)
+    assertEquals(names, entries[0].names)
+    assertTrue("the named entry ends, no later than the window", entries[0].endsAt != null && entries[0].endsAt!! <= now + TalkTile.NAMES_WINDOW_MS)
+    assertEquals(15 * 60 * 1000L, TalkTile.NAMES_WINDOW_MS)
+    assertEquals("the default has no names and no end", TalkTile.Entry(emptyList(), null), entries[1])
+    assertEquals(listOf(TalkTile.Entry(emptyList(), null)), TalkTile.timeline(emptyList(), now))
+    val service = File("src/main/kotlin/bot/tafs/wear/TalkTileService.kt").readText()
+    assertTrue("the end goes to the system's renderer", service.contains("entry.setValidity(TimelineBuilders.TimeInterval.Builder().setStartMillis(now).setEndMillis(end).build())"))
+  }
+
   @Test fun theLockClearsTheNamesAndDrawsTheTileAgainInOneStep() {
     val service = File("src/main/kotlin/bot/tafs/wear/TalkTileService.kt").readText()
     val locked = service.substringAfter("fun locked(").substringBefore("\n    }\n")
@@ -62,9 +76,24 @@ class TalkTileTest {
     assertTrue(app.contains("if (!TalkTileService.unlocked(context)) TalkTileService.locked(context)"))
     assertTrue(app.contains("Intent.ACTION_SCREEN_OFF"))
     // Each tile request checks the lock itself, so a tile asked for while locked draws no name.
-    assertTrue(service.contains("layout(names.shown(open), open)"))
+    assertTrue(service.contains("TalkTile.timeline(names.shown(open), now)"))
     val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
     assertTrue(watch.contains("talkTile.signedOut()"))
     assertTrue("the tap is checked again, never trusted from the tile", watch.contains("if (TalkTile.mayCall(id, tileTafs, TalkTileService.unlocked(this@WatchActivity))) callTaf(id)"))
+  }
+
+  @Test fun nothingOfTheWatchMovesToAnotherDevice() {
+    // allowBackup="false" covers cloud backup only up to Android 11; from 12, the rules must exclude both ways.
+    val manifest = File("src/main/AndroidManifest.xml").readText()
+    assertTrue(manifest.contains("android:allowBackup=\"false\""))
+    assertTrue(manifest.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""))
+    val rules = File("src/main/res/xml/data_extraction_rules.xml").readText()
+    for (part in listOf("<cloud-backup>", "<device-transfer>")) {
+      val body = rules.substringAfter(part).substringBefore("</" + part.drop(1))
+      for (domain in listOf("root", "file", "database", "sharedpref", "external")) {
+        assertTrue("$part excludes $domain", body.contains("<exclude domain=\"$domain\" path=\".\" />"))
+      }
+      assertFalse("$part includes nothing", body.contains("<include"))
+    }
   }
 }

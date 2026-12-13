@@ -68,6 +68,22 @@ class EncryptedTalkTileStore(private val text: EncryptedText) : TalkTileNames.St
 
 /** The Talk tile's rules apart from Android, for its tests. */
 object TalkTile {
+  /**
+   * How long the names stay drawn after the tile is drawn: the system's own renderer ends the named entry then, even if Android
+   * has ended the app, and the name-free one takes over. Long enough for a glance and a tap.
+   */
+  const val NAMES_WINDOW_MS = 15 * 60 * 1000L
+
+  /** One entry of the tile's timeline: what it draws, and when the system stops drawing it (null: never, the default). */
+  data class Entry(val names: List<TalkTileNames.Named>, val endsAt: Long?)
+
+  /**
+   * The tile's timeline: with names, the named entry ending [NAMES_WINDOW_MS] after [now], then the name-free default; with none,
+   * the default alone.
+   */
+  fun timeline(names: List<TalkTileNames.Named>, now: Long): List<Entry> =
+    if (names.isEmpty()) listOf(Entry(emptyList(), null)) else listOf(Entry(names, now + NAMES_WINDOW_MS), Entry(emptyList(), null))
+
   /** A tile's tap may start [tafId]'s call only while unlocked, for a taf still in this account's list and not halted. */
   fun mayCall(tafId: String, tafs: List<bot.tafs.watchlink.TafLine>, unlocked: Boolean): Boolean =
     unlocked && tafs.any { it.tafId == tafId && !it.halted }

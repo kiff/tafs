@@ -1298,6 +1298,21 @@ class AppModel(
   /** The pill was tapped, or its chat closed: it goes. */
   fun moreNeedYouSeen() { _moreNeedYou.value = null }
 
+  /**
+   * The person's picks on the change sheet (design/coach-tool-kinds.md §3), by draft and tool: only a kind the row offers
+   * ([bot.tafs.app.model.ToolKinds.pick]). The setup approval's confirm carries them. Apart from AppState, at its size limit; emptied
+   * when the account changes.
+   */
+  private val _kindPicks = MutableStateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>>(emptyMap())
+  val kindPicks: StateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>> = _kindPicks
+
+  fun pickKind(draft: String, rows: List<bot.tafs.app.model.ToolKindRow>, action: String, kind: bot.tafs.app.model.ToolKind) {
+    _kindPicks.update { all ->
+      val next = bot.tafs.app.model.ToolKinds.pick(rows, all[draft].orEmpty(), action, kind) ?: return@update all
+      if (next.isEmpty()) all - draft else all + (draft to next)
+    }
+  }
+
   /** A computer's open asks this phone answers (design/add-this-mac.md): KIFF's list, read on a refresh and on a `computer_ask` push. */
   private val _asks = MutableStateFlow<List<bot.tafs.app.kiff.Ask>>(emptyList())
   val asks: StateFlow<List<bot.tafs.app.kiff.Ask>> = _asks
@@ -1785,6 +1800,7 @@ class AppModel(
     _tafItems.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
+    _kindPicks.value = emptyMap()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
     openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
@@ -2481,6 +2497,7 @@ class AppModel(
     _tafItems.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
+    _kindPicks.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.

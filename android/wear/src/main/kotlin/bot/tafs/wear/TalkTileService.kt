@@ -25,20 +25,40 @@ class TalkTileService : TileService() {
     val tile = TileBuilders.Tile.Builder()
       .setResourcesVersion(RESOURCES)
       .setFreshnessIntervalMillis(FRESHNESS_MS)
-      .setTileTimeline(TimelineBuilders.Timeline.fromLayoutElement(unlocked(this).let { open -> layout(names.shown(open), open) }))
+      .setTileTimeline(timeline(unlocked(this)))
       .build()
     return CallbackToFutureAdapter.getFuture { it.set(tile) }
+  }
+
+  /**
+   * The names' entry ends [TalkTile.NAMES_WINDOW_MS] after it's drawn, kept by the system's renderer even without the app's
+   * process; then the name-free default, "Unlock to talk", with no end.
+   */
+  private fun timeline(open: Boolean): TimelineBuilders.Timeline {
+    val now = System.currentTimeMillis()
+    val timeline = TimelineBuilders.Timeline.Builder()
+    val entries = TalkTile.timeline(names.shown(open), now)
+    entries.forEach { e ->
+      // The default after a named entry is drawn by the system alone, so it can't know the lock: it says how to talk. With no names
+      // at all, the line shows only while locked.
+      val unlockLine = if (entries.size > 1) e.names.isEmpty() else !open
+      val entry = TimelineBuilders.TimelineEntry.Builder()
+        .setLayout(LayoutElementBuilders.Layout.Builder().setRoot(layout(e.names, unlockLine)).build())
+      e.endsAt?.let { end -> entry.setValidity(TimelineBuilders.TimeInterval.Builder().setStartMillis(now).setEndMillis(end).build()) }
+      timeline.addTimelineEntry(entry.build())
+    }
+    return timeline.build()
   }
 
   override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
     CallbackToFutureAdapter.getFuture { it.set(ResourceBuilders.Resources.Builder().setVersion(RESOURCES).build()) }
 
-  private fun layout(shown: List<TalkTileNames.Named>, unlocked: Boolean): LayoutElementBuilders.LayoutElement {
+  private fun layout(shown: List<TalkTileNames.Named>, unlockLine: Boolean): LayoutElementBuilders.LayoutElement {
     val column = LayoutElementBuilders.Column.Builder()
     if (shown.isEmpty()) {
       column.addContent(text(getString(R.string.app_name), 20f))
       // Locked, or with no screen lock: how to talk. Unlocked with nothing pinned or called yet: tafs's name, and a tap opens it.
-      if (!unlocked) column.addContent(text(Words.Watch.unlockToCall, 14f))
+      if (unlockLine) column.addContent(text(Words.Watch.unlockToCall, 14f))
       column.setModifiers(ModifiersBuilders.Modifiers.Builder().setClickable(clickable("open", open(null))).build())
     } else {
       column.addContent(text(Words.Watch.callTile, 14f, AMBER))
@@ -93,7 +113,7 @@ class TalkTileService : TileService() {
 
     /**
      * The watch locked (or has no screen lock): the names go and the tile is asked for again in the same step, so the system's last
-     * drawn tile, with the names, is replaced by "Unlock to talk" (qa-kiff's condition 1).
+     * drawn tile, with the names, is replaced by "Unlock to talk".
      */
     fun locked(context: android.content.Context) {
       TalkTileNames(EncryptedTalkTileStore.of(context)).shown(unlocked = false)

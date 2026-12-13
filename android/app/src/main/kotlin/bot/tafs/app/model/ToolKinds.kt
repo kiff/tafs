@@ -28,6 +28,23 @@ data class ToolKindRow(
    * the name and lets the person lower it); else unmarked: a floor at the class alone doesn't say anything was reviewed.
    */
   enum class Sureness { known, guessed, unmarked }
+
+  /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
+  val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
+}
+
+/**
+ * The person's picks on the change sheet, by draft, and how to make one. Kept by the model, so the setup approval's confirm can
+ * carry them. [on] is the sheet's switch: off until the confirm signs the picks as the person's (design/coach-tool-kinds.md §4),
+ * so no build ever takes a pick that doesn't reach the Card.
+ */
+data class KindPicking(
+  val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
+  val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
+) {
+  companion object {
+    const val ON = false
+  }
 }
 
 /**

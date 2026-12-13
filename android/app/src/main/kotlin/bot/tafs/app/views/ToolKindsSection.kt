@@ -20,6 +20,7 @@ import bot.tafs.app.design.Text
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.design.tapping
+import bot.tafs.app.model.ToolKind
 import bot.tafs.app.model.ToolKindRow
 import bot.tafs.app.model.ToolKinds
 import bot.tafs.app.model.Words
@@ -30,38 +31,74 @@ import bot.tafs.app.model.Words
  * says review covers it; a tap on a mark says why, in KIFF's terms. Nothing here changes the Card: a kind is changed only on the
  * sheet that signs it. As the iPhone's `ToolKindsSection`.
  */
+/** The change sheet's picks and its pick, from the app's root (AppModel.kindPicks). */
+val LocalKindPicking = androidx.compose.runtime.compositionLocalOf { bot.tafs.app.model.KindPicking() }
+
 @Composable
-fun ToolKindsSection(rows: List<ToolKindRow>, app: String) {
+fun ToolKindsSection(
+  rows: List<ToolKindRow>,
+  app: String,
+  /** The person's picks for this draft, by tool. */
+  picks: Map<String, ToolKind> = emptyMap(),
+  /** The change sheet's pick; null where nothing may be changed (signed, or the sheet's switch off). */
+  onPick: ((String, ToolKind) -> Unit)? = null,
+) {
   if (rows.isEmpty()) return
-  var explained by rememberSaveable { mutableStateOf<String?>(null) }
+  var open by rememberSaveable { mutableStateOf<String?>(null) }
+  val shown = ToolKinds.withPicks(rows, picks)
   Column(Modifier.padding(top = 6.dp).testTag("approval.kinds"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Eyebrow(Words.Taf.App.whatItMayDo)
-    ToolKinds.groups(rows).forEach { (kind, these) ->
+    ToolKinds.groups(shown).forEach { (kind, these) ->
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(kind), style = scaled(13, FontWeight.SemiBold, Theme.ink))
         these.forEach { row ->
-          val marked = row.sureness != ToolKindRow.Sureness.unmarked
+          val drafted = rows.first { it.action == row.action }
+          val changeable = onPick != null && drafted.choices.size > 1
+          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.readFloor
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
-              .then(if (marked) Modifier.tapping { explained = if (explained == row.action) null else row.action } else Modifier)
+              .then(if (opens) Modifier.tapping { open = if (open == row.action) null else row.action } else Modifier)
               .testTag("kinds.row." + row.action),
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(row.title, style = scaled(13, color = Theme.ink), modifier = Modifier.weight(1f))
-            when (row.sureness) {
-              ToolKindRow.Sureness.known -> Text("✓ " + Words.MayDo.Kind.known, style = scaled(12, color = Theme.ok))
-              ToolKindRow.Sureness.guessed -> Text("? " + Words.MayDo.Kind.guessed, style = scaled(12, color = Theme.amberText))
-              ToolKindRow.Sureness.unmarked -> Unit
+            when {
+              picks[row.action] == ToolKind.read && drafted.readFloor -> Text(Words.MayDo.Kind.youSaidReads, style = scaled(12, color = Theme.blue))
+              picks[row.action] != null -> Text(Words.MayDo.Kind.youChanged, style = scaled(12, color = Theme.blue))
+              drafted.readFloor -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
+              row.sureness == ToolKindRow.Sureness.known -> Text("✓ " + Words.MayDo.Kind.known, style = scaled(12, color = Theme.ok))
+              row.sureness == ToolKindRow.Sureness.guessed -> Text("? " + Words.MayDo.Kind.guessed, style = scaled(12, color = Theme.amberText))
+              else -> Unit
             }
           }
-          if (explained == row.action && marked) {
-            Text(
-              if (row.sureness == ToolKindRow.Sureness.known) Words.MayDo.Kind.knownWhy(app) else Words.MayDo.Kind.guessedWhy,
-              style = scaled(12, color = Theme.soft),
-            )
+          if (open == row.action && opens) {
+            val why = when {
+              drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)
+              row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
+              row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
+              else -> null
+            }
+            why?.let { Text(it, style = scaled(12, color = Theme.soft)) }
+            // The change sheet (§3): the kinds this row may take, from KIFF's floor up; a kind it may not take isn't drawn.
+            if (changeable) {
+              drafted.choices.forEach { k ->
+                val label = if (k == ToolKind.read && drafted.readFloor) Words.MayDo.Kind.sayReads else ToolKinds.name(k)
+                val chosen = row.kind == k
+                Text(
+                  (if (chosen) "● " else "○ ") + label,
+                  style = scaled(13, if (chosen) FontWeight.SemiBold else FontWeight.Normal, Theme.ink),
+                  modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).tapping { onPick?.invoke(row.action, k) }
+                    .testTag("kinds.pick." + row.action + "." + k.wire),
+                )
+              }
+            }
           }
         }
       }
+    }
+    // What a pick lowers is said before the fingerprint, in the person's words: it's part of what they sign.
+    ToolKinds.lowered(rows, picks).filter { (r, k) -> k == ToolKind.read && r.readFloor }.forEach { (r, _) ->
+      Text(Words.MayDo.Kind.youSayReads(r.title), style = scaled(13, FontWeight.Medium, Theme.ink), modifier = Modifier.testTag("kinds.said." + r.action))
     }
   }
 }

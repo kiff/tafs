@@ -87,6 +87,15 @@ class ToolKindsTest {
 
   @Test fun coachsApprovalDrawsItUnderTheDraftedCard() {
     val coach = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
-    assertTrue(coach.contains("ToolKindsSection(bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))
+    assertTrue(coach.contains("val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))
+    // The change sheet only while its switch is on and the draft isn't confirmed; the picks come from the model.
+    assertTrue(coach.contains("onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true)"))
+    assertTrue(coach.contains("picks = picking.picks[draft.id].orEmpty()"))
+  }
+
+  @Test fun theSheetStaysOffUntilTheConfirmSignsThePicks() {
+    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks; until that's built,
+    // no build offers one.
+    assertFalse(bot.tafs.app.model.KindPicking.ON)
   }
 }

@@ -659,7 +659,14 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 draft != null -> {
                   DraftCardsView(draft)
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
-                  ToolKindsSection(bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty()), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps))
+                  val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
+                  val picking = LocalKindPicking.current
+                  ToolKindsSection(
+                    kindRows, bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
+                    picks = picking.picks[draft.id].orEmpty(),
+                    // The change sheet only while it's on and the draft isn't confirmed: a pick is signed with the confirm.
+                    onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(draft.id, kindRows, action, kind) }) else null,
+                  )
                 }
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
                 state.draftErrors[c.draft] != null -> DraftNotRead(state.draftErrors.getValue(c.draft)) { actions.loadDraft(c.draft) }
