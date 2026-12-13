@@ -1691,7 +1691,9 @@ Coach's setup approval draws, under KIFF's drafted Card, each tool of the job gr
 changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every
 time). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
-sends `kind_known: true`, and unmarked otherwise; a tap on a mark says why. The kinds a person may pick run from
+sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
+it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark
+says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
 reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
 `KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked; a pick stays in the row's drafted

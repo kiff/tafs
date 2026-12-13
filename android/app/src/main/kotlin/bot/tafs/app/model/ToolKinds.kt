@@ -34,8 +34,8 @@ data class ToolKindRow(
   /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
   val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
 
-  /** "not known" is drawn only where KIFF says so and the person may say it only reads, the one case its words cover now. */
-  val notKnown: Boolean get() = unknown && readFloor
+  /** "not known" is drawn wherever KIFF says so; the "{app} marks it as read-only" line only on a read floor. */
+  val notKnown: Boolean get() = unknown
 }
 
 /**
@@ -69,8 +69,9 @@ object ToolKinds {
     for (card in cards) for (g in card.grants.orEmpty()) {
       val cls = ToolKind.of(g.toolClass) ?: continue
       if (!seen.add(g.action)) continue
-      val kind = ToolKind.of(g.kind) ?: cls
       val floor = ToolKind.of(g.kindFloor) ?: cls
+      // A signed kind below KIFF's floor is one KIFF refuses: drawn at the class instead.
+      val kind = ToolKind.of(g.kind)?.takeIf { it >= floor } ?: cls
       val sureness = when {
         g.kindKnown -> ToolKindRow.Sureness.known
         floor < cls -> ToolKindRow.Sureness.guessed

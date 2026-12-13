@@ -78,7 +78,8 @@ fun ToolKindsSection(
           }
           if (open == row.action && opens) {
             val why = when {
-              drafted.notKnown -> Words.MayDo.Kind.unknownWhy(app)
+              drafted.notKnown && drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)
+              drafted.notKnown -> Words.MayDo.Kind.unknownWhyWrite
               row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
               row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
               else -> null
