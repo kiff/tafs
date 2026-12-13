@@ -152,6 +152,7 @@ export const id: Words = {
   approval_items_not_ready: "Card ini akan mengizinkan taf menyimpan butir, tetapi alat butir di akun Anda belum siap. Tidak ada yang disetujui.",
   approval_item_cards: "Card butir dalam draf ini tidak sesuai dengan yang diberikan tafs cloud. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_stray: (tool: string) => `Card ini juga akan mengizinkan taf memakai "${tool}", yang tidak diberikan oleh koneksi mana pun miliknya. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
+  approval_kind_lowered: (tool: string) => `Card ini akan membuat "${tool}" lebih jarang bertanya kepada Anda daripada yang ditetapkan KIFF. Hanya Anda yang bisa menurunkannya, di ponsel Anda. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_browse_act_opens: (tool: string) => `Card ini tidak akan menyebut bahwa "${tool}" bertanya di ponsel Anda sebelum setiap isian atau klik, seperti yang dilakukan KIFF. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_no_card: "Draf Card ini tidak berisi Card, jadi tidak mencakup alat apa pun milik taf. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   approval_registered_name: (asked: string, given: string) => `Card ini menyebut "${asked}", tetapi koneksi memberi taf alat itu sebagai "${given}". Tidak ada yang disetujui. Coach menyusunnya lagi.`,

@@ -152,6 +152,7 @@ export const lt: Words = {
   approval_items_not_ready: "Šis Card leistų taf saugoti elementus, bet jūsų paskyros elementų įrankiai dar neparuošti. Niekas nebuvo patvirtinta.",
   approval_item_cards: "Šio juodraščio elementų Card nėra tokie, kokius juos duoda tafs cloud. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
   approval_stray: (tool: string) => `Šis Card leistų taf naudoti ir įrankį „${tool}“, kurio nesuteikia nė vienas jo ryšys. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  approval_kind_lowered: (tool: string) => `Šis Card leistų „${tool}“ klausti jūsų rečiau, nei nustato KIFF. Tai sumažinti galite tik jūs, savo telefone. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_browse_act_opens: (tool: string) => `Šis Card nesakytų, kad „${tool}“ prieš kiekvieną užpildymą ar paspaudimą klausia jūsų telefone, kaip tai daro KIFF. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_no_card: "Šiame Card juodraštyje nėra Card, todėl jis neapima nė vieno taf įrankio. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.",
   approval_registered_name: (asked: string, given: string) => `Šiame Card įrašytas „${asked}“, bet ryšys taf šį įrankį suteikia kaip „${given}“. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,

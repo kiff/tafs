@@ -159,6 +159,7 @@ export const ja: Words = {
   approval_items_not_ready: "このCardではtafが項目を保存できますが、アカウントの項目ツールはまだ準備ができていません。何も承認されていません。",
   approval_item_cards: "この下書きの項目用Cardは、tafs cloudが渡すものと異なります。何も承認されていません。Coachが下書きを作り直します。",
   approval_stray: (tool: string) => `このCardでは、tafのどの接続も提供していない「${tool}」までtafが使えるようになります。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_kind_lowered: (tool: string) => `このCardでは、「${tool}」の確認がKIFFの定める水準より少なくなります。それを下げられるのはあなただけで、スマートフォンで行います。何も承認されていません。Coachが下書きを作り直します。`,
   approval_browse_act_opens: (tool: string) => `このCardには、KIFFがそうするように「${tool}」が入力やクリックのたびにスマートフォンで確認することが書かれていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_no_card: `このCardの下書きにはCardがないため、tafのツールを何も対象にしていません。何も承認されていません。Coachが下書きを作り直します。`,
   approval_registered_name: (asked: string, given: string) => `このCardには「${asked}」と書かれていますが、接続はそのツールを「${given}」としてtafに提供しています。何も承認されていません。Coachが下書きを作り直します。`,

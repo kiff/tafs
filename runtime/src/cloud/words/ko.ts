@@ -156,6 +156,7 @@ export const ko: Words = {
   approval_items_not_ready: "이 Card는 taf가 항목을 보관하게 하지만, 계정의 항목 도구가 아직 준비되지 않았습니다. 승인된 것은 없습니다.",
   approval_item_cards: "이 초안의 항목 Card가 tafs cloud가 제공하는 것과 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   approval_stray: (tool: string) => `이 Card는 taf의 어떤 연결도 제공하지 않는 "${tool}"까지 taf가 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_kind_lowered: (tool: string) => `이 Card는 "${tool}"이(가) KIFF가 정한 것보다 덜 물어보게 합니다. 이를 낮출 수 있는 것은 본인뿐이며, 휴대폰에서만 할 수 있습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_no_card: `이 Card 초안에는 Card가 없어 taf의 도구를 하나도 포함하지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_registered_name: (asked: string, given: string) => `이 Card에는 "${asked}"(으)로 적혀 있지만, 연결은 그 도구를 taf에 "${given}"(으)로 제공합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
