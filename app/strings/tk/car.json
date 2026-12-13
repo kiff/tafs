@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} sizi garaşýar: {kind}. Ulagy duralganda telefonyňyzda tassyklaň.",
+  "car.call": "Gürleşiň",
+  "car.doing": "Edýär",
+  "car.kind_access": "giriş üýtgeşmesi",
+  "car.kind_cancellation": "ýatyrmak",
+  "car.kind_change": "üýtgeşme",
+  "car.kind_delete": "pozmak",
+  "car.kind_payment": "töleg",
+  "car.kind_refund": "puly yzyna gaýtarmak",
+  "car.kind_reply": "jogap",
+  "car.kind_request": "haýyş",
+  "car.kind_shipment": "iberiş",
+  "car.needs_you": "Size garaşýar",
+  "car.nothing_waits": "Size hiç zat garaşmaýar",
+  "car.now": "Häzir",
+  "car.say_bye": "Jaňy tamamlamak üçin hoşlaşyň.",
+  "car.say_stop_skip": "Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň.",
+  "car.talked_lately": "Soňky gürleşilenler",
+  "car.unlock_once": "Taf-laryňyz bilen gürleşmek üçin telefonyňyzyň gulpuny bir gezek açyň.",
+  "car.your_tafs": "Siziň tafs-laryňyz"
+}

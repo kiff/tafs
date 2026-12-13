@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} is waiting for you: {kind}. Approve it on your phone once you're parked.",
+  "car.call": "Talk",
+  "car.doing": "Doing",
+  "car.kind_access": "an access change",
+  "car.kind_cancellation": "a cancellation",
+  "car.kind_change": "a change",
+  "car.kind_delete": "a deletion",
+  "car.kind_payment": "a payment",
+  "car.kind_refund": "a refund",
+  "car.kind_reply": "a reply",
+  "car.kind_request": "a request",
+  "car.kind_shipment": "a shipment",
+  "car.needs_you": "Needs you",
+  "car.nothing_waits": "Nothing needs you",
+  "car.now": "Now",
+  "car.say_bye": "Say goodbye to end the call.",
+  "car.say_stop_skip": "Ask it to stop or move on, in your own words.",
+  "car.talked_lately": "Talked to lately",
+  "car.unlock_once": "Unlock your phone once to talk to your tafs.",
+  "car.your_tafs": "Your tafs"
+}

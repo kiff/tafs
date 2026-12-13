@@ -470,7 +470,7 @@ final class PhoneVoiceAudio: VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts {
         let c = counts.line
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
-                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : 0), peak: counts.peak,
+                                    channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
                                     voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
     }
@@ -492,6 +492,8 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// The iPad's path: the system's echo-cancelled input, no voice processing. Sent as `processed` 2, so 0 still means only
     /// a processed tap that heard nothing and fell back.
     private(set) var echoCancelled = false
+    /// Voice processing heard only silence, so the raw microphone took over (`watchForNothing`): the relay's logs tell it (3).
+    private(set) var fellBack = false
     private var watch: Task<Void, Never>?
     /// How long the microphone may hear nothing at all before the capture starts again without voice processing.
     static let silentFor: UInt64 = 3_000_000_000
@@ -546,6 +548,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setActive(true)
             self.onPCM = onPCM
             counts = VoiceMicCounts()
+            fellBack = false
             #if os(iOS) && !targetEnvironment(macCatalyst)
             // The iPad's speaker plays a voice quieter at the same step: a louder speech level, under the same limiter.
             if UIDevice.current.userInterfaceIdiom == .pad { loudness.aim = VoiceLoudness.padTarget }
@@ -612,7 +615,14 @@ final class PhoneVoiceAudio: VoiceAudio {
             self.engine.inputNode.removeTap(onBus: 0)
             self.engine.stop()
             self.processed = false
+            self.fellBack = true
             Self.log.notice("voice_mic_unprocessed buffers=\(self.counts.line.buffers, privacy: .public)")
+            #if os(iOS)
+            // With voice processing off there's no echo cancelling to keep, so the voice-call mode goes too: in it an iPad
+            // plays the voice on the call's quiet volume (the owner's iPad, 13 Dec: processed 0, heard only up close). The
+            // plain mode plays on the media volume, as the iPad's own echo-cancelled path does. The speaker and Bluetooth stay.
+            try? AVAudioSession.sharedInstance().setMode(.default)
+            #endif
             guard self.capture(processed: false) else { return self.stop() }
             self.engine.prepare()
             do { try self.engine.start() } catch { return self.stop() }

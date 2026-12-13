@@ -13,6 +13,8 @@ final class CallAudioRoute: ObservableObject {
     @Published private(set) var symbol = "speaker.wave.2.fill"
     /// Another output can be picked: a tap opens the system's list.
     @Published private(set) var others = false
+    /// An iPad with only its own speaker: nothing to pick and no earpiece to switch to, so a tap says so (`only_output`).
+    @Published private(set) var alone = false
     private let detector = AVRouteDetector()
     /// Set once in `init` and read once in `deinit`, never at the same time: the deinit reads it outside the main actor.
     nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
@@ -35,8 +37,9 @@ final class CallAudioRoute: ObservableObject {
         let output = AVAudioSession.sharedInstance().currentRoute.outputs.first
         name = output?.portName ?? ""
         symbol = Self.symbol(for: output?.portType)
-        others = Self.picks(multiple: detector.multipleRoutesDetected, output: output?.portType,
-                            pad: UIDevice.current.userInterfaceIdiom == .pad)
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
+        others = Self.picks(multiple: detector.multipleRoutesDetected, output: output?.portType, pad: pad)
+        alone = pad && !others
     }
 
     /// The icon for an output's kind: the earpiece as the phone, headphones of every kind, a car, AirPlay, a wired speaker,
@@ -52,10 +55,11 @@ final class CallAudioRoute: ObservableObject {
         }
     }
 
-    /// Whether a tap opens the system's list: another output is near or in use, or it's an iPad (no earpiece to switch to).
-    /// Otherwise an iPhone's tap switches earpiece and speaker, like a phone call.
+    /// Whether a tap opens the system's list: another output is near or in use. Otherwise an iPhone's tap switches earpiece
+    /// and speaker, like a phone call, and an iPad's says its speaker is the only output for now: the system's list would
+    /// show only that, under "Not Playing" (the owner's iPad, 13 Dec).
     nonisolated static func picks(multiple: Bool, output: AVAudioSession.Port?, pad: Bool) -> Bool {
-        if pad || multiple { return true }
+        if multiple { return true }
         return !(output == nil || output == .builtInSpeaker || output == .builtInReceiver)
     }
 

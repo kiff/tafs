@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "מושתק · ה-taf לא שומע אותך",
   "voice.call.no_plan": "שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.",
   "voice.call.note_label": "הערת הקול · לא נשלחת ל-taf",
+  "voice.call.only_output": "כרגע יש רק {output}. אפשר לחבר אוזניות או AirPods כדי לבחור בהן כאן.",
   "voice.call.speaking": "דיבור…",
   "voice.call.still_there": "עדיין שם?",
   "voice.call.tap_to_go_on": "הקש כדי להמשיך",

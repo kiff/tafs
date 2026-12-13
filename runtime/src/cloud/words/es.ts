@@ -255,7 +255,7 @@ export const es: Words = {
   approval_critical_key: "Esto amplía lo que el taf puede hacer, así que necesita tu huella digital. No se aprobó nada; vuelve a aprobarlo con tu huella digital.",
   approval_drive_key: "Dejar que Coach maneje la app necesita tu huella digital. No se inició nada; vuelve a aprobarlo con tu huella digital.",
   remove_signed: "Elimínalo desde tu dispositivo: eliminar un taf pide cada vez el bloqueo de pantalla. No se ha eliminado nada.",
-  version_signed: "Instálala desde tu dispositivo: esta versión pide el bloqueo de pantalla. No se ha instalado nada.",
+  version_signed: "Esta versión solo se instala cuando la confirmas con el bloqueo de pantalla. No se ha instalado nada.",
   version_card_not_prepared: (n: number) => `KIFF no pudo preparar una Card para la versión ${n}. Puedes preguntar a Coach qué ha pasado.`,
   version_no_cards_to_try: (n: number) => `Este taf no tiene ninguna Card bajo la que probar la versión ${n}.`,
   version_card_draft_gone: (n: number) => `El borrador de la Card de la versión ${n} ya no existe. Puedes preguntar a Coach cómo volver a mejorar el taf.`,

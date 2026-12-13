@@ -846,6 +846,48 @@ enum Words {
         /// Yesterday · {date}
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
+    enum Car {
+        /// {taf} is waiting for you: {kind}. Approve it on your phone once you're parked.
+        static func approveOnPhone(taf: String, kind: String) -> String { Words.line("car.approve_on_phone", taf, kind) }
+        /// Talk
+        static var call: String { Words.line("car.call") }
+        /// Doing
+        static var doing: String { Words.line("car.doing") }
+        /// an access change
+        static var kindAccess: String { Words.line("car.kind_access") }
+        /// a cancellation
+        static var kindCancellation: String { Words.line("car.kind_cancellation") }
+        /// a change
+        static var kindChange: String { Words.line("car.kind_change") }
+        /// a deletion
+        static var kindDelete: String { Words.line("car.kind_delete") }
+        /// a payment
+        static var kindPayment: String { Words.line("car.kind_payment") }
+        /// a refund
+        static var kindRefund: String { Words.line("car.kind_refund") }
+        /// a reply
+        static var kindReply: String { Words.line("car.kind_reply") }
+        /// a request
+        static var kindRequest: String { Words.line("car.kind_request") }
+        /// a shipment
+        static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Needs you
+        static var needsYou: String { Words.line("car.needs_you") }
+        /// Nothing needs you
+        static var nothingWaits: String { Words.line("car.nothing_waits") }
+        /// Now
+        static var now: String { Words.line("car.now") }
+        /// Say goodbye to end the call.
+        static var sayBye: String { Words.line("car.say_bye") }
+        /// Ask it to stop or move on, in your own words.
+        static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        /// Talked to lately
+        static var talkedLately: String { Words.line("car.talked_lately") }
+        /// Unlock your phone once to talk to your tafs.
+        static var unlockOnce: String { Words.line("car.unlock_once") }
+        /// Your tafs
+        static var yourTafs: String { Words.line("car.your_tafs") }
+    }
     enum Card {
         /// All of the Cards
         static func allOf(count: Int) -> String { Words.count("card.all_of", count) }
@@ -1477,6 +1519,70 @@ enum Words {
         static func usedFor(sites: String) -> String { Words.line("chrome.used_for", sites) }
         /// Waiting for Chrome…
         static var waiting: String { Words.line("chrome.waiting") }
+    }
+    enum ChromeFull {
+        /// added {when}, at a hold
+        static func addedAtHold(when: String) -> String { Words.line("chrome_full.added_at_hold", when) }
+        /// Any other site
+        static var anyOther: String { Words.line("chrome_full.any_other") }
+        /// It may read and look. Signing in, sending a form or uploading a file there waits for you.
+        static var anyOtherBody: String { Words.line("chrome_full.any_other_body") }
+        /// It works in this Chrome's own tabs, within its Card. You can take this back on its Card.
+        static var askBody: String { Words.line("chrome_full.ask_body") }
+        /// Let {taf} use any site in this Chrome?
+        static func askTitle(taf: String) -> String { Words.line("chrome_full.ask_title", taf) }
+        /// on the Card from the start
+        static var fromStart: String { Words.line("chrome_full.from_start") }
+        /// Fill in a form on {host}
+        static func holdForm(host: String) -> String { Words.line("chrome_full.hold_form", host) }
+        /// Let {taf} fill in forms on {host} with {biometry}
+        static func holdFormAllow(taf: String, host: String, biometry: String) -> String { Words.line("chrome_full.hold_form_allow", taf, host, biometry) }
+        /// {where}… isn't named on its Card for forms. Signing in and uploading there stay closed either way.
+        static func holdFormBody(`where`: String) -> String { Words.line("chrome_full.hold_form_body", `where`) }
+        /// {taf} · a new site
+        static func holdTitle(taf: String) -> String { Words.line("chrome_full.hold_title", taf) }
+        /// forms
+        static var kindForms: String { Words.line("chrome_full.kind_forms") }
+        /// sign-in
+        static var kindSignIn: String { Words.line("chrome_full.kind_sign_in") }
+        /// uploads
+        static var kindUploads: String { Words.line("chrome_full.kind_uploads") }
+        /// {taf} made a link to {host}/… that no page showed. It may carry what it read on {read_host}. Nothing has left yet.
+        static func linkBody(taf: String, host: String, readHost: String) -> String { Words.line("chrome_full.link_body", taf, host, readHost) }
+        /// Don't open
+        static var linkDont: String { Words.line("chrome_full.link_dont") }
+        /// Open it this once with {biometry}
+        static func linkOnce(biometry: String) -> String { Words.line("chrome_full.link_once", biometry) }
+        /// Open a link it made to {host}
+        static func linkOpen(host: String) -> String { Words.line("chrome_full.link_open", host) }
+        /// {taf} · a link it made
+        static func linkTitle(taf: String) -> String { Words.line("chrome_full.link_title", taf) }
+        /// Named on its Card
+        static var namedHeading: String { Words.line("chrome_full.named_heading") }
+        /// Only where its Card names one: mail, files and messages; health and government sites; banks, payments, crypto, investing and password managers
+        static var namedOnly: String { Words.line("chrome_full.named_only") }
+        /// Never opened
+        static var neverHeading: String { Words.line("chrome_full.never_heading") }
+        /// Our own sites, Chrome's own pages, and pages where you sign in to an account or run a cloud's console
+        static var neverList: String { Words.line("chrome_full.never_list") }
+        /// Not this time
+        static var notThisTime: String { Words.line("chrome_full.not_this_time") }
+        /// This Chrome has an older tafs that can't take any site yet. Its Card stays as it is until you update.
+        static var oldBody: String { Words.line("chrome_full.old_body") }
+        /// How to update
+        static var oldHow: String { Words.line("chrome_full.old_how") }
+        /// Update tafs for Chrome first
+        static var oldTitle: String { Words.line("chrome_full.old_title") }
+        /// Use only its named sites
+        static var onlyNamed: String { Words.line("chrome_full.only_named") }
+        /// Sites it may act on
+        static var sitesHeading: String { Words.line("chrome_full.sites_heading") }
+        /// Signing in, sending a form or uploading a file on a site its Card doesn't name for that
+        static var waitsActs: String { Words.line("chrome_full.waits_acts") }
+        /// Still waits for you
+        static var waitsHeading: String { Words.line("chrome_full.waits_heading") }
+        /// Opening a link it made itself to a site its Card doesn't name
+        static var waitsLink: String { Words.line("chrome_full.waits_link") }
     }
     enum Coach {
         enum Activity {
@@ -6418,6 +6524,8 @@ enum Words {
             static var noPlan: String { Words.line("voice.call.no_plan") }
             /// The voice's note · not sent to your taf
             static var noteLabel: String { Words.line("voice.call.note_label") }
+            /// {output} is the only one for now. Connect headphones or AirPods to choose them here.
+            static func onlyOutput(output: String) -> String { Words.line("voice.call.only_output", output) }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Still there?

@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} ju pret: {kind}. Miratojeni në telefon pasi të keni parkuar.",
+  "car.call": "Flisni",
+  "car.doing": "Po bën",
+  "car.kind_access": "një ndryshim aksesi",
+  "car.kind_cancellation": "një anulim",
+  "car.kind_change": "një ndryshim",
+  "car.kind_delete": "një fshirje",
+  "car.kind_payment": "një pagesë",
+  "car.kind_refund": "një rimbursim",
+  "car.kind_reply": "një përgjigje",
+  "car.kind_request": "një kërkesë",
+  "car.kind_shipment": "një dërgesë",
+  "car.needs_you": "Ju pret",
+  "car.nothing_waits": "Asgjë nuk ju pret",
+  "car.now": "Tani",
+  "car.say_bye": "Thoni mirupafshim për ta mbyllur thirrjen.",
+  "car.say_stop_skip": "Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej.",
+  "car.talked_lately": "Folur së fundmi",
+  "car.unlock_once": "Shkyçni telefonin një herë për të folur me tafs-at tuaj.",
+  "car.your_tafs": "Tafs-et tuaj"
+}

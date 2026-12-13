@@ -57,6 +57,8 @@ final class VoiceCalls: ObservableObject {
     /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
     /// Android's `onScreen`. No call runs unseen.
     var onScreen = true
+    /// The call is the car's (`CarScene`): the car's screen is where the person sees it, so it opens with the phone away.
+    private(set) var car: VoiceCar?
 
     init(cloud: @escaping () -> TafsCloud, dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
          audio: @escaping @MainActor () -> VoiceAudio = { PhoneVoiceAudio() }, microphone: @escaping () async -> Bool = { await PhoneVoiceAudio.microphoneAllowed() },
@@ -90,8 +92,9 @@ final class VoiceCalls: ObservableObject {
     /// Talk on a taf's chat: consent A first if it isn't given for the words in force, and only then the microphone and the
     /// call, so the system's microphone prompt never comes before consent A (as Android's). `cloudID` is tafs cloud's id for
     /// the taf; Coach's chat has no Talk.
-    func talk(cloudID: String, name: String) async {
+    func talk(cloudID: String, name: String, car: VoiceCar? = nil) async {
         guard !busy, call == nil, let read, read.on else { return }
+        self.car = car
         error = nil
         errorTaf = cloudID
         if read.given {
@@ -330,7 +333,7 @@ final class VoiceCalls: ObservableObject {
         let gen = generation
         let started: VoiceStart
         do {
-            started = try await cloud().startVoice(cloudID: cloudID, lang: language())
+            started = try await cloud().startVoice(cloudID: cloudID, lang: language(), car: car)
         } catch let refused as TafsCloud.CloudError {
             guard gen == generation else { return }
             busy = false
@@ -352,7 +355,8 @@ final class VoiceCalls: ObservableObject {
         guard gen == generation else { return }
         busy = false
         // Left the screen while the start was on its way: nothing is opened, so no microphone runs unseen.
-        guard onScreen, started.openable else { return }
+        guard onScreen || car != nil, started.openable else { return }
+        CarLately.note(cloudID)
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)

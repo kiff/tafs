@@ -50,6 +50,10 @@ struct TafsApp: App {
                     model.screenLocked()
                 }
                 .task {
+                    #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+                    // The car's scene reads the same model (docs/ios-app.md › CarPlay).
+                    CarScene.model = model
+                    #endif
                     // A call's Live Activity left by a process that's gone ends, and so does its call on tafs cloud.
                     if await CallLiveActivity.endLeftovers() { model.voice.endOnCloud() }
                     // tafs cloud's "allow AI use first", from whatever route the person tried.

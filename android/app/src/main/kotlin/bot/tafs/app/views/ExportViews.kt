@@ -194,10 +194,12 @@ fun DataExportRow(
     error = null
     scope.launch {
       try {
-        val fresh = freshZip(onRead)
+        val read = onRead()
+        val fresh = freshZip(read)
         val url = fresh?.url
         if (fresh == null || url == null) {
-          error = Words.Error.onOurSide
+          // A download no longer kept says so; one preparing or failed shows on the row; only a read that failed is on our side.
+          error = zipMissingWords(read)
           return@launch
         }
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
@@ -355,15 +357,30 @@ internal fun copyToFile(input: java.io.InputStream, to: File): Fetched {
   return Fetched.Saved
 }
 
-/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
 /**
  * The zip Save and Share download, as read anew at the tap (its link and its date), never the one the row was drawn with, since tafs cloud presigns each
  * link for a minute and a row can stay on screen far longer. Null when the read fails or the zip isn't ready any more, and then
  * nothing is downloaded: the row's old link is never tried.
  */
-internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
-  onRead()?.takeIf { it.ready }
+internal fun freshZip(read: bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  read?.takeIf { it.ready }
 
+/** [freshZip] of a read made now, at the tap. */
+internal suspend fun freshZip(onRead: suspend () -> bot.tafs.app.kiff.DataExportStatus?): bot.tafs.app.kiff.DataExportStatus? =
+  freshZip(onRead())
+
+/**
+ * What the row says when there's no zip to download at the tap. A download no longer kept (`none`: its 24 hours are over, or a
+ * new one replaced it) says so, so the person can start a new one. One preparing or failed says nothing more: the fresh read is
+ * already on the row, which shows it in its own words. A read that failed (null) is on our side.
+ */
+internal fun zipMissingWords(read: bot.tafs.app.kiff.DataExportStatus?): String? = when {
+  read == null -> Words.Error.onOurSide
+  read.preparing || read.failed -> null
+  else -> Words.Export.downloadGone
+}
+
+/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
 internal fun clearDownloads(dir: File) {
   dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
 }

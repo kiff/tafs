@@ -557,7 +557,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInReceiver, pad: false))
         XCTAssertTrue(CallAudioRoute.picks(multiple: true, output: .builtInSpeaker, pad: false), "headphones near: the list")
         XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .bluetoothA2DP, pad: false), "on headphones: the list")
-        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: true), "an iPad: always the list")
+        XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: true), "an iPad alone: no empty list, the line instead")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: true, output: .builtInSpeaker, pad: true), "an iPad with AirPods near: the list")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .bluetoothA2DP, pad: true), "an iPad on headphones: the list")
     }
 
     /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now
@@ -818,8 +820,11 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
         XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
         XCTAssertTrue(audio?.contains("echoCancelled = Self.echoCancelledOnPad(session)") == true)
-        // The relay's logs tell the iPad's path (2) from a fallback (0).
-        XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : 0),") == true)
+        // The relay's logs tell the iPad's path (2), voice processing given up for the raw microphone (3), and plain (0).
+        XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)),") == true)
+        // Given up, the voice-call mode goes with it, so the voice plays on the media volume.
+        XCTAssertTrue(audio?.contains("self.fellBack = true") == true)
+        XCTAssertTrue(audio?.contains("try? AVAudioSession.sharedInstance().setMode(.default)") == true)
         XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
     }
 

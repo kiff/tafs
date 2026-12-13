@@ -1,0 +1,7 @@
+Nieuw:
+• Een weggevallen gesprek dat je in de app beëindigt, blokkeert het volgende niet meer.
+• Een nieuwe versie vraagt zo nodig je vingerafdruk, in plaats van niet te installeren.
+• 'Praten' op je horloge hoort je van verder weg.
+• Gesprekken tonen de resterende minuten en weinig credits, en je antwoordt als de taf vraagt of hij doorgaat.
+• Je gegevensdownload draagt de dag van je eigen tijdzone.
+• Koppen in het Hindi, Nepalees, Bengaals, Thai, Lao en Khmer blijven heel.

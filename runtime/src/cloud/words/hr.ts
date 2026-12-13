@@ -249,7 +249,7 @@ export const hr: Words = {
   approval_critical_key: "Ovo proširuje što taf smije raditi, pa je potreban vaš otisak prsta. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
   approval_drive_key: "Da bi Coach upravljao aplikacijom, potreban je vaš otisak prsta. Ništa nije počelo; odobrite ponovno otiskom prsta.",
   remove_signed: "Uklonite ga sa svog uređaja: uklanjanje tafa uvijek traži vaše zaključavanje zaslona. Ništa nije uklonjeno.",
-  version_signed: "Instalirajte je sa svog uređaja: ova verzija traži vaše zaključavanje zaslona. Ništa nije instalirano.",
+  version_signed: "Ova se verzija instalira tek kad je potvrdite zaključavanjem zaslona. Ništa nije instalirano.",
   version_card_not_prepared: (n: number) => `KIFF nije mogao pripremiti Card za verziju ${n}. Zamolite Coacha da to pogleda.`,
   version_no_cards_to_try: (n: number) => `Ovaj taf nema nijednu Card pod kojom bi se mogla isprobati verzija ${n}.`,
   version_card_draft_gone: (n: number) => `Nacrt Card za verziju ${n} više ne postoji. Zamolite Coacha da ponovno poboljša taf.`,

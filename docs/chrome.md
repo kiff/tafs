@@ -442,7 +442,14 @@ error = {code, detail?}      // detail never carries page text
   ref. A new document starts again from 1. An act still names the read it was planned from.
 - **The acts** (the guard, `guard.js`, then `page.js` `act`):
   - `click`, `fill`, `select` and `check` of a ref, as before. A `fill` with `keys: true` types one character at a time with
-    key events, for a field that opens its list as you type (a city, an airport). A fill submits nothing, with one exception:
+    key events, for a field that opens its list as you type (a city, an airport). A text field or a textarea gets what it
+    holds plus the key, so a page's own rewrite stays. Any other field cleans each value it's given: a number or a date
+    empties a part typed on the way ("1.", "-"), and an email or a web address drops a space at its end, which the next
+    key would leave out of the middle. A person's own typing waits in the field's edit box, so each key sets all that's
+    typed so far and the field ends with the whole of it ("1.5", "-2", a space kept), as a person's does. A line break is one
+    Enter, CR LF or not. Before any key, the typing is tried on a copy of the field that isn't on the page: if the keys
+    would end anywhere but where one set of the whole text would, the fill is refused (`bad_step`) and nothing is typed. A
+    fill submits nothing, with one exception:
     a line break at the end of what is typed key by key into a one-line field is the Enter a person would press there
     (planque passes such a step with `submits: true`). It's pressed as `press Enter` is, with its key events (a search box
     with no form, run by the page's own script, searches on them) and the form's `requestSubmit`, under the same refusals
@@ -1213,8 +1220,11 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   and the run reads the page again. Without it the browser stopped the submit itself and the act came
   back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
   asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
-  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,
-  and a message the page's own script set on that field doesn't.
+  text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy.
+  Then, once the text is typed in and the page's own listeners have run on it, and before the Enter, the form is read again
+  on the page itself, as the browser reads it at a person's Enter. A message the page's script put on the field
+  (`setCustomValidity`), whether when the page opened or as the text went in, refuses the act as `form_invalid`: the text
+  stays typed, and nothing is sent. One the page clears once the field is filled doesn't stop it.
 
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
@@ -2158,6 +2168,13 @@ with the kinds of write it may take (`sign_in`, `submit`, `upload`; `[]` names i
 step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension checks it with the phone key it pinned
 (`protocol.js` `checkFullSites`): another Chrome's, another grant's, v1's label, a kind or a site added, or a pairing's
 carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
+
+**On iPhone and iPad:** a grant on offer as full (`chrome_scope_offered: "full"`) with no site list asks for it. Its approval
+card says what never opens, what opens only where the Card names it, and what still waits for the owner; the approve,
+under Face ID, sends `chrome_scope: "full"` with the v2 signature over `chrome_named` (`ChromePairing.fullSignature`). A full
+ask names no sites (an ask with a site list is a listed grant, approved v1), so `chrome_named` is empty then: the Card's sites
+come later, each by a site change the phone signs, and the connection's page lists them. tafs cloud's own approve body can't name the scope: the phone refuses such a
+body. A connection with the full scope lists its named sites on its page, then any other site.
 
 **Only on a build marked `full`** (from 0.2.42). The build ships with `full: true` (`src/config.js`), which nothing in it
 reads: `store/package.py` prints it as the builds-list mark `full`, and planque runs a full-scope grant's steps only on a

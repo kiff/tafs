@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} czeka na Ciebie: {kind}. Zatwierdź na telefonie, gdy zaparkujesz.",
+  "car.call": "Mów",
+  "car.doing": "Robi",
+  "car.kind_access": "zmiana dostępu",
+  "car.kind_cancellation": "anulowanie",
+  "car.kind_change": "zmiana",
+  "car.kind_delete": "usunięcie",
+  "car.kind_payment": "płatność",
+  "car.kind_refund": "zwrot pieniędzy",
+  "car.kind_reply": "odpowiedź",
+  "car.kind_request": "prośba",
+  "car.kind_shipment": "przesyłka",
+  "car.needs_you": "Czeka na Ciebie",
+  "car.nothing_waits": "Nic nie czeka na Ciebie",
+  "car.now": "Teraz",
+  "car.say_bye": "Powiedz „do widzenia”, aby zakończyć rozmowę.",
+  "car.say_stop_skip": "Poproś go własnymi słowami, żeby przestał albo przeszedł dalej.",
+  "car.talked_lately": "Ostatnie rozmowy",
+  "car.unlock_once": "Odblokuj telefon raz, aby rozmawiać ze swoimi tafami.",
+  "car.your_tafs": "Twoje tafs"
+}
