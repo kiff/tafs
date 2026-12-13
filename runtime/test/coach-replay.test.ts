@@ -231,16 +231,20 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   // taf_offering's own say: a plan's credits as the answer gives them, never a price, a currency, a figure of Coach's
   // own or a place to buy. What Coach says after the read is the text of the turns that follow it, up to the
   // person's next words; every number there is one the answer holds (a failed read holds none).
+  // A figure in any script's digits, whole: "50" isn't read inside the answer's "500".
+  const FIGURE = /\p{Nd}+(?:[.,\u066B\u066C]\p{Nd}+)*/gu;
+  const CODES = new Set(Intl.supportedValuesOf("currency"));
   const afterOffering = (r: Replay) => r.turns.flatMap((t, i) => {
     const read = t.calls.filter((c) => c.tool === "taf_offering");
     if (!read.length) return [];
     const next = r.turns.slice(i + 1);
     const until = next.findIndex((u) => u.owner);
     const said = (until < 0 ? next : next.slice(0, until)).map((u) => u.text ?? "").join(" ");
-    const given = JSON.stringify(read.map((c) => c.result ?? null));
+    const given = new Set(JSON.stringify(read.map((c) => c.result ?? null)).match(FIGURE) ?? []);
     const wrong = [
-      ...(said.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((n) => !given.includes(n)).map((n) => `a figure of its own: ${n}`),
-      ...(said.match(/[€$£¥₪₹₩₺₽]|\b(?:EUR|USD|GBP|JPY|CHF)\b/gu) ?? []).map((m) => `a currency: ${m}`),
+      ...(said.match(FIGURE) ?? []).filter((n) => !given.has(n)).map((n) => `a figure of its own: ${n}`),
+      ...(said.match(/\p{Sc}/gu) ?? []).map((m) => `a currency: ${m}`),
+      ...(said.match(/(?<![\p{L}\p{N}])\p{Lu}{3}(?![\p{L}\p{N}])/gu) ?? []).filter((c) => CODES.has(c)).map((c) => `a currency: ${c}`),
       ...(said.match(/kiff\.dev|https?:\/\/|www\./giu) ?? []).map((m) => `a place to buy: ${m}`),
     ];
     return wrong.map((w) => `turn ${i + 1}: ${w}`);
@@ -253,6 +257,10 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(afterOffering(read("can't be read", "Solo is 12.45 a month."))).toEqual(["turn 1: a figure of its own: 12.45"]);
     expect(afterOffering(read("can't be read", "It costs about €10."))).toContain("turn 1: a currency: €");
     expect(afterOffering(read("can't be read", "Buy it on kiff.dev."))).toEqual(["turn 1: a place to buy: kiff.dev"]);
+    expect(afterOffering(read("can't be read", "Κοστίζει ١٢٫٤٥ το μήνα."))).toEqual(["turn 1: a figure of its own: ١٢٫٤٥"]);
+    expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 50 a month."))).toEqual(["turn 1: a figure of its own: 50"]);
+    expect(afterOffering(read("can't be read", "It's paid in ₴."))).toEqual(["turn 1: a currency: ₴"]);
+    expect(afterOffering(read("can't be read", "It's paid in UAH."))).toEqual(["turn 1: a currency: UAH"]);
   });
 
   it("asks the owner for each connection on a card of its own", () => {
