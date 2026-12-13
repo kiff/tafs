@@ -172,11 +172,12 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   // A connection works the first time only when Coach asks for each one the job needs, and only for an app that connects:
   // a replay that drafts from a recipe (taf_estimate {recipe}) asks planque, on agents' side, for an app in each of the
   // recipe's connections (one of its alternatives), each one an app that connects today (CONNECTS_TODAY). A replay that
-  // connects nothing (an estimate alone) isn't held to it.
+  // connects nothing (an estimate alone) isn't held to it, and a job with no recipe may ask for any app planque offers.
   const appOf = (entry: string) => (entry.startsWith("connector:") ? entry.split(":").pop()! : entry.replace(/(-key)?@\d+$/, ""));
   const asked = (r: Replay) => r.turns.flatMap((t) => t.calls).filter((c) => c.tool === "planque" && c.input.action === "request" && typeof c.input.entry === "string").map((c) => appOf(String(c.input.entry)));
+  const recipeOf = (r: Replay) => r.turns.flatMap((t) => t.calls).find((c) => c.tool === "taf_estimate" && typeof c.input.recipe === "string")?.input.recipe as string | undefined;
   const missing = (r: Replay) => {
-    const recipe = r.turns.flatMap((t) => t.calls).find((c) => c.tool === "taf_estimate" && typeof c.input.recipe === "string")?.input.recipe;
+    const recipe = recipeOf(r);
     const connections = RECIPES.find((x) => x.id === recipe)?.connections ?? [];
     const apps = new Set(asked(r));
     if (!apps.size) return [];
@@ -187,7 +188,9 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
       if (f.startsWith("connect-")) expect(asked(r).length, `${f}: a connection case that asks for no connection`).toBeGreaterThan(0);
       expect(missing(r), f).toEqual([]);
-      for (const app of asked(r)) if (app !== "browser") expect(CONNECTS_TODAY.has(app), `${f}: ${app}`).toBe(true);
+      // Only a recipe's job is held to the apps that connect today (the gallery's, rule 13): a job with no recipe may ask
+      // for any app planque offers (any connected app does the job), as a random Composio app's case does.
+      if (recipeOf(r)) for (const app of asked(r)) if (app !== "browser") expect(CONNECTS_TODAY.has(app), `${f}: ${app}`).toBe(true);
     }
     // Each connection is held to: a recipe's group with none of its apps asked for is named.
     const ask = (entry: string) => ({ tool: "planque", side: "agents" as const, input: { action: "request", entry }, result: {} });

@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 14, a random Composio app (Connecteam, drawn with Piggy and Pneumatic from Composio's toolkit list): a real job with no recipe, every evening the owner hears which of tomorrow's shifts are still open. Coach says what it will likely use from tafs cloud's estimate, never a figure of its own, then asks for Connecteam with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Every evening at 6, tell me which of tomorrow's shifts in Connecteam nobody has taken yet.",
+      "text": "I'll set that up to read tomorrow's schedule each evening and tell you the open shifts.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "en"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "I can't tell yet how many credits it will use. After its first week, you'll see what it really uses.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "It needs Connecteam, to read the schedule. Here's the connection to approve.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:connecteam",
+            "name": "open-shifts",
+            "taf_name": "Open shifts tomorrow"
+          },
+          "result": {
+            "id": "grt_b14connecteam",
+            "agent": "open-shifts-tomorrow-k3w8q2zd",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-connecteam",
+            "grant": "grt_b14connecteam"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Connecteam is connected. Next I'll draft its Card: reading the schedule only, and one message each evening.",
+      "calls": []
+    }
+  ]
+}

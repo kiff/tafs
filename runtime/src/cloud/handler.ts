@@ -207,7 +207,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   DELETE /v1/me/page-consent          they withdraw it
  *   GET  /v1/me/voice                   whether Talk is on for this person, with consent A's words (voice.ts, docs/voice.md)
  *   POST /v1/me/voice/consent           {version, sha256}: they give consent A; DELETE withdraws it and ends an open call
- *   POST /v1/me/voice/end               ends the person's own open call, whatever the relay heard: {ended}
+ *   POST /v1/me/voice/end               {call?}: ends the person's own open call (only that one, named), whatever the relay heard: {ended}
  *   POST /v1/me/data-export             "Download my data": starts the person's zip, built after the answer (data-export-job.ts)
  *   GET  /v1/me/data-export             its status, and when ready a minute's link that only the person's session gets
  *   GET  /v1/me/welcome                 whether this person has seen the first-run welcome; POST records that they have (welcome.ts)
@@ -1995,7 +1995,7 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang, appOf(event));
     if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
-    if (parts.length === 4 && parts[3] === "end" && method === "POST") return endOwnVoiceCall(voice, me, now);
+    if (parts.length === 4 && parts[3] === "end" && method === "POST") return voiced(() => endOwnVoiceCall(voice, me, parseBody(event), now));
   }
   throw new HTTPError(404, "not found");
 }
