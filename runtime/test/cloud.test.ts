@@ -5986,6 +5986,19 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         const plain = await install(sig, "device");
         expect(JSON.parse(plain.body)).toMatchObject({ code: "critical_key_required" });
         expect(JSON.parse(plain.body).switch_ended).toBeUndefined();
+        // KIFF unreachable while a switch waits: not a refusal of the install, so the switch stays for a retry or Cancel.
+        w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00.000Z" });
+        const down = { ...depsOf(w), fetch: (async (url: string, init?: RequestInit) =>
+          String(url).endsWith("/v1/me/device-signature") ? new Response("bad gateway", { status: 502 })
+            : (depsOf(w).fetch as typeof fetch)(url, init)) as typeof fetch };
+        const unreached = await handle({ rawPath: `/v1/tafs/${RAE}/versions/2/live`, requestContext: { http: { method: "POST" } },
+          headers: { Authorization: "Bearer ana", ...sig } }, down);
+        expect(unreached.statusCode).not.toBe(403);
+        expect(unreached.statusCode).toBeGreaterThanOrEqual(500);
+        expect(JSON.parse(unreached.body).switch_ended).toBeUndefined();
+        expect(w.agents.switching.get(`t_acme|${RAE}`)).toMatchObject({ n: 2 });
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "switch_ended_on_refusal")).toHaveLength(1);
+        w.agents.switching.delete(`t_acme|${RAE}`);
       } finally {
         spy.mockRestore();
       }
