@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Millest see vestlus on</string>
     <string name="coach_will_work_like">" töötab nii"</string>
     <string name="commerce_approve_on_your_phone">Kinnita telefonis</string>
+    <string name="commerce_ask_about_it">Küsi selle kohta</string>
     <string name="commerce_compare_delivery">Tarne</string>
     <string name="commerce_compare_price">Hind</string>
     <string name="commerce_compare_returns">Tagastamine</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Kuni %1$s päeva</item>
     </plurals>
     <string name="commerce_found">Tulemusi: %1$s</string>
+    <string name="commerce_lowest_found">Odavaim leitud</string>
     <string name="commerce_no_answer">Ei vastanud õigel ajal</string>
     <string name="commerce_not_stated">Pood ei ole seda märkinud</string>
     <string name="commerce_pay_in_chrome_body">Kassa on sinu Chrome\'is avatud ja täidetud. Seal näed poe tingimusi ja maksad oma kaardiga. taf jätkab, kui oled maksnud.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest.</string>
     <string name="commerce_price_from">alates %1$s</string>
     <string name="commerce_price_was">Varem %1$s, väidab pood</string>
+    <string name="commerce_prices_as_of">Hinnad seisuga</string>
+    <string name="commerce_products">Tooted</string>
     <string name="commerce_rank">nr %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Tagastamine: %1$s päev</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Tasuta tagastamine: igal ajal</string>
     <string name="commerce_returns_not_permitted">Tagastamine pole võimalik</string>
     <string name="commerce_returns_unlimited">Tagastamine: igal ajal</string>
+    <string name="commerce_search_again">Otsi uuesti</string>
     <string name="commerce_seller_unstated">Pood ei märkinud, kes seda müüb</string>
     <string name="commerce_shop_late">%1$s ei vastanud õigel ajal, seega pole see selles loendis.</string>
+    <string name="commerce_shops_picked_from">Poed, kust valiti</string>
     <string name="commerce_show_more">Näita veel %1$s</string>
     <string name="commerce_still_checking">Kontrollin veel: %1$s…</string>
     <string name="commerce_unit_item">tk</string>

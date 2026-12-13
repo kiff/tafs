@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Հաստատել հեռախոսով",
+  "commerce.ask_about_it": "Հարցնել դրա մասին",
   "commerce.compare.delivery": "Առաքում",
   "commerce.compare.price": "Գին",
   "commerce.compare.returns": "Վերադարձ",
@@ -24,6 +25,7 @@
     "other": "Մինչև {count} օր"
   },
   "commerce.found": "Արդյունքներ՝ {count}",
+  "commerce.lowest_found": "Գտնված ամենաէժանը",
   "commerce.no_answer": "Ժամանակին չպատասխանեց",
   "commerce.not_stated": "Խանութը չի նշել",
   "commerce.pay_in_chrome.body": "Վճարման էջը բաց է և լրացված ձեր Chrome-ում։ Այնտեղ կտեսնեք խանութի պայմանները և կվճարեք ձեր սեփական քարտով։ taf-ը շարունակում է, երբ վճարեք։",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "Ընտրված է պատասխանած խանութներից՝ ըստ ձեր հարցման, հաշվի առնելով գինը՝ առաքմամբ, առաքման ժամկետը, վերադարձը և այն, ինչ խնդրել եք։ Ոչ մի խանութ չի վճարում ընտրվելու համար։",
   "commerce.price_from": "{price}-ից",
   "commerce.price_was": "Նախկինում {price}, ըստ խանութի",
+  "commerce.prices_as_of": "Գները՝ դրությամբ",
+  "commerce.products": "Ապրանքներ",
   "commerce.rank": "№{rank}",
   "commerce.returns.days": {
     "one": "Վերադարձ: {count} օր",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Անվճար վերադարձ: ցանկացած ժամանակ",
   "commerce.returns.not_permitted": "Վերադարձ չկա",
   "commerce.returns.unlimited": "Վերադարձ: ցանկացած ժամանակ",
+  "commerce.search_again": "Կրկին որոնել",
   "commerce.seller_unstated": "Խանութը չի նշել, թե ով է սա վաճառում",
   "commerce.shop_late": "{shop} կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։",
+  "commerce.shops_picked_from": "Խանութներ, որոնցից ընտրվել է",
   "commerce.show_more": "Ցույց տալ ևս {count}",
   "commerce.still_checking": "Դեռ ստուգվում է՝ {shops}…",
   "commerce.unit.item": "հատ",

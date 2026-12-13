@@ -59,6 +59,42 @@ describe("the products item", () => {
     expect(bad((s) => { s.preview.items = Array.from({ length: 13 }, () => s.preview.items[1]); })).toBeGreaterThan(0);
   });
 
+  it("takes the taf's reasons as the taf's and the shop's seller, delivery and returns as the shop's, each optional", () => {
+    const withFacts = (mutate: (s: Record<string, any>) => void = () => {}) => {
+      const s = JSON.parse(JSON.stringify(F.served));
+      s.preview.left_out = { text: "Two sets over the budget once delivery was added", by: "taf" };
+      Object.assign(s.preview.items[0], {
+        reason: { text: "The lowest price for a 55-inch set", by: "taf" },
+        trade_off: { text: "No wall mount in the box", by: "taf" },
+        seller: { text: "TV Shop A Ltd", by: "them" },
+        delivery: { rate: { value: { type: "money", amount_minor: 0, currency: "EUR" }, display: "€0.00" }, min_days: 2, max_days: 4, by: "them" },
+        returns: { window: "finite", days: 30, free: true, by: "them" },
+      });
+      mutate(s);
+      return schemaErrors(s, CONTRACT.served).length;
+    };
+    expect(withFacts()).toBe(0);
+    // Each one is optional: the fixture without any of them serves (the test above), and one alone does too.
+    expect(withFacts((s) => { for (const k of ["reason", "trade_off", "seller", "delivery"]) delete s.preview.items[0][k]; })).toBe(0);
+    // The taf's view never passes as the shop's, nor the shop's facts as the taf's or tafs's.
+    expect(withFacts((s) => { s.preview.items[0].reason.by = "them"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].trade_off.by = "tafs"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.left_out.by = "them"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].seller.by = "taf"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery.by = "taf"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.by = "tafs"; })).toBeGreaterThan(0);
+    // Delivery and returns are typed, never a sentence: each app words them. Closed and non-empty, within planque's bounds.
+    expect(withFacts((s) => { s.preview.items[0].delivery.display = "Free, in 2 to 4 days"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery = { by: "them" }; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery.max_days = 366; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].delivery.rate.value.amount_minor = -1; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.window = "30 days"; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.free = false; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns = { window: "unlimited", by: "them" }; })).toBe(0);
+    expect(withFacts((s) => { s.preview.items[0].reason.text = ""; })).toBeGreaterThan(0);
+    expect(withFacts((s) => { s.preview.items[0].returns.url = "https://www.tv-shop-a.example/returns"; })).toBeGreaterThan(0);
+  });
+
   it("needs its how line, and keeps a was price to the price's currency and the ranks in order, late finds after", () => {
     const missingHow = JSON.parse(JSON.stringify(F.served));
     delete missingHow.preview.how;
