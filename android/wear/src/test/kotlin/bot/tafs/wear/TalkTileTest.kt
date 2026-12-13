@@ -46,16 +46,13 @@ class TalkTileTest {
     assertNull(memory.kept)
   }
 
-  @Test fun theLockItselfClearsTheNamesNotOnlyTheScreenGoingOff() {
-    val memory = Memory().apply { kept = listOf(TalkTileNames.Named("a", "Taf a", "tok")) }
-    val names = TalkTileNames(memory)
-    TalkTile.lockChanged(locked = false) { names.shown(unlocked = false) }
-    assertEquals("unlocking clears nothing", 1, memory.kept?.size)
-    TalkTile.lockChanged(locked = true) { names.shown(unlocked = false) }
-    assertNull("locking clears the names and the token", memory.kept)
+  @Test fun theAppNeverAsksForTheSystemsLockListener() {
+    // KeyguardManager.addKeyguardLockedStateListener needs a permission only system apps hold: calling it would throw at every start.
     val app = File("src/main/kotlin/bot/tafs/wear/WatchApplication.kt").readText()
-    assertTrue(app.contains("addKeyguardLockedStateListener(mainExecutor) { locked ->"))
-    assertTrue(app.contains("TalkTile.lockChanged(locked) { TalkTileService.locked(this) }"))
+    assertFalse(app.contains("addKeyguardLockedStateListener"))
+    assertFalse(File("src/main/AndroidManifest.xml").readText().contains("SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE"))
+    // The tile is drawn again as often as the names' entry ends, so a lock it didn't hear leaves them up at most that long.
+    assertTrue(File("src/main/kotlin/bot/tafs/wear/TalkTileService.kt").readText().contains("FRESHNESS_MS = TalkTile.NAMES_WINDOW_MS"))
   }
 
   @Test fun onlyTheTilesOwnTokenStartsACallAndOnlyOnce() {
@@ -98,7 +95,7 @@ class TalkTileTest {
     assertEquals(2, entries.size)
     assertEquals(names, entries[0].names)
     assertTrue("the named entry ends, no later than the window", entries[0].endsAt != null && entries[0].endsAt!! <= now + TalkTile.NAMES_WINDOW_MS)
-    assertEquals(15 * 60 * 1000L, TalkTile.NAMES_WINDOW_MS)
+    assertEquals(2 * 60 * 1000L, TalkTile.NAMES_WINDOW_MS)
     assertEquals("the default has no names and no end", TalkTile.Entry(emptyList(), null), entries[1])
     assertEquals(listOf(TalkTile.Entry(emptyList(), null)), TalkTile.timeline(emptyList(), now))
     val service = File("src/main/kotlin/bot/tafs/wear/TalkTileService.kt").readText()

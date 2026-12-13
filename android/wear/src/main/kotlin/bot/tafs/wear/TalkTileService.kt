@@ -106,7 +106,7 @@ class TalkTileService : TileService() {
   companion object {
     private const val RESOURCES = "1"
     private const val AMBER = 0xFFFF8A1F.toInt()
-    private const val FRESHNESS_MS = 15 * 60 * 1000L
+    private const val FRESHNESS_MS = TalkTile.NAMES_WINDOW_MS
 
     /** A screen lock, and unlocked: the only time a taf's name may show or be kept. */
     fun unlocked(context: android.content.Context): Boolean =

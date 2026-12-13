@@ -465,17 +465,17 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
 - **The Talk tile** (`TalkTileService`, `TalkTile.kt`): the same rows as Talk first, up to four, each a tap from its call, under
   "Talk". Its names are kept encrypted (`watch-talk-tile.bin`, AES-GCM under the watch's Keystore key, as the count and the Inbox
   are): each taf's id and name only, written only while the watch has a screen lock and is unlocked. They're forgotten, and the tile
-  is drawn again in the same step, when the watch locks (on Android 13 and later the lock itself, `addKeyguardLockedStateListener`,
-  so a watch that locks after its screen goes off clears them then; before 13, `WatchApplication`'s screen-off receiver;
-  `TalkTileService.locked` either way), when
+  is drawn again in the same step, when the screen goes off on a locked watch (`WatchApplication`'s screen-off receiver,
+  `TalkTileService.locked`; an app can't hear the lock itself, whose listener is for system apps alone), when
   a tile is asked for while it's locked or has no screen lock, and at sign-out. Locked, the tile shows tafs's name and "Unlock to
   talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
   watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
   Each tap carries a one-time token kept with the names (random, encrypted, written only unlocked), which the app claims before any
   call (`TalkTileNames.claim`, compared in constant time) and then changes: another app's intent naming a taf has no token, so it
   only opens the app, and the same tap never calls twice.
-  Both listeners live with the app's process: if Android has ended it while the watch was unlocked, the names go at the next tile
-  request instead, which checks the lock itself, and the drawn names end 15 minutes after they were drawn whatever happens. `TalkTileTest` pins it.
+  A watch that locks after its screen goes off (off the wrist, a grace period), or whose app Android has ended, clears them at
+  the next tile request, which checks the lock itself; and the drawn names end 2 minutes after they were drawn whatever happens,
+  the tile asking to be drawn again as often, so an unlocked watch shows them again. `TalkTileTest` pins it.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
   watch asks the phone (`voice-start`, the phone's taf id, under the account mark; a start without the phone's own mark is
   answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
