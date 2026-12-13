@@ -148,6 +148,9 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   it's ready.", read again every 5 seconds while the row is on screen. `ready` (with an https `url`): "Ready · {size}", "The
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
   "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
+  A read tafs cloud refuses with 401 (the session ended elsewhere, or expired) says "You're signed out. Sign in again." under
+  the row, which keeps what it showed and stops reading until a read goes through (Android: `AppModel.dataExportWhy`, as
+  Linux and Windows say it).
 - **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
   cache (`exports/tafs-data-<day>.zip`, the day of tafs cloud's time for the tap in the phone's own time zone) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the

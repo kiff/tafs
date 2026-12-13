@@ -4,3 +4,4 @@
 - Android: an approval made on Needs you opens the chat that asked, at the request, and says how many more need you, as on iPhone and Mac.
 - Android and Wear OS: Talk plays a rising tone when it listens and soft taps while the taf works, as on iPhone.
 - Android: Coach's setup approval shows what the taf may do, by kind: reads, changes, can't be undone, deletes and money, each marked known or guessed.
+- Android: Download my data says you're signed out, and stops checking, when your session ends while it's preparing.

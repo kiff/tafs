@@ -1784,6 +1784,7 @@ class AppModel(
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     _dataExport.value = null
+    _dataExportWhy.value = null
     // The last account's download (and its export of chats) never stays on the phone for the next one.
     openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
@@ -2479,6 +2480,7 @@ class AppModel(
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     _dataExport.value = null
+    _dataExportWhy.value = null
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -7908,6 +7910,14 @@ class AppModel(
   private val _dataExport = MutableStateFlow<bot.tafs.app.kiff.DataExportStatus?>(null)
   val dataExport: StateFlow<bot.tafs.app.kiff.DataExportStatus?> = _dataExport
 
+  /**
+   * Why the download's status can't be read now, in the app's words: tafs cloud refused the session (401, signed out elsewhere or
+   * expired), so "You're signed out" shows under the row and its poll stops, as on Linux and Windows. Null once a read goes
+   * through, and when the account changes. Apart from AppState, at its size limit.
+   */
+  private val _dataExportWhy = MutableStateFlow<String?>(null)
+  val dataExportWhy: StateFlow<String?> = _dataExportWhy
+
   /** Reads the download's status again, and answers it; a read that fails keeps what was shown. */
   suspend fun readDataExport(): bot.tafs.app.kiff.DataExportStatus? {
     if (_state.value.mode != Mode.kiff) return null
@@ -7916,10 +7926,15 @@ class AppModel(
       cloud.dataExport()
     } catch (e: CancellationException) {
       throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      // The session is gone: said under the row, and the row stops reading. Any other refusal keeps what was shown.
+      if (e.status == 401 && generation == accountGeneration) _dataExportWhy.value = ErrorWords.SIGNED_OUT
+      return _dataExport.value
     } catch (_: Exception) {
       return _dataExport.value
     }
     if (generation != accountGeneration) return null
+    _dataExportWhy.value = null
     _dataExport.value = read
     return read
   }

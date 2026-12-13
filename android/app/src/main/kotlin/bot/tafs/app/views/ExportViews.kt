@@ -167,8 +167,11 @@ fun DataExportRow(
     }
   }
 
-  LaunchedEffect(status.preparing) {
-    while (current.preparing) {
+  // Why the status can't be read now (a session tafs cloud refused): said under the row, and the poll stops until it's read again.
+  val refused = LocalDataExportWhy.current
+  val refusedNow by rememberUpdatedState(refused)
+  LaunchedEffect(status.preparing, refused) {
+    while (current.preparing && refusedNow == null) {
       delay(DATA_EXPORT_POLL_MS)
       onRead()
     }
@@ -259,7 +262,7 @@ fun DataExportRow(
       }
     }
     // tafs cloud says the last one failed: said as that, and the tap starts a new one.
-    val shown = error ?: if (status.failed && !busy) Words.Export.downloadFailed else null
+    val shown = error ?: refused ?: if (status.failed && !busy) Words.Export.downloadFailed else null
     shown?.let {
       Text(it, style = scaled(13, color = Theme.no))
       if (!status.preparing) Pill(ExportWords.TRY_AGAIN, null, enabled = !busy) { if (status.ready) withZip(offer) else start() }
@@ -267,6 +270,9 @@ fun DataExportRow(
   }
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }
+
+/** Why Download my data's status can't be read now (AppModel.dataExportWhy), from the app's root; null when it can. */
+val LocalDataExportWhy = androidx.compose.runtime.compositionLocalOf<String?> { null }
 
 /** A state under the row's title and line, as the frame draws it: a soft rounded tint, its words beside a mark. */
 @Composable
