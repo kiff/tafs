@@ -5419,7 +5419,7 @@ test("a full-scope run's fence has no block-all: the named-only sites and labels
   for (const d of ["accounts.google.com", "kiff.dev", "dashboard.stripe.com", "chromewebstore.google.com"]) assert.ok(never.includes(d), d + " never, above any allow");
 });
 
-test("under the full scope a write runs only on a site the Card names for that kind, and a link or a plain field goes", async () => {
+test("under the full scope a write runs only on a site the Card names for that kind, any fill and arrow key among them, and a link or Escape goes", async () => {
   const at = (url) => ({ read_id: "rd_x", url, fields: [{ ref: "f1", label: "Search", kind: "text" }, { ref: "f2", label: "Email", kind: "email", personal: true }], controls: [{ ref: "c1", label: "Save" }], links: [{ ref: "l1", label: "Help", url: url + "help" }] });
   const signed = await signedFull(NAMED);
   const go = async (url, act) => {
@@ -5435,7 +5435,9 @@ test("under the full scope a write runs only on a site the Card names for that k
   assert.equal(await go("https://news.example/", { kind: "press", ref: "f1", value: "Enter", label: "Search", submits: true }), "site_not_named", "Enter, unnamed");
   assert.equal(await go("https://www.shop.example/", { kind: "click", ref: "c1" }), null, "named for submit");
   assert.notEqual(await go("https://news.example/", { kind: "click", ref: "l1" }), "site_not_named", "a link writes nothing");
-  assert.notEqual(await go("https://news.example/", { kind: "fill", ref: "f1", value: "shoes" }), "site_not_named", "a plain field writes nothing");
+  assert.equal(await go("https://news.example/", { kind: "fill", ref: "f1", value: "shoes", label: "Search" }), "site_not_named", "a plain field's fill, unnamed: the page reads it as typed");
+  assert.equal(await go("https://news.example/", { kind: "press", ref: "f1", value: "ArrowDown", label: "Search" }), "site_not_named", "an arrow key, unnamed: it picks as a select does");
+  assert.notEqual(await go("https://news.example/", { kind: "press", ref: "f1", value: "Escape", label: "Search" }), "site_not_named", "Escape writes nothing");
 });
 
 // The full scope's fence on a site the Card doesn't name: a full run is mostly there, so its sends, its frames to an address or a
@@ -5450,7 +5452,7 @@ test("under the full scope a fenced act stops the unnamed site's own service wor
     assert.ok(!opened.error, JSON.stringify(opened.error));
     const tab = r.runs.get("run_1").tab;
     c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d, tabId: d.tabId === "tab" ? tab : d.tabId }));
-    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "press", ref: "f1", value: "Escape" } }));
     return { c, code: out.error ? out.error.code : null };
   };
   const { c } = await go([]);
@@ -5475,7 +5477,7 @@ test("under the full scope a frame's own service worker is stopped too, and with
     const tab = r.runs.get("run_1").tab;
     setup(c, r.runs.get("run_1"), tab);
     c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d }));
-    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "press", ref: "f1", value: "Escape" } }));
     const worker = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).flatMap((x) => x[1].addRules).find((x) => x.priority === 10 && x.action.type === "block" && (x.condition.tabIds || []).includes(-1));
     return { worker, code: out.error ? out.error.code : null };
   };
@@ -5520,7 +5522,7 @@ test("under the full scope a frame the page adds while the act runs joins the st
     }
     c.framesDuringAct = ["https://box.late.example/frame"];
     c.blocked = blocked.map((d) => ({ method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", ...d }));
-    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "fill", ref: "f1", value: "shoes" } }));
+    const out = await r.handle(step({ sites: [], sites_signed: signed, op: "act", read_id: opened.page.read_id, act: { kind: "press", ref: "f1", value: "Escape" } }));
     const workerRules = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).flatMap((x) => x[1].addRules).filter((x) => x.priority === 10 && x.action.type === "block" && (x.condition.tabIds || []).includes(-1));
     return { c, r, workerRules, code: out.error ? out.error.code : null };
   };
@@ -5587,7 +5589,7 @@ test("under the full scope a session cookie on an unnamed site the run's tab wen
   assert.ok(wentOnItself(other.run()));
 });
 
-test("writeKind reads a write from the page alone, as planque's stepAct does", async () => {
+test("writeKind reads a write from the page alone, as planque's stepAct does: every fill, select, check and key but Escape writes", async () => {
   const { writeKind } = await import("../src/guard.js");
   const page = { fields: [{ ref: "f1", kind: "text" }, { ref: "f2", kind: "email", personal: true }], controls: [{ ref: "c1" }], links: [{ ref: "l1" }] };
   const signIn = { ...page, fields: [...page.fields, { ref: "p1", kind: "password" }] };
@@ -5598,11 +5600,21 @@ test("writeKind reads a write from the page alone, as planque's stepAct does", a
   assert.equal(writeKind(signIn, { kind: "press", ref: "f1", value: "Enter" }), "sign_in");
   assert.equal(writeKind(page, { kind: "press", ref: "f1", value: "Escape" }), "");
   assert.equal(writeKind(page, { kind: "fill", ref: "f2", value: "a@b.example" }), "submit", "a personal field");
-  assert.equal(writeKind(page, { kind: "fill", ref: "f1", value: "shoes" }), "");
+  assert.equal(writeKind(page, { kind: "fill", ref: "f1", value: "shoes" }), "submit", "any fill: a page's script reads it as typed");
+  assert.equal(writeKind(signIn, { kind: "fill", ref: "f1", value: "shoes" }), "sign_in", "any fill on a page with a password field");
+  assert.equal(writeKind(signIn, { kind: "fill", ref: "f2", value: "a@b.example" }), "submit", "a personal field, whatever the page");
   assert.equal(writeKind(page, { kind: "fill", ref: "f1", value: "shoes\n", keys: true }), "submit", "a line typed into a one-line field");
   assert.equal(writeKind(signIn, { kind: "fill", ref: "p1", value: "x" }), "sign_in");
   assert.equal(writeKind(page, { kind: "fill", ref: "gone", value: "x" }), "submit", "a field the read doesn't have");
-  for (const kind of ["select", "check", "scroll", "back"]) assert.equal(writeKind(page, { kind, ref: "f1" }), "", kind);
+  for (const key of ["ArrowDown", "ArrowUp"]) {
+    assert.equal(writeKind(page, { kind: "press", ref: "f1", value: key }), "submit", key + ": it picks as a select does");
+    assert.equal(writeKind(signIn, { kind: "press", ref: "f1", value: key }), "sign_in", key);
+  }
+  for (const kind of ["select", "check"]) {
+    assert.equal(writeKind(page, { kind, ref: "f1" }), "submit", kind + ": the page reads the choice on change");
+    assert.equal(writeKind(signIn, { kind, ref: "f1" }), "sign_in", kind);
+  }
+  for (const kind of ["scroll", "back"]) assert.equal(writeKind(page, { kind, ref: "f1" }), "", kind);
 });
 
 test("under the full scope the phone's sealed fill signs in only on a site the Card names for signing in", async () => {
