@@ -87,6 +87,20 @@ final class ToolKindsTests: XCTestCase {
                        #"{"kinds":{"a.b":"irreversible","wiki.page":"read"},"kinds_said":{"c1":"sha256:ab"},"version":"v3"}"#)
     }
 
+    /// The confirm built in full before it's signed (Coach's signed-together approvals) carries the picks in the bytes its
+    /// message covers: the approval key signs the person's kinds, never a body without them.
+    func testThePreparedConfirmsSignedBytesCarryThePicks() throws {
+        let kiff = KIFFClient(baseURL: URL(string: "https://api.test")!)
+        kiff.tenant = "t_01"
+        let picks = KIFFClient.KindPicks(kinds: ["wiki.page": "read"], kindsSaid: ["c1": "sha256:ab"])
+        let prepared = try kiff.prepareConfirmDraft(id: "d1", version: "v2", signedAt: "2026-12-13T18:00:00Z", kinds: picks)
+        XCTAssertEqual(String(data: prepared.body, encoding: .utf8), #"{"kinds":{"wiki.page":"read"},"kinds_said":{"c1":"sha256:ab"},"version":"v2"}"#)
+        XCTAssertEqual(prepared.message, KIFFClient.requestMessage(tenant: "t_01", method: "POST", uri: "/v1/me/agent-drafts/d1/confirm",
+                                                                  body: prepared.body, signedAt: "2026-12-13T18:00:00Z"))
+        let plain = try kiff.prepareConfirmDraft(id: "d1", version: "v2", signedAt: "2026-12-13T18:00:00Z")
+        XCTAssertEqual(String(data: plain.body, encoding: .utf8), #"{"version":"v2"}"#)
+    }
+
     /// A pick reads KIFF's preview of the draft with it (`?kind=<action>:<kind>`), whose Cards' `kinds_said` the confirm then
     /// sends with the pick. A preview for another version drops the pick (the Card changed: asked again); one KIFF refuses
     /// drops it with KIFF's why, so a pick is never signed unshown. A confirm that didn't go through reads it again.
@@ -106,11 +120,18 @@ final class ToolKindsTests: XCTestCase {
         let preview = "GET /v1/me/agent-drafts/d1?kind=wiki.page%3Aread"
         StubProtocol.responses[preview] = (200, #"{"id":"d1","agent_id":"a1","status":"draft","version":"v2","cards":[{"id":"c1","kinds_said":"sha256:ab","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind":"read"}],"aggregates":[]}]}"#)
         model.pickKinds(["wiki.page": .read], for: draft)
-        // Before KIFF's preview came, the pick is still sent, with no digest: KIFF refuses it (read again), never drops it.
+        // Before KIFF's preview came, the setup card waits: nothing is signed (no Face ID on a body KIFF would refuse). Asked
+        // anyway, the pick goes with no digest, and KIFF refuses it (read again), never a confirm that drops it.
+        XCTAssertTrue(model.kindsWaiting("d1", version: "v2"))
         XCTAssertEqual(model.kindsToSign("d1", version: "v2"), KIFFClient.KindPicks(kinds: ["wiki.page": "read"], kindsSaid: [:]))
         for _ in 0..<200 where model.kindPreviews["d1@v2"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertEqual(model.kindPreviews["d1@v2"]?.lines, ["You said “Read a page” only reads."], "KIFF's lines are what's drawn")
         XCTAssertEqual(model.kindsToSign("d1", version: "v2"), KIFFClient.KindPicks(kinds: ["wiki.page": "read"], kindsSaid: ["c1": "sha256:ab"]))
+        XCTAssertFalse(model.kindsWaiting("d1", version: "v2"), "the preview came: the card may sign")
+        // The setup card's Approve waits while it doesn't (its guard is pinned: no Face ID before KIFF's lines).
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("if let id = component.draft, let version = shownDraft, kindsWaiting(id, version: version) {"))
         // A confirm that didn't go through: the preview is read again.
         let reads = StubProtocol.sent.filter { $0.url?.query == "kind=wiki.page%3Aread" }.count
         await model.readKindsAgain("d1", version: "v2")

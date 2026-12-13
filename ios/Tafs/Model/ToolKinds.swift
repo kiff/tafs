@@ -26,7 +26,7 @@ struct ToolKindRow: Equatable, Identifiable {
     /// KIFF serves a `read` floor and the person may say it only reads (`may_do.kind.unknown`, docs/ios-app.md).
     enum Sureness: Equatable { case known, guessed, unmarked, unknown }
     /// The person said it only reads, on this approval: the kind this Card would sign, kept until it's signed or the draft
-    /// changes. Nothing is signed from it yet (the signing half follows the confirm route).
+    /// changes. It's signed with the Card's confirm, with KIFF's preview of it (`AppModel.kindsToSign`).
     var saidReads: Bool { picked && kind == .read }
     /// The kinds the person may pick for it, least strict first: from the floor up, never into money unless it is money.
     let choices: [ToolKind]

@@ -9058,14 +9058,22 @@ final class AppModel: ObservableObject {
     }
 
     /// What a setup confirm of this draft's version sends of the person's kinds: each pick, and each previewed Card's
-    /// `kinds_said`. Nil with no picks, so the confirm is the one it always was. A pick is sent even before its preview
-    /// came: KIFF then refuses it (`read_again`), never a confirm that drops the person's word.
+    /// `kinds_said`. Nil with no picks, so the confirm is the one it always was. The setup card doesn't sign before the
+    /// preview came (`kindsWaiting`); any other way here sends the pick with what it has, and KIFF refuses a missing digest
+    /// (`read_again`), never a confirm that drops the person's word.
     func kindsToSign(_ id: String, version: String) -> KIFFClient.KindPicks? {
         let key = Self.kindPicksKey(id, version: version)
         guard let picks = kindPicks[key], !picks.isEmpty else { return nil }
         var said: [String: String] = [:]
         for card in kindPreviews[key]?.cards ?? [] { if let id = card.id, let digest = card.kindsSaid { said[id] = digest } }
         return KIFFClient.KindPicks(kinds: picks.mapValues(\.rawValue), kindsSaid: said)
+    }
+
+    /// Whether this draft's version has a pick whose KIFF preview hasn't come: its confirm waits, signed by nothing.
+    func kindsWaiting(_ id: String, version: String) -> Bool {
+        let key = Self.kindPicksKey(id, version: version)
+        guard let picks = kindPicks[key], !picks.isEmpty else { return false }
+        return kindPreviews[key] == nil
     }
 
     /// A confirm with picks that didn't go through: KIFF's lines may have moved since they were shown, so they're read
@@ -11134,6 +11142,12 @@ final class AppModel: ObservableObject {
     private func approveAsked(_ component: SetupComponent, shown: String?, shownDraft: String?) async {
         // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
         if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
+        // A pick whose KIFF lines haven't come yet: nothing is signed, since KIFF would refuse a confirm without them. The
+        // Face ID isn't spent on it; the card says it's still reading (as Android's `KindsToConfirm.Refused`).
+        if let id = component.draft, let version = shownDraft, kindsWaiting(id, version: version) {
+            cardNotes[component.id] = Words.Connect.readingRequest
+            return
+        }
         // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
         // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
         // grant is never approved on that alone. As Android's `approveCoach`.

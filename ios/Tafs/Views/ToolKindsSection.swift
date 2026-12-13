@@ -5,7 +5,7 @@ import SwiftUI
 /// covers it (`kind_known`); others are unmarked. A tap on a mark says why, in KIFF's terms. Hands-out tools aren't drawn
 /// apart yet: KIFF serves no mark for them on a drafted grant, so they sit under their class. A tool KIFF doesn't know
 /// whose app marks it read-only is "not known": its tap offers "It only reads", which says what that means before the pick
-/// is kept (`picks`). The pick is signed only with the Card, in the one approval (the signing half follows the confirm route).
+/// is kept (`picks`). The pick is signed only with the Card, in the one approval, as KIFF's preview shows it (`AppModel.kindsToSign`).
 struct ToolKindsSection: View {
     let rows: [ToolKindRow]
     /// The app the Card is for, for "Checked by KIFF for {app}".
