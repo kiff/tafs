@@ -454,6 +454,13 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   `micLift`, docs/voice.md), for a voice that reached the relay too quietly to start a turn at arm's length (a peak near 3,000 of 32,767).
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
   byte for byte), never on a halted taf.
+- **Talk first** (design/watch-talk-mockup, frames 0 to 0e; the owner's option B, 13 Dec): the first screen opens on the pinned
+  tafs, up to four in the order they were pinned, each one tap from a call, above Ask Coach. With none pinned, the two tafs called
+  last from this watch show under "Talked to lately", with "To keep a taf here, tap Pin on its page."; with neither, the screen is
+  as before. A pinned taf that's gone or halted isn't drawn. Locked, or with no screen lock, no taf's name shows, only "Unlock to
+  talk". **Pin** and **Unpin** sit under Talk on a taf's page; a fifth pin isn't offered. The pins and the last calls are taf ids
+  only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out (`PinnedTafsTest`,
+  `TalkFirstTest`).
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
   watch asks the phone (`voice-start`, the phone's taf id, under the account mark; a start without the phone's own mark is
   answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
@@ -483,7 +490,7 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   of it is written down or logged.
 - **The watch's own connection:** the Wear app now has `INTERNET`, for the relay alone. Everything else still goes through the
   phone.
-- **Not built yet:** the watch's own sign-in for calls with the phone away, pinned tafs on a tile and the watch face, the
+- **Not built yet:** the watch's own sign-in for calls with the phone away, the pinned tafs on a tile and the watch face, a Pinned page to reorder them, the
   route line ("On the watch's Wi-Fi") and "Tell me when I can call".
 
 ## Versions

@@ -42,6 +42,8 @@ import kotlinx.coroutines.launch
  * recognizer, and sent when the person stops, with nothing to confirm: only the text goes to the phone.
  */
 class WatchActivity : ComponentActivity() {
+  /** The pinned tafs and the ones called lately, kept on this watch only (PinnedTafs). */
+  private val pinned by lazy { PinnedTafs(getSharedPreferences("pinned_tafs", MODE_PRIVATE)) }
   private val model by lazy {
     val keyguard = getSystemService(android.app.KeyguardManager::class.java)
     // A screen lock set and the watch unlocked now: the confirmation for an ask, a Refuse and a Halt (docs/watch-wear.md).
@@ -131,6 +133,7 @@ class WatchActivity : ComponentActivity() {
   }
 
   private fun startCall(tafId: String) {
+    pinned.called(tafId)
     lifecycleScope.launch {
       model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true), lifecycleScope) }
     }
@@ -202,6 +205,8 @@ class WatchActivity : ComponentActivity() {
             listener.stop()
           }
         }
+        val pins by pinned.pinned.collectAsState()
+        val lately by pinned.lately.collectAsState()
         val actions = Actions(
           openOnPhone = ::openOnPhone,
           tryAgain = { lifecycleScope.launch { model.refresh() } },
@@ -249,6 +254,11 @@ class WatchActivity : ComponentActivity() {
           openTaf = { taf -> lifecycleScope.launch { model.openTaf(taf) } },
           closeTaf = model::closeTaf,
           callTaf = ::callTaf,
+          pins = pins,
+          lately = lately,
+          pinTaf = pinned::pin,
+          unpinTaf = pinned::unpin,
+          unlocked = getSystemService(android.app.KeyguardManager::class.java).let { it.isDeviceSecure && !it.isDeviceLocked },
           endCall = model::endTalk,
           pickToHalt = model::pickToHalt,
           togglePick = model::togglePick,
@@ -406,6 +416,7 @@ class WatchActivity : ComponentActivity() {
     listener.cancel()
     playback.release()
     model.signOutHere()
+    pinned.clear()
     VoiceFiles.sweep(VoiceFiles.dir(this))
     runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancelAll() }
     NeedsYouTileService.update(this)
@@ -531,6 +542,13 @@ internal class Actions(
   val closeTaf: () -> Unit = {},
   /** Talk from the wrist (TalkScreens.kt): a call to a taf, by its id, once the microphone is allowed; End, Close or Back. */
   val callTaf: (String) -> Unit = {},
+  /** The tafs pinned on this watch and the ones it called lately (PinnedTafs), and Pin and Unpin on a taf's page. */
+  val pins: List<String> = emptyList(),
+  val lately: List<String> = emptyList(),
+  val pinTaf: (String) -> Unit = {},
+  val unpinTaf: (String) -> Unit = {},
+  /** A screen lock is set and the watch is unlocked now: taf names and Talk show on the first screen only then (frame 0e). */
+  val unlocked: Boolean = false,
   val endCall: () -> Unit = {},
   /** The menu's Halt: Choose which to halt. */
   val pickToHalt: () -> Unit = {},
