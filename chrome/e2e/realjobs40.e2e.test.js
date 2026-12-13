@@ -28,6 +28,10 @@ const delivery = `<h1>Delivery slot</h1><form method="get" action="/slot">
   <input type="hidden" name="token" value="" required>
   <label for="s">Slot</label><input id="s" name="slot" type="text" required>
   <button type="submit">Book the slot</button></form>`;
+const club = `<h1>Book club</h1><form method="get" action="/club">
+  <label for="b">Your name</label><input id="b" name="name" type="text">
+  <label for="k">Club code</label><input id="k" name="code" type="text" pattern="[0-9]{4}" value="ab">
+  </form>`;
 const filter = `<h1>Shop filter</h1><form id="f" method="get" action="/filter">
   <label for="c">Colour</label><input id="c" name="colour" type="text">
   </form>
@@ -43,6 +47,8 @@ function answer(u) {
       return page("Pick-up town", town);
     case "/delivery-slot":
       return page("Delivery slot", delivery);
+    case "/book-club":
+      return page("Book club", club);
     case "/shop-filter":
       return page("Shop filter", filter);
     case "/news":
@@ -50,6 +56,7 @@ function answer(u) {
     case "/town":
     case "/slot":
     case "/filter":
+    case "/club":
       return page("Done", `<h1>Done</h1><p>${u.search}</p>`);
   }
   return null;
@@ -254,6 +261,52 @@ test(
     await wait(500);
     assert.deepEqual(
       got("/filter"),
+      [],
+      "a form with two such fields and no button went on Enter",
+    );
+  },
+);
+
+test(
+  "Enter on the town search's tick box, with no button, sends nothing: only a field like the town's sends on Enter",
+  { skip },
+  async () => {
+    const run = newRun("town-box");
+    asked.length = 0;
+    const p = await open(run, "/pick-up");
+    const box = the(p, "Remember my town", "fields");
+    assert.equal(
+      box.form,
+      undefined,
+      "a tick box whose Enter sends nothing has a form mark",
+    );
+    const r = await act(run, p, {
+      kind: "press",
+      ref: box.ref,
+      label: box.label,
+      value: "Enter",
+      submits: true,
+    });
+    assert.equal(r.ok, true, JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(
+      got("/town"),
+      [],
+      "Enter on a tick box in a form with no button went",
+    );
+  },
+);
+
+test(
+  "Enter in a book club form with two fields and no button, one failing its pattern, sends nothing and is no refusal",
+  { skip },
+  async () => {
+    // The browser checks nothing it doesn't send: Enter here sends nothing, so the club code's bad value refuses nothing.
+    const r = await typedEnter("club", "/book-club", "Your name", "Ana Lee");
+    assert.equal(r.ok, true, JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(
+      got("/club"),
       [],
       "a form with two such fields and no button went on Enter",
     );
