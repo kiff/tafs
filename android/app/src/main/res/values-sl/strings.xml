@@ -442,8 +442,10 @@
     <string name="calendar_weekday_tue">tor.</string>
     <string name="calendar_weekday_wed">sre.</string>
     <string name="calendar_yesterday_date">Včeraj · %1$s</string>
+    <string name="car_allow_voice_first">Najprej na telefonu tapnite »Dovoli glas«, nato govorite tukaj.</string>
     <string name="car_approve_on_phone">%1$s vas čaka: %2$s. Odobrite v telefonu, ko parkirate.</string>
     <string name="car_call">Pogovor</string>
+    <string name="car_cant_take_calls">Ta taf še ne more sprejemati klicev.</string>
     <string name="car_doing">Dela</string>
     <string name="car_kind_access">sprememba dostopa</string>
     <string name="car_kind_cancellation">preklic</string>
@@ -459,6 +461,7 @@
     <string name="car_now">Zdaj</string>
     <string name="car_say_bye">Za konec klica se poslovite.</string>
     <string name="car_say_stop_skip">S svojimi besedami ga prosite, naj se ustavi ali nadaljuje.</string>
+    <string name="car_talk_off">»Govorite s svojimi tafi« je izklopljeno. Vklopite to na telefonu v razdelku »Račun«.</string>
     <string name="car_talked_lately">Nedavni pogovori</string>
     <string name="car_unlock_once">Enkrat odklenite telefon, da se boste lahko pogovarjali s svojimi tafi.</string>
     <string name="car_your_tafs">Vaši tafi</string>

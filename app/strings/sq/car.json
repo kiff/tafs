@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Fillimisht prekni “Lejo zërin” në telefon, pastaj flisni këtu.",
   "car.approve_on_phone": "{taf} ju pret: {kind}. Miratojeni në telefon pasi të keni parkuar.",
   "car.call": "Flisni",
+  "car.cant_take_calls": "Ky taf ende nuk mund të marrë thirrje.",
   "car.doing": "Po bën",
   "car.kind_access": "një ndryshim aksesi",
   "car.kind_cancellation": "një anulim",
@@ -16,6 +18,7 @@
   "car.now": "Tani",
   "car.say_bye": "Thoni mirupafshim për ta mbyllur thirrjen.",
   "car.say_stop_skip": "Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej.",
+  "car.talk_off": "“Flisni me tafs-et tuaja” është i çaktivizuar. Aktivizojeni te “Llogaria” në telefon.",
   "car.talked_lately": "Folur së fundmi",
   "car.unlock_once": "Shkyçni telefonin një herë për të folur me tafs-at tuaj.",
   "car.your_tafs": "Tafs-et tuaj"

@@ -106971,6 +106971,269 @@
         }
       }
     },
+    "car.allow_voice_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط أولًا على «السماح بالصوت» في هاتفك، ثم تحدّث هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Əvvəlcə telefonunuzda “Səsə icazə ver”ə toxunun, sonra burada danışın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Първо докоснете „Разрешаване на гласа“ на телефона, после говорете тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রথমে আপনার ফোনে “ভয়েসের অনুমতি দিন”-এ ট্যাপ করুন, তারপর এখানে কথা বলুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primer toca «Permet la veu» al telèfon i després parla aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejdřív na telefonu klepněte na „Povolit hlas“, pak mluvte tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe zuerst auf deinem Handy auf „Stimme erlauben“, dann sprich hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow voice on your phone first, then talk here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero toca «Permitir voz» en tu teléfono y luego habla aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puuduta esmalt telefonis „Luba hääl“, siis räägi siin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez d'abord « Autoriser la voix » sur votre téléphone, puis parlez ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קודם יש להקיש על „לאפשר קול” בטלפון, ואז לדבר כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले अपने फ़ोन पर “आवाज़ की अनुमति दें” पर टैप करें, फिर यहाँ बात करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprije na telefonu dodirnite „Dopusti glas”, a zatim govorite ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Előbb koppints a telefonodon a „Hang engedélyezése” gombra, aztán beszélj itt."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նախ հեռախոսում հպեք «Թույլատրել ձայնը», հետո խոսեք այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketuk “Izinkan suara” di ponsel Anda dulu, lalu bicara di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima tocca «Consenti la voce» sul telefono, poi parla qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずスマートフォンで「音声を許可」をタップしてから、ここで話してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჯერ ტელეფონზე შეეხეთ „ხმის დაშვებას“, შემდეგ ისაუბრეთ აქ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ចុច «អនុញ្ញាតសំឡេង» នៅលើទូរសព្ទរបស់អ្នកជាមុនសិន រួចនិយាយនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 휴대폰에서 ‘음성 허용’을 탭한 뒤 여기서 말하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແຕະ “ອະນຸຍາດສຽງ” ໃນໂທລະສັບຂອງທ່ານກ່ອນ, ແລ້ວລົມຢູ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pirmiausia telefone bakstelėkite „Leisti balsą“, tada kalbėkite čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vispirms tālrunī pieskaries “Atļaut balsi”, tad runā šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прво допри „Дозволи глас“ на телефонот, па зборувај тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эхлээд утсан дээрээ «Дуу хоолойг зөвшөөрөх»-ийг товшоод, дараа нь энд ярина уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहिले आफ्नो फोनमा “आवाजलाई अनुमति दिनुहोस्” मा ट्याप गर्नुहोस्, अनि यहाँ कुरा गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik eerst op je telefoon op ‘Stem toestaan’ en praat dan hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw dotknij „Zezwól na głos” na telefonie, a potem mów tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro toque em «Permitir voz» no telemóvel e depois fale aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro toque em “Permitir voz” no celular e depois fale aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai întâi atingeți „Permiteți vocea” pe telefon, apoi vorbiți aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprv na telefóne ťuknite na „Povoliť hlas“, potom hovorte tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprej na telefonu tapnite »Dovoli glas«, nato govorite tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fillimisht prekni “Lejo zërin” në telefon, pastaj flisni këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prvo na telefonu dodirnite „Dozvoli glas”, a zatim govorite ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แตะ “อนุญาตเสียง” บนโทรศัพท์ก่อน แล้วพูดที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ilki telefonyňyzda “Sese rugsat ber” düwmesine basyň, soňra şu ýerde gürläň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce telefonunuzda “Sese izin ver”e dokunun, sonra burada konuşun."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پہلے اپنے فون پر “آواز کی اجازت دیں” پر ٹیپ کریں، پھر یہاں بات کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trước tiên hãy chạm vào “Cho phép giọng nói” trên điện thoại, rồi nói ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在手機上點一下「允許語音」，再在這裡說話。"
+          }
+        }
+      }
+    },
     "car.approve_on_phone": {
       "extractionState": "manual",
       "localizations": {
@@ -107493,6 +107756,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "說話"
+          }
+        }
+      }
+    },
+    "car.cant_take_calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع هذا taf استقبال المكالمات بعد."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taf hələ zəngləri qəbul edə bilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този taf все още не може да приема обаждания."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই taf এখনো কল নিতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest taf encara no pot rebre trucades."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento taf zatím nemůže přijímat hovory."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser taf kann noch keine Anrufe annehmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This taf can't take calls yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este taf aún no puede recibir llamadas."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See taf ei saa veel kõnesid vastu võtta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce taf ne peut pas encore prendre d'appels."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-taf הזה עדיין לא יכול לקבל שיחות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह taf अभी कॉल नहीं ले सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj taf još ne može primati pozive."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a taf még nem tud hívásokat fogadni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս taf-ը դեռ չի կարող զանգեր ընդունել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf ini belum bisa menerima panggilan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo taf non può ancora ricevere chiamate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このtafはまだ通話を受けられません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ taf-ს ჯერ ზარების მიღება არ შეუძლია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf នេះមិនទាន់អាចទទួលការហៅបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 taf는 아직 통화를 받을 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ນີ້ຍັງຮັບສາຍບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis taf dar negali priimti skambučių."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis taf vēl nevar pieņemt zvanus."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој taf сè уште не може да прима повици."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ taf одоогоор дуудлага хүлээн авах боломжгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो taf ले अझै कल लिन सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit taf kan nog geen gesprekken aannemen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten taf nie może jeszcze odbierać rozmów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este taf ainda não pode receber chamadas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este taf ainda não pode receber chamadas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest taf nu poate primi încă apeluri."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento taf zatiaľ nemôže prijímať hovory."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta taf še ne more sprejemati klicev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky taf ende nuk mund të marrë thirrje."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj taf još ne može da prima pozive."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf นี้ยังรับสายไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taf entek jaňlary kabul edip bilenok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu taf henüz arama alamıyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ taf ابھی کالیں وصول نہیں کر سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taf này chưa thể nhận cuộc gọi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個 taf 還無法接聽通話。"
           }
         }
       }
@@ -111438,6 +111964,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "用您自己的話請它停下或繼續。"
+          }
+        }
+      }
+    },
+    "car.talk_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«تحدّث إلى tafs الخاصة بك» متوقف. شغّله من «الحساب» في هاتفك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Taf-larınızla danışın” söndürülüb. Onu telefonunuzda “Hesab” bölməsində yandırın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Говорете с вашите tafs“ е изключено. Включете го в „Акаунт“ на телефона."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“আপনার tafs-এর সঙ্গে কথা বলুন” বন্ধ আছে। আপনার ফোনে “অ্যাকাউন্ট”-এ গিয়ে এটি চালু করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Parla amb els teus taf» està desactivat. Activa-ho a «Compte» al telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Mluvte se svými tafy“ je vypnuto. Zapněte to v telefonu v části „Účet“."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Sprich mit deinen tafs“ ist aus. Schalte es auf deinem Handy unter „Konto“ ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talk to your tafs is off. Turn it on in Account on your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Habla con tus tafs» está desactivado. Actívalo en «Cuenta» en tu teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Räägi oma tafidega“ on välja lülitatud. Lülita see telefonis jaotises „Konto“ sisse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Parlez à vos tafs » est désactivé. Activez-le dans « Compte » sur votre téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„לדבר עם ה-tafs שלך” כבוי. אפשר להפעיל אותו ב„חשבון” בטלפון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“अपने tafs से बात करें” बंद है। इसे अपने फ़ोन पर “खाता” में चालू करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Razgovarajte sa svojim tafovima” je isključeno. Uključite to na telefonu u odjeljku „Račun”."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A „Beszélj a tafjaiddal” ki van kapcsolva. Kapcsold be a telefonodon a „Fiók” részben."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Խոսեք ձեր taf-երի հետ»-ն անջատված է։ Միացրեք այն հեռախոսի «Հաշիվ» բաժնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Bicara dengan tafs Anda” nonaktif. Aktifkan di “Akun” pada ponsel Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Parla con i tuoi tafs» è disattivato. Attivalo in «Account» sul telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「tafsと話す」がオフです。スマートフォンの「アカウント」でオンにしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„ესაუბრეთ თქვენს taf-ებს“ გამორთულია. ჩართეთ ის ტელეფონზე, „ანგარიშში“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«និយាយជាមួយ taf របស់អ្នក» ត្រូវបានបិទ។ សូមបើកវានៅក្នុង «គណនី» លើទូរសព្ទរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘tafs와 대화하기’가 꺼져 있습니다. 휴대폰의 ‘계정’에서 켜세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“ລົມກັບ taf ຂອງທ່ານ” ປິດຢູ່. ເປີດມັນໄດ້ໃນ “ບັນຊີ” ໃນໂທລະສັບຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Kalbėkite su savo taf“ išjungta. Įjunkite tai telefone, skiltyje „Paskyra“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Runā ar saviem taf” ir izslēgts. Ieslēdz to tālrunī sadaļā “Konts”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Зборувај со твоите tafови“ е исклучено. Вклучи го на телефонот во „Сметка“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«taf-уудтайгаа ярилцах» унтраалттай байна. Утсан дээрээ «Бүртгэл» хэсгээс асаана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“आफ्ना tafs सँग कुरा गर्नुहोस्” बन्द छ। यसलाई आफ्नो फोनमा “खाता” मा खोल्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘Praat met je tafs’ staat uit. Zet het aan bij ‘Account’ op je telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Mów do swoich tafs” jest wyłączone. Włącz to w „Konto” na telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Fale com os seus tafs» está desativado. Ative-o em «Conta» no telemóvel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Fale com seus tafs” está desativado. Ative em “Conta” no celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Vorbiți cu tafurile dvs.” este dezactivat. Activați-l în „Cont” pe telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Hovorte so svojimi tafmi“ je vypnuté. Zapnite to v telefóne v časti „Účet“."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "»Govorite s svojimi tafi« je izklopljeno. Vklopite to na telefonu v razdelku »Račun«."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Flisni me tafs-et tuaja” është i çaktivizuar. Aktivizojeni te “Llogaria” në telefon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Razgovarajte sa svojim tafovima” je isključeno. Uključite to na telefonu u odeljku „Nalog”."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“คุยกับ taf ของคุณ” ปิดอยู่ เปิดได้ใน “บัญชี” บนโทรศัพท์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tafs-laryňyz bilen gürleşiň” öçük. Ony telefonyňyzda “Hasap” bölüminde açyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tafs'larınızla konuşun” kapalı. Telefonunuzda “Hesap” bölümünden açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“اپنے tafs سے بات کریں” بند ہے۔ اسے اپنے فون پر “اکاؤنٹ” میں آن کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Nói chuyện với các taf của bạn” đang tắt. Hãy bật trong “Tài khoản” trên điện thoại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「和您的 taf 說話」已關閉。請在手機的「帳號」中開啟。"
           }
         }
       }

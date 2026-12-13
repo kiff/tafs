@@ -432,8 +432,10 @@
     <string name="calendar_weekday_tue">Ot</string>
     <string name="calendar_weekday_wed">Tr</string>
     <string name="calendar_yesterday_date">Vakar · %1$s</string>
+    <string name="car_allow_voice_first">Vispirms tālrunī pieskaries “Atļaut balsi”, tad runā šeit.</string>
     <string name="car_approve_on_phone">%1$s tevi gaida: %2$s. Apstiprini to tālrunī, kad būsi novietojis auto.</string>
     <string name="car_call">Runāt</string>
+    <string name="car_cant_take_calls">Šis taf vēl nevar pieņemt zvanus.</string>
     <string name="car_doing">Dara</string>
     <string name="car_kind_access">piekļuves izmaiņa</string>
     <string name="car_kind_cancellation">atcelšana</string>
@@ -449,6 +451,7 @@
     <string name="car_now">Tagad</string>
     <string name="car_say_bye">Lai beigtu sarunu, atvadies.</string>
     <string name="car_say_stop_skip">Saviem vārdiem palūdz apstāties vai turpināt.</string>
+    <string name="car_talk_off">“Runā ar saviem taf” ir izslēgts. Ieslēdz to tālrunī sadaļā “Konts”.</string>
     <string name="car_talked_lately">Nesen runāts</string>
     <string name="car_unlock_once">Atbloķē tālruni vienreiz, lai runātu ar saviem taf.</string>
     <string name="car_your_tafs">Tavi taf</string>

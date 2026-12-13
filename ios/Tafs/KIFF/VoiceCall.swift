@@ -263,6 +263,10 @@ enum VoiceRelay {
         /// On an iPad, why its own echo-cancelled input wasn't taken (`pad_ec`): 0 it was, 1 an iPadOS before 18.2, 2 not
         /// available on this iPad and route, 3 the session refused it. None off an iPad, so the key isn't sent.
         var padEC: Int?
+        /// Which input the microphone was on (`in_port`: 0 the phone's, 1 Bluetooth hands-free, 2 the car, 3 another, 4 none)
+        /// and how many times the route changed during the call (`route_changes`). None where the audio doesn't say.
+        var inPort: Int?
+        var routeChanges: Int?
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
@@ -276,6 +280,8 @@ enum VoiceRelay {
                                 "voice_rms": n(c.voiceRMS), "voice_peak": n(c.voicePeak),
                                 "loud_rms": n(c.loudRMS), "loud_peak": n(c.loudPeak)]
             .merging(c.padEC.map { ["pad_ec": n($0)] } ?? [:]) { a, _ in a }
+            .merging(c.inPort.map { ["in_port": n($0)] } ?? [:]) { a, _ in a }
+            .merging(c.routeChanges.map { ["route_changes": n($0)] } ?? [:]) { a, _ in a }
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

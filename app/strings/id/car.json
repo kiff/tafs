@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Ketuk “Izinkan suara” di ponsel Anda dulu, lalu bicara di sini.",
   "car.approve_on_phone": "{taf} menunggu Anda: {kind}. Setujui di ponsel Anda setelah parkir.",
   "car.call": "Bicara",
+  "car.cant_take_calls": "Taf ini belum bisa menerima panggilan.",
   "car.doing": "Sedang",
   "car.kind_access": "perubahan akses",
   "car.kind_cancellation": "pembatalan",
@@ -16,6 +18,7 @@
   "car.now": "Sekarang",
   "car.say_bye": "Ucapkan selamat tinggal untuk mengakhiri panggilan.",
   "car.say_stop_skip": "Minta ia berhenti atau lanjut, dengan kata-kata Anda sendiri.",
+  "car.talk_off": "“Bicara dengan tafs Anda” nonaktif. Aktifkan di “Akun” pada ponsel Anda.",
   "car.talked_lately": "Baru diajak bicara",
   "car.unlock_once": "Buka kunci ponsel Anda sekali untuk bicara dengan tafs Anda.",
   "car.your_tafs": "tafs Anda"

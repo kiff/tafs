@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Primer toca «Permet la veu» al telèfon i després parla aquí.",
   "car.approve_on_phone": "{taf} t'espera: {kind}. Aprova-ho al telèfon quan hagis aparcat.",
   "car.call": "Parla",
+  "car.cant_take_calls": "Aquest taf encara no pot rebre trucades.",
   "car.doing": "Fent",
   "car.kind_access": "un canvi d'accés",
   "car.kind_cancellation": "una cancel·lació",
@@ -16,6 +18,7 @@
   "car.now": "Ara",
   "car.say_bye": "Digues adeu per acabar la trucada.",
   "car.say_stop_skip": "Demana-li amb les teves paraules que s'aturi o que passi al següent.",
+  "car.talk_off": "«Parla amb els teus taf» està desactivat. Activa-ho a «Compte» al telèfon.",
   "car.talked_lately": "Parlats fa poc",
   "car.unlock_once": "Desbloqueja el telèfon una vegada per parlar amb els teus taf.",
   "car.your_tafs": "Els teus taf"

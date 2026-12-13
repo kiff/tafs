@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Tippe zuerst auf deinem Handy auf „Stimme erlauben“, dann sprich hier.",
   "car.approve_on_phone": "{taf} wartet auf dich: {kind}. Gib es auf deinem Handy frei, sobald du geparkt hast.",
   "car.call": "Sprechen",
+  "car.cant_take_calls": "Dieser taf kann noch keine Anrufe annehmen.",
   "car.doing": "Tut gerade",
   "car.kind_access": "eine Zugriffsänderung",
   "car.kind_cancellation": "eine Kündigung",
@@ -16,6 +18,7 @@
   "car.now": "Jetzt",
   "car.say_bye": "Sag Tschüss, um das Gespräch zu beenden.",
   "car.say_stop_skip": "Bitte es mit deinen eigenen Worten, aufzuhören oder weiterzumachen.",
+  "car.talk_off": "„Sprich mit deinen tafs“ ist aus. Schalte es auf deinem Handy unter „Konto“ ein.",
   "car.talked_lately": "Zuletzt gesprochen",
   "car.unlock_once": "Entsperre dein Handy einmal, um mit deinen tafs zu sprechen.",
   "car.your_tafs": "Deine tafs"

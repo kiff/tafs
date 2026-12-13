@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Ilki telefonyňyzda “Sese rugsat ber” düwmesine basyň, soňra şu ýerde gürläň.",
   "car.approve_on_phone": "{taf} sizi garaşýar: {kind}. Ulagy duralganda telefonyňyzda tassyklaň.",
   "car.call": "Gürleşiň",
+  "car.cant_take_calls": "Bu taf entek jaňlary kabul edip bilenok.",
   "car.doing": "Edýär",
   "car.kind_access": "giriş üýtgeşmesi",
   "car.kind_cancellation": "ýatyrmak",
@@ -16,6 +18,7 @@
   "car.now": "Häzir",
   "car.say_bye": "Jaňy tamamlamak üçin hoşlaşyň.",
   "car.say_stop_skip": "Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň.",
+  "car.talk_off": "“Tafs-laryňyz bilen gürleşiň” öçük. Ony telefonyňyzda “Hasap” bölüminde açyň.",
   "car.talked_lately": "Soňky gürleşilenler",
   "car.unlock_once": "Taf-laryňyz bilen gürleşmek üçin telefonyňyzyň gulpuny bir gezek açyň.",
   "car.your_tafs": "Siziň tafs-laryňyz"

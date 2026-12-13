@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">T3</string>
     <string name="calendar_weekday_wed">T4</string>
     <string name="calendar_yesterday_date">Hôm qua · %1$s</string>
+    <string name="car_allow_voice_first">Trước tiên hãy chạm vào “Cho phép giọng nói” trên điện thoại, rồi nói ở đây.</string>
     <string name="car_approve_on_phone">%1$s đang chờ bạn: %2$s. Hãy duyệt trên điện thoại khi bạn đã đỗ xe.</string>
     <string name="car_call">Nói chuyện</string>
+    <string name="car_cant_take_calls">Taf này chưa thể nhận cuộc gọi.</string>
     <string name="car_doing">Đang làm</string>
     <string name="car_kind_access">một thay đổi quyền truy cập</string>
     <string name="car_kind_cancellation">một lần hủy</string>
@@ -429,6 +431,7 @@
     <string name="car_now">Bây giờ</string>
     <string name="car_say_bye">Nói tạm biệt để kết thúc cuộc gọi.</string>
     <string name="car_say_stop_skip">Hãy bảo nó dừng lại hoặc chuyển tiếp, bằng lời của bạn.</string>
+    <string name="car_talk_off">“Nói chuyện với các taf của bạn” đang tắt. Hãy bật trong “Tài khoản” trên điện thoại.</string>
     <string name="car_talked_lately">Đã nói chuyện gần đây</string>
     <string name="car_unlock_once">Mở khóa điện thoại một lần để nói chuyện với các taf của bạn.</string>
     <string name="car_your_tafs">Các tafs của bạn</string>

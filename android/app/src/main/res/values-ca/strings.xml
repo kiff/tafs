@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">dt.</string>
     <string name="calendar_weekday_wed">dc.</string>
     <string name="calendar_yesterday_date">Ahir · %1$s</string>
+    <string name="car_allow_voice_first">Primer toca «Permet la veu» al telèfon i després parla aquí.</string>
     <string name="car_approve_on_phone">%1$s t\'espera: %2$s. Aprova-ho al telèfon quan hagis aparcat.</string>
     <string name="car_call">Parla</string>
+    <string name="car_cant_take_calls">Aquest taf encara no pot rebre trucades.</string>
     <string name="car_doing">Fent</string>
     <string name="car_kind_access">un canvi d\'accés</string>
     <string name="car_kind_cancellation">una cancel·lació</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Ara</string>
     <string name="car_say_bye">Digues adeu per acabar la trucada.</string>
     <string name="car_say_stop_skip">Demana-li amb les teves paraules que s\'aturi o que passi al següent.</string>
+    <string name="car_talk_off">«Parla amb els teus taf» està desactivat. Activa-ho a «Compte» al telèfon.</string>
     <string name="car_talked_lately">Parlats fa poc</string>
     <string name="car_unlock_once">Desbloqueja el telèfon una vegada per parlar amb els teus taf.</string>
     <string name="car_your_tafs">Els teus taf</string>

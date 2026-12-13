@@ -432,8 +432,10 @@
     <string name="calendar_weekday_tue">ג׳</string>
     <string name="calendar_weekday_wed">ד׳</string>
     <string name="calendar_yesterday_date">אתמול · %1$s</string>
+    <string name="car_allow_voice_first">קודם יש להקיש על „לאפשר קול” בטלפון, ואז לדבר כאן.</string>
     <string name="car_approve_on_phone">%1$s מחכה לך: %2$s. אפשר לאשר בטלפון אחרי שחונים.</string>
     <string name="car_call">שיחה קולית</string>
+    <string name="car_cant_take_calls">ה-taf הזה עדיין לא יכול לקבל שיחות.</string>
     <string name="car_doing">עושה</string>
     <string name="car_kind_access">שינוי בהרשאות גישה</string>
     <string name="car_kind_cancellation">ביטול</string>
@@ -449,6 +451,7 @@
     <string name="car_now">עכשיו</string>
     <string name="car_say_bye">כדי לסיים את השיחה, אפשר לומר להתראות.</string>
     <string name="car_say_stop_skip">אפשר לבקש במילים שלך שיפסיק או שימשיך הלאה.</string>
+    <string name="car_talk_off">„לדבר עם ה-tafs שלך” כבוי. אפשר להפעיל אותו ב„חשבון” בטלפון.</string>
     <string name="car_talked_lately">דיברת לאחרונה</string>
     <string name="car_unlock_once">כדי לדבר עם ה-tafs שלך, יש לבטל את נעילת הטלפון פעם אחת.</string>
     <string name="car_your_tafs">ה-taf שלך</string>

@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Siş</string>
     <string name="calendar_weekday_wed">Çar</string>
     <string name="calendar_yesterday_date">Düýn · %1$s</string>
+    <string name="car_allow_voice_first">Ilki telefonyňyzda “Sese rugsat ber” düwmesine basyň, soňra şu ýerde gürläň.</string>
     <string name="car_approve_on_phone">%1$s sizi garaşýar: %2$s. Ulagy duralganda telefonyňyzda tassyklaň.</string>
     <string name="car_call">Gürleşiň</string>
+    <string name="car_cant_take_calls">Bu taf entek jaňlary kabul edip bilenok.</string>
     <string name="car_doing">Edýär</string>
     <string name="car_kind_access">giriş üýtgeşmesi</string>
     <string name="car_kind_cancellation">ýatyrmak</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Häzir</string>
     <string name="car_say_bye">Jaňy tamamlamak üçin hoşlaşyň.</string>
     <string name="car_say_stop_skip">Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň.</string>
+    <string name="car_talk_off">“Tafs-laryňyz bilen gürleşiň” öçük. Ony telefonyňyzda “Hasap” bölüminde açyň.</string>
     <string name="car_talked_lately">Soňky gürleşilenler</string>
     <string name="car_unlock_once">Taf-laryňyz bilen gürleşmek üçin telefonyňyzyň gulpuny bir gezek açyň.</string>
     <string name="car_your_tafs">Siziň tafs-laryňyz</string>

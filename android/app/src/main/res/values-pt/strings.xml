@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Ter</string>
     <string name="calendar_weekday_wed">Qua</string>
     <string name="calendar_yesterday_date">Ontem · %1$s</string>
+    <string name="car_allow_voice_first">Primeiro toque em «Permitir voz» no telemóvel e depois fale aqui.</string>
     <string name="car_approve_on_phone">%1$s está à sua espera: %2$s. Aprove no telemóvel quando tiver estacionado.</string>
     <string name="car_call">Falar</string>
+    <string name="car_cant_take_calls">Este taf ainda não pode receber chamadas.</string>
     <string name="car_doing">A fazer</string>
     <string name="car_kind_access">uma alteração de acesso</string>
     <string name="car_kind_cancellation">um cancelamento</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Agora</string>
     <string name="car_say_bye">Diga adeus para terminar a chamada.</string>
     <string name="car_say_stop_skip">Peça-lhe que pare ou que avance, por palavras suas.</string>
+    <string name="car_talk_off">«Fale com os seus tafs» está desativado. Ative-o em «Conta» no telemóvel.</string>
     <string name="car_talked_lately">Falou recentemente</string>
     <string name="car_unlock_once">Desbloqueie o telemóvel uma vez para falar com os seus tafs.</string>
     <string name="car_your_tafs">Os seus tafs</string>

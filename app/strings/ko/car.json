@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "먼저 휴대폰에서 ‘음성 허용’을 탭한 뒤 여기서 말하세요.",
   "car.approve_on_phone": "{taf}이(가) 기다리고 있습니다: {kind}. 주차한 뒤 휴대폰에서 승인하세요.",
   "car.call": "말하기",
+  "car.cant_take_calls": "이 taf는 아직 통화를 받을 수 없습니다.",
   "car.doing": "하는 일",
   "car.kind_access": "접근 권한 변경",
   "car.kind_cancellation": "해지",
@@ -16,6 +18,7 @@
   "car.now": "지금",
   "car.say_bye": "통화를 끝내려면 작별 인사를 하세요.",
   "car.say_stop_skip": "멈추거나 넘어가 달라고 편하게 말씀하세요.",
+  "car.talk_off": "‘tafs와 대화하기’가 꺼져 있습니다. 휴대폰의 ‘계정’에서 켜세요.",
   "car.talked_lately": "최근 대화",
   "car.unlock_once": "tafs와 말하려면 휴대폰 잠금을 한 번 해제하세요.",
   "car.your_tafs": "내 tafs"

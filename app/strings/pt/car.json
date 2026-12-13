@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Primeiro toque em «Permitir voz» no telemóvel e depois fale aqui.",
   "car.approve_on_phone": "{taf} está à sua espera: {kind}. Aprove no telemóvel quando tiver estacionado.",
   "car.call": "Falar",
+  "car.cant_take_calls": "Este taf ainda não pode receber chamadas.",
   "car.doing": "A fazer",
   "car.kind_access": "uma alteração de acesso",
   "car.kind_cancellation": "um cancelamento",
@@ -16,6 +18,7 @@
   "car.now": "Agora",
   "car.say_bye": "Diga adeus para terminar a chamada.",
   "car.say_stop_skip": "Peça-lhe que pare ou que avance, por palavras suas.",
+  "car.talk_off": "«Fale com os seus tafs» está desativado. Ative-o em «Conta» no telemóvel.",
   "car.talked_lately": "Falou recentemente",
   "car.unlock_once": "Desbloqueie o telemóvel uma vez para falar com os seus tafs.",
   "car.your_tafs": "Os seus tafs"

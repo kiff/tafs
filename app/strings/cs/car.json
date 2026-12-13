@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Nejdřív na telefonu klepněte na „Povolit hlas“, pak mluvte tady.",
   "car.approve_on_phone": "{taf} na vás čeká: {kind}. Schvalte to v telefonu, až zaparkujete.",
   "car.call": "Mluvit",
+  "car.cant_take_calls": "Tento taf zatím nemůže přijímat hovory.",
   "car.doing": "Dělá",
   "car.kind_access": "změna přístupu",
   "car.kind_cancellation": "zrušení",
@@ -16,6 +18,7 @@
   "car.now": "Teď",
   "car.say_bye": "Hovor ukončíte rozloučením.",
   "car.say_stop_skip": "Vlastními slovy ho požádejte, ať přestane, nebo pokračuje dál.",
+  "car.talk_off": "„Mluvte se svými tafy“ je vypnuto. Zapněte to v telefonu v části „Účet“.",
   "car.talked_lately": "Nedávno",
   "car.unlock_once": "Odemkněte telefon jednou, abyste mohli mluvit se svými tafy.",
   "car.your_tafs": "Vaše tafy"

@@ -442,8 +442,10 @@
     <string name="calendar_weekday_tue">Ut</string>
     <string name="calendar_weekday_wed">St</string>
     <string name="calendar_yesterday_date">Včera · %1$s</string>
+    <string name="car_allow_voice_first">Najprv na telefóne ťuknite na „Povoliť hlas“, potom hovorte tu.</string>
     <string name="car_approve_on_phone">%1$s na vás čaká: %2$s. Schváľte to v telefóne, keď zaparkujete.</string>
     <string name="car_call">Hovoriť</string>
+    <string name="car_cant_take_calls">Tento taf zatiaľ nemôže prijímať hovory.</string>
     <string name="car_doing">Robí</string>
     <string name="car_kind_access">zmena prístupu</string>
     <string name="car_kind_cancellation">zrušenie</string>
@@ -459,6 +461,7 @@
     <string name="car_now">Teraz</string>
     <string name="car_say_bye">Hovor ukončíte rozlúčením.</string>
     <string name="car_say_stop_skip">Vlastnými slovami ho požiadajte, nech prestane alebo pokračuje ďalej.</string>
+    <string name="car_talk_off">„Hovorte so svojimi tafmi“ je vypnuté. Zapnite to v telefóne v časti „Účet“.</string>
     <string name="car_talked_lately">Nedávno</string>
     <string name="car_unlock_once">Odomknite telefón raz, aby ste mohli hovoriť so svojimi tafmi.</string>
     <string name="car_your_tafs">Vaše tafy</string>

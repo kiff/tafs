@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Trước tiên hãy chạm vào “Cho phép giọng nói” trên điện thoại, rồi nói ở đây.",
   "car.approve_on_phone": "{taf} đang chờ bạn: {kind}. Hãy duyệt trên điện thoại khi bạn đã đỗ xe.",
   "car.call": "Nói chuyện",
+  "car.cant_take_calls": "Taf này chưa thể nhận cuộc gọi.",
   "car.doing": "Đang làm",
   "car.kind_access": "một thay đổi quyền truy cập",
   "car.kind_cancellation": "một lần hủy",
@@ -16,6 +18,7 @@
   "car.now": "Bây giờ",
   "car.say_bye": "Nói tạm biệt để kết thúc cuộc gọi.",
   "car.say_stop_skip": "Hãy bảo nó dừng lại hoặc chuyển tiếp, bằng lời của bạn.",
+  "car.talk_off": "“Nói chuyện với các taf của bạn” đang tắt. Hãy bật trong “Tài khoản” trên điện thoại.",
   "car.talked_lately": "Đã nói chuyện gần đây",
   "car.unlock_once": "Mở khóa điện thoại một lần để nói chuyện với các taf của bạn.",
   "car.your_tafs": "Các tafs của bạn"

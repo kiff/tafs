@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">T</string>
     <string name="calendar_weekday_wed">K</string>
     <string name="calendar_yesterday_date">Eile · %1$s</string>
+    <string name="car_allow_voice_first">Puuduta esmalt telefonis „Luba hääl“, siis räägi siin.</string>
     <string name="car_approve_on_phone">%1$s ootab sind: %2$s. Kinnita see telefonis, kui oled parkinud.</string>
     <string name="car_call">Räägi</string>
+    <string name="car_cant_take_calls">See taf ei saa veel kõnesid vastu võtta.</string>
     <string name="car_doing">Teeb</string>
     <string name="car_kind_access">juurdepääsu muudatus</string>
     <string name="car_kind_cancellation">tühistamine</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Praegu</string>
     <string name="car_say_bye">Kõne lõpetamiseks ütle head aega.</string>
     <string name="car_say_stop_skip">Palu tal oma sõnadega peatuda või edasi minna.</string>
+    <string name="car_talk_off">„Räägi oma tafidega“ on välja lülitatud. Lülita see telefonis jaotises „Konto“ sisse.</string>
     <string name="car_talked_lately">Hiljuti räägitud</string>
     <string name="car_unlock_once">Oma tafsidega rääkimiseks ava telefon üks kord lukust.</string>
     <string name="car_your_tafs">Sinu tafid</string>

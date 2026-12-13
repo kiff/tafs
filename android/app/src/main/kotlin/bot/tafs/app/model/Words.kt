@@ -464,8 +464,10 @@ object Words {
     fun yesterdayDate(date: String): String = Res.s(R.string.calendar_yesterday_date, date)
   }
   object Car {
+    val allowVoiceFirst: String get() = Res.s(R.string.car_allow_voice_first)
     fun approveOnPhone(taf: String, kind: String): String = Res.s(R.string.car_approve_on_phone, taf, kind)
     val call: String get() = Res.s(R.string.car_call)
+    val cantTakeCalls: String get() = Res.s(R.string.car_cant_take_calls)
     val doing: String get() = Res.s(R.string.car_doing)
     val kindAccess: String get() = Res.s(R.string.car_kind_access)
     val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
@@ -481,6 +483,7 @@ object Words {
     val now: String get() = Res.s(R.string.car_now)
     val sayBye: String get() = Res.s(R.string.car_say_bye)
     val sayStopSkip: String get() = Res.s(R.string.car_say_stop_skip)
+    val talkOff: String get() = Res.s(R.string.car_talk_off)
     val talkedLately: String get() = Res.s(R.string.car_talked_lately)
     val unlockOnce: String get() = Res.s(R.string.car_unlock_once)
     val yourTafs: String get() = Res.s(R.string.car_your_tafs)
