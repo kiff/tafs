@@ -1324,7 +1324,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
-    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
+    if ("car_unlocked" in body && (typeof body.car_unlocked !== "boolean" || body.car !== true)) throw new HTTPError(400, "car_unlocked is true or false, on a car call only");
+    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true, carUnlocked: body.car_unlocked === true,
       bearer: bearer(event), app: appOf(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);
@@ -3427,6 +3428,23 @@ function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): vo
   if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
   console.log(JSON.stringify({ event: "view_only_refused", route }));
   throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+}
+
+/**
+ * An install the phone's signature didn't carry (versionSigned refused it): logged with its code, codes only, so the
+ * refusal is named in the log, and a switch to it with nothing confirmed ends at once, so the live version runs again.
+ * Left open, the switch held the taf stopped ("Installing version 12 · Your taf doesn't run until it's installed or you
+ * cancel", 13 Dec, KIFF support's desk) until someone pressed Cancel. A switch whose Card the owner confirmed isn't
+ * this one's to end: its Cancel ends it, as before. The refusal itself is answered as it was, with `switch_ended`.
+ */
+async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: number, sw: Switching | undefined, deps: Deps): Promise<never> {
+  const status = err instanceof HTTPError ? err.status : 0;
+  const code = err instanceof HTTPError ? (err.extra as { code?: unknown } | undefined)?.code : undefined;
+  console.log(JSON.stringify({ event: "version_install_refused", taf: taf.id, n, status, ...(typeof code === "string" ? { code } : {}) }));
+  if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || sw.draft) throw err;
+  const ended = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)).catch(() => false);
+  console.log(JSON.stringify({ event: "switch_ended_on_refusal", taf: taf.id, n, ended: ended === true }));
+  throw ended === true ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
 }
 
 /**
@@ -7703,7 +7721,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
       // One with a door was signed already, by the approval key, with its door (doorPairChecked): its signature is used once.
-      if (!pair) await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
+      if (!pair) {
+        await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps)
+          .catch((err: unknown) => installRefused(err, me, taf, n, pending ? sw : undefined, deps));
+      }
     }
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in

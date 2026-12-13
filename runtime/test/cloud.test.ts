@@ -5969,6 +5969,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "Install it from your device: this version asks for your screen lock. Nothing was installed." });
       expect(JSON.parse((await install(sig, "device")).body)).toMatchObject({ code: "critical_key_required" });
       expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!.live).toBe(false);
+      // A switch begun to it, with no Card to confirm: a refused install ends the switch at once, so the live version
+      // runs again rather than wait for a Cancel (13 Dec, KIFF support's desk). The refusal is logged with its code.
+      const logged: string[] = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => void logged.push(String(line)));
+      try {
+        w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00.000Z" });
+        const stuck = await install();
+        expect(stuck.statusCode).toBe(403);
+        expect(JSON.parse(stuck.body)).toMatchObject({ code: "signature_required", switch_ended: true });
+        expect(w.agents.switching.has(`t_acme|${RAE}`)).toBe(false);
+        expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.live).toBe(true);
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_install_refused"))
+          .toEqual([{ event: "version_install_refused", taf: RAE, n: 2, status: 403, code: "signature_required" }]);
+        // Without a switch, the refusal is only logged, and answered as before.
+        const plain = await install(sig, "device");
+        expect(JSON.parse(plain.body)).toMatchObject({ code: "critical_key_required" });
+        expect(JSON.parse(plain.body).switch_ended).toBeUndefined();
+      } finally {
+        spy.mockRestore();
+      }
       // Signed by the person's approval key: live, and KIFF was asked about exactly this POST.
       expect(JSON.parse((await install(sig)).body)).toEqual({ live: 2 });
       expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/live` });
