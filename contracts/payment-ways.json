@@ -23,6 +23,11 @@
       "hours": 168
     }
   },
+  "refund": {
+    "about": "Which way a refund goes (to the card it was paid with, as a credit note, as store credit) is the tool the Card opens, never a field of its own: in every app each is a different tool of that app, so Coach asks once at setup which one, the person picks it, and the Card's grant names that tool (design/payment-way-chosen.md, Refunds). Nothing new is signed. A run refunds only through a tool the Card opens: any other refund tool of that app stays closed, as every tool the Card doesn't open does; the money floor asks each call whose amount the app doesn't declare itself; the person approves the exact call and KIFF sends exactly that. The app's guide helps Coach name the tool, and no check reads it. The same for every vendor.",
+    "field": null,
+    "example": { "asked": "How should refunds go back?", "chosen_tool": "refund_to_card", "card_opens": ["refund_to_card"], "stays_closed": ["create_credit_note", "add_store_credit"] }
+  },
   "allow_from_now": {
     "about": "The Card revision \"Allow this way from now on…\" opens for the person to sign: the Card's ways with the chosen way added after the ways it had (waysWithChoice). Signed where the person approves today (the phone's fingerprint or a paired computer's passkey).",
     "offered": false,

@@ -219,4 +219,11 @@ describe("contracts/payment-ways.json says what wayFor does", () => {
     expect(C.held.wait.hours * 3600_000).toBe(HELD_WAY_WAIT_MS);
     expect(HELD_WAY_WAIT_MS).toBe(HANDOFF_WAIT_MS);
   });
+  it("words a refund's way as the tool the Card opens, never a field of the Card", () => {
+    const R = (C as unknown as { refund: { field: unknown; example: { chosen_tool: string; card_opens: string[]; stays_closed: string[] } } }).refund;
+    expect(R.field).toBeNull();
+    expect(R.example.card_opens).toEqual([R.example.chosen_tool]);
+    expect(R.example.stays_closed).not.toContain(R.example.chosen_tool);
+    expect(Object.keys((C as unknown as { card_rule: { example: object } }).card_rule.example)).toEqual(["ways"]);
+  });
 });
