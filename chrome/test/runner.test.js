@@ -230,6 +230,13 @@ const runner = (c, more = {}) => new Runner({ chrome: c, sleep, paired: () => pa
 
 /** A tab's fence rule ids, from the first one Chrome was given: FENCE_RULES of them, one per place in `Runner.fence`. */
 const fenceIdsFrom = (ids) => Array.from({ length: FENCE_RULES }, (_, i) => Math.min(...ids) + i);
+/** The fence rules Chrome was told to remove, nothing added in the same call: each lift. */
+const liftCalls = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules);
+/** Every rule id the lifts since the last fence went up removed, once each, sorted. */
+const liftedSince = (c) => {
+  const up = c.calls.findLastIndex((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
+  return [...new Set(liftCalls(c).filter((x) => c.calls.indexOf(x) > up).flatMap((x) => x[1].removeRuleIds))].sort((a, b) => a - b);
+};
 /** The rules a listed run's tab is given (FENCE_RULES less the full scope's own, the named-only labels). */
 const LISTED_RULES = FENCE_RULES - NAMED_ONLY_LABELS_URLS.length;
 
@@ -3509,7 +3516,7 @@ async function viewRun(c) {
 const view = (read, v) => step({ id: "v" + Math.random(), op: "view", read_id: read.read_id, view: v });
 const viewRules = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
 
-test("a view act blocks the tab's sends, its site's worker's and new sockets while it runs, and lifts them with its read", async () => {
+test("a view act blocks the tab's sends, its site's worker's and new sockets while it runs; its hold on the page goes with its read, the rest at the next step", async () => {
   const c = fakeChrome();
   const { r, read } = await viewRun(c);
   const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
@@ -3529,8 +3536,10 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.deepEqual(rules[1].condition.initiatorDomains, ["shop.example"]);
   const ids = rules.map((x) => x.id);
   const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
-  assert.deepEqual(last.removeRuleIds, ids, "lifted once the act's read is taken");
+  assert.deepEqual(last.removeRuleIds, [...ids.slice(3), ids[1]], "the hold on its page, and the workers' rule, lifted once the act's read is taken");
   assert.equal(last.addRules, undefined);
+  assert.equal((await r.handle(step({ id: "op3", op: "read" }))).error, undefined);
+  assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, ids.slice(0, 3), "its tab's sends' rules lifted as the next step starts");
 });
 
 test("every view act but a link holds the tab's pages to the address it starts on, but for its query; a link doesn't", async () => {
@@ -3599,17 +3608,21 @@ test("a view act the page refuses for a consent wall goes up with the banner's n
   const [again] = [await r.handle(view((await r.handle(step({ id: "rp2", op: "read_page" }))).page, { ref: "e1", kind: "link" }))];
   assert.equal(again.error.wall, "p".repeat(80));
   const ids = viewRules(c).at(-1)[1].addRules.map((x) => x.id);
-  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, ids, "the fence is lifted after a refusal too");
+  await r.handle(step({ id: "rp3", op: "read_page" }));
+  assert.deepEqual(liftedSince(c), [...ids].sort((a, b) => a - b), "the fence is lifted after a refusal too, by the next step");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0);
 });
 
-test("a view act listens to blocked requests only while it runs, with no extraInfoSpec, and keeps nothing after", async () => {
+test("a view act listens to blocked requests only while its fence is up, with no extraInfoSpec, and keeps nothing after", async () => {
   const c = fakeChrome();
   const { r, read } = await viewRun(c);
   assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no standing listener");
   await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
   const adds = c.calls.filter((x) => x[0] === "webRequest.add");
   assert.deepEqual(adds.map((x) => x[1]), [1, 1], "a filter each, and never an extraInfoSpec (no body, no headers)");
-  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "every listener removed with the act");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 2, "held after the act, until the next step");
+  await r.handle(step({ id: "op3", op: "read" }));
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "every listener removed as the next step starts");
 });
 
 test("a view act's fence stays up through its read-back: a send the page tries then answers sent_data", async () => {
@@ -3704,7 +3717,8 @@ async function actRun(c) {
 const fencedAct = (read, act) => step({ id: "a" + Math.random(), op: "act", read_id: read.read_id, act });
 const fenceUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
 
-test("an act that doesn't submit runs under the send fence, and the fence is lifted after it", async () => {
+
+test("an act that doesn't submit runs under the send fence, held after it until the run's next step starts, then lifted", async () => {
   for (const act of [
     { kind: "fill", ref: "f1", value: "boots" },
     { kind: "click", ref: "c1" },
@@ -3721,7 +3735,10 @@ test("an act that doesn't submit runs under the send fence, and the fence is lif
     assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
     assert.deepEqual(rules[0].condition.resourceTypes, REQUEST_TYPES);
     const ids = rules.map((x) => x.id);
-    assert.deepEqual(c.calls.filter((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules).at(-1)[1].removeRuleIds, ids, act.kind + ": lifted");
+    assert.ok(!liftCalls(c).some((x) => ids.every((i) => x[1].removeRuleIds.includes(i)) && c.calls.indexOf(x) > c.calls.indexOf(ups[0])), act.kind + ": still up after the act");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 2, act.kind + ": still watched after the act");
+    assert.equal((await r.handle(step({ id: "op2", op: "read" }))).error, undefined, act.kind + ": the next step runs");
+    assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, ids, act.kind + ": lifted as the next step starts");
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, act.kind + ": no listener left");
   }
 });
@@ -3754,7 +3771,8 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
     c.blocked = [d];
     const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
     assert.equal(out.error && out.error.code, code, d.url + " " + (d.method || d.type));
-    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted after a failed act too");
+    // A failed act's fence comes down with it; one that stopped nothing the run sends is held for the next step.
+    assert.equal(c.webRequest.onErrorOccurred.added.length, code ? 0 : 2, code ? "lifted after a failed act" : "held after the act");
   }
 });
 
@@ -3798,7 +3816,14 @@ test("a step whose form sends a GET is fenced, its pages held to the form's own 
     assert.deepEqual(pages[0].condition.excludedRequestDomains, ["shop.example"]);
     const sub = new RegExp(pages[1].condition.regexFilter);
     assert.deepEqual(["https://shop.example/search?q=boots", "https://a.shop.example/", "https://a.b.shop.example:8443/x", "https://shop.example.evil/", "https://xshop.example/"].map((u) => sub.test(u)), [false, true, true, false, false]);
-    assert.deepEqual(c.calls.filter((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules).at(-1)[1].removeRuleIds, rules.map((x) => x.id), "every rule lifted");
+    // The act over, the form's hold on the tab's pages comes down and its sends stay stopped, until the next step starts.
+    const pageIds = rules.filter((x) => !x.condition.excludedRequestMethods && !x.condition.resourceTypes.includes("websocket")).map((x) => x.id);
+    const workerId = rules.find((x) => x.condition.tabIds[0] === -1).id;
+    assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, [...pageIds, workerId], "the pages' hold, and the workers' rule, lifted after the act");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 2, "its sends still watched");
+    assert.equal((await r.handle(step({ id: "op2", op: "read" }))).error, undefined);
+    const sendIds = rules.filter((x) => !pageIds.includes(x.id)).map((x) => x.id);  // the workers' id again: lift names them all
+    assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, sendIds, "the rest lifted as the next step starts");
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no listener left");
   }
 });
@@ -4067,17 +4092,155 @@ test("a form's mark whose action the run's fence wouldn't open is refused before
   assert.equal(holdUps(c).length, 0, "no hold went up");
 });
 
-test("an act's fence ends once its page has loaded: a send the page tries while it's read back, after the lift, isn't sent_data", async () => {
-  // docs/chrome.md, "What it doesn't catch": a page that sends on a timer past the act's wait isn't fenced.
+test("a send the page tries after its act has answered, while it's read back or later, is stopped and answers the next step sent_data", async () => {
+  // docs/chrome.md, "The send fence": the fence holds until the next step starts, and a send it stopped then is never lost.
+  for (const [next, code] of [[{ op: "read" }, "sent_data"], [{ op: "close" }, "sent_data"]]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    c.blockedOnRead = [{ url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    assert.equal(fenceUps(c).length, 1, "the act was fenced");
+    const readBack = c.calls.findLastIndex((x) => x[0] === "page" && x[1] === "read");
+    assert.ok(readBack > c.calls.indexOf(fenceUps(c)[0]), "its page was read back");
+    const tabSends = fenceUps(c)[0][1].addRules[0].id;
+    assert.ok(!liftCalls(c).some((x) => c.calls.indexOf(x) < readBack && x[1].removeRuleIds.includes(tabSends) && c.calls.indexOf(x) > c.calls.indexOf(fenceUps(c)[0])), "the tab's sends still fenced while its page is read back");
+    c.blockedOnRead = [];
+    const after = await r.handle(step({ id: "op2", ...next }));
+    assert.equal(after.error && after.error.code, code, next.op);
+    assert.equal(after.error.late, "fill", "told as the act's, by its kind");
+    const run = r.runs.get("run_1");
+    assert.equal(run.steps.filter((x) => x.error === "sent_data").length, 1, next.op + ": in the run's record once");
+    assert.deepEqual(run.sentData, { fill: 1 }, next.op + ": counted once, for the act that made it");
+    if (next.op === "close") assert.equal(run.stopped, true, "closed all the same");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, next.op + ": lifted");
+  }
+});
+
+test("the held fence comes down when the run stops or pauses, or a submitting act runs next; a send it stopped is in the record once", async () => {
+  for (const [what, end, sent] of [
+    ["stop", (r) => r.stop("run_1"), true],
+    ["stop, nothing sent", (r) => r.stop("run_1"), false],
+    ["pause", async (r) => { r.pause("run_1"); await new Promise((go) => setTimeout(go, 5)); }, true],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    if (sent) c.blockedOnRead = [{ url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+    assert.equal((await r.handle(fencedAct(read, { kind: "click", ref: "c1" }))).error, undefined, what);
+    assert.ok(r.runs.get("run_1").held, what + ": held after the act");
+    await end(r);
+    const run = r.runs.get("run_1");
+    assert.equal(run.held, null, what + ": dropped");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, what + ": lifted");
+    assert.deepEqual(run.sentData, sent ? { click: 1 } : {}, what + ": counted once, for the click");
+    if (sent) assert.ok(run.steps.some((x) => x.op === "act" && x.kind === "click" && x.error === "sent_data" && x.late), what + ": in the record");
+  }
+  // A submitting act after a held fence: the fence comes down first, and the act runs unfenced, as the page says it submits.
   const c = fakeChrome();
   const { r, read } = await actRun(c);
-  c.blockedOnRead = [{ url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
-  const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
+  assert.equal((await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }))).error, undefined);
+  const out = await r.handle(fencedAct(read, { kind: "click", ref: "c2", submits: true, label: "Send" }));
   assert.equal(out.error, undefined, JSON.stringify(out.error));
-  assert.equal(fenceUps(c).length, 1, "the act was fenced");
-  const lifted = c.calls.findLastIndex((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules);
-  const readBack = c.calls.findLastIndex((x) => x[0] === "page" && x[1] === "read");
-  assert.ok(lifted >= 0 && lifted < readBack, "lifted before the act's page is read back");
+  assert.equal(fenceUps(c).length, 1, "only the fill was fenced");
+  assert.equal(r.runs.get("run_1").held, null, "nothing held after a submitting act");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no listener left");
+});
+
+test("a send stopped between steps after a view act or Back answers the next step sent_data, counted for that act", async () => {
+  const late = { url: "https://shop.example/save", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 };
+  // A run whose taf's own click took its tab to a second page, so Back has somewhere to go.
+  const backRun = async (c) => {
+    const r = runner(c);
+    await r.handle(step());
+    const tab = [...c.tabsMap.keys()][0];
+    runCommit(r, c, tab, "https://shop.example/");
+    runCommit(r, c, tab, "https://shop.example/p2");
+    c.tabs.goBack = async (id) => c.tabsMap.set(id, "https://shop.example/");
+    return { r, read: (await r.handle(step({ id: "op2", op: "read" }))).page };
+  };
+  for (const [what, run, act, kind, op] of [
+    ["view", viewRun, (read) => view(read, { ref: "e0", kind: "select", choose: "Price" }), "select", "view"],
+    ["back", backRun, (read) => fencedAct(read, { kind: "back" }), "back", "act"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await run(c);
+    const out = await r.handle(act(read));
+    assert.equal(out.error, undefined, what + " " + JSON.stringify(out.error));
+    // The page sends a while later, between steps: the held fence stops it.
+    for (const x of c.webRequest.onErrorOccurred.added) x.f({ ...late, tabId: [...c.tabsMap.keys()][0] });
+    const next = await r.handle(step({ id: "op9", op: "read" }));
+    assert.deepEqual(next.error, { code: "sent_data", late: kind }, what);
+    const steps = r.runs.get("run_1").steps;
+    assert.ok(steps.some((x) => x.op === "read" && x.kind === kind && x.late && x.error === "sent_data"), what + ": the read is recorded with the act's kind");
+    assert.equal(r.runs.get("run_1").sentData[kind], 1, what + ": counted once");
+    assert.equal(r.runs.get("run_1").sentData.read, undefined, what + ": never for the read");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, what + ": lifted");
+    // With no next step, a stop tells it, as the act's own record.
+    const c2 = fakeChrome();
+    const two = await run(c2);
+    assert.equal((await two.r.handle(act(two.read))).error, undefined, what);
+    for (const x of c2.webRequest.onErrorOccurred.added) x.f({ ...late, tabId: [...c2.tabsMap.keys()][0] });
+    await two.r.stop("run_1");
+    assert.ok(two.r.runs.get("run_1").steps.some((x) => x.op === op && x.kind === kind && x.late && x.error === "sent_data"), what + ": recorded as the " + op);
+  }
+});
+
+test("the held fence never outlives the run's hold on the tab: a no-progress pause, a Stop while it narrows, a worker's send, a Pause's lift", async () => {
+  // The same fill twice on the same page: the run pauses for no progress, and the person has the tab, unfenced.
+  {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const fill = { kind: "fill", ref: "f1", value: "boots" };
+    const first = await r.handle(fencedAct(read, fill));
+    await r.handle(fencedAct(first.page, fill));
+    assert.equal(r.runs.get("run_1").paused, "no_progress");
+    assert.ok(!r.runs.get("run_1").held, "no_progress: nothing held");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no_progress: lifted");
+  }
+  // Stop while the fence narrows after the act: it found nothing held to drop, so the act's end lifts it.
+  {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const update = c.declarativeNetRequest.updateSessionRules;
+    let stopped = null;
+    c.declarativeNetRequest.updateSessionRules = async (o) => {
+      if (!stopped && o.removeRuleIds && !o.addRules && fenceUps(c).length) stopped = r.stop("run_1");
+      return update(o);
+    };
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    await stopped;
+    assert.ok(stopped, "stopped while it narrowed");
+    assert.ok(!r.runs.get("run_1").held, "stop: nothing held");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "stop: lifted");
+  }
+  // Held between steps, the workers' rule is down: a worker's send something else stopped is none of the act's.
+  {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    for (const x of c.webRequest.onErrorOccurred.added) x.f({ url: "https://shop.example/sync", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: -1 });
+    assert.equal((await r.handle(step({ id: "op9", op: "read" }))).error, undefined, "a worker's send between steps");
+  }
+  // A Pause drops it without waiting: the next act's fence, on the same rule ids, goes up only once that lift is done.
+  {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const first = await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    const update = c.declarativeNetRequest.updateSessionRules;
+    c.declarativeNetRequest.updateSessionRules = async (o) => {
+      if (o.removeRuleIds && !o.addRules) {
+        await new Promise((go) => setTimeout(go, 20));
+        c.calls.push(["lift done"]);
+      }
+      return update(o);
+    };
+    r.pause("run_1");
+    r.resume("run_1");
+    const out = await r.handle(fencedAct(first.page, { kind: "click", ref: "c1" }));
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    const done = c.calls.findIndex((x) => x[0] === "lift done");
+    assert.ok(done >= 0 && done < c.calls.indexOf(fenceUps(c).at(-1)), "the old lift is done before the new fence goes up");
+  }
 });
 
 test("a fence that can't be put up fails its act, and both of its listeners are removed", async () => {
@@ -5532,8 +5695,9 @@ test("under the full scope a frame the page adds while the act runs joins the st
   assert.equal(last.id, workerRules[0].id, "the same rule, replaced");
   assert.ok(last.condition.initiatorDomains.includes("late.example"), "the late frame's site: " + JSON.stringify(last.condition.initiatorDomains));
   assert.ok(last.condition.initiatorDomains.includes("news.example"), "the tab's site still");
+  // Held between steps, the fence keeps only the tab's own rules: the workers' rule and its watch end with the act.
   assert.ok(!(r.frameWatch && r.frameWatch.size), "the watch ends with the act");
-  // After the act, a frame of the tab changes nothing.
+  assert.ok(liftCalls(c).at(-1)[1].removeRuleIds.includes(last.id), "the workers' rule lifted after the act");
   const before = c.calls.length;
   c.listeners.before({ tabId: r.runs.get("run_1").tab, frameId: 9, url: "https://after.example/" });
   await new Promise((s) => setTimeout(s, 0));

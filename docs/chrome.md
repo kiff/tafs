@@ -1073,7 +1073,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     word, and an item that posts (`sent_data`), loads another path (`not_a_view`) or a subdomain (`off_site`).
   - **What remains:** a script on the page can still send a background GET to the same host while the act runs
     (`fetch('/api/archive?id=…')`): the send fence lets every GET through, as for every view act.
-  - The fence is lifted when the act's read is taken.
+  - Its hold on the page's address is lifted when the act's read is taken; its sends stay fenced until the run's next
+    step starts, as for any act ([The send fence](#the-send-fence)).
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.
@@ -1088,8 +1089,17 @@ Every act that doesn't submit runs under the send fence a view act runs under ([
 but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
 run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
 going back, or pressing an arrow key or Escape can't send, while the act and its load run, anything a page's own script
-would send on `input` or `change`. A step the fence fails is never run again as one that submits. The fence is lifted when
-the act's page has loaded: about 1.6 seconds after an act that stays on its page (a view act's after its page is read back).
+would send on `input` or `change`. A step the fence fails is never run again as one that submits.
+
+**The fence holds after the act**, until the run's next step starts or the run ends. A page's script can send a moment or a
+minute after the click that set it off (a timer, a delayed save of what a fill typed, a `sendBeacon`, a keepalive fetch), and
+that send is still the act's: it's stopped, every way out of the tab alike, as during the act. The act has answered by then, so the send
+is told on the next step: that step answers `sent_data` with the act's kind as `late` (`{code: "sent_data", late: "click"}`),
+and doesn't run on a page that tried to send. After the last step it's the close that answers so, and the run is closed all
+the same. A run that ends another way (planque's `stop`, the person's Stop, the idle sweep), or a tab that's the person's
+again (their touch, Pause, a tab given back), lifts the fence at once; a send it stopped before then is in the run's step log
+and its `sent_data` tally, by the act's kind, never lost. Whatever held the tab to a GET form's host or a view act's page comes
+down when the act answers; only the sends stay fenced. An act that submits, or one the fence already failed, holds nothing.
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
   too):
@@ -1250,7 +1260,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
-  search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+  search that suggests by POST) fails the act with `sent_data`, and one that posts a while after the act (an autosave)
+  fails the next step the same way. The taf then reads the page as it is, or hands it over.
   Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
   counts the steps that failed this way by act kind (`sent_data` in the run's state, for the whole run, where the step
   log keeps its last 50), so a site where the fence hurts shows. An exception would be for that site's read, never for
@@ -1258,9 +1269,11 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 - **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
   only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
   submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
-  in its address gets through. And the fence covers an act and its load, not the time between steps: a page that sends
-  later, on a timer or with a delayed save of what a fill typed, isn't stopped, and the step isn't failed. The vector's
-  `notes` say both.
+  in its address gets through. The vector's `notes` say so. A page that sends later is stopped (above), up to the run's
+  next step; one that sends after that step has started sends under that step, as any page does. Between steps the held
+  fence keeps the tab's own rules only: the service workers' rule comes down with the act, since a site's worker serves it
+  in every tab and would stop the person's own sends in their other tabs for as long as the taf takes. A send the page
+  hands its service worker after the act isn't stopped.
 
 ## Masking
 
