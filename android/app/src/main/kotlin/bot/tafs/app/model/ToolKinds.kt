@@ -45,6 +45,8 @@ data class ToolKindRow(
  */
 data class KindPicking(
   val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
+  /** The draft read with each key's picks written in, and the picks it was read for: KIFF's "You said…" lines come from it. */
+  val previews: Map<String, Pair<Map<String, ToolKind>, bot.tafs.app.kiff.AgentDraft>> = emptyMap(),
   val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
 ) {
   companion object {

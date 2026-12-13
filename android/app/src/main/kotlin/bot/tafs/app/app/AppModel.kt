@@ -1311,6 +1311,62 @@ class AppModel(
       val next = bot.tafs.app.model.ToolKinds.pick(rows, all[draft].orEmpty(), action, kind) ?: return@update all
       if (next.isEmpty()) all - draft else all + (draft to next)
     }
+    val generation = accountGeneration
+    scope.launch { readKindPreview(draft, generation) }
+  }
+
+  /**
+   * The draft as KIFF answers it with the person's picks written in, by the picks' key, and the picks it was read for: its Cards'
+   * "You said…" lines are drawn in the approval, and its `kinds_said` go in the confirm. Apart from AppState, at its size limit.
+   */
+  private val _kindPreviews = MutableStateFlow<Map<String, Pair<Map<String, bot.tafs.app.model.ToolKind>, AgentDraft>>>(emptyMap())
+  val kindPreviews: StateFlow<Map<String, Pair<Map<String, bot.tafs.app.model.ToolKind>, AgentDraft>>> = _kindPreviews
+
+  /**
+   * Reads the preview for the picks under [key] (`<draft id>@<version>`), kept only if the picks are still those and the account
+   * the same. With no picks, or a read that fails, there's none: the confirm then refuses until it's read again.
+   */
+  internal suspend fun readKindPreview(key: String, generation: Int = accountGeneration) {
+    val picks = _kindPicks.value[key]
+    if (picks.isNullOrEmpty()) {
+      _kindPreviews.update { it - key }
+      return
+    }
+    val read = try {
+      kiff.draftPicked(key.substringBeforeLast('@'), picks.mapValues { it.value.wire })
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+    if (generation != accountGeneration) return
+    _kindPreviews.update { all ->
+      when {
+        _kindPicks.value[key] != picks -> all
+        read == null || bot.tafs.app.model.ToolKinds.pickKey(read) != key -> all - key
+        else -> all + (key to (picks to read))
+      }
+    }
+  }
+
+  /**
+   * What a setup confirm carries for [draft]'s picks: the kinds by tool and each Card's `kinds_said`, from a preview read for exactly
+   * these picks at this version; null when there are none (the confirm as before). [Refused] when the picks have no such preview.
+   */
+  internal fun kindsToConfirm(draft: AgentDraft, on: Boolean = bot.tafs.app.model.KindPicking.ON): KindsToConfirm? {
+    if (!on) return null
+    val key = bot.tafs.app.model.ToolKinds.pickKey(draft)
+    val picks = _kindPicks.value[key]?.takeIf { it.isNotEmpty() } ?: return null
+    val (readFor, preview) = _kindPreviews.value[key] ?: return KindsToConfirm.Refused
+    if (readFor != picks) return KindsToConfirm.Refused
+    val said = preview.cards.orEmpty().mapNotNull { c -> c.id?.let { id -> c.kindsSaid?.let { id to it } } }.toMap()
+    if (said.isEmpty()) return KindsToConfirm.Refused
+    return KindsToConfirm.Picked(picks.mapValues { it.value.wire }, said)
+  }
+
+  internal sealed class KindsToConfirm {
+    data class Picked(val kinds: Map<String, String>, val said: Map<String, String>) : KindsToConfirm()
+    data object Refused : KindsToConfirm()
   }
 
   /** A computer's open asks this phone answers (design/add-this-mac.md): KIFF's list, read on a refresh and on a `computer_ask` push. */
@@ -1801,6 +1857,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _kindPreviews.value = emptyMap()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
     openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
@@ -2498,6 +2555,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _kindPreviews.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -6773,10 +6831,17 @@ class AppModel(
           return Connected.Stopped
         }
         try {
+          // The person's kinds, if any, go with the confirm under this one fingerprint, held to the lines they read (the preview's
+          // kinds_said); with picks but no preview read for them, nothing is signed: the Card is read again first.
+          val kinds = kindsToConfirm(d)
+          if (kinds == KindsToConfirm.Refused) {
+            note(cardId, VersionWords.OUT_OF_DATE_CARD)
+            return Connected.Stopped
+          }
           confirmGrant("tafs.cards.v1|$tenant|${d.id}|${d.version}", Words.Connect.Prompt.giveCard(agent = d.agentId))
           if (generation != accountGeneration) return Connected.Stopped
           kiff.setupSigner = sign
-          kiff.confirmDraft(d.id, d.version)
+          if (kinds is KindsToConfirm.Picked) kiff.confirmDraft(d.id, d.version, kinds.kinds, kinds.said) else kiff.confirmDraft(d.id, d.version)
           keepKiffAlerts()
         } catch (e: SignerException) {
           note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))

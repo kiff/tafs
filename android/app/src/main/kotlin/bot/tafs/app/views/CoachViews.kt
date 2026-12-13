@@ -657,7 +657,11 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
               Eyebrow(Words.Card.itsCard)
               when {
                 draft != null -> {
-                  DraftCardsView(draft)
+                  // With the person's picks, the Cards as KIFF answers them with those picks written in ("You said…" lines included),
+                  // once read for exactly these picks; otherwise the draft as drafted.
+                  val kindKey = bot.tafs.app.model.ToolKinds.pickKey(draft)
+                  val picked = LocalKindPicking.current.let { p -> p.previews[kindKey]?.takeIf { it.first == p.picks[kindKey] }?.second }
+                  DraftCardsView(picked ?: draft)
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current

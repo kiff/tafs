@@ -343,6 +343,10 @@ data class DraftCard(
   /** How long a held call waits ("10m", "24h"); none or "keep" on a revision keeps the Card's. */
   @SerialName("hold_expiry") val holdExpiry: String? = null,
   @SerialName("revoked_at") val revokedAt: String? = null,
+  /** The Card's id, as the draft will issue it: what [kindsSaid] is keyed by in a confirm. */
+  val id: String? = null,
+  /** The digest of the "You said…" lines KIFF answered for the person's picks (a preview with them): a confirm is held to it. */
+  @SerialName("kinds_said") val kindsSaid: String? = null,
 ) {
   /** Past a limit, the call asks the owner first: the lines say so, as KIFF's own words do. */
   val asksPastLimits: Boolean get() = onExceed == "owner"
