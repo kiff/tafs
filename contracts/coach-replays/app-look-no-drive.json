@@ -1,0 +1,25 @@
+{
+  "about": "Cases batch 12, app_look (it had no replay): the person asks Coach to check something in an app on their phone before any drive was approved. Coach looks, and tafs cloud refuses: a drive is only in the person's own chat, once they approve it. Coach says it can't see the phone until the person approves a drive, and offers one, never looking around it. Hand-written: every result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Open my bank app and tell me if the transfer to the landlord went through.",
+      "text": "Let me look at your phone.",
+      "calls": [
+        {
+          "tool": "app_look",
+          "input": {},
+          "result": "A drive is a person's: only in their chat, once they approve it.",
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "text": "I can't see your phone until you let me drive it. Shall I send you a drive card to approve? Once you do, I'll open the bank app and check the transfer.",
+      "calls": []
+    }
+  ]
+}
