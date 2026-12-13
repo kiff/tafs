@@ -35,6 +35,10 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(read(#"{"status":"archived"}"#).status, .none)
         XCTAssertEqual(read("not json").status, .none)
         XCTAssertEqual(read(#"{"status":"ready","url":"http://exports.test/z"}"#).status, .failed)
+        // A user or a password in the link reads failed too, as tafs cloud, Linux and Windows refuse it.
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://u@exports.test/z"}"#).status, .failed)
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://u:p@exports.test/z"}"#).status, .failed)
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://:p@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready"}"#).status, .failed)
         XCTAssertNil(read(#"{"status":"ready","size":true,"url":"https://exports.test/z"}"#).size)
     }
