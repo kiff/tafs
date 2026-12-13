@@ -135,6 +135,17 @@ describe("Download my data: the job", () => {
     expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", AGENTS_EXPORT_CREATE.export.id);
   });
 
+  it("answers failed, never ready, for a download link that isn't https or carries a user or password", async () => {
+    for (const url of ["http://files.example/x.zip", "https://user:pw@files.example/x.zip", "https://user@files.example/x.zip", "ftp://files.example/x.zip", "not a link", ""]) {
+      const t = setup();
+      t.exportDownload.mockResolvedValue({ url, url_expires: "2026-12-07T22:11:00Z" });
+      await startDataExport(ana, new Map(), t.deps);
+      await runDataExport(t.invoked[0] as never, t.deps);
+      expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "failed", at: TAP });
+      expect(t.logs).toContainEqual({ event: "data_export_link_refused" });
+    }
+  });
+
   it("keeps a download 24 hours from the tap, then answers none, by the clock and by the store", async () => {
     const t = setup();
     await startDataExport(ana, new Map(), t.deps);
