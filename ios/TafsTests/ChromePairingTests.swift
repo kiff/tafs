@@ -276,6 +276,9 @@ final class ChromePairingTests: XCTestCase {
         XCTAssertTrue(ChromePairing.base64URL(signed[0]).hasPrefix("dGFmcy1jaHJvbWUvc2l0ZXMvdjIA"), "under tafs-chrome/sites/v2")
         XCTAssertTrue(key.publicKey.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: try XCTUnwrap(ChromePairing.base64URLDecoded(sig))), for: want))
         XCTAssertNil(try ChromePairing.fullSignature(of: try grant(sites: ["shop.example"], offered: "full")) { _ in XCTFail("nothing signed"); return "" })
+        // A full ask that lists named sites anyway is refused: the sheet shows none, so none is signed.
+        let askNamed = try grant(sites: [], offered: "full", named: #","chrome_named":[{"site":"paypal.com","acts":["submit"]}]"#)
+        XCTAssertThrowsError(try ChromePairing.fullSignature(of: askNamed) { _ in XCTFail("nothing signed"); return "" })
         // The approve body carries the scope only when the phone sets it; tafs cloud's own body never names it (it'd be refused).
         let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(PlanqueClient.ApproveBody(digest: "d", kiffProfile: nil, chromeSitesSig: sig, chromeScope: "full"))) as? [String: Any]
         XCTAssertEqual(object?["chrome_scope"] as? String, "full")
