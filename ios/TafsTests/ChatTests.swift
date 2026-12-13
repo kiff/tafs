@@ -775,6 +775,17 @@ final class ChatTests: XCTestCase {
         XCTAssertNil(model.moreNeedYou)
     }
 
+    /// Back only to the held call's own taf's chat, or Coach's: another taf's chat is never opened, whatever tafs cloud named.
+    func testAnApprovalGoesBackOnlyToItsOwnTafsChatOrCoachs() {
+        let own = TafsCloud.AskingChat(taf: "depl_1", session: "s1")
+        XCTAssertEqual(AppModel.backTo(own, heldBy: "depl_1"), own)
+        let coach = TafsCloud.AskingChat(taf: "setup", session: "s2")
+        XCTAssertEqual(AppModel.backTo(coach, heldBy: "depl_1"), coach, "Coach's chat, for an install it asked for")
+        XCTAssertNil(AppModel.backTo(TafsCloud.AskingChat(taf: "depl_2", session: "s3"), heldBy: "depl_1"), "never another taf's")
+        XCTAssertNil(AppModel.backTo(nil, heldBy: "depl_1"))
+        XCTAssertNil(AppModel.backTo(TafsCloud.AskingChat(taf: "depl_1", session: ""), heldBy: "depl_1"))
+    }
+
     /// Going on reads the chat leniently: one with a part missing is none.
     func testTheChatThatAskedIsReadLeniently() throws {
         func read(_ json: String) throws -> TafsCloud.HeldContinued {

@@ -4301,7 +4301,7 @@ final class AppModel: ObservableObject {
             let inChat = allowInChat
             Task {
                 guard let went = try? await cloud.continueHeld(taf.id, exception: hold.id) else { return }
-                if !inChat, let chat = went.chat { await goBack(to: chat) }
+                if !inChat, let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }
             }
         }
         // The Card changed, and with the switch on the call went: Needs you and the taf read again.
@@ -4532,7 +4532,8 @@ final class AppModel: ObservableObject {
                     do {
                         let went = try await cloud.continueHeld(taf.id, exception: kiffID)
                         // Approved on Needs you, the lock screen or the watch: back to the chat that asked, at the request.
-                        if answer == .approveOnce || answer == .extraRoom, !inChat, let chat = went.chat { await goBack(to: chat) }
+                        if answer == .approveOnce || answer == .extraRoom, !inChat,
+                           let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }
                     }
                     catch let refusal as TafsCloud.CloudError where refusal.status == 404 && refusal.code == "run_ended" {
                         // The yes landed after the run that waited on the call had ended: nothing ran, and the owner is told so
@@ -9589,6 +9590,13 @@ final class AppModel: ObservableObject {
     /// How many more need the person, said once in the chat an approval went back to ("2 more need you"), until it's
     /// tapped or the chat closes; nil when none wait.
     @Published var moreNeedYou: Int?
+
+    /// The chat an approval goes back to: only the held call's own taf's, or Coach's (`setup`, whose installs ask for
+    /// another taf's version). Another taf's chat is never opened, whatever tafs cloud named.
+    static func backTo(_ chat: TafsCloud.AskingChat?, heldBy taf: String) -> TafsCloud.AskingChat? {
+        guard let chat, chat.usable, chat.taf == taf || chat.taf == setupAgent else { return nil }
+        return chat
+    }
 
     /// Back to the chat that asked after an approval made elsewhere (design/approve-back-to-chat-mockup): Coach's own chat
     /// for Coach, else the taf's chat; a taf this phone doesn't list opens nothing, and Needs you stays.

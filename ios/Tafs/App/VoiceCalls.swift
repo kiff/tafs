@@ -216,7 +216,10 @@ final class VoiceCalls: ObservableObject {
         hungUp = true
         // tafs cloud ends the person's own open call too, whatever the relay heard: a socket that went while the app was
         // away, or an app iPadOS ended while its Live Activity stayed, never leaves the call open on the account.
-        endOnCloud()
+        // Only for a call this process holds: tafs cloud's End names no call yet, so one sent for a stale Live Activity
+        // could end the person's live call on another device. A call left by a process that's gone is ended by the relay
+        // once its app goes quiet (`app_quiet`).
+        if session != nil || call != nil { endOnCloud() }
         if let session { session.hangUp(); return }
         // No session (the app was started again under the call's Live Activity): its Live Activity goes too.
         if call == nil { activity.end() }
@@ -277,12 +280,13 @@ final class VoiceCalls: ObservableObject {
     /// The End on its way to tafs cloud, if any.
     private var ending: Task<Void, Never>?
 
-    /// At each launch of the window: a call's Live Activity left by a process that's gone ends, and so does its call on
-    /// tafs cloud. Never while this process holds a call: a window connected again mid-call (the call keeps the process
-    /// alive in the background) leaves the live call and its Live Activity alone.
+    /// At each launch of the window: a call's Live Activity left by a process that's gone ends. Its call isn't ended on
+    /// tafs cloud from here: End names no call yet, so it could end the person's live call on another device, and the
+    /// relay ends a call whose app went quiet by itself. Never while this process holds a call: a window connected again
+    /// mid-call (the call keeps the process alive in the background) leaves the live call and its Live Activity alone.
     func endLeftovers(_ leftovers: () async -> Bool = { await CallLiveActivity.endLeftovers() }) async {
         guard call == nil, session == nil else { return }
-        if await leftovers() { endOnCloud() }
+        _ = await leftovers()
     }
 
     /// Clears a refusal shown above the box.
