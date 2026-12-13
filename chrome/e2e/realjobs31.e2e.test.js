@@ -86,17 +86,6 @@ async function submit(run, p, label) {
   return act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: b.form });
 }
 
-async function job(name, path, fills, button) {
-  const run = newRun(name);
-  asked.length = 0;
-  let p = await open(run, path);
-  for (const [label, value] of fills) p = await fill(run, p, label, value);
-  const r = await submit(run, p, button);
-  assert.equal(r.ok, true, JSON.stringify(r.error));
-  return p;
-}
-
-
 async function marked(name, path, fills, button) {
   const run = newRun(name);
   asked.length = 0;
@@ -132,7 +121,8 @@ test("a GET form whose action has its own query sends the form's entries in its 
 });
 
 test("a GET form whose action has a fragment sends the query, and the fragment never reaches the site", { skip }, async () => {
-  const { r } = await marked("fragment", "/cup-search", [["Material", "clay"]], "Find cups");
+  const { p, r } = await marked("fragment", "/cup-search", [["Material", "clay"]], "Find cups");
+  assert.equal(the(p, "Find cups", "controls").form.action, h.sites.url("shop.test", "/cups"), "the mark keeps the fragment");
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(got("/cups"), ["GET shop.test /cups?material=clay"]);
 });
