@@ -55,7 +55,7 @@ struct TafsApp: App {
                     CarScene.model = model
                     #endif
                     // A call's Live Activity left by a process that's gone ends, and so does its call on tafs cloud.
-                    if await CallLiveActivity.endLeftovers() { model.voice.endOnCloud() }
+                    await model.voice.endLeftovers()
                     // tafs cloud's "allow AI use first", from whatever route the person tried.
                     model.watchAIConsent()
                     if Screenshots.enabled {

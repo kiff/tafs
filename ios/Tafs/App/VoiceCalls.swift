@@ -216,8 +216,7 @@ final class VoiceCalls: ObservableObject {
         hungUp = true
         // tafs cloud ends the person's own open call too, whatever the relay heard: a socket that went while the app was
         // away, or an app iPadOS ended while its Live Activity stayed, never leaves the call open on the account.
-        let cloud = cloud
-        Task { try? await cloud().endVoice() }
+        endOnCloud()
         if let session { session.hangUp(); return }
         // No session (the app was started again under the call's Live Activity): its Live Activity goes too.
         if call == nil { activity.end() }
@@ -267,10 +266,23 @@ final class VoiceCalls: ObservableObject {
         sentTold = 0
     }
 
-    /// Ends the person's own open call on tafs cloud, with no call on screen: a Live Activity left by a process that's gone.
+    /// Ends the person's own open call on tafs cloud (End, or a Live Activity left by a process that's gone). tafs cloud's End
+    /// names no call, so the next start waits for it (`start`): a late End never closes the call that follows.
     func endOnCloud() {
         let cloud = cloud
-        Task { try? await cloud().endVoice() }
+        let before = ending
+        ending = Task { await before?.value; _ = try? await cloud().endVoice() }
+    }
+
+    /// The End on its way to tafs cloud, if any.
+    private var ending: Task<Void, Never>?
+
+    /// At each launch of the window: a call's Live Activity left by a process that's gone ends, and so does its call on
+    /// tafs cloud. Never while this process holds a call: a window connected again mid-call (the call keeps the process
+    /// alive in the background) leaves the live call and its Live Activity alone.
+    func endLeftovers(_ leftovers: () async -> Bool = { await CallLiveActivity.endLeftovers() }) async {
+        guard call == nil, session == nil else { return }
+        if await leftovers() { endOnCloud() }
     }
 
     /// Clears a refusal shown above the box.
@@ -331,6 +343,9 @@ final class VoiceCalls: ObservableObject {
         error = nil
         errorTaf = cloudID
         let gen = generation
+        // An End still on its way ends the last call first, never this one.
+        if let ending { await ending.value; self.ending = nil }
+        guard gen == generation else { busy = false; return }
         let started: VoiceStart
         do {
             started = try await cloud().startVoice(cloudID: cloudID, lang: language(), car: car)
