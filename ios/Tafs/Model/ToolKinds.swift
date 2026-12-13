@@ -27,6 +27,8 @@ struct ToolKindRow: Equatable, Identifiable {
     enum Sureness: Equatable { case known, guessed, unmarked, unknown }
     /// The person said it only reads, on this approval: the kind this Card would sign, kept until it's signed or the draft
     /// changes. It's signed with the Card's confirm, with KIFF's preview of it (`AppModel.kindsToSign`).
+    /// A `read` floor above its class: "It only reads" may be said. Off it, KIFF only asks each time.
+    var mayBeSaidToRead: Bool { choices.contains(.read) && toolClass > .read }
     var saidReads: Bool { picked && kind == .read }
     /// The kinds the person may pick for it, least strict first: from the floor up, never into money unless it is money.
     let choices: [ToolKind]
@@ -48,8 +50,10 @@ enum ToolKinds {
                 let signed = g.kind.flatMap(ToolKind.init(rawValue:)) ?? cls
                 let floor = g.kindFloor.flatMap(ToolKind.init(rawValue:)) ?? cls
                 let title = (g.title?.isEmpty == false ? g.title : nil) ?? g.action
+                // "Not known" is KIFF's own word (`kind_unknown`), on any floor: a `read` floor where the app marks it
+                // read-only and the Card counts its calls, its class elsewhere. Never inferred from the floor.
                 let sureness: ToolKindRow.Sureness = g.kindKnown ? .known
-                    : (floor == .read && cls > .read ? .unknown : (floor < cls ? .guessed : .unmarked))
+                    : (g.kindUnknown ? .unknown : (floor < cls ? .guessed : .unmarked))
                 let these = choices(floor: floor, toolClass: cls)
                 let pick = picks[g.action].flatMap { these.contains($0) ? $0 : nil }
                 rows.append(ToolKindRow(action: g.action, title: title, kind: pick ?? signed, toolClass: cls, sureness: sureness,
