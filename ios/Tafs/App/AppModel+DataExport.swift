@@ -55,8 +55,17 @@ extension AppModel {
             return nil
         } catch {
             guard gen == accountGeneration else { return nil }
-            return (error as? TafsCloud.CloudError)?.words ?? Words.Export.downloadFailed
+            return Self.exportStartWords(error)
         }
+    }
+
+    /// What a Download my data tap that didn't start says: tafs cloud's own words for a refusal; with no connection, the
+    /// shared offline line (nothing reached tafs cloud, so nothing is being prepared or failed); anything else, that the
+    /// data couldn't be prepared.
+    static func exportStartWords(_ error: Error) -> String {
+        if let refused = error as? TafsCloud.CloudError { return refused.words ?? Words.Export.downloadFailed }
+        if transient(error), error is URLError { return Words.Error.offline }
+        return Words.Export.downloadFailed
     }
 
     /// While the row shows a preparing download, it's read again every few seconds until it's ready or failed.

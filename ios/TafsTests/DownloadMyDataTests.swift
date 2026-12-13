@@ -299,4 +299,14 @@ final class DownloadMyDataTests: XCTestCase {
         let left = (try? FileManager.default.contentsOfDirectory(atPath: AppModel.dataExportFiles.path)) ?? []
         XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
+
+    /// A Download my data tap with no connection never reached tafs cloud, so it says the shared offline line, never that the
+    /// data couldn't be prepared; a refusal keeps tafs cloud's words, and anything else says it couldn't be prepared.
+    @MainActor
+    func testATapWithNoConnectionSaysItDidntReachTheServer() {
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.notConnectedToInternet)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.timedOut)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportStartWords(URLError(.badServerResponse)), Words.Export.downloadFailed)
+        XCTAssertEqual(AppModel.exportStartWords(CocoaError(.fileReadUnknown)), Words.Export.downloadFailed)
+    }
 }
