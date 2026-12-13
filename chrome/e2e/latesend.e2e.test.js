@@ -42,6 +42,12 @@ const paths = {
 document.getElementById("b").addEventListener("click", () => { setTimeout(() => navigator.serviceWorker.ready.then((r) => r.active.postMessage("sync")), ${LATE_MS}); });</script>`,
   ),
   "/elsewhere": page("Account", "<h1>Your account</h1>"),
+  // A page whose own script submits its form two seconds after a click, with no key or press of the person's near it.
+  "/late-submit": page(
+    "Basket",
+    `${button("Check stock")}<form id="f" method="post" action="/placed"><input type="hidden" name="item" value="mug"></form>`,
+    onClick(`setTimeout(() => document.getElementById("f").requestSubmit(), ${LATE_MS});`),
+  ),
 };
 const PAGE_SW = `self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("message", () => { fetch("/sync", { method: "POST", body: "mug" }).catch(() => {}); });`;
@@ -83,6 +89,9 @@ const late = (r) => {
 };
 
 for (const [path, how] of [
+  // Chrome marks the page's own requestSubmit() trusted: with no key or press of the person's just before it, page.js leaves it
+  // to the fence, which stops it.
+  ["/late-submit", "a form the page's own script submits"],
   ["/later", "a fetch"],
   ["/beacon", "a sendBeacon"],
   ["/keepalive", "a keepalive fetch"],

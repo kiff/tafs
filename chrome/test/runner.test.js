@@ -4298,7 +4298,8 @@ test("the held fence never outlives the run's hold on the tab: a no-progress pau
 
 test("the person's touch or a tab given back drops the held fence; a send stopped before the touch is the act's, one from it on theirs", async () => {
   const blockedAt = (timeStamp) => ({ url: "https://shop.example/save", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100, timeStamp });
-  for (const [what, before, counted] of [
+  for (const [what, before, counted, also] of [
+    ["the act's send, then one of theirs: the first is the act's", 1000, true, 3000],
     ["a send before their touch", 1000, true],
     ["a send from their touch on", 3000, false],
     ["a touch page.js didn't time", null, true],
@@ -4308,6 +4309,7 @@ test("the person's touch or a tab given back drops the held fence; a send stoppe
     await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
     assert.ok(r.runs.get("run_1").held, what + ": held");
     for (const x of c.webRequest.onErrorOccurred.added) x.f(blockedAt(2000));
+    if (also) for (const x of c.webRequest.onErrorOccurred.added) x.f(blockedAt(also));
     r.ownerInput(100, before === null ? {} : { at: before === 1000 ? 2500 : 1500 });
     await r.lifted(100);
     const run = r.runs.get("run_1");
