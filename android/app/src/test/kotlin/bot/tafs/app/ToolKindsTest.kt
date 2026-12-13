@@ -62,6 +62,29 @@ class ToolKindsTest {
     assertEquals("a tool that is a read stays a read", listOf(ToolKind.read, ToolKind.write, ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(ToolKind.read, ToolKind.read))
   }
 
+  @Test fun aPickIsOnlyAKindTheRowOffersAndTheDraftedKindTakesItBack() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"details","tool_class":"irreversible","kind_floor":"read"},{"action":"label","tool_class":"delete","kind_floor":"irreversible"},""" +
+        """{"action":"refund","tool_class":"money"},{"action":"known","tool_class":"write","kind_known":true}""",
+    ))
+    var picks = ToolKinds.pick(rows, emptyMap(), "details", ToolKind.read)!!
+    assertEquals(mapOf("details" to ToolKind.read), picks)
+    assertEquals("no write on a read floor", null, ToolKinds.pick(rows, picks, "details", ToolKind.write))
+    assertEquals("never into money", null, ToolKinds.pick(rows, picks, "label", ToolKind.money))
+    assertEquals("not below the floor", null, ToolKinds.pick(rows, picks, "label", ToolKind.write))
+    assertEquals("money stays money", null, ToolKinds.pick(rows, picks, "refund", ToolKind.read))
+    assertEquals("a known write isn't lowered", null, ToolKinds.pick(rows, picks, "known", ToolKind.read))
+    assertEquals("no row, no pick", null, ToolKinds.pick(rows, picks, "nothing", ToolKind.read))
+    picks = ToolKinds.pick(rows, picks, "label", ToolKind.irreversible)!!
+    picks = ToolKinds.pick(rows, picks, "known", ToolKind.irreversible)!!
+    assertEquals(setOf("details", "label", "known"), picks.keys)
+    // Only the picks below the drafted kind are said and signed as the person's; a stricter one lowers nothing.
+    assertEquals(listOf("details" to ToolKind.read, "label" to ToolKind.irreversible), ToolKinds.lowered(rows, picks).map { it.first.action to it.second })
+    assertEquals(ToolKind.read, ToolKinds.withPicks(rows, picks).single { it.action == "details" }.kind)
+    // Picking the drafted kind again takes the pick back.
+    assertEquals(setOf("label", "known"), ToolKinds.pick(rows, picks, "details", ToolKind.irreversible)!!.keys)
+  }
+
   @Test fun coachsApprovalDrawsItUnderTheDraftedCard() {
     val coach = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
     assertTrue(coach.contains("ToolKindsSection(bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))

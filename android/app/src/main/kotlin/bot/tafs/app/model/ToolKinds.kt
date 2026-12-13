@@ -64,6 +64,28 @@ object ToolKinds {
     else -> ToolKind.entries.filter { it >= floor && it <= ToolKind.delete }
   }
 
+  /**
+   * The person's picks after picking [kind] for [action] on the change sheet (design/coach-tool-kinds.md §3): only a kind the row
+   * offers ([ToolKindRow.choices]); picking the drafted kind again takes the pick back. Null when the row doesn't offer it, or
+   * there's no such row: nothing changes, and nothing is ever picked for a tool KIFF didn't class.
+   */
+  fun pick(rows: List<ToolKindRow>, picks: Map<String, ToolKind>, action: String, kind: ToolKind): Map<String, ToolKind>? {
+    val row = rows.firstOrNull { it.action == action } ?: return null
+    if (kind !in row.choices) return null
+    return if (kind == row.kind) picks - action else picks + (action to kind)
+  }
+
+  /** The rows as the person sees them now: each picked kind in place of the drafted one, grouped by it on the screen. */
+  fun withPicks(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<ToolKindRow> =
+    rows.map { r -> picks[r.action]?.takeIf { it in r.choices }?.let { r.copy(kind = it) } ?: r }
+
+  /**
+   * The picks that lower a kind below what Coach drafted: each one is said on its own line before the fingerprint, and goes to KIFF
+   * signed as the person's (`kind_from: person`). A stricter pick lowers nothing.
+   */
+  fun lowered(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<Pair<ToolKindRow, ToolKind>> =
+    rows.mapNotNull { r -> picks[r.action]?.takeIf { it in r.choices && it < r.kind }?.let { r to it } }
+
   /** The rows by kind, reads first and money last, each kind once, only those with rows. */
   fun groups(rows: List<ToolKindRow>): List<Pair<ToolKind, List<ToolKindRow>>> =
     ToolKind.entries.mapNotNull { k -> rows.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { k to it } }
