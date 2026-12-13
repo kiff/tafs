@@ -80,6 +80,8 @@
     <string name="approval_approving_asks_none_set_up">Phê duyệt cần %1$s, và chưa có cái nào được thiết lập trên %2$s này. Hãy thiết lập trong %3$s, rồi quay lại.</string>
     <string name="approval_approving_needs_none_set_up">Phê duyệt cần %1$s, và chưa có cái nào được thiết lập. Hãy thiết lập trong %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Phê duyệt cần mật mã và %1$s. Hãy đặt mật mã trong %2$s, rồi thêm %3$s.</string>
+    <string name="approval_ask_cant_approve_here">Không thể phê duyệt yêu cầu này tại đây. Bạn có thể từ chối.</string>
+    <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
     <string name="approval_biometry_fingerprint">vân tay của bạn</string>
     <string name="approval_biometry_screen_lock">khóa màn hình của bạn</string>

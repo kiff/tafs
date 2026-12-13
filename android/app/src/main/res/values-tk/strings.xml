@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">Tassyklamak %1$s soraýar, we bu %2$s-de heniz hiç biri gurnalmandyr. Ony %3$s bölüminde guruň, soňra gaýdyp geliň.</string>
     <string name="approval_approving_needs_none_set_up">Tassyklamak üçin %1$s gerek, we hiç biri gurnalmandyr. Ony %2$s bölüminde guruň.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tassyklamak üçin parol we %1$s gerek. %2$s bölüminde parol guruň, soňra %3$s goşuň.</string>
+    <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
+    <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
     <string name="approval_biometry_fingerprint">barmak yzyňyz</string>
     <string name="approval_biometry_screen_lock">ekran gulpyňyz</string>

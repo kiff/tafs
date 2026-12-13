@@ -80,6 +80,8 @@
     <string name="approval_approving_asks_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំនៅលើ %2$s នេះនៅឡើយទេ។ រៀបចំវាក្នុង %3$s រួចត្រឡប់មកវិញ។</string>
     <string name="approval_approving_needs_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំទេ។ រៀបចំវាក្នុង %2$s។</string>
     <string name="approval_approving_needs_passcode_set_passcode">ការអនុម័តត្រូវការលេខសម្ងាត់ និង %1$s។ កំណត់លេខសម្ងាត់ក្នុង %2$s បន្ទាប់មកបន្ថែម %3$s។</string>
+    <string name="approval_ask_cant_approve_here">សំណើនេះមិនអាចយល់ព្រមនៅទីនេះបានទេ។ អ្នកអាចបដិសេធវាបាន។</string>
+    <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
     <string name="approval_biometry_fingerprint">ស្នាមម្រាមដៃរបស់អ្នក</string>
     <string name="approval_biometry_screen_lock">ការចាក់សោអេក្រង់របស់អ្នក</string>

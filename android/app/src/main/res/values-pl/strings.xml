@@ -83,6 +83,8 @@
     <string name="approval_approving_asks_none_set_up">Zatwierdzenie wymaga %1$s, a na tym urządzeniu (%2$s) nic takiego nie jest jeszcze skonfigurowane. Skonfiguruj to w %3$s, a potem wróć.</string>
     <string name="approval_approving_needs_none_set_up">Zatwierdzenie wymaga %1$s, a nic takiego nie jest skonfigurowane. Skonfiguruj to w %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Zatwierdzenie wymaga kodu i %1$s. Ustaw kod w %2$s, a potem dodaj %3$s.</string>
+    <string name="approval_ask_cant_approve_here">Tej prośby nie można tu zatwierdzić. Możesz ją odrzucić.</string>
+    <string name="approval_asked_from_device">Prosi o to urządzenie %1$s.</string>
     <string name="approval_biometry_face">rozpoznawanie twarzy</string>
     <string name="approval_biometry_fingerprint">odcisk palca</string>
     <string name="approval_biometry_screen_lock">blokada ekranu</string>
