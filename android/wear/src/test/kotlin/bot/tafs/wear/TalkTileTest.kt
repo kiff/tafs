@@ -111,6 +111,8 @@ class TalkTileTest {
     assertTrue(app.contains("Intent.ACTION_SCREEN_OFF"))
     // Each tile request checks the lock itself, so a tile asked for while locked draws no name.
     assertTrue(service.contains("TalkTile.timeline(names.shown(open), now)"))
+    assertTrue("the lock is read on every request, never assumed", service.contains(".setTileTimeline(timeline(unlocked(this)))"))
+    assertTrue(service.contains("context.getSystemService(android.app.KeyguardManager::class.java)?.let { it.isDeviceSecure && !it.isDeviceLocked } == true"))
     val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
     assertTrue(watch.contains("talkTile.signedOut()"))
     assertTrue("the tap is checked again, never trusted from the tile", watch.contains("if (TalkTile.mayCall(id, tileTafs, TalkTileService.unlocked(this@WatchActivity))) callTaf(id)"))
