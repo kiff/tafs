@@ -1532,6 +1532,7 @@
     <string name="error_signed_out">KIFF에서 로그아웃되었습니다. 다시 로그인하세요.</string>
     <string name="error_slow_down">KIFF에 너무 자주 요청해 속도를 줄이는 중입니다.</string>
     <string name="error_youre_signed_out">로그아웃되었습니다. 다시 로그인하세요.</string>
+    <string name="export_device_not_saved">이 %1$s에서 파일을 저장하지 못했습니다.</string>
     <string name="export_download_about">채팅과 메모, 승인과 기기, 그리고 계정의 tafs, Card, 연결 중 내 역할로 볼 수 있는 내용을 한 번에 다운로드합니다.</string>
     <string name="export_download_failed">데이터를 준비하지 못했습니다.</string>
     <string name="export_download_gone">이 다운로드는 더 이상 보관되지 않습니다. 내 데이터 다운로드에서 새로 시작하세요.</string>
@@ -2615,6 +2616,33 @@
     <string name="settings_privacy_policy">개인정보처리방침</string>
     <string name="settings_read_alerts">알림 선택 내용 읽기</string>
     <string name="settings_refunds_answered_maria">고객 문의 답장이 maria@…에게 답했습니다</string>
+    <string name="settings_saved_signins_add">로그인 정보 추가</string>
+    <string name="settings_saved_signins_cleared">이 휴대폰의 화면 잠금, 지문 또는 얼굴이 바뀌어 저장된 로그인 정보가 삭제되었습니다. 휴대폰에서 입력하려면 다시 저장하세요.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">이 휴대폰에 %1$s개 저장됨</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">여기에 저장한 로그인 정보는 이 휴대폰에만 남습니다. 서버로 전송되지 않으며 백업에도 보관되지 않습니다.</string>
+    <string name="settings_saved_signins_lead_fill">taf가 내 Chrome에서 바로 그 사이트의 로그인 화면에 이르면 지문 또는 얼굴로 휴대폰에서 입력할 수 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다.</string>
+    <string name="settings_saved_signins_lead_short">이 휴대폰에만 있습니다. 어떤 taf도 이 목록을 볼 수 없습니다.</string>
+    <string name="settings_saved_signins_none">아직 저장된 로그인 정보가 없습니다.</string>
+    <string name="settings_saved_signins_password">비밀번호</string>
+    <string name="settings_saved_signins_password_hint">저장한 뒤에는 다시 표시되지 않고 입력만 됩니다.</string>
+    <string name="settings_saved_signins_prompt">이 로그인 정보 저장</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s용, 이 휴대폰에만</string>
+    <string name="settings_saved_signins_remove">제거</string>
+    <string name="settings_saved_signins_remove_body">taf가 더 이상 이 휴대폰에서 입력할 수 없습니다. 다시 저장할 수 있습니다.</string>
+    <string name="settings_saved_signins_remove_title">%1$s의 로그인 정보를 제거할까요?</string>
+    <string name="settings_saved_signins_save">저장</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">%1$s개 저장됨</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$s에 저장됨</string>
+    <string name="settings_saved_signins_site">사이트</string>
+    <string name="settings_saved_signins_site_hint">%1$s만 해당됩니다. %2$s 또는 그 밖의 주소는 해당되지 않습니다.</string>
+    <string name="settings_saved_signins_site_invalid">이 휴대폰에서 입력할 수 있는 사이트가 아닙니다. Chrome에 표시되는 대로 주소를 입력하세요.</string>
+    <string name="settings_saved_signins_site_replaces">%1$s의 로그인 정보가 이미 저장되어 있습니다. 이것을 저장하면 기존 정보가 바뀝니다.</string>
+    <string name="settings_saved_signins_title">저장된 로그인 정보</string>
+    <string name="settings_saved_signins_username">사용자 이름 또는 이메일</string>
     <string name="settings_search_time_zones">시간대 검색</string>
     <string name="settings_show_suggestions">제안 표시</string>
     <string name="settings_sign_in_again_confirm_body_device">이 %1$s이(가) 먼저 KIFF에서 로그아웃한 뒤, 브라우저에서 다시 로그인합니다.</string>
@@ -3251,6 +3279,7 @@
     <string name="watch_signed_out_here">이 워치에서 로그아웃했습니다. 휴대폰은 로그인 상태로 유지됩니다.</string>
     <string name="watch_stopped_at_limit">제한 시간 %1$s에 멈췄습니다. 들은 내용은 아래에 있습니다.</string>
     <string name="watch_swipe_settings">왼쪽으로 밀어 설정 보기</string>
+    <string name="watch_talk_line">내 목소리는 tafs cloud를 거쳐 EU에 있는 Microsoft Azure로 전송됩니다.</string>
     <string name="watch_tap_start">시작을 탭한 후 말하세요. 말하는 동안 내 말이 여기에 표시됩니다.</string>
     <string name="watch_timing">듣기 %1$sms · 영수증 %2$sms · 결과 %3$sms</string>
     <string name="watch_transcribing">휴대폰에서 텍스트로 변환하는 중…</string>

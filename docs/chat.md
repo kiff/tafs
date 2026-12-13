@@ -455,6 +455,10 @@ that does the same:
 7. **Letting it go.** "Jump to the latest" lets the pin go and goes to the end. It shows while
    the end is off screen and the thread doesn't follow, with a dot when something new came.
    Seeing the end under a pinned message doesn't make the thread follow.
+   It sits just above the message box, centred, beside Talk rather than above it: Talk floats at the
+   end, so the two never meet (iPhone and iPad: 10 pt over the box; Android: 8 dp,
+   `theWayBackDownSitsJustAboveTheBoxBesideTalk`). Needs you's pill, as wide as its words, stays above
+   Talk and above the arrow.
 8. **Coming back from another app changes nothing.** Taking the room away left a shorter
    thread scrolled past its end, blank (the 845 test).
 
@@ -608,6 +612,9 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
 - Answering it is the same as anywhere ([approvals.md](approvals.md)). The answer and
   what became of the call ("Approved once by you · 22:41 · Refund €150.00") stay where
   the card was.
+- Answered in the chat, the thread follows again, as after a send: what the taf writes once
+  the run goes on lands at the end and is shown, never left below the fold under a still
+  screen (Android, `answeringAHeldCallInTheChatFollowsToTheTafsNextWords`).
 - The run paused on the call goes on once it's answered. The app asks tafs cloud to
   continue it at once (`POST /v1/tafs/{id}/holds/{exception}/continue`), and shows the
   taf working again. When tafs cloud answers **404 `run_ended`** (no run waits on that call: the run had
@@ -833,8 +840,11 @@ card (`text`, up to 4 `options`). It's words, never an approval: anything that w
 KIFF hold with the phone's signature. A taf gets it only while `TAFS_ASK_OWNER=on`, once the apps draw it with its
 reply (`show_types`, `tafdef.ts`).
 
-- **It waits a day.** The run pauses on it (the same run, in the same chat), for 24 hours at most. With no answer by
-  then, kiff/agents stops the run and says it stopped waiting; a reply after that starts a new turn, never the old run.
+- **It waits until the job's next run, or a day.** The run pauses on it (the same run, in the same chat). In a run a
+  schedule started, it waits until that schedule's next run (kiff/agents reads the schedule as it is then); in any other
+  run, or when the schedule is off or gone, 24 hours. The card's `until` is that time, never a fixed figure. With no
+  answer by then, kiff/agents stops the run and says it stopped waiting ("before the job's next run" or "within 24
+  hours"); a reply after that starts a new turn, never the old run.
 - **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
   their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
   its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.

@@ -53,6 +53,18 @@
     <string name="taf_halt_title">تجميد</string>
     <string name="taf_pause">إيقاف مؤقت</string>
     <string name="taf_state_halted">مجمّد</string>
+    <string name="voice_bubble_label">تحدّث إلى %1$s</string>
+    <string name="voice_bubble_talk">تحدّث</string>
+    <string name="voice_call_connecting">جارٍ الاتصال…</string>
+    <string name="voice_call_end_call">إنهاء المكالمة</string>
+    <string name="voice_call_ended">انتهت المكالمة.</string>
+    <string name="voice_call_ended_credits">انتهت المكالمة: نفدت دقائقك الصوتية وأرصدتك.</string>
+    <string name="voice_call_ended_limit">بلغت المكالمة حدها الزمني.</string>
+    <string name="voice_call_listening">يستمع…</string>
+    <string name="voice_call_mic_refused">لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.</string>
+    <string name="voice_call_speaking">يتحدّث…</string>
+    <string name="voice_call_thinking">يفكّر…</string>
+    <string name="voice_minutes_out">لم تعد هناك دقائق صوتية متبقية اليوم.</string>
     <string name="watch_all_chats">كل المحادثات</string>
     <string name="watch_all_your_tafs">جميع tafs لديك</string>
     <string name="watch_already_answered">سبق الرد عليه، أو انتهى.</string>
@@ -183,6 +195,7 @@
     <string name="watch_signed_out_here">تم تسجيل الخروج على هذه الساعة. ويبقى هاتفك مسجّل الدخول.</string>
     <string name="watch_stopped_at_limit">توقف عند حد %1$s. ما سُمع موجود أدناه.</string>
     <string name="watch_swipe_settings">اسحب لإعداداته</string>
+    <string name="watch_talk_line">يمر صوتك عبر tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي.</string>
     <string name="watch_tap_start">اضغط «بدء» ثم تحدّث. تظهر كلماتك هنا أثناء حديثك.</string>
     <string name="watch_timing">الاستماع %1$s م ث · الإيصال %2$s م ث · النتيجة %3$s م ث</string>
     <string name="watch_transcribing">جارٍ تحويله إلى نص على هاتفك…</string>

@@ -114,7 +114,7 @@ class VoiceLoudnessTest {
   }
 
   @Test fun everyFramePlayedGoesThroughItOnTheSpeakersThread() {
-    val source = File("src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()
+    val source = File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()
     assertTrue(source.contains("loudness.apply(out)"))
     assertTrue(source.contains("speaker()?.write(out, 0, out.size, AudioTrack.WRITE_BLOCKING)"))
     assertTrue("no frame written unraised", !source.contains("write(pcm, 0, pcm.size"))

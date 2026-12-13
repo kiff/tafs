@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Излязохте на този часовник. Телефонът ви остава влязъл.",
   "watch.stopped_at_limit": "Спряно при лимита от {limit}. Чутото е по-долу.",
   "watch.swipe_settings": "Плъзнете наляво за настройките му",
+  "watch.talk_line": "Гласът ви минава през tafs cloud до Microsoft Azure в ЕС.",
   "watch.tap_start": "Докоснете „Старт“ и говорете. Думите ви се появяват тук, докато говорите.",
   "watch.timing": "Слушане {listen} ms · разписка {receipt} ms · резултат {result} ms",
   "watch.transcribing": "Превръщане в текст на телефона ви…",

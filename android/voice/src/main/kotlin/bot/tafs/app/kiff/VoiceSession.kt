@@ -47,6 +47,9 @@ interface VoiceAudio {
   /** Stops playing now: what's queued is dropped. */
   fun flush()
   fun stop()
+
+  /** What the microphone and the player did so far (the `mic` message's counts; the socket's sends are the session's). */
+  fun counts(): MicCounts = MicCounts()
 }
 
 /**
@@ -129,6 +132,10 @@ class VoiceSession(
   private var start: VoiceStart? = start
   private var line: VoiceLine? = null
   private var helloTimer: Job? = null
+  private var micTimer: Job? = null
+  private val sent = java.util.concurrent.atomic.AtomicLong()
+  private val sendFailed = java.util.concurrent.atomic.AtomicLong()
+  private val peak = java.util.concurrent.atomic.AtomicLong()
   private var opened = false
 
   /** Which dial the socket's callbacks are for: a late callback from an earlier socket is ignored. */
@@ -204,7 +211,13 @@ class VoiceSession(
     opened = true
     helloTimer?.cancel()
     if (muted) line?.text(VoiceRelay.mute(true))
-    val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(if (muted) ByteArray(length) else pcm, length).forEach { line?.audio(it) } }
+    val mic = audio.startMic { pcm, length ->
+      if (over) return@startMic
+      // Muted, only silence goes, and nothing of what the microphone heard is measured: `peak` is the loudest sample sent.
+      val silent = muted
+      if (!silent) peak.accumulateAndGet(VoiceRelay.loudest(pcm, length), ::maxOf)
+      VoiceRelay.frames(if (silent) ByteArray(length) else pcm, length).forEach { if (line?.audio(it) == true) sent.incrementAndGet() else sendFailed.incrementAndGet() }
+    }
     when {
       // Ended while the microphone was starting (a hang-up from another thread): it never stays on.
       over -> audio.stop()
@@ -213,8 +226,20 @@ class VoiceSession(
         line?.text(VoiceRelay.hangup)
         end()
       }
+      // While the call is open, its own counts go to the relay every 5 s, so a call the relay ends itself still says what the
+      // microphone, the socket and the speaker did (`mic`).
+      else -> micTimer = scope.launch {
+        while (true) {
+          delay(VoiceRelay.MIC_EVERY_MS)
+          if (over) break
+          line?.text(VoiceRelay.mic(counted()))
+        }
+      }
     }
   }
+
+  /** The microphone's and the player's counts, with the socket's sends and the loudest sample sent. */
+  fun counted(): MicCounts = audio.counts().copy(sent = sent.get(), sendFailed = sendFailed.get(), peak = peak.get())
 
   /** A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't read. */
   override fun onText(message: String): Unit = synchronized(lock) {
@@ -254,6 +279,7 @@ class VoiceSession(
     if (over) return
     over = true
     helloTimer?.cancel()
+    micTimer?.cancel()
     audio.stop()
     line?.close()
     line = null

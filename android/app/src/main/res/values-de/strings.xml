@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">Von KIFF abgemeldet. Bitte erneut anmelden.</string>
     <string name="error_slow_down">KIFF wurde zu oft gefragt; es wird langsamer.</string>
     <string name="error_youre_signed_out">Du bist abgemeldet. Bitte erneut anmelden.</string>
+    <string name="export_device_not_saved">Dieses %1$s konnte die Dateien nicht speichern.</string>
     <string name="export_download_about">Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.</string>
     <string name="export_download_failed">Deine Daten konnten nicht vorbereitet werden.</string>
     <string name="export_download_gone">Dieser Download wird nicht mehr aufbewahrt. Starte einen neuen mit „Meine Daten herunterladen“.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Datenschutzerklärung</string>
     <string name="settings_read_alerts">Benachrichtigungsoptionen lesen</string>
     <string name="settings_refunds_answered_maria">Support-Antworten hat maria@… geantwortet</string>
+    <string name="settings_saved_signins_add">Anmeldung hinzufügen</string>
+    <string name="settings_saved_signins_cleared">Displaysperre, Fingerabdrücke oder Gesicht dieses Telefons haben sich geändert, deshalb wurden deine gespeicherten Anmeldungen entfernt. Speichere sie erneut, um sie von deinem Telefon aus einzutragen.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s auf diesem Telefon gespeichert</item>
+        <item quantity="other">%1$s auf diesem Telefon gespeichert</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Eine Anmeldung, die du hier speicherst, bleibt auf diesem Telefon. Sie wird nie an einen Server gesendet und nie in einer Sicherung aufbewahrt.</string>
+    <string name="settings_saved_signins_lead_fill">Erreicht ein taf in deinem Chrome eine Anmeldung auf genau dieser Website, kannst du sie mit deinem Fingerabdruck oder Gesicht von deinem Telefon aus eintragen. Kein taf sieht diese Liste je.</string>
+    <string name="settings_saved_signins_lead_short">Nur auf diesem Telefon. Kein taf sieht diese Liste je.</string>
+    <string name="settings_saved_signins_none">Noch keine gespeicherten Anmeldungen.</string>
+    <string name="settings_saved_signins_password">Passwort</string>
+    <string name="settings_saved_signins_password_hint">Nach dem Speichern wird es nie wieder angezeigt: nur eingetragen.</string>
+    <string name="settings_saved_signins_prompt">Diese Anmeldung speichern</string>
+    <string name="settings_saved_signins_prompt_sub">Für %1$s, nur auf diesem Telefon</string>
+    <string name="settings_saved_signins_remove">Entfernen</string>
+    <string name="settings_saved_signins_remove_body">Ein taf kann sie von diesem Telefon aus nicht mehr eintragen. Du kannst sie erneut speichern.</string>
+    <string name="settings_saved_signins_remove_title">Die Anmeldung für %1$s entfernen?</string>
+    <string name="settings_saved_signins_save">Speichern</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s gespeichert</item>
+        <item quantity="other">%1$s gespeichert</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Gespeichert am %1$s</string>
+    <string name="settings_saved_signins_site">Website</string>
+    <string name="settings_saved_signins_site_hint">Nur %1$s. Weder %2$s noch dessen andere Adressen.</string>
+    <string name="settings_saved_signins_site_invalid">Das ist keine Website, auf der dieses Telefon eintragen kann. Gib ihre Adresse so ein, wie Chrome sie anzeigt.</string>
+    <string name="settings_saved_signins_site_replaces">Du hast bereits eine Anmeldung für %1$s gespeichert. Wenn du diese speicherst, ersetzt sie die alte.</string>
+    <string name="settings_saved_signins_title">Gespeicherte Anmeldungen</string>
+    <string name="settings_saved_signins_username">Benutzername oder E-Mail</string>
     <string name="settings_search_time_zones">Zeitzonen suchen</string>
     <string name="settings_show_suggestions">Vorschläge zeigen</string>
     <string name="settings_sign_in_again_confirm_body_device">Dieses %1$s meldet sich zuerst von KIFF ab, dann meldest du dich in deinem Browser erneut an.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Auf dieser Uhr abgemeldet. Dein Handy bleibt angemeldet.</string>
     <string name="watch_stopped_at_limit">Bei %1$s gestoppt. Das Gehörte steht unten.</string>
     <string name="watch_swipe_settings">Nach links wischen für seine Einstellungen</string>
+    <string name="watch_talk_line">Deine Stimme geht über tafs cloud an Microsoft Azure in der EU.</string>
     <string name="watch_tap_start">Tippe auf Starten und sprich. Deine Worte erscheinen hier, während du sprichst.</string>
     <string name="watch_timing">Zuhören %1$s ms · Bestätigung %2$s ms · Ergebnis %3$s ms</string>
     <string name="watch_transcribing">Dein Handy macht Text daraus…</string>

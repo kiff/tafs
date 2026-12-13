@@ -83,6 +83,7 @@ final class AppRouteTests: XCTestCase {
             .accountLanguage: Requests(tab: .account),
             .accountTheme: Requests(tab: .account),
             .accountDelete: account(.deleteAccount),
+            .accountVoice: Requests(tab: .account),
             .taf: taf(.chat),
             .tafActivity: taf(.activity),
             .tafCard: taf(.card),

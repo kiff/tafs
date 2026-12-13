@@ -1706,6 +1706,7 @@
     <string name="error_signed_out">Jste odhlášeni z KIFF. Přihlaste se znovu.</string>
     <string name="error_slow_down">KIFF dostal příliš mnoho dotazů; zpomalujeme.</string>
     <string name="error_youre_signed_out">Jste odhlášeni. Přihlaste se znovu.</string>
+    <string name="export_device_not_saved">Tento %1$s nemohl uložit soubory.</string>
     <string name="export_download_about">Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení.</string>
     <string name="export_download_failed">Vaše data se nepodařilo připravit.</string>
     <string name="export_download_gone">Tento stažený soubor už není k dispozici. Nové stažení spustíte přes Stáhnout moje data.</string>
@@ -2849,6 +2850,39 @@
     <string name="settings_privacy_policy">Zásady ochrany osobních údajů</string>
     <string name="settings_read_alerts">Načíst volby upozornění</string>
     <string name="settings_refunds_answered_maria">Odpovědi zákazníkům odpověděl maria@…</string>
+    <string name="settings_saved_signins_add">Přidat přihlášení</string>
+    <string name="settings_saved_signins_cleared">Zámek obrazovky, otisky prstů nebo obličej v tomto telefonu se změnily, proto byla vaše uložená přihlášení odstraněna. Uložte je znovu, abyste je mohli vyplňovat z telefonu.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Uloženo v tomto telefonu: %1$s</item>
+        <item quantity="few">Uloženo v tomto telefonu: %1$s</item>
+        <item quantity="many">Uloženo v tomto telefonu: %1$s</item>
+        <item quantity="other">Uloženo v tomto telefonu: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Přihlášení, které zde uložíte, zůstane v tomto telefonu. Nikdy se neodesílá na server ani neukládá do zálohy.</string>
+    <string name="settings_saved_signins_lead_fill">Když taf ve vašem Chromu narazí na přihlášení přesně na tomto webu, můžete ho z telefonu vyplnit otiskem prstu nebo obličejem. Žádný taf tento seznam nikdy nevidí.</string>
+    <string name="settings_saved_signins_lead_short">Jen v tomto telefonu. Žádný taf tento seznam nikdy nevidí.</string>
+    <string name="settings_saved_signins_none">Zatím žádná uložená přihlášení.</string>
+    <string name="settings_saved_signins_password">Heslo</string>
+    <string name="settings_saved_signins_password_hint">Po uložení se už nikdy nezobrazí: jen se vyplní.</string>
+    <string name="settings_saved_signins_prompt">Uložit toto přihlášení</string>
+    <string name="settings_saved_signins_prompt_sub">Pro %1$s, jen v tomto telefonu</string>
+    <string name="settings_saved_signins_remove">Odstranit</string>
+    <string name="settings_saved_signins_remove_body">Taf ho z tohoto telefonu už nemůže vyplnit. Můžete ho uložit znovu.</string>
+    <string name="settings_saved_signins_remove_title">Odstranit přihlášení pro %1$s?</string>
+    <string name="settings_saved_signins_save">Uložit</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Uloženo: %1$s</item>
+        <item quantity="few">Uloženo: %1$s</item>
+        <item quantity="many">Uloženo: %1$s</item>
+        <item quantity="other">Uloženo: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Uloženo %1$s</string>
+    <string name="settings_saved_signins_site">Web</string>
+    <string name="settings_saved_signins_site_hint">Jen %1$s. Ne %2$s ani jeho jiné adresy.</string>
+    <string name="settings_saved_signins_site_invalid">Tento web tento telefon vyplnit nemůže. Zadejte adresu tak, jak ji zobrazuje Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Pro %1$s už máte přihlášení uložené. Uložením tohoto ho nahradíte.</string>
+    <string name="settings_saved_signins_title">Uložená přihlášení</string>
+    <string name="settings_saved_signins_username">Uživatelské jméno nebo e-mail</string>
     <string name="settings_search_time_zones">Hledat časová pásma</string>
     <string name="settings_show_suggestions">Zobrazovat návrhy</string>
     <string name="settings_sign_in_again_confirm_body_device">Toto zařízení (%1$s) se nejdřív odhlásí z KIFF a pak se znovu přihlásíte v prohlížeči.</string>
@@ -3530,6 +3564,7 @@
     <string name="watch_signed_out_here">Odhlášeno na těchto hodinkách. Telefon zůstává přihlášený.</string>
     <string name="watch_stopped_at_limit">Zastaveno na limitu %1$s. Co bylo slyšet, je níže.</string>
     <string name="watch_swipe_settings">Přejeďte doleva pro jeho nastavení</string>
+    <string name="watch_talk_line">Váš hlas jde přes tafs cloud do Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Klepněte na Start a mluvte. Vaše slova se tu zobrazují, jak mluvíte.</string>
     <string name="watch_timing">Poslech %1$s ms · potvrzení %2$s ms · výsledek %3$s ms</string>
     <string name="watch_transcribing">Převádím to v telefonu na text…</string>

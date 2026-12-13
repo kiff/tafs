@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">Dolët nga KIFF. Hyni sërish.</string>
     <string name="error_slow_down">I kërkuat KIFF shumë shpesh; po ngadalësohet.</string>
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
+    <string name="export_device_not_saved">Kjo pajisje (%1$s) nuk i ruajti dot skedarët.</string>
     <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
     <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin.</string>
     <string name="export_download_gone">Ky shkarkim nuk ruhet më. Nisni një të ri te Shkarkoni të dhënat e mia.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Politika e privatësisë</string>
     <string name="settings_read_alerts">Lexoni zgjedhjet e njoftimeve</string>
     <string name="settings_refunds_answered_maria">Përgjigjet e mbështetjes u përgjigjën maria@…</string>
+    <string name="settings_saved_signins_add">Shtoni një hyrje</string>
+    <string name="settings_saved_signins_cleared">Kyçja e ekranit, gjurmët e gishtave ose fytyra e këtij telefoni ndryshuan, prandaj hyrjet tuaja të ruajtura u hoqën. Ruajini përsëri për t\'i plotësuar nga telefoni juaj.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s e ruajtur në këtë telefon</item>
+        <item quantity="other">%1$s të ruajtura në këtë telefon</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Një hyrje që ruani këtu mbetet në këtë telefon. Nuk dërgohet kurrë në një server dhe nuk mbahet kurrë në një kopje rezervë.</string>
+    <string name="settings_saved_signins_lead_fill">Kur një taf arrin te një hyrje pikërisht në atë sajt në Chrome-in tuaj, mund ta plotësoni nga telefoni me gjurmën e gishtit ose fytyrën. Asnjë taf nuk e sheh kurrë këtë listë.</string>
+    <string name="settings_saved_signins_lead_short">Vetëm në këtë telefon. Asnjë taf nuk e sheh kurrë këtë listë.</string>
+    <string name="settings_saved_signins_none">Ende nuk ka hyrje të ruajtura.</string>
+    <string name="settings_saved_signins_password">Fjalëkalimi</string>
+    <string name="settings_saved_signins_password_hint">Pasi ruhet, nuk shfaqet më kurrë: vetëm plotësohet.</string>
+    <string name="settings_saved_signins_prompt">Ruajeni këtë hyrje</string>
+    <string name="settings_saved_signins_prompt_sub">Për %1$s, vetëm në këtë telefon</string>
+    <string name="settings_saved_signins_remove">Hiqeni</string>
+    <string name="settings_saved_signins_remove_body">Një taf nuk mund ta plotësojë më nga ky telefon. Mund ta ruani përsëri.</string>
+    <string name="settings_saved_signins_remove_title">Të hiqet hyrja për %1$s?</string>
+    <string name="settings_saved_signins_save">Ruajeni</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s e ruajtur</item>
+        <item quantity="other">%1$s të ruajtura</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Ruajtur më %1$s</string>
+    <string name="settings_saved_signins_site">Sajti</string>
+    <string name="settings_saved_signins_site_hint">Vetëm %1$s. Jo %2$s as adresat e tjera të tij.</string>
+    <string name="settings_saved_signins_site_invalid">Ky nuk është sajt që ky telefon mund ta plotësojë. Shkruani adresën siç shfaqet në Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Keni ruajtur tashmë një hyrje për %1$s. Ruajtja e kësaj e zëvendëson.</string>
+    <string name="settings_saved_signins_title">Hyrjet e ruajtura</string>
+    <string name="settings_saved_signins_username">Emri i përdoruesit ose email-i</string>
     <string name="settings_search_time_zones">Kërkoni zona kohore</string>
     <string name="settings_show_suggestions">Shfaqni sugjerime</string>
     <string name="settings_sign_in_again_confirm_body_device">Kjo pajisje (%1$s) del fillimisht nga KIFF, pastaj hyni sërish në shfletuesin tuaj.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Dolët nga kjo orë. Telefoni juaj mbetet i hyrë.</string>
     <string name="watch_stopped_at_limit">U ndal te kufiri prej %1$s. Ajo që u dëgjua është më poshtë.</string>
     <string name="watch_swipe_settings">Rrëshqitni majtas për cilësimet e tij</string>
+    <string name="watch_talk_line">Zëri juaj shkon përmes tafs cloud te Microsoft Azure në Bashkimin Evropian.</string>
     <string name="watch_tap_start">Prekni Fillo, pastaj flisni. Fjalët tuaja shfaqen këtu ndërsa flisni.</string>
     <string name="watch_timing">Dëgjimi %1$s ms · dëftesa %2$s ms · rezultati %3$s ms</string>
     <string name="watch_transcribing">Po kthehet në tekst në telefonin tuaj…</string>

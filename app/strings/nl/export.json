@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Deze {device} kon de bestanden niet opslaan.",
   "export.download_about": "Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.",
   "export.download_failed": "Je gegevens konden niet worden voorbereid.",
   "export.download_gone": "Deze download wordt niet meer bewaard. Start een nieuwe via Mijn gegevens downloaden.",

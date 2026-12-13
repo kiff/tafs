@@ -52,6 +52,7 @@
   "watch.signed_in": "Conectado",
   "watch.signed_out_here": "Sessão encerrada neste relógio. O celular continua conectado à sua conta.",
   "watch.swipe_settings": "Deslize para a esquerda para as configurações",
+  "watch.talk_line": "Sua voz passa pelo tafs cloud até a Microsoft Azure na UE.",
   "watch.timing": "Escuta {listen} ms · recepção {receipt} ms · resultado {result} ms",
   "watch.transcribing": "O celular está convertendo isso em texto…",
   "watch.trust": "Este relógio não guarda senhas nem chaves e não aprova nada: o que precisa do seu sim espera pelo celular. Os seus tafs só fazem o que os seus Cards permitem.",

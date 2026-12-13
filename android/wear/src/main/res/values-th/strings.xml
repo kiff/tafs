@@ -48,6 +48,18 @@
     <string name="taf_halt_title">ระงับ</string>
     <string name="taf_pause">หยุดชั่วคราว</string>
     <string name="taf_state_halted">ระงับแล้ว</string>
+    <string name="voice_bubble_label">คุยกับ %1$s</string>
+    <string name="voice_bubble_talk">คุย</string>
+    <string name="voice_call_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="voice_call_end_call">วางสาย</string>
+    <string name="voice_call_ended">การโทรสิ้นสุดแล้ว</string>
+    <string name="voice_call_ended_credits">การโทรสิ้นสุดแล้ว: นาทีเสียงและเครดิตของคุณหมดแล้ว</string>
+    <string name="voice_call_ended_limit">การโทรถึงขีดจำกัดเวลาแล้ว</string>
+    <string name="voice_call_listening">กำลังฟัง…</string>
+    <string name="voice_call_mic_refused">tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์</string>
+    <string name="voice_call_speaking">กำลังพูด…</string>
+    <string name="voice_call_thinking">กำลังคิด…</string>
+    <string name="voice_minutes_out">วันนี้ไม่มีนาทีเสียงเหลือแล้ว</string>
     <string name="watch_all_chats">แชตทั้งหมด</string>
     <string name="watch_all_your_tafs">taf ทั้งหมดของคุณ</string>
     <string name="watch_already_answered">ตอบไปแล้ว หรือสิ้นสุดแล้ว</string>
@@ -153,6 +165,7 @@
     <string name="watch_signed_out_here">ออกจากระบบบนนาฬิกาเรือนนี้แล้ว โทรศัพท์ของคุณยังเข้าสู่ระบบอยู่</string>
     <string name="watch_stopped_at_limit">หยุดที่ขีดจำกัด %1$s สิ่งที่ได้ยินอยู่ด้านล่าง</string>
     <string name="watch_swipe_settings">ปัดซ้ายเพื่อดูการตั้งค่าของมัน</string>
+    <string name="watch_talk_line">เสียงของคุณจะถูกส่งผ่าน tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป</string>
     <string name="watch_tap_start">แตะเริ่ม แล้วพูด ถ้อยคำของคุณจะแสดงที่นี่ขณะที่คุณพูด</string>
     <string name="watch_timing">ฟัง %1$s ms · ใบเสร็จ %2$s ms · ผลลัพธ์ %3$s ms</string>
     <string name="watch_transcribing">กำลังแปลงเป็นข้อความบนโทรศัพท์ของคุณ…</string>

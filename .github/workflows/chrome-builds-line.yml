@@ -1,0 +1,72 @@
+name: Chrome builds line
+
+# After a change to the extension's version merges: the merged commit is packed twice, the zips must be the same bytes,
+# and the builds line the packing prints is proposed to planque in a pull request of its own
+# (chrome/store/builds_pr.py), which keeps its Security read and two reviews. planque's CI packs the same commit again
+# before the line can merge. A release never lists itself, and nothing here uploads anything.
+#
+# Opening that pull request takes a token that may write branches and pull requests in kiff/planque, kept as this
+# repository's PLANQUE_BUILDS_TOKEN secret. Without it, the run prints the line and opens nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: ["chrome/manifest.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-builds-line
+  cancel-in-progress: false
+
+jobs:
+  line:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Test the pull request's opening
+        run: cd chrome/store && python3 -m unittest test_builds_pr.py
+
+      - name: The version this commit sets
+        id: version
+        run: |
+          now=$(python3 -c 'import json; print(json.load(open("chrome/manifest.json"))["version"])')
+          before=$(git show HEAD^:chrome/manifest.json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])' 2>/dev/null || true)
+          echo "version=$now" >> "$GITHUB_OUTPUT"
+          if [ "$now" = "$before" ]; then
+            echo "chrome/manifest.json changed, and its version is still $now: no new build to list"
+            echo "set=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "this commit sets version $now (it was ${before:-none})"
+            echo "set=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pack twice, the same bytes
+        id: pack
+        if: steps.version.outputs.set == 'yes'
+        shell: bash
+        run: |
+          python3 chrome/store/package.py --out one | tee one.log
+          python3 chrome/store/package.py --out two > /dev/null
+          cmp one/tafs-chrome-*.zip two/tafs-chrome-*.zip
+          line=$(sed -n 's/^builds line[[:space:]]*\(.*\) (planque.*$/\1/p' one.log)
+          [ -n "$line" ] || { echo "::error::the packing printed no builds line"; exit 1; }
+          echo "the same bytes twice; the line: $line"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+
+      - name: Propose the line to planque
+        if: steps.version.outputs.set == 'yes'
+        run: python3 chrome/store/builds_pr.py
+        env:
+          LINE: ${{ steps.pack.outputs.line }}
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ github.sha }}
+          PLANQUE_BUILDS_TOKEN: ${{ secrets.PLANQUE_BUILDS_TOKEN }}

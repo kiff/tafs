@@ -527,7 +527,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                     )
                   }
                 }
-                is ChatItem.Held -> HeldCallCard(item.call, state, actions.answer)
+                // Answered here, the chat follows to what the taf says next, as after a send: the reply that a yes lets it give
+                // lands at the end, never below the fold under a still screen.
+                is ChatItem.Held -> HeldCallCard(item.call, state) { call, answer -> actions.answer(call, answer); unpin(); following = true }
                 is ChatItem.Outcome -> OutcomeLine(Chat.outcomeText(item.entry), outcomeTone(item.entry.kind), outcomeMark(item.entry.kind))
                 is ChatItem.Card -> if (item.shown.component.type == bot.tafs.app.app.ASK_COACH && tafId != COACH_CHAT) {
                   AskCoachCard(item.shown.component.text.orEmpty(), if (state.manages(tafId) && state.mayUseCoach) ({ words -> actions.askCoachAbout(tafId, words) }) else null)
@@ -569,8 +571,11 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           TalkButton(taf?.name, enabled = voiceUi?.busy != true, onTalk = talk, modifier = Modifier.padding(end = 16.dp, bottom = 8.dp))
         }
       }
-      // The held call waiting for the owner, when it's out of view; and the way back down: above Talk, never over it.
-      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = if (talkShown) TalkRoom else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      // The way back down, when the thread isn't at its end and no waiting card is under it.
+      val arrowShown = !atBottom && !following && !arrowOverCard
+      // The held call waiting for the owner, when it's out of view: above Talk, never over it, since it's as wide as its words, and
+      // above the way back down while that shows (its 38dp, 8dp under it and 6dp between).
+      Column(Modifier.align(Alignment.BottomCenter).padding(bottom = maxOf(if (talkShown) TalkRoom else 8.dp, if (arrowShown) 52.dp else 8.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val waiting = items.lastOrNull { it is ChatItem.Held }
         if (waiting is ChatItem.Held) {
           val index = items.indexOf(waiting)
@@ -586,8 +591,12 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = true)
         }
         LaunchedEffect(atBottom) { newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = false) }
+      }
+      // The way back down sits just above the message box, centred: Talk floats at the end, so the two never meet (as on the
+      // iPhone, 10 pt over the box), and [arrowZone] measures the 8dp under it.
+      Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)) {
         // Never over a card that waits for the owner: the way down comes back once the card has scrolled out from under it.
-        if (!atBottom && !following && !arrowOverCard) {
+        if (arrowShown) {
           Box(
             Modifier
               .size(38.dp)

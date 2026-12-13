@@ -59,6 +59,13 @@ class WatchRelay(
   private val freshWaitMs: Long = FRESH_WAIT_MS,
   /** How long it waits when it holds none yet: still under the watch's own 10 s, which then asks again by itself. */
   private val firstReadWaitMs: Long = FIRST_READ_WAIT_MS,
+  /** Talk from the wrist, as [WatchLink.TALK] has it; a test turns it on to read the path it guards. */
+  private val talk: Boolean = WatchLink.TALK,
+  /**
+   * Whether the watch that asked is near this phone now (the Data Layer's `isNearby` for its node, read by [WearRelayService]): a call
+   * starts only for a near watch, as the watch itself sends a start only to a near phone. Unknown is not near.
+   */
+  private val near: Boolean = false,
 ) {
   /**
    * [answer], with the phone's account mark for the watch ([AppModel.watchMark]): read before and after, so a reply is never marked
@@ -125,6 +132,7 @@ class WatchRelay(
       is WatchRequest.TafChat -> tafChat(request.tafId)
       is WatchRequest.AskFull -> askFull(request.askId)
       is WatchRequest.LineFull -> lineFull(request.tafId, request.lineId)
+      is WatchRequest.VoiceStart -> voiceStart(request.tafId, mark)
       // Signing a watch in again is the person's to allow, on this phone (row 18): the request only asks them.
       is WatchRequest.SignInAsk -> {
         val model = signedIn() ?: return WatchReply.SignedOut
@@ -151,6 +159,32 @@ class WatchRelay(
    * Row 21: the Inbox's lines read and dismissed on any of the person's watches, read or marked at tafs cloud with this phone's
    * session, by id alone (WatchLink checked them). Nothing is signed: a mark changes no one's power.
    */
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): only while [talk] ([WatchLink.TALK]) is on, only for a watch [near] this phone, and only under this sign-in's
+   * own mark (a start without one is never a person's act on this account). The watch gets that call's ticket alone, never this
+   * phone's session or key; tafs cloud's refusal is shown in its own words.
+   */
+  private suspend fun voiceStart(tafId: String, mark: String?): WatchReply {
+    if (!talk) return WatchReply.Failed(Words.Watch.openOnPhone)
+    // A start that came through the cloud's relay of the link, not from a watch near this phone: nothing starts.
+    if (!near) return WatchReply.Failed(Words.Watch.openOnPhone)
+    if (mark == null) return WatchReply.SignedOut
+    val model = signedIn() ?: return WatchReply.SignedOut
+    val started = try {
+      model.voice.startForWatch(tafId)
+    } catch (e: kotlinx.coroutines.CancellationException) {
+      throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      // Consent A not given (tafs cloud's `consent_a`): the watch offers Account's Voice on the phone, where it's given.
+      val open = if (e.code == CONSENT_A) bot.tafs.app.model.AppRoute.AccountVoice.pattern else null
+      return WatchReply.Failed(e.words ?: e.field("line") ?: Words.Watch.openOnPhone, open)
+    } catch (_: Exception) {
+      return WatchReply.Failed(Words.Watch.phoneCouldNotReachCloud)
+    }
+    if (started == null || !started.openable) return WatchReply.Failed(Words.Watch.openOnPhone)
+    return WatchReply.VoiceCall(started.call, started.url, started.ticket, started.voiceSession, started.maxSeconds)
+  }
+
   private suspend fun inboxMarks(read: suspend (AppModel) -> bot.tafs.app.kiff.WatchInboxMarks?): WatchReply {
     val model = signedIn() ?: return WatchReply.SignedOut
     return try {
@@ -368,6 +402,9 @@ class WatchRelay(
   }
 
   companion object {
+    /** tafs cloud's code for a call refused because consent A isn't given (runtime/src/cloud/voice.ts, VoiceRefusal). */
+    const val CONSENT_A = "consent_a"
+
     /** A taf's line read whole for the watch (Read more), cut to this many characters, as tafs cloud's own whole answer is. */
     const val WHOLE_MAX = 16_000
 

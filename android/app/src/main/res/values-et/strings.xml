@@ -1590,6 +1590,7 @@
     <string name="error_signed_out">KIFFist välja logitud. Logi uuesti sisse.</string>
     <string name="error_slow_down">KIFFilt küsiti liiga tihti; aeglustan.</string>
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
+    <string name="export_device_not_saved">See %1$s ei saanud faile salvestada.</string>
     <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_failed">Sinu andmeid ei õnnestunud ette valmistada.</string>
     <string name="export_download_gone">Seda allalaadimist enam ei hoita. Uue saad alustada siit: Laadi minu andmed alla.</string>
@@ -2693,6 +2694,35 @@
     <string name="settings_privacy_policy">Privaatsuspoliitika</string>
     <string name="settings_read_alerts">Loe teavituste valikuid</string>
     <string name="settings_refunds_answered_maria">Klienditoe vastused vastas maria@…</string>
+    <string name="settings_saved_signins_add">Lisa sisselogimine</string>
+    <string name="settings_saved_signins_cleared">Selle telefoni ekraanilukk, sõrmejäljed või nägu muutusid, seega eemaldati sinu salvestatud sisselogimised. Salvesta need uuesti, et neid telefonist täita.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s salvestatud selles telefonis</item>
+        <item quantity="other">%1$s salvestatud selles telefonis</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Siia salvestatud sisselogimine jääb sellesse telefoni. Seda ei saadeta kunagi serverisse ega hoita varukoopias.</string>
+    <string name="settings_saved_signins_lead_fill">Kui taf jõuab sinu Chrome\'is täpselt sellel saidil sisselogimiseni, saad selle telefonist täita sõrmejälje või näoga. Ükski taf ei näe seda loendit kunagi.</string>
+    <string name="settings_saved_signins_lead_short">Ainult selles telefonis. Ükski taf ei näe seda loendit kunagi.</string>
+    <string name="settings_saved_signins_none">Salvestatud sisselogimisi veel pole.</string>
+    <string name="settings_saved_signins_password">Parool</string>
+    <string name="settings_saved_signins_password_hint">Pärast salvestamist seda enam kunagi ei näidata: ainult täidetakse.</string>
+    <string name="settings_saved_signins_prompt">Salvesta see sisselogimine</string>
+    <string name="settings_saved_signins_prompt_sub">Saidile %1$s, ainult selles telefonis</string>
+    <string name="settings_saved_signins_remove">Eemalda</string>
+    <string name="settings_saved_signins_remove_body">Taf ei saa seda enam sellest telefonist täita. Saad selle uuesti salvestada.</string>
+    <string name="settings_saved_signins_remove_title">Kas eemaldada saidi %1$s sisselogimine?</string>
+    <string name="settings_saved_signins_save">Salvesta</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s salvestatud</item>
+        <item quantity="other">%1$s salvestatud</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Salvestatud %1$s</string>
+    <string name="settings_saved_signins_site">Sait</string>
+    <string name="settings_saved_signins_site_hint">Ainult %1$s. Mitte %2$s ega selle muud aadressid.</string>
+    <string name="settings_saved_signins_site_invalid">Seda saiti ei saa see telefon täita. Sisesta aadress nii, nagu Chrome seda näitab.</string>
+    <string name="settings_saved_signins_site_replaces">Oled saidile %1$s juba sisselogimise salvestanud. Selle salvestamine asendab eelmise.</string>
+    <string name="settings_saved_signins_title">Salvestatud sisselogimised</string>
+    <string name="settings_saved_signins_username">Kasutajanimi või e-post</string>
     <string name="settings_search_time_zones">Otsi ajavööndeid</string>
     <string name="settings_show_suggestions">Näita soovitusi</string>
     <string name="settings_sign_in_again_confirm_body_device">See %1$s logib esmalt KIFFist välja, siis logid brauseris uuesti sisse.</string>
@@ -3344,6 +3374,7 @@
     <string name="watch_signed_out_here">Selles kellas välja logitud. Telefon jääb sisse logituks.</string>
     <string name="watch_stopped_at_limit">Peatus piiril %1$s. Kuuldu on allpool.</string>
     <string name="watch_swipe_settings">Seadete jaoks pühi vasakule</string>
+    <string name="watch_talk_line">Su hääl liigub tafs cloudi kaudu Microsoft Azure\'i Euroopa Liidus.</string>
     <string name="watch_tap_start">Puuduta Alusta ja räägi. Sinu sõnad ilmuvad siia rääkimise ajal.</string>
     <string name="watch_timing">Kuulamine %1$s ms · kviitung %2$s ms · tulemus %3$s ms</string>
     <string name="watch_transcribing">Muudan telefonis tekstiks…</string>

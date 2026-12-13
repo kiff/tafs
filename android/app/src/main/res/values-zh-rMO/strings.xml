@@ -1532,6 +1532,7 @@
     <string name="error_signed_out">已登出 KIFF。請重新登入。</string>
     <string name="error_slow_down">向 KIFF 詢問過於頻繁；正在放慢速度。</string>
     <string name="error_youre_signed_out">您已登出。請重新登入。</string>
+    <string name="export_device_not_saved">這部%1$s無法儲存檔案。</string>
     <string name="export_download_about">您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。</string>
     <string name="export_download_failed">無法準備您的資料。</string>
     <string name="export_download_gone">這個下載內容已不再保留。請從「下載我的資料」重新開始。</string>
@@ -2615,6 +2616,33 @@
     <string name="settings_privacy_policy">隱私權政策</string>
     <string name="settings_read_alerts">讀取通知選項</string>
     <string name="settings_refunds_answered_maria">客服回覆已回覆 maria@…</string>
+    <string name="settings_saved_signins_add">新增登入資訊</string>
+    <string name="settings_saved_signins_cleared">這部手機的螢幕鎖定、指紋或臉部已變更，因此您儲存的登入資訊已移除。請重新儲存，才能從手機填入。</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">已在這部手機儲存 %1$s 筆</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">您在這裡儲存的登入資訊只會留在這部手機上，絕不會傳送到伺服器，也絕不會保留在備份中。</string>
+    <string name="settings_saved_signins_lead_fill">當 taf 在您的 Chrome 中來到該網站本身的登入畫面時，您可以用指紋或臉部從手機填入。任何 taf 都看不到這份清單。</string>
+    <string name="settings_saved_signins_lead_short">僅限這部手機。任何 taf 都看不到這份清單。</string>
+    <string name="settings_saved_signins_none">尚未儲存任何登入資訊。</string>
+    <string name="settings_saved_signins_password">密碼</string>
+    <string name="settings_saved_signins_password_hint">儲存後就不會再顯示，只會用於填入。</string>
+    <string name="settings_saved_signins_prompt">儲存這筆登入資訊</string>
+    <string name="settings_saved_signins_prompt_sub">用於 %1$s，僅限這部手機</string>
+    <string name="settings_saved_signins_remove">移除</string>
+    <string name="settings_saved_signins_remove_body">taf 將無法再從這部手機填入。您可以重新儲存。</string>
+    <string name="settings_saved_signins_remove_title">要移除 %1$s 的登入資訊嗎？</string>
+    <string name="settings_saved_signins_save">儲存</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">已儲存 %1$s 筆</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">儲存於 %1$s</string>
+    <string name="settings_saved_signins_site">網站</string>
+    <string name="settings_saved_signins_site_hint">僅限 %1$s，不包括 %2$s 或其他網址。</string>
+    <string name="settings_saved_signins_site_invalid">這不是這部手機可以填入的網站。請依 Chrome 顯示的網址輸入。</string>
+    <string name="settings_saved_signins_site_replaces">您已儲存 %1$s 的登入資訊。儲存這筆會取代原有的資訊。</string>
+    <string name="settings_saved_signins_title">已儲存的登入資訊</string>
+    <string name="settings_saved_signins_username">使用者名稱或電子郵件</string>
     <string name="settings_search_time_zones">搜尋時區</string>
     <string name="settings_show_suggestions">顯示建議</string>
     <string name="settings_sign_in_again_confirm_body_device">這部%1$s會先登出 KIFF，然後您在瀏覽器中重新登入。</string>
@@ -3251,6 +3279,7 @@
     <string name="watch_signed_out_here">已在這支手錶上登出。您的手機仍保持登入。</string>
     <string name="watch_stopped_at_limit">已在 %1$s 上限停止。聽到的內容在下方。</string>
     <string name="watch_swipe_settings">向左滑動以查看它的設定</string>
+    <string name="watch_talk_line">您的聲音會經由 tafs cloud 傳送到位於歐盟的 Microsoft Azure。</string>
     <string name="watch_tap_start">輕點「開始」，然後說話。您說的話會在說話時顯示在這裡。</string>
     <string name="watch_timing">聆聽 %1$s 毫秒 · 收據 %2$s 毫秒 · 結果 %3$s 毫秒</string>
     <string name="watch_transcribing">正在您的手機上轉成文字…</string>

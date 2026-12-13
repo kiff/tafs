@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Selles kellas välja logitud. Telefon jääb sisse logituks.",
   "watch.stopped_at_limit": "Peatus piiril {limit}. Kuuldu on allpool.",
   "watch.swipe_settings": "Seadete jaoks pühi vasakule",
+  "watch.talk_line": "Su hääl liigub tafs cloudi kaudu Microsoft Azure'i Euroopa Liidus.",
   "watch.tap_start": "Puuduta Alusta ja räägi. Sinu sõnad ilmuvad siia rääkimise ajal.",
   "watch.timing": "Kuulamine {listen} ms · kviitung {receipt} ms · tulemus {result} ms",
   "watch.transcribing": "Muudan telefonis tekstiks…",

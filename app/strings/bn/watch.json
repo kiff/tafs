@@ -109,6 +109,7 @@
   "watch.signed_out_here": "এই ঘড়িতে সাইন আউট করা হয়েছে। আপনার ফোন সাইন ইন করা থাকে।",
   "watch.stopped_at_limit": "{limit} সীমায় থেমেছে। যা শোনা গেছে তা নিচে আছে।",
   "watch.swipe_settings": "এর সেটিংসের জন্য বাঁয়ে সোয়াইপ করুন",
+  "watch.talk_line": "আপনার কণ্ঠ tafs cloud-এর মাধ্যমে ইউরোপীয় ইউনিয়নে Microsoft Azure-এ যায়।",
   "watch.tap_start": "«শুরু করুন» চাপুন, তারপর বলুন। আপনি বলার সঙ্গে সঙ্গে আপনার কথা এখানে দেখা যায়।",
   "watch.timing": "শোনা {listen} ms · রসিদ {receipt} ms · ফলাফল {result} ms",
   "watch.transcribing": "আপনার ফোনে লেখায় রূপান্তর করা হচ্ছে…",
