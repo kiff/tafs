@@ -148,7 +148,8 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   it's ready.", read again every 5 seconds while the row is on screen. A read tafs cloud refuses (401 or 403, the session
   ended elsewhere or the right was taken) stops those reads and says why under the row ("You're signed out. Sign in again." on
   a 401, the not-allowed line on a 403), keeping what it showed until a read goes through, on every app (Android:
-  `AppModel.dataExportWhy`); a read that only failed keeps reading. `ready` (with an https `url`): "Ready · {size}" ("Ready" alone with no usable size), "The
+  `AppModel.dataExportWhy`); a read that only failed keeps reading. `ready` (with an https `url` to a host, with no user or
+  password in it, `DataExportStatus.usableLink`): "Ready · {size}" ("Ready" alone with no usable size), "The
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
   "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
   tafs cloud checks the link first: a `ready` whose link from kiff/agents isn't https, has no host, or carries a user or

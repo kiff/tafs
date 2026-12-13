@@ -1,0 +1,1 @@
+- Android: Download my data takes a download link only when it carries no user name or password, as the other apps do.
