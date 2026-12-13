@@ -20,15 +20,7 @@ PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
 
 NOVÉ VO VERZII 1.3.2
 • Hovorte s tafom: v jeho chate ťuknite na Hovoriť a povedzte, čo potrebujete, a taf vám odpovie nahlas. Celý hovor sa zapíše do chatu. Hlasom nemožno schvaľovať, odmietať ani platiť. Hlasové hovory sú súčasťou tarifu.
-• Zmenšite hovor: zmení sa na lištu nad chatom tafu s tlačidlami Stlmiť a Ukončiť hovor. Odchodom z chatu sa hovor skončí.
+• Zmenšite hovor: zmení sa na lištu v hornej časti aplikácie, nad každou obrazovkou, s tlačidlami Stlmiť a Ukončiť hovor. Hovor pokračuje, keď odídete z chatu alebo aplikácie alebo zamknete obrazovku, kým ho neukončíte. V iOS 17 a novšom ho ukazuje zamknutá obrazovka, s tlačidlami Stlmiť a Ukončiť hovor.
+• Hovorte v aute: s CarPlay v iOS 26.4 a novšom ťuknite na taf na obrazovke auta a hovorte s ním. Schválenia počkajú, kým zaparkujete.
+• Schváľte v sekcii Čaká na vás a vrátite sa do chatu, ktorý o to žiadal, aj s počtom ďalších, ktoré na vás čakajú.
 • Stiahnuť moje údaje povie, prečo sa sťahovanie zastavilo, nedalo sa uložiť alebo sa už neuchováva, a čo ďalej.
-
-NOVÉ VO VERZII 1.3
-• Coach začína rozhovor: povedzte mu úlohu vlastnými slovami hneď na začiatku a to, čo potrebuje, si vypýta neskôr v jedinom schválení.
-• Stiahnuť moje údaje: jedno ťuknutie v sekcii Účet alebo pred Odstrániť účet pripraví na stiahnutie vaše čety, poznámky, schválenia a zariadenia a to, čo vám z vašich tafov dovoľuje vidieť vaša rola. Stiahnutie sa uchováva 24 hodín.
-• Položky tafu najprv ukazujú, čo obsahujú. Ťuknutím položku otvoríte celú.
-• Krok, ktorý sa nevykonal, povie prečo.
-• Riadok každého tafu ukazuje, čo robí: pracuje, čaká na vás alebo odpočíva.
-• V čete sa dátumy a časy, ktoré vám taf povie, riadia časovým pásmom vášho zariadenia.
-• Taf bez aplikácie, ktorý len vedie položky, možno schváliť.
-• Riadky v arabčine, hebrejčine a urdčine, ktoré sa začínajú latinským slovom, sa teraz čítajú sprava doľava.
