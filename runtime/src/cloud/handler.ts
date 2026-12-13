@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -1990,6 +1990,7 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang, appOf(event));
     if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
+    if (parts.length === 4 && parts[3] === "end" && method === "POST") return endOwnVoiceCall(voice, me, now);
   }
   throw new HTTPError(404, "not found");
 }
