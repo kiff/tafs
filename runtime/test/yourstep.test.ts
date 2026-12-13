@@ -28,9 +28,8 @@ describe("Your step: a step a taf handed its owner", () => {
     });
   });
 
-  it("names the chat its run is in, so the app goes back to it once the step is answered", () => {
-    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }))[0]).toMatchObject({ run: "r1", session: "chat_7" });
-    expect(yourStepsOf(run({ session: "", requirements: [step()] }))[0]!.session).toBeUndefined();
+  it("never names a chat from the run alone: Home gives it only under askingChat's rule", () => {
+    expect(yourStepsOf(run({ session: "chat_7", requirements: [step()] }))[0]!.session).toBeUndefined();
   });
 
   it("passes only an https link to a named host: anything else is no link, only the words", () => {

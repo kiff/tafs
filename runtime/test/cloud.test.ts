@@ -11818,6 +11818,35 @@ describe("a step a taf handed its owner", () => {
     if (home.body.needs_you) expect(home.body.needs_you.count).toBeGreaterThanOrEqual(1);
   });
 
+  it("names the chat that asked only when it's the person's own chat with the taf, as a held call's: never another's, a door's or a schedule's", async () => {
+    const { w } = setUp();
+    const step = w.agents.runs.find((r) => r.id === "run_step")!;
+    const chat = { tenant: "t_acme", id: "sess_step", agent: RAE, kind: "chat" as const, started: ago(40), updated: ago(29), owner: "member:u_ana" };
+    w.agents.sessions.push(chat);
+    const stepOf = async (token = "ana") => (await call(w, "GET", "/v1/home", { token })).body.your_steps?.[0];
+    // A schedule's run: no member asked, so no chat to go back to.
+    expect((await stepOf()).session).toBeUndefined();
+    // The person's own chat with this taf: named.
+    step.requester = { kind: "member", id: "u_ana" };
+    expect(await stepOf()).toMatchObject({ run: "run_step", session: "sess_step" });
+    // Another member's run, in their chat: none, though the step is listed.
+    step.requester = { kind: "member", id: "u_vic" };
+    chat.owner = "member:u_vic";
+    const other = await stepOf();
+    expect(other.run).toBe("run_step");
+    expect(other.session).toBeUndefined();
+    // Asked by this person but in a chat that isn't theirs, or put away: none.
+    step.requester = { kind: "member", id: "u_ana" };
+    expect((await stepOf()).session).toBeUndefined();
+    chat.owner = "member:u_ana";
+    (chat as { archived?: boolean }).archived = true;
+    expect((await stepOf()).session).toBeUndefined();
+    // A door's run: none.
+    (chat as { archived?: boolean }).archived = false;
+    step.requester = { kind: "door", id: "d_1" } as never;
+    expect((await stepOf()).session).toBeUndefined();
+  });
+
   it("is said to the phones that answer once when it starts waiting, and once more after a day; never before the tool is on", async () => {
     delete process.env.TAFS_YOUR_STEP;
     const { w, deps } = setUp();

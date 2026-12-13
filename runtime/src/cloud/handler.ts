@@ -12306,8 +12306,13 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
   const conns = stepping && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
-  const yourSteps = tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent)).map((s) => ({ ...s, taf: { id: t.id, name: t.name } }))))
-    .sort((a, b) => a.since.localeCompare(b.since));
+  // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
+  // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
+  const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
+    const steps = yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent));
+    if (!steps.length) return [];
+    return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
+  })))).flat().sort((a, b) => a.since.localeCompare(b.since));
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
   // planque while it offers them (TAFS_HOSTED_HANDS); a list that can't be read shows none.
   const hands = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase
