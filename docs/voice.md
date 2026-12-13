@@ -342,13 +342,14 @@ speech model's languages, and the Speech to text locales):
      3 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`); muted, those 3 minutes
      count from 5 minutes after the mute (`TIMING.mutedQuietMs`), as the nudge's wait does.
    - **Hanging up by saying so.** When the person says they're done, in any words and any language, the voice says a short goodbye and calls `end_call`; the call ends `TIMING.goodbyeMs` (4 s) later,
-     as the hang-up does (`ended: hangup`, logged `end:goodbye`). It's the voice's judgement of their words, never a word
+     as the hang-up does (`ended: hangup`, logged `end:goodbye`): a request still in its send window is cancelled at once,
+     and nothing held is sent. It's the voice's judgement of their words, never a word
      list, and its prompt gives no example phrasings (`d-2026-12-05-no-intent-rules`); words inside a request for the taf
      never end the call. Nothing held is sent, and a run at work goes on.
    - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
-     `interrupt_response` is off): road noise, a passenger or the radio would. The voice judges from their own words
-     whether they asked it to stop talking or skip, in any language, and calls `skip` (a car call's tool only), which
-     stops what it was saying (`voice:skip`). CarPlay's stop button stays the sure path. A car call starts only from a
+     `interrupt_response` is off): road noise, a passenger or the radio would. The voice reads the person: when they want it
+     to stop speaking or move on, it calls `skip` (a car call's tool only), which stops what it was saying
+     (`voice:skip`). The tool texts say only what each tool is for, with no words to match. CarPlay's stop button stays the sure path. A car call starts only from a
      phone the app reports unlocked once since it connected to the car (`car_locked`).
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call

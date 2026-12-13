@@ -1299,3 +1299,35 @@ test("in the car, speech alone doesn't cut the voice off; skip does, and only in
   assert.equal(home.toolOutputs().at(-1)!.status, "not_sent");
   assert.ok(!home.logs.includes("voice:skip"));
 });
+
+test("a goodbye releases nothing: held words stay held, and a request in its send window never goes", async () => {
+  // Held words, then goodbye: the call ends, nothing reaches the taf, and what was held is kept, as on a hang-up.
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.turn("I'm running late for the ten o'clock and");
+  t.tool("wait_for_more", { soFar: "running late" });
+  t.tool("end_call");
+  await vi.advanceTimersByTimeAsync(4100);
+  assert.deepEqual(t.ended, ["hangup"]);
+  t.call.close();
+  await vi.advanceTimersByTimeAsync(60000);
+  assert.deepEqual(t.sent, []);
+  assert.ok(t.logs.includes("held:call_ended"));
+  // A request in its 2.5 s window, then goodbye inside it: the window is cancelled at once and nothing is sent.
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  u.turn("Send the invoice to Ana");
+  u.tool("send_to_taf", { request: "send the invoice to Ana" });
+  u.tool("end_call");
+  await vi.advanceTimersByTimeAsync(1);
+  assert.ok(u.logs.includes("window:cancelled:goodbye"));
+  // A send asked for after the goodbye isn't taken either.
+  u.turn("And book the train");
+  u.tool("send_to_taf", { request: "book the train" });
+  assert.equal(u.toolOutputs().at(-1)!.status, "not_sent");
+  await vi.advanceTimersByTimeAsync(4100);
+  assert.deepEqual(u.ended, ["hangup"]);
+  u.call.close();
+  await vi.advanceTimersByTimeAsync(10000);
+  assert.deepEqual(u.sent, []);
+});

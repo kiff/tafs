@@ -827,6 +827,7 @@ export class VoiceCall {
 
   private async onSendToTaf(call: string, request: string) {
     this.settleReply(true);
+    if (this.goodbyeTimer) return this.answerTool(call, "not_sent", "the call is ending; say nothing more");
     if (request) this.d.toApp({ type: "note", text: forVoice(request) });
     if (this.window) {
       this.window.answering = false;
@@ -844,6 +845,11 @@ export class VoiceCall {
     this.held = null;
     const words = (await Promise.all(items.map((it) => this.transcriptOf(it)))).map((t) => t.trim()).filter(Boolean).join(" ");
     if (this.ended) return;
+    // The person said goodbye while their words were still being transcribed: the call is ending, so nothing opens.
+    if (this.goodbyeTimer) {
+      this.log("window:cancelled:goodbye");
+      return this.answerTool(call, "not_sent", "the call is ending; say nothing more");
+    }
     if (!words) {
       this.answerTool(call, "not_sent", "no request heard");
       return this.speak("Say only, in at most five words, that you didn't catch it.", null, true);
@@ -931,12 +937,14 @@ export class VoiceCall {
   }
 
   /**
-   * end_call: the person is done. The voice says its goodbye, then the call ends as a hang-up does. Nothing held is
-   * sent (close keeps it, as on any end), and a run at work goes on: its answer is in the chat.
+   * end_call: the person is done. The voice says its goodbye, then the call ends as a hang-up does: a request still in
+   * its send window is cancelled at once (a hang-up's end sends none), and nothing held is sent (close keeps it, as on
+   * any end). A run at work goes on: its answer is in the chat.
    */
   private onEndCall(call: string) {
     if (this.goodbyeTimer) return this.answerTool(call, "accepted", "the call is ending; say nothing more");
     this.log("end:goodbye");
+    this.cancelWindow("goodbye");
     this.answerTool(call, "accepted", "say a short goodbye in their language; the call ends after it");
     this.goodbyeTimer = setTimeout(() => {
       if (!this.ended) this.d.end("hangup");
