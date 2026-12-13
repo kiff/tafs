@@ -268,6 +268,10 @@ class VoiceCallsTest {
     reading.leave()
     scope.runCurrent()
     assertTrue("the relay hears the hang-up", line.texts.any { it.contains("hangup") })
+    val end = transport.requestsTo("POST /v1/me/voice/end").single()
+    // Named by the id the start answered, so tafs cloud ends only this call.
+    val callId = kotlinx.serialization.json.Json.parseToJsonElement(start).let { (it as kotlinx.serialization.json.JsonObject)["call"]!!.toString().trim('"') }
+    assertEquals("""{"call":"$callId"}""", String(end.body!!))
     assertEquals(1, transport.requestsTo("POST /v1/me/voice/end").size)
     assertNull(reading.ui.value.call)
     assertNull("a 404 there is no error on the screen", reading.ui.value.error)

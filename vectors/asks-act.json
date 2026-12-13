@@ -1,0 +1,300 @@
+{
+  "about": "Which of a computer's asks (design/add-this-mac.md) a phone may draw and sign, and as which act: the rules every phone's Asks.act follows. An ask is drawn only for a POST, in plain https on port 443 with no user info, query or fragment, on the host of the one service that owns its route (KIFF's for a Card and its room, tafs cloud's for a version and a trial), whose body hashes to the body_sha256 KIFF stored, and whose ids are URL-safe characters (letters, digits, . _ ~ -, up to 128) with no . or .. step. Anything else is never drawn, so never signed. kiff and tafs are the hosts the phone already talks to.",
+  "kiff": "https://api.kiff.dev",
+  "tafs": "https://cloud.tafs.kiff.dev",
+  "act_kinds": [
+    "confirm_draft",
+    "new_card",
+    "extra_room",
+    "switch",
+    "go_back",
+    "live",
+    "trial_install"
+  ],
+  "drawn": [
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/agent-drafts/d_1/confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "confirm_draft",
+        "draft": "d_1"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "new_card"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates/c_9/extra-room",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "extra_room",
+        "card": "c_9"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates/inbox.v2~a-b_c/extra-room",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "extra_room",
+        "card": "inbox.v2~a-b_c"
+      },
+      "why": "a Card's id is its maker's: any URL-safe one is read as it is"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/3/switch",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "switch",
+        "taf": "t_1",
+        "version": 3
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/4/go-back",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "go_back",
+        "taf": "t_1",
+        "version": 4
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/2/live",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "live",
+        "taf": "t_1",
+        "version": 2
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/trial/install",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "act": {
+        "kind": "trial_install",
+        "taf": "t_1"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{\"budget\":20}",
+      "body_sha256": "dcfe6bdf2382fe7417886bdcf16b37b2e92a817c1f484412737ebb75daf080c0",
+      "act": {
+        "kind": "new_card"
+      },
+      "why": "the body hashes to what KIFF stored"
+    }
+  ],
+  "never_drawn": [
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/pairings",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "adds a device: never askable"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/devices/dev_1",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a device route: never askable"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/sign-in",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "changes sign-in: never askable"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "KIFF's route on tafs cloud's host"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/tafs/t_1/versions/3/switch",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "tafs cloud's route on KIFF's host"
+    },
+    {
+      "method": "POST",
+      "url": "http://api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "not https"
+    },
+    {
+      "method": "POST",
+      "url": "https://evil.example/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "another host"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev.evil.example/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a host that only starts like ours"
+    },
+    {
+      "method": "POST",
+      "url": "https://user@api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "user info in the address"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev:8443/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "another port"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates?as=trial",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a query"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates#x",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a fragment"
+    },
+    {
+      "method": "DELETE",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "not POST"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/agent-drafts//confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "an empty id"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/03/switch",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a version with a leading zero"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/0/live",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "version 0"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/3/delete",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "an act the phone has no screen for"
+    },
+    {
+      "method": "POST",
+      "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/trial",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "not the act's exact path"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/agent-drafts/%2e%2e/confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "an encoded dot a server might decode"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/agent-drafts/a%2Fb/confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "an encoded slash"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates/../extra-room",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a dot-dot step"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates/./extra-room",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "a dot step"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/agent-drafts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "an id over 128 characters"
+    },
+    {
+      "method": "POST",
+      "url": "not a url",
+      "body": "{}",
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "why": "not an address"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{\"budget\":2000}",
+      "body_sha256": "dcfe6bdf2382fe7417886bdcf16b37b2e92a817c1f484412737ebb75daf080c0",
+      "why": "a body that isn't the one KIFF stored"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "",
+      "why": "no stored digest"
+    },
+    {
+      "method": "POST",
+      "url": "https://api.kiff.dev/v1/me/mandates",
+      "body": "{}",
+      "body_sha256": "ab",
+      "why": "a stored digest that isn't 64 hex characters"
+    }
+  ]
+}

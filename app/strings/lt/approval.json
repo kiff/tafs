@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Tvirtinant reikia šio būdo: {either}, bet šiame įrenginyje ({device}) jis dar nenustatytas. Nustatykite jį ({kind}), tada grįžkite.",
   "approval.approving_needs_none_set_up": "Tvirtinant reikia šio būdo: {either}, bet jis nenustatytas. Nustatykite jį ({kind}).",
   "approval.approving_needs_passcode_set_passcode": "Tvirtinant reikia prieigos kodo ir šio būdo: {either}. Nustatykite prieigos kodą ({kind}), tada pridėkite: {either_2}.",
+  "approval.ask_cant_approve_here": "Šio prašymo čia patvirtinti negalima. Galite jo atsisakyti.",
+  "approval.asked_from_device": "Prašymą atsiuntė įrenginys {device}.",
   "approval.biometry.face": "atrakinimas veidu",
   "approval.biometry.fingerprint": "jūsų piršto atspaudas",
   "approval.biometry.screen_lock": "jūsų ekrano užraktas",

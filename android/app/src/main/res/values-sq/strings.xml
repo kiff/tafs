@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">Miratimi kërkon: %1$s, dhe në këtë pajisje (%2$s) ende nuk është konfiguruar asnjëra. Konfigurojeni te: %3$s, pastaj ktheheni.</string>
     <string name="approval_approving_needs_none_set_up">Miratimi kërkon: %1$s, dhe nuk është konfiguruar asnjëra. Konfigurojeni te: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Miratimi kërkon një kod pajisjeje dhe: %1$s. Vendosni një kod te: %2$s, pastaj shtoni: %3$s.</string>
+    <string name="approval_ask_cant_approve_here">Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.</string>
+    <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>
     <string name="approval_biometry_screen_lock">kyçjen tuaj të ekranit</string>

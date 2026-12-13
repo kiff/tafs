@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Schválení vyžaduje {either} a na tomto zařízení ({device}) zatím nic z toho není nastavené. Nastavte to v {kind} a vraťte se.",
   "approval.approving_needs_none_set_up": "Schválení potřebuje {either} a nic z toho není nastavené. Nastavte to v {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Schválení potřebuje kód a {either}. Nastavte kód v {kind} a pak přidejte {either_2}.",
+  "approval.ask_cant_approve_here": "Tuto žádost tady schválit nejde. Můžete ji odmítnout.",
+  "approval.asked_from_device": "Žádá o to zařízení {device}.",
   "approval.biometry.face": "odemknutí obličejem",
   "approval.biometry.fingerprint": "váš otisk prstu",
   "approval.biometry.screen_lock": "váš zámek obrazovky",

@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "การอนุมัติต้องใช้ {either} และ{device}เครื่องนี้ยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน {kind} แล้วกลับมา",
   "approval.approving_needs_none_set_up": "การอนุมัติต้องใช้ {either} และยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน {kind}",
   "approval.approving_needs_passcode_set_passcode": "การอนุมัติต้องมีรหัสผ่านและ {either} ตั้งรหัสผ่านใน {kind} แล้วเพิ่ม {either_2}",
+  "approval.ask_cant_approve_here": "ไม่สามารถอนุมัติคำขอนี้ที่นี่ได้ แต่ปฏิเสธได้",
+  "approval.asked_from_device": "คำขอนี้มาจาก {device}",
   "approval.biometry.face": "การปลดล็อกด้วยใบหน้า",
   "approval.biometry.fingerprint": "ลายนิ้วมือของคุณ",
   "approval.biometry.screen_lock": "การล็อกหน้าจอของคุณ",

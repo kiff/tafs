@@ -193,8 +193,12 @@ class VoiceCalls(
    * refusal or no connection is dropped: the relay's own end, or its hold running out, still closes the call.
    */
   private fun endOnCloud() {
-    scope.launch { runCatching { cloud.endVoice() } }
+    val call = callId
+    scope.launch { runCatching { cloud.endVoice(call) } }
   }
+
+  /** The open call's id, from its start's answer: End names it, so only this call ends. */
+  private var callId: String? = null
 
   /** The call made small ([on]): a bar over its taf's chat, and the call goes on; false opens the full call screen again. */
   fun small(on: Boolean) {
@@ -307,6 +311,7 @@ class VoiceCalls(
     }
     val call = VoiceSession(started, dialer, sound, scope)
     session = call
+    callId = started.call.ifBlank { null }
     following?.cancel()
     following = scope.launch {
       var over = false
