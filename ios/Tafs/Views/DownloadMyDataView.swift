@@ -57,7 +57,8 @@ struct DownloadMyDataSection: View {
         }
         .sheet(item: $share) { ShareSheet(items: $0.urls).ignoresSafeArea() }
         .sheet(item: $save) { SaveSheet(urls: $0.urls).ignoresSafeArea() }
-        .task(id: model.dataExport?.status) { await model.followDataExport() }
+        // A read refused while preparing says why under the row ("You're signed out…"), and the reads stop.
+        .task(id: model.dataExport?.status) { if let refused = await model.followDataExport() { why = refused } }
     }
 
     private func start() {

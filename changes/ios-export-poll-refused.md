@@ -1,0 +1,1 @@
+- iPhone and iPad: if your session ends while Download my data is preparing, the row now says you're signed out and stops checking, instead of saying "Preparing…" indefinitely.
