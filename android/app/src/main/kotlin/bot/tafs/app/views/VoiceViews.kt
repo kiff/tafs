@@ -209,7 +209,7 @@ fun VoiceCallBar(ui: VoiceUi, tafName: String?, onOpen: () -> Unit, onMute: (Boo
       Mascot(MascotState.Calling, frame = 36.dp, face = 30.dp, motion = LocalMascotMotion.current, effects = false)
       Column {
         Text(status, style = scaled(14, FontWeight.SemiBold, CallLook.ink))
-        // Credits low: the line, in ink beside an amber dot, in place of the time (work#907's bar, two lines).
+        // Credits low: the line, in ink beside an amber dot, in place of the time (the bar's two lines).
         if (low != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
           Box(Modifier.size(8.dp).clip(CircleShape).background(CallLook.amber))
           Text(lowCreditLine(low, null, bar = true), style = scaled(12, color = CallLook.ink), modifier = Modifier.testTag(CALL_LOW_CREDIT))

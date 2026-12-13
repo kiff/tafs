@@ -6,7 +6,7 @@ import org.junit.Test
 
 /**
  * A call's audio on each app: both manifests ask for MODIFY_AUDIO_SETTINGS, or the system refuses the call's communication mode
- * ("Audio Settings Permission Denial: setMode()" on the owner's Galaxy Watch); and only the watch raises the person's voice, whose
+ * ("Audio Settings Permission Denial: setMode()" on a Galaxy Watch); and only the watch raises the person's voice, whose
  * mic heard a voice at arm's length too quietly for the voice's turn detection.
  */
 class CallAudioTest {
