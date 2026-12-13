@@ -83,6 +83,8 @@
     <string name="approval_approving_asks_none_set_up">Odobritev zahteva %1$s, na tej napravi (%2$s) pa še nič od tega ni nastavljeno. Nastavite to v %3$s in se vrnite.</string>
     <string name="approval_approving_needs_none_set_up">Odobritev potrebuje %1$s, a nič od tega ni nastavljeno. Nastavite to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobritev potrebuje geslo in %1$s. Nastavite geslo v %2$s, nato dodajte %3$s.</string>
+    <string name="approval_ask_cant_approve_here">Te zahteve tukaj ni mogoče odobriti. Lahko jo zavrnete.</string>
+    <string name="approval_asked_from_device">Zahtevo pošilja naprava %1$s.</string>
     <string name="approval_biometry_face">odklepanje z obrazom</string>
     <string name="approval_biometry_fingerprint">vaš prstni odtis</string>
     <string name="approval_biometry_screen_lock">vaše zaklepanje zaslona</string>

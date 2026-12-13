@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">Одобрението изисква %1$s, а на този %2$s още няма настроено. Настройте го в %3$s и се върнете.</string>
     <string name="approval_approving_needs_none_set_up">Одобрението изисква %1$s, а няма настроено. Настройте го в %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрението изисква код за достъп и %1$s. Задайте код за достъп в %2$s, после добавете %3$s.</string>
+    <string name="approval_ask_cant_approve_here">Тази заявка не може да бъде одобрена тук. Можете да я откажете.</string>
+    <string name="approval_asked_from_device">Заявката идва от %1$s.</string>
     <string name="approval_biometry_face">отключване с лице</string>
     <string name="approval_biometry_fingerprint">пръстовия ви отпечатък</string>
     <string name="approval_biometry_screen_lock">заключването на екрана</string>

@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Odobravanje traži sljedeće: {either}, a na ovom uređaju ({device}) ništa od toga još nije postavljeno. Postavite to u: {kind}, pa se vratite.",
   "approval.approving_needs_none_set_up": "Odobravanje traži sljedeće: {either}, a ništa od toga nije postavljeno. Postavite to u: {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Odobravanje traži šifru i sljedeće: {either}. Postavite šifru u: {kind}, a zatim dodajte: {either_2}.",
+  "approval.ask_cant_approve_here": "Ovaj zahtjev ovdje nije moguće odobriti. Možete ga odbiti.",
+  "approval.asked_from_device": "Traži ga uređaj {device}.",
   "approval.biometry.face": "otključavanje licem",
   "approval.biometry.fingerprint": "vaš otisak prsta",
   "approval.biometry.screen_lock": "vaše zaključavanje zaslona",

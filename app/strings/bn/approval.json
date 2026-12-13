@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "অনুমোদনের জন্য {either} লাগে, আর এই {device}-এ এখনও কোনোটিই সেট আপ করা নেই। {kind}-এ সেট আপ করুন, তারপর ফিরে আসুন।",
   "approval.approving_needs_none_set_up": "অনুমোদনের জন্য {either} লাগে, আর কোনোটিই সেট আপ করা নেই। {kind}-এ সেট আপ করুন।",
   "approval.approving_needs_passcode_set_passcode": "অনুমোদনের জন্য পাসকোড ও {either} লাগে। {kind}-এ পাসকোড সেট করুন, তারপর {either_2} যোগ করুন।",
+  "approval.ask_cant_approve_here": "এই অনুরোধটি এখানে অনুমোদন করা যায় না। আপনি এটি প্রত্যাখ্যান করতে পারেন।",
+  "approval.asked_from_device": "এটি {device} থেকে এসেছে।",
   "approval.biometry.face": "মুখ দিয়ে আনলক",
   "approval.biometry.fingerprint": "আপনার আঙুলের ছাপ",
   "approval.biometry.screen_lock": "আপনার স্ক্রিন লক",

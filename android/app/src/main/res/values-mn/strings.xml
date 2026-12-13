@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд энэ %2$s дээр одоохондоо аль нь ч тохируулагдаагүй байна. %3$s хэсэгт тохируулаад буцаж ирнэ үү.</string>
     <string name="approval_approving_needs_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд аль нь ч тохируулагдаагүй байна. %2$s хэсэгт тохируулна уу.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Зөвшөөрөхөд нууц код болон %1$s шаардлагатай. %2$s хэсэгт нууц код тохируулаад, дараа нь %3$s-ийг нэмнэ үү.</string>
+    <string name="approval_ask_cant_approve_here">Энэ хүсэлтийг энд зөвшөөрөх боломжгүй. Та үүнээс татгалзаж болно.</string>
+    <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
     <string name="approval_biometry_face">царайгаар түгжээ тайлах</string>
     <string name="approval_biometry_fingerprint">таны хурууны хээ</string>
     <string name="approval_biometry_screen_lock">таны дэлгэцийн түгжээ</string>

@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और इस %2$s पर अभी कोई सेट नहीं है। उसे %3$s में सेट करें, फिर लौट आएँ।</string>
     <string name="approval_approving_needs_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और कोई सेट नहीं है। उसे %2$s में सेट करें।</string>
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
+    <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
+    <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
     <string name="approval_biometry_fingerprint">आपका फ़िंगरप्रिंट</string>
     <string name="approval_biometry_screen_lock">आपका स्क्रीन लॉक</string>

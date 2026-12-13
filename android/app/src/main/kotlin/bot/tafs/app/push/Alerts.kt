@@ -181,7 +181,10 @@ object AlertPayload {
   private val BRIEF_KINDS = setOf("brief", "urgent")
 
   /** The changes tafs cloud tells the phones of; one of a newer kind is ignored, and the next return to the app reads it. */
-  val CHANGES = setOf("taf", "halted", "resumed", "knock")
+  /** A computer's ask came for this phone, or one was answered or ended (design/add-this-mac.md): Needs you reads KIFF's asks again. */
+  const val COMPUTER_ASK = "computer_ask"
+
+  val CHANGES = setOf("taf", "halted", "resumed", "knock", COMPUTER_ASK)
 
   /** An ask from the Wear OS watch changed: the phone passes it to the watch, and shows nothing itself. */
   const val WATCH_ASK = "watch_ask"

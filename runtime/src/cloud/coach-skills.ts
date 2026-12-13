@@ -93,6 +93,8 @@ export interface CoachState {
   heldCall?: boolean;
   /** The conversation improves a taf that works on websites (its `browse` is set): its setup's rules come with it. */
   browserTaf?: boolean;
+  /** The account has a taf that works on websites (its `browse` is set), whichever the conversation opens on. */
+  hasBrowserTaf?: boolean;
 }
 
 /** The entry point of a conversation, from the first message as the app or tafs cloud wrote it. */
@@ -132,7 +134,11 @@ export function startSkills(entry: CoachEntry, state: CoachState = {}): SkillRef
   // owner to look) is there from the first turn, not only once a tafs tool is used (the Coach testing's run 3, 8 Dec).
   if (state.hasTaf) names.add("the-tafs");
   // Changing a browser taf's sites, start pages or driver keeps the rules it was set up with (Limited, the blocked kinds).
-  if (entry === "improve" && state.browserTaf) names.add("a-browser-taf");
+  // An account with a browser taf may ask, from a new conversation as well as from the taf's own improve, to add one of the
+  // hosted browser's tools: the skill that lists them comes with the start, so Coach never says one doesn't exist (a new
+  // conversation, 13 Dec: "The hosted browser has no tool called browse_product", which a-browser-taf names). Only where a
+  // tool is added, a free start and an improvement, so the other entries stay light.
+  if ((entry === "improve" && state.browserTaf) || ((entry === "free" || entry === "improve") && state.hasBrowserTaf)) names.add("a-browser-taf");
   return ordered(names);
 }
 

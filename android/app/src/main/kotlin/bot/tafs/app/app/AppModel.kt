@@ -1288,6 +1288,19 @@ class AppModel(
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /** A computer's open asks this phone answers (design/add-this-mac.md): KIFF's list, read on a refresh and on a `computer_ask` push. */
+  private val _asks = MutableStateFlow<List<bot.tafs.app.kiff.Ask>>(emptyList())
+  val asks: StateFlow<List<bot.tafs.app.kiff.Ask>> = _asks
+
+  private val _askFrames = MutableStateFlow<Map<String, bot.tafs.app.kiff.AskFrame>>(emptyMap())
+
+  /** What each open ask shows before it's signed, by its id ([loadAsks]); one with none is drawn with Decline only. */
+  val askFrames: StateFlow<Map<String, bot.tafs.app.kiff.AskFrame>> = _askFrames
+
+  /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
+  private val _askError = MutableStateFlow<String?>(null)
+  val askError: StateFlow<String?> = _askError
+
   /**
    * A taf's question its run waits on this person with (Home's `replies_waiting`), as tafs cloud lists them: in a StateFlow of its
    * own, beside [refusals], since AppState is at the JVM's class-size limit. Set with each Home read, emptied when the account changes.
@@ -1752,6 +1765,7 @@ class AppModel(
     accountGeneration += 1
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
+    _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
@@ -1917,6 +1931,9 @@ class AppModel(
           val read = runCatching { home.await() }.getOrNull() ?: return@launch
           if (generation == accountGeneration) _state.update { it.copy(needsYou = read.needsYou) }
         }
+        // A computer's asks, apart: a list that won't load never holds back or fails the rest. Read with their frames
+        // (loadAsks), so an ask first seen on a refresh is drawn with what it signs, never Decline only for want of a push.
+        launch { runCatching { loadAsks() } }
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
@@ -2446,6 +2463,7 @@ class AppModel(
     accountGeneration += 1
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
+    _asks.value = emptyList()
     _repliesWaiting.value = emptyList()
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
@@ -3841,6 +3859,8 @@ class AppModel(
       "taf", "halted", "resumed", HELD_CHANGE -> refresh()
       // A brief's alert, or an urgent one, came with the app open: the brief is read again.
       BriefRoutes.BRIEF_CHANGE -> loadBrief()
+      // A computer asked this phone, or its ask was answered or ended: KIFF's list is read again.
+      bot.tafs.app.push.AlertPayload.COMPUTER_ASK -> loadAsks()
       "knock" -> {
         tafId?.let { loadDoors(it) }
         // Every push reads planque's grants too (a refresh does): tafs cloud never sees them, so a connection its vendor signed
@@ -5581,6 +5601,124 @@ class AppModel(
       return
     }
     refreshChromes()
+  }
+
+  /** Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was. */
+  suspend fun loadAsks() {
+    if (_state.value.mode != Mode.kiff) return
+    val generation = accountGeneration
+    val asks = try { kiff.asksForMe() } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+    val frames = asks.mapNotNull { ask -> askFrame(ask)?.let { ask.id to it } }.toMap()
+    if (generation != accountGeneration) return
+    _askFrames.value = frames
+    _asks.value = asks
+  }
+
+  /**
+   * The frame [ask] is drawn with, read from what it names: KIFF's lines for a new Card, the draft for a confirm, the version and
+   * its draft for a switch or live. Null for an act with no frame here (extra room, go back, a trial) or one that couldn't be
+   * read: that ask offers only Decline, so the phone never signs what it doesn't show.
+   */
+  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+    val act = askAct(ask) ?: return null
+    return try {
+      when (act) {
+        bot.tafs.app.kiff.AskAct.NewCard -> kiff.previewCard(ask.body.toByteArray()).takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
+        is bot.tafs.app.kiff.AskAct.ConfirmDraft -> {
+          // KIFF confirms the version the body names, and `as` or `hold` would install a trial or the version too: the body may
+          // name only the draft version that's drawn, and nothing more.
+          val fields = bot.tafs.app.kiff.Asks.bodyFields(ask) ?: return null
+          if (fields.keys.any { it != "version" }) return null
+          val named = (fields["version"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return null
+          kiff.draft(act.draft).takeIf { !it.cards.isNullOrEmpty() && it.version == named }?.let { bot.tafs.app.kiff.AskFrame.Draft(it) }
+        }
+        // A switch's `stop_blocking` (stopping tasks that wait on the owner) or `redraft`, and going live's `check`, aren't drawn:
+        // a body that asks for any of them, or for anything else, gets no frame.
+        is bot.tafs.app.kiff.AskAct.Switch -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
+        is bot.tafs.app.kiff.AskAct.Live -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
+        else -> null
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      null
+    }
+  }
+
+  /** The stored body asks for nothing beyond the act itself: every field absent, null or false. */
+  private fun asksOnlyDrawn(ask: bot.tafs.app.kiff.Ask): Boolean =
+    bot.tafs.app.kiff.Asks.bodyFields(ask)?.values?.all(bot.tafs.app.kiff.Asks::asksNothing) == true
+
+  private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
+    val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
+    val draft = version.draft?.let { id -> kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null }
+    // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
+    if (draft == null && version.note.isNullOrBlank()) return null
+    return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+  }
+
+  /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
+  fun askAct(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskAct? = bot.tafs.app.kiff.Asks.act(ask, kiff.baseUrl, cloud.baseUrl)
+
+  /**
+   * Approves [ask]: the stored request, sent by this phone byte for byte, signed with the approval key behind a fingerprint
+   * named [reason], and naming the ask. KIFF's acts go to KIFF; a version's or a trial's go to tafs cloud, signed as its own
+   * version calls are. One with no screen here is never sent. False when it didn't go through, why in [askError].
+   */
+  suspend fun approveAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+    val act = askAct(ask) ?: return false
+    // Signed only as drawn: an ask with no frame shown offers Decline only, and is never sent from here either.
+    if (_askFrames.value[ask.id] == null) return false
+    val tenant = kiffTenant ?: return false
+    val path = java.net.URI(ask.url).rawPath
+    val body = ask.body.toByteArray()
+    _askError.value = null
+    try {
+      kiff.tenant = tenant
+      when (act) {
+        is bot.tafs.app.kiff.AskAct.ConfirmDraft, bot.tafs.app.kiff.AskAct.NewCard, is bot.tafs.app.kiff.AskAct.ExtraRoom -> {
+          approvalReason = reason
+          val signer = signer
+          kiff.setupSigner = { signer.signConfirmed(it) }
+          try { kiff.answerAsk(path, body, ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+        }
+        else -> cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      _askError.value = notSigned(e, Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      return false
+    }
+    loadAsks()
+    refresh()
+    return true
+  }
+
+  /** Declines [ask] (KIFF's `POST /v1/me/asks/{id}/decline`), signed by the approval key behind a fingerprint named [reason]. */
+  suspend fun declineAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
+    val tenant = kiffTenant ?: return false
+    _askError.value = null
+    try {
+      kiff.tenant = tenant
+      approvalReason = reason
+      val signer = signer
+      kiff.setupSigner = { signer.signConfirmed(it) }
+      try { kiff.declineAsk(ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      _askError.value = notSigned(e, Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      return false
+    }
+    loadAsks()
+    return true
   }
 
   /** Opens [run] of [tafId], step by step (K5). Someone else's request is only for whoever manages the taf: tafs cloud says no. */
