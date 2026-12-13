@@ -21,6 +21,5 @@ QUÈ VEUS
 NOVETATS DE LA 1.3.2
 • Parla amb un taf: toca Parla al seu xat i digues què necessites, i et respon en veu alta. Tota la trucada queda escrita al xat. La veu no pot aprovar, rebutjar ni pagar. Les trucades de veu formen part d'un pla.
 • Redueix una trucada: es converteix en una barra a la part superior de l'app, sobre totes les pantalles, amb Silencia el micròfon i Finalitza la trucada. La trucada continua quan surts del xat o de l'app, o bloqueges la pantalla, fins que la finalitzes. A l'iOS 17 i posteriors, la pantalla de bloqueig la mostra, amb Silencia el micròfon i Finalitza la trucada.
-• Parla al cotxe: amb CarPlay a l'iOS 26.4 i posteriors, toca un taf a la pantalla del cotxe per parlar-hi. Les aprovacions esperen fins que aparquis.
 • Aprova a Et necessita i tornes al xat que ho demanava, amb quantes més et necessiten.
 • Baixa les meves dades diu per què una baixada s'ha aturat, no s'ha pogut desar o ja no es conserva, i què cal fer.
