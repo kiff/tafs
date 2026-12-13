@@ -20,15 +20,7 @@ LO QUE VES
 
 NOVEDADES DE LA 1.3.2
 • Habla con un taf: toca Hablar en su chat y di lo que necesitas, y te responde en voz alta. Toda la llamada queda escrita en el chat. La voz no puede aprobar, rechazar ni pagar. Las llamadas de voz vienen con un plan.
-• Minimiza una llamada: se convierte en una barra sobre el chat del taf, con Desactivar micrófono y Finalizar llamada. Si sales del chat, la llamada termina.
+• Minimiza una llamada: se convierte en una barra en la parte superior de la app, sobre todas las pantallas, con Desactivar micrófono y Finalizar llamada. La llamada sigue cuando sales del chat o de la app, o bloqueas la pantalla, hasta que la terminas. En iOS 17 y posteriores, la pantalla de bloqueo la muestra, con Desactivar micrófono y Finalizar llamada.
+• Habla en el auto: con CarPlay en iOS 26.4 y posteriores, toca un taf en la pantalla de tu auto para hablar con él. Las aprobaciones esperan a que te estaciones.
+• Aprueba en Te necesita y vuelves al chat que lo pidió, con cuántas más te necesitan.
 • Descargar mis datos dice por qué una descarga se detuvo, no se pudo guardar o ya no se conserva, y qué hacer a continuación.
-
-NOVEDADES DE LA 1.3
-• Coach empieza la conversación: dile la tarea con tus propias palabras desde el principio, y lo que necesite te lo pedirá después en una sola aprobación.
-• Descargar mis datos: un toque en Cuenta, o antes de Eliminar cuenta, prepara una descarga de tus chats, notas, aprobaciones y dispositivos, y de lo que tu rol te deja ver de tus tafs. Se guarda 24 horas.
-• Los elementos de un taf muestran primero lo que contienen. Toca uno para abrirlo entero.
-• Un paso que no se hizo dice por qué.
-• La fila de cada taf muestra lo que está haciendo: trabajando, esperándote o en reposo.
-• En un chat, las fechas y horas que te da un taf siguen la zona horaria de tu dispositivo.
-• Un taf sin app que solo guarda elementos se puede aprobar.
-• Las líneas en árabe, hebreo y urdu que empiezan con una palabra latina ahora se leen de derecha a izquierda.
