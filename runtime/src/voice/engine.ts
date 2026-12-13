@@ -22,7 +22,7 @@ import { whereToSay } from "./where.js";
  *   it's muted, the nudge waits 5 minutes from the mute instead. Anything the person says keeps the call. If they ask
  *   for no more reminders, the voice calls reminders_off: no nudge comes again in the call, and only 3 minutes of
  *   complete quiet end it (muted, counted from 5 minutes after the mute). A call has no length of its own: its credits end it (the relay's).
- * - When the person says they're done (goodbye, in any words), the voice calls end_call, says goodbye, and the call
+ * - When the person says they're done, in any words, the voice calls end_call, says goodbye, and the call
  *   ends after it, as the hang-up does (`end:goodbye`); goodbyeMs at most, whatever the voice says.
  * - In the car, the person's speech doesn't cut the voice off by itself: the voice calls skip when they ask it to stop
  *   talking or skip, in any words, and only then is it stopped.

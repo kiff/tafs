@@ -1,2 +1,2 @@
 - **Say goodbye to end a call.** The voice says goodbye and hangs up when you say you're done, in any words. tafs cloud ([voice.md](../docs/voice.md))
-- **In the car, the voice keeps talking over road noise.** Ask it to stop or skip, in your own words, and it does; the stop button still works. tafs cloud ([voice.md](../docs/voice.md))
+- **Ready for car calls:** once the car app sends its calls, the voice keeps talking over road noise until you ask it to stop or skip, and a car call starts only from a phone unlocked once since it connected. tafs cloud ([voice.md](../docs/voice.md))
