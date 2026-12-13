@@ -39,6 +39,8 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(read(#"{"status":"ready","url":"https://u@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready","url":"https://u:p@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready","url":"https://:p@exports.test/z"}"#).status, .failed)
+        // An empty user (`@` alone) is refused too, whichever way this iOS's URL parser reads it.
+        XCTAssertEqual(read(#"{"status":"ready","url":"https://@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready"}"#).status, .failed)
         XCTAssertNil(read(#"{"status":"ready","size":true,"url":"https://exports.test/z"}"#).size)
     }
