@@ -17,6 +17,8 @@
   "needs_you.approve_again": "อนุมัติอีกครั้งในเบราว์เซอร์ของคุณ",
   "needs_you.approve_once": "อนุมัติครั้งเดียว",
   "needs_you.approve_once_with": "อนุมัติครั้งเดียวด้วย {biometry}",
+  "needs_you.asked_in_chat": "ขอในแชตของ {taf}",
+  "needs_you.asked_in_coach": "ขอใน Coach",
   "needs_you.asks_lapses": "{taf} ถามว่า: {what} {reason} จะหมดอายุเมื่อ {time} {nothing_sent}",
   "needs_you.card_unit.changed": "คำขอนี้เปลี่ยนไป อ่านอีกครั้งก่อนปิด",
   "needs_you.card_unit.dismiss_prompt": "ปิด {title}",
@@ -62,6 +64,9 @@
   "needs_you.mail.signature": "ลายเซ็นของคุณจะถูกเพิ่มไว้ด้านล่าง",
   "needs_you.mail.subject": "หัวเรื่อง",
   "needs_you.mail.to": "ถึง",
+  "needs_you.more_need_you": {
+    "other": "อีก {count} รายการต้องการคุณ"
+  },
   "needs_you.no_gives_card_room_back": "การไม่อนุมัติจะคืนพื้นที่ให้ Card ของมัน การตอบต้องใช้ {biometry}",
   "needs_you.nothing": "ไม่มีอะไรรอคุณอยู่",
   "needs_you.nothing_sent": "จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ",

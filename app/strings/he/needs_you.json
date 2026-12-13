@@ -17,6 +17,8 @@
   "needs_you.approve_again": "אישור נוסף בדפדפן",
   "needs_you.approve_once": "אישור חד-פעמי",
   "needs_you.approve_once_with": "אישור חד-פעמי באמצעות {biometry}",
+  "needs_you.asked_in_chat": "התבקש בשיחה עם {taf}",
+  "needs_you.asked_in_coach": "התבקש ב-Coach",
   "needs_you.asks_lapses": "{taf} שואל: {what}. {reason}. תוקף הבקשה פג ב-{time}. {nothing_sent}",
   "needs_you.card_unit.changed": "הבקשה הזו השתנתה. יש לקרוא אותה שוב לפני שמבטלים אותה.",
   "needs_you.card_unit.dismiss_prompt": "ביטול {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "החתימה שלך מתווספת למטה",
   "needs_you.mail.subject": "נושא",
   "needs_you.mail.to": "אל",
+  "needs_you.more_need_you": {
+    "one": "עוד {count} זקוק לך",
+    "two": "עוד {count} זקוקים לך",
+    "other": "עוד {count} זקוקים לך"
+  },
   "needs_you.no_gives_card_room_back": "«לא» מחזיר ל-Card שלו את המקום. מענה מבקש {biometry}.",
   "needs_you.nothing": "אף אחד לא זקוק לך.",
   "needs_you.nothing_sent": "שום דבר לא נשלח עד שתאשר.",

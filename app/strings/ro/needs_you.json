@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Aprobați din nou în browser",
   "needs_you.approve_once": "Aprobați o dată",
   "needs_you.approve_once_with": "Aprobați o dată cu {biometry}",
+  "needs_you.asked_in_chat": "Cerut în conversația cu {taf}",
+  "needs_you.asked_in_coach": "Cerut în Coach",
   "needs_you.asks_lapses": "{taf} cere: {what}. {reason}. Expiră la {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Această solicitare s-a schimbat. Citiți-o din nou înainte de a o respinge.",
   "needs_you.card_unit.dismiss_prompt": "Respingeți: {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "Semnătura dumneavoastră se adaugă dedesubt",
   "needs_you.mail.subject": "Subiect",
   "needs_you.mail.to": "Către",
+  "needs_you.more_need_you": {
+    "one": "Încă {count} vă așteaptă",
+    "few": "Încă {count} vă așteaptă",
+    "other": "Încă {count} vă așteaptă"
+  },
   "needs_you.no_gives_card_room_back": "Nu îi redă Cardului spațiul. Răspunsul cere {biometry}.",
   "needs_you.nothing": "Nimic nu vă așteaptă.",
   "needs_you.nothing_sent": "Nimic nu se trimite până nu aprobați.",

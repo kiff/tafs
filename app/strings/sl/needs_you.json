@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Znova odobri v brskalniku",
   "needs_you.approve_once": "Odobri enkrat",
   "needs_you.approve_once_with": "Odobri enkrat z {biometry}",
+  "needs_you.asked_in_chat": "Prošnja iz klepeta: {taf}",
+  "needs_you.asked_in_coach": "Prošnja iz klepeta: Coach",
   "needs_you.asks_lapses": "{taf} prosi: {what}. {reason}. Poteče ob {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Ta zahteva se je spremenila. Preden jo opustite, jo znova preberite.",
   "needs_you.card_unit.dismiss_prompt": "Opusti {title}",
@@ -71,6 +73,12 @@
   "needs_you.mail.signature": "Vaš podpis se doda spodaj",
   "needs_you.mail.subject": "Zadeva",
   "needs_you.mail.to": "Za",
+  "needs_you.more_need_you": {
+    "one": "Še {count} vas potrebuje",
+    "two": "Še {count} vas potrebujeta",
+    "few": "Še {count} vas potrebujejo",
+    "other": "Še {count} vas potrebuje"
+  },
   "needs_you.no_gives_card_room_back": "Ne vrne njegovi Card prostor. Odgovor zahteva {biometry}.",
   "needs_you.nothing": "Nič ne čaka na vas.",
   "needs_you.nothing_sent": "Nič se ne pošlje, dokler ne odobrite.",

@@ -17,6 +17,8 @@
   "needs_you.approve_again": "الموافقة مرة أخرى في متصفحك",
   "needs_you.approve_once": "الموافقة مرة واحدة",
   "needs_you.approve_once_with": "الموافقة مرة واحدة بـ {biometry}",
+  "needs_you.asked_in_chat": "طُلب في محادثة {taf}",
+  "needs_you.asked_in_coach": "طُلب في Coach",
   "needs_you.asks_lapses": "{taf} يسأل: {what}. {reason}. ينتهي في {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "تغيّر هذا الطلب. اقرأه مرة أخرى قبل تجاهله.",
   "needs_you.card_unit.dismiss_prompt": "تجاهل {title}",
@@ -77,6 +79,14 @@
   "needs_you.mail.signature": "يُضاف توقيعك في الأسفل",
   "needs_you.mail.subject": "الموضوع",
   "needs_you.mail.to": "إلى",
+  "needs_you.more_need_you": {
+    "zero": "لا شيء آخر بانتظارك",
+    "one": "واحد آخر بانتظارك",
+    "two": "اثنان آخران بانتظارك",
+    "few": "{count} أخرى بانتظارك",
+    "many": "{count} أخرى بانتظارك",
+    "other": "{count} أخرى بانتظارك"
+  },
   "needs_you.no_gives_card_room_back": "الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد {biometry}.",
   "needs_you.nothing": "لا شيء بانتظارك.",
   "needs_you.nothing_sent": "لا يُرسل شيء حتى توافق.",

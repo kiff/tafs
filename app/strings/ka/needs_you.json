@@ -17,6 +17,8 @@
   "needs_you.approve_again": "დაამტკიცეთ ხელახლა თქვენს ბრაუზერში",
   "needs_you.approve_once": "დაამტკიცეთ ერთხელ",
   "needs_you.approve_once_with": "დაამტკიცეთ ერთხელ: {biometry}",
+  "needs_you.asked_in_chat": "მოთხოვნილია ჩატში: {taf}",
+  "needs_you.asked_in_coach": "მოთხოვნილია ჩატში: Coach",
   "needs_you.asks_lapses": "{taf} კითხულობს: {what}. {reason}. ვადა ეწურება: {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "ეს მოთხოვნა შეიცვალა. წაიკითხეთ ხელახლა, სანამ უარყოფთ.",
   "needs_you.card_unit.dismiss_prompt": "უარყავით: {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "თქვენი ხელმოწერა ქვემოთ დაემატება",
   "needs_you.mail.subject": "თემა",
   "needs_you.mail.to": "ვის",
+  "needs_you.more_need_you": {
+    "one": "კიდევ {count} გელოდებათ",
+    "other": "კიდევ {count} გელოდებათ"
+  },
   "needs_you.no_gives_card_room_back": "„არა“ Card-ს სივრცეს უბრუნებს. პასუხს სჭირდება: {biometry}.",
   "needs_you.nothing": "არაფერი გელოდებათ.",
   "needs_you.nothing_sent": "არაფერი იგზავნება, სანამ არ დაამტკიცებთ.",

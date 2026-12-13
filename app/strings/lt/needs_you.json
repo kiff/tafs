@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Dar kartą patvirtinti naršyklėje",
   "needs_you.approve_once": "Patvirtinti vieną kartą",
   "needs_you.approve_once_with": "Patvirtinti vieną kartą: {biometry}",
+  "needs_you.asked_in_chat": "Paprašyta pokalbyje: {taf}",
+  "needs_you.asked_in_coach": "Paprašyta pokalbyje: Coach",
   "needs_you.asks_lapses": "{taf} prašo: {what}. {reason}. Nebegalios {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Šis prašymas pasikeitė. Prieš atsisakydami perskaitykite jį dar kartą.",
   "needs_you.card_unit.dismiss_prompt": "Atsisakyti: {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "Jūsų parašas pridedamas apačioje",
   "needs_you.mail.subject": "Tema",
   "needs_you.mail.to": "Kam",
+  "needs_you.more_need_you": {
+    "one": "Dar {count} laukia jūsų",
+    "few": "Dar {count} laukia jūsų",
+    "other": "Dar {count} laukia jūsų"
+  },
   "needs_you.no_gives_card_room_back": "„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: {biometry}.",
   "needs_you.nothing": "Niekas jūsų nelaukia.",
   "needs_you.nothing_sent": "Niekas nesiunčiama, kol nepatvirtinsite.",
