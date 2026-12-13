@@ -1,0 +1,1 @@
+Chrome: ten more real jobs in the extension, each a choice, a tick or a typed note whose page script reacts to it (a list that saves as it changes, a beacon, a socket, a note that saves itself), and batch 44's other-site job now reaches the test server, so it can fail.
