@@ -1,0 +1,2 @@
+- **Say goodbye to end a call.** The voice says goodbye and hangs up when you say you're done, in any words. tafs cloud ([voice.md](../docs/voice.md))
+- **In the car, the voice keeps talking over road noise.** Ask it to stop or skip, in your own words, and it does; the stop button still works. tafs cloud ([voice.md](../docs/voice.md))

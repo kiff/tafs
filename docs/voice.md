@@ -338,9 +338,18 @@ speech model's languages, and the Speech to text locales):
    - **A warm nudge on silence.** A minute with nothing heard from the person (`TIMING.nudgeQuietMs`), and nothing held,
      sending or running, and the voice asks, in its own words and the person's language, whether they'd like to go on.
      30 s with no answer (`TIMING.nudgeWaitMs`) ends the call as `quiet`. Anything they say keeps it. Asked to stop
-     reminding them, the voice calls its fifth tool, `reminders_off`: no nudge comes again in the call, and only
+     reminding them, the voice calls its tool `reminders_off`: no nudge comes again in the call, and only
      3 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`); muted, those 3 minutes
      count from 5 minutes after the mute (`TIMING.mutedQuietMs`), as the nudge's wait does.
+   - **Hanging up by saying so.** When the person says they're done (goodbye, that's all, hang up), in any words and
+     any language, the voice says a short goodbye and calls `end_call`; the call ends `TIMING.goodbyeMs` (4 s) later,
+     as the hang-up does (`ended: hangup`, logged `end:goodbye`). It's the voice's judgement of their words, never a word
+     list, and a goodbye inside a request for the taf isn't one. Nothing held is sent, and a run at work goes on.
+   - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
+     `interrupt_response` is off): road noise, a passenger or the radio would. The voice judges from their own words
+     whether they asked it to stop talking or skip, in any language, and calls `skip` (a car call's tool only), which
+     stops what it was saying (`voice:skip`). CarPlay's stop button stays the sure path. A car call starts only from a
+     phone the app reports unlocked once since it connected to the car (`car_locked`).
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
      ends as `credits`.

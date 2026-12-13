@@ -16,7 +16,7 @@ afterEach(() => vi.useRealTimers());
  * holdLines: a line the voice is asked to say gets no response from Voice Live until the test plays one. Otherwise
  * each line is created and done at once, as Voice Live answers it.
  */
-function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceResult[]; holdLines?: boolean } = {}) {
+function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceResult[]; holdLines?: boolean; car?: boolean } = {}) {
   const voice: LiveEvent[] = [];
   const app: ToApp[] = [];
   const audio: Buffer[] = [];
@@ -28,7 +28,7 @@ function harness(opts: { run?: (words: string) => TafEvent[]; results?: VoiceRes
   let lineN = 0;
   const call: VoiceCall = new VoiceCall({
     lang: "en-GB",
-    car: false,
+    car: opts.car ?? false,
     toVoice: (ev) => {
       voice.push(ev);
       if (ev.type !== "response.create" || opts.holdLines) return;
@@ -1249,4 +1249,53 @@ test("in every voice language: the echo is dropped, the person's words kept and 
     assert.ok(!t.app.some((m) => m.type === "words" && m.text.includes(voiceLine)), lang);
   }
   assert.ok(unmarked <= 2, `${unmarked} languages without sentence marks`);
+});
+
+test("end_call: the voice says goodbye and the call ends after it, as a hang-up does, once", async () => {
+  const t = harness({ run: () => [] });
+  await t.call.start();
+  t.turn("That's all, thanks, bye");
+  t.tool("end_call");
+  assert.equal(t.toolOutputs().at(-1)!.status, "accepted");
+  assert.match(t.toolOutputs().at(-1)!.note, /goodbye/);
+  assert.ok(t.logs.includes("end:goodbye"));
+  t.tool("end_call");
+  await vi.advanceTimersByTimeAsync(3900);
+  assert.deepEqual(t.ended, []);
+  await vi.advanceTimersByTimeAsync(200);
+  assert.deepEqual(t.ended, ["hangup"]);
+  await vi.advanceTimersByTimeAsync(10000);
+  assert.deepEqual(t.ended, ["hangup"]);
+  // A call that ends another way first never ends again on the goodbye.
+  const u = harness({ run: () => [] });
+  await u.call.start();
+  u.tool("end_call");
+  u.call.close();
+  await vi.advanceTimersByTimeAsync(5000);
+  assert.deepEqual(u.ended, []);
+});
+
+test("in the car, speech alone doesn't cut the voice off; skip does, and only in the car", async () => {
+  const car = harness({ run: () => [], car: true });
+  await car.call.start();
+  car.call.onHeard({ kind: "response_created", response: "resp_a" });
+  car.call.onHeard({ kind: "audio", response: "resp_a", pcm: Buffer.alloc(48 * 2000) });
+  car.call.onHeard({ kind: "speech_started" });
+  assert.ok(!car.app.some((m) => m.type === "flush"));
+  assert.ok(!car.voice.some((e) => e.type === "response.cancel"));
+  car.tool("skip");
+  assert.equal(car.toolOutputs().at(-1)!.status, "stopped");
+  assert.ok(car.app.some((m) => m.type === "flush"));
+  assert.ok(car.voice.some((e) => e.type === "response.cancel"));
+  assert.ok(car.logs.includes("voice:skip"));
+  // Off the road, speech stops the voice as before, and skip isn't a tool of the call.
+  const home = harness({ run: () => [] });
+  await home.call.start();
+  home.call.onHeard({ kind: "response_created", response: "resp_b" });
+  home.call.onHeard({ kind: "audio", response: "resp_b", pcm: Buffer.alloc(48 * 2000) });
+  home.call.onHeard({ kind: "speech_started" });
+  assert.ok(home.app.some((m) => m.type === "flush"));
+  home.tool("skip");
+  assert.equal(home.toolOutputs().at(-1)!.status, "not_sent");
+  assert.ok(!home.logs.includes("voice:skip"));
 });
