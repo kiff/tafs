@@ -1,6 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { playwright, start, newRun } from "./harness.mjs";
+import { playwright, start, newRun, tabAt } from "./harness.mjs";
 
 const skip = !playwright;
 let h;
@@ -80,6 +80,12 @@ function answer(u) {
       return page("Live join", liveJoinGet, keyOpenScript);
     case "/key-submit":
       return page("Live join", liveJoin, keySubmitScript);
+    case "/key-submit-raw-get":
+      return page("Live join", liveJoinGet, keyRawScript);
+    case "/key-submit-raw-frame":
+      return page("Live join", liveJoinFrame, keyRawScript);
+    case "/key-submit-raw-base":
+      return page("Live join", liveJoinBase, keyRawScript);
     case "/key-submit-raw":
       return page("Live join", liveJoin, keyRawScript);
     case "/gift-wrap":
@@ -383,6 +389,13 @@ const liveJoin = `<h1>Live join</h1><form method="post" action="/livejoined">
   <label for="le">Your email</label><input id="le" name="email" type="email">
   <button id="lb" type="submit" disabled>Join</button></form>`;
 const liveJoinGet = liveJoin.replace('method="post"', 'method="get"');
+const liveJoinFrame =
+  liveJoin.replace('method="post"', 'method="post" target="sink"') +
+  '<iframe name="sink" title="sink"></iframe>';
+const liveJoinBase =
+  '<base target="sink">' +
+  liveJoin +
+  '<iframe name="sink" title="sink"></iframe>';
 const liveScript = `<script>document.getElementById("le").addEventListener("input", (e) => {
   document.getElementById("lb").disabled = !e.target.value.includes("."); });</script>`;
 const shrink = `<h1>Ask us</h1><form method="get" action="/ask">
@@ -542,40 +555,60 @@ for (const [name, path, how] of [
 
 // A page that sends its form with `form.submit()` in its own Enter key listener fires no submit event, and its navigation starts
 // after the step has answered: it is stopped then, so nothing goes, and the step answers what went out, which is nothing.
-for (const press of [false, true]) {
-  test(
-    `a ${press ? "pressed" : "typed"} Enter on a field whose page sends the form with form.submit() in its own Enter key listener sends nothing`,
-    { skip },
-    async () => {
-      const name = "key-raw" + (press ? "-press" : "");
-      let p, r;
-      if (press) {
-        const run = newRun(name);
-        asked.length = 0;
-        p = await open(run, "/key-submit-raw");
-        const f = the(p, "Your email", "fields");
-        r = await act(run, p, {
-          kind: "press",
-          ref: f.ref,
-          label: f.label,
-          value: "Enter",
-          submits: true,
-        });
-      } else
-        ({ p, r } = await typedEnter(
-          name,
-          "/key-submit-raw",
-          "Your email",
-          "ana@shop.test",
-        ));
-      assert.equal(the(p, "Your email", "fields").form, undefined);
-      await wait(1500);
-      assert.deepEqual(
-        got("/livejoined"),
-        [],
-        "the page's form.submit() went out unheld",
-      );
-      if (r.ok) assert.match(r.page.url, /\/key-submit-raw$/);
-    },
-  );
+for (const [form, path] of [
+  ["POST", "/key-submit-raw"],
+  ["GET", "/key-submit-raw-get"],
+  ["POST into an iframe", "/key-submit-raw-frame"],
+  ["POST into an iframe by <base target>", "/key-submit-raw-base"],
+]) {
+  for (const press of [false, true]) {
+    test(
+      `a ${press ? "pressed" : "typed"} Enter on a field whose page sends its ${form} form with form.submit() in its own Enter key listener sends nothing`,
+      { skip },
+      async () => {
+        const name =
+          "key-raw" + path.replace(/\W/g, "") + (press ? "-press" : "");
+        let p, r;
+        if (press) {
+          const run = newRun(name);
+          asked.length = 0;
+          p = await open(run, path);
+          const f = the(p, "Your email", "fields");
+          r = await act(run, p, {
+            kind: "press",
+            ref: f.ref,
+            label: f.label,
+            value: "Enter",
+            submits: true,
+          });
+        } else
+          ({ p, r } = await typedEnter(
+            name,
+            path,
+            "Your email",
+            "ana@shop.test",
+          ));
+        assert.equal(the(p, "Your email", "fields").form, undefined);
+        await wait(1500);
+        // The page's own aim is set back as the step ends.
+        const tab = tabAt(h, h.sites.url("shop.test", path));
+        if (tab)
+          assert.equal(
+            await tab.evaluate(() => document.forms[0].getAttribute("target")),
+            path.endsWith("-frame") ? "sink" : null,
+          );
+        else assert.fail("the run's tab isn't at " + path);
+        assert.deepEqual(
+          got("/livejoined"),
+          [],
+          "the page's form.submit() went out unheld",
+        );
+        if (r.ok)
+          assert.match(
+            r.page.url,
+            new RegExp(path.replace(/\//g, "\\/") + "$"),
+          );
+      },
+    );
+  }
 }

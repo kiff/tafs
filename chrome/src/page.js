@@ -1371,14 +1371,21 @@
       state.stopped = true;
     };
     // A form the page sends with its own `form.submit()` fires no submit event, and its navigation starts only after the step has
-    // answered: that navigation, with the form's entries, is stopped here, until the next step starts (`quietSendDone`) or a
-    // second has passed. The step's answer is then what went out: nothing.
+    // answered: every navigation of this page then (a GET's carries no formData, a POST's does) is stopped here, until the next
+    // step starts (`quietSendDone`) or a second has passed. A form aimed at another frame or window (its `target`, or the page's
+    // `<base target>`) navigates that one, whose navigations this page can't see: while the step types and presses Enter, every
+    // form here is aimed at this page, and set back as the step ends. The step's answer is then what went out: nothing.
     const stopSent = (e) => {
-      if (!e.formData || !e.cancelable) return;
+      if (!e.cancelable) return;
       e.preventDefault();
       state.stopped = true;
     };
     const nav = typeof navigation === "object" && navigation ? navigation : null;
+    const aimed = [];
+    for (const f of Array.from(document.forms)) {
+      aimed.push([f, f.getAttribute("target")]);
+      f.setAttribute("target", "_self");
+    }
     window.addEventListener("submit", stopAll, true);
     if (nav) nav.addEventListener("navigate", stopSent);
     if (quietSendDone) quietSendDone();
@@ -1390,6 +1397,10 @@
     };
     state.stop = () => {
       window.removeEventListener("submit", stopAll, true);
+      for (const [f, target] of aimed) {
+        if (target === null) f.removeAttribute("target");
+        else f.setAttribute("target", target);
+      }
       quietSendDone = done;
       timer = setTimeout(done, 1000);
     };

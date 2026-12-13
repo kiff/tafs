@@ -476,8 +476,11 @@ error = {code, detail?}      // detail never carries page text
     Enter (it opens a disabled button as the text is typed, or drops a field), so that Enter there would now send, nothing is
     pressed and the step is refused (`form_mismatch`). While such a step types and presses Enter, every submit on the page is
     stopped, whoever makes it: one the page's own Enter key listener makes (it opens Join, or calls `requestSubmit`) is
-    refused the same way, and a form the page sends with its own `form.submit()`, which fires no submit event, has its
-    navigation stopped until the next step starts (a second at most), so nothing goes and the step answers what went out.
+    refused the same way. A form the page sends with its own `form.submit()` fires no submit event: every navigation of the
+    page is stopped until the next step starts (a second at most), a GET's as a POST's, and while the step types and presses
+    Enter every form on the page is aimed at the page itself (its own `target` or the page's `<base target>` set back as the
+    step ends), so one aimed at an iframe or another window is stopped too. Nothing goes, and the step answers what went out.
+    A page's own script that sends by other means (a `fetch`, or a later timer) is the page's, as any of its requests.
     `Enter` on a checkout or payment page, in a form that takes a card
     or whose default button places an order (the browser's: the first control in page order that sends that form, an image
     button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
