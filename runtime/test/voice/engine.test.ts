@@ -1330,4 +1330,23 @@ test("a goodbye releases nothing: held words stay held, and a request in its sen
   u.call.close();
   await vi.advanceTimersByTimeAsync(10000);
   assert.deepEqual(u.sent, []);
+  // A window already open, its words final and its 2.5 s running, then goodbye: it's cancelled at once, and nothing
+  // goes at 2.5 s, before the goodbye's end.
+  const v = harness({ run: () => [] });
+  await v.call.start();
+  v.turn("Send the invoice to Ana");
+  v.tool("send_to_taf", { request: "send the invoice to Ana" });
+  await vi.advanceTimersByTimeAsync(10);
+  assert.equal(v.toolOutputs().at(-1)!.status, "accepted");
+  assert.ok(v.app.some((m) => m.type === "state" && m.state === "sending"));
+  v.tool("end_call");
+  assert.ok(v.logs.includes("window:cancelled:goodbye"));
+  await vi.advanceTimersByTimeAsync(2600);
+  assert.deepEqual(v.sent, []);
+  assert.deepEqual(v.ended, []);
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.deepEqual(v.ended, ["hangup"]);
+  v.call.close();
+  await vi.advanceTimersByTimeAsync(10000);
+  assert.deepEqual(v.sent, []);
 });
