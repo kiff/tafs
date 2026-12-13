@@ -463,6 +463,22 @@ test("an app that sends nothing after its hello (muted at once) is counted from 
   await until(() => r.logs.some((l) => l.event === "ended"));
 });
 
+test("a call whose voice opens late (its hello long before the open) is counted from the open, as the relay pings at the open", async () => {
+  // Voice Live takes 700 ms to open, more than a check and a half (300 ms) after the hello: without the ping at the open,
+  // the app would last be heard at its hello, and the first check would count it from before the open (0 s).
+  const late = fakeVoice();
+  const r = await relay({
+    openVoice: async (url, token, on) => { await new Promise((ok) => setTimeout(ok, 700)); return late.open(url, token, on); },
+    timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 200 },
+  });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.filter((c) => c.path.endsWith("/check")).length >= 2, 4000);
+  const checked = r.apis.calls.filter((c) => c.path.endsWith("/check")).map((c) => Number(c.body.seconds));
+  assert.ok(checked[0]! >= 1, `the first check counted ${checked[0]} s`);
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+});
+
 test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
   const pcm = Buffer.alloc(MAX_AUDIO * 2 + 6, 0);
   for (let i = 0; i < pcm.length; i++) pcm[i] = i % 251;
