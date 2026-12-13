@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">Di.</string>
     <string name="calendar_weekday_wed">Mi.</string>
     <string name="calendar_yesterday_date">Gestern · %1$s</string>
+    <string name="car_allow_voice_first">Tippe zuerst auf deinem Handy auf „Stimme erlauben“, dann sprich hier.</string>
     <string name="car_approve_on_phone">%1$s wartet auf dich: %2$s. Gib es auf deinem Handy frei, sobald du geparkt hast.</string>
     <string name="car_call">Sprechen</string>
+    <string name="car_cant_take_calls">Dieser taf kann noch keine Anrufe annehmen.</string>
     <string name="car_doing">Tut gerade</string>
     <string name="car_kind_access">eine Zugriffsänderung</string>
     <string name="car_kind_cancellation">eine Kündigung</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Jetzt</string>
     <string name="car_say_bye">Sag Tschüss, um das Gespräch zu beenden.</string>
     <string name="car_say_stop_skip">Bitte es mit deinen eigenen Worten, aufzuhören oder weiterzumachen.</string>
+    <string name="car_talk_off">„Sprich mit deinen tafs“ ist aus. Schalte es auf deinem Handy unter „Konto“ ein.</string>
     <string name="car_talked_lately">Zuletzt gesprochen</string>
     <string name="car_unlock_once">Entsperre dein Handy einmal, um mit deinen tafs zu sprechen.</string>
     <string name="car_your_tafs">Deine tafs</string>

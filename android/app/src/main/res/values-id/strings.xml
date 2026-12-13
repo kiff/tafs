@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">Sel</string>
     <string name="calendar_weekday_wed">Rab</string>
     <string name="calendar_yesterday_date">Kemarin · %1$s</string>
+    <string name="car_allow_voice_first">Ketuk “Izinkan suara” di ponsel Anda dulu, lalu bicara di sini.</string>
     <string name="car_approve_on_phone">%1$s menunggu Anda: %2$s. Setujui di ponsel Anda setelah parkir.</string>
     <string name="car_call">Bicara</string>
+    <string name="car_cant_take_calls">Taf ini belum bisa menerima panggilan.</string>
     <string name="car_doing">Sedang</string>
     <string name="car_kind_access">perubahan akses</string>
     <string name="car_kind_cancellation">pembatalan</string>
@@ -429,6 +431,7 @@
     <string name="car_now">Sekarang</string>
     <string name="car_say_bye">Ucapkan selamat tinggal untuk mengakhiri panggilan.</string>
     <string name="car_say_stop_skip">Minta ia berhenti atau lanjut, dengan kata-kata Anda sendiri.</string>
+    <string name="car_talk_off">“Bicara dengan tafs Anda” nonaktif. Aktifkan di “Akun” pada ponsel Anda.</string>
     <string name="car_talked_lately">Baru diajak bicara</string>
     <string name="car_unlock_once">Buka kunci ponsel Anda sekali untuk bicara dengan tafs Anda.</string>
     <string name="car_your_tafs">tafs Anda</string>

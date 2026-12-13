@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">火</string>
     <string name="calendar_weekday_wed">水</string>
     <string name="calendar_yesterday_date">昨日・%1$s</string>
+    <string name="car_allow_voice_first">まずスマートフォンで「音声を許可」をタップしてから、ここで話してください。</string>
     <string name="car_approve_on_phone">%1$sがあなたを待っています：%2$s。駐車してからスマートフォンで承認してください。</string>
     <string name="car_call">話す</string>
+    <string name="car_cant_take_calls">このtafはまだ通話を受けられません。</string>
     <string name="car_doing">実行中</string>
     <string name="car_kind_access">アクセス権の変更</string>
     <string name="car_kind_cancellation">解約</string>
@@ -429,6 +431,7 @@
     <string name="car_now">今</string>
     <string name="car_say_bye">通話を終えるには、さよならと言ってください。</string>
     <string name="car_say_stop_skip">止めるか先に進むよう、自分の言葉で伝えてください。</string>
+    <string name="car_talk_off">「tafsと話す」がオフです。スマートフォンの「アカウント」でオンにしてください。</string>
     <string name="car_talked_lately">最近話した</string>
     <string name="car_unlock_once">tafsと話すには、スマートフォンのロックを一度解除してください。</string>
     <string name="car_your_tafs">あなたのtafs</string>

@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">вто</string>
     <string name="calendar_weekday_wed">сре</string>
     <string name="calendar_yesterday_date">Вчера · %1$s</string>
+    <string name="car_allow_voice_first">Прво допри „Дозволи глас“ на телефонот, па зборувај тука.</string>
     <string name="car_approve_on_phone">%1$s те чека: %2$s. Одобри го на телефонот откако ќе паркираш.</string>
     <string name="car_call">Зборувај</string>
+    <string name="car_cant_take_calls">Овој taf сè уште не може да прима повици.</string>
     <string name="car_doing">Прави</string>
     <string name="car_kind_access">промена на пристапот</string>
     <string name="car_kind_cancellation">откажување</string>
@@ -439,6 +441,7 @@
     <string name="car_now">Сега</string>
     <string name="car_say_bye">Кажи збогум за да го завршиш повикот.</string>
     <string name="car_say_stop_skip">Со свои зборови замоли го да запре или да продолжи понатаму.</string>
+    <string name="car_talk_off">„Зборувај со твоите tafови“ е исклучено. Вклучи го на телефонот во „Сметка“.</string>
     <string name="car_talked_lately">Неодамнешни разговори</string>
     <string name="car_unlock_once">Отклучи го телефонот еднаш за да зборуваш со твоите tafs.</string>
     <string name="car_your_tafs">Твоите tafови</string>

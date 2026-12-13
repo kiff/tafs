@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">អង្គារ</string>
     <string name="calendar_weekday_wed">ពុធ</string>
     <string name="calendar_yesterday_date">ម្សិលមិញ · %1$s</string>
+    <string name="car_allow_voice_first">ចុច «អនុញ្ញាតសំឡេង» នៅលើទូរសព្ទរបស់អ្នកជាមុនសិន រួចនិយាយនៅទីនេះ។</string>
     <string name="car_approve_on_phone">%1$s កំពុងរង់ចាំអ្នក៖ %2$s។ អនុម័តវានៅលើទូរសព្ទរបស់អ្នក ពេលអ្នកចតឡានរួច។</string>
     <string name="car_call">និយាយ</string>
+    <string name="car_cant_take_calls">taf នេះមិនទាន់អាចទទួលការហៅបានទេ។</string>
     <string name="car_doing">កំពុងធ្វើ</string>
     <string name="car_kind_access">ការផ្លាស់ប្តូរសិទ្ធិចូលប្រើ</string>
     <string name="car_kind_cancellation">ការលុបចោល</string>
@@ -429,6 +431,7 @@
     <string name="car_now">ឥឡូវ</string>
     <string name="car_say_bye">និយាយលាដើម្បីបញ្ចប់ការហៅ។</string>
     <string name="car_say_stop_skip">សុំឱ្យវាឈប់ ឬបន្តទៅមុខ ដោយពាក្យរបស់អ្នកផ្ទាល់។</string>
+    <string name="car_talk_off">«និយាយជាមួយ taf របស់អ្នក» ត្រូវបានបិទ។ សូមបើកវានៅក្នុង «គណនី» លើទូរសព្ទរបស់អ្នក។</string>
     <string name="car_talked_lately">បាននិយាយថ្មីៗ</string>
     <string name="car_unlock_once">ដោះសោទូរសព្ទរបស់អ្នកម្ដង ដើម្បីនិយាយជាមួយ tafs របស់អ្នក។</string>
     <string name="car_your_tafs">taf របស់អ្នក</string>

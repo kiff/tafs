@@ -1,6 +1,8 @@
 {
+  "car.allow_voice_first": "Tik eerst op je telefoon op ‘Stem toestaan’ en praat dan hier.",
   "car.approve_on_phone": "{taf} wacht op je: {kind}. Keur het goed op je telefoon zodra je geparkeerd staat.",
   "car.call": "Praten",
+  "car.cant_take_calls": "Dit taf kan nog geen gesprekken aannemen.",
   "car.doing": "Bezig met",
   "car.kind_access": "een toegangswijziging",
   "car.kind_cancellation": "een opzegging",
@@ -16,6 +18,7 @@
   "car.now": "Nu",
   "car.say_bye": "Zeg doei om het gesprek te beëindigen.",
   "car.say_stop_skip": "Vraag het te stoppen of verder te gaan, in je eigen woorden.",
+  "car.talk_off": "‘Praat met je tafs’ staat uit. Zet het aan bij ‘Account’ op je telefoon.",
   "car.talked_lately": "Onlangs gesproken",
   "car.unlock_once": "Ontgrendel je telefoon één keer om met je tafs te praten.",
   "car.your_tafs": "Je tafs"

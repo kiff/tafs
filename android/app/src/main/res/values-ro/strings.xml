@@ -432,8 +432,10 @@
     <string name="calendar_weekday_tue">Mar</string>
     <string name="calendar_weekday_wed">Mie</string>
     <string name="calendar_yesterday_date">Ieri · %1$s</string>
+    <string name="car_allow_voice_first">Mai întâi atingeți „Permiteți vocea” pe telefon, apoi vorbiți aici.</string>
     <string name="car_approve_on_phone">%1$s vă așteaptă: %2$s. Aprobați pe telefon după ce ați parcat.</string>
     <string name="car_call">Vorbiți</string>
+    <string name="car_cant_take_calls">Acest taf nu poate primi încă apeluri.</string>
     <string name="car_doing">Face</string>
     <string name="car_kind_access">o modificare a accesului</string>
     <string name="car_kind_cancellation">o anulare</string>
@@ -449,6 +451,7 @@
     <string name="car_now">Acum</string>
     <string name="car_say_bye">Spuneți la revedere pentru a încheia apelul.</string>
     <string name="car_say_stop_skip">Cereți-i, cu propriile cuvinte, să se oprească sau să treacă mai departe.</string>
+    <string name="car_talk_off">„Vorbiți cu tafurile dvs.” este dezactivat. Activați-l în „Cont” pe telefon.</string>
     <string name="car_talked_lately">Recent</string>
     <string name="car_unlock_once">Deblocați telefonul o dată pentru a vorbi cu tafs-urile dvs.</string>
     <string name="car_your_tafs">Tafurile dvs.</string>

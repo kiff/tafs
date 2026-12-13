@@ -422,8 +422,10 @@
     <string name="calendar_weekday_tue">სამ</string>
     <string name="calendar_weekday_wed">ოთხ</string>
     <string name="calendar_yesterday_date">გუშინ · %1$s</string>
+    <string name="car_allow_voice_first">ჯერ ტელეფონზე შეეხეთ „ხმის დაშვებას“, შემდეგ ისაუბრეთ აქ.</string>
     <string name="car_approve_on_phone">%1$s გელოდებათ: %2$s. დაადასტურეთ ტელეფონში, როცა გააჩერებთ მანქანას.</string>
     <string name="car_call">საუბარი</string>
+    <string name="car_cant_take_calls">ამ taf-ს ჯერ ზარების მიღება არ შეუძლია.</string>
     <string name="car_doing">აკეთებს</string>
     <string name="car_kind_access">წვდომის ცვლილება</string>
     <string name="car_kind_cancellation">გაუქმება</string>
@@ -439,6 +441,7 @@
     <string name="car_now">ახლა</string>
     <string name="car_say_bye">ზარის დასასრულებლად დაემშვიდობეთ.</string>
     <string name="car_say_stop_skip">საკუთარი სიტყვებით სთხოვეთ, შეჩერდეს ან გააგრძელოს.</string>
+    <string name="car_talk_off">„ესაუბრეთ თქვენს taf-ებს“ გამორთულია. ჩართეთ ის ტელეფონზე, „ანგარიშში“.</string>
     <string name="car_talked_lately">ბოლოს ნასაუბრები</string>
     <string name="car_unlock_once">თქვენს tafs-თან სასაუბროდ ერთხელ განბლოკეთ ტელეფონი.</string>
     <string name="car_your_tafs">თქვენი taf-ები</string>

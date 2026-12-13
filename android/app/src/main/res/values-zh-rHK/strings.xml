@@ -412,8 +412,10 @@
     <string name="calendar_weekday_tue">週二</string>
     <string name="calendar_weekday_wed">週三</string>
     <string name="calendar_yesterday_date">昨天 · %1$s</string>
+    <string name="car_allow_voice_first">請先在手機上點一下「允許語音」，再在這裡說話。</string>
     <string name="car_approve_on_phone">%1$s 正在等您：%2$s。停好車後請在手機上核准。</string>
     <string name="car_call">說話</string>
+    <string name="car_cant_take_calls">這個 taf 還無法接聽通話。</string>
     <string name="car_doing">正在進行</string>
     <string name="car_kind_access">存取權變更</string>
     <string name="car_kind_cancellation">取消</string>
@@ -429,6 +431,7 @@
     <string name="car_now">現在</string>
     <string name="car_say_bye">說再見即可結束通話。</string>
     <string name="car_say_stop_skip">用您自己的話請它停下或繼續。</string>
+    <string name="car_talk_off">「和您的 taf 說話」已關閉。請在手機的「帳號」中開啟。</string>
     <string name="car_talked_lately">最近說過話</string>
     <string name="car_unlock_once">請將手機解鎖一次，即可與您的 tafs 說話。</string>
     <string name="car_your_tafs">您的 taf</string>
