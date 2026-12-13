@@ -382,5 +382,9 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertNil(failed.file)
         XCTAssertEqual(failed.why, Words.Error.ours)
         XCTAssertEqual(asked, [], "the earlier read's link is never fetched")
+        // Offline at the tap: it didn't reach the server, as the start says, never "on our side".
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.notConnectedToInternet)), Words.Error.offline)
+        XCTAssertEqual(AppModel.exportTapWords(URLError(.timedOut)), Words.Error.ours)
+        XCTAssertEqual(AppModel.exportTapWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
     }
 }

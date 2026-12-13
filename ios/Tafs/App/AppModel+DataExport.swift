@@ -44,6 +44,14 @@ extension AppModel {
         }
     }
 
+    /// What Save or Share says when the read at its tap fails: a refusal's words; offline where nothing was sent (as the start
+    /// says it); anything else on our side (`error.ours`, as Linux, Windows and Android).
+    static func exportTapWords(_ error: Error) -> String {
+        if let refused = exportReadRefused(error) { return refused }
+        if let e = error as? URLError, exportNeverSent.contains(e.code) { return Words.Error.offline }
+        return Words.Error.ours
+    }
+
     /// A state read tafs cloud refused for the session or the right: its words, else the plain ones for 401 and 403.
     /// Anything else (no connection, a timeout, a server error) is nil: the row keeps what it showed and reads again.
     static func exportReadRefused(_ error: Error) -> String? {
@@ -119,7 +127,7 @@ extension AppModel {
             fresh = try await cloud.dataExport()
         } catch {
             guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
-            return (nil, Self.exportReadRefused(error) ?? Words.Error.ours)
+            return (nil, Self.exportTapWords(error))
         }
         guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
         dataExportOn = fresh != nil
