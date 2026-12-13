@@ -26,16 +26,29 @@ extension AppModel {
     /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).
     var exportsAccount: Bool { Self.allows(kiffAccount?.capabilities, "account.export") }
 
-    /// Reads the state. A failed read keeps what was shown.
-    func loadDataExport() async {
-        guard mode == .kiff else { return }
+    /// Reads the state. A failed read keeps what was shown; a session tafs cloud refused (401, 403) also gives its why, as
+    /// Linux and Windows say it under the row.
+    @discardableResult
+    func loadDataExport() async -> String? {
+        guard mode == .kiff else { return nil }
         let gen = accountGeneration
         do {
             let read = try await cloud.dataExport()
-            guard gen == accountGeneration else { return }
+            guard gen == accountGeneration else { return nil }
             dataExportOn = read != nil
             dataExport = read
-        } catch {}
+            return nil
+        } catch {
+            guard gen == accountGeneration, let refused = Self.exportReadRefused(error) else { return nil }
+            return refused
+        }
+    }
+
+    /// A state read tafs cloud refused for the session or the right: its words, else the plain ones for 401 and 403.
+    /// Anything else (no connection, a timeout, a server error) is nil: the row keeps what it showed and reads again.
+    static func exportReadRefused(_ error: Error) -> String? {
+        guard let refused = error as? TafsCloud.CloudError, [401, 403].contains(refused.status) else { return nil }
+        return refused.words ?? PlainError.words(status: refused.status)
     }
 
     /// The tap: planque's proofs signed by the device key (none if planque can't be signed for; the zip says so), then
@@ -84,13 +97,15 @@ extension AppModel {
         return Words.Export.downloadFailed
     }
 
-    /// While the row shows a preparing download, it's read again every few seconds until it's ready or failed.
-    func followDataExport() async {
+    /// While the row shows a preparing download, it's read again every few seconds until it's ready or failed. A read
+    /// tafs cloud refused stops it, with the why for the row: the session is gone, so reading again with it says nothing.
+    func followDataExport() async -> String? {
         while dataExport?.status == .preparing, !Task.isCancelled {
             try? await Task.sleep(nanoseconds: Self.dataExportPoll)
-            guard !Task.isCancelled else { return }
-            await loadDataExport()
+            guard !Task.isCancelled else { return nil }
+            if let why = await loadDataExport() { return why }
         }
+        return nil
     }
 
     /// The zip as a file for Save or Share: a fresh link read first (each lasts a minute), then downloaded to a

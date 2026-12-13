@@ -1,0 +1,1 @@
+- A money taf's Cards, and the item Cards, are compared on their terms again when KIFF marks each drafted grant with its tool's class, floor, kind mark and app: tafs cloud read those marks as terms and refused every money draft KIFF showed, the Cards it prescribed included.

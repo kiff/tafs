@@ -68,6 +68,12 @@ final class YourStepTests: XCTestCase {
         // Needs you says where it was asked; Done there goes back to it, and the chat's own card doesn't move.
         let card = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/YourStepCard.swift"), encoding: .utf8)
         XCTAssertTrue(card.contains("if !step.session.isEmpty {\n                        Text(Words.NeedsYou.askedInChat(taf: name))"))
+        // In the mockup's look (design/approve-back-to-chat-mockup, frames 1 and 3), as the Mac's: "Asked in" in its blue,
+        // the pill in its amber with its text on it.
+        XCTAssertTrue(card.contains("Text(Words.NeedsYou.askedInChat(taf: name)).scaledFont(12).foregroundColor(Theme.blue)"))
+        let pill = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/MoreNeedYouPill.swift"), encoding: .utf8)
+        XCTAssertTrue(pill.contains(".scaledFont(13, weight: .bold).foregroundColor(Theme.onFill)"))
+        XCTAssertTrue(pill.contains(".background(Capsule().fill(Theme.amberText))"))
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("if done, tafID == nil, let t = step.taf, !step.session.isEmpty {"))
         // After every approval (the owner's yes): Extra room too, and Allow from now on when the call goes with it.

@@ -466,6 +466,19 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(moneyCardsOff([stripe], roundTrip, agreed, AGENT)).toBeUndefined();
   });
 
+  it("the Cards a refusal prescribes pass as KIFF shows them today, with each grant's class, floor, kind mark and app", () => {
+    const kiffMarks = (c: MoneyCard) => {
+      const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
+      return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe", kind_unknown: true })) };
+    };
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT)).toBeUndefined();
+    // Only the marks are set aside: a term beside them, an opening or a kind on the money grant, still differs.
+    for (const term of [{ opens: [{ class: "money" }] }, { kind: "irreversible" }]) {
+      const cards = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, ...term })) }));
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT), JSON.stringify(term)).toMatchObject({ action: "create_refund" });
+    }
+  });
+
   it("a revision's Card, shown beside the one it revises, passes on its own terms", () => {
     const [first, second] = built();
     const revision = { ...shown(first!), revises: first!.id, unchanged: true, current: shown({ ...first!, aggregates: [{ quantity: "sum(amount)", limit: 1, window: "calendar_day" }] }) };

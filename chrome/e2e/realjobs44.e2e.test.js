@@ -58,7 +58,7 @@ const paths = {
     "Sizes",
     picker("Small"),
     moves(
-      `fetch("https://other.test/save", { method: "POST", body: size, mode: "no-cors" });`,
+      `fetch("https://other.test:" + location.port + "/save", { method: "POST", body: size, mode: "no-cors" });`,
     ),
   ),
   "/picker-beacon": page(

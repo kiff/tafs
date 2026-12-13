@@ -768,8 +768,12 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
  * them set aside, every money draft read from KIFF has a field the allowlist doesn't name, and is refused whatever it
  * holds, the Cards the refusal prescribes included.
  */
-const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged"];
-const KIFF_SHOWN_ON_GRANT = ["title"];
+// On a grant, KIFF also writes its tool's class and the lowest kind a Card may sign for it (tool_class, kind_floor),
+// whether review says what it does and its app (kind_known, app), and whether no rule knows it (kind_unknown); on a
+// Card that lowers a kind, the digest of the lines that say so (kinds_said). Each is for the apps to draw, read only:
+// read as terms, they made every money draft KIFF showed differ from the Cards its refusal prescribes.
+const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
+const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown"];
 const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
