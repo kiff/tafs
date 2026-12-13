@@ -47,6 +47,10 @@ fun ToolKindsSection(
   var open by rememberSaveable { mutableStateOf<String?>(null) }
   Column(Modifier.padding(top = 6.dp).testTag("approval.kinds"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Eyebrow(Words.Taf.App.whatItMayDo)
+    // How many tools KIFF says it doesn't know, before the groups, as iOS draws it.
+    rows.count { it.notKnown }.takeIf { it > 0 }?.let { n ->
+      Text("? " + Words.MayDo.Kind.unknownCount(n), style = scaled(13, FontWeight.Medium, Theme.amberText), modifier = Modifier.testTag("kinds.unknownCount"))
+    }
     // Grouped by the drafted kind: a tool the person says only reads stays where KIFF put it, with its mark, never under "Reads ·
     // always allowed" (it runs on its own only within the Card's count).
     ToolKinds.groups(rows).forEach { (kind, these) ->

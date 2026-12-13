@@ -109,6 +109,8 @@ class ToolKindsTest {
     assertTrue(section.contains("ToolKinds.groups(rows).forEach"))
     assertTrue("never grouped by the pick", !section.contains("groups(shown)") && !section.contains("withPicks"))
     assertTrue("no check mark on the person's word", !section.contains("\"✓ \" + Words.MayDo.Kind.youSaidReads"))
+    // The count of tools KIFF doesn't know, from the same rule as each row's mark.
+    assertTrue(section.contains("rows.count { it.notKnown }.takeIf { it > 0 }?.let { n ->"))
     val v1 = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "3")
     assertEquals("d1@3", ToolKinds.pickKey(v1))
     assertTrue(ToolKinds.pickKey(v1) != ToolKinds.pickKey(v1.copy(version = "4")))
