@@ -147,6 +147,37 @@ class AsksModelTest {
     assertNull(m.askFrames.value["ask_3"])
   }
 
+  /**
+   * The phone signs the stored body, so it draws a frame only when the body asks for nothing the frame doesn't show: a confirm
+   * naming another version of the draft, or adding `as` or `hold`; a switch with `stop_blocking` or `redraft`; going live with
+   * `check`. Each offers Decline only.
+   */
+  @Test fun aBodyThatAsksForMoreThanTheFrameShowsGetsNoFrame() = runTest {
+    val m = model()
+    val draft = """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
+    val asks = listOf(
+      ask("later", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v4"}"""),
+      ask("trial", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","as":"trial"}"""),
+      ask("hold", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","hold":"h_1"}"""),
+      ask("stops", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"stop_blocking":true}"""),
+      ask("redraft", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"redraft":true}"""),
+      ask("check", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/live", """{"check":{"name":"orders"}}"""),
+      ask("plain", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{"stop_blocking":false}"""),
+      ask("same", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}"""),
+    )
+    transport.answer(asksRead, 200, asksJson(*asks.toTypedArray()))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, draft)
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"}]}""")
+    m.loadAsks()
+    assertEquals(setOf("plain", "same"), m.askFrames.value.keys)
+    for (id in listOf("later", "trial", "hold", "stops", "redraft", "check")) {
+      assertFalse(id, m.approveAsk(m.asks.value.first { it.id == id }, "x"))
+    }
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/dr_7/confirm").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/3/switch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/3/live").isEmpty())
+  }
+
   @Test fun decliningIsSignedAndReadsAgain() = runTest {
     val m = model()
     val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")

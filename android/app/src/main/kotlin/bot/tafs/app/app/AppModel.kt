@@ -5624,9 +5624,18 @@ class AppModel(
     return try {
       when (act) {
         bot.tafs.app.kiff.AskAct.NewCard -> kiff.previewCard(ask.body.toByteArray()).takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
-        is bot.tafs.app.kiff.AskAct.ConfirmDraft -> kiff.draft(act.draft).takeIf { !it.cards.isNullOrEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Draft(it) }
-        is bot.tafs.app.kiff.AskAct.Switch -> versionFrame(act.taf, act.version)
-        is bot.tafs.app.kiff.AskAct.Live -> versionFrame(act.taf, act.version)
+        is bot.tafs.app.kiff.AskAct.ConfirmDraft -> {
+          // KIFF confirms the version the body names, and `as` or `hold` would install a trial or the version too: the body may
+          // name only the draft version that's drawn, and nothing more.
+          val fields = bot.tafs.app.kiff.Asks.bodyFields(ask) ?: return null
+          if (fields.keys.any { it != "version" }) return null
+          val named = (fields["version"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: return null
+          kiff.draft(act.draft).takeIf { !it.cards.isNullOrEmpty() && it.version == named }?.let { bot.tafs.app.kiff.AskFrame.Draft(it) }
+        }
+        // A switch's `stop_blocking` (stopping tasks that wait on the owner) or `redraft`, and going live's `check`, aren't drawn:
+        // a body that asks for any of them, or for anything else, gets no frame.
+        is bot.tafs.app.kiff.AskAct.Switch -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
+        is bot.tafs.app.kiff.AskAct.Live -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
         else -> null
       }
     } catch (e: CancellationException) {
@@ -5635,6 +5644,10 @@ class AppModel(
       null
     }
   }
+
+  /** The stored body asks for nothing beyond the act itself: every field absent, null or false. */
+  private fun asksOnlyDrawn(ask: bot.tafs.app.kiff.Ask): Boolean =
+    bot.tafs.app.kiff.Asks.bodyFields(ask)?.values?.all(bot.tafs.app.kiff.Asks::asksNothing) == true
 
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null

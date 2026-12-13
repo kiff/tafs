@@ -2262,7 +2262,9 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
   as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
   none when it keeps the taf's Cards. Extra room, going back and a trial have no frame here yet, and an ask whose frame
-  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it.
+  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
+  signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
+  `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.
 - **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,
   never in an approval window, with the ask's id in `Kiff-Ask` (`KiffClient.answerAsk`, `TafsCloud.answerAsk`). A new Card
   and extra room are signed by the approval key wherever they come from.

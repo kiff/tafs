@@ -136,5 +136,18 @@ object Asks {
 
   private val SEGMENT = Regex("[A-Za-z0-9._~-]{1,128}")
 
+  /**
+   * The stored body's fields, when it's a JSON object (an empty body reads as none); null when it isn't one. The phone signs
+   * these bytes, so a frame is drawn only when every field says what the frame shows ([AskFrame]).
+   */
+  fun bodyFields(ask: Ask): Map<String, kotlinx.serialization.json.JsonElement>? {
+    if (ask.body.isBlank()) return emptyMap()
+    return runCatching { kotlinx.serialization.json.Json.parseToJsonElement(ask.body) as? kotlinx.serialization.json.JsonObject }.getOrNull()
+  }
+
+  /** A field that asks for nothing: absent, null or false. */
+  fun asksNothing(value: kotlinx.serialization.json.JsonElement?): Boolean =
+    value == null || value is kotlinx.serialization.json.JsonNull || (value as? kotlinx.serialization.json.JsonPrimitive)?.content == "false"
+
   private fun hostOf(base: String): String? = runCatching { URI(base).host?.lowercase() }.getOrNull()
 }
