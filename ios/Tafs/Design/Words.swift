@@ -1915,6 +1915,8 @@ enum Words {
     enum Commerce {
         /// Approve on your phone
         static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        /// Ask about it
+        static var askAboutIt: String { Words.line("commerce.ask_about_it") }
         enum Compare {
             /// Delivery
             static var delivery: String { Words.line("commerce.compare.delivery") }
@@ -1943,6 +1945,8 @@ enum Words {
         }
         /// {count} found
         static func found(count: String) -> String { Words.line("commerce.found", count) }
+        /// Lowest found
+        static var lowestFound: String { Words.line("commerce.lowest_found") }
         /// Didn't answer in time
         static var noAnswer: String { Words.line("commerce.no_answer") }
         /// Not stated by the shop
@@ -1967,6 +1971,10 @@ enum Words {
         static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
         /// {price} before, says the shop
         static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// Prices as of
+        static var pricesAsOf: String { Words.line("commerce.prices_as_of") }
+        /// Products
+        static var products: String { Words.line("commerce.products") }
         /// #{rank}
         static func rank(rank: String) -> String { Words.line("commerce.rank", rank) }
         enum Returns {
@@ -1981,10 +1989,14 @@ enum Words {
             /// Returns: any time
             static var unlimited: String { Words.line("commerce.returns.unlimited") }
         }
+        /// Search again
+        static var searchAgain: String { Words.line("commerce.search_again") }
         /// The shop didn't state who sells this
         static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
         /// {shop} didn't answer in time, so it isn't in this list.
         static func shopLate(shop: String) -> String { Words.line("commerce.shop_late", shop) }
+        /// Shops picked from
+        static var shopsPickedFrom: String { Words.line("commerce.shops_picked_from") }
         /// Show {count} more
         static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
         /// Still checking {shops}…

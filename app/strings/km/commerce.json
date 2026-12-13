@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "អនុម័តលើទូរសព្ទរបស់អ្នក",
+  "commerce.ask_about_it": "សួរអំពីវា",
   "commerce.compare.delivery": "ការដឹកជញ្ជូន",
   "commerce.compare.price": "តម្លៃ",
   "commerce.compare.returns": "ការប្រគល់ត្រឡប់",
@@ -20,6 +21,7 @@
     "other": "មិនលើស {count} ថ្ងៃ"
   },
   "commerce.found": "លទ្ធផល៖ {count}",
+  "commerce.lowest_found": "ថោកបំផុតដែលរកឃើញ",
   "commerce.no_answer": "មិនបានឆ្លើយតបទាន់ពេល",
   "commerce.not_stated": "ហាងមិនបានបញ្ជាក់",
   "commerce.pay_in_chrome.body": "ទំព័របង់ប្រាក់បានបើក និងបំពេញរួចក្នុង Chrome របស់អ្នក។ អ្នកនឹងឃើញលក្ខខណ្ឌរបស់ហាងនៅទីនោះ ហើយបង់ដោយកាតផ្ទាល់ខ្លួន។ taf បន្តភ្លាមៗពេលអ្នកបង់រួច។",
@@ -31,6 +33,8 @@
   "commerce.picked_how": "ជ្រើសពីហាងដែលបានឆ្លើយតប តាមសំណើរបស់អ្នក៖ តម្លៃរួមការដឹកជញ្ជូន រយៈពេលដឹកជញ្ជូន ការប្រគល់ត្រឡប់ និងអ្វីដែលអ្នកបានស្នើ។ គ្មានហាងណាបង់ប្រាក់ដើម្បីឱ្យត្រូវបានជ្រើសទេ។",
   "commerce.price_from": "ចាប់ពី {price}",
   "commerce.price_was": "ពីមុន {price} តាមការប្រាប់របស់ហាង",
+  "commerce.prices_as_of": "តម្លៃគិតត្រឹម",
+  "commerce.products": "ផលិតផល",
   "commerce.rank": "លេខ {rank}",
   "commerce.returns.days": {
     "other": "ការប្រគល់ត្រឡប់: {count} ថ្ងៃ"
@@ -41,8 +45,10 @@
   "commerce.returns.free_unlimited": "ប្រគល់ត្រឡប់ឥតគិតថ្លៃ: គ្រប់ពេល",
   "commerce.returns.not_permitted": "មិនទទួលប្រគល់ត្រឡប់វិញ",
   "commerce.returns.unlimited": "ការប្រគល់ត្រឡប់: គ្រប់ពេល",
+  "commerce.search_again": "ស្វែងរកម្តងទៀត",
   "commerce.seller_unstated": "ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ",
   "commerce.shop_late": "{shop} មិនបានឆ្លើយតបទាន់ពេល ដូច្នេះមិនមាននៅក្នុងបញ្ជីនេះទេ។",
+  "commerce.shops_picked_from": "ហាងដែលបានជ្រើសពី",
   "commerce.show_more": "បង្ហាញ {count} ទៀត",
   "commerce.still_checking": "នៅតែកំពុងពិនិត្យ {shops}…",
   "commerce.unit.item": "ដុំ",

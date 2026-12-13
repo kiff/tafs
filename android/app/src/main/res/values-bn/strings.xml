@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">এই কথোপকথন কী নিয়ে</string>
     <string name="coach_will_work_like">" এভাবে কাজ করবে"</string>
     <string name="commerce_approve_on_your_phone">আপনার ফোনে অনুমোদন করুন</string>
+    <string name="commerce_ask_about_it">এ নিয়ে জিজ্ঞেস করুন</string>
     <string name="commerce_compare_delivery">ডেলিভারি</string>
     <string name="commerce_compare_price">দাম</string>
     <string name="commerce_compare_returns">ফেরত</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">সর্বোচ্চ %1$s দিন</item>
     </plurals>
     <string name="commerce_found">ফলাফল: %1$s</string>
+    <string name="commerce_lowest_found">সবচেয়ে সস্তা পাওয়া গেছে</string>
     <string name="commerce_no_answer">সময়মতো উত্তর দেয়নি</string>
     <string name="commerce_not_stated">দোকান জানায়নি</string>
     <string name="commerce_pay_in_chrome_body">চেকআউট আপনার Chrome-এ খোলা ও পূরণ করা আছে। সেখানে আপনি দোকানের শর্তাবলি দেখবেন এবং নিজের কার্ড দিয়ে পেমেন্ট করবেন। আপনি পেমেন্ট করলেই taf এগিয়ে যায়।</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">যে দোকানগুলো উত্তর দিয়েছে, সেগুলো থেকে আপনার অনুরোধ অনুযায়ী বাছাই করা: ডেলিভারিসহ দাম, ডেলিভারির সময়, ফেরত এবং আপনি যা চেয়েছেন। কোনো দোকান বাছাই হওয়ার জন্য টাকা দেয় না।</string>
     <string name="commerce_price_from">%1$s থেকে</string>
     <string name="commerce_price_was">আগে %1$s, দোকানের কথা অনুযায়ী</string>
+    <string name="commerce_prices_as_of">দামের সময়</string>
+    <string name="commerce_products">পণ্য</string>
     <string name="commerce_rank">%1$s নম্বর</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">ফেরত: %1$s দিন</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">বিনামূল্যে ফেরত: যেকোনো সময়</string>
     <string name="commerce_returns_not_permitted">ফেরত নেই</string>
     <string name="commerce_returns_unlimited">ফেরত: যেকোনো সময়</string>
+    <string name="commerce_search_again">আবার খুঁজুন</string>
     <string name="commerce_seller_unstated">কে এটি বিক্রি করে, দোকান তা জানায়নি</string>
     <string name="commerce_shop_late">%1$s সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।</string>
+    <string name="commerce_shops_picked_from">যেসব দোকান থেকে বাছাই</string>
     <string name="commerce_show_more">আরও %1$sটি দেখান</string>
     <string name="commerce_still_checking">এখনও যাচাই চলছে: %1$s…</string>
     <string name="commerce_unit_item">টি</string>
