@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Aprovar demana {either}, i en aquest dispositiu ({device}) encara no n'hi ha cap de configurat. Configura-ho a {kind} i torna.",
   "approval.approving_needs_none_set_up": "Aprovar necessita {either}, i no n'hi ha cap de configurat. Configura-ho a {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Aprovar necessita un codi d'accés i {either}. Configura un codi d'accés a {kind} i després afegeix {either_2}.",
+  "approval.ask_cant_approve_here": "Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.",
+  "approval.asked_from_device": "Ho demana {device}.",
   "approval.biometry.face": "el desbloqueig facial",
   "approval.biometry.fingerprint": "la teva empremta",
   "approval.biometry.screen_lock": "el teu bloqueig de pantalla",

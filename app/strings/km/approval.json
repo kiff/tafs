@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "ការអនុម័តត្រូវការ {either} ហើយគ្មានអ្វីត្រូវបានរៀបចំនៅលើ {device} នេះនៅឡើយទេ។ រៀបចំវាក្នុង {kind} រួចត្រឡប់មកវិញ។",
   "approval.approving_needs_none_set_up": "ការអនុម័តត្រូវការ {either} ហើយគ្មានអ្វីត្រូវបានរៀបចំទេ។ រៀបចំវាក្នុង {kind}។",
   "approval.approving_needs_passcode_set_passcode": "ការអនុម័តត្រូវការលេខសម្ងាត់ និង {either}។ កំណត់លេខសម្ងាត់ក្នុង {kind} បន្ទាប់មកបន្ថែម {either_2}។",
+  "approval.ask_cant_approve_here": "សំណើនេះមិនអាចយល់ព្រមនៅទីនេះបានទេ។ អ្នកអាចបដិសេធវាបាន។",
+  "approval.asked_from_device": "សំណើនេះមកពី {device}។",
   "approval.biometry.face": "ការដោះសោដោយមុខ",
   "approval.biometry.fingerprint": "ស្នាមម្រាមដៃរបស់អ្នក",
   "approval.biometry.screen_lock": "ការចាក់សោអេក្រង់របស់អ្នក",

@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Apstiprināšanai vajag {either}, bet šajā ierīcē ({device}) vēl nav iestatīts neviens no tiem. Iestati to: {kind}, tad atgriezies.",
   "approval.approving_needs_none_set_up": "Apstiprināšanai vajag {either}, bet nekas nav iestatīts. Iestati to: {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Apstiprināšanai vajag piekļuves kodu un {either}. Iestati piekļuves kodu: {kind}, tad pievieno {either_2}.",
+  "approval.ask_cant_approve_here": "Šo pieprasījumu šeit nevar apstiprināt. Vari to noraidīt.",
+  "approval.asked_from_device": "Pieprasījumu sūtīja ierīce {device}.",
   "approval.biometry.face": "sejas atbloķēšanu",
   "approval.biometry.fingerprint": "pirksta nospiedumu",
   "approval.biometry.screen_lock": "ekrāna bloķēšanu",

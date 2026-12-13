@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Aprovar pede {either}, e nenhum está configurado neste {device}. Configure-o em {kind} e depois volte.",
   "approval.approving_needs_none_set_up": "Aprovar requer {either}, e nenhum está configurado. Configure-o em {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Aprovar requer um código e {either}. Defina um código em {kind} e depois adicione {either_2}.",
+  "approval.ask_cant_approve_here": "Este pedido não pode ser aprovado aqui. Pode recusá-lo.",
+  "approval.asked_from_device": "Este pedido vem de {device}.",
   "approval.biometry.face": "desbloqueio facial",
   "approval.biometry.fingerprint": "a sua impressão digital",
   "approval.biometry.screen_lock": "o seu bloqueio de ecrã",

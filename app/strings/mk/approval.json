@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Одобрувањето бара {either}, а ниту едно не е поставено на овој {device}. Постави го во {kind}, па врати се.",
   "approval.approving_needs_none_set_up": "Одобрувањето бара {either}, а ниту едно не е поставено. Постави го во {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Одобрувањето бара лозинка за уредот и {either}. Постави лозинка во {kind}, па додај {either_2}.",
+  "approval.ask_cant_approve_here": "Ова барање не може да се одобри тука. Можете да го одбиете.",
+  "approval.asked_from_device": "Барањето доаѓа од {device}.",
   "approval.biometry.face": "отклучување со лице",
   "approval.biometry.fingerprint": "твојот отисок",
   "approval.biometry.screen_lock": "заклучувањето на твојот екран",

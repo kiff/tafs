@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Зөвшөөрөхөд {either} шаардлагатай бөгөөд энэ {device} дээр одоохондоо аль нь ч тохируулагдаагүй байна. {kind} хэсэгт тохируулаад буцаж ирнэ үү.",
   "approval.approving_needs_none_set_up": "Зөвшөөрөхөд {either} шаардлагатай бөгөөд аль нь ч тохируулагдаагүй байна. {kind} хэсэгт тохируулна уу.",
   "approval.approving_needs_passcode_set_passcode": "Зөвшөөрөхөд нууц код болон {either} шаардлагатай. {kind} хэсэгт нууц код тохируулаад, дараа нь {either_2}-ийг нэмнэ үү.",
+  "approval.ask_cant_approve_here": "Энэ хүсэлтийг энд зөвшөөрөх боломжгүй. Та үүнээс татгалзаж болно.",
+  "approval.asked_from_device": "Илгээсэн төхөөрөмж: {device}.",
   "approval.biometry.face": "царайгаар түгжээ тайлах",
   "approval.biometry.fingerprint": "таны хурууны хээ",
   "approval.biometry.screen_lock": "таны дэлгэцийн түгжээ",
