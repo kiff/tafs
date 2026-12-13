@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 27, a random Composio app (Gorgias, drawn with MailerLite and Moneybird from the apps planque has a guide for): a real job with no recipe, asked in Hebrew, every Sunday at 9 the owner hears which Gorgias tickets have waited over a day for a reply. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Gorgias with one approval and says it's new, as planque's guide asks. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "בכל יום ראשון ב-9 בבוקר, תגיד לי אילו פניות ב-Gorgias מחכות לתשובה יותר מיום.",
+      "text": "בסדר: בכל יום ראשון ב-9 בבוקר אבדוק את הפניות ב-Gorgias ואגיד לך אילו מחכות לתשובה יותר מיום.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "he"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "אני עדיין לא יכול לדעת כמה קרדיטים הוא ינצל. אחרי השבוע הראשון שלו, אפשר יהיה לראות מה הוא באמת מנצל.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "אני עדיין לא יכול לדעת כמה קרדיטים הוא ינצל. אחרי השבוע הראשון שלו, אפשר יהיה לראות מה הוא באמת מנצל. בשביל זה אני צריך את Gorgias, כדי לקרוא את הפניות. החיבור ל-Gorgias חדש אצלנו. הנה הקישור לאישור.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:gorgias",
+            "name": "waiting-tickets",
+            "taf_name": "פניות שמחכות"
+          },
+          "result": {
+            "id": "grt_b27gorgias",
+            "agent": "waiting-tickets-h4n8w2rc",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-gorgias",
+            "grant": "grt_b27gorgias"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Gorgias מחובר. עכשיו אני מכין את הכרטיס שלך: רק קריאת פניות והודעה אחת בכל יום ראשון.",
+      "calls": []
+    }
+  ]
+}
