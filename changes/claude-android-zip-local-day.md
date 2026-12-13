@@ -1,0 +1,1 @@
+- Android: Download my data's file is named for the day the person tapped in their own time zone, not UTC's.
