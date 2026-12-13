@@ -317,4 +317,39 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
         XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 410, message: "gone")), Words.Export.downloadFailed)
     }
+
+    /// Signed out elsewhere while the zip is preparing: the next read is refused (401), so the row says "You're signed
+    /// out" under it, and the reads stop, as Linux and Windows say it. A read that only failed keeps reading.
+    func testAReadRefusedWhilePreparingSaysSignedOutAndStops() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/data-export"] = (200, #"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let model = AppModel(signer: TwoKeySigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config)), cloud: cloud)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let first = await model.loadDataExport()
+        XCTAssertNil(first)
+        XCTAssertEqual(model.dataExport?.status, .preparing)
+        // The session is gone: tafs cloud's answer, with no words (runtime/src/cloud/export.ts).
+        StubProtocol.responses["GET /v1/me/data-export"] = (401, #"{"error":"KIFF did not accept this sign-in"}"#)
+        let refused = await model.loadDataExport()
+        XCTAssertEqual(refused, Words.Error.youreSignedOut)
+        XCTAssertEqual(model.dataExport?.status, .preparing, "what was shown stays")
+        // The follow stops at that read, with the why, and doesn't read again with the refused session.
+        let reads = StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count
+        // Bounded: a follow that didn't stop would read every 5 s for ever, so it's cancelled after 15 s and fails here.
+        let follow = Task { @MainActor in await model.followDataExport() }
+        let bound = Task { try? await Task.sleep(nanoseconds: 15_000_000_000); follow.cancel() }
+        let followed = await follow.value
+        bound.cancel()
+        XCTAssertEqual(followed, Words.Error.youreSignedOut)
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count, reads + 1, "one read, then it stops")
+        // Only a refusal stops it: a read that only failed, or a server error, gives no why.
+        XCTAssertNil(AppModel.exportReadRefused(URLError(.timedOut)))
+        XCTAssertNil(AppModel.exportReadRefused(TafsCloud.CloudError(status: 500, message: "x")))
+        XCTAssertEqual(AppModel.exportReadRefused(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
+    }
 }
