@@ -1660,8 +1660,37 @@ final class KIFFClient {
                 var value: String?
                 enum CodingKeys: String, CodingKey { case kind = "class", argument, value }
             }
+            /// The tool's kind as the Card signs it, the tool's class as KIFF's tables say, and the lowest kind a Card may give
+            /// it (`kind`, `tool_class`, `kind_floor`: docs/k4-universal-classes.md). Each read leniently: one of another
+            /// shape is none, never the draft with it.
+            var kindText: Loose?
+            var toolClassText: Loose?
+            var kindFloorText: Loose?
+            /// Whether review says what the tool does (`kind_known`: a reviewed row or profile, a control-host tool, the app's
+            /// destructive mark). Only `true` is known; anything else, or nothing, isn't.
+            var kindKnownFlag: LooseBool?
+            var kindKnown: Bool { kindKnownFlag?.value == true }
+            /// A boolean, or nothing when it's of another shape.
+            struct LooseBool: Decodable, Equatable {
+                let value: Bool?
+                init(_ value: Bool?) { self.value = value }
+                init(from decoder: Decoder) throws { value = try? decoder.singleValueContainer().decode(Bool.self) }
+            }
+            var kind: String? { kindText?.value }
+            var toolClass: String? { toolClassText?.value }
+            var kindFloor: String? { kindFloorText?.value }
+            /// A string, or nothing when it's of another shape.
+            struct Loose: Decodable, Equatable {
+                let value: String?
+                init(_ value: String?) { self.value = value }
+                init(from decoder: Decoder) throws {
+                    let text = (try? decoder.singleValueContainer().decode(String.self))?.trimmingCharacters(in: .whitespacesAndNewlines)
+                    value = (text?.isEmpty ?? true) ? nil : text
+                }
+            }
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
+                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known"
             }
         }
         struct Aggregate: Decodable, Equatable {

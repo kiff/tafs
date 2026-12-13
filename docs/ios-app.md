@@ -1005,6 +1005,10 @@ An approval made on Needs you, the lock screen or the watch goes back to the cha
 - **A step a taf handed its owner:** Done on Needs you goes back to `your_steps[].session`. The row says "Asked in {taf}'s chat" when it names one. Skip, or Done on the taf's own page, stays.
 - **The pill:** back in the chat, "{n} more need you" at its top while others wait. A tap opens Needs you.
 
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). A row is ? guessed when KIFF's `kind_floor` is below the tool's class, ✓ known only when KIFF serves `kind_known: true`, and unmarked otherwise; a tap on a mark says why. Hands-out tools sit under their class until KIFF marks them. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
