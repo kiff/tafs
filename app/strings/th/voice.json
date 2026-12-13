@@ -31,6 +31,7 @@
   "voice.call.muted_cant_hear": "ปิดไมค์อยู่ · taf ไม่ได้ยินคุณ",
   "voice.call.no_plan": "การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ",
   "voice.call.note_label": "บันทึกของเสียง · ไม่ได้ส่งถึง taf ของคุณ",
+  "voice.call.only_output": "ตอนนี้มีเพียง {output} เชื่อมต่อหูฟังหรือ AirPods เพื่อเลือกที่นี่",
   "voice.call.speaking": "กำลังพูด…",
   "voice.call.still_there": "ยังอยู่ไหม",
   "voice.call.tap_to_go_on": "แตะเพื่อทำต่อ",

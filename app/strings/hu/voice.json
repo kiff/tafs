@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Némítva · a taf nem hall téged",
   "voice.call.no_plan": "A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal.",
   "voice.call.note_label": "A hang jegyzete · nem megy el a tafodnak",
+  "voice.call.only_output": "Egyelőre csak ez érhető el: {output}. Csatlakoztass fejhallgatót vagy AirPodst, hogy itt kiválaszthasd.",
   "voice.call.speaking": "Beszél…",
   "voice.call.still_there": "Ott vagy még?",
   "voice.call.tap_to_go_on": "Koppints a folytatáshoz",

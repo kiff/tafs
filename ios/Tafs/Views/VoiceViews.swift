@@ -223,6 +223,21 @@ struct VoiceCallScreen: View {
     @ObservedObject var voice: VoiceCalls
     @StateObject private var route = CallAudioRoute()
     @State private var about = false
+    /// The iPad's only output, said under the buttons after a tap on Audio (`showAlone`).
+    @State private var aloneShown = false
+    @State private var aloneHide: Task<Void, Never>?
+
+    /// Says the iPad's speaker is the only output for now, for 4 s, and reads it to VoiceOver.
+    private func showAlone() {
+        aloneHide?.cancel()
+        withAnimation(.easeOut(duration: 0.2)) { aloneShown = true }
+        UIAccessibility.post(notification: .announcement, argument: Words.Voice.Call.onlyOutput(output: route.name))
+        aloneHide = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) { aloneShown = false }
+        }
+    }
 
     /// The call's own dark, in every theme, as the design draws it.
     static let ground = Color(hex: 0x11131A)
@@ -395,7 +410,9 @@ struct VoiceCallScreen: View {
                                 }
                             }
                             .contentShape(Rectangle())
-                            .onTapGesture { if !route.others { route.toggleSpeaker() } }
+                            .onTapGesture {
+                                if route.alone { showAlone() } else if !route.others { route.toggleSpeaker() }
+                            }
                             .accessibilityElement(children: route.others ? .contain : .ignore)
                             .accessibilityLabel(route.name.isEmpty ? Words.Voice.Call.audio : route.name)
                             .accessibilityAddTraits(route.others ? [] : .isButton)
@@ -403,6 +420,13 @@ struct VoiceCallScreen: View {
                     }
                     .padding(.top, 12)
                     .onAppear { route.read() }
+                    // An iPad with only its speaker: the Audio button's tap says so, for a few seconds.
+                    if aloneShown {
+                        Text(Words.Voice.Call.onlyOutput(output: route.name)).scaledFont(13).foregroundColor(Self.text)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 6).transition(.opacity)
+                            .accessibilityIdentifier("voice-call.only-output")
+                    }
                 }
                 // Only with `-callEnds YES` (the UI test of a call the server ends): the server's end, when the test says.
                 if Screenshots.callEnds {

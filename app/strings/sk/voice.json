@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "Stlmené · taf vás nepočuje",
   "voice.call.no_plan": "Hlasové hovory sú súčasťou tarifu. Vyberte si ho a hovorte so svojimi tafmi.",
   "voice.call.note_label": "Poznámka hlasu · neodosiela sa vášmu tafu",
+  "voice.call.only_output": "Zatiaľ je k dispozícii len {output}. Pripojte slúchadlá alebo AirPods a vyberte ich tu.",
   "voice.call.speaking": "Hovorí…",
   "voice.call.still_there": "Ste tam?",
   "voice.call.tap_to_go_on": "Ťuknutím pokračujte",

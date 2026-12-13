@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Mikrofon kapalı · taf sizi duymuyor",
   "voice.call.no_plan": "Sesli aramalar bir planla gelir. tafs'larınızla konuşmak için bir plan seçin.",
   "voice.call.note_label": "Sesin notu · tafınıza gönderilmez",
+  "voice.call.only_output": "Şimdilik yalnızca {output} var. Burada seçmek için kulaklık veya AirPods bağlayın.",
   "voice.call.speaking": "Konuşuyor…",
   "voice.call.still_there": "Hâlâ orada mısınız?",
   "voice.call.tap_to_go_on": "Devam etmek için dokunun",

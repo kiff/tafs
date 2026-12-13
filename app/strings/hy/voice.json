@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Խոսափողն անջատված է · taf-ը ձեզ չի լսում",
   "voice.call.no_plan": "Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։",
   "voice.call.note_label": "Ձայնի նշումը · չի ուղարկվում ձեր taf-ին",
+  "voice.call.only_output": "Առայժմ միայն {output}-ն է։ Միացրեք ականջակալներ կամ AirPods՝ դրանք այստեղ ընտրելու համար։",
   "voice.call.speaking": "Խոսում է…",
   "voice.call.still_there": "Դեռ այստե՞ղ եք",
   "voice.call.tap_to_go_on": "Հպեք՝ շարունակելու համար",
