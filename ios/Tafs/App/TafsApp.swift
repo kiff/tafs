@@ -20,8 +20,6 @@ struct TafsApp: App {
         ServedWordsStore.shared.show()
         // The platform's currency data the watch relay strips amounts with, read once in the background.
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
-        // A call's Live Activity left by a process that's gone ends at once: no call is open in one that just started.
-        Task { await CallLiveActivity.endLeftovers() }
     }
 
     /// The direction a language draws in, from its own CLDR character order, never a list of ours: an empty pick is the
@@ -52,6 +50,8 @@ struct TafsApp: App {
                     model.screenLocked()
                 }
                 .task {
+                    // A call's Live Activity left by a process that's gone ends, and so does its call on tafs cloud.
+                    if await CallLiveActivity.endLeftovers() { model.voice.endOnCloud() }
                     // tafs cloud's "allow AI use first", from whatever route the person tried.
                     model.watchAIConsent()
                     if Screenshots.enabled {

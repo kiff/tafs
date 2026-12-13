@@ -211,7 +211,13 @@ final class VoiceCalls: ObservableObject {
     /// The person's hang-up, or leaving the call.
     func hangUp() {
         hungUp = true
+        // tafs cloud ends the person's own open call too, whatever the relay heard: a socket that went while the app was
+        // away, or an app iPadOS ended while its Live Activity stayed, never leaves the call open on the account.
+        let cloud = cloud
+        Task { try? await cloud().endVoice() }
         if let session { session.hangUp(); return }
+        // No session (the app was started again under the call's Live Activity): its Live Activity goes too.
+        if call == nil { activity.end() }
         // The screenshots' sample has no session to say the call is over: it ends here, by the same path as a relay's end.
         guard Screenshots.voice, let call, !call.state.over else { return }
         var state = call.state
@@ -256,6 +262,12 @@ final class VoiceCalls: ObservableObject {
         muted = false
         openedAt = nil
         sentTold = 0
+    }
+
+    /// Ends the person's own open call on tafs cloud, with no call on screen: a Live Activity left by a process that's gone.
+    func endOnCloud() {
+        let cloud = cloud
+        Task { try? await cloud().endVoice() }
     }
 
     /// Clears a refusal shown above the box.

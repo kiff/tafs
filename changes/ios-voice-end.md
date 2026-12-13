@@ -1,0 +1,1 @@
+- iPhone and iPad: End always ends the call on tafs cloud too, so a call ended after the app was left with its Live Activity (or after iPadOS ended the app) never stays open and blocks the next Talk. [Voice](docs/voice.md)

@@ -145,6 +145,23 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// End reaches tafs cloud whatever the relay heard (`POST /v1/me/voice/end`): with the call's session, beside the relay's
+    /// `hangup`; and with none (the app started again under the call's Live Activity), on its own. Its answer is read
+    /// leniently: none ended is fine.
+    func testEndAlwaysEndsThePersonsOwnCallOnTafsCloud() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/me/voice/end"] = (200, #"{"ended":true}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        voice.hangUp()
+        for _ in 0..<50 where !StubProtocol.sent.contains(where: { $0.url?.path == "/v1/me/voice/end" }) {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        let ends = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/voice/end" }
+        XCTAssertEqual(ends.count, 1, "End with no session still ends the call on tafs cloud")
+        XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data(#"{"ended":true}"#.utf8)), VoiceEnded(ended: true))
+        XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data("{}".utf8)), VoiceEnded(ended: false))
+    }
+
     /// Mute (docs/voice.md, the relay's terms): `{type: mute, on}` with a JSON boolean, never before the hello, since the
     /// relay reads the first frame as the hello and ends the call on anything else. A mute made while the call connects goes
     /// right after the hello. Muted, the microphone's frames go as silence of the same length, never as none; a mute that
@@ -479,9 +496,11 @@ final class VoiceCallTests: XCTestCase {
         // A force-quit or a crash leaves no call: its Live Activity ends at the next launch, and a frozen one reads stale
         // within 30 s while a live call's is sent again every 15 s.
         let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
-        XCTAssertTrue(app.contains("Task { await CallLiveActivity.endLeftovers() }"), "ended at launch")
+        XCTAssertTrue(app.contains("if await CallLiveActivity.endLeftovers() { model.voice.endOnCloud() }"), "ended at launch, on tafs cloud too")
         let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
-        XCTAssertTrue(live.contains("for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        XCTAssertTrue(live.contains("let left = Activity<CallActivityAttributes>.activities"))
+        XCTAssertTrue(live.contains("for activity in left { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        XCTAssertTrue(live.contains("return !left.isEmpty"), "it says there was one, so its call ends on tafs cloud too")
         let now = Date()
         XCTAssertEqual(CallLiveActivity.staleDate(now: now), now.addingTimeInterval(30))
         XCTAssertTrue(live.contains("try? await Task.sleep(nanoseconds: 15_000_000_000)"), "a live call's state, sent again")
