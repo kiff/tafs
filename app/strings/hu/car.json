@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} rád vár: {kind}. Hagyd jóvá a telefonodon, ha leparkoltál.",
+  "car.call": "Beszélgetés",
+  "car.doing": "Épp ezt csinálja",
+  "car.kind_access": "hozzáférés-módosítás",
+  "car.kind_cancellation": "lemondás",
+  "car.kind_change": "módosítás",
+  "car.kind_delete": "törlés",
+  "car.kind_payment": "fizetés",
+  "car.kind_refund": "visszatérítés",
+  "car.kind_reply": "válasz",
+  "car.kind_request": "kérés",
+  "car.kind_shipment": "szállítmány",
+  "car.needs_you": "Rád vár",
+  "car.nothing_waits": "Semmi sem vár rád",
+  "car.now": "Most",
+  "car.say_bye": "A hívás befejezéséhez köszönj el.",
+  "car.say_stop_skip": "Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább.",
+  "car.talked_lately": "Legutóbbi beszélgetések",
+  "car.unlock_once": "Oldd fel egyszer a telefonod, hogy beszélhess a tafjaiddal.",
+  "car.your_tafs": "Tafjaid"
+}

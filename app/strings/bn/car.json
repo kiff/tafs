@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} আপনার জন্য অপেক্ষা করছে: {kind}। গাড়ি পার্ক করার পর ফোনে অনুমোদন দিন।",
+  "car.call": "কথা বলুন",
+  "car.doing": "করছে",
+  "car.kind_access": "একটি অ্যাক্সেস পরিবর্তন",
+  "car.kind_cancellation": "একটি বাতিল",
+  "car.kind_change": "একটি পরিবর্তন",
+  "car.kind_delete": "একটি মুছে ফেলা",
+  "car.kind_payment": "একটি পেমেন্ট",
+  "car.kind_refund": "একটি রিফান্ড",
+  "car.kind_reply": "একটি উত্তর",
+  "car.kind_request": "একটি অনুরোধ",
+  "car.kind_shipment": "একটি চালান",
+  "car.needs_you": "আপনার অপেক্ষায়",
+  "car.nothing_waits": "আপনার অপেক্ষায় কিছু নেই",
+  "car.now": "এখন",
+  "car.say_bye": "কল শেষ করতে বিদায় বলুন।",
+  "car.say_stop_skip": "নিজের কথায় থামতে বা এগিয়ে যেতে বলুন।",
+  "car.talked_lately": "সম্প্রতি কথা হয়েছে",
+  "car.unlock_once": "আপনার tafs-এর সঙ্গে কথা বলতে ফোনটি একবার আনলক করুন।",
+  "car.your_tafs": "আপনার taf"
+}

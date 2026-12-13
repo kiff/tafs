@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} ви чака: {kind}. Одобрете на телефона си, след като паркирате.",
+  "car.call": "Разговор",
+  "car.doing": "Прави",
+  "car.kind_access": "промяна на достъпа",
+  "car.kind_cancellation": "анулиране",
+  "car.kind_change": "промяна",
+  "car.kind_delete": "изтриване",
+  "car.kind_payment": "плащане",
+  "car.kind_refund": "възстановяване на сума",
+  "car.kind_reply": "отговор",
+  "car.kind_request": "заявка",
+  "car.kind_shipment": "пратка",
+  "car.needs_you": "Чака ви",
+  "car.nothing_waits": "Нищо не ви чака",
+  "car.now": "Сега",
+  "car.say_bye": "Кажете довиждане, за да приключите разговора.",
+  "car.say_stop_skip": "Помолете го със свои думи да спре или да продължи нататък.",
+  "car.talked_lately": "Скорошни разговори",
+  "car.unlock_once": "Отключете телефона си веднъж, за да говорите с вашите tafs.",
+  "car.your_tafs": "Вашите tafs"
+}

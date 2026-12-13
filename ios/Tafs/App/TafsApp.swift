@@ -52,6 +52,10 @@ struct TafsApp: App {
                     model.screenLocked()
                 }
                 .task {
+                    #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+                    // The car's scene reads the same model (docs/ios-app.md › CarPlay).
+                    CarScene.model = model
+                    #endif
                     // tafs cloud's "allow AI use first", from whatever route the person tried.
                     model.watchAIConsent()
                     if Screenshots.enabled {

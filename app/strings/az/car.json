@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} sizi gözləyir: {kind}. Park etdikdən sonra telefonunuzda təsdiqləyin.",
+  "car.call": "Danış",
+  "car.doing": "Edir",
+  "car.kind_access": "giriş dəyişikliyi",
+  "car.kind_cancellation": "ləğvetmə",
+  "car.kind_change": "dəyişiklik",
+  "car.kind_delete": "silinmə",
+  "car.kind_payment": "ödəniş",
+  "car.kind_refund": "geri qaytarma",
+  "car.kind_reply": "cavab",
+  "car.kind_request": "sorğu",
+  "car.kind_shipment": "göndəriş",
+  "car.needs_you": "Sizi gözləyir",
+  "car.nothing_waits": "Sizi gözləyən heç nə yoxdur",
+  "car.now": "İndi",
+  "car.say_bye": "Zəngi bitirmək üçün sağollaşın.",
+  "car.say_stop_skip": "Öz sözlərinizlə dayanmasını və ya davam etməsini xahiş edin.",
+  "car.talked_lately": "Son danışılanlar",
+  "car.unlock_once": "Taf-larınızla danışmaq üçün telefonunuzun kilidini bir dəfə açın.",
+  "car.your_tafs": "Taf-larınız"
+}

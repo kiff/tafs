@@ -461,6 +461,28 @@ object Words {
     }
     fun yesterdayDate(date: String): String = Res.s(R.string.calendar_yesterday_date, date)
   }
+  object Car {
+    fun approveOnPhone(taf: String, kind: String): String = Res.s(R.string.car_approve_on_phone, taf, kind)
+    val call: String get() = Res.s(R.string.car_call)
+    val doing: String get() = Res.s(R.string.car_doing)
+    val kindAccess: String get() = Res.s(R.string.car_kind_access)
+    val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
+    val kindChange: String get() = Res.s(R.string.car_kind_change)
+    val kindDelete: String get() = Res.s(R.string.car_kind_delete)
+    val kindPayment: String get() = Res.s(R.string.car_kind_payment)
+    val kindRefund: String get() = Res.s(R.string.car_kind_refund)
+    val kindReply: String get() = Res.s(R.string.car_kind_reply)
+    val kindRequest: String get() = Res.s(R.string.car_kind_request)
+    val kindShipment: String get() = Res.s(R.string.car_kind_shipment)
+    val needsYou: String get() = Res.s(R.string.car_needs_you)
+    val nothingWaits: String get() = Res.s(R.string.car_nothing_waits)
+    val now: String get() = Res.s(R.string.car_now)
+    val sayBye: String get() = Res.s(R.string.car_say_bye)
+    val sayStopSkip: String get() = Res.s(R.string.car_say_stop_skip)
+    val talkedLately: String get() = Res.s(R.string.car_talked_lately)
+    val unlockOnce: String get() = Res.s(R.string.car_unlock_once)
+    val yourTafs: String get() = Res.s(R.string.car_your_tafs)
+  }
   object Card {
     fun allOf(count: Int): String = Res.p(R.plurals.card_all_of, count, Res.number(count))
     fun amountWindow(amount: String, window: String): String = Res.s(R.string.card_amount_window, amount, window)

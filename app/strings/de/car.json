@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} wartet auf dich: {kind}. Gib es auf deinem Handy frei, sobald du geparkt hast.",
+  "car.call": "Sprechen",
+  "car.doing": "Tut gerade",
+  "car.kind_access": "eine Zugriffsänderung",
+  "car.kind_cancellation": "eine Kündigung",
+  "car.kind_change": "eine Änderung",
+  "car.kind_delete": "eine Löschung",
+  "car.kind_payment": "eine Zahlung",
+  "car.kind_refund": "eine Erstattung",
+  "car.kind_reply": "eine Antwort",
+  "car.kind_request": "eine Anfrage",
+  "car.kind_shipment": "eine Sendung",
+  "car.needs_you": "Braucht dich",
+  "car.nothing_waits": "Nichts braucht dich",
+  "car.now": "Jetzt",
+  "car.say_bye": "Sag Tschüss, um das Gespräch zu beenden.",
+  "car.say_stop_skip": "Bitte es mit deinen eigenen Worten, aufzuhören oder weiterzumachen.",
+  "car.talked_lately": "Zuletzt gesprochen",
+  "car.unlock_once": "Entsperre dein Handy einmal, um mit deinen tafs zu sprechen.",
+  "car.your_tafs": "Deine tafs"
+}

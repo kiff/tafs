@@ -410,6 +410,26 @@
     <string name="calendar_weekday_tue">T3</string>
     <string name="calendar_weekday_wed">T4</string>
     <string name="calendar_yesterday_date">Hôm qua · %1$s</string>
+    <string name="car_approve_on_phone">%1$s đang chờ bạn: %2$s. Hãy duyệt trên điện thoại khi bạn đã đỗ xe.</string>
+    <string name="car_call">Nói chuyện</string>
+    <string name="car_doing">Đang làm</string>
+    <string name="car_kind_access">một thay đổi quyền truy cập</string>
+    <string name="car_kind_cancellation">một lần hủy</string>
+    <string name="car_kind_change">một thay đổi</string>
+    <string name="car_kind_delete">một lần xóa</string>
+    <string name="car_kind_payment">một khoản thanh toán</string>
+    <string name="car_kind_refund">một khoản hoàn tiền</string>
+    <string name="car_kind_reply">một câu trả lời</string>
+    <string name="car_kind_request">một yêu cầu</string>
+    <string name="car_kind_shipment">một lô hàng</string>
+    <string name="car_needs_you">Đang chờ bạn</string>
+    <string name="car_nothing_waits">Không có gì đang chờ bạn</string>
+    <string name="car_now">Bây giờ</string>
+    <string name="car_say_bye">Nói tạm biệt để kết thúc cuộc gọi.</string>
+    <string name="car_say_stop_skip">Hãy bảo nó dừng lại hoặc chuyển tiếp, bằng lời của bạn.</string>
+    <string name="car_talked_lately">Đã nói chuyện gần đây</string>
+    <string name="car_unlock_once">Mở khóa điện thoại một lần để nói chuyện với các taf của bạn.</string>
+    <string name="car_your_tafs">Các tafs của bạn</string>
     <plurals name="card_all_of">
         <item quantity="other">Toàn bộ các Card</item>
     </plurals>
