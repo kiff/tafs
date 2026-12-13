@@ -58,6 +58,8 @@ data class MicCounts(
   val rate: Long = 0, val sent: Long = 0, val sendFailed: Long = 0, val processed: Long = 1, val peak: Long = 0,
   val played: Long = 0, val playDropped: Long = 0, val voiceRms: Long = 0, val voicePeak: Long = 0, val loudRms: Long = 0,
   val loudPeak: Long = 0,
+  /** The mic's input (`in_port`, 0 to 4) and how many times it changed during the call (`route_changes`); none where unknown. */
+  val inPort: Long? = null, val routeChanges: Long? = null,
 )
 
 /** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
@@ -163,6 +165,8 @@ object VoiceRelay {
       "played" to c.played, "play_dropped" to c.playDropped, "voice_rms" to c.voiceRms, "voice_peak" to c.voicePeak,
       "loud_rms" to c.loudRms, "loud_peak" to c.loudPeak,
     ).forEach { (k, v) -> put(k, v.coerceIn(0L, Int.MAX_VALUE.toLong())) }
+    c.inPort?.let { put("in_port", it.coerceIn(0L, 4L)) }
+    c.routeChanges?.let { put("route_changes", it.coerceIn(0L, Int.MAX_VALUE.toLong())) }
   })
 
   /** The loudest of the first [length] bytes' 16-bit samples, 0 to 32768. */

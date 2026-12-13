@@ -34,14 +34,14 @@ data class ToolKindRow(
   /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
   val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
 
-  /** "not known" is drawn only where KIFF says so and the person may say it only reads, the one case its words cover now. */
-  val notKnown: Boolean get() = unknown && readFloor
+  /** "not known" is drawn wherever KIFF says so; the "{app} marks it as read-only" line only on a read floor. */
+  val notKnown: Boolean get() = unknown
 }
 
 /**
  * The person's picks on the change sheet, by draft, and how to make one. Kept by the model, so the setup approval's confirm can
- * carry them. [on] is the sheet's switch: off until the confirm signs the picks as the person's (design/coach-tool-kinds.md §4),
- * so no build ever takes a pick that doesn't reach the Card.
+ * carry them. [ON] is the sheet's switch: on since KIFF's setup confirm takes the person's kinds and holds them to the lines they
+ * read (design/coach-tool-kinds.md §4); turned off, the approval shows the kinds and offers no pick.
  */
 data class KindPicking(
   val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
@@ -50,7 +50,7 @@ data class KindPicking(
   val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
 ) {
   companion object {
-    const val ON = false
+    const val ON = true
   }
 }
 
@@ -69,8 +69,9 @@ object ToolKinds {
     for (card in cards) for (g in card.grants.orEmpty()) {
       val cls = ToolKind.of(g.toolClass) ?: continue
       if (!seen.add(g.action)) continue
-      val kind = ToolKind.of(g.kind) ?: cls
       val floor = ToolKind.of(g.kindFloor) ?: cls
+      // A signed kind below KIFF's floor is one KIFF refuses: drawn at the class instead.
+      val kind = ToolKind.of(g.kind)?.takeIf { it >= floor } ?: cls
       val sureness = when {
         g.kindKnown -> ToolKindRow.Sureness.known
         floor < cls -> ToolKindRow.Sureness.guessed

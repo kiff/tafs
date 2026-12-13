@@ -93,15 +93,34 @@ class ToolKindsTest {
     assertTrue(coach.contains("picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty()"))
   }
 
-  @Test fun notKnownIsKiffsWordAndOnlyOnAReadFloor() {
+  @Test fun notKnownIsKiffsWordAndSaysReadOnlyOnlyOnAReadFloor() {
     val rows = ToolKinds.rows(cards(
       """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},""" +
         """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind_unknown":"true"},""" +
         """{"action":"floorOnly","tool_class":"irreversible","kind_floor":"read"},""" +
         """{"action":"noFloor","tool_class":"irreversible","kind_unknown":true}""",
     ))
-    assertEquals(listOf("details"), rows.filter { it.notKnown }.map { it.action })
+    // "not known" wherever KIFF says it doesn't know the tool, never worked out from the floor.
+    assertEquals(listOf("details", "noFloor"), rows.filter { it.notKnown }.map { it.action })
     assertTrue("a quoted true isn't KIFF's word", !rows.single { it.action == "quoted" }.unknown)
+    // The "{app} marks it as read-only" line only where the floor is a read; else it just asks each time.
+    assertTrue(rows.single { it.action == "details" }.readFloor)
+    assertTrue(!rows.single { it.action == "noFloor" }.readFloor)
+    val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
+    assertTrue(section.contains("drafted.notKnown && drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)"))
+    assertTrue(section.contains("drafted.notKnown -> Words.MayDo.Kind.unknownWhyWrite"))
+  }
+
+  @Test fun aSignedKindBelowKiffsFloorIsDrawnAtTheClass() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write"},""" +
+        """{"action":"readFloor","tool_class":"irreversible","kind_floor":"read","kind":"read"},""" +
+        """{"action":"stricter","tool_class":"write","kind_floor":"write","kind":"delete"}""",
+    ))
+    // KIFF refuses a kind below its floor, so it's never shown as what the taf may do.
+    assertEquals(ToolKind.irreversible, rows.single { it.action == "below" }.kind)
+    assertEquals(ToolKind.read, rows.single { it.action == "readFloor" }.kind)
+    assertEquals(ToolKind.delete, rows.single { it.action == "stricter" }.kind)
   }
 
   @Test fun aPickKeepsItsRowWhereKiffPutItAndAChangedCardAsksAgain() {
@@ -116,9 +135,9 @@ class ToolKindsTest {
     assertTrue(ToolKinds.pickKey(v1) != ToolKinds.pickKey(v1.copy(version = "4")))
   }
 
-  @Test fun theSheetStaysOffUntilTheConfirmSignsThePicks() {
-    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks; until that's built,
-    // no build offers one.
-    assertFalse(bot.tafs.app.model.KindPicking.ON)
+  @Test fun theSheetIsOnNowThatTheConfirmSignsThePicks() {
+    // design/coach-tool-kinds.md §4: a pick reaches the Card only through the setup confirm's signed picks, which KIFF takes since its
+    // confirm route holds them to the floor, the words and the lines read; the confirm still refuses a pick with no preview read.
+    assertTrue(bot.tafs.app.model.KindPicking.ON)
   }
 }
