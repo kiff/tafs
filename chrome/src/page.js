@@ -1322,21 +1322,23 @@
   }
 
   /**
-   * The fields that block implicit submission, as the HTML standard lists them: Enter in one sends a form with no button
-   * only when no other such field is in it. Chromium counts fewer (no date or time kinds), so a form with no button that
-   * Chromium sends on Enter after a date field may be sent by nothing here: this errs on sending less.
+   * The fields that block implicit submission, as the HTML standard lists them: a form with no button is sent on Enter only
+   * when no other such field is in it. Chromium counts fewer (no date or time kinds), so this errs on sending less.
    */
   const BLOCKS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "date", "month", "week", "time", "datetime-local", "number"]);
 
+  /** The fields Enter sends a form with no button from, as Chromium does: the text-like kinds, never a date or time one. */
+  const SENDS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "number"]);
+
   /**
    * Whether Enter on [el] sends [form]: a form with a submit button is sent by it (a disabled one sends nothing, checked
-   * apart), and one with none only when [el] is itself a field that blocks implicit submission and the only one in the form,
-   * a field that names it by form= from outside counted. A newsletter form with a name and an email and no button sends
-   * nothing on Enter, and nor does Enter on a tick box or a radio in a form with no button.
+   * apart), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
+   * that blocks implicit submission (`BLOCKS_ENTER`), a field that names it by form= from outside counted. A newsletter form
+   * with a name and an email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date there.
    */
   function enterSubmits(form, el) {
     if (defaultButton(form)) return true;
-    if (!el || el.tagName !== "INPUT" || !BLOCKS_ENTER.has(el.type)) return false;
+    if (!el || el.tagName !== "INPUT" || !SENDS_ENTER.has(el.type)) return false;
     return Array.from(FORM_GETS.elements.call(form)).filter((f) => f.tagName === "INPUT" && BLOCKS_ENTER.has(f.type)).length <= 1;
   }
 

@@ -462,11 +462,13 @@ error = {code, detail?}      // detail never carries page text
   - `press` of one key on a ref: `Enter`, `Escape`, `ArrowDown` or `ArrowUp`, and nothing else (no Tab, no shortcuts). The
     keys reach the page as key events; `Enter` on a field in a form then submits the form as the browser would
     (`requestSubmit`), unless the page cancelled the key. A form with no submit button is sent by Enter only when Enter is on
-    a field that blocks implicit submission and that field is the only one in the form, by the HTML standard's list (text,
-    search, email, web address, phone, password, date, time and number fields; one naming the form by `form=` from outside
-    counted). A newsletter form with a name and an email and no button sends nothing on Enter, nor does Enter on a tick box
-    or a radio there, as a person's Enter doesn't, and those fields carry no `form` mark. Chromium counts no date or time
-    field as blocking, so on a form with no button and a date field this sends less than Chromium would, never more. `Enter` on a checkout or payment page, in a form that takes a card
+    a text, search, email, web address, phone, password or number field (the kinds Chromium sends from; never a date or
+    time field) and no other field in the form blocks implicit submission, by the HTML standard's list (those kinds and the
+    date and time ones; a field naming the form by `form=` from outside counted). A newsletter form with a name and an
+    email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date field there, as a person's
+    Enter doesn't, and those fields carry no `form` mark. Chromium doesn't count date or time fields as blocking, so a form
+    with no button, a text field and a date field is sent by Chromium's Enter in the text field and not here: less, never
+    more. `Enter` on a checkout or payment page, in a form that takes a card
     or whose default button places an order (the browser's: the first control in page order that sends that form, an image
     button or one outside the form naming it by `form=` included), and any key on a password, card or code field, are
     refused, as a click there is.

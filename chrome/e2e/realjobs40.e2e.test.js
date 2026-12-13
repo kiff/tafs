@@ -32,6 +32,12 @@ const club = `<h1>Book club</h1><form method="get" action="/club">
   <label for="b">Your name</label><input id="b" name="name" type="text">
   <label for="k">Club code</label><input id="k" name="code" type="text" pattern="[0-9]{4}" value="ab">
   </form>`;
+const visit = `<h1>Pick a day</h1><form method="get" action="/day">
+  <label for="v">Visit day</label><input id="v" name="day" type="date">
+  </form>`;
+const notify = `<h1>Back in stock</h1><form method="get" action="/notify">
+  <label for="w">Email me when it's back</label><input id="w" name="email" type="email">
+  </form>`;
 const filter = `<h1>Shop filter</h1><form id="f" method="get" action="/filter">
   <label for="c">Colour</label><input id="c" name="colour" type="text">
   </form>
@@ -49,6 +55,10 @@ function answer(u) {
       return page("Delivery slot", delivery);
     case "/book-club":
       return page("Book club", club);
+    case "/pick-a-day":
+      return page("Pick a day", visit);
+    case "/back-in-stock":
+      return page("Back in stock", notify);
     case "/shop-filter":
       return page("Shop filter", filter);
     case "/news":
@@ -57,6 +67,8 @@ function answer(u) {
     case "/slot":
     case "/filter":
     case "/club":
+    case "/day":
+    case "/notify":
       return page("Done", `<h1>Done</h1><p>${u.search}</p>`);
   }
   return null;
@@ -310,5 +322,70 @@ test(
       [],
       "a form with two such fields and no button went on Enter",
     );
+  },
+);
+
+test(
+  "Enter on a lone date field in a form with no button sends nothing, as Chromium's own Enter",
+  { skip },
+  async () => {
+    const run = newRun("day");
+    asked.length = 0;
+    let p = await open(run, "/pick-a-day");
+    p = await fill(run, p, "Visit day", "2026-12-20");
+    const f = the(p, "Visit day", "fields");
+    assert.equal(
+      f.form,
+      undefined,
+      "a date field whose Enter sends nothing has a form mark",
+    );
+    const r = await act(run, p, {
+      kind: "press",
+      ref: f.ref,
+      label: f.label,
+      value: "Enter",
+      submits: true,
+    });
+    assert.equal(r.ok, true, JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(
+      got("/day"),
+      [],
+      "Enter on a lone date field in a form with no button went",
+    );
+  },
+);
+
+test(
+  "Enter in the newsletter's name field sends nothing either: the email field beside it blocks Enter",
+  { skip },
+  async () => {
+    const r = await typedEnter(
+      "news-name",
+      "/newsletter",
+      "Your name",
+      "Ana Lee",
+    );
+    assert.equal(r.ok, true, JSON.stringify(r.error));
+    await wait(500);
+    assert.deepEqual(
+      got("/news"),
+      [],
+      "a form with a name, an email and no button went on Enter in the name",
+    );
+  },
+);
+
+test(
+  "Enter in a back-in-stock form with one email field and no button sends it",
+  { skip },
+  async () => {
+    const r = await typedEnter(
+      "notify",
+      "/back-in-stock",
+      "Email me when it's back",
+      "ana@shop.test",
+    );
+    sent(r, "/notify", "GET shop.test /notify?email=ana%40shop.test");
   },
 );
