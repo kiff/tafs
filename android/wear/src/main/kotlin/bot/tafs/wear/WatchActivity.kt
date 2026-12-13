@@ -42,6 +42,8 @@ import kotlinx.coroutines.launch
  * recognizer, and sent when the person stops, with nothing to confirm: only the text goes to the phone.
  */
 class WatchActivity : ComponentActivity() {
+  /** The pinned tafs and the ones called lately, kept on this watch only (PinnedTafs). */
+  private val pinned by lazy { PinnedTafs(getSharedPreferences("pinned_tafs", MODE_PRIVATE)) }
   private val model by lazy {
     val keyguard = getSystemService(android.app.KeyguardManager::class.java)
     // A screen lock set and the watch unlocked now: the confirmation for an ask, a Refuse and a Halt (docs/watch-wear.md).
@@ -76,6 +78,12 @@ class WatchActivity : ComponentActivity() {
   private var pendingTalk = false
   /** Talk from the wrist: the taf whose call waits on the microphone permission, asked before the phone starts anything. */
   private var pendingCall: String? = null
+
+  /** The Talk tile's names (TalkTileNames): what the first screen's Talk rows show, kept only while unlocked. */
+  private val talkTile by lazy { TalkTileNames(EncryptedTalkTileStore.of(this)) }
+
+  /** A taf the Talk tile asked to call, held until this account's taf list is read, then checked again before any call. */
+  private val tileCall = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
   /** The relay's socket for a call from the wrist: the phone's own dialer (`:voice`). */
   private val dialer by lazy { bot.tafs.app.kiff.OkHttpVoiceDialer() }
 
@@ -131,8 +139,9 @@ class WatchActivity : ComponentActivity() {
   }
 
   private fun startCall(tafId: String) {
+    pinned.called(tafId)
     lifecycleScope.launch {
-      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true), lifecycleScope) }
+      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true, mediaPlayback = true), lifecycleScope) }
     }
   }
 
@@ -202,6 +211,25 @@ class WatchActivity : ComponentActivity() {
             listener.stop()
           }
         }
+        val pins by pinned.pinned.collectAsState()
+        val lately by pinned.lately.collectAsState()
+        // The Talk tile: the same rows as the first screen's Talk, kept for the tile only while unlocked, and the tile drawn again.
+        val tileTafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs
+        androidx.compose.runtime.LaunchedEffect(pins, lately, tileTafs) {
+          if (bot.tafs.watchlink.WatchLink.TALK && tileTafs != null) {
+            talkTile.saw(PinnedTafs.rows(pins, lately, tileTafs).tafs, TalkTileService.unlocked(this@WatchActivity))
+            TalkTileService.update(this@WatchActivity)
+          }
+        }
+        // A tap on the Talk tile: the call only if the watch is unlocked and the taf is still this account's and not halted, checked
+        // now, never from what the tile drew. Otherwise the app opens as it is (its own sign-in, or the lock's line).
+        val asked by tileCall.collectAsState()
+        androidx.compose.runtime.LaunchedEffect(asked, tileTafs) {
+          val id = asked ?: return@LaunchedEffect
+          if (tileTafs == null) return@LaunchedEffect
+          tileCall.value = null
+          if (TalkTile.mayCall(id, tileTafs, TalkTileService.unlocked(this@WatchActivity))) callTaf(id)
+        }
         val actions = Actions(
           openOnPhone = ::openOnPhone,
           tryAgain = { lifecycleScope.launch { model.refresh() } },
@@ -249,6 +277,11 @@ class WatchActivity : ComponentActivity() {
           openTaf = { taf -> lifecycleScope.launch { model.openTaf(taf) } },
           closeTaf = model::closeTaf,
           callTaf = ::callTaf,
+          pins = pins,
+          lately = lately,
+          pinTaf = pinned::pin,
+          unpinTaf = pinned::unpin,
+          unlocked = getSystemService(android.app.KeyguardManager::class.java).let { it.isDeviceSecure && !it.isDeviceLocked },
           endCall = model::endTalk,
           pickToHalt = model::pickToHalt,
           togglePick = model::togglePick,
@@ -308,6 +341,14 @@ class WatchActivity : ComponentActivity() {
   /** A result's notification opens its card; the tile's "Ask tafs" starts listening. */
   private fun handle(intent: Intent?) {
     intent?.getByteArrayExtra(AskResults.EXTRA_ASK)?.let(WatchLink::decodeResult)?.let { model.took(it); model.open(it) }
+    intent?.getStringExtra(EXTRA_CALL)?.let { id ->
+      val token = intent.getStringExtra(EXTRA_CALL_TOKEN)
+      intent.removeExtra(EXTRA_CALL)
+      intent.removeExtra(EXTRA_CALL_TOKEN)
+      // Only the tile's own tap carries the token it drew: another app's intent opens the app, and calls no one.
+      if (bot.tafs.watchlink.WatchLink.TALK && talkTile.claim(id, token, TalkTileService.unlocked(this))) tileCall.value = id
+      TalkTileService.update(this)
+    }
     if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true) {
       intent.removeExtra(EXTRA_LISTEN)
       if (WATCH_V2) talk() else listen()
@@ -406,6 +447,9 @@ class WatchActivity : ComponentActivity() {
     listener.cancel()
     playback.release()
     model.signOutHere()
+    pinned.clear()
+    talkTile.signedOut()
+    TalkTileService.update(this)
     VoiceFiles.sweep(VoiceFiles.dir(this))
     runCatching { getSystemService(android.app.NotificationManager::class.java)?.cancelAll() }
     NeedsYouTileService.update(this)
@@ -431,6 +475,12 @@ class WatchActivity : ComponentActivity() {
   companion object {
     /** The tile's "Ask tafs": open listening. */
     const val EXTRA_LISTEN = "bot.tafs.wear.LISTEN"
+
+    /** The Talk tile's tap: the taf whose call it asks for, checked again before any call. */
+    const val EXTRA_CALL = "bot.tafs.wear.CALL"
+
+    /** The tile's one-time token beside [EXTRA_CALL]: claimed before any call (TalkTileNames.claim). */
+    const val EXTRA_CALL_TOKEN = "bot.tafs.wear.CALL_TOKEN"
 
     private const val TYPED = "typed"
     private const val ACTION_REMOTE_INPUT = "android.support.wearable.input.action.REMOTE_INPUT"
@@ -531,6 +581,13 @@ internal class Actions(
   val closeTaf: () -> Unit = {},
   /** Talk from the wrist (TalkScreens.kt): a call to a taf, by its id, once the microphone is allowed; End, Close or Back. */
   val callTaf: (String) -> Unit = {},
+  /** The tafs pinned on this watch and the ones it called lately (PinnedTafs), and Pin and Unpin on a taf's page. */
+  val pins: List<String> = emptyList(),
+  val lately: List<String> = emptyList(),
+  val pinTaf: (String) -> Unit = {},
+  val unpinTaf: (String) -> Unit = {},
+  /** A screen lock is set and the watch is unlocked now: taf names and Talk show on the first screen only then (frame 0e). */
+  val unlocked: Boolean = false,
   val endCall: () -> Unit = {},
   /** The menu's Halt: Choose which to halt. */
   val pickToHalt: () -> Unit = {},

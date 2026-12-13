@@ -450,10 +450,32 @@ from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impa
 off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
 `WatchTalkPhoneTest`, `WatchTalkTest`).
 
+- **What it plays:** the taf's voice as media speech (`AndroidVoiceAudio`'s `mediaPlayback`: `USAGE_MEDIA`, outside call mode), not through the watch's call path, which is band-limited and sounded boxed on its speaker. The watch has no echo canceller (`processed` 0), so its echo is held by `EchoGate` either way. The phone keeps the call path (`WatchPlaybackTest`).
 - **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
   `micLift`, docs/voice.md), for a voice that reached the relay too quietly to start a turn at arm's length (a peak near 3,000 of 32,767).
 - **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
   byte for byte), never on a halted taf.
+- **Talk first** (design/watch-talk-mockup, frames 0 to 0e; the owner's option B, 13 Dec): the first screen opens on the pinned
+  tafs, up to four in the order they were pinned, each one tap from a call, above Ask Coach. With none pinned, the two tafs called
+  last from this watch show under "Talked to lately", with "To keep a taf here, tap Pin on its page."; with neither, the screen is
+  as before. A pinned taf that's gone or halted isn't drawn. Locked, or with no screen lock, no taf's name shows, only "Unlock to
+  talk". **Pin** and **Unpin** sit under Talk on a taf's page; a fifth pin isn't offered. The pins and the last calls are taf ids
+  only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out (`PinnedTafsTest`,
+  `TalkFirstTest`).
+- **The Talk tile** (`TalkTileService`, `TalkTile.kt`): the same rows as Talk first, up to four, each a tap from its call, under
+  "Talk". Its names are kept encrypted (`watch-talk-tile.bin`, AES-GCM under the watch's Keystore key, as the count and the Inbox
+  are): each taf's id and name only, written only while the watch has a screen lock and is unlocked. They're forgotten, and the tile
+  is drawn again in the same step, when the screen goes off on a locked watch (`WatchApplication`'s screen-off receiver,
+  `TalkTileService.locked`; an app can't hear the lock itself, whose listener is for system apps alone), when
+  a tile is asked for while it's locked or has no screen lock, and at sign-out. Locked, the tile shows tafs's name and "Unlock to
+  talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
+  watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
+  Each tap carries a one-time token kept with the names (random, encrypted, written only unlocked), which the app claims before any
+  call (`TalkTileNames.claim`, compared in constant time) and then changes: another app's intent naming a taf has no token, so it
+  only opens the app, and the same tap never calls twice.
+  A watch that locks after its screen goes off (off the wrist, a grace period), or whose app Android has ended, clears them at
+  the next tile request, which checks the lock itself; and the drawn names end 2 minutes after they were drawn whatever happens,
+  the tile asking to be drawn again as often, so an unlocked watch shows them again. `TalkTileTest` pins it.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
   watch asks the phone (`voice-start`, the phone's taf id, under the account mark; a start without the phone's own mark is
   answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
@@ -483,7 +505,7 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   of it is written down or logged.
 - **The watch's own connection:** the Wear app now has `INTERNET`, for the relay alone. Everything else still goes through the
   phone.
-- **Not built yet:** the watch's own sign-in for calls with the phone away, pinned tafs on a tile and the watch face, the
+- **Not built yet:** the watch's own sign-in for calls with the phone away, the pinned tafs on a tile and the watch face, a Pinned page to reorder them, the
   route line ("On the watch's Wi-Fi") and "Tell me when I can call".
 
 ## Versions

@@ -114,6 +114,43 @@ class DataExportTapTest {
   }
 
   /**
+   * The session refused while the download is preparing (signed out elsewhere, or expired): tafs cloud answers 401, and the row
+   * says "You're signed out" and stops reading, keeping what it showed (as Linux and Windows). The next read that goes through
+   * clears it; any other refusal says nothing new.
+   */
+  @Test fun aRefusedSessionWhilePreparingIsSaidAndTheNextReadClearsIt() = runTest {
+    val m = model(""""account.export"""")
+    transport.answer("GET $route", 200, """{"status":"preparing"}""")
+    m.readDataExport()
+    assertTrue(m.dataExport.value!!.preparing)
+    transport.answer("GET $route", 401, """{"error":"KIFF did not accept this sign-in"}""")
+    m.readDataExport()
+    assertEquals(bot.tafs.app.model.ErrorWords.SIGNED_OUT, m.dataExportWhy.value)
+    assertTrue("what was shown stays", m.dataExport.value!!.preparing)
+    transport.answer("GET $route", 503, """{"error":"busy"}""")
+    m.readDataExport()
+    assertEquals("a 503 says nothing new", bot.tafs.app.model.ErrorWords.SIGNED_OUT, m.dataExportWhy.value)
+    transport.answer("GET $route", 200, """{"status":"preparing"}""")
+    m.readDataExport()
+    assertNull(m.dataExportWhy.value)
+    transport.answer("GET $route", 503, """{"error":"busy"}""")
+    m.readDataExport()
+    assertNull("a refusal that isn't the session's says nothing", m.dataExportWhy.value)
+    // Not allowed (a 403): said with its own line, as on the other apps, and the row stops reading too.
+    transport.answer("GET $route", 403, """{"error":"forbidden"}""")
+    m.readDataExport()
+    assertEquals(bot.tafs.app.model.ErrorWords.NOT_ALLOWED, m.dataExportWhy.value)
+  }
+
+  @Test fun theRowStopsReadingWhileTheSessionIsRefused() {
+    val row = java.io.File("src/main/kotlin/bot/tafs/app/views/ExportViews.kt").readText()
+    assertTrue(row.contains("while (current.preparing && refusedNow == null) {"))
+    assertTrue(row.contains("val shown = error ?: refused ?: "))
+    val main = java.io.File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
+    assertTrue(main.contains("bot.tafs.app.views.LocalDataExportWhy provides model.dataExportWhy.collectAsState().value"))
+  }
+
+  /**
    * The account changes while the proofs are being made (the device's id is read for them): the check before the POST stops
    * them, so one account's proofs never go out under the next account's session. Nothing is sent at all.
    */

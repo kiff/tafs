@@ -50,6 +50,15 @@ interface VoiceAudio {
 
   /** What the microphone and the player did so far (the `mic` message's counts; the socket's sends are the session's). */
   fun counts(): MicCounts = MicCounts()
+
+  /** The call's own sounds ([VoiceCue]), on their own player beside the voice: never through its loudness, never up the microphone. */
+  fun cue(cue: VoiceCue) {}
+
+  /**
+   * Whether nothing cancels the call's echo: no echo canceller, on the loudspeaker. Then there are no taps, which the microphone
+   * would hear through the whole wait, and the tone counts as voice for the echo's silence.
+   */
+  val echoUnguarded: Boolean get() = false
 }
 
 /**
@@ -264,6 +273,7 @@ class VoiceSession(
     if (over) return
     if (VoiceRelay.isNewType(message)) return
     val event = VoiceRelay.read(message) ?: return end()
+    if (event is RelayEvent.State) cues(_state.value.state, event.state)
     if (event == RelayEvent.Flush) audio.flush()
     _state.update { it.on(event) }
     if (event is RelayEvent.Ended) end()
@@ -271,7 +281,28 @@ class VoiceSession(
 
   override fun onAudio(pcm: ByteArray): Unit = synchronized(lock) {
     if (over || pcm.isEmpty() || pcm.size > VoiceRelay.MAX_FRAME_BYTES || pcm.size % 2 != 0) return
+    // The taps stop before the voice's first word.
+    working(false)
     audio.play(pcm)
+  }
+
+  /**
+   * The call's sounds as its state changes ([VoiceCue]), as the iPhone's: the tone each time it turns to listening, the taps while
+   * the taf works. Where nothing cancels the echo there are no taps ([VoiceAudio.echoUnguarded]).
+   */
+  private fun cues(old: String, next: String) {
+    if (next == "listening" && old != "listening") audio.cue(VoiceCue.Listening)
+    working(next == "working" && !audio.echoUnguarded)
+  }
+
+  /** Whether the taps are on: changed only when it changes. */
+  var tapping = false
+    private set
+
+  private fun working(on: Boolean) {
+    if (on == tapping) return
+    tapping = on
+    audio.cue(VoiceCue.Working(on))
   }
 
   /**

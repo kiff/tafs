@@ -251,7 +251,21 @@ data class DraftGrant(
   val opens: List<kotlinx.serialization.json.JsonElement>? = null,
   /** A purchase rule (KIFF's `purchase`): only KIFF's lines word it, so a grant with one needs them, as one that opens does. */
   val purchase: kotlinx.serialization.json.JsonElement? = null,
+  /** KIFF's class for the tool, the kind the grant signs, the least strict kind it may take, and whether review covers it. Read leniently. */
+  @SerialName("tool_class") val toolClassValue: JsonElement? = null,
+  @SerialName("kind") val kindValue: JsonElement? = null,
+  @SerialName("kind_floor") val kindFloorValue: JsonElement? = null,
+  @SerialName("kind_known") val kindKnownValue: JsonElement? = null,
+  /** KIFF doesn't know what the tool does (`ToolClass.Unknown`): display only, never a decision on the phone. */
+  @SerialName("kind_unknown") val kindUnknownValue: JsonElement? = null,
 ) {
+  val toolClass: String? get() = text(toolClassValue)
+  val kind: String? get() = text(kindValue)
+  val kindFloor: String? get() = text(kindFloorValue)
+  val kindKnown: Boolean get() = (kindKnownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+  val kindUnknown: Boolean get() = (kindUnknownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+  private fun text(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+
   /** Its openings as comparable text, each a canonical JSON object, in order. */
   val openTerms: List<String> get() = opens.orEmpty().map { Jcs.canonical(it) }.sorted()
 }
@@ -329,6 +343,10 @@ data class DraftCard(
   /** How long a held call waits ("10m", "24h"); none or "keep" on a revision keeps the Card's. */
   @SerialName("hold_expiry") val holdExpiry: String? = null,
   @SerialName("revoked_at") val revokedAt: String? = null,
+  /** The Card's id, as the draft will issue it: what [kindsSaid] is keyed by in a confirm. */
+  val id: String? = null,
+  /** The digest of the "You said…" lines KIFF answered for the person's picks (a preview with them): a confirm is held to it. */
+  @SerialName("kinds_said") val kindsSaid: String? = null,
 ) {
   /** Past a limit, the call asks the owner first: the lines say so, as KIFF's own words do. */
   val asksPastLimits: Boolean get() = onExceed == "owner"

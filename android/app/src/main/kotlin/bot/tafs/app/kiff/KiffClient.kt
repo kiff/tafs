@@ -657,6 +657,32 @@ class KiffClient(
   }
 
   /**
+   * The draft with the person's kinds written in (`GET …/agent-drafts/{id}?kind=<action>:<kind>`, once for each): its Cards'
+   * "You said…" lines and each Card's `kinds_said` are what a confirm with these picks is held to. Read as [draft] is.
+   */
+  suspend fun draftPicked(id: String, kinds: Map<String, String>): AgentDraft {
+    val query = kinds.entries.sortedBy { it.key }.joinToString("&") { (a, k) -> "kind=" + java.net.URLEncoder.encode("$a:$k", "UTF-8") }
+    val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}?$query", null, true, null)
+    val text = if (bytes.isEmpty()) "{}" else String(bytes)
+    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
+    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+  }
+
+  /**
+   * As [confirmDraft], with the person's [kinds] by tool and [kindsSaid], each Card's digest of the lines they read for them
+   * ([draftPicked]). KIFF issues each pick as the person's kind; one that lowers a kind takes the approval key.
+   */
+  suspend fun confirmDraft(id: String, version: String, kinds: Map<String, String>, kindsSaid: Map<String, String>): AgentDraft {
+    val body = buildJsonObject {
+      put("version", version)
+      put("kinds", buildJsonObject { kinds.forEach { (a, k) -> put(a, k) } })
+      put("kinds_said", buildJsonObject { kindsSaid.forEach { (c, d) -> put(c, d) } })
+    }
+    val bytes = sendJson("POST", "/v1/me/agent-drafts/${escaped(id)}/confirm", body)
+    return json.decodeFromString(if (bytes.isEmpty()) "{}" else String(bytes))
+  }
+
+  /**
    * Confirms a draft another agent submitted, exactly the [version] the owner was shown: KIFF issues its Cards. A
    * signed setup call, by the approval key where the session has one: set [setupSigner] first.
    */

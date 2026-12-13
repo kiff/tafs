@@ -22,7 +22,8 @@ class CallAudioTest {
 
   @Test fun the_watch_lifts_its_mic_and_the_phone_does_not() {
     val watch = File("../wear/src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
-    assertTrue(watch.contains("AndroidVoiceAudio(this@WatchActivity, micLift = true)"))
+    // The watch lifts its mic and plays the voice as media speech, outside the call path (WatchPlaybackTest).
+    assertTrue(watch.contains("AndroidVoiceAudio(this@WatchActivity, micLift = true, mediaPlayback = true)"))
     val phone = File("src/main/kotlin/bot/tafs/app/TafsApplication.kt").readText()
     assertTrue(phone.contains("bot.tafs.app.kiff.AndroidVoiceAudio(this)"))
     val audio = File("../voice/src/main/kotlin/bot/tafs/app/kiff/AndroidVoiceAudio.kt").readText()

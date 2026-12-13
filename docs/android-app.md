@@ -1660,6 +1660,41 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
 - **The vector:** `YourStepTest` pins KIFF's `kiff.handoff.v1` message and its sha256, and checks
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
+- **Where it was asked:** when tafs cloud names the chat (`your_steps[].session`, read leniently: only
+  text counts), the panel says "Asked in {taf}'s chat", and **Done** goes back there (next section).
+  Skip stays on Needs you.
+
+## Back to the chat that asked
+
+An approval made on **Needs you** opens the chat that asked, at the request
+(`design/approve-back-to-chat-mockup`), as the iPhone and the Mac do:
+
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on
+  `holds/{id}/continue`, read leniently into `AskingChat`: missing, empty or of another shape is
+  none). Only the held call's own taf's chat, or Coach's (`setup`), opens (`AppModel.backTo`);
+  another taf's chat never does. **Approve once** and **Extra room** go back; a refusal, a failure, or
+  no chat named stays on Needs you. Approved on the chat's own card, nothing moves: only Needs you
+  and the brief's holds pass `back = true` to `AppModel.answer`.
+- **A step:** **Done** goes back to the chat it was asked in, when tafs cloud named one.
+- **Where it opens:** a taf's page on its chat (the `chat:` destination, `AlertPayload.chat`), or
+  Coach on that chat for someone who may use Coach. A taf this phone doesn't list opens nothing.
+- **"{n} more need you"** (`MoreNeedYouPill`): at that chat's top, once, while others wait. A tap
+  opens Needs you; it goes when tapped or when the chat closes. Its count is a `StateFlow` beside
+  `AppState`, which is at its size limit.
+- **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
+  and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's drafted Card, each tool of the job grouped by the kind it signs
+(`design/coach-tool-kinds.md` §2; `ToolKindsSection`, `model/ToolKinds.kt`), as the iPhone does: reads (always allowed),
+changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every
+time). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
+grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
+sends `kind_known: true`, and unmarked otherwise; a tap on a mark says why. The kinds a person may pick run from
+`kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
+reads" or the tool's own class and stricter, never a change, which KIFF refuses there. Nothing here changes the Card yet:
+the change sheet and its signing come with the setup confirm that takes the person's kinds. `ToolKindsTest` pins it.
 
 ## A taf's question
 

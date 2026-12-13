@@ -265,6 +265,7 @@ private fun ScalingLazyListScope.coachHome(
   openMenu: () -> Unit,
   openQuick: () -> Unit,
 ) {
+  talkFirst(shown, act)
   item { AskHome(working.map { stateLine(it) to Look.coach }, act.listen, label = Words.Coach.ask) }
   // Typed words and quick replies go to the same review as words heard.
   item {
@@ -297,6 +298,34 @@ private fun ScalingLazyListScope.coachHome(
   }
   item { Button(onClick = openMenu, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.menu) } }
 }
+
+/**
+ * Talk first (design/watch-talk-mockup, frames 0, 0b and 0e; the owner's option B, 13 Dec): the pinned tafs at the top of the
+ * first screen, each a tap from a call; with none pinned, the ones called lately and how to pin; with neither, nothing, as before.
+ * Locked, no taf's name shows, only how to unlock.
+ */
+private fun ScalingLazyListScope.talkFirst(shown: WatchModel.Shown, act: Actions) {
+  if (!bot.tafs.watchlink.WatchLink.TALK) return
+  val tafs = (shown as? WatchModel.Shown.Read)?.tafs?.tafs ?: return
+  val rows = PinnedTafs.rows(act.pins, act.lately, tafs)
+  if (rows.tafs.isEmpty()) return
+  if (!act.unlocked) {
+    item { Text(Words.Watch.unlockToCall, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().testTag(TALK_LOCKED)) }
+    return
+  }
+  item { ListHeader { Text(if (rows.lately) Words.Watch.talkedLately else Words.Watch.pinned) } }
+  for (taf in rows.tafs) item {
+    Button(onClick = { act.callTaf(taf.tafId) }, modifier = Modifier.fillMaxWidth().testTag(TALK_ROW + taf.tafId), colors = neutralButton(),
+      icon = { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.mascot_calling), contentDescription = null, modifier = Modifier.size(24.dp)) }) {
+      Text(taf.name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = 2.dp))
+    }
+  }
+  if (rows.lately) item { Text(Words.Watch.pinHint, style = MaterialTheme.typography.bodySmall, color = Look.dim, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+}
+
+/** Test tags for Talk first: a row's tag ends with its taf's id. */
+internal const val TALK_ROW = "talk_row_"
+internal const val TALK_LOCKED = "talk_locked"
 
 /**
  * A page's lines before the phone has answered, or when it can't. True once [shown] is the phone's read. While it's asked, nothing:
