@@ -41,6 +41,7 @@
   "needs_you.empty_hint": "Όταν ένα taf ζητά κάτι εκτός της Card του, εμφανίζεται εδώ και στην οθόνη κλειδώματος.",
   "needs_you.expired": "έληξε",
   "needs_you.expired_line": "Έληξε. Κανείς δεν απάντησε εγκαίρως, οπότε η KIFF το αρνήθηκε και δεν στάλθηκε τίποτα.",
+  "needs_you.extra_room": "Επιπλέον περιθώριο",
   "needs_you.extra_room_with": "Επιπλέον περιθώριο με {biometry}",
   "needs_you.get_alert_when_call_waits": "Λάβε ειδοποίηση όταν μια κλήση περιμένει την απάντησή σου, ακόμα και με το tafs κλειστό.",
   "needs_you.held_unread": {
