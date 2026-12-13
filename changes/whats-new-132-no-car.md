@@ -1,0 +1,1 @@
+- iPhone and iPad: 1.3.2's What's New no longer promises a car call; it comes in a later version with the fix that starts the call from the car (ios/store/whats-new/1.3.2).

@@ -21,6 +21,5 @@ WAT JE ZIET
 NIEUW IN 1.3.2
 • Praat met een taf: tik in zijn chat op Praten en zeg wat je nodig hebt, en hij antwoordt hardop. Het hele gesprek staat als tekst in de chat. De stem kan niet goedkeuren, weigeren of betalen. Spraakgesprekken horen bij een abonnement.
 • Maak een gesprek klein: het wordt een balk boven in de app, boven elk scherm, met Dempen en Gesprek beëindigen. Een gesprek loopt door wanneer je de chat of de app verlaat, of je scherm vergrendelt, tot je het beëindigt. Vanaf iOS 17 toont je vergrendelscherm het, met Dempen en Gesprek beëindigen.
-• Praat in de auto: met CarPlay vanaf iOS 26.4 tik je op een taf op het scherm van je auto om ermee te praten. Goedkeuringen wachten tot je geparkeerd staat.
 • Keur goed bij Wacht op jou en je bent terug in de chat die het vroeg, met hoeveel er nog op je wachten.
 • Mijn gegevens downloaden zegt waarom een download is gestopt, niet kon worden opgeslagen of niet meer wordt bewaard, en wat je nu kunt doen.
