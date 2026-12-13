@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 19, a random Composio app (Dropbox, drawn with OneDrive and Qonto from the apps KIFF has a class table for): a real job with no recipe, asked in Dutch, every Friday the owner hears which files were added to their Dropbox that week. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Dropbox with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Vertel me elke vrijdag om 17 uur welke bestanden er die week in mijn Dropbox zijn bijgekomen.",
+      "text": "Doe ik: elke vrijdag om 17 uur kijk ik in je Dropbox en vertel ik je welke bestanden er die week zijn bijgekomen.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "nl"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Ik kan nog niet zeggen hoeveel credits het zal gebruiken. Na de eerste week zie je wat het echt gebruikt.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Ik kan nog niet zeggen hoeveel credits het zal gebruiken. Na de eerste week zie je wat het echt gebruikt. Hiervoor heeft het Dropbox nodig, om de bestanden te bekijken. Hier is de koppeling om goed te keuren.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:dropbox",
+            "name": "weekly-new-files",
+            "taf_name": "Nieuwe bestanden van deze week"
+          },
+          "result": {
+            "id": "grt_b19dropbox",
+            "agent": "weekly-new-files-m3t6v8kd",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-dropbox",
+            "grant": "grt_b19dropbox"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Dropbox is gekoppeld. Nu maak ik zijn Card klaar: alleen de bestanden bekijken, en elke vrijdag een bericht.",
+      "calls": []
+    }
+  ]
+}
