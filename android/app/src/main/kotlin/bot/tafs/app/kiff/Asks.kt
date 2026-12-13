@@ -55,6 +55,22 @@ sealed interface AskAct {
   data class TrialInstall(val taf: String) : AskAct
 }
 
+/**
+ * What the phone shows for an ask before it signs it (design/add-this-mac.md, "The phone signs what it shows"), read from what
+ * the ask names, with the frame the phone already has for that act, never only its title. An act with no frame here, or one
+ * that couldn't be read, is drawn as one a phone can't approve: Decline only.
+ */
+sealed interface AskFrame {
+  /** A new Card: KIFF's own lines for the stored body (`POST /v1/me/mandates/preview`), as it would issue it. */
+  data class Lines(val lines: List<String>) : AskFrame
+
+  /** A drafted Card's confirm: the draft, read by its id, as the version sheet shows it (now and after, new, removed). */
+  data class Draft(val draft: AgentDraft) : AskFrame
+
+  /** A version's switch or live: its note, and the Cards its draft brings; with no draft, the taf's Cards don't change. */
+  data class Version(val note: String?, val draft: AgentDraft?) : AskFrame
+}
+
 object Asks {
   /** The header a phone names the ask with, on the request it sends for it (KIFF's `auth.AskHeader`, tafs cloud's `kiff-ask`). */
   const val HEADER = "Kiff-Ask"

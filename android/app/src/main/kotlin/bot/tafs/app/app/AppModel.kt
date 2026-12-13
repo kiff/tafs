@@ -1292,6 +1292,11 @@ class AppModel(
   private val _asks = MutableStateFlow<List<bot.tafs.app.kiff.Ask>>(emptyList())
   val asks: StateFlow<List<bot.tafs.app.kiff.Ask>> = _asks
 
+  private val _askFrames = MutableStateFlow<Map<String, bot.tafs.app.kiff.AskFrame>>(emptyMap())
+
+  /** What each open ask shows before it's signed, by its id ([loadAsks]); one with none is drawn with Decline only. */
+  val askFrames: StateFlow<Map<String, bot.tafs.app.kiff.AskFrame>> = _askFrames
+
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
   val askError: StateFlow<String?> = _askError
@@ -5603,7 +5608,38 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
     val asks = try { kiff.asksForMe() } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
-    if (generation == accountGeneration) _asks.value = asks
+    val frames = asks.mapNotNull { ask -> askFrame(ask)?.let { ask.id to it } }.toMap()
+    if (generation != accountGeneration) return
+    _askFrames.value = frames
+    _asks.value = asks
+  }
+
+  /**
+   * The frame [ask] is drawn with, read from what it names: KIFF's lines for a new Card, the draft for a confirm, the version and
+   * its draft for a switch or live. Null for an act with no frame here (extra room, go back, a trial) or one that couldn't be
+   * read: that ask offers only Decline, so the phone never signs what it doesn't show.
+   */
+  private suspend fun askFrame(ask: bot.tafs.app.kiff.Ask): bot.tafs.app.kiff.AskFrame? {
+    val act = askAct(ask) ?: return null
+    return try {
+      when (act) {
+        bot.tafs.app.kiff.AskAct.NewCard -> kiff.previewCard(ask.body.toByteArray()).takeIf { it.isNotEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Lines(it) }
+        is bot.tafs.app.kiff.AskAct.ConfirmDraft -> kiff.draft(act.draft).takeIf { !it.cards.isNullOrEmpty() }?.let { bot.tafs.app.kiff.AskFrame.Draft(it) }
+        is bot.tafs.app.kiff.AskAct.Switch -> versionFrame(act.taf, act.version)
+        is bot.tafs.app.kiff.AskAct.Live -> versionFrame(act.taf, act.version)
+        else -> null
+      }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      null
+    }
+  }
+
+  private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
+    val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
+    val draft = version.draft?.let { id -> kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null }
+    return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
@@ -5616,6 +5652,8 @@ class AppModel(
    */
   suspend fun approveAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
     val act = askAct(ask) ?: return false
+    // Signed only as drawn: an ask with no frame shown offers Decline only, and is never sent from here either.
+    if (_askFrames.value[ask.id] == null) return false
     val tenant = kiffTenant ?: return false
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()

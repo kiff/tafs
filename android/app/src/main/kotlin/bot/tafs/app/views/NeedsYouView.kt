@@ -9,6 +9,7 @@ import bot.tafs.app.model.shortTime
 import bot.tafs.app.model.dayTitle
 import bot.tafs.app.model.localDate
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -223,6 +224,8 @@ fun NeedsYouView(
   /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
   asks: List<bot.tafs.app.kiff.Ask> = emptyList(),
   askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
+  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
+  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame? = { null },
   /** Why the last answer to an ask didn't go through, or null. */
   askError: String? = null,
   /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
@@ -308,7 +311,9 @@ fun NeedsYouView(
       if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
       items(asked, key = { "ask-" + it.id }) { ask ->
         val act = askAct(ask)
-        AskPanel(ask, act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }, askError) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+        val frame = askFrame(ask)
+        val title = if (frame == null) null else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+        AskPanel(ask, title, if (title == null) null else frame, askError) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
       }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
@@ -790,7 +795,7 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
  * Approve sends the stored request behind the fingerprint; with no [title] (an act this phone has no screen for), only Decline.
  */
 @Composable
-internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, failed: String?, answer: (Boolean, String) -> Unit) {
+internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.tafs.app.kiff.AskFrame?, failed: String?, answer: (Boolean, String) -> Unit) {
   val biometry = LocalBiometry.current
   // Pressed once, until the list moves on or the answer fails ([failed] changes): never sent twice.
   var sending by remember(ask.id, failed) { mutableStateOf(false) }
@@ -799,11 +804,26 @@ internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, failed: String
     Eyebrow(Words.NeedsYou.title, Theme.amberText)
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
+    when (frame) {
+      is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        frame.lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+      }
+      is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft) }
+      is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+        frame.draft?.let { DraftCardsView(it) }
+      }
+      null -> {}
+    }
     Text(Words.Approval.askedFromDevice(device = ask.computerName.ifBlank { ask.computer }), style = scaled(14, color = Theme.soft))
     if (title != null) ApprovalGate { PrimaryButton(Words.Approval.approveWith(biometry), { sending = true; answer(true, reason) }, Modifier.fillMaxWidth(), enabled = !sending) }
     OutlineButton(Words.Coach.Approval.decline, { sending = true; answer(false, reason) }, Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !sending)
   }
 }
+
+/** The tag on what an ask shows before it's signed, with the ask's id after it. */
+const val ASK_FRAME = "ask-frame-"
 
 /** What the owner does with a sign-in that needs them. */
 enum class SignInAnswer { SignIn, Later, Skip }

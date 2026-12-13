@@ -500,6 +500,13 @@ class KiffClient(
    */
   suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me").asks
 
+  /**
+   * KIFF's lines for a Card as [body] would issue it, issuing nothing (`POST /v1/me/mandates/preview`): a computer's ask for a
+   * new Card is drawn with these, the lines the phone then signs.
+   */
+  suspend fun previewCard(body: ByteArray): List<String> =
+    json.decodeFromString<CardPreview>(String(sendJson("POST", "/v1/me/mandates/preview", null, inWindow = false, raw = body))).lines
+
   /** Declines [id]: the phone's answer, signed with its approval key behind the fingerprint (KIFF refuses it otherwise). */
   suspend fun declineAsk(id: String) {
     send("POST", Asks.declinePath(id), mapOf<String, String>())
@@ -1363,3 +1370,7 @@ class KiffClient(
       MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
   }
 }
+
+/** KIFF's preview of a Card it would issue: its lines (`POST /v1/me/mandates/preview`). */
+@Serializable
+internal data class CardPreview(val lines: List<String> = emptyList())

@@ -1049,6 +1049,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val refusals by model.refusals.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
+  val askFrames by model.askFrames.collectAsState()
   val askError by model.askError.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
@@ -1229,6 +1230,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             repliesWaiting = repliesWaiting,
             asks = asks,
             askAct = model::askAct,
+            askFrame = { askFrames[it.id] },
             askError = askError,
             // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
             onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,

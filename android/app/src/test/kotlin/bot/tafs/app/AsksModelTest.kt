@@ -3,6 +3,7 @@ package bot.tafs.app
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.kiff.Ask
 import bot.tafs.app.kiff.AskAct
+import bot.tafs.app.kiff.AskFrame
 import bot.tafs.app.kiff.Asks
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
@@ -66,14 +67,18 @@ class AsksModelTest {
 
   @Test fun approvingSendsTheStoredRequestNamingTheAskThenReadsAgain() = runTest {
     val m = model()
-    val body = """{ "units":3 }"""
-    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", body)
-    transport.answer(asksRead, 200, asksJson(room))
-    transport.answer("POST /v1/me/mandates/c_9/extra-room", 200)
+    val body = """{ "agent":"ag_1","grants":[{"action":"gmail_read"}] }"""
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", body)
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail","20 calls a day"]}""")
+    transport.answer("POST /v1/me/mandates", 200)
     m.loadAsks()
+    // What's signed is drawn first: KIFF's own lines for that exact body, from its preview, which issues nothing.
+    assertEquals(AskFrame.Lines(listOf("Reads your Gmail", "20 calls a day")), m.askFrames.value["ask_1"])
+    assertArrayEquals(body.toByteArray(), transport.requestsTo("POST /v1/me/mandates/preview").single().body)
     transport.answer(asksRead, 200, """{"asks":[]}""")
-    assertTrue(m.approveAsk(m.asks.value.single(), "Extra room"))
-    val sent = transport.requestsTo("POST /v1/me/mandates/c_9/extra-room").single()
+    assertTrue(m.approveAsk(m.asks.value.single(), Words.Version.newCard))
+    val sent = transport.requestsTo("POST /v1/me/mandates").single()
     assertArrayEquals(body.toByteArray(), sent.body)
     assertEquals("ask_1", sent.headers[Asks.HEADER])
     assertTrue(sent.headers["KIFF-Device-Signature"]!!.startsWith("t="))
@@ -90,6 +95,56 @@ class AsksModelTest {
     assertNull(m.askAct(m.asks.value.single()))
     assertFalse(m.approveAsk(m.asks.value.single(), "x"))
     assertTrue(transport.requestsTo("POST /v1/me/pairings").isEmpty())
+  }
+
+  /**
+   * The phone signs what it shows: an act it has no frame for yet (extra room, go back, a trial) or one whose frame couldn't be
+   * read (KIFF's preview refused) is drawn with Decline only, and Approve sends nothing.
+   */
+  @Test fun anAskWithNoFrameShownIsNeverSigned() = runTest {
+    val m = model()
+    val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")
+    val card = ask("ask_2", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    transport.answer(asksRead, 200, asksJson(room, card))
+    transport.answer("POST /v1/me/mandates/preview", 503, """{"error":"try again"}""")
+    m.loadAsks()
+    assertTrue(m.askFrames.value.isEmpty())
+    assertFalse(m.approveAsk(m.asks.value[0], "Extra room"))
+    assertFalse(m.approveAsk(m.asks.value[1], Words.Version.newCard))
+    assertTrue(transport.requestsTo("POST /v1/me/mandates/c_9/extra-room").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/mandates").isEmpty())
+  }
+
+  /** A drafted Card's confirm shows the draft read by its id, as the version sheet shows it. */
+  @Test fun aConfirmShowsTheDraftItConfirms() = runTest {
+    val m = model()
+    val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
+    transport.answer(asksRead, 200, asksJson(confirm))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    m.loadAsks()
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Draft
+    assertEquals(listOf(listOf("Sends invoices from Stripe")), frame.draft.cardLines)
+  }
+
+  /** A version's switch shows its note and the Cards its draft brings; with no draft, the taf's Cards don't change. */
+  @Test fun aVersionAskShowsItsNoteAndItsCardsOrNoneWhenItKeepsThem() = runTest {
+    val m = model()
+    val keeps = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{}""")
+    val brings = ask("ask_2", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/4/live", """{}""")
+    val unread = ask("ask_3", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/5/live", """{}""")
+    transport.answer(asksRead, 200, asksJson(keeps, brings, unread))
+    transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[
+      {"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"},
+      {"n":4,"note":"Adds Stripe","created":"2026-12-12T20:10:00Z","draft":"dr_4"},
+      {"n":5,"note":"Adds Slack","created":"2026-12-12T20:20:00Z","draft":"dr_5"}]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_4", 200, """{"id":"dr_4","status":"draft","cards":[{"lines":["Reads Stripe"]}]}""")
+    m.loadAsks()
+    assertEquals(AskFrame.Version("Answers in French", null), m.askFrames.value["ask_1"])
+    val four = m.askFrames.value["ask_2"] as AskFrame.Version
+    assertEquals("Adds Stripe", four.note)
+    assertEquals(listOf(listOf("Reads Stripe")), four.draft!!.cardLines)
+    // Its draft wouldn't read: its Cards can't be shown, so it offers Decline only.
+    assertNull(m.askFrames.value["ask_3"])
   }
 
   @Test fun decliningIsSignedAndReadsAgain() = runTest {

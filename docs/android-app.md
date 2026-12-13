@@ -2257,6 +2257,12 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
   go-back or live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
   from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says a phone can't
   approve it, and offers only Decline.
+- **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
+  already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
+  stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
+  as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
+  none when it keeps the taf's Cards. Extra room, going back and a trial have no frame here yet, and an ask whose frame
+  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it.
 - **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,
   never in an approval window, with the ask's id in `Kiff-Ask` (`KiffClient.answerAsk`, `TafsCloud.answerAsk`). A new Card
   and extra room are signed by the approval key wherever they come from.
