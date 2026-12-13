@@ -2255,7 +2255,7 @@ request, the window, each refusal) and `PairComputerTest` (the sheet).
 
 A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
 Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
-`change: "computer_ask"` (`AppModel.loadAsks`).
+`change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`).
 
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch,

@@ -193,6 +193,21 @@ class AsksModelTest {
     assertTrue(transport.requestsTo("POST /v1/tafs/tf_1/versions/3/live").isEmpty())
   }
 
+  /**
+   * An ask first seen on a Needs you refresh, with no push (the app wasn't running when the computer asked), is read with its
+   * frame too: a new Card shows its lines and can be approved, never Decline only for want of a push.
+   */
+  @Test fun anAskReadOnARefreshIsDrawnWithItsFrame() = runTest {
+    val m = model()
+    val body = """{"agent":"ag_1"}"""
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", body)
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    m.refresh()
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    assertEquals(AskFrame.Lines(listOf("Reads your Gmail")), m.askFrames.value["ask_1"])
+  }
+
   @Test fun decliningIsSignedAndReadsAgain() = runTest {
     val m = model()
     val room = ask("ask_1", "https://api.kiff.dev/v1/me/mandates/c_9/extra-room", """{"units":3}""")

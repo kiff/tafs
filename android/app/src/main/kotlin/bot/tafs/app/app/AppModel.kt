@@ -1931,11 +1931,9 @@ class AppModel(
           val read = runCatching { home.await() }.getOrNull() ?: return@launch
           if (generation == accountGeneration) _state.update { it.copy(needsYou = read.needsYou) }
         }
-        // A computer's asks, apart: a list that won't load never holds back or fails the rest.
-        launch {
-          val asks = runCatching { kiff.asksForMe() }.getOrNull() ?: return@launch
-          if (generation == accountGeneration) _asks.value = asks
-        }
+        // A computer's asks, apart: a list that won't load never holds back or fails the rest. Read with their frames
+        // (loadAsks), so an ask first seen on a refresh is drawn with what it signs, never Decline only for want of a push.
+        launch { runCatching { loadAsks() } }
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
