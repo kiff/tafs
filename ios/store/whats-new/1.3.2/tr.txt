@@ -21,6 +21,5 @@ NELER GÖRÜRSÜNÜZ
 1.3.2'DEKİ YENİLİKLER
 • Bir tafla konuşun: sohbetinde Konuş'a dokunun ve neye ihtiyacınız olduğunu söyleyin, taf sesli yanıt verir. Aramanın tamamı sohbete yazılır. Sesle onaylama, reddetme veya ödeme yapılamaz. Sesli aramalar bir planla gelir.
 • Aramayı küçültün: arama, uygulamanın üst kısmında her ekranın üstünde, Mikrofonu kapat ve Aramayı bitir düğmeleri olan bir çubuğa dönüşür. Sohbetten veya uygulamadan çıktığınızda ya da ekranı kilitlediğinizde arama, siz bitirene kadar sürer. iOS 17 ve sonrasında kilit ekranı aramayı Mikrofonu kapat ve Aramayı bitir düğmeleriyle gösterir.
-• Arabada konuşun: iOS 26.4 ve sonrasında CarPlay ile arabanızın ekranında bir tafa dokunarak onunla konuşun. Onaylar, park edene kadar bekler.
 • Sizi bekliyor bölümünde onaylayın; isteyen sohbete, sizi bekleyen başka kaç istek olduğuyla birlikte dönersiniz.
 • Verilerimi indir, bir indirmenin neden durduğunu, neden kaydedilemediğini veya artık saklanmadığını ve sonra ne yapacağınızı söyler.

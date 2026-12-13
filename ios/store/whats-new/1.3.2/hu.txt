@@ -21,6 +21,5 @@ AMIT LÁTSZ
 AZ 1.3.2 ÚJDONSÁGAI
 • Beszélgetés egy taffal: koppintson a csevegésében a Beszélgetés gombra, és mondja el, mire van szüksége, a taf pedig hangosan válaszol. Az egész hívás leírva megjelenik a csevegésben. A hanggal nem lehet jóváhagyni, elutasítani vagy fizetni. A hanghívás egy csomaggal jár.
 • Kicsinyítse le a hívást: sávvá válik az alkalmazás tetején, minden képernyő fölött, Némítás és Hívás befejezése gombbal. A hívás folytatódik, ha kilép a csevegésből vagy az alkalmazásból, vagy lezárja a képernyőt, amíg be nem fejezi. iOS 17-től a lezárási képernyő is mutatja, Némítás és Hívás befejezése gombbal.
-• Beszéljen az autóban: a CarPlayjel iOS 26.4-től koppintson egy tafra az autó képernyőjén, hogy beszéljen vele. A jóváhagyások megvárják, amíg leparkol.
 • Hagyja jóvá a Rád vár részben, és visszakerül abba a csevegésbe, amely kérte, azzal együtt, hány kérés vár még Önre.
 • Az Adataim letöltése megmondja, miért állt le egy letöltés, miért nem sikerült menteni, vagy hogy már nem őrizzük, és mi a teendő.

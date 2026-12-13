@@ -251,7 +251,7 @@ fun DataExportRow(
           Chip(Theme.ok.copy(alpha = 0.14f)) {
             Icon(painterResource(R.drawable.ic_item_check), contentDescription = null, tint = Theme.ok, modifier = Modifier.size(14.dp))
             Text(
-              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: Words.Export.downloadRow,
+              status.size?.let { Words.Export.downloadReady(android.text.format.Formatter.formatShortFileSize(context, it)) } ?: readyWithNoSize(),
               style = scaled(14, FontWeight.SemiBold, Theme.ok),
             )
           }
@@ -423,3 +423,9 @@ fun YourCopyFirst(
 }
 
 internal const val YOUR_COPY_FIRST = "your-copy-first"
+
+/**
+ * The ready line when tafs cloud sends no usable size: "Ready · {size}" with the size left out and its separator trimmed, so it
+ * reads "Ready" as on Linux and Windows, never the row's own name.
+ */
+internal fun readyWithNoSize(): String = Words.Export.downloadReady("").trim(' ', '\u00A0', '·')

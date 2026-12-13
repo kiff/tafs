@@ -153,6 +153,8 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   A read tafs cloud refuses with 401 (the session ended elsewhere, or expired) says "You're signed out. Sign in again." under
   the row, and a 403 its not-allowed line; either way the row keeps what it showed and stops reading until a read goes through
   (Android: `AppModel.dataExportWhy`, as iPhone, Linux and Windows say it).
+  tafs cloud checks the link first: a `ready` whose link from kiff/agents isn't https, has no host, or carries a user or
+  password is answered `failed` (logged `data_export_link_refused`, with no link), so the apps' own check isn't the only one.
 - **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
   cache (`exports/tafs-data-<day>.zip`, the day of tafs cloud's time for the tap in the phone's own time zone) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
