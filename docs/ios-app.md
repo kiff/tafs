@@ -1017,10 +1017,11 @@ A tool KIFF doesn't know (`kind_known: false`, its class irreversible only becau
 - **Picking "It only reads"** shows `may_do.kind.you_say_reads` before signing: it runs without asking within this Card's limits, a call that names an amount still asks, and a changed Card asks again. The row is then marked "you said it only reads" (`may_do.kind.you_said_reads`).
 - **If KIFF refuses the pick** because it knows the tool, the row says `may_do.kind.kept`.
 
-**On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_floor: read` above a
-read class, which KIFF sets only for a tool no rule knows that its app marks read-only. Its choices are `read`, or its class and
-stricter, never `write` (`kindBelowFloor`). The section counts those rows. A tap says `unknown_why` and offers "It only reads",
-whose line shows before OK keeps the pick. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
+**On iPhone and iPad today** (`ToolKinds`, `ToolKindsSection`): a row is "not known" exactly where KIFF serves `kind_unknown: true`, on any floor, and the
+section counts every such row, as KIFF and the desktops do. Only where KIFF also serves `kind_floor: read` above the class (the app
+marks it read-only and the Card counts its calls) are its choices `read`, or its class and stricter, never `write` (`kindBelowFloor`):
+a tap there says `unknown_why` and offers "It only reads", whose line shows before OK keeps the pick. On any other floor a tap says
+`unknown_why_write`, with no button. The row then says "you said it only reads", with no ✓ (that's KIFF's mark), and stays under
 its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
 description and a mark for which rows they fit.

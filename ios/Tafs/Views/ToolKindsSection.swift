@@ -74,7 +74,8 @@ struct ToolKindsSection: View {
     /// and only its OK keeps the pick. Said, Cancel takes it back.
     @ViewBuilder private func unknownWhy(_ row: ToolKindRow) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Words.MayDo.Kind.unknownWhy(app: app)).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
+            Text(row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite)
+                .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
             if row.saidReads {
                 Button(Words.Common.cancel) { picks[row.action] = nil }
@@ -90,7 +91,7 @@ struct ToolKindsSection: View {
                     Button(Words.Common.cancel) { saying = nil }
                 }
                 .scaledFont(12, weight: .semibold, relativeTo: .caption)
-            } else if row.choices.contains(.read) {
+            } else if row.mayBeSaidToRead {
                 Button(Words.MayDo.Kind.sayReads) { saying = row.action }
                     .scaledFont(12, weight: .semibold, relativeTo: .caption)
                     .accessibilityIdentifier("kinds.say-reads.\(row.action)")

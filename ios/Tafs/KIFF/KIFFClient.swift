@@ -1670,6 +1670,10 @@ final class KIFFClient {
             /// destructive mark). Only `true` is known; anything else, or nothing, isn't.
             var kindKnownFlag: LooseBool?
             var kindKnown: Bool { kindKnownFlag?.value == true }
+            /// KIFF's own word that no rule knows this tool (`kind_unknown`, a JSON `true` only): drawn "not known", on any
+            /// floor, and counted.
+            var kindUnknownFlag: LooseBool?
+            var kindUnknown: Bool { kindUnknownFlag?.value == true }
             /// A boolean, or nothing when it's of another shape.
             struct LooseBool: Decodable, Equatable {
                 let value: Bool?
@@ -1690,7 +1694,7 @@ final class KIFFClient {
             }
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
-                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known"
+                case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown"
             }
         }
         struct Aggregate: Decodable, Equatable {

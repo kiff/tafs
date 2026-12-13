@@ -46,8 +46,26 @@ final class ToolKindsTests: XCTestCase {
     /// A tool KIFF doesn't know, whose app marks it read-only: KIFF serves a `read` floor under its closed class. It's
     /// "not known", its choices are `read` or its class and stricter (never `write`), and a pick of `read` is kept only
     /// as a choice it has.
+    /// "Not known" is KIFF's own word, `kind_unknown`, on any floor: one on a read floor and one on its class are two, the
+    /// second with no "It only reads"; a read class on a read floor without it is unmarked; a `"true"` string isn't KIFF's word.
+    func testNotKnownIsKIFFsKindUnknownOnAnyFloorAndCountsEveryOne() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"wiki.edit","title":"Edit a page","tool_class":"write","kind_floor":"write","kind_unknown":true},{"action":"wiki.tag","title":"Tag","tool_class":"write","kind_floor":"write","kind_unknown":"true"},{"action":"wiki.list","title":"List pages","tool_class":"read","kind_floor":"read"}"#))
+        XCTAssertEqual(rows.map(\.sureness), [.unknown, .unknown, .unmarked, .unmarked])
+        XCTAssertEqual(ToolKinds.unknownCount(rows), 2)
+        XCTAssertEqual(Words.MayDo.Kind.unknownCount(count: 2), "2 tools KIFF doesn't know")
+        XCTAssertTrue(rows[0].mayBeSaidToRead)
+        XCTAssertFalse(rows[1].mayBeSaidToRead, "off a read floor: no It only reads")
+        // A read class on a read floor that KIFF doesn't know: not known, but nothing stricter to say, so no It only reads.
+        let readClass = ToolKinds.rows(try cards(#"{"action":"wiki.count","title":"Count pages","tool_class":"read","kind_floor":"read","kind_unknown":true}"#))
+        XCTAssertEqual(readClass.first?.sureness, .unknown)
+        XCTAssertEqual(readClass.first?.mayBeSaidToRead, false)
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("Text(row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite)"))
+    }
+
     func testAToolKIFFDoesntKnowOnAReadFloorMayBeSaidToOnlyRead() throws {
-        let grants = #"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read"},{"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write"},{"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_known":true}"#
+        let grants = #"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true},{"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write"},{"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_known":true}"#
         let rows = ToolKinds.rows(try cards(grants))
         let page = try XCTUnwrap(rows.first { $0.action == "wiki.page" })
         XCTAssertEqual(page.sureness, .unknown)
@@ -57,6 +75,7 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(rows.first { $0.action == "gmail.label" }?.sureness, .guessed, "a floor one step down is still guessed")
         XCTAssertEqual(rows.first { $0.action == "gmail.list" }?.sureness, .known, "a read KIFF knows isn't unknown")
         XCTAssertEqual(ToolKinds.unknownCount(rows), 1)
+        XCTAssertTrue(page.mayBeSaidToRead)
         // The person says it only reads: the row signs read and is marked so. A pick that isn't a choice is dropped.
         let said = ToolKinds.rows(try cards(grants), picks: ["wiki.page": .read, "gmail.label": .read])
         let saidPage = try XCTUnwrap(said.first { $0.action == "wiki.page" })
