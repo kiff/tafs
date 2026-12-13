@@ -1,0 +1,1 @@
+- The apps have the words for a tool KIFF doesn't know, in every app language: its "not known" mark, why it asks each time, the app's own description, the "It only reads" choice where KIFF allows it, what that choice does before you sign, and the line shown if KIFF keeps the tool's kind (docs/ios-app.md › What this taf may do, by kind).

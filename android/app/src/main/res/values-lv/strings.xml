@@ -1943,12 +1943,25 @@
     <string name="may_do_kind_guessed_why">KIFF to uzminēja pēc rīka nosaukuma. Ja tas dara ko citu, maini to.</string>
     <string name="may_do_kind_irreversible">Nevar atsaukt</string>
     <string name="may_do_kind_irreversible_line">Katru reizi jautā tev, ja vien neatver to Card.</string>
+    <string name="may_do_kind_kept">KIFF zina, ko šis rīks dara, tāpēc tā veids paliek nemainīgs.</string>
     <string name="may_do_kind_known">zināms</string>
     <string name="may_do_kind_known_why">KIFF pārbaudīja %1$s. Vari padarīt stingrāku.</string>
     <string name="may_do_kind_open_on_card">Atvērt Card</string>
     <string name="may_do_kind_read">Lasa</string>
     <string name="may_do_kind_read_rule">vienmēr atļauts</string>
+    <string name="may_do_kind_say_reads">Tikai lasa</string>
+    <string name="may_do_kind_tool_says">Kā to apraksta %1$s</string>
+    <string name="may_do_kind_unknown">nav zināms</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="zero">%1$s rīku, ko KIFF nezina</item>
+        <item quantity="one">%1$s rīks, ko KIFF nezina</item>
+        <item quantity="other">%1$s rīki, ko KIFF nezina</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev. %1$s to atzīmē kā tikai lasāmu: ja tas tikai lasa, vari to norādīt.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev.</string>
     <string name="may_do_kind_you_changed">mainīji tu</string>
+    <string name="may_do_kind_you_said_reads">tu norādīji, ka tikai lasa</string>
+    <string name="may_do_kind_you_say_reads">KIFF nezina rīku %1$s. Tu norādi, ka tas tikai lasa, tāpēc tas darbosies, tev nejautājot, šīs Card limitos. Izsaukums, kurā minēta summa, joprojām jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz.</string>
     <string name="may_do_one_approval">Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.</string>
     <string name="may_do_unclear_step">Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis.</string>
     <string name="mission_log">Vēsture</string>

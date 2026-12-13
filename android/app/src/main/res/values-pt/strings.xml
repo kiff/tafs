@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">O KIFF presumiu isto pelo nome da ferramenta. Se fizer outra coisa, mude-o.</string>
     <string name="may_do_kind_irreversible">Não pode ser desfeito</string>
     <string name="may_do_kind_irreversible_line">Pergunta-lhe de cada vez, a não ser que o abra no Card.</string>
+    <string name="may_do_kind_kept">O KIFF sabe o que esta ferramenta faz, por isso o tipo dela fica como está.</string>
     <string name="may_do_kind_known">conhecido</string>
     <string name="may_do_kind_known_why">Verificado pelo KIFF para %1$s. Pode torná-lo mais restrito.</string>
     <string name="may_do_kind_open_on_card">Abrir no Card</string>
     <string name="may_do_kind_read">Lê</string>
     <string name="may_do_kind_read_rule">sempre permitido</string>
+    <string name="may_do_kind_say_reads">Só lê</string>
+    <string name="may_do_kind_tool_says">Como %1$s a descreve</string>
+    <string name="may_do_kind_unknown">desconhecido</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s ferramenta que o KIFF não conhece</item>
+        <item quantity="other">%1$s ferramentas que o KIFF não conhece</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez. %1$s marca-a como só de leitura: se ela só lê, pode dizê-lo.</string>
+    <string name="may_do_kind_unknown_why_write">O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez.</string>
     <string name="may_do_kind_you_changed">alterado por si</string>
+    <string name="may_do_kind_you_said_reads">disse que só lê</string>
+    <string name="may_do_kind_you_say_reads">O KIFF não conhece %1$s. Está a dizer que só lê, por isso vai funcionar sem lhe perguntar, dentro dos limites deste Card. Uma chamada que indique um montante continua a perguntar-lhe. Vale só para este Card: se o Card mudar, ser-lhe-á perguntado de novo.</string>
     <string name="may_do_one_approval">Uma única aprovação. Para mudar o que pode fazer, diga ao Coach por palavras suas, a qualquer momento.</string>
     <string name="may_do_unclear_step">Se não conseguir saber o que um passo faria, não o faz sem si.</string>
     <string name="mission_log">Histórico</string>

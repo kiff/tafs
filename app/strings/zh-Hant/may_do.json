@@ -25,12 +25,23 @@
   "may_do.kind.guessed_why": "KIFF 是根據工具名稱推測的。如果它做的是別的事，請變更。",
   "may_do.kind.irreversible": "無法復原",
   "may_do.kind.irreversible_line": "每次都會詢問您，除非您在 Card 上開啟它。",
+  "may_do.kind.kept": "KIFF 知道這項工具會做什麼，所以它的類型維持不變。",
   "may_do.kind.known": "已確認",
   "may_do.kind.known_why": "KIFF 已為 {app} 確認。您可以設得更嚴格。",
   "may_do.kind.open_on_card": "在 Card 上開啟",
   "may_do.kind.read": "讀取",
   "may_do.kind.read_rule": "一律允許",
+  "may_do.kind.say_reads": "只會讀取",
+  "may_do.kind.tool_says": "{app} 的說明",
+  "may_do.kind.unknown": "不明",
+  "may_do.kind.unknown_count": {
+    "other": "{count} 項 KIFF 不認識的工具"
+  },
+  "may_do.kind.unknown_why": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。{app} 將它標為唯讀：如果它只會讀取，您可以這樣表示。",
+  "may_do.kind.unknown_why_write": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。",
   "may_do.kind.you_changed": "由您變更",
+  "may_do.kind.you_said_reads": "您表示只會讀取",
+  "may_do.kind.you_say_reads": "KIFF 不認識 {tool}。您表示它只會讀取，所以它會在這張 Card 的上限內執行，不再詢問您。指明金額的呼叫仍會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。",
   "may_do.one_approval": "只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。",
   "may_do.unclear_step": "如果無法判斷某個步驟會做什麼，沒有您就不會進行。"
 }

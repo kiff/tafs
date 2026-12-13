@@ -3604,6 +3604,8 @@ enum Words {
             static var irreversible: String { Words.line("may_do.kind.irreversible") }
             /// Asks you each time, unless you open it on the Card.
             static var irreversibleLine: String { Words.line("may_do.kind.irreversible_line") }
+            /// KIFF knows what this tool does, so its kind stays as it is.
+            static var kept: String { Words.line("may_do.kind.kept") }
             /// known
             static var known: String { Words.line("may_do.kind.known") }
             /// Checked by KIFF for {app}. You can make it stricter.
@@ -3614,8 +3616,24 @@ enum Words {
             static var read: String { Words.line("may_do.kind.read") }
             /// always allowed
             static var readRule: String { Words.line("may_do.kind.read_rule") }
+            /// It only reads
+            static var sayReads: String { Words.line("may_do.kind.say_reads") }
+            /// How {app} describes it
+            static func toolSays(app: String) -> String { Words.line("may_do.kind.tool_says", app) }
+            /// not known
+            static var unknown: String { Words.line("may_do.kind.unknown") }
+            /// {count} tools KIFF doesn't know
+            static func unknownCount(count: Int) -> String { Words.count("may_do.kind.unknown_count", count) }
+            /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.
+            static func unknownWhy(app: String) -> String { Words.line("may_do.kind.unknown_why", app) }
+            /// KIFF doesn't know what this tool does, so it asks you each time.
+            static var unknownWhyWrite: String { Words.line("may_do.kind.unknown_why_write") }
             /// you changed it
             static var youChanged: String { Words.line("may_do.kind.you_changed") }
+            /// you said it only reads
+            static var youSaidReads: String { Words.line("may_do.kind.you_said_reads") }
+            /// KIFF doesn't know {tool}. You're saying it only reads, so it will run without asking you, within this Card's limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you'll be asked again.
+            static func youSayReads(tool: String) -> String { Words.line("may_do.kind.you_say_reads", tool) }
         }
         /// One approval. To change what it may do, tell Coach in your own words, any time.
         static var oneApproval: String { Words.line("may_do.one_approval") }
