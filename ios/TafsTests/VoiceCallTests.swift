@@ -430,6 +430,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio.contains("try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .duckOthers])"))
         XCTAssertTrue(audio.contains("if let port = Self.carInput(session.availableInputs ?? []) { try? session.setPreferredInput(port) }"))
         XCTAssertTrue(audio.contains("forName: AVAudioSession.routeChangeNotification"))
+        // One real change, one restart: a notification that leaves the input the same (the app's own setCategory or
+        // setPreferredInput) neither counts nor restarts.
+        XCTAssertTrue(audio.contains("guard now != tappedInput else { return }"))
         let calls = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/VoiceCalls.swift"), encoding: .utf8)
         XCTAssertTrue(calls.contains("callAudio.inCar(car != nil)"))
     }

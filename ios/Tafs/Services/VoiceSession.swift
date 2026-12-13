@@ -610,6 +610,9 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// A car call (`inCar`), and how many times the route changed during the call (`route_changes`).
     private var car = false
     private var routeChanges = 0
+    /// The input the tap is on, by its port's id: a route notification that leaves it the same (the app's own
+    /// `setCategory` or `setPreferredInput`, an output change) neither counts nor restarts anything.
+    private var tappedInput: String?
     func inCar(_ on: Bool) { car = on }
 
     /// Whether the microphone may be used, asking the person the first time.
@@ -719,6 +722,7 @@ final class PhoneVoiceAudio: VoiceAudio {
                 return false
             }
             running = true
+            tappedInput = session.currentRoute.inputs.first?.uid
             engine.prepare()
             try engine.start()
             player.play()
@@ -871,14 +875,18 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// Nothing once the call has stopped; a capture that can't be made again ends the call.
     func routeChanged() {
         guard running else { return }
-        routeChanges += 1
         #if os(iOS)
-        // On a car call, the car's input asked for again: it can come after the call started.
+        // On a car call, the car's input asked for again first: it can come after the call started.
         if car, let port = Self.carInput(AVAudioSession.sharedInstance().availableInputs ?? []),
            AVAudioSession.sharedInstance().currentRoute.inputs.first?.portType != port.portType {
             try? AVAudioSession.sharedInstance().setPreferredInput(port)
         }
         #endif
+        // Only a change of the input itself: one real change is one count and one restart, whatever notifications it posts.
+        let now = AVAudioSession.sharedInstance().currentRoute.inputs.first?.uid
+        guard now != tappedInput else { return }
+        tappedInput = now
+        routeChanges += 1
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         guard capture(processed: processed) else { return stop() }
@@ -893,6 +901,8 @@ final class PhoneVoiceAudio: VoiceAudio {
         try? AVAudioSession.sharedInstance().setActive(true)
         if !engine.isRunning {
             engine.inputNode.removeTap(onBus: 0)
+            // The input it's tapped on now, so the route notification of the same change doesn't restart it a second time.
+            tappedInput = AVAudioSession.sharedInstance().currentRoute.inputs.first?.uid
             guard capture(processed: processed) else { return stop() }
             engine.prepare()
             do { try engine.start() } catch { return stop() }
