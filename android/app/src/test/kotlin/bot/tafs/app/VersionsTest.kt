@@ -487,7 +487,11 @@ class VersionsTest {
     assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
     assertEquals(2, sent(live2).size)
     assertNull("the first is sent as before", sent(live2)[0].headers["KIFF-Device-Signature"])
-    assertNotNull("the second is signed", sent(live2)[1].headers["KIFF-Device-Signature"])
+    // Signed by the approval key over that request and its exact body: a presence key's signature would be refused again.
+    val retry = sent(live2)[1]
+    val parts = retry.headers.getValue("KIFF-Device-Signature").split(",")
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/versions/2/live", retry.body!!, parts[0].removePrefix("t="))
+    assertTrue("the approval key signs the second", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
     assertEquals(listOf("Use version 2 of Refunds", "Use version 2 of Refunds"), auth.asked)
     assertNull(m.state.value.versionErrors["refunds-1"])
   }
