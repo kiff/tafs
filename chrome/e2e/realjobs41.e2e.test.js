@@ -76,6 +76,12 @@ function answer(u) {
       return page("Ask us", shrink, shrinkScript);
     case "/timed-join":
       return page("Live join", liveJoinGet, timedScript);
+    case "/key-join":
+      return page("Live join", liveJoinGet, keyOpenScript);
+    case "/key-submit":
+      return page("Live join", liveJoin, keySubmitScript);
+    case "/key-submit-raw":
+      return page("Live join", liveJoin, keyRawScript);
     case "/gift-wrap":
       return page("Gift wrap", locked);
     case "/quick-note":
@@ -471,3 +477,105 @@ test(
     assert.deepEqual(got("/livejoined"), []);
   },
 );
+
+// The page's own Enter listener runs inside the key the step presses, after every check made before it: one that opens Join, or
+// submits the form itself, must not send what the read saw Enter send nothing from.
+const keyOpenScript = `<script>document.getElementById("le").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("lb").disabled = false; });</script>`;
+const keySubmitScript = `<script>document.getElementById("le").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") e.target.form.requestSubmit(); });</script>`;
+const keyRawScript = `<script>document.getElementById("le").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") e.target.form.submit(); });</script>`;
+
+for (const [name, path, how] of [
+  ["key-join", "/key-join", "opens Join"],
+  ["key-submit", "/key-submit", "submits the form itself"],
+]) {
+  test(
+    `a typed Enter on a field whose page ${how} in its own Enter key listener is refused, and nothing is sent`,
+    { skip },
+    async () => {
+      const { p, r } = await typedEnter(
+        name,
+        path,
+        "Your email",
+        "ana@shop.test",
+      );
+      assert.equal(the(p, "Your email", "fields").form, undefined);
+      assert.equal(
+        r.ok,
+        false,
+        "an Enter the page's key listener turned on went unheld",
+      );
+      assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+      await wait(500);
+      assert.deepEqual(got("/livejoined"), []);
+    },
+  );
+  test(
+    `a pressed Enter on a field whose page ${how} in its own Enter key listener is refused, and nothing is sent`,
+    { skip },
+    async () => {
+      const run = newRun(name + "-press");
+      asked.length = 0;
+      const p = await open(run, path);
+      const f = the(p, "Your email", "fields");
+      assert.equal(f.form, undefined);
+      const r = await act(run, p, {
+        kind: "press",
+        ref: f.ref,
+        label: f.label,
+        value: "Enter",
+        submits: true,
+      });
+      assert.equal(
+        r.ok,
+        false,
+        "an Enter the page's key listener turned on went unheld",
+      );
+      assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+      await wait(500);
+      assert.deepEqual(got("/livejoined"), []);
+    },
+  );
+}
+
+// A page that sends its form with `form.submit()` in its own Enter key listener fires no submit event, and its navigation starts
+// after the step has answered: it is stopped then, so nothing goes, and the step answers what went out, which is nothing.
+for (const press of [false, true]) {
+  test(
+    `a ${press ? "pressed" : "typed"} Enter on a field whose page sends the form with form.submit() in its own Enter key listener sends nothing`,
+    { skip },
+    async () => {
+      const name = "key-raw" + (press ? "-press" : "");
+      let p, r;
+      if (press) {
+        const run = newRun(name);
+        asked.length = 0;
+        p = await open(run, "/key-submit-raw");
+        const f = the(p, "Your email", "fields");
+        r = await act(run, p, {
+          kind: "press",
+          ref: f.ref,
+          label: f.label,
+          value: "Enter",
+          submits: true,
+        });
+      } else
+        ({ p, r } = await typedEnter(
+          name,
+          "/key-submit-raw",
+          "Your email",
+          "ana@shop.test",
+        ));
+      assert.equal(the(p, "Your email", "fields").form, undefined);
+      await wait(1500);
+      assert.deepEqual(
+        got("/livejoined"),
+        [],
+        "the page's form.submit() went out unheld",
+      );
+      if (r.ok) assert.match(r.page.url, /\/key-submit-raw$/);
+    },
+  );
+}
