@@ -383,7 +383,10 @@ final class VoiceCalls: ObservableObject {
         // Left the screen while the start was on its way: nothing is opened, so no microphone runs unseen.
         guard onScreen || car != nil, started.openable else { return }
         CarLately.note(cloudID)
-        let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
+        let callAudio = audio()
+        // From the car: the car's microphone and speakers, and other audio lowered while it runs.
+        callAudio.inCar(car != nil)
+        let session = VoiceSession(start: started, dialer: dialer(), audio: callAudio)
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
         startedCall = started.call.isEmpty ? nil : started.call

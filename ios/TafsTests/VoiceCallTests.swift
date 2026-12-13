@@ -405,6 +405,35 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(try read(VoiceRelay.MicCounts(padEC: -4))["pad_ec"] as? Int, 0, "a whole number from 0, as every count")
     }
 
+    /// The `mic` message says which input the microphone was on (`in_port`) and how often the route changed (`route_changes`),
+    /// so a car call that hears nothing names its input (13 Dec: `buffers` 0, processed and raw, with no input said).
+    func testTheMicMessageSaysWhichInputAndHowOftenTheRouteChanged() throws {
+        func read(_ c: VoiceRelay.MicCounts) throws -> [String: Any] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: Data(VoiceRelay.mic(c).utf8)) as? [String: Any])
+        }
+        let said = try read(VoiceRelay.MicCounts(inPort: 2, routeChanges: 3))
+        XCTAssertEqual(said["in_port"] as? Int, 2)
+        XCTAssertEqual(said["route_changes"] as? Int, 3)
+        let none = try read(VoiceRelay.MicCounts())
+        XCTAssertNil(none["in_port"])
+        XCTAssertNil(none["route_changes"])
+        // The ports by their own names: the phone's mic, Bluetooth hands-free, the car, another, none.
+        XCTAssertEqual(PhoneVoiceAudio.portCode(AVAudioSession.Port(rawValue: "MicrophoneBuiltIn")), 0)
+        XCTAssertEqual(PhoneVoiceAudio.portCode(.builtInMic), 0)
+        XCTAssertEqual(PhoneVoiceAudio.portCode(.bluetoothHFP), 1)
+        XCTAssertEqual(PhoneVoiceAudio.portCode(.carAudio), 2)
+        XCTAssertEqual(PhoneVoiceAudio.portCode(.headsetMic), 3)
+        XCTAssertEqual(PhoneVoiceAudio.portCode(nil), 4)
+        // A car call: the car's microphone and speakers (a voice call's mode, no loudspeaker override), other audio lowered,
+        // the car's input asked for by name, and the tap made again on every route change.
+        let audio = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(audio.contains("try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth, .duckOthers])"))
+        XCTAssertTrue(audio.contains("if let port = Self.carInput(session.availableInputs ?? []) { try? session.setPreferredInput(port) }"))
+        XCTAssertTrue(audio.contains("forName: AVAudioSession.routeChangeNotification"))
+        let calls = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/VoiceCalls.swift"), encoding: .utf8)
+        XCTAssertTrue(calls.contains("callAudio.inCar(car != nil)"))
+    }
+
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
     func testAMutedCallsPeakIsWhatWasSentNotWhatWasHeard() throws {
         func level(_ v: Int16) -> Data {
