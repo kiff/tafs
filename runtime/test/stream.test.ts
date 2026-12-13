@@ -492,6 +492,30 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }]);
   });
 
+  // The Refunds desk test, 13 Dec: after the owner approved a reused Stripe sign-in, three steps drawn "Working on the connection"
+  // ended red with "Coach couldn't connect the app yet" and "sign in again". Each was a lookup (search, guide, an operation's
+  // call), which signs in or connects nothing: its refusal is Coach's to handle.
+  it("never says Coach couldn't connect for a refused lookup, while a refused status still shows", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 503: search is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "guide", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 404: no guide for this app", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "describe", grant: "grt_Stripe12345", operation: "GetCharges" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 400: no such operation", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "status", grant: "grt_Other123456" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.slice(0, 3)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "not_made" }]);
+    // A grant's status is a connection call: its refusal is still the person's to see.
+    expect(steps.at(-1)).toMatchObject({ call_id: "c4", status: "error", failed: true });
+    expect(r.raw).not.toContain("no guide for this app");
+    expect(r.raw).not.toContain("no such operation");
+  });
+
   it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
     const w = world();
     w.agents.streamed.push(
