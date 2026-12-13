@@ -20,12 +20,10 @@ WHAT YOU SEE
 
 NEW IN 1.3.2
 • Talk to a taf: tap Talk in its chat and say what you need, and it answers out loud. The whole call is written in the chat. The voice can't approve, refuse or pay. Voice calls come with a plan.
-• Make a call small: it becomes a bar over the taf's chat, with Mute and End call. Leaving the chat ends the call.
-• Download my data says why a download stopped, couldn't be saved or is no longer kept, and what to do next.
-• Talk in the car: where CarPlay is available, talk to a taf hands-free.
-• End always ends the call, even after you've left the app, and the next call starts right away.
+• Make a call small: it becomes a bar at the top of the app, over every screen, with Mute and End call. A call keeps going when you leave the chat or the app, or lock your screen, until you end it. On iOS 17 and later, your lock screen shows it, with Mute and End.
+• Talk in the car: with CarPlay on iOS 26.4 and later, tap a taf on your car's screen to talk to it. Approvals wait until you're parked.
 • Approve on Needs you, and you're back in the chat that asked, with how many more need you.
-• Talk no longer takes its own answer for a new question, and calls are louder where they played quietly.
+• Download my data says why a download stopped, couldn't be saved or is no longer kept, and what to do next.
 
 NEW IN 1.3
 • Coach starts the conversation: tell it the job in your own words straight away, and it asks for what it needs in one approval later.
