@@ -1001,7 +1001,7 @@ As on Android. Tests: `TrialTests` (the contract, the decisions, the signed inst
 
 An approval made on Needs you, the lock screen or the watch goes back to the chat that asked, at the request (`design/approve-back-to-chat-mockup`):
 
-- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on `holds/{id}/continue`, only for this person's own chat with that taf). Coach's chat (`setup`) opens Coach on that chat; a taf's opens its chat. Approved on the chat's own card (`HeldCallCard(inChat: true)`), nothing moves. Refused, failed or with no chat named, Needs you stays.
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on `holds/{id}/continue`, only for this person's own chat with that taf). Coach's chat (`setup`) opens Coach on that chat; a taf's opens its chat. Extra room goes back too, and so does Allow this from now on when the call goes with it (its run goes on at once). Approved on the chat's own card or the taf's own page (`HeldCallCard(inChat: true)`), nothing moves. Refused, failed or with no chat named, Needs you stays.
 - **A step a taf handed its owner:** Done on Needs you goes back to `your_steps[].session`. The row says "Asked in {taf}'s chat" when it names one. Skip, or Done on the taf's own page, stays.
 - **The pill:** back in the chat, "{n} more need you" at its top while others wait. A tap opens Needs you.
 

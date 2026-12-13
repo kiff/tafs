@@ -4193,9 +4193,14 @@ final class AppModel: ObservableObject {
         capabilities?.contains("holds.allow") ?? false
     }
 
+    /// Where Allow's sheet was opened: on the chat or the taf's own page, a call let go with it stays there; elsewhere it
+    /// goes back to the chat that asked.
+    private var allowInChat = false
+
     /// "Allow this from now on" tapped: the sheet opens, and tafs cloud makes the offer now.
-    func openAllow(_ call: HeldCall) {
+    func openAllow(_ call: HeldCall, inChat: Bool = false) {
         guard HoldAllow.allowable(call) else { return }
+        allowInChat = inChat
         allow = AllowSheet(call: call, busy: true)
         Task { await loadAllow(round: false) }
     }
@@ -4290,6 +4295,15 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return false }
         allow = nil
+        // With the call let go too, its run goes on now, as after Approve, and an approval made elsewhere goes back to the
+        // chat that asked.
+        if let hold, let taf = cloudTaf(for: open.call.tafID) {
+            let inChat = allowInChat
+            Task {
+                guard let went = try? await cloud.continueHeld(taf.id, exception: hold.id) else { return }
+                if !inChat, let chat = went.chat { await goBack(to: chat) }
+            }
+        }
         // The Card changed, and with the switch on the call went: Needs you and the taf read again.
         await refresh()
         return true
@@ -4518,7 +4532,7 @@ final class AppModel: ObservableObject {
                     do {
                         let went = try await cloud.continueHeld(taf.id, exception: kiffID)
                         // Approved on Needs you, the lock screen or the watch: back to the chat that asked, at the request.
-                        if answer == .approveOnce, !inChat, let chat = went.chat { await goBack(to: chat) }
+                        if answer == .approveOnce || answer == .extraRoom, !inChat, let chat = went.chat { await goBack(to: chat) }
                     }
                     catch let refusal as TafsCloud.CloudError where refusal.status == 404 && refusal.code == "run_ended" {
                         // The yes landed after the run that waited on the call had ended: nothing ran, and the owner is told so

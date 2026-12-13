@@ -70,6 +70,16 @@ final class YourStepTests: XCTestCase {
         XCTAssertTrue(card.contains("if !step.session.isEmpty {\n                        Text(Words.NeedsYou.askedInChat(taf: name))"))
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("if done, tafID == nil, let t = step.taf, !step.session.isEmpty {"))
+        // After every approval (the owner's yes): Extra room too, and Allow from now on when the call goes with it.
+        XCTAssertTrue(model.contains("if answer == .approveOnce || answer == .extraRoom, !inChat, let chat = went.chat { await goBack(to: chat) }"))
+        XCTAssertTrue(model.contains("guard let went = try? await cloud.continueHeld(taf.id, exception: hold.id) else { return }"))
+        XCTAssertTrue(model.contains("if !inChat, let chat = went.chat { await goBack(to: chat) }"))
+        // The taf's own page stays where it is, as on the desktops.
+        for page in ["ios/Tafs/Views/TafDetailView.swift", "ios/Tafs/Views/TafPresentationViews.swift"] {
+            let view = try String(contentsOf: Self.repo.appendingPathComponent(page), encoding: .utf8)
+            XCTAssertTrue(view.contains("HeldCallCard(call: $0, inChat: true)"), page)
+            XCTAssertFalse(view.contains("HeldCallCard(call: $0)"), page)
+        }
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
         XCTAssertTrue(chat.contains("HeldCallCard(call: call, inChat: true)"), "the chat's own card stays")
         XCTAssertTrue(chat.contains(".overlay(alignment: .top) { MoreNeedYouPill() }"))
