@@ -38,8 +38,8 @@ interface Replay {
   lang?: string;
   state: {
     tafs: Array<{ id: string; name: string; job: string; kiff_agent: string }>;
-    /** Runs going when the chat starts, by the taf's id: started with `input`, then RUNNING (each named run1, run2… in order). */
-    runs?: Array<{ taf: string; input: string }>;
+    /** Runs when the chat starts, by the taf's id: started with `input`, then RUNNING, or ended as `status` with its error and code (each named run1, run2… in order). */
+    runs?: Array<{ taf: string; input: string; status?: "ERROR"; error?: string; code?: string }>;
   };
   /** Each turn: the person's words it answers (`owner`), what Coach said before its calls (`text`), and the calls. */
   turns: Array<{ owner?: string; text?: string; calls: Call[] }>;
@@ -368,8 +368,10 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       return out;
     };
   })();
+  // The reads whose answer bounds Coach's figures: the plans, and a run (a run's credits are in no answer Coach reads).
+  const BOUND = new Set(["taf_offering", "taf_run"]);
   const afterOffering = (r: Replay) => r.turns.flatMap((t, i) => {
-    const read = t.calls.filter((c) => c.tool === "taf_offering");
+    const read = t.calls.filter((c) => BOUND.has(c.tool));
     if (!read.length) return [];
     const next = r.turns.slice(i + 1);
     const until = next.findIndex((u) => u.owner);
@@ -396,6 +398,10 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 50 a month."))).toEqual(["turn 1: a figure of its own: 50"]);
     expect(afterOffering(read("can't be read", "It's paid in ₴."))).toEqual(["turn 1: a currency: ₴"]);
     expect(afterOffering(read("can't be read", "It's paid in UAH."))).toEqual(["turn 1: a currency: UAH"]);
+    const run = (result: unknown, text: string) => ({ about: "", source: "hand-written", state: { tafs: [] },
+      turns: [{ owner: "x", calls: [{ tool: "taf_run", input: {}, result }] }, { text, calls: [] }] } as unknown as Replay);
+    expect(afterOffering(run({ status: "ERROR" }, "It failed on our side, so it isn't counted."))).toEqual([]);
+    expect(afterOffering(run({ status: "COMPLETED" }, "It used 12 credits."))).toEqual(["turn 1: a figure of its own: 12"]);
     // A currency in words, in CLDR's own forms by plural count, whichever end of the name its unit sits at.
     const caught = (said: string, lang?: string) => afterOffering({ ...read("can't be read", said), lang });
     expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 500 euros a month."))).toEqual(["turn 1: a currency: euros"]);
@@ -533,7 +539,8 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       }
       for (const o of r.state.runs ?? []) {
         const started = await w.agents.api.startRun(T, o.taf, o.input, { source: "schedule", dedupKey: `replay-${o.input}` });
-        Object.assign(w.agents.runs.find((x) => x.id === started.id)!, { status: "RUNNING" });
+        const { status = "RUNNING", error, code } = o;
+        Object.assign(w.agents.runs.find((x) => x.id === started.id)!, { status, ...(error ? { error } : {}), ...(code ? { code } : {}) });
       }
       for (const [ti, turn] of r.turns.entries()) {
         for (const [ci, c] of turn.calls.entries()) {
