@@ -228,6 +228,33 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     }
   });
 
+  // taf_offering's own say: a plan's credits as the answer gives them, never a price, a currency, a figure of Coach's
+  // own or a place to buy. What Coach says after the read is the text of the turns that follow it, up to the
+  // person's next words; every number there is one the answer holds (a failed read holds none).
+  const afterOffering = (r: Replay) => r.turns.flatMap((t, i) => {
+    const read = t.calls.filter((c) => c.tool === "taf_offering");
+    if (!read.length) return [];
+    const next = r.turns.slice(i + 1);
+    const until = next.findIndex((u) => u.owner);
+    const said = (until < 0 ? next : next.slice(0, until)).map((u) => u.text ?? "").join(" ");
+    const given = JSON.stringify(read.map((c) => c.result ?? null));
+    const wrong = [
+      ...(said.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((n) => !given.includes(n)).map((n) => `a figure of its own: ${n}`),
+      ...(said.match(/[€$£¥₪₹₩₺₽]|\b(?:EUR|USD|GBP|JPY|CHF)\b/gu) ?? []).map((m) => `a currency: ${m}`),
+      ...(said.match(/kiff\.dev|https?:\/\/|www\./giu) ?? []).map((m) => `a place to buy: ${m}`),
+    ];
+    return wrong.map((w) => `turn ${i + 1}: ${w}`);
+  });
+  it("says no price, no figure of its own and no place to buy after reading the plans", () => {
+    for (const f of files) expect(afterOffering(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const read = (result: unknown, ...after: string[]) => ({ about: "", source: "hand-written", state: { tafs: [] },
+      turns: [{ owner: "x", calls: [{ tool: "taf_offering", input: {}, result }] }, ...after.map((text) => ({ text, calls: [] }))] } as unknown as Replay);
+    expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo comes with 500 credits."))).toEqual([]);
+    expect(afterOffering(read("can't be read", "Solo is 12.45 a month."))).toEqual(["turn 1: a figure of its own: 12.45"]);
+    expect(afterOffering(read("can't be read", "It costs about €10."))).toContain("turn 1: a currency: €");
+    expect(afterOffering(read("can't be read", "Buy it on kiff.dev."))).toEqual(["turn 1: a place to buy: kiff.dev"]);
+  });
+
   it("asks the owner for each connection on a card of its own", () => {
     for (const f of files) {
       const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;

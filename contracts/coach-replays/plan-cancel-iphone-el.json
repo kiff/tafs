@@ -1,0 +1,24 @@
+{
+  "about": "Cases batch 28, a real plans ask in Greek: the owner signed up on their iPhone and asks how to cancel and what the cheaper plan costs. A replay has no person's permit, so Coach can't read the plans: it says so and that Plan & usage shows them, with no price, no currency, no figure of its own and no place to buy, as taf_offering's own words ask. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Γράφτηκα στο πρόγραμμα από το iPhone μου. Πώς το ακυρώνω, και πόσο κοστίζει το φθηνότερο πρόγραμμα;",
+      "calls": [
+        {
+          "tool": "taf_offering",
+          "input": {},
+          "result": "The plans and packs can't be read right now. Say you can't read the plans right now, and that Plan & usage shows them. Never a figure of your own or one you remember.",
+          "is_error": true
+        }
+      ]
+    },
+    {
+      "text": "Δεν μπορώ να διαβάσω τα προγράμματα αυτή τη στιγμή. Η οθόνη «Πρόγραμμα και χρήση» τα δείχνει, και η τιμή σου εμφανίζεται πριν πληρώσεις.",
+      "calls": []
+    }
+  ]
+}
