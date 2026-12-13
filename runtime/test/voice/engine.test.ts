@@ -420,6 +420,11 @@ test("the voice's audio reaches the app; the person talking over it flushes it",
   assert.ok(t.app.some((m) => m.type === "state" && m.state === "speaking"));
   t.call.onHeard({ kind: "speech_started" });
   assert.ok(t.app.some((m) => m.type === "flush"));
+  assert.deepEqual(t.call.cutIns(), { cut_in: 1, cut_in_stopped: 1, cut_in_car: 0 });
+  // Speech that begins with the voice quiet is no cut-in.
+  t.call.onHeard({ kind: "speech_stopped" });
+  t.call.onHeard({ kind: "speech_started" });
+  assert.deepEqual(t.call.cutIns(), { cut_in: 1, cut_in_stopped: 1, cut_in_car: 0 });
 });
 
 test("a minute of silence brings a nudge, and 30 s with no answer ends the call; nothing ends it while words are held", async () => {
@@ -1282,6 +1287,7 @@ test("in the car, speech alone doesn't cut the voice off; skip does, and only in
   car.call.onHeard({ kind: "audio", response: "resp_a", pcm: Buffer.alloc(48 * 2000) });
   car.call.onHeard({ kind: "speech_started" });
   assert.ok(!car.app.some((m) => m.type === "flush"));
+  assert.deepEqual(car.call.cutIns(), { cut_in: 1, cut_in_stopped: 0, cut_in_car: 1 });
   assert.ok(!car.voice.some((e) => e.type === "response.cancel"));
   car.tool("skip");
   assert.equal(car.toolOutputs().at(-1)!.status, "stopped");
