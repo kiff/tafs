@@ -21,6 +21,5 @@ WAS DU SIEHST
 NEU IN 1.3.2
 • Sprich mit einem taf: Tippe in seinem Chat auf Sprechen und sag, was du brauchst, und er antwortet laut. Der ganze Anruf steht als Text im Chat. Die Stimme kann nicht freigeben, ablehnen oder bezahlen. Sprachanrufe gehören zu einem Tarif.
 • Mach einen Anruf klein: Er wird zu einer Leiste oben in der App, über jedem Bildschirm, mit Stummschalten und Anruf beenden. Ein Anruf läuft weiter, wenn du den Chat oder die App verlässt oder den Bildschirm sperrst, bis du ihn beendest. Ab iOS 17 zeigt ihn dein Sperrbildschirm, mit Stummschalten und Anruf beenden.
-• Sprich im Auto: Mit CarPlay ab iOS 26.4 tippst du auf dem Bildschirm deines Autos auf einen taf, um mit ihm zu sprechen. Freigaben warten, bis du geparkt hast.
 • Gib unter „Braucht dich“ frei, und du bist zurück im Chat, der gefragt hat, und siehst, wie viele dich noch brauchen.
 • Meine Daten herunterladen sagt, warum ein Download angehalten hat, nicht gespeichert werden konnte oder nicht mehr aufbewahrt wird, und was du als Nächstes tun kannst.

@@ -21,6 +21,5 @@ YANG ANDA LIHAT
 BARU DI 1.3.2
 • Bicara dengan taf: ketuk Bicara di chat-nya dan sampaikan yang Anda perlukan, lalu taf menjawab dengan suara. Seluruh panggilan ditulis di chat. Suara tidak bisa menyetujui, menolak, atau membayar. Panggilan suara tersedia dengan paket langganan.
 • Perkecil panggilan: panggilan menjadi bilah di bagian atas aplikasi, di atas setiap layar, dengan Bisukan dan Akhiri panggilan. Panggilan tetap berjalan saat Anda keluar dari chat atau aplikasi, atau mengunci layar, sampai Anda mengakhirinya. Di iOS 17 dan yang lebih baru, layar kunci menampilkannya, dengan Bisukan dan Akhiri panggilan.
-• Bicara di mobil: dengan CarPlay di iOS 26.4 dan yang lebih baru, ketuk taf di layar mobil Anda untuk berbicara dengannya. Persetujuan menunggu sampai mobil diparkir.
 • Setujui di Menunggu Anda, dan Anda kembali ke chat yang meminta, beserta jumlah yang masih menunggu Anda.
 • Unduh data saya memberi tahu mengapa unduhan berhenti, tidak dapat disimpan, atau tidak disimpan lagi, dan apa yang perlu dilakukan.

@@ -154,7 +154,24 @@ export async function dataExportStatus(me: KIFFIdentity, deps: DataExportDeps): 
   if (kept.status === "preparing") return now - Date.parse(kept.at) < DATA_EXPORT_STALE_MS ? { status: "preparing", at: kept.at } : { status: "failed", at: kept.at };
   if (kept.status === "failed" || !kept.export) return { status: "failed", at: kept.at };
   const link = await deps.agents.exportDownload(me.tenantID, me.subject, kept.export);
+  // contracts/data-export.json: ready's link is https. One that isn't, or that carries a user or password, is never
+  // handed on as a link to save from: the person reads failed and may try again, so the apps' own check isn't the only one.
+  if (!downloadLinkOK(link.url)) {
+    (deps.log ?? ((l) => console.log(JSON.stringify(l))))({ event: "data_export_link_refused" });
+    return { status: "failed", at: kept.at };
+  }
   return { status: "ready", at: kept.at, ...(kept.size !== undefined ? { size: kept.size } : {}), url: link.url, ...(link.url_expires ? { expires: link.url_expires } : {}) };
+}
+
+/** A ready download's link as the apps may save from it: https, with a host, and no user or password in it. */
+export function downloadLinkOK(url: unknown): boolean {
+  if (typeof url !== "string") return false;
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname !== "" && u.username === "" && u.password === "";
+  } catch {
+    return false;
+  }
 }
 
 export type JobRefusal = "no_record" | "replaced" | "finished" | "stale" | "ran";

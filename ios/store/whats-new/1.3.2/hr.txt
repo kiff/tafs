@@ -21,6 +21,5 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 NOVO U VERZIJI 1.3.2
 • Razgovarajte s tafom: u njegovu chatu dodirnite Razgovarajte i recite što vam treba, a on vam odgovara naglas. Cijeli poziv zapisuje se u chat. Glasom se ne može odobriti, odbiti ni platiti. Glasovni pozivi dolaze uz plan.
 • Smanjite poziv: postaje traka na vrhu aplikacije, iznad svakog zaslona, s gumbima Isključi mikrofon i Završite poziv. Poziv traje kad izađete iz chata ili aplikacije ili zaključate zaslon, sve dok ga ne završite. Na iOS-u 17 i novijem prikazuje ga zaključani zaslon, s gumbima Isključi mikrofon i Završite poziv.
-• Razgovarajte u autu: uz CarPlay na iOS-u 26.4 i novijem dodirnite taf na zaslonu auta da biste razgovarali s njim. Odobrenja čekaju dok ne parkirate.
 • Odobrite u odjeljku Čeka vas i vraćate se u chat koji je pitao, uz broj zahtjeva koji vas još čekaju.
 • Preuzmi moje podatke kaže zašto se preuzimanje zaustavilo, nije se moglo spremiti ili se više ne čuva, i što dalje.

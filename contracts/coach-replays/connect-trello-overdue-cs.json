@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 24, a random Composio app (Trello, drawn with Zoho and sevDesk from the apps planque has a guide for): a real job with no recipe, asked in Czech, every Friday at 5 pm the owner hears which Trello cards are past their due date. Coach asks tafs cloud's estimate in the owner's language and says its words as given, in its line right before the approval card, never a figure of its own, then asks for Trello with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Každý pátek v 17 hodin mi řekni, které karty v Trellu jsou po termínu.",
+      "text": "Dobře: každý pátek v 17 hodin projdu karty v Trellu a řeknu vám, které jsou po termínu.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "cs"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Zatím nedokážu říct, kolik kreditů spotřebuje. Po prvním týdnu uvidíte, co skutečně spotřebuje.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Zatím nedokážu říct, kolik kreditů spotřebuje. Po prvním týdnu uvidíte, co skutečně spotřebuje. Potřebuje k tomu Trello, aby četl karty. Tady je připojení ke schválení.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:trello",
+            "name": "overdue-cards",
+            "taf_name": "Karty po termínu"
+          },
+          "result": {
+            "id": "grt_b24trello",
+            "agent": "overdue-cards-t7k2m9qx",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-trello",
+            "grant": "grt_b24trello"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "Trello je připojené. Teď připravím jeho Kartu: jen číst karty a jedna zpráva každý pátek.",
+      "calls": []
+    }
+  ]
+}

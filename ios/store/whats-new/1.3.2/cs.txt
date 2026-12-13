@@ -21,6 +21,5 @@ CO VIDÍTE
 NOVÉ VE VERZI 1.3.2
 • Mluvte s tafem: v jeho chatu klepněte na Mluvit a řekněte, co potřebujete, a taf vám odpoví nahlas. Celý hovor se zapíše do chatu. Hlasem nelze schvalovat, odmítat ani platit. Hlasové hovory jsou součástí tarifu.
 • Zmenšete hovor: stane se z něj lišta v horní části aplikace, nad každou obrazovkou, s tlačítky Ztlumit a Ukončit hovor. Hovor pokračuje, když opustíte chat nebo aplikaci nebo zamknete obrazovku, dokud ho neukončíte. V iOS 17 a novějším ho ukazuje zamčená obrazovka, s tlačítky Ztlumit a Ukončit hovor.
-• Mluvte v autě: s CarPlay v iOS 26.4 a novějším klepněte na taf na obrazovce auta a mluvte s ním. Schválení počkají, až zaparkujete.
 • Schvalte v sekci Čeká na vás a vrátíte se do chatu, který o to žádal, i s počtem dalších, které na vás čekají.
 • Stáhnout moje data řekne, proč se stahování zastavilo, nešlo uložit nebo už není uchováno, a co dál.

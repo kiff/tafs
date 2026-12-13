@@ -1,0 +1,2 @@
+- A Trello job asked in Czech replays through the handler: Coach says tafs cloud's estimate as given, in Czech, right before the one approval, then asks for Trello (cases batch 24).
+- tafs cloud answers a ready download only with an https link that has a host and no user or password in it; any other link reads failed, so the apps' own check isn't the only one.

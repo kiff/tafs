@@ -21,6 +21,5 @@ CE VEDEȚI
 NOUTĂȚI ÎN 1.3.2
 • Vorbiți cu un taf: atingeți Vorbiți în chatul lui și spuneți ce vă trebuie, iar el vă răspunde cu voce tare. Tot apelul rămâne scris în chat. Vocea nu poate aproba, refuza sau plăti. Apelurile vocale vin cu un plan.
 • Minimizați un apel: devine o bară în partea de sus a aplicației, peste fiecare ecran, cu Dezactivează microfonul și Încheiați apelul. Apelul continuă când ieșiți din chat sau din aplicație ori blocați ecranul, până îl încheiați. Pe iOS 17 și versiunile ulterioare, ecranul de blocare îl afișează, cu Dezactivează microfonul și Încheiați apelul.
-• Vorbiți în mașină: cu CarPlay pe iOS 26.4 și versiunile ulterioare, atingeți un taf pe ecranul mașinii ca să vorbiți cu el. Aprobările așteaptă până parcați.
 • Aprobați în Vă așteaptă și reveniți în chatul care a cerut, împreună cu câte vă mai așteaptă.
 • Descărcați datele mele spune de ce o descărcare s-a oprit, nu a putut fi salvată sau nu mai este păstrată și ce puteți face în continuare.
