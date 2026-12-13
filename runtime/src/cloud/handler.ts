@@ -8546,7 +8546,13 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
       before = c;
     } catch { throw new HTTPError(400, "invalid runs cursor"); }
   }
-  const all = (await agentsCall(() => deps.agents.runs(me.tenantID, taf.id, false, 100)))
+  // Each run's credits, from KIFF's usage record with the person's session, read alongside the runs as the work page
+  // reads them: Its runs and the work page say the same line for a run. It never throws (an empty map).
+  const [runs, credits] = await Promise.all([
+    agentsCall(() => deps.agents.runs(me.tenantID, taf.id, false, 100)),
+    runCreditsOf(bearer(event), taf.id, langOf(event), deps.fetch, deps.kiffBase),
+  ]);
+  const all = runs
     .filter((r) => manages || !r.requester || (r.requester.kind === "member" && r.requester.id === me.subject))
     .sort((a, b) => b.created.localeCompare(a.created) || b.id.localeCompare(a.id));
   const remaining = before ? all.filter((r) => r.created < before.at || (r.created === before.at && r.id < before.id)) : all;
@@ -8560,7 +8566,7 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   // isn't missing from Its runs. A read that fails leaves them out.
   const fired = before || noFirings(taf) ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
   const skipped = skippedOf(fired, me.timeZone ?? "UTC", now, langOf(event));
-  return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event)),
+  return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event), credits),
     ...(skipped.length ? { skipped } : {}),
     ...(remaining.length > limit && last ? { next_cursor: Buffer.from(JSON.stringify({ scope, at: last.created, id: last.id })).toString("base64url") } : {}),
     title: wordsIn(langOf(event)).runs_title, more_title: wordsIn(langOf(event)).runs_more, ...(remaining.length <= limit ? { end_words: wordsIn(langOf(event)).runs_end } : {}) });
