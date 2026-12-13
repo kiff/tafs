@@ -444,6 +444,41 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
   });
 
+  it("marks only the grants whose own entry shows signed in, never an expired one listed beside it", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "grants" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grants\":[{\"id\":\"grt_Live1234567\",\"status\":\"signed_in\"},{\"id\":\"grt_Old12345678\",\"status\":\"expired\"}]}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "status", grant: "grt_Live1234567" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Old12345678" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.find((s) => s.call_id === "c2")).toMatchObject({ status: "error", failed: true });
+    expect(steps.find((s) => s.call_id === "c3")).toEqual({ call_id: "c3", status: "not_made" });
+  });
+
+  it("marks the call's own grant from an answer with no id only when that answer's own status says signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_Expired1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"status\":\"expired\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Fresh123456" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "tools", grant: "grt_Fresh123456", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "tools", grant: "grt_Expired1234", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    // The signed-in grant's refusal is not made; the expired one's, whose id-less answer said expired, still shows.
+    expect(steps.find((s) => s.call_id === "c3")).toEqual({ call_id: "c3", status: "not_made" });
+    expect(steps.find((s) => s.call_id === "c4")).toMatchObject({ status: "error", failed: true });
+  });
+
   it("never says Coach couldn't connect the grant a request's answer showed signed in, on a later call on it", async () => {
     const w = world();
     w.agents.streamed.push(

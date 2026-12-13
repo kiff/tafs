@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">დამტკიცება მოითხოვს: %1$s, ხოლო ამ მოწყობილობაზე (%2$s) ჯერ არც ერთი არ არის დაყენებული. დააყენეთ აქ: %3$s, შემდეგ დაბრუნდით.</string>
     <string name="approval_approving_needs_none_set_up">დამტკიცება მოითხოვს: %1$s, და არც ერთი არ არის დაყენებული. დააყენეთ აქ: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">დამტკიცებას სჭირდება პაროლი და: %1$s. დააყენეთ პაროლი აქ: %2$s, შემდეგ დაამატეთ: %3$s.</string>
+    <string name="approval_ask_cant_approve_here">ამ მოთხოვნის აქ დამტკიცება შეუძლებელია. შეგიძლიათ უარყოთ.</string>
+    <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>
     <string name="approval_biometry_face">სახით განბლოკვა</string>
     <string name="approval_biometry_fingerprint">თქვენი თითის ანაბეჭდი</string>
     <string name="approval_biometry_screen_lock">თქვენი ეკრანის ჩაკეტვა</string>

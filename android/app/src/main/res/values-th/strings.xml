@@ -80,6 +80,8 @@
     <string name="approval_approving_asks_none_set_up">การอนุมัติต้องใช้ %1$s และ%2$sเครื่องนี้ยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน %3$s แล้วกลับมา</string>
     <string name="approval_approving_needs_none_set_up">การอนุมัติต้องใช้ %1$s และยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน %2$s</string>
     <string name="approval_approving_needs_passcode_set_passcode">การอนุมัติต้องมีรหัสผ่านและ %1$s ตั้งรหัสผ่านใน %2$s แล้วเพิ่ม %3$s</string>
+    <string name="approval_ask_cant_approve_here">ไม่สามารถอนุมัติคำขอนี้ที่นี่ได้ แต่ปฏิเสธได้</string>
+    <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>
     <string name="approval_biometry_screen_lock">การล็อกหน้าจอของคุณ</string>

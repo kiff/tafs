@@ -81,6 +81,8 @@
     <string name="approval_approving_asks_none_set_up">Հաստատումը պահանջում է՝ %1$s, իսկ այս սարքում (%2$s) դեռ ոչինչ կարգավորված չէ։ Կարգավորեք՝ %3$s, ապա վերադարձեք։</string>
     <string name="approval_approving_needs_none_set_up">Հաստատումը պահանջում է՝ %1$s, և ոչինչ կարգավորված չէ։ Կարգավորեք՝ %2$s։</string>
     <string name="approval_approving_needs_passcode_set_passcode">Հաստատումը պահանջում է կոդ և՝ %1$s։ Կարգավորեք կոդը՝ %2$s, ապա ավելացրեք՝ %3$s։</string>
+    <string name="approval_ask_cant_approve_here">Այս հարցումը այստեղ հնարավոր չէ հաստատել։ Կարող եք մերժել այն։</string>
+    <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
     <string name="approval_biometry_fingerprint">ձեր մատնահետքը</string>
     <string name="approval_biometry_screen_lock">ձեր էկրանի կողպումը</string>

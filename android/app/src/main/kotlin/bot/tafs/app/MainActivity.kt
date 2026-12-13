@@ -1048,6 +1048,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
+  val asks by model.asks.collectAsState()
+  val askFrames by model.askFrames.collectAsState()
+  val askError by model.askError.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1225,6 +1228,12 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             refusals = refusals,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
+            asks = asks,
+            askAct = model::askAct,
+            askFrame = { askFrames[it.id] },
+            askError = askError,
+            // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
+            onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false

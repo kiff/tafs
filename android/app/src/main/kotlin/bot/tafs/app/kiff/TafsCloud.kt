@@ -209,7 +209,11 @@ class TafsCloud(
    * (left with the call on, the network dropped) is ended here, so the next Talk isn't refused `voice_open`. Another's call is
    * never ended. Answers whether one was.
    */
-  suspend fun endVoice(): Boolean = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/me/voice/end")))
+  suspend fun endVoice(call: String? = null): Boolean = KiffClient.json.parseToJsonElement(String(
+    // Named by its id (`{call}`), tafs cloud ends only that call, never a newer one the person started elsewhere.
+    if (call.isNullOrBlank()) send("POST", "/v1/me/voice/end")
+    else sendJson("POST", "/v1/me/voice/end", kotlinx.serialization.json.JsonObject(mapOf("call" to kotlinx.serialization.json.JsonPrimitive(call)))),
+  ))
     .let { (it as? kotlinx.serialization.json.JsonObject)?.get("ended")?.let { e -> (e as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" } ?: false }
 
   /** Withdraws consent A. tafs cloud ends an open call at once. */
@@ -1339,6 +1343,15 @@ class TafsCloud(
     val r = KiffClient.json.decodeFromString<TrialInstalled>(String(sent))
     return InstalledTrial(r.ended, r.checkNotMoved)
   }
+
+  /**
+   * Answers a computer's ask on one of tafs cloud's routes ([path], from [Asks.act]: a version's switch, go-back or live, or a
+   * trial's install): the stored request sent by this phone, its [body] byte for byte as KIFF stored it, signed with the
+   * approval key over that exact body ([sign], behind the fingerprint), and naming the [ask] (`Kiff-Ask`), which tafs cloud
+   * passes to KIFF when it checks the signature.
+   */
+  suspend fun answerAsk(path: String, body: ByteArray, ask: String, tenant: String, sign: suspend (() -> ByteArray) -> String): ByteArray =
+    send("POST", path, body, signedRequest(tenant, "POST", path, body, sign) + (Asks.HEADER to ask))
 
   /** `KIFF-Device-Signature` over [method] [path] and its exact [body]: [sign] builds the message only once the person confirmed. */
   private suspend fun signedRequest(tenant: String, method: String, path: String, body: ByteArray, sign: suspend (() -> ByteArray) -> String): Map<String, String> {

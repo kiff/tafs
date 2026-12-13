@@ -10452,17 +10452,24 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@85,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
-    // Only the taf it opens on counts: another taf of the account on websites brings nothing to Rae's improvement.
+    // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
+    // browser's tool may be asked for (13 Dec: "The hosted browser has no tool called browse_product", from a new conversation);
+    // never on a taf's own chat or a coach line.
     w.tafs.held.set("t_acme#taf-shop", { ...raeHeld, id: "taf-shop", name: "Shop", browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add refunds" } });
-    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@31");
+    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Shop", new_chat: true } });
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@31");
     w.tafs.held.delete("t_acme#taf-shop");
+    // With no taf on websites, neither start has it.
+    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Rae", new_chat: true } });
+    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@31,cards-and-holds@3,connect-an-app@43,draft-the-card@85,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
-    // A message that only names the taf in its words isn't an improvement of it: no browser skill.
+    // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
-    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@31");
     w.tafs.held.set(`t_acme#${RAE}`, raeHeld);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });

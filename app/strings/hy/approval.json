@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Հաստատումը պահանջում է՝ {either}, իսկ այս սարքում ({device}) դեռ ոչինչ կարգավորված չէ։ Կարգավորեք՝ {kind}, ապա վերադարձեք։",
   "approval.approving_needs_none_set_up": "Հաստատումը պահանջում է՝ {either}, և ոչինչ կարգավորված չէ։ Կարգավորեք՝ {kind}։",
   "approval.approving_needs_passcode_set_passcode": "Հաստատումը պահանջում է կոդ և՝ {either}։ Կարգավորեք կոդը՝ {kind}, ապա ավելացրեք՝ {either_2}։",
+  "approval.ask_cant_approve_here": "Այս հարցումը այստեղ հնարավոր չէ հաստատել։ Կարող եք մերժել այն։",
+  "approval.asked_from_device": "Հարցումը ուղարկվել է {device} սարքից։",
   "approval.biometry.face": "դեմքով ապակողպումը",
   "approval.biometry.fingerprint": "ձեր մատնահետքը",
   "approval.biometry.screen_lock": "ձեր էկրանի կողպումը",

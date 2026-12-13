@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Miratimi kërkon: {either}, dhe në këtë pajisje ({device}) ende nuk është konfiguruar asnjëra. Konfigurojeni te: {kind}, pastaj ktheheni.",
   "approval.approving_needs_none_set_up": "Miratimi kërkon: {either}, dhe nuk është konfiguruar asnjëra. Konfigurojeni te: {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Miratimi kërkon një kod pajisjeje dhe: {either}. Vendosni një kod te: {kind}, pastaj shtoni: {either_2}.",
+  "approval.ask_cant_approve_here": "Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.",
+  "approval.asked_from_device": "Kërkesa vjen nga pajisja {device}.",
   "approval.biometry.face": "zhbllokimin me fytyrë",
   "approval.biometry.fingerprint": "gjurmën tuaj të gishtit",
   "approval.biometry.screen_lock": "kyçjen tuaj të ekranit",

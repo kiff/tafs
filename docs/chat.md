@@ -380,8 +380,10 @@ nothing was made, and Coach asks again. A reread of the thread says the same (th
 the same run showed that grant `signed_in`, `listed` or `connected`, unless its refusal is one whose line is true after a
 sign-in (the app doesn't allow it, tafs doesn't do the step, a draft, Coach's reads not set up): "Coach couldn't connect"
 and "sign in again" never stand under a sign-in that worked, and Coach, which reads the reason, tries again or says what
-happened (`Steps.connectedBefore`). It's by the grant, never the app's name, so a second grant of the same app that never
-signed in still shows its refusal, and a request, a reuse of a signed-in grant included, asks for a connection of its own.
+happened (`Steps.connectedBefore`). It's by the grant, never the app's name, and only by a grant's own entry in the answer
+(`Steps.markConnected`): an answer listing an expired grant beside a signed-in one marks only the signed-in one. So a second
+grant of the same app that never signed in still shows its refusal, and a request, a reuse of a signed-in grant included,
+asks for a connection of its own.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
