@@ -342,8 +342,12 @@ class WatchActivity : ComponentActivity() {
   private fun handle(intent: Intent?) {
     intent?.getByteArrayExtra(AskResults.EXTRA_ASK)?.let(WatchLink::decodeResult)?.let { model.took(it); model.open(it) }
     intent?.getStringExtra(EXTRA_CALL)?.let { id ->
+      val token = intent.getStringExtra(EXTRA_CALL_TOKEN)
       intent.removeExtra(EXTRA_CALL)
-      if (bot.tafs.watchlink.WatchLink.TALK) tileCall.value = id
+      intent.removeExtra(EXTRA_CALL_TOKEN)
+      // Only the tile's own tap carries the token it drew: another app's intent opens the app, and calls no one.
+      if (bot.tafs.watchlink.WatchLink.TALK && talkTile.claim(id, token, TalkTileService.unlocked(this))) tileCall.value = id
+      TalkTileService.update(this)
     }
     if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true) {
       intent.removeExtra(EXTRA_LISTEN)
@@ -474,6 +478,9 @@ class WatchActivity : ComponentActivity() {
 
     /** The Talk tile's tap: the taf whose call it asks for, checked again before any call. */
     const val EXTRA_CALL = "bot.tafs.wear.CALL"
+
+    /** The tile's one-time token beside [EXTRA_CALL]: claimed before any call (TalkTileNames.claim). */
+    const val EXTRA_CALL_TOKEN = "bot.tafs.wear.CALL_TOKEN"
 
     private const val TYPED = "typed"
     private const val ACTION_REMOTE_INPUT = "android.support.wearable.input.action.REMOTE_INPUT"

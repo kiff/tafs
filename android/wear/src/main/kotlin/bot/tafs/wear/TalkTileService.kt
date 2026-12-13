@@ -67,7 +67,7 @@ class TalkTileService : TileService() {
           LayoutElementBuilders.Box.Builder()
             .setModifiers(
               ModifiersBuilders.Modifiers.Builder()
-                .setClickable(clickable("call:" + n.tafId, open(n.tafId)))
+                .setClickable(clickable("call:" + n.tafId, open(n.tafId, n.token)))
                 .setPadding(ModifiersBuilders.Padding.Builder().setTop(DimensionBuilders.dp(6f)).setBottom(DimensionBuilders.dp(6f)).build())
                 .build(),
             )
@@ -81,10 +81,16 @@ class TalkTileService : TileService() {
 
   private fun clickable(id: String, action: ActionBuilders.Action) = ModifiersBuilders.Clickable.Builder().setId(id).setOnClick(action).build()
 
-  /** Opens the watch app; with [tafId], asking it for that taf's call, which it checks again first. */
-  private fun open(tafId: String?): ActionBuilders.Action {
+  /**
+   * Opens the watch app; with [tafId], asking it for that taf's call with the tile's one-time [token], which the app claims before
+   * any call: another app's intent has no token, so it only opens the app.
+   */
+  private fun open(tafId: String?, token: String = ""): ActionBuilders.Action {
     val activity = ActionBuilders.AndroidActivity.Builder().setPackageName(packageName).setClassName(WatchActivity::class.java.name)
-    if (tafId != null) activity.addKeyToExtraMapping(WatchActivity.EXTRA_CALL, ActionBuilders.AndroidStringExtra.Builder().setValue(tafId).build())
+    if (tafId != null) {
+      activity.addKeyToExtraMapping(WatchActivity.EXTRA_CALL, ActionBuilders.AndroidStringExtra.Builder().setValue(tafId).build())
+      activity.addKeyToExtraMapping(WatchActivity.EXTRA_CALL_TOKEN, ActionBuilders.AndroidStringExtra.Builder().setValue(token).build())
+    }
     return ActionBuilders.LaunchAction.Builder().setAndroidActivity(activity.build()).build()
   }
 

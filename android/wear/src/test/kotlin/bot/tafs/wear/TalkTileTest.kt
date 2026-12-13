@@ -46,6 +46,31 @@ class TalkTileTest {
     assertNull(memory.kept)
   }
 
+  @Test fun onlyTheTilesOwnTokenStartsACallAndOnlyOnce() {
+    val memory = Memory()
+    var n = 0
+    val names = TalkTileNames(memory) { "tok" + (++n) }
+    names.saw(listOf(taf("a")), unlocked = true)
+    assertEquals("tok1", memory.kept!!.single().token)
+    // Another app's intent: no token, or a wrong one, calls no one.
+    assertFalse(names.claim("a", null, unlocked = true))
+    assertFalse(names.claim("a", "", unlocked = true))
+    assertFalse(names.claim("a", "tok9", unlocked = true))
+    assertFalse("another taf's id with the right token", names.claim("b", "tok1", unlocked = true))
+    // A redraw keeps the token, so a tile drawn a moment ago still calls.
+    names.saw(listOf(taf("a"), taf("b")), unlocked = true)
+    assertEquals(setOf("tok1"), memory.kept!!.map { it.token }.toSet())
+    assertTrue(names.claim("a", "tok1", unlocked = true))
+    assertFalse("the same tap never calls twice", names.claim("a", "tok1", unlocked = true))
+    assertEquals(setOf("tok2"), memory.kept!!.map { it.token }.toSet())
+    // Locked: no call, and the names and token go.
+    assertFalse(names.claim("a", "tok2", unlocked = false))
+    assertNull(memory.kept)
+    val watch = File("src/main/kotlin/bot/tafs/wear/WatchActivity.kt").readText()
+    assertTrue(watch.contains("talkTile.claim(id, token, TalkTileService.unlocked(this))) tileCall.value = id"))
+    assertTrue("no other way into a tile's call", Regex("tileCall\\.value = id").findAll(watch).count() == 1)
+  }
+
   @Test fun aTapCallsOnlyUnlockedForATafStillListedAndNotHalted() {
     val tafs = listOf(taf("a"), taf("h", halted = true))
     assertTrue(TalkTile.mayCall("a", tafs, unlocked = true))

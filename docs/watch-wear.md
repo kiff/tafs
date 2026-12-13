@@ -469,6 +469,9 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   a tile is asked for while it's locked or has no screen lock, and at sign-out. Locked, the tile shows tafs's name and "Unlock to
   talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
   watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
+  Each tap carries a one-time token kept with the names (random, encrypted, written only unlocked), which the app claims before any
+  call (`TalkTileNames.claim`, compared in constant time) and then changes: another app's intent naming a taf has no token, so it
+  only opens the app, and the same tap never calls twice.
   The screen-off receiver lives with the app's process: if Android has ended it while the watch was unlocked, the names go at the
   next tile request instead, which checks the lock itself. `TalkTileTest` pins it.
 - **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the

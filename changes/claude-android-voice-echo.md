@@ -1,8 +1,8 @@
-- Android: on a phone with no echo canceller, a call on the loudspeaker sends silence while the voice plays, so its answer is never heard back as a new question.
+- Android: on a phone with no echo canceller, a call on the loudspeaker sends silence while the voice plays, so its answer isn't heard back as a new question.
 - Wear OS: the watch opens on your pinned tafs, each one tap from a call; Pin and Unpin are on a taf's page.
 - Wear OS: a call from the watch plays the taf's voice as media speech, not through the watch's call path, so it sounds less boxed.
 - Android: an approval made on Needs you opens the chat that asked, at the request, and says how many more need you, as on iPhone and Mac.
 - Android and Wear OS: Talk plays a rising tone when it listens and soft taps while the taf works, as on iPhone.
 - Android: Coach's setup approval shows what the taf may do, by kind: reads, changes, can't be undone, deletes and money, each marked known or guessed.
 - Android: Download my data says you're signed out, and stops checking, when your session ends while it's preparing.
-- Wear OS: a Talk tile with your pinned tafs, each a tap from its call, shown only while the watch is unlocked.
+- Wear OS: a Talk tile with your pinned tafs, or the last two you called from the watch, each a tap from its call. Their names show only while the watch is unlocked, or for up to 15 minutes more if Android closed the app before it locked.
