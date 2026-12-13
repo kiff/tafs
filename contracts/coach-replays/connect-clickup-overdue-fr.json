@@ -25,7 +25,7 @@
       ]
     },
     {
-      "text": "Il faut ClickUp pour lire les tâches. Voici la connexion à approuver.",
+      "text": "Je ne peux pas encore dire combien de crédits il utilisera. Après sa première semaine, vous verrez ce qu'il utilise vraiment. Il faut ClickUp pour lire les tâches. Voici la connexion à approuver.",
       "calls": [
         {
           "tool": "planque",
