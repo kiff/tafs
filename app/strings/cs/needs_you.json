@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Schválit znovu v prohlížeči",
   "needs_you.approve_once": "Schválit jednou",
   "needs_you.approve_once_with": "Schválit jednou přes {biometry}",
+  "needs_you.asked_in_chat": "Žádost z chatu: {taf}",
+  "needs_you.asked_in_coach": "Žádost z chatu: Coach",
   "needs_you.asks_lapses": "{taf} žádá: {what}. {reason}. Vyprší v {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Tato žádost se změnila. Před zamítnutím si ji přečtěte znovu.",
   "needs_you.card_unit.dismiss_prompt": "Zamítnout {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "Váš podpis se přidá dole",
   "needs_you.mail.subject": "Předmět",
   "needs_you.mail.to": "Komu",
+  "needs_you.more_need_you": {
+    "one": "Ještě {count} vás potřebuje",
+    "few": "Ještě {count} vás potřebují",
+    "other": "Ještě {count} vás potřebuje"
+  },
   "needs_you.no_gives_card_room_back": "Ne vrátí jeho Card prostor. Odpověď vyžaduje {biometry}.",
   "needs_you.nothing": "Nic na vás nečeká.",
   "needs_you.nothing_sent": "Nic se neodešle, dokud neschválíte.",

@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Kinnita uuesti brauseris</string>
     <string name="needs_you_approve_once">Kinnita üks kord</string>
     <string name="needs_you_approve_once_with">Kinnita üks kord %1$s abil</string>
+    <string name="needs_you_asked_in_chat">Küsiti vestluses: %1$s</string>
+    <string name="needs_you_asked_in_coach">Küsiti vestluses: Coach</string>
     <string name="needs_you_asks_lapses">%1$s küsib: %2$s. %3$s. Aegub %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">See päring muutus. Loe see enne kõrvaldamist uuesti läbi.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Sinu allkiri lisatakse alla</string>
     <string name="needs_you_mail_subject">Teema</string>
     <string name="needs_you_mail_to">Saaja</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Veel %1$s vajab sind</item>
+        <item quantity="other">Veel %1$s vajavad sind</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>
@@ -3334,6 +3340,7 @@
     <string name="watch_ask_text_only">tafs saab sinu sõnad tekstina, mitte kunagi sinu häält.</string>
     <string name="watch_asking_phone">Küsin telefonilt…</string>
     <string name="watch_calendar_today">Tänane kalender</string>
+    <string name="watch_call_tile">Räägi</string>
     <string name="watch_check_phone">Kontrolli telefoni ühendust</string>
     <string name="watch_check_phone_sub">Kinnita päring seal, vaates Vajab sind.</string>
     <string name="watch_check_phone_title">Vaata telefoni</string>
@@ -3391,8 +3398,12 @@
     <string name="watch_phone_link_failed">Telefoniga ei õnnestunud suhelda. Proovi uuesti.</string>
     <string name="watch_phone_no_answer">Telefon ei vastanud õigel ajal. Proovi uuesti.</string>
     <string name="watch_phone_no_app">tafsi pole telefonis. Paigalda see sinna ja proovi uuesti.</string>
+    <string name="watch_phone_not_near_call">Su telefon pole lähedal, seega ei saa sa praegu %1$s-iga rääkida.</string>
     <string name="watch_phone_not_reachable">Telefon pole käeulatuses. Too see lähemale ja proovi uuesti.</string>
     <string name="watch_phone_update_app">Uuenda tafsi telefonis ja proovi uuesti.</string>
+    <string name="watch_pin_hint">Tafi siia jätmiseks puuduta selle lehel „Kinnita“.</string>
+    <string name="watch_pin_to_call">Kinnita</string>
+    <string name="watch_pinned">Kinnitatud</string>
     <string name="watch_play">Esita</string>
     <string name="watch_qr_needs_me_today">Mis mind täna vajab?</string>
     <string name="watch_qr_not_now">Mitte praegu</string>
@@ -3433,12 +3444,17 @@
     <string name="watch_stopped_at_limit">Peatus piiril %1$s. Kuuldu on allpool.</string>
     <string name="watch_swipe_settings">Seadete jaoks pühi vasakule</string>
     <string name="watch_talk_line">Su hääl liigub tafs cloudi kaudu Microsoft Azure\'i Euroopa Liidus.</string>
+    <string name="watch_talk_needs_lock">Selle kella kaudu rääkimiseks määra sellele ekraanilukk.</string>
+    <string name="watch_talked_lately">Hiljuti räägitud</string>
     <string name="watch_tap_start">Puuduta Alusta ja räägi. Sinu sõnad ilmuvad siia rääkimise ajal.</string>
     <string name="watch_timing">Kuulamine %1$s ms · kviitung %2$s ms · tulemus %3$s ms</string>
     <string name="watch_transcribing">Muudan telefonis tekstiks…</string>
     <string name="watch_trust">See kell ei hoia ühtegi parooli ega võtit ega kinnita midagi: see, mis vajab sinu jah-vastust, ootab telefonis. Sinu tafid teevad ainult seda, mida nende Cardid lubavad.</string>
     <string name="watch_type">Kirjuta</string>
     <string name="watch_type_hint">Kirjuta Coachile…</string>
+    <string name="watch_unlock_to_call">Rääkimiseks ava lukk</string>
+    <string name="watch_unpin">Vabasta</string>
+    <string name="watch_unpin_hint">Vabastamiseks ava selle leht.</string>
     <string name="watch_update_phone">Uuenda telefonis tafsi ja proovi uuesti.</string>
     <string name="watch_view_on_phone">Vaata telefonis</string>
     <string name="watch_view_only_phone">See telefon saab ainult vaadata, seega ei saa sa kellast küsida. Logi sisse telefonis, mis saab kinnitada.</string>

@@ -17,6 +17,8 @@
   "needs_you.approve_again": "ब्राउजरमा फेरि स्वीकृत गर्नुहोस्",
   "needs_you.approve_once": "एक पटक स्वीकृत गर्नुहोस्",
   "needs_you.approve_once_with": "{biometry} ले एक पटक स्वीकृत गर्नुहोस्",
+  "needs_you.asked_in_chat": "{taf} को च्याटमा सोधिएको",
+  "needs_you.asked_in_coach": "Coach मा सोधिएको",
   "needs_you.asks_lapses": "{taf} सोध्दैछ: {what}। {reason}। यो {time} मा सकिन्छ। {nothing_sent}",
   "needs_you.card_unit.changed": "यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।",
   "needs_you.card_unit.dismiss_prompt": "{title} हटाउनुहोस्",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "तपाईंको हस्ताक्षर तल थपिन्छ",
   "needs_you.mail.subject": "विषय",
   "needs_you.mail.to": "प्रति",
+  "needs_you.more_need_you": {
+    "one": "अरू {count} ले तपाईंलाई पर्खिरहेको छ",
+    "other": "अरू {count} ले तपाईंलाई पर्खिरहेका छन्"
+  },
   "needs_you.no_gives_card_room_back": "नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन {biometry} चाहिन्छ।",
   "needs_you.nothing": "तपाईंलाई कुनै कुराले पर्खिरहेको छैन।",
   "needs_you.nothing_sent": "तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।",

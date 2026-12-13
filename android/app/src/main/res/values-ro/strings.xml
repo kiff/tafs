@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">Aprobați din nou în browser</string>
     <string name="needs_you_approve_once">Aprobați o dată</string>
     <string name="needs_you_approve_once_with">Aprobați o dată cu %1$s</string>
+    <string name="needs_you_asked_in_chat">Cerut în conversația cu %1$s</string>
+    <string name="needs_you_asked_in_coach">Cerut în Coach</string>
     <string name="needs_you_asks_lapses">%1$s cere: %2$s. %3$s. Expiră la %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Această solicitare s-a schimbat. Citiți-o din nou înainte de a o respinge.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Respingeți: %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">Semnătura dumneavoastră se adaugă dedesubt</string>
     <string name="needs_you_mail_subject">Subiect</string>
     <string name="needs_you_mail_to">Către</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Încă %1$s vă așteaptă</item>
+        <item quantity="few">Încă %1$s vă așteaptă</item>
+        <item quantity="other">Încă %1$s vă așteaptă</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Nu îi redă Cardului spațiul. Răspunsul cere %1$s.</string>
     <string name="needs_you_nothing">Nimic nu vă așteaptă.</string>
     <string name="needs_you_nothing_sent">Nimic nu se trimite până nu aprobați.</string>
@@ -3424,6 +3431,7 @@
     <string name="watch_ask_text_only">tafs primește cuvintele dvs. ca text, niciodată vocea.</string>
     <string name="watch_asking_phone">Se întreabă telefonul…</string>
     <string name="watch_calendar_today">Calendarul de azi</string>
+    <string name="watch_call_tile">Vorbiți</string>
     <string name="watch_check_phone">Verificați conexiunea telefonului</string>
     <string name="watch_check_phone_sub">Aprobați apelul acolo, în Vă așteaptă.</string>
     <string name="watch_check_phone_title">Verificați telefonul</string>
@@ -3485,8 +3493,12 @@
     <string name="watch_phone_link_failed">Nu s-a putut comunica cu telefonul. Încercați din nou.</string>
     <string name="watch_phone_no_answer">Telefonul nu a răspuns la timp. Încercați din nou.</string>
     <string name="watch_phone_no_app">tafs nu este pe telefon. Instalați-l acolo, apoi încercați din nou.</string>
+    <string name="watch_phone_not_near_call">Telefonul nu este aproape, deci nu puteți vorbi cu %1$s acum.</string>
     <string name="watch_phone_not_reachable">Telefonul nu este în apropiere. Apropiați-l, apoi încercați din nou.</string>
     <string name="watch_phone_update_app">Actualizați tafs pe telefon, apoi încercați din nou.</string>
+    <string name="watch_pin_hint">Ca să păstrați un taf aici, atingeți „Fixați” pe pagina lui.</string>
+    <string name="watch_pin_to_call">Fixați</string>
+    <string name="watch_pinned">Fixate</string>
     <string name="watch_play">Redați</string>
     <string name="watch_qr_needs_me_today">Ce mă așteaptă azi?</string>
     <string name="watch_qr_not_now">Nu acum</string>
@@ -3528,12 +3540,17 @@
     <string name="watch_stopped_at_limit">Oprit la limita de %1$s. Ce s-a auzit este mai jos.</string>
     <string name="watch_swipe_settings">Glisați la stânga pentru setările sale</string>
     <string name="watch_talk_line">Vocea dvs. ajunge prin tafs cloud la Microsoft Azure în UE.</string>
+    <string name="watch_talk_needs_lock">Pentru a vorbi de pe acest ceas, setați pe el o blocare a ecranului.</string>
+    <string name="watch_talked_lately">Recent</string>
     <string name="watch_tap_start">Atingeți Pornire, apoi vorbiți. Cuvintele dvs. apar aici pe măsură ce vorbiți.</string>
     <string name="watch_timing">Ascultare %1$s ms · chitanță %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Se transformă în text pe telefon…</string>
     <string name="watch_trust">Acest ceas nu păstrează nicio parolă sau cheie și nu aprobă nimic: ce are nevoie de acordul dvs. așteaptă telefonul. Tafurile dvs. fac doar ce le permit Cardurile.</string>
     <string name="watch_type">Tastați</string>
     <string name="watch_type_hint">Scrieți-i lui Coach…</string>
+    <string name="watch_unlock_to_call">Deblocați pentru a vorbi</string>
+    <string name="watch_unpin">Anulați fixarea</string>
+    <string name="watch_unpin_hint">Pentru a anula fixarea, deschideți pagina lui.</string>
     <string name="watch_update_phone">Actualizați tafs pe telefon, apoi încercați din nou.</string>
     <string name="watch_view_on_phone">Vedeți pe telefon</string>
     <string name="watch_view_only_phone">Acest telefon poate doar vizualiza, așa că nu puteți întreba de pe ceas. Conectați-vă pe un telefon care poate aproba.</string>

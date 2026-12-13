@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">Ponovo odobrite u pregledniku</string>
     <string name="needs_you_approve_once">Odobrite jednom</string>
     <string name="needs_you_approve_once_with">Odobrite jednom: %1$s</string>
+    <string name="needs_you_asked_in_chat">Zatraženo u razgovoru: %1$s</string>
+    <string name="needs_you_asked_in_coach">Zatraženo u razgovoru: Coach</string>
     <string name="needs_you_asks_lapses">%1$s pita: %2$s. %3$s. Prestaje važiti u %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ovaj se zahtev promenio. Pročitajte ga ponovo pre odbacivanja.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Odbacite: %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">Vaš potpis se dodaje ispod</string>
     <string name="needs_you_mail_subject">Tema</string>
     <string name="needs_you_mail_to">Za</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Još %1$s čeka vas</item>
+        <item quantity="few">Još %1$s čekaju vas</item>
+        <item quantity="other">Još %1$s čeka vas</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: %1$s.</string>
     <string name="needs_you_nothing">Ništa ne čeka vas.</string>
     <string name="needs_you_nothing_sent">Ništa se ne šalje dok ne odobrite.</string>
@@ -3424,6 +3431,7 @@
     <string name="watch_ask_text_only">tafs dobiva vaše reči kao tekst, nikad vaš glas.</string>
     <string name="watch_asking_phone">Pitanje vašem telefonu…</string>
     <string name="watch_calendar_today">Današnji kalendar</string>
+    <string name="watch_call_tile">Razgovarajte</string>
     <string name="watch_check_phone">Proverite vezu telefona</string>
     <string name="watch_check_phone_sub">Odobrite poziv tamo, u odeljku Čeka vas.</string>
     <string name="watch_check_phone_title">Proverite telefon</string>
@@ -3485,8 +3493,12 @@
     <string name="watch_phone_link_failed">Nije bilo moguće razgovarati s telefonom. Pokušajte ponovo.</string>
     <string name="watch_phone_no_answer">Vaš telefon nije odgovorio na vreme. Pokušajte ponovo.</string>
     <string name="watch_phone_no_app">tafs nije na vašem telefonu. Instalirajte ga tamo, pa pokušajte ponovo.</string>
+    <string name="watch_phone_not_near_call">Telefon vam nije blizu, pa sada ne možete da razgovarate sa %1$s.</string>
     <string name="watch_phone_not_reachable">Vaš telefon nije u dometu. Približite ga, pa pokušajte ponovo.</string>
     <string name="watch_phone_update_app">Ažurirajte tafs na telefonu, pa pokušajte ponovo.</string>
+    <string name="watch_pin_hint">Da biste taf zadržali ovde, na njegovoj stranici dodirnite „Zakači”.</string>
+    <string name="watch_pin_to_call">Zakači</string>
+    <string name="watch_pinned">Zakačeno</string>
     <string name="watch_play">Pustite</string>
     <string name="watch_qr_needs_me_today">Šta me čeka danas?</string>
     <string name="watch_qr_not_now">Ne sada</string>
@@ -3528,12 +3540,17 @@
     <string name="watch_stopped_at_limit">Zaustavljeno na ograničenju od %1$s. Ono što se čulo nalazi se ispod.</string>
     <string name="watch_swipe_settings">Pređite ulevo za njegove podešavanja</string>
     <string name="watch_talk_line">Vaš glas ide preko tafs clouda u Microsoft Azure u EU.</string>
+    <string name="watch_talk_needs_lock">Da biste razgovarali sa ovog sata, podesite na njemu zaključavanje ekrana.</string>
+    <string name="watch_talked_lately">Nedavni razgovori</string>
     <string name="watch_tap_start">Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovdje dok govorite.</string>
     <string name="watch_timing">Slušanje %1$s ms · potvrda %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Pretvaranje u tekst na vašem telefonu…</string>
     <string name="watch_trust">Ovaj sat ne drži nikakvu lozinku ni ključ i ništa ne odobrava: ono šta treba vaše da čeka na vašem telefonu. Vaši tafovi rade samo ono šta njihovi Cardovi dopuštaju.</string>
     <string name="watch_type">Tipkajte</string>
     <string name="watch_type_hint">Napišite Coachu…</string>
+    <string name="watch_unlock_to_call">Otključajte da biste razgovarali</string>
+    <string name="watch_unpin">Otkači</string>
+    <string name="watch_unpin_hint">Da biste ga otkačili, otvorite njegovu stranicu.</string>
     <string name="watch_update_phone">Ažurirajte tafs na telefonu, pa pokušajte ponovo.</string>
     <string name="watch_view_on_phone">Pogledajte na telefonu</string>
     <string name="watch_view_only_phone">Ovaj telefon može samo pregledavati pa ne možete pitati sa sata. Prijavite se na telefonu koji može odobravati.</string>

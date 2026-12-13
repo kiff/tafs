@@ -1950,6 +1950,8 @@
     <string name="needs_you_approve_again">אישור נוסף בדפדפן</string>
     <string name="needs_you_approve_once">אישור חד-פעמי</string>
     <string name="needs_you_approve_once_with">אישור חד-פעמי באמצעות %1$s</string>
+    <string name="needs_you_asked_in_chat">התבקש בשיחה עם %1$s</string>
+    <string name="needs_you_asked_in_coach">התבקש ב-Coach</string>
     <string name="needs_you_asks_lapses">%1$s שואל: %2$s. %3$s. תוקף הבקשה פג ב-%4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">הבקשה הזו השתנתה. יש לקרוא אותה שוב לפני שמבטלים אותה.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ביטול %1$s</string>
@@ -2001,6 +2003,11 @@
     <string name="needs_you_mail_signature">החתימה שלך מתווספת למטה</string>
     <string name="needs_you_mail_subject">נושא</string>
     <string name="needs_you_mail_to">אל</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">עוד %1$s זקוק לך</item>
+        <item quantity="two">עוד %1$s זקוקים לך</item>
+        <item quantity="other">עוד %1$s זקוקים לך</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«לא» מחזיר ל-Card שלו את המקום. מענה מבקש %1$s.</string>
     <string name="needs_you_nothing">אף אחד לא זקוק לך.</string>
     <string name="needs_you_nothing_sent">שום דבר לא נשלח עד שתאשר.</string>
@@ -3424,6 +3431,7 @@
     <string name="watch_ask_text_only">tafs מקבל את המילים שלך כטקסט, אף פעם לא את הקול.</string>
     <string name="watch_asking_phone">שואל את הטלפון שלך…</string>
     <string name="watch_calendar_today">לוח השנה של היום</string>
+    <string name="watch_call_tile">שיחה קולית</string>
     <string name="watch_check_phone">יש לבדוק את החיבור של הטלפון</string>
     <string name="watch_check_phone_sub">יש לאשר שם את הקריאה, ב«זקוק לך».</string>
     <string name="watch_check_phone_title">יש לבדוק את הטלפון</string>
@@ -3485,8 +3493,12 @@
     <string name="watch_phone_link_failed">לא ניתן היה לתקשר עם הטלפון שלך. יש לנסות שוב.</string>
     <string name="watch_phone_no_answer">הטלפון שלך לא ענה בזמן. יש לנסות שוב.</string>
     <string name="watch_phone_no_app">tafs לא מותקן בטלפון שלך. יש להתקין אותו שם ולנסות שוב.</string>
+    <string name="watch_phone_not_near_call">הטלפון שלך לא קרוב, אז אי אפשר לדבר עם %1$s עכשיו.</string>
     <string name="watch_phone_not_reachable">הטלפון שלך לא בטווח. יש להקרב אליו ולנסות שוב.</string>
     <string name="watch_phone_update_app">יש לעדכן את tafs בטלפון שלך ולנסות שוב.</string>
+    <string name="watch_pin_hint">כדי להשאיר taf כאן, יש להקיש על “הצמדה” בדף שלו.</string>
+    <string name="watch_pin_to_call">הצמדה</string>
+    <string name="watch_pinned">מוצמדים</string>
     <string name="watch_play">הפעלה</string>
     <string name="watch_qr_needs_me_today">מה צריך ממני היום?</string>
     <string name="watch_qr_not_now">לא עכשיו</string>
@@ -3528,12 +3540,17 @@
     <string name="watch_stopped_at_limit">נעצר במגבלה של %1$s. מה שנשמע מופיע למטה.</string>
     <string name="watch_swipe_settings">החלקה ימינה להגדרות שלו</string>
     <string name="watch_talk_line">הקול שלך עובר דרך tafs cloud אל Microsoft Azure באיחוד האירופי.</string>
+    <string name="watch_talk_needs_lock">כדי לדבר מהשעון הזה, יש להגדיר בו נעילת מסך.</string>
+    <string name="watch_talked_lately">דיברת לאחרונה</string>
     <string name="watch_tap_start">יש ללחוץ על «התחלה» ואז לדבר. המילים שלך מוצגות כאן תוך כדי דיבור.</string>
     <string name="watch_timing">האזנה %1$s אלפיות שנייה · קבלה %2$s אלפיות שנייה · תוצאה %3$s אלפיות שנייה</string>
     <string name="watch_transcribing">הופך את זה לטקסט בטלפון שלך…</string>
     <string name="watch_trust">בשעון הזה אין סיסמה או מפתח, והוא לא מאשר דבר: מה שצריך את ה״כן״ שלך ממתין לטלפון שלך. ה-taf שלך עושים רק מה שה-Card שלהם מתירים.</string>
     <string name="watch_type">הקלדה</string>
     <string name="watch_type_hint">כתיבה ל-Coach…</string>
+    <string name="watch_unlock_to_call">יש לבטל נעילה כדי לדבר</string>
+    <string name="watch_unpin">ביטול הצמדה</string>
+    <string name="watch_unpin_hint">כדי לבטל הצמדה, יש לפתוח את הדף שלו.</string>
     <string name="watch_update_phone">יש לעדכן את tafs בטלפון שלך ולנסות שוב.</string>
     <string name="watch_view_on_phone">צפייה בטלפון</string>
     <string name="watch_view_only_phone">הטלפון הזה יכול רק להציג, ולכן אי אפשר לשאול מהשעון. יש להיכנס בטלפון שיכול לאשר.</string>

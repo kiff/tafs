@@ -2016,6 +2016,8 @@
     <string name="needs_you_approve_again">Dar kartą patvirtinti naršyklėje</string>
     <string name="needs_you_approve_once">Patvirtinti vieną kartą</string>
     <string name="needs_you_approve_once_with">Patvirtinti vieną kartą: %1$s</string>
+    <string name="needs_you_asked_in_chat">Paprašyta pokalbyje: %1$s</string>
+    <string name="needs_you_asked_in_coach">Paprašyta pokalbyje: Coach</string>
     <string name="needs_you_asks_lapses">%1$s prašo: %2$s. %3$s. Nebegalios %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Šis prašymas pasikeitė. Prieš atsisakydami perskaitykite jį dar kartą.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Atsisakyti: %1$s</string>
@@ -2070,6 +2072,12 @@
     <string name="needs_you_mail_signature">Jūsų parašas pridedamas apačioje</string>
     <string name="needs_you_mail_subject">Tema</string>
     <string name="needs_you_mail_to">Kam</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Dar %1$s laukia jūsų</item>
+        <item quantity="few">Dar %1$s laukia jūsų</item>
+        <item quantity="many">Dar %1$s laukia jūsų</item>
+        <item quantity="other">Dar %1$s laukia jūsų</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: %1$s.</string>
     <string name="needs_you_nothing">Niekas jūsų nelaukia.</string>
     <string name="needs_you_nothing_sent">Niekas nesiunčiama, kol nepatvirtinsite.</string>
@@ -3514,6 +3522,7 @@
     <string name="watch_ask_text_only">tafs gauna jūsų žodžius kaip tekstą, niekada ne jūsų balsą.</string>
     <string name="watch_asking_phone">Klausiama telefono…</string>
     <string name="watch_calendar_today">Šiandienos kalendorius</string>
+    <string name="watch_call_tile">Kalbėti</string>
     <string name="watch_check_phone">Patikrinkite telefono ryšį</string>
     <string name="watch_check_phone_sub">Patvirtinkite užklausą ten, skiltyje „Laukia jūsų“.</string>
     <string name="watch_check_phone_title">Patikrinkite telefoną</string>
@@ -3579,8 +3588,12 @@
     <string name="watch_phone_link_failed">Nepavyko susisiekti su telefonu. Bandykite dar kartą.</string>
     <string name="watch_phone_no_answer">Telefonas laiku neatsakė. Bandykite dar kartą.</string>
     <string name="watch_phone_no_app">Jūsų telefone nėra tafs. Įdiekite ją ten ir bandykite dar kartą.</string>
+    <string name="watch_phone_not_near_call">Telefono nėra šalia, todėl dabar negalite kalbėti su %1$s.</string>
     <string name="watch_phone_not_reachable">Telefonas nepasiekiamas. Priartinkite jį ir bandykite dar kartą.</string>
     <string name="watch_phone_update_app">Atnaujinkite tafs savo telefone ir bandykite dar kartą.</string>
+    <string name="watch_pin_hint">Kad tafas liktų čia, jo puslapyje bakstelėkite „Prisegti“.</string>
+    <string name="watch_pin_to_call">Prisegti</string>
+    <string name="watch_pinned">Prisegta</string>
     <string name="watch_play">Leisti</string>
     <string name="watch_qr_needs_me_today">Kas manęs laukia šiandien?</string>
     <string name="watch_qr_not_now">Ne dabar</string>
@@ -3623,12 +3636,17 @@
     <string name="watch_stopped_at_limit">Sustabdyta ties %1$s riba. Tai, kas išgirsta, yra žemiau.</string>
     <string name="watch_swipe_settings">Braukite kairėn – jo nustatymai</string>
     <string name="watch_talk_line">Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje.</string>
+    <string name="watch_talk_needs_lock">Kad kalbėtumėte iš šio laikrodžio, nustatykite ekrano užraktą.</string>
+    <string name="watch_talked_lately">Neseniai kalbėta</string>
     <string name="watch_tap_start">Palieskite „Pradėti“ ir kalbėkite. Jūsų žodžiai čia rodomi kalbant.</string>
     <string name="watch_timing">Klausymas %1$s ms · gavimas %2$s ms · rezultatas %3$s ms</string>
     <string name="watch_transcribing">Telefone verčiama tekstu…</string>
     <string name="watch_trust">Šis laikrodis nesaugo jokio slaptažodžio ar rakto ir nieko netvirtina: tai, kam reikia jūsų sutikimo, laukia telefone. Jūsų taf daro tik tai, ką leidžia jų Card.</string>
     <string name="watch_type">Rašyti</string>
     <string name="watch_type_hint">Rašykite Coach…</string>
+    <string name="watch_unlock_to_call">Atrakinkite, kad kalbėtumėte</string>
+    <string name="watch_unpin">Atsegti</string>
+    <string name="watch_unpin_hint">Kad atsegtumėte, atverkite jo puslapį.</string>
     <string name="watch_update_phone">Atnaujinkite tafs telefone ir bandykite dar kartą.</string>
     <string name="watch_view_on_phone">Peržiūrėti telefone</string>
     <string name="watch_view_only_phone">Šis telefonas gali tik peržiūrėti, todėl iš laikrodžio klausti negalima. Prisijunkite telefone, kuris gali tvirtinti.</string>

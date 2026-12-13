@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Хөтөч дээрээ дахин зөвшөөрөх",
   "needs_you.approve_once": "Нэг удаа зөвшөөрөх",
   "needs_you.approve_once_with": "{biometry}-ээр нэг удаа зөвшөөрөх",
+  "needs_you.asked_in_chat": "Чатад хүссэн: {taf}",
+  "needs_you.asked_in_coach": "Чатад хүссэн: Coach",
   "needs_you.asks_lapses": "{taf} асууж байна: {what}. {reason}. {time}-д хугацаа дуусна. {nothing_sent}",
   "needs_you.card_unit.changed": "Энэ хүсэлт өөрчлөгдсөн. Хаахаасаа өмнө дахин уншина уу.",
   "needs_you.card_unit.dismiss_prompt": "{title}-ийг хаах",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Таны гарын үсэг доор нэмэгдэнэ",
   "needs_you.mail.subject": "Гарчиг",
   "needs_you.mail.to": "Хэнд",
+  "needs_you.more_need_you": {
+    "one": "Дахиад {count} таныг хүлээж байна",
+    "other": "Дахиад {count} таныг хүлээж байна"
+  },
   "needs_you.no_gives_card_room_back": "Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад {biometry} шаардана.",
   "needs_you.nothing": "Таныг юу ч хүлээхгүй байна.",
   "needs_you.nothing_sent": "Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.",

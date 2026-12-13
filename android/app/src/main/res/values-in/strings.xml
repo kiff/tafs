@@ -1818,6 +1818,8 @@
     <string name="needs_you_approve_again">Setujui lagi di browser Anda</string>
     <string name="needs_you_approve_once">Setujui sekali</string>
     <string name="needs_you_approve_once_with">Setujui sekali dengan %1$s</string>
+    <string name="needs_you_asked_in_chat">Diminta di obrolan %1$s</string>
+    <string name="needs_you_asked_in_coach">Diminta di Coach</string>
     <string name="needs_you_asks_lapses">%1$s bertanya: %2$s. %3$s. Kedaluwarsa pada %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Permintaan ini berubah. Baca lagi sebelum mengabaikannya.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Abaikan %1$s</string>
@@ -1863,6 +1865,9 @@
     <string name="needs_you_mail_signature">Tanda tangan Anda ditambahkan di bawah</string>
     <string name="needs_you_mail_subject">Subjek</string>
     <string name="needs_you_mail_to">Kepada</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">%1$s lagi membutuhkan Anda</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Menolak mengembalikan ruang ke Card-nya. Menjawab memerlukan %1$s.</string>
     <string name="needs_you_nothing">Tidak ada yang menunggu Anda.</string>
     <string name="needs_you_nothing_sent">Tidak ada yang dikirim sampai Anda menyetujui.</string>
@@ -3244,6 +3249,7 @@
     <string name="watch_ask_text_only">tafs menerima kata-kata Anda sebagai teks, tidak pernah suara Anda.</string>
     <string name="watch_asking_phone">Bertanya ke ponsel Anda…</string>
     <string name="watch_calendar_today">Kalender hari ini</string>
+    <string name="watch_call_tile">Bicara</string>
     <string name="watch_check_phone">Periksa koneksi ponsel Anda</string>
     <string name="watch_check_phone_sub">Setujui panggilan di sana, di Menunggu Anda.</string>
     <string name="watch_check_phone_title">Periksa ponsel Anda</string>
@@ -3297,8 +3303,12 @@
     <string name="watch_phone_link_failed">Tidak dapat berkomunikasi dengan ponsel Anda. Coba lagi.</string>
     <string name="watch_phone_no_answer">Ponsel Anda tidak menjawab tepat waktu. Coba lagi.</string>
     <string name="watch_phone_no_app">tafs tidak ada di ponsel Anda. Pasang di sana, lalu coba lagi.</string>
+    <string name="watch_phone_not_near_call">Ponsel Anda tidak di dekat, jadi Anda tidak bisa bicara dengan %1$s sekarang.</string>
     <string name="watch_phone_not_reachable">Ponsel Anda tidak terjangkau. Dekatkan, lalu coba lagi.</string>
     <string name="watch_phone_update_app">Perbarui tafs di ponsel Anda, lalu coba lagi.</string>
+    <string name="watch_pin_hint">Untuk menyimpan taf di sini, ketuk “Sematkan” di halamannya.</string>
+    <string name="watch_pin_to_call">Sematkan</string>
+    <string name="watch_pinned">Disematkan</string>
     <string name="watch_play">Putar</string>
     <string name="watch_qr_needs_me_today">Apa yang butuh saya hari ini?</string>
     <string name="watch_qr_not_now">Nanti saja</string>
@@ -3338,12 +3348,17 @@
     <string name="watch_stopped_at_limit">Berhenti di batas %1$s. Yang terdengar ada di bawah.</string>
     <string name="watch_swipe_settings">Geser ke kiri untuk pengaturannya</string>
     <string name="watch_talk_line">Suara Anda dikirim melalui tafs cloud ke Microsoft Azure di Uni Eropa.</string>
+    <string name="watch_talk_needs_lock">Untuk bicara dari jam ini, atur kunci layar di jam ini.</string>
+    <string name="watch_talked_lately">Baru diajak bicara</string>
     <string name="watch_tap_start">Ketuk Mulai, lalu bicara. Kata-kata Anda muncul di sini saat Anda berbicara.</string>
     <string name="watch_timing">Mendengarkan %1$s md · tanda terima %2$s md · hasil %3$s md</string>
     <string name="watch_transcribing">Mengubahnya menjadi teks di ponsel Anda…</string>
     <string name="watch_trust">Jam tangan ini tidak menyimpan kata sandi atau kunci apa pun, dan tidak menyetujui apa pun: yang memerlukan persetujuan Anda menunggu ponsel Anda. tafs Anda hanya melakukan apa yang diizinkan Card-nya.</string>
     <string name="watch_type">Ketik</string>
     <string name="watch_type_hint">Tulis ke Coach…</string>
+    <string name="watch_unlock_to_call">Buka kunci untuk bicara</string>
+    <string name="watch_unpin">Lepas sematan</string>
+    <string name="watch_unpin_hint">Untuk melepas sematan, buka halamannya.</string>
     <string name="watch_update_phone">Perbarui tafs di ponsel Anda, lalu coba lagi.</string>
     <string name="watch_view_on_phone">Lihat di ponsel</string>
     <string name="watch_view_only_phone">Ponsel ini hanya dapat melihat, jadi Anda tidak dapat bertanya dari jam tangan. Masuk di ponsel yang dapat menyetujui.</string>

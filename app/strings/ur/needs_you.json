@@ -17,6 +17,8 @@
   "needs_you.approve_again": "اپنے براؤزر میں دوبارہ منظور کریں",
   "needs_you.approve_once": "ایک بار منظور کریں",
   "needs_you.approve_once_with": "{biometry} سے ایک بار منظور کریں",
+  "needs_you.asked_in_chat": "{taf} کی چیٹ میں پوچھا گیا",
+  "needs_you.asked_in_coach": "Coach میں پوچھا گیا",
   "needs_you.asks_lapses": "{taf} مانگتا ہے: {what}۔ {reason}۔ یہ {time} پر ختم ہو جاتا ہے۔ {nothing_sent}",
   "needs_you.card_unit.changed": "یہ درخواست بدل گئی۔ اسے ہٹانے سے پہلے دوبارہ پڑھیں۔",
   "needs_you.card_unit.dismiss_prompt": "{title} ہٹائیں",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "آپ کا دستخط نیچے شامل ہو جاتا ہے",
   "needs_you.mail.subject": "موضوع",
   "needs_you.mail.to": "بنام",
+  "needs_you.more_need_you": {
+    "one": "{count} اور کو آپ کی ضرورت ہے",
+    "other": "{count} اور کو آپ کی ضرورت ہے"
+  },
   "needs_you.no_gives_card_room_back": "نہیں کہنے سے اس کے Card کی گنجائش واپس مل جاتی ہے۔ جواب دینے کے لیے {biometry} درکار ہے۔",
   "needs_you.nothing": "کسی چیز کو آپ کی ضرورت نہیں۔",
   "needs_you.nothing_sent": "جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔",

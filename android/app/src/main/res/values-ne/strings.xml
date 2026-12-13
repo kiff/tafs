@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">ब्राउजरमा फेरि स्वीकृत गर्नुहोस्</string>
     <string name="needs_you_approve_once">एक पटक स्वीकृत गर्नुहोस्</string>
     <string name="needs_you_approve_once_with">%1$s ले एक पटक स्वीकृत गर्नुहोस्</string>
+    <string name="needs_you_asked_in_chat">%1$s को च्याटमा सोधिएको</string>
+    <string name="needs_you_asked_in_coach">Coach मा सोधिएको</string>
     <string name="needs_you_asks_lapses">%1$s सोध्दैछ: %2$s। %3$s। यो %4$s मा सकिन्छ। %5$s</string>
     <string name="needs_you_card_unit_changed">यो अनुरोध परिवर्तन भयो। हटाउनुअघि फेरि पढ्नुहोस्।</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s हटाउनुहोस्</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">तपाईंको हस्ताक्षर तल थपिन्छ</string>
     <string name="needs_you_mail_subject">विषय</string>
     <string name="needs_you_mail_to">प्रति</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">अरू %1$s ले तपाईंलाई पर्खिरहेको छ</item>
+        <item quantity="other">अरू %1$s ले तपाईंलाई पर्खिरहेका छन्</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन %1$s चाहिन्छ।</string>
     <string name="needs_you_nothing">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="needs_you_nothing_sent">तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।</string>
@@ -3334,6 +3340,7 @@
     <string name="watch_ask_text_only">tafs ले तपाईंका शब्द पाठका रूपमा पाउँछ, आवाज कहिल्यै होइन।</string>
     <string name="watch_asking_phone">तपाईंको फोनलाई सोधिँदैछ…</string>
     <string name="watch_calendar_today">आजको पात्रो</string>
+    <string name="watch_call_tile">कुरा गर्नुहोस्</string>
     <string name="watch_check_phone">आफ्नो फोनको जडान जाँच्नुहोस्</string>
     <string name="watch_check_phone_sub">कल त्यहीँ, «तपाईंको प्रतीक्षामा» मा स्वीकृत गर्नुहोस्।</string>
     <string name="watch_check_phone_title">आफ्नो फोन जाँच्नुहोस्</string>
@@ -3391,8 +3398,12 @@
     <string name="watch_phone_link_failed">तपाईंको फोनसँग कुरा गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
     <string name="watch_phone_no_answer">तपाईंको फोनले समयमै जवाफ दिएन। फेरि प्रयास गर्नुहोस्।</string>
     <string name="watch_phone_no_app">तपाईंको फोनमा tafs छैन। त्यहाँ स्थापना गरेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="watch_phone_not_near_call">तपाईंको फोन नजिक छैन, त्यसैले अहिले %1$s सँग कुरा गर्न सक्नुहुन्न।</string>
     <string name="watch_phone_not_reachable">तपाईंको फोन पहुँचमा छैन। नजिक ल्याएर फेरि प्रयास गर्नुहोस्।</string>
     <string name="watch_phone_update_app">आफ्नो फोनमा tafs अद्यावधिक गरेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="watch_pin_hint">कुनै taf यहाँ राख्न त्यसको पेजमा “पिन गर्नुहोस्” थिच्नुहोस्।</string>
+    <string name="watch_pin_to_call">पिन गर्नुहोस्</string>
+    <string name="watch_pinned">पिन गरिएका</string>
     <string name="watch_play">बजाउनुहोस्</string>
     <string name="watch_qr_needs_me_today">आज मलाई के चाहिन्छ?</string>
     <string name="watch_qr_not_now">अहिले होइन</string>
@@ -3433,12 +3444,17 @@
     <string name="watch_stopped_at_limit">%1$s सीमामा रोकियो। सुनिएको तल छ।</string>
     <string name="watch_swipe_settings">यसका सेटिङका लागि बायाँतिर स्वाइप गर्नुहोस्</string>
     <string name="watch_talk_line">तपाईंको आवाज tafs cloud हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छ।</string>
+    <string name="watch_talk_needs_lock">यो घडीबाट कुरा गर्न यसमा स्क्रिन लक सेट गर्नुहोस्।</string>
+    <string name="watch_talked_lately">हालै कुरा भएका</string>
     <string name="watch_tap_start">सुरु गर्नुहोस् ट्याप गरेर बोल्नुहोस्। तपाईंले बोल्दा शब्दहरू यहाँ देखिन्छन्।</string>
     <string name="watch_timing">सुन्ने %1$s ms · रसिद %2$s ms · नतिजा %3$s ms</string>
     <string name="watch_transcribing">तपाईंको फोनमा पाठमा बदलिँदैछ…</string>
     <string name="watch_trust">यो घडीमा कुनै पासवर्ड वा कुञ्जी हुँदैन र यसले केही स्वीकृत गर्दैन: तपाईंको स्वीकृति चाहिने कुरा तपाईंको फोनमा पर्खन्छ। तपाईंका taf ले तिनका Card ले अनुमति दिएको मात्र गर्छन्।</string>
     <string name="watch_type">टाइप गर्नुहोस्</string>
     <string name="watch_type_hint">Coach लाई लेख्नुहोस्…</string>
+    <string name="watch_unlock_to_call">कुरा गर्न अनलक गर्नुहोस्</string>
+    <string name="watch_unpin">अनपिन गर्नुहोस्</string>
+    <string name="watch_unpin_hint">अनपिन गर्न त्यसको पेज खोल्नुहोस्।</string>
     <string name="watch_update_phone">आफ्नो फोनमा tafs अपडेट गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="watch_view_on_phone">फोनमा हेर्नुहोस्</string>
     <string name="watch_view_only_phone">यो फोनले हेर्न मात्र मिल्छ, त्यसैले घडीबाट सोध्न सकिँदैन। स्वीकृत गर्न सक्ने फोनमा साइन इन गर्नुहोस्।</string>

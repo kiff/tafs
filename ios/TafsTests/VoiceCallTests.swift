@@ -145,6 +145,88 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// End reaches tafs cloud whatever the relay heard (`POST /v1/me/voice/end`), beside the relay's `hangup`, for a call this
+    /// process holds. With none (a stale Live Activity after a relaunch), nothing is sent: tafs cloud's End names no call
+    /// yet, so it could end the person's live call on another device. Its answer is read leniently: none ended is fine.
+    func testEndEndsThisProcesssCallOnTafsCloudAndNoOtherOne() async throws {
+        _ = stubbedCloud()
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let cloud = TafsCloud(baseURL: URL(string: "https://end.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+        func ends() -> Int { StubProtocol.sent.filter { $0.url?.host == "end.test" && $0.url?.path == "/v1/me/voice/end" }.count }
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        StubProtocol.responses["POST /v1/me/voice/end"] = (200, #"{"ended":true}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        voice.hangUp()
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(ends(), 0, "no call here: nothing is ended on tafs cloud")
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertNotNil(voice.call)
+        voice.hangUp()
+        for _ in 0..<50 where ends() == 0 { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(ends(), 1, "this process's call is ended on tafs cloud")
+        // By name: the id the start answered, so a late End can't end another call open by then.
+        let end = try XCTUnwrap(StubProtocol.sent.last { $0.url?.host == "end.test" && $0.url?.path == "/v1/me/voice/end" })
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: try XCTUnwrap(end.httpBody)) as? [String: String], ["call": "c1"])
+        XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data(#"{"ended":true}"#.utf8)), VoiceEnded(ended: true))
+        XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data("{}".utf8)), VoiceEnded(ended: false))
+    }
+
+    /// The window connected again while a call goes on (it keeps the process alive): the leftover check leaves the live call
+    /// and its Live Activity alone. With no call in this process, a leftover Live Activity ends, and no End is sent.
+    func testALeftoverCheckNeverEndsALiveCall() async throws {
+        // Its own host: an End sent late by an earlier test's hang-up (to cloud.test) is never counted here.
+        _ = stubbedCloud()
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let cloud = TafsCloud(baseURL: URL(string: "https://leftover.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+        func ends() -> Int { StubProtocol.sent.filter { $0.url?.host == "leftover.test" && $0.url?.path == "/v1/me/voice/end" }.count }
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        StubProtocol.responses["POST /v1/me/voice/end"] = (200, #"{"ended":true}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertNotNil(voice.call, "a call is on")
+        var checked = false
+        await voice.endLeftovers { checked = true; return true }
+        XCTAssertFalse(checked, "a live call's Live Activity is never looked at")
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(ends(), 0, "and the live call isn't ended")
+
+        // No call in this process: the leftover Live Activity goes, and nothing is ended on tafs cloud (End names no call;
+        // the relay ends a call whose app went quiet).
+        let fresh = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await fresh.endLeftovers { checked = true; return true }
+        XCTAssertTrue(checked)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(ends(), 0)
+    }
+
+    /// tafs cloud's End names no call: hung up and called again at once, the End goes first, so it never closes the new call.
+    func testTheNextCallStartsOnlyAfterTheLastEnd() async throws {
+        _ = stubbedCloud()
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let cloud = TafsCloud(baseURL: URL(string: "https://order.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        StubProtocol.responses["POST /v1/me/voice/end"] = (200, #"{"ended":true}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        voice.hangUp()
+        for _ in 0..<50 where voice.call != nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let paths = StubProtocol.sent.filter { $0.url?.host == "order.test" }.compactMap { $0.url?.path }
+        let end = try XCTUnwrap(paths.firstIndex(of: "/v1/me/voice/end"))
+        let second = try XCTUnwrap(paths.lastIndex(of: "/v1/tafs/taf_1/voice/session"))
+        XCTAssertEqual(paths.filter { $0 == "/v1/tafs/taf_1/voice/session" }.count, 2, "called twice")
+        XCTAssertLessThan(end, second, "the End went before the next start")
+    }
+
     /// Mute (docs/voice.md, the relay's terms): `{type: mute, on}` with a JSON boolean, never before the hello, since the
     /// relay reads the first frame as the hello and ends the call on anything else. A mute made while the call connects goes
     /// right after the hello. Muted, the microphone's frames go as silence of the same length, never as none; a mute that
@@ -479,9 +561,11 @@ final class VoiceCallTests: XCTestCase {
         // A force-quit or a crash leaves no call: its Live Activity ends at the next launch, and a frozen one reads stale
         // within 30 s while a live call's is sent again every 15 s.
         let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
-        XCTAssertTrue(app.contains("Task { await CallLiveActivity.endLeftovers() }"), "ended at launch")
+        XCTAssertTrue(app.contains("await model.voice.endLeftovers()"), "ended at launch, on tafs cloud too, never a live call's")
         let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
-        XCTAssertTrue(live.contains("for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        XCTAssertTrue(live.contains("let left = Activity<CallActivityAttributes>.activities"))
+        XCTAssertTrue(live.contains("for activity in left { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        XCTAssertTrue(live.contains("return !left.isEmpty"), "it says there was one, so its call ends on tafs cloud too")
         let now = Date()
         XCTAssertEqual(CallLiveActivity.staleDate(now: now), now.addingTimeInterval(30))
         XCTAssertTrue(live.contains("try? await Task.sleep(nanoseconds: 15_000_000_000)"), "a live call's state, sent again")
@@ -726,6 +810,22 @@ final class VoiceCallTests: XCTestCase {
     /// The taf's voice on a speaker (the owner's iPad, 11 Dec: about 4 where YouTube is 10): quiet speech is raised toward
     /// −16 dBFS by at most +12 dB, a voice already loud enough is never lowered, nothing ever passes −1 dBFS, a pause
     /// doesn't move the gain, and the call's counts say the voice's level as it came and as it played.
+    /// On an iPad the voice is raised toward −13 dBFS RMS, not −16, by the same +12 dB at most, under the same −1 dBFS limiter:
+    /// a quiet voice comes out louder, and nothing passes the ceiling.
+    func testAnIPadRaisesTheVoiceToALouderLevelUnderTheSameLimiter() {
+        var phone = VoiceLoudness(), pad = VoiceLoudness()
+        pad.aim = VoiceLoudness.padTarget
+        var a = [Float](repeating: 0.05, count: 480), b = a
+        for _ in 0..<40 {
+            a = [Float](repeating: 0.05, count: 480); b = a
+            a.withUnsafeMutableBufferPointer { phone.apply($0.baseAddress!, count: 480) }
+            b.withUnsafeMutableBufferPointer { pad.apply($0.baseAddress!, count: 480) }
+        }
+        XCTAssertGreaterThan(pad.gain, phone.gain, "louder on the iPad")
+        XCTAssertLessThanOrEqual(pad.gain, VoiceLoudness.maxGain)
+        XCTAssertLessThanOrEqual(b.map(abs).max() ?? 0, VoiceLoudness.ceiling + 0.0001, "never past the ceiling")
+    }
+
     func testTheVoiceIsRaisedToASpeakersLevelAndNeverClips() {
         func frame(_ amplitude: Float, _ n: Int = 2400) -> [Float] {
             (0..<n).map { amplitude * Float(sin(Double($0) * 2 * .pi * 220 / 24_000)) }

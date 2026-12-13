@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Aprove novamente no seu navegador</string>
     <string name="needs_you_approve_once">Aprovar uma vez</string>
     <string name="needs_you_approve_once_with">Aprovar uma vez com %1$s</string>
+    <string name="needs_you_asked_in_chat">Pedido no chat de %1$s</string>
+    <string name="needs_you_asked_in_coach">Pedido no Coach</string>
     <string name="needs_you_asks_lapses">%1$s pede: %2$s. %3$s. Expira às %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Este pedido mudou. Leia-o novamente antes de o ignorar.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Ignorar %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Sua assinatura é adicionada abaixo</string>
     <string name="needs_you_mail_subject">Assunto</string>
     <string name="needs_you_mail_to">Para</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Mais %1$s precisa de você</item>
+        <item quantity="other">Mais %1$s precisam de você</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Não devolve a margem ao seu Card. Responder pede %1$s.</string>
     <string name="needs_you_nothing">Nada precisa de você.</string>
     <string name="needs_you_nothing_sent">Nada é enviado até aprovar.</string>
@@ -3334,6 +3340,7 @@
     <string name="watch_ask_text_only">O tafs recebe as suas palavras como texto, nunca a sua voz.</string>
     <string name="watch_asking_phone">Perguntando ao celular…</string>
     <string name="watch_calendar_today">Calendário de hoje</string>
+    <string name="watch_call_tile">Falar</string>
     <string name="watch_check_phone">Verifique a conexão do celular</string>
     <string name="watch_check_phone_sub">Aprove a chamada lá, em Precisa de você.</string>
     <string name="watch_check_phone_title">Veja o celular</string>
@@ -3391,8 +3398,12 @@
     <string name="watch_phone_link_failed">Não foi possível se comunicar com o celular. Tente novamente.</string>
     <string name="watch_phone_no_answer">O celular não respondeu a tempo. Tente novamente.</string>
     <string name="watch_phone_no_app">O app tafs não está no celular. Instale-o e tente novamente.</string>
+    <string name="watch_phone_not_near_call">Seu celular não está perto, então você não pode falar com %1$s agora.</string>
     <string name="watch_phone_not_reachable">O celular não está ao alcance. Aproxime-o e tente novamente.</string>
     <string name="watch_phone_update_app">Atualize o app tafs no celular e tente novamente.</string>
+    <string name="watch_pin_hint">Para manter um taf aqui, toque em “Fixar” na página dele.</string>
+    <string name="watch_pin_to_call">Fixar em “Ligar”</string>
+    <string name="watch_pinned">Fixados</string>
     <string name="watch_play">Reproduzir</string>
     <string name="watch_qr_needs_me_today">O que precisa de mim hoje?</string>
     <string name="watch_qr_not_now">Agora não</string>
@@ -3433,12 +3444,17 @@
     <string name="watch_stopped_at_limit">Parou no limite de %1$s. O que foi ouvido está abaixo.</string>
     <string name="watch_swipe_settings">Deslize para a esquerda para as configurações</string>
     <string name="watch_talk_line">Sua voz passa pelo tafs cloud até a Microsoft Azure na UE.</string>
+    <string name="watch_talk_needs_lock">Para falar a partir deste relógio, defina um bloqueio de tela.</string>
+    <string name="watch_talked_lately">Falou recentemente</string>
     <string name="watch_tap_start">Toque em Começar e fale. As suas palavras aparecem aqui enquanto fala.</string>
     <string name="watch_timing">Escuta %1$s ms · recepção %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">O celular está convertendo isso em texto…</string>
     <string name="watch_trust">Este relógio não guarda senhas nem chaves e não aprova nada: o que precisa do seu sim espera pelo celular. Os seus tafs só fazem o que os seus Cards permitem.</string>
     <string name="watch_type">Escrever</string>
     <string name="watch_type_hint">Escrever ao Coach…</string>
+    <string name="watch_unlock_to_call">Desbloqueie para falar</string>
+    <string name="watch_unpin">Desafixar</string>
+    <string name="watch_unpin_hint">Para desafixar um, abra a página dele.</string>
     <string name="watch_update_phone">Atualize o tafs no celular e tente novamente.</string>
     <string name="watch_view_on_phone">Ver no telemóvel</string>
     <string name="watch_view_only_phone">Este celular só pode ver, por isso não pode pedir a partir do relógio. Entre em um celular que possa aprovar.</string>

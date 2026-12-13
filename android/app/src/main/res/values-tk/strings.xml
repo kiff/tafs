@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Brauzeriňizde täzeden tassyklaň</string>
     <string name="needs_you_approve_once">Bir gezek tassyklaň</string>
     <string name="needs_you_approve_once_with">%1$s bilen bir gezek tassyklaň</string>
+    <string name="needs_you_asked_in_chat">Söhbetdeşlikde soraldy: %1$s</string>
+    <string name="needs_you_asked_in_coach">Söhbetdeşlikde soraldy: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soraýar: %2$s. %3$s. Ol %4$s möhleti gutarýar. %5$s</string>
     <string name="needs_you_card_unit_changed">Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ýapyň</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Goluňyz aşakda goşulýar</string>
     <string name="needs_you_mail_subject">Tema</string>
     <string name="needs_you_mail_to">Kime</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Ýene %1$s size zerur</item>
+        <item quantity="other">Ýene %1$s size zerur</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek %1$s soraýar.</string>
     <string name="needs_you_nothing">Size hiç zat garaşmaýar.</string>
     <string name="needs_you_nothing_sent">Siz tassyklamaňyzça hiç zat iberilmeýär.</string>
@@ -3334,6 +3340,7 @@
     <string name="watch_ask_text_only">tafs sözleriňizi tekst hökmünde alýar, hiç haçan sesiňizi däl.</string>
     <string name="watch_asking_phone">Telefonyňyzdan soralýar…</string>
     <string name="watch_calendar_today">Şu günüň senenamasy</string>
+    <string name="watch_call_tile">Gürleşiň</string>
     <string name="watch_check_phone">Telefonyňyzyň birikmesini barlaň</string>
     <string name="watch_check_phone_sub">Çagyryşy şol ýerde, Size garaşýar bölüminde tassyklaň.</string>
     <string name="watch_check_phone_title">Telefonyňyzy barlaň</string>
@@ -3391,8 +3398,12 @@
     <string name="watch_phone_link_failed">Telefonyňyz bilen gürleşip bolmady. Täzeden synanyşyň.</string>
     <string name="watch_phone_no_answer">Telefonyňyz wagtynda jogap bermedi. Täzeden synanyşyň.</string>
     <string name="watch_phone_no_app">tafs telefonyňyzda ýok. Ony şol ýerde guruň, soňra täzeden synanyşyň.</string>
+    <string name="watch_phone_not_near_call">Telefonyňyz golaýda däl, şonuň üçin häzir %1$s bilen gürleşip bilmersiňiz.</string>
     <string name="watch_phone_not_reachable">Telefonyňyz elýeterli däl. Ony ýakynlaşdyryň, soňra täzeden synanyşyň.</string>
     <string name="watch_phone_update_app">Telefonyňyzdaky tafs-y täzeläň, soňra täzeden synanyşyň.</string>
+    <string name="watch_pin_hint">Taf-y şu ýerde saklamak üçin onuň sahypasynda “Berkit”-e basyň.</string>
+    <string name="watch_pin_to_call">Berkit</string>
+    <string name="watch_pinned">Berkidilenler</string>
     <string name="watch_play">Oýnaň</string>
     <string name="watch_qr_needs_me_today">Şu gün maňa näme zerur?</string>
     <string name="watch_qr_not_now">Häzir däl</string>
@@ -3433,12 +3444,17 @@
     <string name="watch_stopped_at_limit">%1$s çäginde togtady. Eşidilen aşakda.</string>
     <string name="watch_swipe_settings">Sazlamalary üçin çepe süýşüriň</string>
     <string name="watch_talk_line">Sesiňiz tafs cloud arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär.</string>
+    <string name="watch_talk_needs_lock">Bu sagatdan gürleşmek üçin oňa ekran gulpuny goýuň.</string>
+    <string name="watch_talked_lately">Soňky gürleşilenler</string>
     <string name="watch_tap_start">Başla basyň, soňra gürläň. Sözleriňiz gürleýşiňiz bilen şu ýerde görünýär.</string>
     <string name="watch_timing">Diňlemek %1$s ms · kwitansiýa %2$s ms · netije %3$s ms</string>
     <string name="watch_transcribing">Telefonyňyzda tekste öwrülýär…</string>
     <string name="watch_trust">Bu sagat parol ýa-da açar saklamaýar we hiç zady tassyklamaýar: siziň hawaňyzy talap edýän zat telefonyňyza garaşýar. Tafs-laryňyz diňe Card-laryň rugsat berýänini edýär.</string>
     <string name="watch_type">Ýazyň</string>
     <string name="watch_type_hint">Coach-a ýazyň…</string>
+    <string name="watch_unlock_to_call">Gürleşmek üçin gulpy açyň</string>
+    <string name="watch_unpin">Berkitmäni aýyr</string>
+    <string name="watch_unpin_hint">Berkitmäni aýyrmak üçin onuň sahypasyny açyň.</string>
     <string name="watch_update_phone">Telefonyňyzdaky tafs-y täzeläň, soňra täzeden synanyşyň.</string>
     <string name="watch_view_on_phone">Telefonda görüň</string>
     <string name="watch_view_only_phone">Bu telefon diňe görüp bilýär, şonuň üçin sagatdan soramak bolmaýar. Tassyklap bilýän telefonda giriň.</string>

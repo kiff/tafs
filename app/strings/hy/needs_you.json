@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Հաստատեք նորից ձեր բրաուզերում",
   "needs_you.approve_once": "Հաստատեք մեկ անգամ",
   "needs_you.approve_once_with": "Հաստատեք մեկ անգամ՝ {biometry}",
+  "needs_you.asked_in_chat": "Խնդրվել է զրույցում՝ {taf}",
+  "needs_you.asked_in_coach": "Խնդրվել է զրույցում՝ Coach",
   "needs_you.asks_lapses": "{taf}-ը հարցնում է՝ {what}։ {reason}։ Ժամկետը լրանում է {time}։ {nothing_sent}",
   "needs_you.card_unit.changed": "Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։",
   "needs_you.card_unit.dismiss_prompt": "Մերժեք՝ {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Ձեր ստորագրությունը ավելացվում է ներքևում",
   "needs_you.mail.subject": "Թեմա",
   "needs_you.mail.to": "Ում",
+  "needs_you.more_need_you": {
+    "one": "Եվս {count}-ը ձեզ է սպասում",
+    "other": "Եվս {count}-ը ձեզ է սպասում"
+  },
   "needs_you.no_gives_card_room_back": "«Ոչ»-ը Card-ին վերադարձնում է տարածքը։ Պատասխանը պահանջում է՝ {biometry}։",
   "needs_you.nothing": "Ոչինչ չի սպասում ձեզ։",
   "needs_you.nothing_sent": "Ոչինչ չի ուղարկվում, մինչև չհաստատեք։",

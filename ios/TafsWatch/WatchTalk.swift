@@ -66,6 +66,8 @@ final class WatchTalk: ObservableObject {
             stage = .refused(Self.why(reply))
             return
         }
+        // A call the phone started: this taf is talked to lately on this watch (Coach's home, frame 0b).
+        WatchPins.noteTalked(taf)
         guard await microphone() else {
             guard gen == generation else { return }
             stage = .refused(Words.Voice.Call.micRefused)

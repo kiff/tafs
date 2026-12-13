@@ -1884,6 +1884,8 @@
     <string name="needs_you_approve_again">Հաստատեք նորից ձեր բրաուզերում</string>
     <string name="needs_you_approve_once">Հաստատեք մեկ անգամ</string>
     <string name="needs_you_approve_once_with">Հաստատեք մեկ անգամ՝ %1$s</string>
+    <string name="needs_you_asked_in_chat">Խնդրվել է զրույցում՝ %1$s</string>
+    <string name="needs_you_asked_in_coach">Խնդրվել է զրույցում՝ Coach</string>
     <string name="needs_you_asks_lapses">%1$s-ը հարցնում է՝ %2$s։ %3$s։ Ժամկետը լրանում է %4$s։ %5$s</string>
     <string name="needs_you_card_unit_changed">Այս հարցումը փոխվել է։ Նորից կարդացեք այն, նախքան մերժելը։</string>
     <string name="needs_you_card_unit_dismiss_prompt">Մերժեք՝ %1$s</string>
@@ -1932,6 +1934,10 @@
     <string name="needs_you_mail_signature">Ձեր ստորագրությունը ավելացվում է ներքևում</string>
     <string name="needs_you_mail_subject">Թեմա</string>
     <string name="needs_you_mail_to">Ում</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Եվս %1$s-ը ձեզ է սպասում</item>
+        <item quantity="other">Եվս %1$s-ը ձեզ է սպասում</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«Ոչ»-ը Card-ին վերադարձնում է տարածքը։ Պատասխանը պահանջում է՝ %1$s։</string>
     <string name="needs_you_nothing">Ոչինչ չի սպասում ձեզ։</string>
     <string name="needs_you_nothing_sent">Ոչինչ չի ուղարկվում, մինչև չհաստատեք։</string>
@@ -3334,6 +3340,7 @@
     <string name="watch_ask_text_only">tafs-ը ձեր բառերը ստանում է որպես տեքստ, երբեք ձեր ձայնը։</string>
     <string name="watch_asking_phone">Հարցնում ենք ձեր հեռախոսին…</string>
     <string name="watch_calendar_today">Այսօրվա օրացույցը</string>
+    <string name="watch_call_tile">Խոսել</string>
     <string name="watch_check_phone">Ստուգեք ձեր հեռախոսի կապը</string>
     <string name="watch_check_phone_sub">Հաստատեք զանգը այնտեղ՝ «Սպասում է ձեզ» բաժնում։</string>
     <string name="watch_check_phone_title">Ստուգեք ձեր հեռախոսը</string>
@@ -3391,8 +3398,12 @@
     <string name="watch_phone_link_failed">Չհաջողվեց կապվել ձեր հեռախոսի հետ։ Փորձեք նորից։</string>
     <string name="watch_phone_no_answer">Ձեր հեռախոսը ժամանակին չպատասխանեց։ Փորձեք նորից։</string>
     <string name="watch_phone_no_app">tafs-ը ձեր հեռախոսում չէ։ Տեղադրեք այնտեղ, ապա նորից փորձեք։</string>
+    <string name="watch_phone_not_near_call">Ձեր հեռախոսը մոտ չէ, ուստի հիմա չեք կարող խոսել %1$s-ի հետ։</string>
     <string name="watch_phone_not_reachable">Ձեր հեռախոսը հասանելի չէ։ Մոտեցրեք, ապա նորից փորձեք։</string>
     <string name="watch_phone_update_app">Թարմացրեք tafs-ը ձեր հեռախոսում, ապա նորից փորձեք։</string>
+    <string name="watch_pin_hint">Taf-ն այստեղ պահելու համար հպեք «Ամրացնել»-ին նրա էջում։</string>
+    <string name="watch_pin_to_call">Ամրացնել</string>
+    <string name="watch_pinned">Ամրացված</string>
     <string name="watch_play">Նվագարկել</string>
     <string name="watch_qr_needs_me_today">Ինչ է պետք ինձ այսօր։</string>
     <string name="watch_qr_not_now">Ոչ հիմա</string>
@@ -3433,12 +3444,17 @@
     <string name="watch_stopped_at_limit">Կանգնեց %1$s սահմանին։ Լսվածը ներքևում է։</string>
     <string name="watch_swipe_settings">Սահեցրեք ձախ՝ նրա կարգավորումների համար</string>
     <string name="watch_talk_line">Ձեր ձայնը tafs cloud-ի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։</string>
+    <string name="watch_talk_needs_lock">Այս ժամացույցից խոսելու համար դրա վրա սահմանեք էկրանի կողպեք։</string>
+    <string name="watch_talked_lately">Վերջերս խոսած</string>
     <string name="watch_tap_start">Հպեք «Սկսել», ապա խոսեք։ Ձեր բառերը երևում են այստեղ խոսելիս։</string>
     <string name="watch_timing">Լսում %1$s մվ · անդորրագիր %2$s մվ · արդյունք %3$s մվ</string>
     <string name="watch_transcribing">Վերածվում է տեքստի ձեր հեռախոսում…</string>
     <string name="watch_trust">Այս ժամացույցը գաղտնաբառ կամ բանալի չի պահում և ոչինչ չի հաստատում․ այն, ինչ ձեր համաձայնությունն է պահանջում, սպասում է ձեր հեռախոսին։ Ձեր taf-երը անում են միայն այն, ինչ թույլատրում են իրենց Card-երը։</string>
     <string name="watch_type">Մուտքագրեք</string>
     <string name="watch_type_hint">Գրեք Coach-ին…</string>
+    <string name="watch_unlock_to_call">Ապակողպեք խոսելու համար</string>
+    <string name="watch_unpin">Ապամրացնել</string>
+    <string name="watch_unpin_hint">Ապամրացնելու համար բացեք նրա էջը։</string>
     <string name="watch_update_phone">Թարմացրեք tafs-ը ձեր հեռախոսում, ապա նորից փորձեք։</string>
     <string name="watch_view_on_phone">Դիտեք հեռախոսում</string>
     <string name="watch_view_only_phone">Այս հեռախոսը կարող է միայն դիտել, ուստի ժամացույցից չեք կարող հարցնել։ Մուտք գործեք հեռախոսում, որը կարող է հաստատել։</string>

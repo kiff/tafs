@@ -20,6 +20,16 @@
     "voice.call.still_there",
     "voice.call.tap_to_go_on",
     "voice.call.unmute",
-    "watch.talk_line"
+    "watch.call_tile",
+    "watch.phone_not_near_call",
+    "watch.pin_hint",
+    "watch.pin_to_call",
+    "watch.pinned",
+    "watch.talk_line",
+    "watch.talk_needs_lock",
+    "watch.talked_lately",
+    "watch.unlock_to_call",
+    "watch.unpin",
+    "watch.unpin_hint"
   ]
 }

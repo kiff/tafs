@@ -6,6 +6,8 @@ import XCTest
 /// answered to KIFF, "done" or "skipped", signed with the device key over `kiff.handoff.v1`.
 @MainActor
 final class YourStepTests: XCTestCase {
+    private static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent()
     override func tearDown() {
         Keychain.delete(AppModel.tokenAccount); Keychain.delete(AppModel.tenantAccount); Keychain.delete(AppModel.keyedAccount)
         super.tearDown()
@@ -55,6 +57,34 @@ final class YourStepTests: XCTestCase {
 
     private func decode(_ json: String) throws -> TafsCloud.YourStep {
         try KIFFClient.decoder.decode(TafsCloud.YourStep.self, from: Data(json.utf8))
+    }
+
+    /// The chat that asked (`session`), for Done on Needs you to go back to: read when given, trimmed, and empty otherwise.
+    func testAStepNamesTheChatThatAskedWhenGiven() throws {
+        let asked = try decode(#"{"handoff":"h1","run":"r1","session":" sesn_1 ","taf":{"id":"depl_1","name":"Rae"},"what":"Approve"}"#)
+        XCTAssertEqual(asked.session, "sesn_1")
+        XCTAssertEqual(try decode(#"{"handoff":"h1","taf":{"id":"depl_1","name":"Rae"},"what":"Approve"}"#).session, "")
+        XCTAssertEqual(try decode(#"{"handoff":"h1","session":42,"what":"Approve"}"#).session, "", "a session of another shape is none")
+        // Needs you says where it was asked; Done there goes back to it, and the chat's own card doesn't move.
+        let card = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/YourStepCard.swift"), encoding: .utf8)
+        XCTAssertTrue(card.contains("if !step.session.isEmpty {\n                        Text(Words.NeedsYou.askedInChat(taf: name))"))
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("if done, tafID == nil, let t = step.taf, !step.session.isEmpty {"))
+        // After every approval (the owner's yes): Extra room too, and Allow from now on when the call goes with it.
+        XCTAssertTrue(model.contains("if answer == .approveOnce || answer == .extraRoom, !inChat,\n                           let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }"))
+        XCTAssertTrue(model.contains("guard let went = try? await cloud.continueHeld(taf.id, exception: hold.id) else { return }"))
+        XCTAssertTrue(model.contains("if !inChat, let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }"))
+        // The taf's own page stays where it is, as on the desktops.
+        for page in ["ios/Tafs/Views/TafDetailView.swift", "ios/Tafs/Views/TafPresentationViews.swift"] {
+            let view = try String(contentsOf: Self.repo.appendingPathComponent(page), encoding: .utf8)
+            XCTAssertTrue(view.contains("HeldCallCard(call: $0, inChat: true)"), page)
+            XCTAssertFalse(view.contains("HeldCallCard(call: $0)"), page)
+        }
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("HeldCallCard(call: call, inChat: true)"), "the chat's own card stays")
+        XCTAssertTrue(chat.contains(".overlay(alignment: .top) { MoreNeedYouPill() }"))
+        let coach = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(coach.contains(".overlay(alignment: .top) { MoreNeedYouPill() }"))
     }
 
     /// A button only for a link tafs cloud vouched for: https, its host given apart and the
