@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "ການອະນຸມັດຕ້ອງການ {either} ແລະ {device} ນີ້ຍັງບໍ່ໄດ້ຕັ້ງ. ຕັ້ງມັນໃນ {kind} ແລ້ວກັບມາ.",
   "approval.approving_needs_none_set_up": "ການອະນຸມັດຕ້ອງການ {either} ແລະ ຍັງບໍ່ໄດ້ຕັ້ງ. ຕັ້ງມັນໃນ {kind}.",
   "approval.approving_needs_passcode_set_passcode": "ການອະນຸມັດຕ້ອງການລະຫັດຜ່ານ ແລະ {either}. ຕັ້ງລະຫັດຜ່ານໃນ {kind} ແລ້ວເພີ່ມ {either_2}.",
+  "approval.ask_cant_approve_here": "ຄຳຂໍນີ້ບໍ່ສາມາດອະນຸມັດຢູ່ບ່ອນນີ້ໄດ້. ທ່ານສາມາດປະຕິເສດໄດ້.",
+  "approval.asked_from_device": "ຄຳຂໍນີ້ມາຈາກ {device}.",
   "approval.biometry.face": "ການປົດລັອກດ້ວຍໃບໜ້າ",
   "approval.biometry.fingerprint": "ລາຍນິ້ວມືຂອງທ່ານ",
   "approval.biometry.screen_lock": "ການລັອກໜ້າຈໍຂອງທ່ານ",

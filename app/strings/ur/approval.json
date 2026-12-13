@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "منظور کرنے کے لیے {either} چاہیے، اور اس {device} پر ابھی کوئی سیٹ نہیں ہے۔ اسے {kind} میں سیٹ کریں، پھر لوٹ آئیں۔",
   "approval.approving_needs_none_set_up": "منظور کرنے کے لیے {either} چاہیے، اور کوئی سیٹ نہیں ہے۔ اسے {kind} میں سیٹ کریں۔",
   "approval.approving_needs_passcode_set_passcode": "منظور کرنے کے لیے پاس کوڈ اور {either} چاہییں۔ {kind} میں پاس کوڈ سیٹ کریں، پھر {either_2} شامل کریں۔",
+  "approval.ask_cant_approve_here": "اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ آپ اسے مسترد کر سکتے ہیں۔",
+  "approval.asked_from_device": "یہ {device} سے آئی ہے۔",
   "approval.biometry.face": "چہرے سے ان لاک",
   "approval.biometry.fingerprint": "آپ کا فنگر پرنٹ",
   "approval.biometry.screen_lock": "آپ کا اسکرین لاک",

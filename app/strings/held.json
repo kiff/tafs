@@ -46,6 +46,8 @@
     "alert.answer_nothing_sent_until_you",
     "alert.approve_once",
     "alerts_intro.right_away_body",
+    "approval.ask_cant_approve_here",
+    "approval.asked_from_device",
     "chrome.pictures_stop",
     "chrome.shot_kept",
     "chrome.switch_prompt",

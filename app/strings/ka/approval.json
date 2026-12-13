@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "დამტკიცება მოითხოვს: {either}, ხოლო ამ მოწყობილობაზე ({device}) ჯერ არც ერთი არ არის დაყენებული. დააყენეთ აქ: {kind}, შემდეგ დაბრუნდით.",
   "approval.approving_needs_none_set_up": "დამტკიცება მოითხოვს: {either}, და არც ერთი არ არის დაყენებული. დააყენეთ აქ: {kind}.",
   "approval.approving_needs_passcode_set_passcode": "დამტკიცებას სჭირდება პაროლი და: {either}. დააყენეთ პაროლი აქ: {kind}, შემდეგ დაამატეთ: {either_2}.",
+  "approval.ask_cant_approve_here": "ამ მოთხოვნის აქ დამტკიცება შეუძლებელია. შეგიძლიათ უარყოთ.",
+  "approval.asked_from_device": "მოთხოვნა მოდის მოწყობილობიდან: {device}.",
   "approval.biometry.face": "სახით განბლოკვა",
   "approval.biometry.fingerprint": "თქვენი თითის ანაბეჭდი",
   "approval.biometry.screen_lock": "თქვენი ეკრანის ჩაკეტვა",

@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "Persetujuan memerlukan {either}, dan belum ada yang disiapkan di {device} ini. Siapkan di {kind}, lalu kembali.",
   "approval.approving_needs_none_set_up": "Persetujuan memerlukan {either}, dan belum ada yang disiapkan. Siapkan di {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Persetujuan memerlukan kode sandi dan {either}. Atur kode sandi di {kind}, lalu tambahkan {either_2}.",
+  "approval.ask_cant_approve_here": "Permintaan ini tidak dapat disetujui di sini. Anda dapat menolaknya.",
+  "approval.asked_from_device": "Ini berasal dari {device}.",
   "approval.biometry.face": "buka kunci dengan wajah",
   "approval.biometry.fingerprint": "sidik jari Anda",
   "approval.biometry.screen_lock": "kunci layar Anda",
