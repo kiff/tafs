@@ -11,15 +11,19 @@ class EchoGate(private val tailMs: Long = TAIL_MS) {
   @Volatile private var voiceEnds = 0L
 
   /** The time, in the clock's milliseconds, until which the voice may still be heard: its end plus the room's tail. */
-  val playingUntil: Long get() = if (voiceEnds == 0L) 0L else voiceEnds + tailMs
+  // The player thread (played) and the relay's flush (cut) both change voiceEnds: one lock, so a cut is never lost between a read
+  // and a write.
+  val playingUntil: Long @Synchronized get() = if (voiceEnds == 0L) 0L else voiceEnds + tailMs
 
   /** The speaker took [bytes] of 16-bit mono at [rate] at [now]: they play after what's queued, or from now. */
+  @Synchronized
   fun played(now: Long, bytes: Int, rate: Int) {
     if (bytes <= 0 || rate <= 0) return
     voiceEnds = maxOf(voiceEnds, now) + bytes.toLong() * 1000 / (rate.toLong() * 2)
   }
 
   /** The voice was cut off (the relay's flush): nothing more of it plays, past the room's tail. */
+  @Synchronized
   fun cut(now: Long) {
     if (voiceEnds > now) voiceEnds = now
   }

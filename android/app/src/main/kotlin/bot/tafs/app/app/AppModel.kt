@@ -8010,7 +8010,11 @@ class AppModel(
       throw e
     } catch (e: bot.tafs.app.kiff.CloudError) {
       // The session is gone: said under the row, and the row stops reading. Any other refusal keeps what was shown.
-      if (e.status == 401 && generation == accountGeneration) _dataExportWhy.value = ErrorWords.SIGNED_OUT
+      // Signed out, or not allowed (as iPhone, Windows and Linux): said under the row, which stops reading until a read goes through.
+      if (generation == accountGeneration) when (e.status) {
+        401 -> _dataExportWhy.value = ErrorWords.SIGNED_OUT
+        403 -> _dataExportWhy.value = ErrorWords.NOT_ALLOWED
+      }
       return _dataExport.value
     } catch (_: Exception) {
       return _dataExport.value

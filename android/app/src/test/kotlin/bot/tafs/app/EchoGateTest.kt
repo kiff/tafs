@@ -11,6 +11,14 @@ class EchoGateTest {
   private val rate = 24_000
   private val second = rate * 2
 
+  @Test fun aCutIsNeverLostBetweenThePlayersReadAndWrite() {
+    // played runs on the player thread and cut on the relay's flush: both under the gate's one lock.
+    val gate = java.io.File("../voice/src/main/kotlin/bot/tafs/app/kiff/EchoGate.kt").readText()
+    assertTrue(gate.contains("@Synchronized\n  fun played("))
+    assertTrue(gate.contains("@Synchronized\n  fun cut("))
+    assertTrue(gate.contains("val playingUntil: Long @Synchronized get()"))
+  }
+
   @Test fun withNoEchoCancellerOnTheLoudspeakerTheMicIsSilencedWhileTheVoicePlaysAndJustAfter() {
     val g = EchoGate(tailMs = 250)
     g.played(now = 1_000, bytes = second, rate = rate)

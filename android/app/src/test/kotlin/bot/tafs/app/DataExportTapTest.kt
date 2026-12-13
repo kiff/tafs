@@ -136,6 +136,10 @@ class DataExportTapTest {
     transport.answer("GET $route", 503, """{"error":"busy"}""")
     m.readDataExport()
     assertNull("a refusal that isn't the session's says nothing", m.dataExportWhy.value)
+    // Not allowed (a 403): said with its own line, as on the other apps, and the row stops reading too.
+    transport.answer("GET $route", 403, """{"error":"forbidden"}""")
+    m.readDataExport()
+    assertEquals(bot.tafs.app.model.ErrorWords.NOT_ALLOWED, m.dataExportWhy.value)
   }
 
   @Test fun theRowStopsReadingWhileTheSessionIsRefused() {

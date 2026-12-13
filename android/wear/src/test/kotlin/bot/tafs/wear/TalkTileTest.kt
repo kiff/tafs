@@ -46,6 +46,18 @@ class TalkTileTest {
     assertNull(memory.kept)
   }
 
+  @Test fun theLockItselfClearsTheNamesNotOnlyTheScreenGoingOff() {
+    val memory = Memory().apply { kept = listOf(TalkTileNames.Named("a", "Taf a", "tok")) }
+    val names = TalkTileNames(memory)
+    TalkTile.lockChanged(locked = false) { names.shown(unlocked = false) }
+    assertEquals("unlocking clears nothing", 1, memory.kept?.size)
+    TalkTile.lockChanged(locked = true) { names.shown(unlocked = false) }
+    assertNull("locking clears the names and the token", memory.kept)
+    val app = File("src/main/kotlin/bot/tafs/wear/WatchApplication.kt").readText()
+    assertTrue(app.contains("addKeyguardLockedStateListener(mainExecutor) { locked ->"))
+    assertTrue(app.contains("TalkTile.lockChanged(locked) { TalkTileService.locked(this) }"))
+  }
+
   @Test fun onlyTheTilesOwnTokenStartsACallAndOnlyOnce() {
     val memory = Memory()
     var n = 0

@@ -97,6 +97,11 @@ class EncryptedTalkTileStore(private val text: EncryptedText) : TalkTileNames.St
 
 /** The Talk tile's rules apart from Android, for its tests. */
 object TalkTile {
+  /** The watch's lock changed: locked, the names go and the tile is drawn again at once ([clear]); unlocked, nothing. */
+  fun lockChanged(locked: Boolean, clear: () -> Unit) {
+    if (locked) clear()
+  }
+
   /**
    * How long the names stay drawn after the tile is drawn: the system's own renderer ends the named entry then, even if Android
    * has ended the app, and the name-free one takes over. Long enough for a glance and a tap.
