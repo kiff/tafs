@@ -1312,7 +1312,6 @@
       // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
       // disabled one submits nothing.
       const button = defaultButton(el.form);
-      if (button && button.disabled) return;
       if (!enterSubmits(el.form, el)) return;
       if (el.form.target) el.form.target = "_self";
       // A default button's own formtarget wins over its form's target: it goes in this tab too.
@@ -1331,13 +1330,16 @@
   const SENDS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "number"]);
 
   /**
-   * Whether Enter on [el] sends [form]: a form with a submit button is sent by it (a disabled one sends nothing, checked
-   * apart), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
+   * Whether Enter on [el] sends [form]: a form with a submit button is sent by its first (nothing when that one is disabled,
+   * by itself or by its fieldset, as Chromium), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
    * that blocks implicit submission (`BLOCKS_ENTER`), a field that names it by form= from outside counted. A newsletter form
    * with a name and an email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date there.
    */
   function enterSubmits(form, el) {
-    if (defaultButton(form)) return true;
+    // The browser's default button is the first that sends the form: a disabled one (its own attribute, or a disabled
+    // fieldset around it) sends nothing on Enter, even with an enabled button after it.
+    const button = defaultButton(form);
+    if (button) return !button.matches(":disabled");
     if (!el || el.tagName !== "INPUT" || !SENDS_ENTER.has(el.type)) return false;
     return Array.from(FORM_GETS.elements.call(form)).filter((f) => f.tagName === "INPUT" && BLOCKS_ENTER.has(f.type)).length <= 1;
   }
