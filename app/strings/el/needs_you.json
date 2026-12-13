@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Έγκριση ξανά στο πρόγραμμα περιήγησης",
   "needs_you.approve_once": "Έγκριση μία φορά",
   "needs_you.approve_once_with": "Έγκριση μία φορά με {biometry}",
+  "needs_you.asked_in_chat": "Ερώτηση στη συνομιλία του {taf}",
+  "needs_you.asked_in_coach": "Ερώτηση στον Coach",
   "needs_you.asks_lapses": "Το {taf} ζητά: {what}. {reason}. Λήγει στις {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Αυτό το αίτημα άλλαξε. Διάβασέ το ξανά πριν το παραβλέψεις.",
   "needs_you.card_unit.dismiss_prompt": "Παράβλεψη: {title}",
@@ -64,6 +66,10 @@
   "needs_you.mail.signature": "Η υπογραφή σου προστίθεται από κάτω",
   "needs_you.mail.subject": "Θέμα",
   "needs_you.mail.to": "Προς",
+  "needs_you.more_need_you": {
+    "one": "Ακόμη {count} σε χρειάζεται",
+    "other": "Ακόμη {count} σε χρειάζονται"
+  },
   "needs_you.no_gives_card_room_back": "Το «Όχι» επιστρέφει το περιθώριο στην Card του. Η απάντηση ζητά {biometry}.",
   "needs_you.nothing": "Τίποτα δεν σε χρειάζεται.",
   "needs_you.nothing_sent": "Τίποτα δεν στέλνεται μέχρι να εγκρίνεις.",
