@@ -234,6 +234,20 @@ final class VoiceSession: VoiceLineListener {
         if opened { line?.text(VoiceRelay.mute(on), failed: nil) }
     }
 
+    /// The nudge answered on screen: Keep going (the call goes on), or no more nudges this call.
+    func keepGoing() {
+        guard !over, opened else { return }
+        line?.text(VoiceRelay.keepGoing, failed: nil)
+        state.nudging = false
+    }
+
+    func remindersOff() {
+        guard !over, opened else { return }
+        line?.text(VoiceRelay.remindersOff, failed: nil)
+        state.nudging = false
+        state.remindersOff = true
+    }
+
     /// The person's hang-up, or anything else on the phone that ends the call (Account's switch, sign-out, leaving).
     func hangUp() {
         guard !over else { return }

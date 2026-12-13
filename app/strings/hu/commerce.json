@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Jóváhagyás a telefonodon",
+  "commerce.ask_about_it": "Kérdezz róla",
   "commerce.compare.delivery": "Szállítás",
   "commerce.compare.price": "Ár",
   "commerce.compare.returns": "Visszaküldés",
@@ -24,6 +25,7 @@
     "other": "Legfeljebb {count} nap"
   },
   "commerce.found": "Találatok: {count}",
+  "commerce.lowest_found": "A legolcsóbb talált",
   "commerce.no_answer": "Nem válaszolt időben",
   "commerce.not_stated": "A bolt nem adja meg",
   "commerce.pay_in_chrome.body": "A pénztár meg van nyitva és ki van töltve a Chrome-odban. Ott látod a bolt feltételeit, és a saját kártyáddal fizetsz. A taf folytatja, amint fizettél.",
@@ -35,6 +37,8 @@
   "commerce.picked_how": "A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák.",
   "commerce.price_from": "{price}-tól",
   "commerce.price_was": "Korábban {price}, a bolt szerint",
+  "commerce.prices_as_of": "Árak ekkori állapot szerint",
+  "commerce.products": "Termékek",
   "commerce.rank": "{rank}.",
   "commerce.returns.days": {
     "one": "Visszaküldés: {count} nap",
@@ -47,8 +51,10 @@
   "commerce.returns.free_unlimited": "Ingyenes visszaküldés: bármikor",
   "commerce.returns.not_permitted": "Nincs visszaküldés",
   "commerce.returns.unlimited": "Visszaküldés: bármikor",
+  "commerce.search_again": "Keresés újra",
   "commerce.seller_unstated": "Az üzlet nem adta meg, ki árulja ezt",
   "commerce.shop_late": "{shop}: nem válaszolt időben, ezért nincs ezen a listán.",
+  "commerce.shops_picked_from": "Boltok, amelyekből választott",
   "commerce.show_more": "Még {count} megjelenítése",
   "commerce.still_checking": "Még ellenőrzés alatt: {shops}…",
   "commerce.unit.item": "db",

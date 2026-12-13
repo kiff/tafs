@@ -197,6 +197,17 @@ final class VoiceCalls: ObservableObject {
         activity.show(self)
     }
 
+    /// The nudge answered on screen: Keep going, or no more nudges this call.
+    func keepGoing() {
+        guard let call, !call.state.over else { return }
+        session?.keepGoing()
+    }
+
+    func remindersOff() {
+        guard let call, !call.state.over else { return }
+        session?.remindersOff()
+    }
+
     /// The person's hang-up, or leaving the call.
     func hangUp() {
         hungUp = true

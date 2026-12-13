@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">Despre ce e această conversație</string>
     <string name="coach_will_work_like">" va lucra astfel"</string>
     <string name="commerce_approve_on_your_phone">Aprobați pe telefon</string>
+    <string name="commerce_ask_about_it">Întreabă despre asta</string>
     <string name="commerce_compare_delivery">Livrare</string>
     <string name="commerce_compare_price">Preț</string>
     <string name="commerce_compare_returns">Returnări</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">Până la %1$s de zile</item>
     </plurals>
     <string name="commerce_found">Rezultate: %1$s</string>
+    <string name="commerce_lowest_found">Cel mai ieftin găsit</string>
     <string name="commerce_no_answer">Nu a răspuns la timp</string>
     <string name="commerce_not_stated">Nespecificat de magazin</string>
     <string name="commerce_pay_in_chrome_body">Plata e deschisă și completată în Chrome-ul dvs. Acolo vedeți condițiile magazinului și plătiți cu propriul card. taf-ul continuă după ce ați plătit.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales.</string>
     <string name="commerce_price_from">de la %1$s</string>
     <string name="commerce_price_was">%1$s înainte, potrivit magazinului</string>
+    <string name="commerce_prices_as_of">Prețuri din</string>
+    <string name="commerce_products">Produse</string>
     <string name="commerce_rank">nr. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Returnări: %1$s zi</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">Returnări gratuite: oricând</string>
     <string name="commerce_returns_not_permitted">Fără returnări</string>
     <string name="commerce_returns_unlimited">Returnări: oricând</string>
+    <string name="commerce_search_again">Caută din nou</string>
     <string name="commerce_seller_unstated">Magazinul nu a precizat cine vinde acest produs</string>
     <string name="commerce_shop_late">%1$s nu a răspuns la timp, așa că nu e în această listă.</string>
+    <string name="commerce_shops_picked_from">Magazine din care s-a ales</string>
     <string name="commerce_show_more">Afișați încă %1$s</string>
     <string name="commerce_still_checking">Se verifică încă: %1$s…</string>
     <string name="commerce_unit_item">buc.</string>

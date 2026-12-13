@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">על מה השיחה הזו</string>
     <string name="coach_will_work_like">" יעבוד כך"</string>
     <string name="commerce_approve_on_your_phone">לאשר בטלפון</string>
+    <string name="commerce_ask_about_it">לשאול על זה</string>
     <string name="commerce_compare_delivery">משלוח</string>
     <string name="commerce_compare_price">מחיר</string>
     <string name="commerce_compare_returns">החזרות</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">עד %1$s ימים</item>
     </plurals>
     <string name="commerce_found">תוצאות: %1$s</string>
+    <string name="commerce_lowest_found">הזול ביותר שנמצא</string>
     <string name="commerce_no_answer">לא ענתה בזמן</string>
     <string name="commerce_not_stated">החנות לא ציינה</string>
     <string name="commerce_pay_in_chrome_body">דף התשלום פתוח וממולא ב-Chrome שלך. שם יוצגו תנאי החנות, והתשלום יהיה בכרטיס שלך. ה-taf ממשיך ברגע שהתשלום בוצע.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.</string>
     <string name="commerce_price_from">החל מ-%1$s</string>
     <string name="commerce_price_was">%1$s קודם, לפי החנות</string>
+    <string name="commerce_prices_as_of">מחירים נכון ל-</string>
+    <string name="commerce_products">מוצרים</string>
     <string name="commerce_rank">מס׳ %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">החזרות: יום אחד</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">החזרות חינם: בכל עת</string>
     <string name="commerce_returns_not_permitted">אין החזרות</string>
     <string name="commerce_returns_unlimited">החזרות: בכל עת</string>
+    <string name="commerce_search_again">לחפש שוב</string>
     <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
     <string name="commerce_shop_late">%1$s לא ענתה בזמן, ולכן היא לא ברשימה הזו.</string>
+    <string name="commerce_shops_picked_from">חנויות שנבחר מהן</string>
     <string name="commerce_show_more">הצגת %1$s נוספים</string>
     <string name="commerce_still_checking">עדיין בודק: %1$s…</string>
     <string name="commerce_unit_item">יחידה</string>

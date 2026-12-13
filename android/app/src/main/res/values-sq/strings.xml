@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Për çfarë është kjo bisedë</string>
     <string name="coach_will_work_like">" do të punojë kështu"</string>
     <string name="commerce_approve_on_your_phone">Miratoni në telefon</string>
+    <string name="commerce_ask_about_it">Pyet për këtë</string>
     <string name="commerce_compare_delivery">Dërgesa</string>
     <string name="commerce_compare_price">Çmimi</string>
     <string name="commerce_compare_returns">Kthimet</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Deri në %1$s ditë</item>
     </plurals>
     <string name="commerce_found">Rezultate: %1$s</string>
+    <string name="commerce_lowest_found">Më i liri i gjetur</string>
     <string name="commerce_no_answer">Nuk u përgjigj në kohë</string>
     <string name="commerce_not_stated">Dyqani nuk e tregon</string>
     <string name="commerce_pay_in_chrome_body">Arka është e hapur dhe e plotësuar në Chrome-in tuaj. Atje do të shihni kushtet e dyqanit dhe do të paguani me kartën tuaj. taf vazhdon sapo të keni paguar.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Zgjedhur nga dyqanet që u përgjigjën, sipas kërkesës suaj: çmimi me dërgesë, koha e dërgesës, kthimet dhe ajo që kërkuat. Asnjë dyqan nuk paguan për t\'u zgjedhur.</string>
     <string name="commerce_price_from">nga %1$s</string>
     <string name="commerce_price_was">Më parë %1$s, sipas dyqanit</string>
+    <string name="commerce_prices_as_of">Çmimet më</string>
+    <string name="commerce_products">Produkte</string>
     <string name="commerce_rank">nr. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Kthimet: %1$s ditë</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Kthime falas: në çdo kohë</string>
     <string name="commerce_returns_not_permitted">Pa kthime</string>
     <string name="commerce_returns_unlimited">Kthimet: në çdo kohë</string>
+    <string name="commerce_search_again">Kërko sërish</string>
     <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
     <string name="commerce_shop_late">%1$s nuk u përgjigj në kohë, ndaj nuk është në këtë listë.</string>
+    <string name="commerce_shops_picked_from">Dyqanet nga u zgjodh</string>
     <string name="commerce_show_more">Shfaq edhe %1$s</string>
     <string name="commerce_still_checking">Ende po kontrollohet: %1$s…</string>
     <string name="commerce_unit_item">copë</string>

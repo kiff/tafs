@@ -103,7 +103,7 @@ async function keptReach(store: CoachStore, tenant: string, taf: string, now: Re
 }
 
 /** Keeps a new item: refused `exists` when its id is kept already, `limit` when the taf keeps as many as it may. */
-export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date, reach: Reach = "outside"): Promise<Kept> {
+export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields; thumbs?: Record<string, string> }, now: Date, reach: Reach = "outside"): Promise<Kept> {
   const idx = await readIndex(store, tenant, taf);
   if (idx.rows.filter((r) => live(r, now)).length >= ITEM_LIMITS.items) return { refused: "limit" };
   if (await getItem(store, tenant, taf, made.id)) return { refused: "exists" };
@@ -123,9 +123,10 @@ export async function createItem(store: CoachStore, tenant: string, taf: string,
 }
 
 /** Keeps the next version of an item read as `from`: refused `changed` when another write came in between. */
-export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date, reach: Reach = "outside"): Promise<Kept> {
+export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date, reach: Reach = "outside", thumbs?: Record<string, string>): Promise<Kept> {
   const rows = (await readIndex(store, tenant, from.item.taf)).rows;
-  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, reach: await keptReach(store, tenant, from.item.taf, reach, rows, now), updated_at: now.toISOString() };
+  // A products item's new picks bring their own pictures; any other change keeps the ones it has.
+  const item: StoredItem = { ...from.item, fields, ...(thumbs ? { thumbs } : {}), version: from.version + 1, run, reach: await keptReach(store, tenant, from.item.taf, reach, rows, now), updated_at: now.toISOString() };
   const kept: KeptItem = { version: item.version, item, earlier: [...from.earlier, from.item].slice(-(ITEM_LIMITS.versions - 1)) };
   if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now, item.fields.state.code), from.version))) return { refused: "changed" };
   await indexed(store, tenant, from.item.taf, rowOf(item), now);

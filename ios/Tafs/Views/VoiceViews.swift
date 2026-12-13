@@ -93,12 +93,19 @@ struct VoiceSurfaces: ViewModifier {
 struct VoiceCallBar: View {
     @ObservedObject var voice: VoiceCalls
 
+    /// The bar's low-credit line: whole minutes left, rounded down as on Android (never more time than is left); under a minute, its own line.
+    static func lowCredit(endsAt: Date, now: Date) -> String {
+        let left = endsAt.timeIntervalSince(now)
+        guard left >= 60 else { return Words.Voice.Call.lowCreditLast }
+        return Words.Voice.Call.lowCreditBar(count: Int((left / 60).rounded(.down)))
+    }
+
     /// The call's green: the time and what the call is doing.
     static let live = Color(hex: 0x2FBF71)
 
     var body: some View {
         if voice.small, let call = voice.call, !call.state.over {
-            let status = voice.muted ? Words.Voice.Call.muted : call.state.stateWords
+            let status = call.state.nudging ? Words.Voice.Call.stillThere : voice.muted ? Words.Voice.Call.muted : call.state.stateWords
             HStack(spacing: 8) {
                 Button { voice.makeSmall(false) } label: {
                     HStack(spacing: 8) {
@@ -106,9 +113,17 @@ struct VoiceCallBar: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(call.name).scaledFont(13, weight: .semibold).foregroundColor(.primary).lineLimit(1)
                             TimelineView(.periodic(from: Date(), by: 1)) { now in
-                                (Text("● ") + Text(Self.time(since: voice.openedAt, now: now.date)).monospacedDigit()
-                                    + Text(" · ") + Text(status))
-                                    .scaledFont(12, weight: .semibold).foregroundColor(Self.live).lineLimit(1)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    (Text("● ") + Text(Self.time(since: voice.openedAt, now: now.date)).monospacedDigit()
+                                        + Text(" · ") + Text(status))
+                                        .scaledFont(12, weight: .semibold).foregroundColor(Self.live).lineLimit(1)
+                                    // Credits running low: a second line rather than a cut one, in ink with an amber dot.
+                                    if let endsAt = call.state.creditsEndAt {
+                                        (Text("● ").foregroundColor(Color(hex: 0xF2A33A)) + Text(Self.lowCredit(endsAt: endsAt, now: now.date)))
+                                            .scaledFont(12).foregroundColor(.primary).lineLimit(1)
+                                            .accessibilityIdentifier("voice-call.bar-low-credit")
+                                    }
+                                }
                             }
                         }
                         Spacer(minLength: 0)
@@ -220,6 +235,15 @@ struct VoiceCallScreen: View {
     /// The call's raised surface: the chevron's circle and Mute's (the mockup's `.callbar .mute`).
     static let panel = Color(hex: 0x2A2E3A)
 
+    /// The low-credit line: whole minutes left, rounded down as on Android, with what a minute costs; under a minute, its own line.
+    static func lowCredit(endsAt: Date, rate: Int?, now: Date) -> String {
+        let left = endsAt.timeIntervalSince(now)
+        guard left >= 60 else { return Words.Voice.Call.lowCreditLast }
+        let minutes = Int((left / 60).rounded(.down))
+        guard let rate else { return Words.Voice.Call.lowCreditBar(count: minutes) }
+        return Words.Voice.Call.lowCredit(count: minutes, credits: Words.number(rate))
+    }
+
     /// The call screen's Mute: Unmute while muted, the microphone off until then.
     private var muteButton: some View {
         Button { voice.mute(!voice.muted) } label: {
@@ -262,6 +286,14 @@ struct VoiceCallScreen: View {
                             .accessibilityIdentifier("voice-call.small")
                         }
                     }
+                // The time since the call began, under the taf's name, in the call's green (the mockup's frame 1), as the bar has it.
+                if !state.over, voice.openedAt != nil {
+                    TimelineView(.periodic(from: Date(), by: 1)) { now in
+                        Text(VoiceCallBar.time(since: voice.openedAt, now: now.date)).monospacedDigit()
+                            .scaledFont(13, weight: .semibold).foregroundColor(VoiceCallBar.live)
+                    }
+                    .accessibilityIdentifier("voice-call.time")
+                }
                 Text(Words.Voice.Call.line).scaledFont(12).foregroundColor(Self.soft)
                     .multilineTextAlignment(.center).padding(.top, 6).fixedSize(horizontal: false, vertical: true)
                 if !state.over, let minutes = state.minutesLine {
@@ -283,7 +315,7 @@ struct VoiceCallScreen: View {
                 .accessibilityIdentifier("voice-call.stop")
                 // The status right under the mascot, the latest words under that. Muted from the bar, it says so, with Unmute
                 // under it.
-                Text(voice.muted && !state.over ? Words.Voice.Call.muted : state.stateWords)
+                Text(voice.muted && !state.over ? Words.Voice.Call.mutedCantHear : state.stateWords)
                     .scaledFont(15, weight: .semibold).foregroundColor(Self.status)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("voice-call.state")
@@ -297,6 +329,36 @@ struct VoiceCallScreen: View {
                         + Text(state.note).italic().foregroundColor(Self.noteText))
                         .scaledFont(13).multilineTextAlignment(.center).padding(.top, 4)
                         .accessibilityIdentifier("voice-call.note")
+                }
+                // The voice asks whether to go on (the relay's nudge): asked aloud and drawn here, with its two answers.
+                if state.nudging, !state.over {
+                    VStack(spacing: 10) {
+                        Text(Words.Voice.Call.stillThere).scaledFont(17, weight: .semibold).foregroundColor(Self.text)
+                        Button { voice.keepGoing() } label: {
+                            Text(Words.Voice.Call.keepGoing).scaledFont(15, weight: .semibold).foregroundColor(Self.ground)
+                                .frame(minWidth: 180, minHeight: 44).background(Capsule().fill(Self.text))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("voice-call.keep-going")
+                        Button { voice.remindersOff() } label: {
+                            Text(Words.Voice.Call.dontAskAgain).underline().scaledFont(13).foregroundColor(Self.soft).frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("voice-call.dont-ask-again")
+                    }
+                    .padding(.top, 18)
+                }
+                // Credits running low (the relay's low_credit): the minutes left, counted down here, and what a minute costs.
+                if !state.over, let endsAt = state.creditsEndAt {
+                    TimelineView(.periodic(from: Date(), by: 1)) { now in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Circle().fill(Color(hex: 0xF2A33A)).frame(width: 8, height: 8)
+                            Text(Self.lowCredit(endsAt: endsAt, rate: state.creditsPerMinute, now: now.date))
+                                .scaledFont(13).foregroundColor(Self.text).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.top, 14).padding(.horizontal, 24)
+                    .accessibilityIdentifier("voice-call.low-credit")
                 }
                 Spacer(minLength: 24)
                 if voice.read?.drawable == true {
@@ -326,16 +388,16 @@ struct VoiceCallScreen: View {
                         .accessibilityLabel(Words.Voice.Call.endCall)
                         .accessibilityAddTraits(.isButton)
                         .accessibilityIdentifier("voice-call.end")
-                        Self.control(route.symbol, route.name, fill: Self.panel, ink: Self.text)
+                        Self.control(route.symbol, route.name.isEmpty ? Words.Voice.Call.audio : route.name, fill: Self.panel, ink: Self.text)
                             .overlay(alignment: .top) {
                                 if route.others {
-                                    CallRoutePicker(label: route.name).frame(width: 64, height: 64)
+                                    CallRoutePicker(label: route.name.isEmpty ? Words.Voice.Call.audio : route.name).frame(width: 64, height: 64)
                                 }
                             }
                             .contentShape(Rectangle())
                             .onTapGesture { if !route.others { route.toggleSpeaker() } }
                             .accessibilityElement(children: route.others ? .contain : .ignore)
-                            .accessibilityLabel(route.name)
+                            .accessibilityLabel(route.name.isEmpty ? Words.Voice.Call.audio : route.name)
                             .accessibilityAddTraits(route.others ? [] : .isButton)
                             .accessibilityIdentifier("voice-call.audio")
                     }
