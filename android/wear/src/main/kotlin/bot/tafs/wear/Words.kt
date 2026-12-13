@@ -85,6 +85,24 @@ object Words {
       val halted: String get() = Res.s(R.string.taf_state_halted)
     }
   }
+  object Voice {
+    object Bubble {
+      fun label(taf: String): String = Res.s(R.string.voice_bubble_label, taf)
+      val talk: String get() = Res.s(R.string.voice_bubble_talk)
+    }
+    object Call {
+      val connecting: String get() = Res.s(R.string.voice_call_connecting)
+      val endCall: String get() = Res.s(R.string.voice_call_end_call)
+      val ended: String get() = Res.s(R.string.voice_call_ended)
+      val endedCredits: String get() = Res.s(R.string.voice_call_ended_credits)
+      val endedLimit: String get() = Res.s(R.string.voice_call_ended_limit)
+      val listening: String get() = Res.s(R.string.voice_call_listening)
+      val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
+      val speaking: String get() = Res.s(R.string.voice_call_speaking)
+      val thinking: String get() = Res.s(R.string.voice_call_thinking)
+    }
+    val minutesOut: String get() = Res.s(R.string.voice_minutes_out)
+  }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)
     val allYourTafs: String get() = Res.s(R.string.watch_all_your_tafs)
@@ -185,6 +203,7 @@ object Words {
     val signedOutHere: String get() = Res.s(R.string.watch_signed_out_here)
     fun stoppedAtLimit(limit: String): String = Res.s(R.string.watch_stopped_at_limit, limit)
     val swipeSettings: String get() = Res.s(R.string.watch_swipe_settings)
+    val talkLine: String get() = Res.s(R.string.watch_talk_line)
     val tapStart: String get() = Res.s(R.string.watch_tap_start)
     fun timing(listen: String, receipt: String, result: String): String = Res.s(R.string.watch_timing, listen, receipt, result)
     val transcribing: String get() = Res.s(R.string.watch_transcribing)

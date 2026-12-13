@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Bu {device} faýllary saklap bilmedi.",
   "export.download_about": "Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.",
   "export.download_failed": "Maglumatlaryňyzy taýýarlap bolmady.",
   "export.download_gone": "Bu ýüklenen faýl indi saklanmaýar. Täzesini şu ýerden başlaň: Maglumatlarymy ýükläp al.",

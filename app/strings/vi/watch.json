@@ -104,6 +104,7 @@
   "watch.signed_out_here": "Đã đăng xuất trên đồng hồ này. Điện thoại của bạn vẫn đăng nhập.",
   "watch.stopped_at_limit": "Đã dừng ở giới hạn {limit}. Nội dung nghe được ở bên dưới.",
   "watch.swipe_settings": "Vuốt trái để xem cài đặt của nó",
+  "watch.talk_line": "Giọng nói của bạn được gửi qua tafs cloud đến Microsoft Azure ở EU.",
   "watch.tap_start": "Chạm Bắt đầu, rồi nói. Lời của bạn hiện ở đây khi bạn nói.",
   "watch.timing": "Nghe {listen} ms · biên nhận {receipt} ms · kết quả {result} ms",
   "watch.transcribing": "Đang chuyển thành văn bản trên điện thoại của bạn…",

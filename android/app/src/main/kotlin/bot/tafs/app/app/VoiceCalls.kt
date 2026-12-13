@@ -3,6 +3,7 @@ package bot.tafs.app.app
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.kiff.VoiceAudio
+import bot.tafs.app.kiff.VoiceStart
 import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceConsentRead
 import bot.tafs.app.kiff.VoiceDialer
@@ -232,6 +233,18 @@ class VoiceCalls(
   companion object {
     /** Consent A asked from Account, not for a taf. */
     const val ACCOUNT = "#account"
+  }
+
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): a call to [tafId] started with this phone's session for the watch,
+   * which dials tafs cloud's relay itself. Only the start: no session opens here, no microphone runs on the phone, and nothing is
+   * kept. tafs cloud checks the switch, consent A, the taf, the minutes and that no other call is open, as for the phone's own
+   * call. Null for Coach and for a taf tafs cloud doesn't run; a refusal throws [CloudError] with tafs cloud's line.
+   */
+  suspend fun startForWatch(tafId: String): VoiceStart? {
+    if (tafId == COACH_CHAT) return null
+    val id = cloudId(tafId) ?: return null
+    return cloud.startVoice(id, language())
   }
 
   private suspend fun start(tafId: String) {

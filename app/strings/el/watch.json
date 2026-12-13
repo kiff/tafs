@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Αποσυνδέθηκες σε αυτό το ρολόι. Το τηλέφωνό σου μένει συνδεδεμένο.",
   "watch.stopped_at_limit": "Σταμάτησε στο όριο των {limit}. Ό,τι ακούστηκε είναι παρακάτω.",
   "watch.swipe_settings": "Σύρε αριστερά για τις ρυθμίσεις του",
+  "watch.talk_line": "Η φωνή σου περνά από το tafs cloud στο Microsoft Azure στην ΕΕ.",
   "watch.tap_start": "Πάτησε «Έναρξη» και μίλα. Τα λόγια σου εμφανίζονται εδώ καθώς μιλάς.",
   "watch.timing": "Ακρόαση {listen} ms · απόδειξη {receipt} ms · αποτέλεσμα {result} ms",
   "watch.transcribing": "Μετατροπή σε κείμενο στο τηλέφωνό σου…",

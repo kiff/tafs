@@ -1264,6 +1264,8 @@ class AppModel(
   private val playBilling: Boolean = false,
   /** Where files the person opens full size are copied (docs/attachments.md): removed on sign-out. */
   private val openedFiles: java.io.File = java.io.File(System.getProperty("java.io.tmpdir"), "attachments"),
+  /** Each paired Chrome's signing key, pinned at the pairing (sealed fill v2): this phone's own, out of backups. */
+  private val chromePins: bot.tafs.app.kiff.ChromePins = bot.tafs.app.kiff.ChromePins.InMemory(),
 ) : ViewModel() {
   /**
    * How many held calls KIFF listed that this build couldn't read (each is read on its own, `KiffClient.heldCalls`): they still wait
@@ -3890,6 +3892,9 @@ class AppModel(
       AppRoute.Coach -> s.mayUseCoach
       AppRoute.HaltAll -> s.showsAccountHalt
       AppRoute.AccountPeople, AppRoute.AccountDevices, AppRoute.AccountApps, AppRoute.AccountAlerts, AppRoute.AccountTimeZone -> signedIn
+      // Account's Voice, where consent A is given: a watch's "Open on phone" when tafs cloud answered its call's start with
+      // consent_a (docs/watch-wear.md). Only signed in with KIFF, where Talk is.
+      AppRoute.AccountVoice -> signedIn
       AppRoute.AccountUsageRequests -> signedIn && (s.usage?.let { bot.tafs.app.model.UsageWords.asks(it) != null } ?: true)
       AppRoute.Taf, AppRoute.TafActivity, AppRoute.TafCard, AppRoute.TafSetup, AppRoute.TafMemory -> true
       AppRoute.TafSetupStartsWhen, AppRoute.TafSetupResultsGoTo, AppRoute.TafShare -> tafSignedIn
@@ -5387,7 +5392,7 @@ class AppModel(
     // One fingerprint for both acts where the extension checks it (docs/chrome.md "Your Chrome" 5): the pairing it verifies and
     // its KIFF device, under one `kiff.requests.v1` signature. Else the two prompts an older extension expects.
     val oneTouch = offer.oneTouch && pairing.oneTouchProofHolds(p.secret, chromeKey, offer.oneTouchProof, offer.kiffOffer)
-    if (oneTouch && kiffDevice is ChromeKiffDevice.Offered) return confirmChromeOneTouch(p, confirmation, kiffDevice.device, reason, generation, replaces?.id)
+    if (oneTouch && kiffDevice is ChromeKiffDevice.Offered) return confirmChromeOneTouch(p, confirmation, chromeKey, kiffDevice.device, reason, generation, replaces?.id)
     val sig = try {
       val der = signer.signCritical(reason) { pairing.signedBytes(p.pairing, confirmation) }
       pairing.rawSignature(java.util.Base64.getMimeDecoder().decode(der)) ?: throw SignerException(Words.Approval.keyCouldNotSign)
@@ -5400,7 +5405,8 @@ class AppModel(
     if (generation != accountGeneration) return false
     if (kiffDevice is ChromeKiffDevice.Offered && !pairChromeDevice(kiffDevice.device, reason, generation)) return false
     try {
-      chromeCall { planque.confirmChromePairing(p.pairing, confirmation, sig, replaces = replaces?.id) } ?: return false
+      val chromeId = chromeCall { planque.confirmChromePairing(p.pairing, confirmation, sig, replaces = replaces?.id) } ?: return false
+      pinChrome(chromeId, chromeKey, replaces?.id)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -5419,7 +5425,7 @@ class AppModel(
    * The device goes before the confirm, as in two prompts: a Chrome is never confirmed without the device it reads as.
    */
   private suspend fun confirmChromeOneTouch(
-    p: ChromePairingInProgress, confirmation: bot.tafs.app.kiff.ChromePairing.Confirmation, device: PairQr, reason: String, generation: Int,
+    p: ChromePairingInProgress, confirmation: bot.tafs.app.kiff.ChromePairing.Confirmation, chromeKey: ByteArray, device: PairQr, reason: String, generation: Int,
     replaces: String? = null,
   ): Boolean {
     val pairing = bot.tafs.app.kiff.ChromePairing
@@ -5459,9 +5465,10 @@ class AppModel(
     }
     if (generation != accountGeneration) return false
     try {
-      chromeCall {
+      val chromeId = chromeCall {
         planque.confirmChromePairing(p.pairing, confirmation, phoneSig, together = bot.tafs.app.kiff.ChromeTogether(tenant, signedAt, kiffRequest.hash), replaces = replaces)
       } ?: return false
+      pinChrome(chromeId, chromeKey, replaces)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -5542,9 +5549,29 @@ class AppModel(
   }
 
   /** Unpairs a Chrome: planque deletes its key at once. It takes power away, so this phone's own signature is enough. */
+  /**
+   * Pins [chromeKey], the signing key the extension proved with the typed code, under the `chrome_id` planque confirmed it as
+   * (sealed fill v2: the phone takes that Chrome's encryption key only under this key's signature). Nothing when planque sent no id.
+   * The id is planque's word, and planque mints a new one for every confirm, a re-pairing's included: an id this phone already
+   * pinned is never pinned over, and the pairing doesn't complete. A Chrome this pairing [replaces] is retired, so its pin goes.
+   */
+  private fun pinChrome(chromeId: String, chromeKey: ByteArray, replaces: String?) {
+    if (chromeId.isEmpty()) return
+    if (chromePins.pinned(chromeId) != null) throw PinnedToAnother()
+    chromePins.pin(chromeId, chromeKey)
+    replaces?.takeIf { it != chromeId }?.let(chromePins::forget)
+  }
+
+  /** A confirm naming a Chrome already pinned: the pairing doesn't complete, in the app's usual words for that. */
+  private class PinnedToAnother : IllegalStateException()
+
+  /** The signing key pinned for [chromeId] at its pairing, or null for a Chrome paired before the pin. */
+  fun chromePin(chromeId: String): bot.tafs.app.kiff.ChromePins.Pin? = chromePins.pinned(chromeId)
+
   suspend fun removeChrome(chrome: bot.tafs.app.kiff.Chrome) {
     try {
       chromeCall { planque.removeChrome(chrome.id) } ?: return
+      chromePins.forget(chrome.id)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

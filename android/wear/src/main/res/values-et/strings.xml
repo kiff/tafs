@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Peata</string>
     <string name="taf_pause">Pausile</string>
     <string name="taf_state_halted">Peatatud</string>
+    <string name="voice_bubble_label">Kõne: %1$s</string>
+    <string name="voice_bubble_talk">Räägi</string>
+    <string name="voice_call_connecting">Ühendamine…</string>
+    <string name="voice_call_end_call">Lõpeta kõne</string>
+    <string name="voice_call_ended">Kõne lõppes.</string>
+    <string name="voice_call_ended_credits">Kõne lõppes: sinu häälminutid ja krediidid said otsa.</string>
+    <string name="voice_call_ended_limit">Kõne jõudis oma ajalimiidini.</string>
+    <string name="voice_call_listening">Kuulab…</string>
+    <string name="voice_call_mic_refused">tafs ei saa mikrofoni kasutada. Et oma tafiga rääkida, luba see oma seadme seadetes.</string>
+    <string name="voice_call_speaking">Räägib…</string>
+    <string name="voice_call_thinking">Mõtleb…</string>
+    <string name="voice_minutes_out">Täna pole häälminuteid enam alles.</string>
     <string name="watch_all_chats">Kõik vestlused</string>
     <string name="watch_all_your_tafs">Kõik sinu tafid</string>
     <string name="watch_already_answered">Juba vastatud või lõppenud.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Selles kellas välja logitud. Telefon jääb sisse logituks.</string>
     <string name="watch_stopped_at_limit">Peatus piiril %1$s. Kuuldu on allpool.</string>
     <string name="watch_swipe_settings">Seadete jaoks pühi vasakule</string>
+    <string name="watch_talk_line">Su hääl liigub tafs cloudi kaudu Microsoft Azure\'i Euroopa Liidus.</string>
     <string name="watch_tap_start">Puuduta Alusta ja räägi. Sinu sõnad ilmuvad siia rääkimise ajal.</string>
     <string name="watch_timing">Kuulamine %1$s ms · kviitung %2$s ms · tulemus %3$s ms</string>
     <string name="watch_transcribing">Muudan telefonis tekstiks…</string>

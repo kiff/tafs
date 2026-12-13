@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Tento {device} nemohl uložit soubory.",
   "export.download_about": "Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení.",
   "export.download_failed": "Vaše data se nepodařilo připravit.",
   "export.download_gone": "Tento stažený soubor už není k dispozici. Nové stažení spustíte přes Stáhnout moje data.",

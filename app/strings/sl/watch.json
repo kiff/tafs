@@ -119,6 +119,7 @@
   "watch.signed_out_here": "Odjavljeni na tej uri. Telefon ostane prijavljen.",
   "watch.stopped_at_limit": "Ustavljeno pri omejitvi {limit}. Kar je bilo slišano, je spodaj.",
   "watch.swipe_settings": "Podrsajte levo za njegove nastavitve",
+  "watch.talk_line": "Vaš glas gre prek tafs cloud v Microsoft Azure v EU.",
   "watch.tap_start": "Tapnite Začni in govorite. Vaše besede se prikazujejo tukaj, medtem ko govorite.",
   "watch.timing": "Poslušanje {listen} ms · potrdilo {receipt} ms · rezultat {result} ms",
   "watch.transcribing": "V telefonu pretvarjam v besedilo…",

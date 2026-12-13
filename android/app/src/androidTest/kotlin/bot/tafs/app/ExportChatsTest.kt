@@ -41,7 +41,9 @@ class ExportChatsTest {
       }
     }
     rule.onNodeWithText(ExportWords.ROW).performClick()
-    rule.onNodeWithText(ExportWords.notExported(ExportWords.NOT_OFFERED)).assertIsDisplayed()
+    // Said as this device that couldn't save them: "phone" here, "tablet" on a large screen.
+    rule.onNodeWithText(ExportWords.chatsNotSaved()).assertIsDisplayed()
+    rule.onNodeWithText(bot.tafs.app.model.Words.Chat.chatsWereNotExportedCould(bot.tafs.app.model.Words.Device.phone)).assertIsDisplayed()
     // Not stuck on Preparing: the row is back, and Try again offers the files.
     rule.onNodeWithText(ExportWords.ROW).assertIsDisplayed()
     rule.onNodeWithText(ExportWords.TRY_AGAIN).performClick()

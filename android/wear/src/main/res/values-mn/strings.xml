@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Зогсоох</string>
     <string name="taf_pause">Түр зогсоох</string>
     <string name="taf_state_halted">Зогссон</string>
+    <string name="voice_bubble_label">Ярих: %1$s</string>
+    <string name="voice_bubble_talk">Ярих</string>
+    <string name="voice_call_connecting">Холбогдож байна…</string>
+    <string name="voice_call_end_call">Дуудлага дуусгах</string>
+    <string name="voice_call_ended">Дуудлага дууслаа.</string>
+    <string name="voice_call_ended_credits">Дуудлага дууслаа: таны дуут минут, кредит дууссан.</string>
+    <string name="voice_call_ended_limit">Дуудлага хугацааны хязгаартаа хүрлээ.</string>
+    <string name="voice_call_listening">Сонсож байна…</string>
+    <string name="voice_call_mic_refused">tafs микрофон ашиглах боломжгүй байна. Өөрийн taf-тай ярихын тулд төхөөрөмжийнхөө тохиргоонд зөвшөөрнө үү.</string>
+    <string name="voice_call_speaking">Ярьж байна…</string>
+    <string name="voice_call_thinking">Бодож байна…</string>
+    <string name="voice_minutes_out">Өнөөдөр дуут минут үлдээгүй.</string>
     <string name="watch_all_chats">Бүх чат</string>
     <string name="watch_all_your_tafs">Таны бүх taf</string>
     <string name="watch_already_answered">Аль хэдийн хариулсан, эсвэл дууссан.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Энэ цагнаас гарсан. Таны утас нэвтэрсэн хэвээр байна.</string>
     <string name="watch_stopped_at_limit">%1$s хязгаарт зогслоо. Сонсогдсон зүйл доор байна.</string>
     <string name="watch_swipe_settings">Тохиргоог нь үзэхийн тулд зүүн тийш шудрана уу</string>
+    <string name="watch_talk_line">Таны дуу хоолой tafs cloud-аар дамжин Европын холбоон дахь Microsoft Azure руу очно.</string>
     <string name="watch_tap_start">Эхлэх-ийг товшоод ярина уу. Таны үгс ярих бүрт энд харагдана.</string>
     <string name="watch_timing">Сонсох %1$s мс · баримт %2$s мс · үр дүн %3$s мс</string>
     <string name="watch_transcribing">Утсан дээрээ текст болгож байна…</string>

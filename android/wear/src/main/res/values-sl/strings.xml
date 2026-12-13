@@ -51,6 +51,18 @@
     <string name="taf_halt_title">Ustavi</string>
     <string name="taf_pause">Začasno ustavi</string>
     <string name="taf_state_halted">Ustavljeno</string>
+    <string name="voice_bubble_label">Pogovor: %1$s</string>
+    <string name="voice_bubble_talk">Pogovor</string>
+    <string name="voice_call_connecting">Povezovanje…</string>
+    <string name="voice_call_end_call">Končaj klic</string>
+    <string name="voice_call_ended">Klic se je končal.</string>
+    <string name="voice_call_ended_credits">Klic se je končal: porabili ste glasovne minute in kredite.</string>
+    <string name="voice_call_ended_limit">Klic je dosegel svojo časovno omejitev.</string>
+    <string name="voice_call_listening">Posluša…</string>
+    <string name="voice_call_mic_refused">tafs ne more uporabljati mikrofona. Če želite govoriti s svojim tafom, ga dovolite v nastavitvah naprave.</string>
+    <string name="voice_call_speaking">Govori…</string>
+    <string name="voice_call_thinking">Razmišlja…</string>
+    <string name="voice_minutes_out">Danes ni več glasovnih minut.</string>
     <string name="watch_all_chats">Vsi klepeti</string>
     <string name="watch_all_your_tafs">Vsi vaši tafi</string>
     <string name="watch_already_answered">Že odgovorjeno ali končano.</string>
@@ -171,6 +183,7 @@
     <string name="watch_signed_out_here">Odjavljeni na tej uri. Telefon ostane prijavljen.</string>
     <string name="watch_stopped_at_limit">Ustavljeno pri omejitvi %1$s. Kar je bilo slišano, je spodaj.</string>
     <string name="watch_swipe_settings">Podrsajte levo za njegove nastavitve</string>
+    <string name="watch_talk_line">Vaš glas gre prek tafs cloud v Microsoft Azure v EU.</string>
     <string name="watch_tap_start">Tapnite Začni in govorite. Vaše besede se prikazujejo tukaj, medtem ko govorite.</string>
     <string name="watch_timing">Poslušanje %1$s ms · potrdilo %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">V telefonu pretvarjam v besedilo…</string>

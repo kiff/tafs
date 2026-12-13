@@ -622,6 +622,15 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var deletingAccount by rememberSaveable { mutableStateOf(false) }
   var showingDevices by rememberSaveable { mutableStateOf(false) }
   var showingChromes by rememberSaveable { mutableStateOf(false) }
+  // Account › Saved sign-ins (design/saved-signins-mockup): this phone's store, and how many it keeps, read as Account opens.
+  var showingSavedSignIns by rememberSaveable { mutableStateOf(false) }
+  val savedSignInsContext = androidx.compose.ui.platform.LocalContext.current
+  val savedSignIns = remember { bot.tafs.app.kiff.SavedSignIns.of(savedSignInsContext) }
+  var savedSignInsCount by remember { mutableStateOf(0) }
+  LaunchedEffect(showingSettings) {
+    // Read only where the row shows (sealed fill on): with the switch off, Account never reads this phone's saved sign-ins.
+    if (showingSettings && model.sealedReleaseOn) savedSignInsCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savedSignIns.list().size }
+  }
   var showingBrand by rememberSaveable { mutableStateOf(false) }
   // Files (docs/android-app.md, Files), over tafs cloud's routes.
   val files = remember { bot.tafs.app.files.FilesModel(model.filesStore, bot.tafs.app.model.ErrorWords::of) }
@@ -940,7 +949,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       AppRoute.AccountApps -> { showingSettings = false; showingConnectApps = true }
       // Requests are a part of Plan & usage, for the account whose plan asks.
       AppRoute.AccountUsage, AppRoute.AccountUsageRequests -> { showingSettings = false; usageOpen = true }
-      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme -> { settingsFocus = route; showingSettings = true }
+      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme, AppRoute.AccountVoice -> { settingsFocus = route; showingSettings = true }
       AppRoute.AccountDelete -> { showingSettings = false; deletingAccount = true }
       AppRoute.Taf, AppRoute.TafActivity, AppRoute.TafCard, AppRoute.TafSetup, AppRoute.TafSetupStartsWhen, AppRoute.TafSetupResultsGoTo,
       AppRoute.TafWorkflow, AppRoute.TafMemory, AppRoute.TafShare -> toTaf()
@@ -1272,6 +1281,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onFocused = { settingsFocus = null },
         onFiles = { showingSettings = false; filesFromAccount = true; files.show() },
         onChromes = { showingSettings = false; showingChromes = true },
+        // Only while sealed fill is on and planque offers Chromes: what this phone keeps is for filling in a paired Chrome.
+        savedSignIns = savedSignInsCount.takeIf { model.sealedReleaseOn && state.chromes != null },
+        onSavedSignIns = { showingSettings = false; showingSavedSignIns = true },
         onBrand = { showingSettings = false; showingBrand = true },
         onLoadBrand = { scope.launch { model.loadBrand() } },
         onLoadChromes = { scope.launch { model.refreshChromes() } },
@@ -1296,6 +1308,15 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         busy = state.turningOnAlerts,
         onTurnOn = { alertsIntroOpen = false; scope.launch { model.turnOnAlerts() } },
         onNotNow = { alertsIntroOpen = false },
+      )
+    }
+    if (showingSavedSignIns) {
+      val app = savedSignInsContext.applicationContext as TafsApplication
+      bot.tafs.app.views.SavedSignInsSheet(
+        savedSignIns,
+        // Save's own prompt: a strong biometric only, in this screen's words, so the values' key opens for its 5 s.
+        askToSave = { site -> app.authenticator.authenticateStrong(bot.tafs.app.model.Words.Settings.SavedSignins.prompt, bot.tafs.app.model.Words.Settings.SavedSignins.promptSub(site = site.removePrefix("https://"))) },
+        onClose = { showingSavedSignIns = false; showingSettings = true },
       )
     }
     if (showingChromes) {

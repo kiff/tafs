@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Bloquear</string>
     <string name="taf_pause">Pausar</string>
     <string name="taf_state_halted">Bloqueado</string>
+    <string name="voice_bubble_label">Hablar con %1$s</string>
+    <string name="voice_bubble_talk">Hablar</string>
+    <string name="voice_call_connecting">Conectando…</string>
+    <string name="voice_call_end_call">Finalizar llamada</string>
+    <string name="voice_call_ended">La llamada ha terminado.</string>
+    <string name="voice_call_ended_credits">La llamada ha terminado: se han agotado tus minutos de voz y créditos.</string>
+    <string name="voice_call_ended_limit">La llamada ha llegado a su límite de tiempo.</string>
+    <string name="voice_call_listening">Escuchando…</string>
+    <string name="voice_call_mic_refused">tafs no puede usar el micrófono. Para hablar con tu taf, permítelo en los ajustes de tu dispositivo.</string>
+    <string name="voice_call_speaking">Hablando…</string>
+    <string name="voice_call_thinking">Pensando…</string>
+    <string name="voice_minutes_out">Hoy no quedan minutos de voz.</string>
     <string name="watch_all_chats">Todos los chats</string>
     <string name="watch_all_your_tafs">Todos tus tafs</string>
     <string name="watch_already_answered">Ya respondida, o terminada.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Sesión cerrada en este reloj. Tu teléfono sigue con la sesión iniciada.</string>
     <string name="watch_stopped_at_limit">Se detuvo en el límite de %1$s. Lo que se oyó está abajo.</string>
     <string name="watch_swipe_settings">Desliza a la izquierda para sus ajustes</string>
+    <string name="watch_talk_line">Tu voz pasa por tafs cloud hasta Microsoft Azure en la UE.</string>
     <string name="watch_tap_start">Toca Empezar y habla. Tus palabras aparecen aquí mientras hablas.</string>
     <string name="watch_timing">Escucha %1$s ms · acuse %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">Tu teléfono lo está pasando a texto…</string>
