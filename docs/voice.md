@@ -82,7 +82,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, labelled "The voice's note · not sent to your taf" (`voice.call.note_label`, upright, then the
-  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. On Android the hello lists
+  `reads: ["nudge", "minutes", "low_credit"]`, and the screen draws them: while the voice's nudge is on, "Still there?" with
+  Keep going (`keep_going`) and "Don't ask again this call" (`reminders_off`), the bar saying "Still there?" too; credits low
+  (`low_credit`, said once), the line counts its seconds down, whole minutes rounded down (as on the iPhone), with the credits a minute, and
+  "under a minute left" at the end, in place of the minutes line, the bar's in ink beside an amber dot in place of the
+  time; `minutes` moves the minutes line as the call uses them; and muted, "Muted · the taf can't hear you"
+  (`views/VoiceViews.kt`, `lowCreditLine`). The relay decides when to nudge and when to end; the screen only answers. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
   leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another
@@ -98,7 +104,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   so the socket has 30 s to open, its handshake up to 25 s, and a first socket that fails before it opens is dialled once
   more after 1 s; the call screen says it's connecting all that time, and the ticket (60 s, used only by the hello) still
   holds. Once open, the hello goes first with the ticket and session; the microphone streams only after it. An opened
-  socket that goes ends the call, with no redial. A text the contract doesn't name ends the call; audio that isn't whole
+  socket that goes ends the call, with no redial. On Android, a message of a type the app doesn't read yet (a JSON object whose
+  `type` is a string it doesn't know) is left as it is and the call goes on, so a type the relay adds later never hangs up an older
+  app; text that isn't such a message, or a known type in the wrong shape, ends the call. Audio that isn't whole
   16-bit PCM of at most 16 KB is dropped. A failure is logged as `voice_socket_failed` with three numbers only: the
   handshake's status (0 when the relay never answered), whether the socket had opened, and the milliseconds since
   dialling, never the response, its text or the address. Every end closes the socket, stops the microphone and the
@@ -108,6 +116,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
   +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
   doesn't pump it, and ramped across each frame from the last one's, so it never steps. Nothing is kept.
+  The call's communication mode needs `MODIFY_AUDIO_SETTINGS`, which both apps' manifests ask for: without it the system
+  refuses the mode, and the call runs without the platform's call processing or call volume (`CallAudioTest`).
+  **On the watch only** (`micLift`), the person's voice is raised the same way before it goes to the relay, with the platform's
+  gain control where the watch has it: at arm's length the watch's mic was too quiet for the voice's turn detection (peaks near
+  3,000 of 32,767, no speech detected), while the phone's is heard at that distance as it is.
 - **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
   The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
   iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
@@ -244,7 +257,7 @@ docs/watch-wear.md, "Talk from the wrist".
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
    when it's asked on the same parent session: a start on another of the person's devices waits out the ticket, like
    another person's, and KIFF may still refuse it until the first device's voice session lapses (up to 11 minutes).
-   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. A failed start frees only its own
+   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. The person ends their own open call from the app with `POST /v1/me/voice/end` (`{ended: true}`, or `{ended: false}` with none of theirs open; another person's call is never ended there): the apps call it on End beside the relay's `hangup`, so a call ended after the app was left with its line gone (a Live Activity, a dropped network) doesn't hold the account until its hold ends. The relay's next check then finds it ended. The relay also ends a call whose app has gone without closing its socket (an app left with the call on, a network gone): it pings the app at the call's open and at each check, which an app's WebSocket answers on its own (so a muted app is still heard), and once nothing has come from the app, not even that answer, for 30 s (`APP_QUIET_MS`), it ends the call as `error` (`app_quiet` in its log). Once a check's ping has gone unanswered (a check and a half of quiet), its checks and its end count the call only to when the app was last heard, so such a call is neither held nor charged past it. A start refused because a call is open logs `voice_open_refused` with `by: tafs` (the account's open call) or `by: kiff` (KIFF's own voice session for the person). A failed start frees only its own
    slot.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself. The redeem gives the relay the taf's `name` and the
@@ -367,7 +380,10 @@ speech model's languages, and the Speech to text locales):
      where the line turns to the credits line. `contracts/voice-call-socket.json` (`drawn_from_relay`) has their shapes.
    - **The facts block.** At most once a minute, the relay renews the voice's instructions with the call's length so
      far and, once no more can be held, the minutes left and the rate: data for the voice, never a rule.
-   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent or a sign-out. **Mute:** the app sends
+   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent, a sign-out, or an app gone quiet (30 s with nothing
+   from it, not even a ping's answer: `app_quiet`, above). Android's End call and
+   leaving the call screen also send `POST /v1/me/voice/end`, since the relay's socket may already be gone; a refusal there
+   changes nothing (`VoiceCalls.endOnCloud`, `VoiceCallsTest`). **Mute:** the app sends
    `{type: mute, on: true}` when the person turns their microphone off and `{type: mute, on: false}` when they turn it
    on, and sends silence frames while muted, never no frames (so a half-said turn ends as if they'd stopped, and the end
    line's frame counts still tell a muted call from a dead microphone). Muted, the nudge waits 5 minutes, not a minute,

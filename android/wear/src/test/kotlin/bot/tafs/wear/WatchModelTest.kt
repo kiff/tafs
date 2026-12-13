@@ -432,7 +432,7 @@ class WatchModelTest {
   }
 
   /**
-   * One tap to talk (row 44, the owner's Galaxy Watch review): Ask Coach, Reply, the tile and the complication open the screen
+   * One tap to talk (row 44, a Galaxy Watch review): Ask Coach, Reply, the tile and the complication open the screen
    * already listening, with no Start to tap. A locked watch, or one without a screen lock, still gets its line and never listens.
    */
   @Test fun oneTapOpensAlreadyListening() = runTest {

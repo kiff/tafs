@@ -1,0 +1,7 @@
+Nouveau :
+• Un appel coupé que vous terminez dans l'app ne bloque plus le suivant.
+• Une nouvelle version demande votre empreinte si besoin, au lieu d'échouer à l'installation.
+• « Parler » sur votre montre vous entend de plus loin.
+• Un appel affiche les minutes restantes et les crédits bas ; vous répondez quand le taf demande s'il continue.
+• Vos données téléchargées portent la date de votre fuseau horaire.
+• Les titres en hindi, népalais, bengali, thaï, lao et khmer restent entiers.

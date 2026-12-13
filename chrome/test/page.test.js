@@ -1064,7 +1064,7 @@ test("a pin never refuses the taf's own later act or the person's edit: a date o
   await page.keyboard.press("End");
   await page.keyboard.type(" green");
   const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
-  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0Ab&pack=one", JSON.stringify(exact));
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "byte for byte");
@@ -1137,16 +1137,17 @@ test("a submit input with no value sends Chrome's own label, so its step is refu
   await page.close();
 });
 
-test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its ends as the browser does, and keeps a space typed inside", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
   const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
   const held = await page.evaluate(() => {
     const p = document.createElement("input");
     p.type = "url";
-    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    p.value = "  https://shop.example/a b ";
     return p.value;
   });
-  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  assert.equal(held, "https://shop.example/a b", "the ends cleaned, the space inside kept");
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, with its space");
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");

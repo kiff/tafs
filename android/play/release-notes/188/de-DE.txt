@@ -1,0 +1,7 @@
+Neu:
+• Ein abgebrochener Anruf, den du in der App beendest, blockiert den nächsten nicht mehr.
+• Braucht eine neue Version deinen Fingerabdruck, fragt sie danach, statt nicht zu installieren.
+• „Sprechen“ auf der Uhr hört dich auch von weiter weg.
+• Anrufe zeigen Restminuten und knappe Credits; fragt der taf, ob es weitergeht, kannst du antworten.
+• Dein Datendownload trägt den Tag deiner Zeitzone.
+• Überschriften auf Hindi, Nepali, Bengali, Thai, Laotisch und Khmer bleiben ganz.

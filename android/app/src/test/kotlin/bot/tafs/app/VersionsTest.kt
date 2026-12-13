@@ -472,6 +472,30 @@ class VersionsTest {
     assertTrue(sent(draftConfirm).isEmpty())
   }
 
+  /**
+   * A Card KIFF has confirmed already sends `…/live` unsigned (presence only). Where tafs cloud finds no Card to go by and asks
+   * for the signature (403 `signature_required`), the install is sent once more, signed by the approval key: never left refused.
+   */
+  @Test fun aConfirmedCardsInstallThatTafsCloudAsksToSignIsSentOnceMoreSigned() = runTest {
+    reads()
+    transport.answer(switch2, 200, switching("dr_1"))
+    transport.answer(draftGet, 200, draft("confirmed"))
+    transport.answer(live2, 403, """{"error":"This version installs only once you confirm it with your screen lock.","code":"signature_required"}""")
+    transport.answer(live2, 200, """{"live":2}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false)))
+    val m = model()
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertEquals(2, sent(live2).size)
+    assertNull("the first is sent as before", sent(live2)[0].headers["KIFF-Device-Signature"])
+    // Signed by the approval key over that request and its exact body: a presence key's signature would be refused again.
+    val retry = sent(live2)[1]
+    val parts = retry.headers.getValue("KIFF-Device-Signature").split(",")
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/versions/2/live", retry.body!!, parts[0].removePrefix("t="))
+    assertTrue("the approval key signs the second", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
+    assertEquals(listOf("Use version 2 of Refunds", "Use version 2 of Refunds"), auth.asked)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+  }
+
   @Test fun aCardAMomentOldKiffRefusesIsDraftedAgain() = runTest {
     reads()
     transport.answer(switch2, 200, switching("dr_1"))

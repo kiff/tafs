@@ -16,62 +16,55 @@
     "Ana": "the sample's people",
     "Mara": "the sample's people"
   },
+  "App/SampleScreens.swift": {
+    "Mac": "the device's name, a product's name, the same in every language, as iPhone and iPad are (the reference set's sample Devices)"
+  },
+  "CarPlay/CarScene.swift": {
+    "CarScene.modelSet": "a notification's name inside the app, never shown"
+  },
+  "KIFF/ChromeQRPairing.swift": {
+    "TAFS-PAIR:1:": "the pairing QR's protocol prefix, matched and never shown"
+  },
   "KIFF/KIFFClient.swift": {
     "not a re-link": "developer-only",
     "held calls left out, unread: \\(read.unread, privacy: .public)": "the device's log, never shown"
   },
+  "KIFF/KIFFMapping.swift": {
+    "\\(pad)\\(label): null": "A JSON null argument written as the contract writes it on every app, in no language (contracts/held-arguments.json): a value, not words."
+  },
+  "KIFF/PasskeyRegistration.swift": {
+    "kiff.passkey.register.v1\\n\\(tenant)\\n\\(subject)\\n\\(issuedAt)": "the message a passkey's registration challenge is the hash of (KIFF's pairing contract), never shown"
+  },
+  "KIFF/PlanqueClient.swift": {
+    "chromes/screenshots?op=\\(query)": "a planque route path, never shown"
+  },
+  "KIFF/PurchaseReceipt.swift": {
+    "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg": "KIFF's pinned receipt key (kiff-receipts-1, raw Ed25519, base64url), never words"
+  },
   "KIFF/ReceiptCheck.swift": {
     "secp256k1+keccak256": "the receipt's signature scheme"
-  },
-  "Model/SetupComponent.swift": {
-    "not now": "an answer sent to tafs cloud",
-    "signed in": "an answer sent to tafs cloud",
-    " · it didn't go through: ": "tafs cloud's English words for a failed answer, read as data, never shown",
-    "already approved": "a card's answer in the form the cards read, data, never shown",
-    "no-app card marked unsignable (draft, no grant, signs.card false)": "the diagnostics, never shown",
-    "no-app card without its words yet": "the diagnostics, never shown",
-    "card names no grant and no draft": "the diagnostics, never shown",
-    "card's grant not in planque's list (\\(grants.count) listed)": "the diagnostics, never shown",
-    "no-app draft's Cards refused: \\(why)": "the diagnostics, never shown"
-  },
-  "Services/HaltAllIntent.swift": {
-    "Stop my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Stop all \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Stop \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Pause my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Pause \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Halt my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
-    "Halt all \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings"
-  },
-  "Services/TafTemplates.swift": {
-    "DROP TABLE sessions_old": "a SQL statement, the same in every language",
-    "follow up": "the sample's keywords, never shown"
-  },
-  "Services/VendorSignIn.swift": {
-    "no window": "developer-only",
-    "no scene": "developer-only",
-    "not key": "developer-only"
-  },
-  "Views/APIDoorViews.swift": {
-    "curl -X POST '\\(endpoint)' \\\\\\n  -H \\\"Authorization: Bearer $TAFS_API_KEY\\\" \\\\\\n  -H \\\"Idempotency-Key: <your request id>\\\" \\\\\\n  -H \\\"Content-Type: application/json\\\" \\\\\\n  -d '{\\\"input\\\": {}}'": "a shell command for a developer, as they type it: code, not words (curl, HTTP headers, JSON)"
-  },
-  "Views/DoorsView.swift": {
-    "WhatsApp": "a product's name"
-  },
-  "Views/RecordView.swift": {
-    "signer \\($0.prefix(6))…\\($0.suffix(4))": "a receipt's technical line",
-    "\\(step.message) · \\(step.at.map { $0.zonedShown(date: .omitted, time: .standard) } ?? \"\")\\nhash \\(step.hash)": "a receipt's technical line",
-    "trace \\(entry.receipt?.traceID ?? \"\") · secp256k1 + keccak256\\nsig 0x\\(sig.prefix(4))…\\(sig.suffix(4))": "a receipt's technical line",
-    "receipt \\(entry.receipt?.traceID ?? \"\")": "a receipt's technical line"
-  },
-  "Views/TafChatView.swift": {
-    "pinned \\(pinned ?? \"none\"), turn \\(top)…\\(foot), room \\(room), viewport \\(Int(viewport)), following \\(following), touched \\(touched)": "developer-only"
   },
   "KIFF/TafsCloud+SecureSheet.swift": {
     "{last4}": "a placeholder in the service's line, filled in or replaced by a link",
     "{vendor}": "a placeholder in the service's line, filled in or replaced by a link",
     "{terms}": "a placeholder in the service's line, filled in or replaced by a link",
     "{privacy}": "a placeholder in the service's line, filled in or replaced by a link"
+  },
+  "KIFF/VoiceCall.swift": {
+    "VoiceStart(call: \\(call), host: \\(host), maxSeconds: \\(maxSeconds), dayLeftSeconds: \\(dayLeftSeconds), ": "a log-safe description of a call's start, never shown: its ticket and session left out",
+    "includedSecondsLeft: \\(includedSecondsLeft.map(String.init) ?? \"nil\"), creditsPerMinute: \\(creditsPerMinute.map(String.init) ?? \"nil\"), expiresAt: \\(expiresAt))": "a log-safe description of a call's start, never shown: its ticket and session left out"
+  },
+  "Model/Files.swift": {
+    "Late parcels": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Support replies": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Access": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Lead follow-up": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Tickets answered.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Late parcels.pdf": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Parcels without a scan.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "New leads this week.xlsx": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Call notes.docx": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
+    "Access review.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown"
   },
   "Model/SampleBrief.swift": {
     "Your brief": "the sample brief's stand-in for tafs cloud's words (Missions draft, -brief YES only)",
@@ -92,53 +85,45 @@
     "Decisions · 3": "the sample brief's stand-in for tafs cloud's words (Missions draft, -brief YES only)",
     "Urgent": "the sample brief's stand-in for tafs cloud's words (Missions draft, -brief YES only)"
   },
-  "Services/ThisDevice.swift": {
-    "Mac": "the device's name, a product's name, the same in every language, as iPhone and iPad are"
-  },
-  "App/SampleScreens.swift": {
-    "Mac": "the device's name, a product's name, the same in every language, as iPhone and iPad are (the reference set's sample Devices)"
-  },
-  "KIFF/PasskeyRegistration.swift": {
-    "kiff.passkey.register.v1\\n\\(tenant)\\n\\(subject)\\n\\(issuedAt)": "the message a passkey's registration challenge is the hash of (KIFF's pairing contract), never shown"
-  },
-  "Services/WatchRelay.swift": {
-    "yyyy-MM-dd": "a date format for the calendar's day key, never shown"
+  "Model/SetupComponent.swift": {
+    "not now": "an answer sent to tafs cloud",
+    "signed in": "an answer sent to tafs cloud",
+    " · it didn't go through: ": "tafs cloud's English words for a failed answer, read as data, never shown",
+    "already approved": "a card's answer in the form the cards read, data, never shown",
+    "no-app card marked unsignable (draft, no grant, signs.card false)": "the diagnostics, never shown",
+    "no-app card without its words yet": "the diagnostics, never shown",
+    "card names no grant and no draft": "the diagnostics, never shown",
+    "card's grant not in planque's list (\\(grants.count) listed)": "the diagnostics, never shown",
+    "no-app draft's Cards refused: \\(why)": "the diagnostics, never shown"
   },
   "Model/WatchDays.swift": {
     "yyyy-MM-dd": "a date format for a watch day's key, as tafs cloud names it, never shown",
     "EEEEdMMMM": "a date template the locale turns into its own words, never shown as written"
   },
-  "Model/Files.swift": {
-    "Late parcels": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Support replies": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Access": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Lead follow-up": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Tickets answered.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Late parcels.pdf": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Parcels without a scan.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "New leads this week.xlsx": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Call notes.docx": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown",
-    "Access review.csv": "the stub store's sample until tafs cloud's Files store lands; behind FilesFeature.on, never shown"
-  },
   "Services/AppLanguage.swift": {
     "zh-Hant": "a language tag (Traditional Chinese), data",
     "sr-Latn": "a language tag (Serbian in Latin script), data"
   },
-  "KIFF/PlanqueClient.swift": {
-    "chromes/screenshots?op=\\(query)": "a planque route path, never shown"
+  "Services/HaltAllIntent.swift": {
+    "Stop my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Stop all \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Stop \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Pause my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Pause \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Halt my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
+    "Halt all \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings"
   },
-  "KIFF/KIFFMapping.swift": {
-    "\\(pad)\\(label): null": "A JSON null argument written as the contract writes it on every app, in no language (contracts/held-arguments.json): a value, not words."
+  "Services/TafTemplates.swift": {
+    "DROP TABLE sessions_old": "a SQL statement, the same in every language",
+    "follow up": "the sample's keywords, never shown"
   },
-  "KIFF/PurchaseReceipt.swift": {
-    "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg": "KIFF's pinned receipt key (kiff-receipts-1, raw Ed25519, base64url), never words"
+  "Services/ThisDevice.swift": {
+    "Mac": "the device's name, a product's name, the same in every language, as iPhone and iPad are"
   },
-  "KIFF/ChromeQRPairing.swift": {
-    "TAFS-PAIR:1:": "the pairing QR's protocol prefix, matched and never shown"
-  },
-  "KIFF/VoiceCall.swift": {
-    "VoiceStart(call: \\(call), host: \\(host), maxSeconds: \\(maxSeconds), dayLeftSeconds: \\(dayLeftSeconds), ": "a log-safe description of a call's start, never shown: its ticket and session left out",
-    "includedSecondsLeft: \\(includedSecondsLeft.map(String.init) ?? \"nil\"), creditsPerMinute: \\(creditsPerMinute.map(String.init) ?? \"nil\"), expiresAt: \\(expiresAt))": "a log-safe description of a call's start, never shown: its ticket and session left out"
+  "Services/VendorSignIn.swift": {
+    "no window": "developer-only",
+    "no scene": "developer-only",
+    "not key": "developer-only"
   },
   "Services/VoiceSession.swift": {
     "voice_socket_failed status=\\(status, privacy: .public) opened=\\(opened, privacy: .public) after_ms=\\(after, privacy: .public)": "the device's log, numbers only, never shown",
@@ -146,5 +131,23 @@
     "voice_mic buffers=\\(c.buffers, privacy: .public) converted=\\(c.converted, privacy: .public) failed=\\(c.failed, privacy: .public) bytes=\\(c.bytes, privacy: .public) channels=\\(c.channels, privacy: .public) rate=\\(c.rate, privacy: .public)": "the device's log, numbers only, never shown",
     "voice_mic_unprocessed buffers=\\(self.counts.line.buffers, privacy: .public)": "the device's log, numbers only, never shown",
     "voice_play buffers=\\(self.played, privacy: .public) dropped=\\(self.unplayed, privacy: .public) playing=\\(self.player.isPlaying, privacy: .public) engine=\\(self.engine.isRunning, privacy: .public)": "the device's log, numbers only, never shown"
+  },
+  "Services/WatchRelay.swift": {
+    "yyyy-MM-dd": "a date format for the calendar's day key, never shown"
+  },
+  "Views/APIDoorViews.swift": {
+    "curl -X POST '\\(endpoint)' \\\\\\n  -H \\\"Authorization: Bearer $TAFS_API_KEY\\\" \\\\\\n  -H \\\"Idempotency-Key: <your request id>\\\" \\\\\\n  -H \\\"Content-Type: application/json\\\" \\\\\\n  -d '{\\\"input\\\": {}}'": "a shell command for a developer, as they type it: code, not words (curl, HTTP headers, JSON)"
+  },
+  "Views/DoorsView.swift": {
+    "WhatsApp": "a product's name"
+  },
+  "Views/RecordView.swift": {
+    "signer \\($0.prefix(6))…\\($0.suffix(4))": "a receipt's technical line",
+    "\\(step.message) · \\(step.at.map { $0.zonedShown(date: .omitted, time: .standard) } ?? \"\")\\nhash \\(step.hash)": "a receipt's technical line",
+    "trace \\(entry.receipt?.traceID ?? \"\") · secp256k1 + keccak256\\nsig 0x\\(sig.prefix(4))…\\(sig.suffix(4))": "a receipt's technical line",
+    "receipt \\(entry.receipt?.traceID ?? \"\")": "a receipt's technical line"
+  },
+  "Views/TafChatView.swift": {
+    "pinned \\(pinned ?? \"none\"), turn \\(top)…\\(foot), room \\(room), viewport \\(Int(viewport)), following \\(following), touched \\(touched)": "developer-only"
   }
 }

@@ -1325,10 +1325,12 @@
     const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
     setter.call(el, "");
     el.dispatchEvent(new Event("input", { bubbles: true }));
-    for (const ch of value) {
+    let sofar = "";
+    for (const ch of keysOf(value)) {
       const at = { key: ch, bubbles: true, cancelable: true, composed: true };
       el.dispatchEvent(new KeyboardEvent("keydown", at));
-      setter.call(el, el.value + ch);
+      sofar += ch;
+      setter.call(el, nextTyped(el, sofar, ch));
       el.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch, inputType: "insertText" }));
       el.dispatchEvent(new KeyboardEvent("keyup", at));
     }
@@ -1594,6 +1596,35 @@
   /** The fields a `maxlength` or `minlength` holds, as the HTML standard lists them. */
   const LENGTH_TYPES = new Set(["text", "search", "url", "tel", "email", "password"]);
 
+  /** The fields whose value the browser cleans of line breaks and nothing else: what they hold plus a key is what was typed. */
+  const APPEND_TYPES = new Set(["text", "search", "tel", "password"]);
+
+  /**
+   * What [el] is set to at the next key of a typing, [sofar] being all typed so far and [ch] that key. A text field or a textarea
+   * holds what it has plus the key, so a page that rewrote it as it went (capitals, spaces in a card number) keeps its rewrite.
+   * Any other field cleans each value it is given: a number or a date reads a part typed on the way ("1.", "-") as empty, and an
+   * email or a web address drops a space at its end, which the next key would then leave out of the middle ("ana lee" as
+   * "analee"). A person's own typing lives in the field's edit box, which no script reaches, so such a field gets all that's
+   * typed so far, and the whole of it at the last key.
+   */
+  function nextTyped(el, sofar, ch) {
+    return el.tagName === "TEXTAREA" || APPEND_TYPES.has(el.type) ? el.value + ch : sofar;
+  }
+
+  /** [text] as the keys a person presses for it: a line break is one Enter, whether it's written CR LF, CR or LF. */
+  function keysOf(text) {
+    return text.replace(/\r\n?/g, "\n");
+  }
+
+  /**
+   * Whether typing [text] into [el] key by key ends where one set of the whole of it would, as the browser cleans each, on a
+   * field of the same kind that isn't on the page. Where it wouldn't, what the keys leave isn't the text the person approved
+   * (a character lost on the way), and nothing is typed.
+   */
+  function typesWhole(el, text) {
+    return stepValue(el, text, true) === stepValue(el, text, false);
+  }
+
   /**
    * Whether [f]'s value is within its `maxlength` and `minlength`. The browser checks those only on a value a person typed
    * (`tooLong`, `tooShort`), never on one a script set, so `validity` passes a value set by a fill that a person couldn't
@@ -1625,7 +1656,11 @@
       return probe.value;
     }
     setter.call(probe, "");
-    for (const ch of text) setter.call(probe, probe.value + ch);
+    let sofar = "";
+    for (const ch of keysOf(text)) {
+      sofar += ch;
+      setter.call(probe, nextTyped(probe, sofar, ch));
+    }
     return probe.value;
   }
 
@@ -1697,10 +1732,21 @@
           const text = String(a.value).replace(/[\r\n]+$/, "");
           if (/[\r\n]/.test(text)) return { ok: false, code: "bad_step" };
           if (enterPays(el, true)) return { ok: false, code: "payment_step" };
+          // Typed key by key, the field must end with the text approved, as one set of it would leave it; else nothing is typed.
+          if (!typesWhole(el, text)) return { ok: false, code: "bad_step" };
           typeInto(el, text);
+          // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
+          // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as the
+          // text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
+          if (el.form && !passesValidation(el.form, defaultButton(el.form), null)) {
+            TYPED.set(el, stepValue(el, text, true));
+            return { ok: false, code: "form_invalid" };
+          }
           enter(el);
-        } else if (a.keys === true) typeInto(el, String(a.value));
-        else setValue(el, String(a.value));
+        } else if (a.keys === true) {
+          if (!typesWhole(el, String(a.value))) return { ok: false, code: "bad_step" };
+          typeInto(el, String(a.value));
+        } else setValue(el, String(a.value));
         // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
         // the taf's (`actPinsHold`, `typedByTaf`).
         TYPED.set(el, typedEnter(el, a) ? stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true) : stepValue(el, String(a.value), a.keys === true));

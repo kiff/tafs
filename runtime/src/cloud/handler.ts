@@ -6,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -205,6 +205,9 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
+ *   GET  /v1/me/voice                   whether Talk is on for this person, with consent A's words (voice.ts, docs/voice.md)
+ *   POST /v1/me/voice/consent           {version, sha256}: they give consent A; DELETE withdraws it and ends an open call
+ *   POST /v1/me/voice/end               ends the person's own open call, whatever the relay heard: {ended}
  *   POST /v1/me/data-export             "Download my data": starts the person's zip, built after the answer (data-export-job.ts)
  *   GET  /v1/me/data-export             its status, and when ready a minute's link that only the person's session gets
  *   GET  /v1/me/welcome                 whether this person has seen the first-run welcome; POST records that they have (welcome.ts)
@@ -1964,6 +1967,8 @@ async function voiced<T>(f: () => Promise<T>): Promise<T> {
 async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
   const now = deps.now?.() ?? new Date();
   const voice = voiceDeps(deps);
+  // The person's own routes take their session first, so a Chrome's is closed here as everywhere (404), voice on or off.
+  const mine = parts[1] === "me" ? await person(event, deps) : undefined;
   if (!voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
   if (parts[1] === "voice" && parts[2] === "redeem" && parts.length === 3 && method === "POST") {
     return voiced(() => redeemTicket(voice, bearer(event), parseBody(event), now));
@@ -1984,12 +1989,13 @@ async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], de
     if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session writes its turns", { code: "voice_call_scope" });
     return voiced<unknown>(() => writeCallTurns(event, me, call, voice, deps, now));
   }
-  if (parts[1] === "me" && parts[2] === "voice") {
-    const me = await person(event, deps);
+  if (mine && parts[2] === "voice") {
+    const me = mine;
     const lang = langOf(event);
     if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang, appOf(event));
     if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
     if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
+    if (parts.length === 4 && parts[3] === "end" && method === "POST") return endOwnVoiceCall(voice, me, now);
   }
   throw new HTTPError(404, "not found");
 }

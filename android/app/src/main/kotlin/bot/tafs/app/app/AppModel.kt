@@ -5548,12 +5548,13 @@ class AppModel(
     return true
   }
 
-  /** Unpairs a Chrome: planque deletes its key at once. It takes power away, so this phone's own signature is enough. */
   /**
    * Pins [chromeKey], the signing key the extension proved with the typed code, under the `chrome_id` planque confirmed it as
    * (sealed fill v2: the phone takes that Chrome's encryption key only under this key's signature). Nothing when planque sent no id.
    * The id is planque's word, and planque mints a new one for every confirm, a re-pairing's included: an id this phone already
    * pinned is never pinned over, and the pairing doesn't complete. A Chrome this pairing [replaces] is retired, so its pin goes.
+   * On that clash the phone leaves planque's record as it is: the id is the already-paired Chrome's, so removing it would unpair
+   * that Chrome too. planque then lists a confirm the phone refused, and the person sees the pairing didn't go through.
    */
   private fun pinChrome(chromeId: String, chromeKey: ByteArray, replaces: String?) {
     if (chromeId.isEmpty()) return
@@ -5568,6 +5569,7 @@ class AppModel(
   /** The signing key pinned for [chromeId] at its pairing, or null for a Chrome paired before the pin. */
   fun chromePin(chromeId: String): bot.tafs.app.kiff.ChromePins.Pin? = chromePins.pinned(chromeId)
 
+  /** Unpairs a Chrome: planque deletes its key at once. It takes power away, so this phone's own signature is enough. */
   suspend fun removeChrome(chrome: bot.tafs.app.kiff.Chrome) {
     try {
       chromeCall { planque.removeChrome(chrome.id) } ?: return
@@ -9595,10 +9597,11 @@ class AppModel(
       else try {
         cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
       } catch (e: CloudError) {
-        // A tap install tafs cloud now refuses unsigned (403 `signature_required`): what the version changes moved between the
-        // switch and the install, a Card revoked meanwhile, say. The fingerprint is asked once and the install sent once more,
+        // An install sent unsigned that tafs cloud refuses for its signature (403 `signature_required`): a tap whose change
+        // moved between the switch and the install (a Card revoked meanwhile, say), or a switch whose Card was confirmed already
+        // where tafs cloud's `…/live` finds no Card to go by. The approval key is asked once and the install sent once more,
         // signed; backed out, nothing more is sent. Never sent again unsigned, and any other refusal says so below.
-        if (!tapped || e.status != 403 || e.code != "signature_required" || generation != accountGeneration) throw e
+        if (e.status != 403 || e.code != "signature_required" || generation != accountGeneration) throw e
         signedLive()
       }
     } catch (e: SignerException) {

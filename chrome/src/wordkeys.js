@@ -915,6 +915,7 @@ export const HELD = Object.freeze({
     "approval",
     "billing",
     "buying",
+    "car",
     "card",
     "chrome_full",
     "commerce",
