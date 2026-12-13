@@ -2009,12 +2009,26 @@
     <string name="may_do_kind_guessed_why">KIFF to odhadol z názvu nástroja. Ak robí niečo iné, zmeňte to.</string>
     <string name="may_do_kind_irreversible">Nedá sa vrátiť</string>
     <string name="may_do_kind_irreversible_line">Zakaždým sa vás opýta, ak to neotvoríte na Card.</string>
+    <string name="may_do_kind_kept">KIFF vie, čo tento nástroj robí, preto jeho druh zostáva, ako je.</string>
     <string name="may_do_kind_known">známe</string>
     <string name="may_do_kind_known_why">Skontrolované KIFF pre %1$s. Môžete to sprísniť.</string>
     <string name="may_do_kind_open_on_card">Otvoriť na Card</string>
     <string name="may_do_kind_read">Číta</string>
     <string name="may_do_kind_read_rule">vždy povolené</string>
+    <string name="may_do_kind_say_reads">Len číta</string>
+    <string name="may_do_kind_tool_says">Ako ho opisuje %1$s</string>
+    <string name="may_do_kind_unknown">neznáme</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s nástroj, ktorý KIFF nepozná</item>
+        <item quantity="few">%1$s nástroje, ktoré KIFF nepozná</item>
+        <item quantity="many">%1$s nástrojov, ktoré KIFF nepozná</item>
+        <item quantity="other">%1$s nástrojov, ktoré KIFF nepozná</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$s ho označuje ako len na čítanie: ak len číta, môžete to uviesť.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta.</string>
     <string name="may_do_kind_you_changed">zmenené vami</string>
+    <string name="may_do_kind_you_said_reads">podľa vás len číta</string>
+    <string name="may_do_kind_you_say_reads">KIFF nepozná %1$s. Uvádzate, že len číta, takže pobeží bez otázky na vás, v limitoch tejto Card. Volanie, ktoré uvádza sumu, sa vás stále opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova.</string>
     <string name="may_do_one_approval">Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami.</string>
     <string name="may_do_unclear_step">Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás.</string>
     <string name="mission_log">Záznam</string>

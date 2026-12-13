@@ -25,12 +25,25 @@
   "may_do.kind.guessed_why": "KIFF tai atspėjo iš įrankio pavadinimo. Jei jis daro ką kita, pakeiskite.",
   "may_do.kind.irreversible": "Negalima atšaukti",
   "may_do.kind.irreversible_line": "Kaskart klausia jūsų, nebent atidarysite tai Card.",
+  "may_do.kind.kept": "KIFF žino, ką daro šis įrankis, todėl jo rūšis lieka tokia pati.",
   "may_do.kind.known": "žinoma",
   "may_do.kind.known_why": "KIFF patikrino {app}. Galite padaryti griežčiau.",
   "may_do.kind.open_on_card": "Atidaryti Card",
   "may_do.kind.read": "Skaito",
   "may_do.kind.read_rule": "visada leidžiama",
+  "may_do.kind.say_reads": "Tik skaito",
+  "may_do.kind.tool_says": "Kaip jį apibūdina {app}",
+  "may_do.kind.unknown": "nežinoma",
+  "may_do.kind.unknown_count": {
+    "one": "{count} įrankis, kurio KIFF nežino",
+    "few": "{count} įrankiai, kurių KIFF nežino",
+    "other": "{count} įrankių, kurių KIFF nežino"
+  },
+  "may_do.kind.unknown_why": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. {app} jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti.",
+  "may_do.kind.unknown_why_write": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.",
   "may_do.kind.you_changed": "pakeitėte jūs",
+  "may_do.kind.you_said_reads": "nurodėte, kad tik skaito",
+  "may_do.kind.you_say_reads": "KIFF nežino įrankio {tool}. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.",
   "may_do.one_approval": "Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.",
   "may_do.unclear_step": "Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro."
 }

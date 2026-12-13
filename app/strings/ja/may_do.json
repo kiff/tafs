@@ -25,12 +25,23 @@
   "may_do.kind.guessed_why": "KIFFはツール名からこれを推測しました。実際の動作が違う場合は変更してください。",
   "may_do.kind.irreversible": "元に戻せない",
   "may_do.kind.irreversible_line": "Cardで開かない限り、毎回確認します。",
+  "may_do.kind.kept": "KIFFはこのツールの動作を把握しているため、種類はそのままです。",
   "may_do.kind.known": "確認済み",
   "may_do.kind.known_why": "KIFFが{app}について確認済みです。より厳しくできます。",
   "may_do.kind.open_on_card": "Cardで開く",
   "may_do.kind.read": "読み取り",
   "may_do.kind.read_rule": "常に許可",
+  "may_do.kind.say_reads": "読み取りのみ",
+  "may_do.kind.tool_says": "{app}による説明",
+  "may_do.kind.unknown": "不明",
+  "may_do.kind.unknown_count": {
+    "other": "KIFFが把握していないツール{count}件"
+  },
+  "may_do.kind.unknown_why": "KIFFはこのツールの動作を把握していないため、毎回確認します。{app}では読み取り専用とされています。読み取りのみなら、そう指定できます。",
+  "may_do.kind.unknown_why_write": "KIFFはこのツールの動作を把握していないため、毎回確認します。",
   "may_do.kind.you_changed": "あなたが変更",
+  "may_do.kind.you_said_reads": "あなたが読み取りのみと指定",
+  "may_do.kind.you_say_reads": "KIFFは{tool}を把握していません。読み取りのみだと指定すると、このCardの上限の範囲内で、確認なしで実行されます。金額を含む呼び出しは引き続き確認します。これはこのCardだけに適用されます。Cardが変わると、もう一度確認します。",
   "may_do.one_approval": "承認は一度だけです。できることを変えたいときは、いつでもあなたの言葉でCoachに伝えてください。",
   "may_do.unclear_step": "ステップの結果を判断できないときは、あなたなしでは行いません。"
 }

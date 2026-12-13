@@ -1009,6 +1009,14 @@ An approval made on Needs you, the lock screen or the watch goes back to the cha
 
 Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). A row is ? guessed when KIFF's `kind_floor` is below the tool's class, ✓ known only when KIFF serves `kind_known: true`, and unmarked otherwise; a tap on a mark says why. Hands-out tools sit under their class until KIFF marks them. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.
 
+A tool KIFF doesn't know (`kind_known: false`, its class irreversible only because unknown is closed) has its own lines, in every app language (`app/strings/<lang>/may_do.json`), for whichever app draws it first:
+
+- **The mark:** "not known" (`may_do.kind.unknown`); the section's summary counts them (`may_do.kind.unknown_count`).
+- **A tap on the mark:** where KIFF serves `kind_floor: read` (its app marks it read-only, the grant opens it and the Card counts its calls), `may_do.kind.unknown_why` ends "if it only reads, you can say so", and the sheet offers "It only reads" (`may_do.kind.say_reads`). Anywhere else, `may_do.kind.unknown_why_write` says only that it asks each time, and nothing is offered.
+- **The app's own description** sits under "How {app} describes it" (`may_do.kind.tool_says`), drawn apart as the app's words.
+- **Picking "It only reads"** shows `may_do.kind.you_say_reads` before signing: it runs without asking within this Card's limits, a call that names an amount still asks, and a changed Card asks again. The row is then marked "you said it only reads" (`may_do.kind.you_said_reads`).
+- **If KIFF refuses the pick** because it knows the tool, the row says `may_do.kind.kept`.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering

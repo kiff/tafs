@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">KIFF-მა ეს ხელსაწყოს სახელით ივარაუდა. თუ სხვა რამეს აკეთებს, შეცვალეთ.</string>
     <string name="may_do_kind_irreversible">ვერ გაუქმდება</string>
     <string name="may_do_kind_irreversible_line">ყოველ ჯერზე გეკითხებათ, თუ Card-ზე არ გახსნით.</string>
+    <string name="may_do_kind_kept">KIFF-მა იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ მისი ტიპი უცვლელი რჩება.</string>
     <string name="may_do_kind_known">ცნობილი</string>
     <string name="may_do_kind_known_why">KIFF-მა შეამოწმა %1$s-ისთვის. შეგიძლიათ უფრო მკაცრი გახადოთ.</string>
     <string name="may_do_kind_open_on_card">Card-ზე გახსნა</string>
     <string name="may_do_kind_read">კითხულობს</string>
     <string name="may_do_kind_read_rule">ყოველთვის დაშვებულია</string>
+    <string name="may_do_kind_say_reads">მხოლოდ კითხულობს</string>
+    <string name="may_do_kind_tool_says">როგორ აღწერს მას %1$s</string>
+    <string name="may_do_kind_unknown">უცნობი</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s ხელსაწყო, რომელიც KIFF-მა არ იცის</item>
+        <item quantity="other">%1$s ხელსაწყო, რომელიც KIFF-მა არ იცის</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ. %1$s მას მხოლოდ წასაკითხად აღნიშნავს: თუ მხოლოდ კითხულობს, შეგიძლიათ ეს მიუთითოთ.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ.</string>
     <string name="may_do_kind_you_changed">თქვენ შეცვალეთ</string>
+    <string name="may_do_kind_you_said_reads">თქვენ თქვით, რომ მხოლოდ კითხულობს</string>
+    <string name="may_do_kind_you_say_reads">KIFF-მა არ იცის %1$s. თქვენ მიუთითებთ, რომ მხოლოდ კითხულობს, ამიტომ ის იმუშავებს თქვენი კითხვის გარეშე, ამ Card-ის ლიმიტებში. გამოძახება, რომელიც თანხას ასახელებს, მაინც გეკითხებათ. ეს მხოლოდ ამ Card-ზე ვრცელდება: თუ Card შეიცვლება, კვლავ გკითხავთ.</string>
     <string name="may_do_one_approval">ერთი დადასტურება. იმის შესაცვლელად, რისი გაკეთებაც შეუძლია, ნებისმიერ დროს უთხარით Coach-ს თქვენი სიტყვებით.</string>
     <string name="may_do_unclear_step">თუ ვერ ხვდება, რას გააკეთებს ნაბიჯი, თქვენ გარეშე არ აკეთებს.</string>
     <string name="mission_log">ჩანაწერი</string>

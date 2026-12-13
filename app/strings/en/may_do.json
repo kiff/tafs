@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF guessed this from the tool's name. If it does something else, change it.",
   "may_do.kind.irreversible": "Can't be undone",
   "may_do.kind.irreversible_line": "Asks you each time, unless you open it on the Card.",
+  "may_do.kind.kept": "KIFF knows what this tool does, so its kind stays as it is.",
   "may_do.kind.known": "known",
   "may_do.kind.known_why": "Checked by KIFF for {app}. You can make it stricter.",
   "may_do.kind.open_on_card": "Open on Card",
   "may_do.kind.read": "Reads",
   "may_do.kind.read_rule": "always allowed",
+  "may_do.kind.say_reads": "It only reads",
+  "may_do.kind.tool_says": "How {app} describes it",
+  "may_do.kind.unknown": "not known",
+  "may_do.kind.unknown_count": {
+    "one": "{count} tool KIFF doesn't know",
+    "other": "{count} tools KIFF doesn't know"
+  },
+  "may_do.kind.unknown_why": "KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.",
+  "may_do.kind.unknown_why_write": "KIFF doesn't know what this tool does, so it asks you each time.",
   "may_do.kind.you_changed": "you changed it",
+  "may_do.kind.you_said_reads": "you said it only reads",
+  "may_do.kind.you_say_reads": "KIFF doesn't know {tool}. You're saying it only reads, so it will run without asking you, within this Card's limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you'll be asked again.",
   "may_do.one_approval": "One approval. To change what it may do, tell Coach in your own words, any time.",
   "may_do.unclear_step": "If it can't tell what a step would do, it doesn't do it without you."
 }

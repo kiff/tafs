@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF hat das aus dem Namen des Tools vermutet. Wenn es etwas anderes tut, ändere es.",
   "may_do.kind.irreversible": "Nicht rückgängig zu machen",
   "may_do.kind.irreversible_line": "Fragt dich jedes Mal, außer du öffnest es auf der Card.",
+  "may_do.kind.kept": "KIFF weiß, was dieses Tool tut, deshalb bleibt seine Art, wie sie ist.",
   "may_do.kind.known": "bekannt",
   "may_do.kind.known_why": "Von KIFF für {app} geprüft. Du kannst es strenger machen.",
   "may_do.kind.open_on_card": "Auf der Card öffnen",
   "may_do.kind.read": "Liest",
   "may_do.kind.read_rule": "immer erlaubt",
+  "may_do.kind.say_reads": "Es liest nur",
+  "may_do.kind.tool_says": "So beschreibt {app} es",
+  "may_do.kind.unknown": "unbekannt",
+  "may_do.kind.unknown_count": {
+    "one": "{count} Tool, das KIFF nicht kennt",
+    "other": "{count} Tools, die KIFF nicht kennt"
+  },
+  "may_do.kind.unknown_why": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal. {app} kennzeichnet es als schreibgeschützt: Wenn es nur liest, kannst du das angeben.",
+  "may_do.kind.unknown_why_write": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal.",
   "may_do.kind.you_changed": "von dir geändert",
+  "may_do.kind.you_said_reads": "laut dir nur lesend",
+  "may_do.kind.you_say_reads": "KIFF kennt {tool} nicht. Du gibst an, dass es nur liest, also läuft es ohne Rückfrage, innerhalb der Limits dieser Card. Ein Aufruf, der einen Betrag nennt, fragt dich weiterhin. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt.",
   "may_do.one_approval": "Eine Zustimmung. Um zu ändern, was er tun darf, sag es Coach jederzeit in deinen eigenen Worten.",
   "may_do.unclear_step": "Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht ohne dich."
 }

@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF e supozoi këtë nga emri i mjetit. Nëse bën diçka tjetër, ndryshojeni.",
   "may_do.kind.irreversible": "Nuk mund të zhbëhet",
   "may_do.kind.irreversible_line": "Ju pyet çdo herë, përveç nëse e hapni në Card.",
+  "may_do.kind.kept": "KIFF e di çfarë bën ky mjet, prandaj lloji i tij mbetet siç është.",
   "may_do.kind.known": "e njohur",
   "may_do.kind.known_why": "Kontrolluar nga KIFF për {app}. Mund ta bëni më të rreptë.",
   "may_do.kind.open_on_card": "Hape në Card",
   "may_do.kind.read": "Lexon",
   "may_do.kind.read_rule": "gjithmonë e lejuar",
+  "may_do.kind.say_reads": "Vetëm lexon",
+  "may_do.kind.tool_says": "Si e përshkruan {app}",
+  "may_do.kind.unknown": "e panjohur",
+  "may_do.kind.unknown_count": {
+    "one": "{count} mjet që KIFF nuk e njeh",
+    "other": "{count} mjete që KIFF nuk i njeh"
+  },
+  "may_do.kind.unknown_why": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë. {app} e shënon si vetëm për lexim: nëse vetëm lexon, mund ta thoni.",
+  "may_do.kind.unknown_why_write": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë.",
   "may_do.kind.you_changed": "e ndryshuat ju",
+  "may_do.kind.you_said_reads": "thatë se vetëm lexon",
+  "may_do.kind.you_say_reads": "KIFF nuk e njeh {tool}. Ju thoni se vetëm lexon, prandaj do të punojë pa ju pyetur, brenda kufijve të këtij Card. Një thirrje që përmend një shumë ju pyet përsëri. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t'ju pyesë përsëri.",
   "may_do.one_approval": "Një miratim i vetëm. Për të ndryshuar se çfarë mund të bëjë, ia thoni Coach me fjalët tuaja, në çdo kohë.",
   "may_do.unclear_step": "Nëse nuk e kupton se çfarë do të bënte një hap, nuk e bën pa ju."
 }

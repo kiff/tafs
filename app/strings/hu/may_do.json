@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "A KIFF ezt az eszköz nevéből becsülte meg. Ha mást csinál, módosítsd.",
   "may_do.kind.irreversible": "Nem vonható vissza",
   "may_do.kind.irreversible_line": "Minden alkalommal megkérdez, hacsak meg nem nyitod a Cardon.",
+  "may_do.kind.kept": "A KIFF tudja, mit csinál ez az eszköz, ezért a típusa marad, ahogy van.",
   "may_do.kind.known": "ismert",
   "may_do.kind.known_why": "A KIFF ellenőrizte a(z) {app} esetében. Szigorúbbá teheted.",
   "may_do.kind.open_on_card": "Megnyitás a Cardon",
   "may_do.kind.read": "Olvas",
   "may_do.kind.read_rule": "mindig engedélyezett",
+  "may_do.kind.say_reads": "Csak olvas",
+  "may_do.kind.tool_says": "Így írja le a(z) {app}",
+  "may_do.kind.unknown": "ismeretlen",
+  "may_do.kind.unknown_count": {
+    "one": "{count} eszköz, amelyet a KIFF nem ismer",
+    "other": "{count} eszköz, amelyet a KIFF nem ismer"
+  },
+  "may_do.kind.unknown_why": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez. A(z) {app} csak olvashatóként jelöli: ha csak olvas, ezt megadhatod.",
+  "may_do.kind.unknown_why_write": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez.",
   "may_do.kind.you_changed": "te módosítottad",
+  "may_do.kind.you_said_reads": "szerinted csak olvas",
+  "may_do.kind.you_say_reads": "A KIFF nem ismeri ezt: {tool}. Azt adod meg, hogy csak olvas, így kérdezés nélkül fut, ennek a Cardnak a limitjein belül. Az összeget megnevező hívás továbbra is megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.",
   "may_do.one_approval": "Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.",
   "may_do.unclear_step": "Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled."
 }

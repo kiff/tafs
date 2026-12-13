@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF muny guralyň adyndan çaklady. Başga zat edýän bolsa, üýtgediň.",
   "may_do.kind.irreversible": "Yzyna gaýtaryp bolmaýar",
   "may_do.kind.irreversible_line": "Card-da açmasaňyz, her gezek sizden soraýar.",
+  "may_do.kind.kept": "KIFF bu guralyň näme edýänini bilýär, şonuň üçin onuň görnüşi şol bolşy ýaly galýar.",
   "may_do.kind.known": "belli",
   "may_do.kind.known_why": "KIFF {app} üçin barlady. Has berk edip bilersiňiz.",
   "may_do.kind.open_on_card": "Card-da aç",
   "may_do.kind.read": "Okaýar",
   "may_do.kind.read_rule": "elmydama rugsat",
+  "may_do.kind.say_reads": "Diňe okaýar",
+  "may_do.kind.tool_says": "{app} ony nähili beýan edýär",
+  "may_do.kind.unknown": "näbelli",
+  "may_do.kind.unknown_count": {
+    "one": "KIFF-iň tanamaýan {count} guraly",
+    "other": "KIFF-iň tanamaýan {count} guraly"
+  },
+  "may_do.kind.unknown_why": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. {app} ony diňe okalýan diýip belleýär: diňe okaýan bolsa, muny görkezip bilersiňiz.",
+  "may_do.kind.unknown_why_write": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar.",
   "may_do.kind.you_changed": "siz üýtgetdiňiz",
+  "may_do.kind.you_said_reads": "diňe okaýar diýdiňiz",
+  "may_do.kind.you_say_reads": "KIFF {tool} guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz, şonuň üçin ol bu Card-yň çäkleriniň içinde sizden soramazdan işlär. Mukdar görkezýän çagyryş henizem sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.",
   "may_do.one_approval": "Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.",
   "may_do.unclear_step": "Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär."
 }

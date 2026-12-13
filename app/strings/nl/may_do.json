@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF heeft dit geraden uit de naam van de tool. Doet hij iets anders, wijzig het dan.",
   "may_do.kind.irreversible": "Niet ongedaan te maken",
   "may_do.kind.irreversible_line": "Vraagt het je elke keer, tenzij je het op de Card opent.",
+  "may_do.kind.kept": "KIFF weet wat deze tool doet, dus blijft zijn soort zoals hij is.",
   "may_do.kind.known": "bekend",
   "may_do.kind.known_why": "Door KIFF gecontroleerd voor {app}. Je kunt het strenger maken.",
   "may_do.kind.open_on_card": "Openen op de Card",
   "may_do.kind.read": "Leest",
   "may_do.kind.read_rule": "altijd toegestaan",
+  "may_do.kind.say_reads": "Hij leest alleen",
+  "may_do.kind.tool_says": "Hoe {app} hem beschrijft",
+  "may_do.kind.unknown": "onbekend",
+  "may_do.kind.unknown_count": {
+    "one": "{count} tool die KIFF niet kent",
+    "other": "{count} tools die KIFF niet kent"
+  },
+  "may_do.kind.unknown_why": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. {app} markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven.",
+  "may_do.kind.unknown_why_write": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer.",
   "may_do.kind.you_changed": "door jou gewijzigd",
+  "may_do.kind.you_said_reads": "volgens jou leest hij alleen",
+  "may_do.kind.you_say_reads": "KIFF kent {tool} niet. Je geeft aan dat hij alleen leest, dus draait hij zonder het je te vragen, binnen de limieten van deze Card. Een aanroep die een bedrag noemt, vraagt het je nog steeds. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd.",
   "may_do.one_approval": "Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt.",
   "may_do.unclear_step": "Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou."
 }

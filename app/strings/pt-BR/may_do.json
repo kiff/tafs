@@ -10,8 +10,13 @@
   "may_do.kind.delete_line": "Fechado até você abrir no Card.",
   "may_do.kind.guessed_why": "O KIFF presumiu isso pelo nome da ferramenta. Se fizer outra coisa, mude.",
   "may_do.kind.irreversible_line": "Pergunta a você toda vez, a menos que você abra no Card.",
+  "may_do.kind.kept": "O KIFF sabe o que esta ferramenta faz, então o tipo dela fica como está.",
   "may_do.kind.known_why": "Verificado pelo KIFF para {app}. Você pode deixar mais restrito.",
+  "may_do.kind.unknown_why": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. {app} a marca como somente leitura: se ela só lê, você pode dizer isso.",
+  "may_do.kind.unknown_why_write": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez.",
   "may_do.kind.you_changed": "alterado por você",
+  "may_do.kind.you_said_reads": "você disse que só lê",
+  "may_do.kind.you_say_reads": "O KIFF não conhece {tool}. Você está dizendo que ela só lê, então ela vai rodar sem perguntar a você, dentro dos limites deste Card. Uma chamada que cite um valor ainda pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo.",
   "may_do.one_approval": "Uma única aprovação. Para mudar o que ele pode fazer, diga ao Coach com suas palavras, quando quiser.",
   "may_do.unclear_step": "Se não conseguir saber o que uma etapa faria, não a faz sem você."
 }

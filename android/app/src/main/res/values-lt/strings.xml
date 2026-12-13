@@ -2009,12 +2009,26 @@
     <string name="may_do_kind_guessed_why">KIFF tai atspėjo iš įrankio pavadinimo. Jei jis daro ką kita, pakeiskite.</string>
     <string name="may_do_kind_irreversible">Negalima atšaukti</string>
     <string name="may_do_kind_irreversible_line">Kaskart klausia jūsų, nebent atidarysite tai Card.</string>
+    <string name="may_do_kind_kept">KIFF žino, ką daro šis įrankis, todėl jo rūšis lieka tokia pati.</string>
     <string name="may_do_kind_known">žinoma</string>
     <string name="may_do_kind_known_why">KIFF patikrino %1$s. Galite padaryti griežčiau.</string>
     <string name="may_do_kind_open_on_card">Atidaryti Card</string>
     <string name="may_do_kind_read">Skaito</string>
     <string name="may_do_kind_read_rule">visada leidžiama</string>
+    <string name="may_do_kind_say_reads">Tik skaito</string>
+    <string name="may_do_kind_tool_says">Kaip jį apibūdina %1$s</string>
+    <string name="may_do_kind_unknown">nežinoma</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s įrankis, kurio KIFF nežino</item>
+        <item quantity="few">%1$s įrankiai, kurių KIFF nežino</item>
+        <item quantity="many">%1$s įrankių, kurių KIFF nežino</item>
+        <item quantity="other">%1$s įrankių, kurių KIFF nežino</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$s jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.</string>
     <string name="may_do_kind_you_changed">pakeitėte jūs</string>
+    <string name="may_do_kind_you_said_reads">nurodėte, kad tik skaito</string>
+    <string name="may_do_kind_you_say_reads">KIFF nežino įrankio %1$s. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.</string>
     <string name="may_do_one_approval">Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.</string>
     <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>

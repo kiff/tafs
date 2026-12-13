@@ -25,12 +25,23 @@
   "may_do.kind.guessed_why": "KIFF ຄາດເດົາຈາກຊື່ຂອງເຄື່ອງມື. ຖ້າມັນເຮັດຢ່າງອື່ນ, ໃຫ້ປ່ຽນ.",
   "may_do.kind.irreversible": "ຍົກເລີກຄືນບໍ່ໄດ້",
   "may_do.kind.irreversible_line": "ຖາມທ່ານທຸກຄັ້ງ ເວັ້ນແຕ່ທ່ານເປີດມັນຢູ່ Card.",
+  "may_do.kind.kept": "KIFF ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ປະເພດຂອງມັນຈຶ່ງຄືເກົ່າ.",
   "may_do.kind.known": "ຮູ້ແນ່ນອນ",
   "may_do.kind.known_why": "KIFF ກວດສອບແລ້ວສຳລັບ {app}. ທ່ານສາມາດເຮັດໃຫ້ເຂັ້ມງວດຂຶ້ນໄດ້.",
   "may_do.kind.open_on_card": "ເປີດຢູ່ Card",
   "may_do.kind.read": "ອ່ານ",
   "may_do.kind.read_rule": "ອະນຸຍາດສະເໝີ",
+  "may_do.kind.say_reads": "ພຽງແຕ່ອ່ານ",
+  "may_do.kind.tool_says": "{app} ອະທິບາຍມັນແນວໃດ",
+  "may_do.kind.unknown": "ບໍ່ຮູ້ຈັກ",
+  "may_do.kind.unknown_count": {
+    "other": "ເຄື່ອງມື {count} ອັນທີ່ KIFF ບໍ່ຮູ້ຈັກ"
+  },
+  "may_do.kind.unknown_why": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ. {app} ໝາຍມັນວ່າອ່ານໄດ້ຢ່າງດຽວ: ຖ້າມັນພຽງແຕ່ອ່ານ, ທ່ານບອກໄດ້.",
+  "may_do.kind.unknown_why_write": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ.",
   "may_do.kind.you_changed": "ທ່ານປ່ຽນ",
+  "may_do.kind.you_said_reads": "ທ່ານບອກວ່າພຽງແຕ່ອ່ານ",
+  "may_do.kind.you_say_reads": "KIFF ບໍ່ຮູ້ຈັກ {tool}. ທ່ານບອກວ່າມັນພຽງແຕ່ອ່ານ ຈຶ່ງຈະເຮັດວຽກໂດຍບໍ່ຖາມທ່ານ ພາຍໃນຂີດຈຳກັດຂອງ Card ນີ້. ການໂທທີ່ລະບຸຈຳນວນເງິນຍັງຖາມທ່ານຢູ່. ອັນນີ້ໃຊ້ສະເພາະ Card ນີ້: ຖ້າ Card ປ່ຽນ, ຈະຖາມທ່ານອີກ.",
   "may_do.one_approval": "ການອະນຸມັດດຽວ. ເພື່ອປ່ຽນສິ່ງທີ່ມັນເຮັດໄດ້, ບອກ Coach ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ ໄດ້ທຸກເວລາ.",
   "may_do.unclear_step": "ຖ້າບອກບໍ່ໄດ້ວ່າຂັ້ນຕອນໃດຈະເຮັດຫຍັງ, ມັນຈະບໍ່ເຮັດໂດຍບໍ່ມີທ່ານ."
 }

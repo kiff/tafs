@@ -25,12 +25,26 @@
   "may_do.kind.guessed_why": "KIFF odgadł to z nazwy narzędzia. Jeśli robi coś innego, zmień to.",
   "may_do.kind.irreversible": "Nie da się cofnąć",
   "may_do.kind.irreversible_line": "Pyta Cię za każdym razem, chyba że otworzysz to na Card.",
+  "may_do.kind.kept": "KIFF wie, co robi to narzędzie, więc jego rodzaj zostaje bez zmian.",
   "may_do.kind.known": "znane",
   "may_do.kind.known_why": "Sprawdzone przez KIFF dla {app}. Możesz to zaostrzyć.",
   "may_do.kind.open_on_card": "Otwórz na Card",
   "may_do.kind.read": "Odczytuje",
   "may_do.kind.read_rule": "zawsze dozwolone",
+  "may_do.kind.say_reads": "Tylko odczytuje",
+  "may_do.kind.tool_says": "Jak opisuje je {app}",
+  "may_do.kind.unknown": "nieznane",
+  "may_do.kind.unknown_count": {
+    "one": "{count} narzędzie, którego KIFF nie zna",
+    "few": "{count} narzędzia, których KIFF nie zna",
+    "many": "{count} narzędzi, których KIFF nie zna",
+    "other": "{count} narzędzia, których KIFF nie zna"
+  },
+  "may_do.kind.unknown_why": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem. {app} oznacza je jako tylko do odczytu: jeśli tylko odczytuje, możesz to wskazać.",
+  "may_do.kind.unknown_why_write": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem.",
   "may_do.kind.you_changed": "zmienione przez Ciebie",
+  "may_do.kind.you_said_reads": "według Ciebie tylko odczytuje",
+  "may_do.kind.you_say_reads": "KIFF nie zna {tool}. Wskazujesz, że tylko odczytuje, więc będzie działać bez pytania Cię, w limitach tej Card. Wywołanie, które podaje kwotę, nadal Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie.",
   "may_do.one_approval": "Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.",
   "may_do.unclear_step": "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie."
 }

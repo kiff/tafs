@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF lo ha supuesto por el nombre de la herramienta. Si hace otra cosa, cámbialo.",
   "may_do.kind.irreversible": "No se puede deshacer",
   "may_do.kind.irreversible_line": "Te pregunta cada vez, salvo que lo abras en la Card.",
+  "may_do.kind.kept": "KIFF sabe qué hace esta herramienta, así que su tipo se queda como está.",
   "may_do.kind.known": "conocido",
   "may_do.kind.known_why": "Revisado por KIFF para {app}. Puedes hacerlo más estricto.",
   "may_do.kind.open_on_card": "Abrir en la Card",
   "may_do.kind.read": "Lee",
   "may_do.kind.read_rule": "siempre permitido",
+  "may_do.kind.say_reads": "Solo lee",
+  "may_do.kind.tool_says": "Cómo la describe {app}",
+  "may_do.kind.unknown": "desconocido",
+  "may_do.kind.unknown_count": {
+    "one": "{count} herramienta que KIFF no conoce",
+    "other": "{count} herramientas que KIFF no conoce"
+  },
+  "may_do.kind.unknown_why": "KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. {app} la marca como de solo lectura: si solo lee, puedes indicarlo.",
+  "may_do.kind.unknown_why_write": "KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez.",
   "may_do.kind.you_changed": "lo cambiaste tú",
+  "may_do.kind.you_said_reads": "dijiste que solo lee",
+  "may_do.kind.you_say_reads": "KIFF no conoce {tool}. Indicas que solo lee, así que se ejecutará sin preguntarte, dentro de los límites de esta Card. Una llamada que indique un importe te sigue preguntando. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar.",
   "may_do.one_approval": "Una sola aprobación. Para cambiar lo que puede hacer, díselo a Coach con tus palabras, cuando quieras.",
   "may_do.unclear_step": "Si no sabe qué haría un paso, no lo hace sin ti."
 }

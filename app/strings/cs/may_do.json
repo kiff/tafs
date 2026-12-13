@@ -25,12 +25,25 @@
   "may_do.kind.guessed_why": "KIFF to odhadl z názvu nástroje. Pokud dělá něco jiného, změňte to.",
   "may_do.kind.irreversible": "Nelze vrátit",
   "may_do.kind.irreversible_line": "Pokaždé se vás zeptá, pokud to neotevřete na Cardu.",
+  "may_do.kind.kept": "KIFF ví, co tento nástroj dělá, a proto jeho druh zůstává, jak je.",
   "may_do.kind.known": "známé",
   "may_do.kind.known_why": "Zkontrolováno KIFF pro {app}. Můžete to zpřísnit.",
   "may_do.kind.open_on_card": "Otevřít na Cardu",
   "may_do.kind.read": "Čte",
   "may_do.kind.read_rule": "vždy povoleno",
+  "may_do.kind.say_reads": "Jen čte",
+  "may_do.kind.tool_says": "Jak ho popisuje {app}",
+  "may_do.kind.unknown": "neznámé",
+  "may_do.kind.unknown_count": {
+    "one": "{count} nástroj, který KIFF nezná",
+    "few": "{count} nástroje, které KIFF nezná",
+    "other": "{count} nástrojů, které KIFF nezná"
+  },
+  "may_do.kind.unknown_why": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá. {app} ho označuje jako pouze ke čtení: pokud jen čte, můžete to uvést.",
+  "may_do.kind.unknown_why_write": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá.",
   "may_do.kind.you_changed": "změněno vámi",
+  "may_do.kind.you_said_reads": "podle vás jen čte",
+  "may_do.kind.you_say_reads": "KIFF nezná {tool}. Uvádíte, že jen čte, takže poběží bez dotazu na vás, v limitech tohoto Cardu. Volání, které uvádí částku, se vás stále zeptá. Platí to jen pro tento Card: když se Card změní, zeptá se vás znovu.",
   "may_do.one_approval": "Jedno schválení. Chcete-li změnit, co smí dělat, řekněte to kdykoli Coachovi vlastními slovy.",
   "may_do.unclear_step": "Když nedokáže poznat, co by krok udělal, neudělá ho bez vás."
 }

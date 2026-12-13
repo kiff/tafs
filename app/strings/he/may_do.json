@@ -25,12 +25,25 @@
   "may_do.kind.guessed_why": "KIFF ניחש את זה לפי שם הכלי. אם הוא עושה משהו אחר, שנה את זה.",
   "may_do.kind.irreversible": "לא ניתן לבטל",
   "may_do.kind.irreversible_line": "שואל אותך בכל פעם, אלא אם תפתח את זה ב-Card.",
+  "may_do.kind.kept": "KIFF יודע מה הכלי הזה עושה, ולכן הסוג שלו נשאר כמו שהוא.",
   "may_do.kind.known": "ידוע",
   "may_do.kind.known_why": "KIFF בדק את זה עבור {app}. אפשר להחמיר.",
   "may_do.kind.open_on_card": "לפתוח ב-Card",
   "may_do.kind.read": "קורא",
   "may_do.kind.read_rule": "מותר תמיד",
+  "may_do.kind.say_reads": "הוא רק קורא",
+  "may_do.kind.tool_says": "איך ‏{app} מתאר אותו",
+  "may_do.kind.unknown": "לא ידוע",
+  "may_do.kind.unknown_count": {
+    "one": "כלי אחד ש-KIFF לא מכיר",
+    "two": "{count} כלים ש-KIFF לא מכיר",
+    "other": "{count} כלים ש-KIFF לא מכיר"
+  },
+  "may_do.kind.unknown_why": "KIFF לא יודע מה הכלי הזה עושה, ולכן הוא שואל אותך בכל פעם. ‏{app} מסמן אותו לקריאה בלבד: אם הוא רק קורא, אפשר לומר זאת.",
+  "may_do.kind.unknown_why_write": "KIFF לא יודע מה הכלי הזה עושה, ולכן הוא שואל אותך בכל פעם.",
   "may_do.kind.you_changed": "שינית את זה",
+  "may_do.kind.you_said_reads": "אמרת שהוא רק קורא",
+  "may_do.kind.you_say_reads": "KIFF לא מכיר את ‏{tool}. אתה אומר שהוא רק קורא, ולכן הוא יפעל בלי לשאול אותך, בתוך המגבלות של ה-Card הזה. קריאה שמציינת סכום עדיין שואלת אותך. זה חל רק על ה-Card הזה: אם ה-Card ישתנה, תישאל שוב.",
   "may_do.one_approval": "אישור אחד. כדי לשנות מה הוא רשאי לעשות, אמור ל-Coach במילים שלך, בכל עת.",
   "may_do.unclear_step": "אם הוא לא יכול לדעת מה צעד יעשה, הוא לא עושה אותו בלעדיך."
 }

@@ -25,12 +25,23 @@
   "may_do.kind.guessed_why": "KIFF phỏng đoán điều này từ tên công cụ. Nếu nó làm việc khác, hãy đổi.",
   "may_do.kind.irreversible": "Không thể hoàn tác",
   "may_do.kind.irreversible_line": "Hỏi bạn mỗi lần, trừ khi bạn mở nó trên Card.",
+  "may_do.kind.kept": "KIFF biết công cụ này làm gì, nên loại của nó giữ nguyên.",
   "may_do.kind.known": "đã biết",
   "may_do.kind.known_why": "KIFF đã kiểm tra cho {app}. Bạn có thể đặt chặt hơn.",
   "may_do.kind.open_on_card": "Mở trên Card",
   "may_do.kind.read": "Đọc",
   "may_do.kind.read_rule": "luôn được phép",
+  "may_do.kind.say_reads": "Chỉ đọc",
+  "may_do.kind.tool_says": "Cách {app} mô tả nó",
+  "may_do.kind.unknown": "chưa biết",
+  "may_do.kind.unknown_count": {
+    "other": "{count} công cụ KIFF chưa biết"
+  },
+  "may_do.kind.unknown_why": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. {app} đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy.",
+  "may_do.kind.unknown_why_write": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần.",
   "may_do.kind.you_changed": "bạn đã đổi",
+  "may_do.kind.you_said_reads": "bạn nói nó chỉ đọc",
+  "may_do.kind.you_say_reads": "KIFF không biết {tool}. Bạn nói nó chỉ đọc, nên nó sẽ chạy mà không hỏi bạn, trong giới hạn của Card này. Lượt gọi nào nêu một số tiền vẫn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại.",
   "may_do.one_approval": "Chỉ một lần phê duyệt. Để thay đổi những gì nó được làm, hãy nói với Coach bằng lời của bạn, bất cứ lúc nào.",
   "may_do.unclear_step": "Nếu không biết một bước sẽ làm gì, nó không làm bước đó khi chưa có bạn."
 }

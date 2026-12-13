@@ -25,12 +25,25 @@
   "may_do.kind.guessed_why": "KIFF a presupus asta după numele instrumentului. Dacă face altceva, schimbați-l.",
   "may_do.kind.irreversible": "Nu poate fi anulat",
   "may_do.kind.irreversible_line": "Vă întreabă de fiecare dată, dacă nu îl deschideți pe Card.",
+  "may_do.kind.kept": "KIFF știe ce face acest instrument, așa că tipul lui rămâne cum este.",
   "may_do.kind.known": "cunoscut",
   "may_do.kind.known_why": "Verificat de KIFF pentru {app}. Îl puteți face mai strict.",
   "may_do.kind.open_on_card": "Deschideți pe Card",
   "may_do.kind.read": "Citește",
   "may_do.kind.read_rule": "permis mereu",
+  "may_do.kind.say_reads": "Doar citește",
+  "may_do.kind.tool_says": "Cum îl descrie {app}",
+  "may_do.kind.unknown": "necunoscut",
+  "may_do.kind.unknown_count": {
+    "one": "{count} instrument pe care KIFF nu îl cunoaște",
+    "few": "{count} instrumente pe care KIFF nu le cunoaște",
+    "other": "{count} de instrumente pe care KIFF nu le cunoaște"
+  },
+  "may_do.kind.unknown_why": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată. {app} îl marchează ca doar pentru citire: dacă doar citește, puteți spune asta.",
+  "may_do.kind.unknown_why_write": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată.",
   "may_do.kind.you_changed": "schimbat de dvs.",
+  "may_do.kind.you_said_reads": "ați spus că doar citește",
+  "may_do.kind.you_say_reads": "KIFF nu cunoaște {tool}. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, veți fi întrebat din nou.",
   "may_do.one_approval": "O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.",
   "may_do.unclear_step": "Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră."
 }

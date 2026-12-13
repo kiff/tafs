@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF bunu aracın adından tahmin etti. Başka bir şey yapıyorsa değiştirin.",
   "may_do.kind.irreversible": "Geri alınamaz",
   "may_do.kind.irreversible_line": "Card'da açmadığınız sürece her seferinde size sorar.",
+  "may_do.kind.kept": "KIFF bu aracın ne yaptığını biliyor, bu yüzden türü olduğu gibi kalır.",
   "may_do.kind.known": "bilinen",
   "may_do.kind.known_why": "KIFF tarafından {app} için kontrol edildi. Daha sıkı yapabilirsiniz.",
   "may_do.kind.open_on_card": "Card'da aç",
   "may_do.kind.read": "Okur",
   "may_do.kind.read_rule": "her zaman izinli",
+  "may_do.kind.say_reads": "Yalnızca okur",
+  "may_do.kind.tool_says": "{app} onu nasıl tanımlıyor",
+  "may_do.kind.unknown": "bilinmiyor",
+  "may_do.kind.unknown_count": {
+    "one": "KIFF'in bilmediği {count} araç",
+    "other": "KIFF'in bilmediği {count} araç"
+  },
+  "may_do.kind.unknown_why": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. {app} onu salt okunur olarak işaretliyor: yalnızca okuyorsa bunu belirtebilirsiniz.",
+  "may_do.kind.unknown_why_write": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar.",
   "may_do.kind.you_changed": "siz değiştirdiniz",
+  "may_do.kind.you_said_reads": "yalnızca okuduğunu belirttiniz",
+  "may_do.kind.you_say_reads": "KIFF {tool} aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz, bu yüzden bu Card'ın sınırları içinde size sormadan çalışır. Bir tutar belirten çağrı yine size sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.",
   "may_do.one_approval": "Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach'a kendi sözlerinizle söyleyin.",
   "may_do.unclear_step": "Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz."
 }

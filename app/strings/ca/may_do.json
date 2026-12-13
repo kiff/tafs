@@ -25,12 +25,24 @@
   "may_do.kind.guessed_why": "KIFF ho ha suposat pel nom de l'eina. Si fa una altra cosa, canvia-ho.",
   "may_do.kind.irreversible": "No es pot desfer",
   "may_do.kind.irreversible_line": "Et pregunta cada vegada, tret que l'obris al Card.",
+  "may_do.kind.kept": "KIFF sap què fa aquesta eina, així que el seu tipus es queda com està.",
   "may_do.kind.known": "conegut",
   "may_do.kind.known_why": "Revisat per KIFF per a {app}. Pots fer-ho més estricte.",
   "may_do.kind.open_on_card": "Obre al Card",
   "may_do.kind.read": "Llegeix",
   "may_do.kind.read_rule": "sempre permès",
+  "may_do.kind.say_reads": "Només llegeix",
+  "may_do.kind.tool_says": "Com la descriu {app}",
+  "may_do.kind.unknown": "desconegut",
+  "may_do.kind.unknown_count": {
+    "one": "{count} eina que KIFF no coneix",
+    "other": "{count} eines que KIFF no coneix"
+  },
+  "may_do.kind.unknown_why": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada. {app} la marca com a només de lectura: si només llegeix, pots indicar-ho.",
+  "may_do.kind.unknown_why_write": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada.",
   "may_do.kind.you_changed": "canviat per tu",
+  "may_do.kind.you_said_reads": "has dit que només llegeix",
+  "may_do.kind.you_say_reads": "KIFF no coneix {tool}. Indiques que només llegeix, així que funcionarà sense preguntar-te, dins dels límits d'aquest Card. Una crida que indiqui un import et continua preguntant. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar.",
   "may_do.one_approval": "Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.",
   "may_do.unclear_step": "Si no pot saber què faria un pas, no el fa sense tu."
 }

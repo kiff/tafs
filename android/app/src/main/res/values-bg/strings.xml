@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">KIFF предположи това от името на инструмента. Ако прави друго, сменете го.</string>
     <string name="may_do_kind_irreversible">Не може да бъде отменено</string>
     <string name="may_do_kind_irreversible_line">Пита ви всеки път, освен ако не го отворите в Card.</string>
+    <string name="may_do_kind_kept">KIFF знае какво прави този инструмент, затова видът му остава същият.</string>
     <string name="may_do_kind_known">известно</string>
     <string name="may_do_kind_known_why">Проверено от KIFF за %1$s. Можете да го направите по-строго.</string>
     <string name="may_do_kind_open_on_card">Отваряне в Card</string>
     <string name="may_do_kind_read">Чете</string>
     <string name="may_do_kind_read_rule">винаги разрешено</string>
+    <string name="may_do_kind_say_reads">Само чете</string>
+    <string name="may_do_kind_tool_says">Как го описва %1$s</string>
+    <string name="may_do_kind_unknown">неизвестно</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s инструмент, който KIFF не познава</item>
+        <item quantity="other">%1$s инструмента, които KIFF не познава</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF не знае какво прави този инструмент, затова ви пита всеки път. %1$s го отбелязва само за четене: ако само чете, можете да го посочите.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF не знае какво прави този инструмент, затова ви пита всеки път.</string>
     <string name="may_do_kind_you_changed">променено от вас</string>
+    <string name="may_do_kind_you_said_reads">според вас само чете</string>
+    <string name="may_do_kind_you_say_reads">KIFF не познава %1$s. Посочвате, че само чете, затова ще работи, без да ви пита, в лимитите на тази Card. Заявка, която посочва сума, пак ви пита. Това важи само за тази Card: ако Card се промени, ще ви попита отново.</string>
     <string name="may_do_one_approval">Едно одобрение. За да промените какво може да прави, кажете на Coach със свои думи, по всяко време.</string>
     <string name="may_do_unclear_step">Ако не може да разбере какво би направила една стъпка, не я прави без вас.</string>
     <string name="mission_log">Дневник</string>

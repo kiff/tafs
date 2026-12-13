@@ -1877,12 +1877,24 @@
     <string name="may_do_kind_guessed_why">KIFF l\'a deviné d\'après le nom de l\'outil. S\'il fait autre chose, changez-le.</string>
     <string name="may_do_kind_irreversible">Irréversible</string>
     <string name="may_do_kind_irreversible_line">Vous demande à chaque fois, sauf si vous l\'ouvrez sur la Card.</string>
+    <string name="may_do_kind_kept">KIFF sait ce que fait cet outil, son type reste donc tel quel.</string>
     <string name="may_do_kind_known">connu</string>
     <string name="may_do_kind_known_why">Vérifié par KIFF pour %1$s. Vous pouvez le rendre plus strict.</string>
     <string name="may_do_kind_open_on_card">Ouvrir sur la Card</string>
     <string name="may_do_kind_read">Lit</string>
     <string name="may_do_kind_read_rule">toujours permis</string>
+    <string name="may_do_kind_say_reads">Il ne fait que lire</string>
+    <string name="may_do_kind_tool_says">Comment %1$s le décrit</string>
+    <string name="may_do_kind_unknown">inconnu</string>
+    <plurals name="may_do_kind_unknown_count">
+        <item quantity="one">%1$s outil que KIFF ne connaît pas</item>
+        <item quantity="other">%1$s outils que KIFF ne connaît pas</item>
+    </plurals>
+    <string name="may_do_kind_unknown_why">KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois. %1$s le marque en lecture seule : s\'il ne fait que lire, vous pouvez l\'indiquer.</string>
+    <string name="may_do_kind_unknown_why_write">KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois.</string>
     <string name="may_do_kind_you_changed">changé par vous</string>
+    <string name="may_do_kind_you_said_reads">vous avez dit qu\'il ne fait que lire</string>
+    <string name="may_do_kind_you_say_reads">KIFF ne connaît pas %1$s. Vous indiquez qu\'il ne fait que lire, il s\'exécutera donc sans vous demander, dans les limites de cette Card. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera.</string>
     <string name="may_do_one_approval">Une seule approbation. Pour changer ce qu\'il peut faire, dites-le à Coach avec vos mots, à tout moment.</string>
     <string name="may_do_unclear_step">S\'il ne peut pas savoir ce que ferait une étape, il ne la fait pas sans vous.</string>
     <string name="mission_log">Historique</string>
