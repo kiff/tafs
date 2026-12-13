@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Mikrofon öçürildi · taf sizi eşitmeýär",
   "voice.call.no_plan": "Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.",
   "voice.call.note_label": "Sesiň belligi · taf-yňyza iberilmeýär",
+  "voice.call.only_output": "Häzirlikçe diňe {output} bar. Olary şu ýerde saýlamak üçin nauşnik ýa-da AirPods birikdiriň.",
   "voice.call.speaking": "Gürleýär…",
   "voice.call.still_there": "Entek şu ýerdemi?",
   "voice.call.tap_to_go_on": "Dowam etmek üçin basyň",

@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Микрофонът е изключен · taf не ви чува",
   "voice.call.no_plan": "Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs.",
   "voice.call.note_label": "Бележка на гласа · не се изпраща на вашия taf",
+  "voice.call.only_output": "Засега е налично само {output}. Свържете слушалки или AirPods, за да ги изберете тук.",
   "voice.call.speaking": "Говори…",
   "voice.call.still_there": "Още ли сте там?",
   "voice.call.tap_to_go_on": "Докоснете, за да продължите",

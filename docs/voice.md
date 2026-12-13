@@ -227,7 +227,9 @@ docs/watch-wear.md, "Talk from the wrist".
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
    from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
-   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
+   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message),
+   `403 car_locked` (a car call, `car: true`, from a phone the app doesn't report unlocked once since it connected to
+   the car, `car_unlocked: true`: one unlock per drive; `car_unlocked` without `car: true` is a 400) and
    `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. The body may carry the phone's
    `time_zone` (an IANA zone) and `locale`: a zone this runtime knows is the call's, else the device's `X-Time-Zone`,
@@ -336,9 +338,19 @@ speech model's languages, and the Speech to text locales):
    - **A warm nudge on silence.** A minute with nothing heard from the person (`TIMING.nudgeQuietMs`), and nothing held,
      sending or running, and the voice asks, in its own words and the person's language, whether they'd like to go on.
      30 s with no answer (`TIMING.nudgeWaitMs`) ends the call as `quiet`. Anything they say keeps it. Asked to stop
-     reminding them, the voice calls its fifth tool, `reminders_off`: no nudge comes again in the call, and only
+     reminding them, the voice calls its tool `reminders_off`: no nudge comes again in the call, and only
      3 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`); muted, those 3 minutes
      count from 5 minutes after the mute (`TIMING.mutedQuietMs`), as the nudge's wait does.
+   - **Hanging up by saying so.** When the person says they're done, in any words and any language, the voice says a short goodbye and calls `end_call`; the call ends `TIMING.goodbyeMs` (4 s) later,
+     as the hang-up does (`ended: hangup`, logged `end:goodbye`): a request still in its send window is cancelled at once,
+     and nothing held is sent. It's the voice's judgement of their words, never a word
+     list, and its prompt gives no example phrasings (`d-2026-12-05-no-intent-rules`); words inside a request for the taf
+     never end the call. Nothing held is sent, and a run at work goes on.
+   - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
+     `interrupt_response` is off): road noise, a passenger or the radio would. The voice reads the person: when they want it
+     to stop speaking or move on, it calls `skip` (a car call's tool only), which stops what it was saying
+     (`voice:skip`). The tool texts say only what each tool is for, with no words to match. The app's stop button is the sure path: a tap while the voice speaks stops it at once (`voice:stop_tap`). In the car it also cancels a send still in its window, but a run already at work goes on; a second tap, the voice quiet, stops the run. Off the road a tap quiets the voice too, then cancels the send in its window or stops the run, as before. A car call starts only from a
+     phone the app reports unlocked once since it connected to the car (`car_locked`).
    - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
      once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
      ends as `credits`.
@@ -375,7 +387,7 @@ speech model's languages, and the Speech to text locales):
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
    microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
-   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), the loudest sample
+   socket's sends and failed sends, whether voice processing is still on (`processed`: 1 on; 2 an iPad's own echo-cancelled input; 3 voice processing given up for the raw microphone, when the session also leaves the voice-call mode for the plain one, so an iPad plays on the media volume; 0 plain), the loudest sample
    (`peak`, 0 to 32768), and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the
    player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none,
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played

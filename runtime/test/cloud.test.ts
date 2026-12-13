@@ -5969,6 +5969,48 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "Install it from your device: this version asks for your screen lock. Nothing was installed." });
       expect(JSON.parse((await install(sig, "device")).body)).toMatchObject({ code: "critical_key_required" });
       expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!.live).toBe(false);
+      // A switch begun to it, with no Card to confirm: a refused install ends the switch at once, so the live version
+      // runs again rather than wait for a Cancel (13 Dec, KIFF support's desk). The refusal is logged with its code.
+      const logged: string[] = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => void logged.push(String(line)));
+      try {
+        w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00.000Z" });
+        const stuck = await install();
+        expect(stuck.statusCode).toBe(403);
+        expect(JSON.parse(stuck.body)).toMatchObject({ code: "signature_required", switch_ended: true });
+        expect(w.agents.switching.has(`t_acme|${RAE}`)).toBe(false);
+        expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.live).toBe(true);
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_install_refused"))
+          .toEqual([{ event: "version_install_refused", taf: RAE, n: 2, status: 403, code: "signature_required" }]);
+        // Refused unsigned, tafs cloud names the signing headers it did get, by name only, never a value: none here.
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_unsigned"))
+          .toEqual([{ event: "version_unsigned", taf: RAE, n: 2, headers_near: [] }]);
+        // One under another name is named, and its value never logged.
+        const misnamed = await install({ "x-kiff-device-signature-v2": "t=2026-11-29T08:00:30Z,v1=secretsig" });
+        expect(misnamed.statusCode).toBe(403);
+        const near = logged.filter((l) => l.includes("version_unsigned")).at(-1)!;
+        expect(JSON.parse(near).headers_near).toEqual(["x-kiff-device-signature-v2"]);
+        expect(logged.join("\n")).not.toContain("secretsig");
+        // Without a switch, the refusal is only logged, and answered as before.
+        const plain = await install(sig, "device");
+        expect(JSON.parse(plain.body)).toMatchObject({ code: "critical_key_required" });
+        expect(JSON.parse(plain.body).switch_ended).toBeUndefined();
+        // KIFF unreachable while a switch waits: not a refusal of the install, so the switch stays for a retry or Cancel.
+        w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00.000Z" });
+        const down = { ...depsOf(w), fetch: (async (url: string, init?: RequestInit) =>
+          String(url).endsWith("/v1/me/device-signature") ? new Response("bad gateway", { status: 502 })
+            : (depsOf(w).fetch as typeof fetch)(url, init)) as typeof fetch };
+        const unreached = await handle({ rawPath: `/v1/tafs/${RAE}/versions/2/live`, requestContext: { http: { method: "POST" } },
+          headers: { Authorization: "Bearer ana", ...sig } }, down);
+        expect(unreached.statusCode).not.toBe(403);
+        expect(unreached.statusCode).toBeGreaterThanOrEqual(500);
+        expect(JSON.parse(unreached.body).switch_ended).toBeUndefined();
+        expect(w.agents.switching.get(`t_acme|${RAE}`)).toMatchObject({ n: 2 });
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "switch_ended_on_refusal")).toHaveLength(1);
+        w.agents.switching.delete(`t_acme|${RAE}`);
+      } finally {
+        spy.mockRestore();
+      }
       // Signed by the person's approval key: live, and KIFF was asked about exactly this POST.
       expect(JSON.parse((await install(sig)).body)).toEqual({ live: 2 });
       expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/live` });
@@ -11774,6 +11816,35 @@ describe("a step a taf handed its owner", () => {
     expect(bare.body.your_steps[0].link).toBeUndefined();
     expect(bare.body.your_steps[0].words.open).toBeUndefined();
     if (home.body.needs_you) expect(home.body.needs_you.count).toBeGreaterThanOrEqual(1);
+  });
+
+  it("names the chat that asked only when it's the person's own chat with the taf, as a held call's: never another's, a door's or a schedule's", async () => {
+    const { w } = setUp();
+    const step = w.agents.runs.find((r) => r.id === "run_step")!;
+    const chat = { tenant: "t_acme", id: "sess_step", agent: RAE, kind: "chat" as const, started: ago(40), updated: ago(29), owner: "member:u_ana" };
+    w.agents.sessions.push(chat);
+    const stepOf = async (token = "ana") => (await call(w, "GET", "/v1/home", { token })).body.your_steps?.[0];
+    // A schedule's run: no member asked, so no chat to go back to.
+    expect((await stepOf()).session).toBeUndefined();
+    // The person's own chat with this taf: named.
+    step.requester = { kind: "member", id: "u_ana" };
+    expect(await stepOf()).toMatchObject({ run: "run_step", session: "sess_step" });
+    // Another member's run, in their chat: none, though the step is listed.
+    step.requester = { kind: "member", id: "u_vic" };
+    chat.owner = "member:u_vic";
+    const other = await stepOf();
+    expect(other.run).toBe("run_step");
+    expect(other.session).toBeUndefined();
+    // Asked by this person but in a chat that isn't theirs, or put away: none.
+    step.requester = { kind: "member", id: "u_ana" };
+    expect((await stepOf()).session).toBeUndefined();
+    chat.owner = "member:u_ana";
+    (chat as { archived?: boolean }).archived = true;
+    expect((await stepOf()).session).toBeUndefined();
+    // A door's run: none.
+    (chat as { archived?: boolean }).archived = false;
+    step.requester = { kind: "door", id: "d_1" } as never;
+    expect((await stepOf()).session).toBeUndefined();
   });
 
   it("is said to the phones that answer once when it starts waiting, and once more after a day; never before the tool is on", async () => {

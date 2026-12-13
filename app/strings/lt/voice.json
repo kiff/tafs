@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "Mikrofonas išjungtas · taf jūsų negirdi",
   "voice.call.no_plan": "Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.",
   "voice.call.note_label": "Balso pastaba · nesiunčiama jūsų taf",
+  "voice.call.only_output": "Kol kas yra tik {output}. Prijunkite ausines arba AirPods, kad galėtumėte jas pasirinkti čia.",
   "voice.call.speaking": "Kalba…",
   "voice.call.still_there": "Vis dar čia?",
   "voice.call.tap_to_go_on": "Palieskite, kad tęstumėte",

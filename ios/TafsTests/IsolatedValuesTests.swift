@@ -46,6 +46,8 @@ final class IsolatedValuesTests: XCTestCase {
         XCTAssertTrue(Eyebrow.ideographic("기억하는 것"))
         XCTAssertTrue(Eyebrow.ideographic("確認が必要"))
         XCTAssertTrue(Eyebrow.ideographic("内 TAFS"))
+        // Joined and stacked scripts break the same way: Devanagari, Bengali, Thai, Lao and Khmer, as every app's list.
+        for text in ["आपकी प्रतीक्षा", "অপেক্ষা করছে", "รอคุณอยู่", "ລໍຖ້າທ່ານ", "កំពុងរង់ចាំ"] { XCTAssertTrue(Eyebrow.ideographic(text), text) }
         // Arabic is formatted with Western digits and the Gregorian calendar: its figures read 0–9, as its
         // legal pages and its lines write them, and a date isn't the Hijri one. Any other language is its own code.
         let arabic = Words.locale(for: "ar")

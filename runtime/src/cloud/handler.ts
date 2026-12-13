@@ -1324,7 +1324,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
-    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
+    if ("car_unlocked" in body && (typeof body.car_unlocked !== "boolean" || body.car !== true)) throw new HTTPError(400, "car_unlocked is true or false, on a car call only");
+    return voiced(() => mintCall(voice, { me, taf: found, zone: callZone(body, event, me), coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true, carUnlocked: body.car_unlocked === true,
       bearer: bearer(event), app: appOf(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
   }
   const taf = await owned(me, parts[2] ?? "", deps);
@@ -3430,6 +3431,23 @@ function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): vo
 }
 
 /**
+ * An install the phone's signature didn't carry (versionSigned refused it): logged with its code, codes only, so the
+ * refusal is named in the log, and a switch to it with nothing confirmed ends at once, so the live version runs again.
+ * Left open, the switch held the taf stopped ("Installing version 12 · Your taf doesn't run until it's installed or you
+ * cancel", 13 Dec, KIFF support's desk) until someone pressed Cancel. A switch whose Card the owner confirmed isn't
+ * this one's to end: its Cancel ends it, as before. The refusal itself is answered as it was, with `switch_ended`.
+ */
+async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: number, sw: Switching | undefined, deps: Deps): Promise<never> {
+  const status = err instanceof HTTPError ? err.status : 0;
+  const code = err instanceof HTTPError ? (err.extra as { code?: unknown } | undefined)?.code : undefined;
+  console.log(JSON.stringify({ event: "version_install_refused", taf: taf.id, n, status, ...(typeof code === "string" ? { code } : {}) }));
+  if (!(err instanceof HTTPError) || status !== 403 || !sw || sw.n !== n || sw.draft) throw err;
+  const ended = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)).catch(() => false);
+  console.log(JSON.stringify({ event: "switch_ended_on_refusal", taf: taf.id, n, ended: ended === true }));
+  throw ended === true ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
+}
+
+/**
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
  * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
@@ -3452,7 +3470,12 @@ async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
-    if (process.env.TAFS_SIGNED_VERSION === "on") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    if (process.env.TAFS_SIGNED_VERSION === "on") {
+      // Names only, never a value: which signing headers arrived under another name, so a header lost on its way is seen.
+      const near = Object.keys(event.headers ?? {}).filter((k) => /signature|passkey|assertion/i.test(k)).map((k) => k.toLowerCase()).sort();
+      console.log(JSON.stringify({ event: "version_unsigned", taf: taf.id, n, headers_near: near }));
+      throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    }
     return log(false);
   }
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
@@ -7703,7 +7726,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
       // One with a door was signed already, by the approval key, with its door (doorPairChecked): its signature is used once.
-      if (!pair) await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
+      if (!pair) {
+        await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps)
+          .catch((err: unknown) => installRefused(err, me, taf, n, pending ? sw : undefined, deps));
+      }
     }
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in
@@ -12280,8 +12306,13 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
   const conns = stepping && deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []) : [];
-  const yourSteps = tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent)).map((s) => ({ ...s, taf: { id: t.id, name: t.name } }))))
-    .sort((a, b) => a.since.localeCompare(b.since));
+  // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
+  // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
+  const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
+    const steps = yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent));
+    if (!steps.length) return [];
+    return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
+  })))).flat().sort((a, b) => a.since.localeCompare(b.since));
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
   // planque while it offers them (TAFS_HOSTED_HANDS); a list that can't be read shows none.
   const hands = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase

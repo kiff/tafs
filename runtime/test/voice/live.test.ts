@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { ALSO_HEARD, AUTO_LOCALES, OPERATOR, TOOLS, VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF, heard, liveConfig, liveSession, liveURL, operatorFor, say, speechHint, toolOutput } from "../../src/voice/live.js";
+import { ALSO_HEARD, AUTO_LOCALES, CAR_OPERATOR, CAR_TOOLS, OPERATOR, TOOLS, VOICE_ANSWERS, VOICE_ANSWERS_ALL_TO_TAF, heard, liveConfig, liveSession, liveURL, operatorFor, say, speechHint, toolOutput } from "../../src/voice/live.js";
 import { lowQuality, speechLocale, VOICE_LANGUAGES } from "../../src/voice/languages.js";
 import { LANGUAGES } from "../../src/cloud/words/index.js";
 
@@ -65,11 +65,23 @@ const HEARD: Record<string, string | undefined> = {
   ur: "ur-IN,en-US,fr-FR,es-ES,de-DE,it-IT",
 };
 
-test("the session: the five tools, audio only, the transcription's languages from the app's language", () => {
+test("the session: its tools, audio only, the transcription's languages from the app's language", () => {
   const c = liveConfig({ host: "kiff-voice.services.ai.azure.com" });
   assert.ok(typeof c !== "string");
   const s = liveSession(c, "pt-BR").session as Record<string, any>;
-  assert.deepEqual(TOOLS.map((t) => t.name), ["send_to_taf", "wait_for_more", "stop", "hear_result", "reminders_off"]);
+  assert.deepEqual(TOOLS.map((t) => t.name), ["send_to_taf", "wait_for_more", "stop", "hear_result", "reminders_off", "end_call"]);
+  assert.deepEqual(s.tools.map((t: { name: string }) => t.name), TOOLS.map((t) => t.name));
+  assert.equal(s.turn_detection.interrupt_response, true);
+  assert.match(s.instructions, /call end_call/);
+  assert.match(s.instructions, /If they start talking, go quiet\./);
+  assert.ok(!s.instructions.includes(CAR_OPERATOR));
+  // In the car: speech doesn't interrupt the voice, which has skip and is told so.
+  const car = liveSession(c, "pt-BR", { car: true }).session as Record<string, any>;
+  assert.equal(car.turn_detection.interrupt_response, false);
+  assert.deepEqual(car.tools.map((t: { name: string }) => t.name), CAR_TOOLS.map((t) => t.name));
+  assert.ok(CAR_TOOLS.some((t) => t.name === "skip") && !TOOLS.some((t) => t.name === "skip"));
+  assert.ok(car.instructions.includes(CAR_OPERATOR));
+  assert.ok(!car.instructions.includes("If they start talking, go quiet."));
   assert.deepEqual(s.modalities, ["audio"]);
   assert.equal(s.input_audio_transcription.model, "azure-speech");
   assert.equal(s.input_audio_transcription.language, "pt-BR,en-US,fr-FR,es-ES,de-DE,it-IT");

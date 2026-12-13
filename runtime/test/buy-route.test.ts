@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { buyRoute, DEFAULT_WAYS, loadTerms, type RouteFacts, type TermsRow, verdictFor, type Way, wayFor, waysOf, waysWithChoice } from "../src/cloud/buy-route.js";
+import { ALLOW_FROM_NOW_OFFERED, buyRoute, DEFAULT_WAYS, HELD_WAY_WAIT_MS, loadTerms, type RouteFacts, type TermsRow, verdictFor, type Way, wayFor, waysOf, waysWithChoice } from "../src/cloud/buy-route.js";
+import { HANDOFF_WAIT_MS } from "../src/cloud/yourstep.js";
 
 // Example hosts only: public text never names a shop. The table's real rows stay in a private store.
 const NOW = new Date("2026-12-08T15:00:00Z");
@@ -201,8 +202,8 @@ describe("the Card's ways, in the person's order (design/payment-way-chosen.md)"
 describe("contracts/payment-ways.json says what wayFor does", () => {
   const C = JSON.parse(readFileSync(new URL("../../contracts/payment-ways.json", import.meta.url), "utf8")) as {
     ways: Array<{ id: Way; route: string }>; default: Way[]; held: { example: { fits: Way[]; refused: Record<string, string> } };
-    allow_from_now: { example: { before: Way[]; chosen: Way; after: Way[] } };
-  };
+    allow_from_now: { offered: boolean; example: { before: Way[]; chosen: Way; after: Way[] } };
+  } & { held: { wait: { hours: number } } };
   it("names the same ways, routes and default, and its examples are wayFor's own answers", () => {
     expect(C.ways.map((w) => w.id)).toEqual(["shop_system", "card_on_page", "chrome_ready", "shop_page"]);
     expect(C.ways.map((w) => w.route)).toEqual(["R1", "R2", "R3", "R4"]);
@@ -211,5 +212,18 @@ describe("contracts/payment-ways.json says what wayFor does", () => {
     expect(held).toMatchObject({ needs_way: true, fits: C.held.example.fits, refused: C.held.example.refused });
     const e = C.allow_from_now.example;
     expect(waysWithChoice(e.before, e.chosen)).toEqual(e.after);
+  });
+  it("says the owner's two open points as the code holds them: no \"Allow this way from now on…\" yet, and a week's wait", () => {
+    expect(C.allow_from_now.offered).toBe(ALLOW_FROM_NOW_OFFERED);
+    expect(ALLOW_FROM_NOW_OFFERED).toBe(false);
+    expect(C.held.wait.hours * 3600_000).toBe(HELD_WAY_WAIT_MS);
+    expect(HELD_WAY_WAIT_MS).toBe(HANDOFF_WAIT_MS);
+  });
+  it("words a refund's way as the tool the Card opens, never a field of the Card", () => {
+    const R = (C as unknown as { refund: { field: unknown; example: { chosen_tool: string; card_opens: string[]; stays_closed: string[] } } }).refund;
+    expect(R.field).toBeNull();
+    expect(R.example.card_opens).toEqual([R.example.chosen_tool]);
+    expect(R.example.stays_closed).not.toContain(R.example.chosen_tool);
+    expect(Object.keys((C as unknown as { card_rule: { example: object } }).card_rule.example)).toEqual(["ways"]);
   });
 });

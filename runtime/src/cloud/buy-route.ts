@@ -222,3 +222,18 @@ export function waysWithChoice(cardWays: readonly Way[], chosen: Way): Way[] {
   const ways = waysOf(cardWays);
   return ways.includes(chosen) ? ways : [...ways, chosen];
 }
+
+/**
+ * Whether the run's question offers "Allow this way from now on…" beside a chosen way. Off until the owner says yes: the
+ * design left it to them, so the question offers the ways that fit and "Don't buy it" only, and a way the person picks is
+ * for this purchase alone. Owner to confirm (design/payment-way-chosen.md, "What's not decided here").
+ */
+export const ALLOW_FROM_NOW_OFFERED = false;
+
+/**
+ * How long a purchase held for the person's way waits for their answer: as long as KIFF's other hand-offs to the owner
+ * (yourstep.ts HANDOFF_WAIT_MS, a week; its test holds them equal), with no clock of its own. No single-use card is made
+ * while it waits, and once it lapses nothing is bought. Owner to confirm (design/payment-way-chosen.md, "What's not
+ * decided here").
+ */
+export const HELD_WAY_WAIT_MS = 7 * 24 * 3600_000;
