@@ -135,7 +135,7 @@ class WatchActivity : ComponentActivity() {
   private fun startCall(tafId: String) {
     pinned.called(tafId)
     lifecycleScope.launch {
-      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true), lifecycleScope) }
+      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity, micLift = true, mediaPlayback = true), lifecycleScope) }
     }
   }
 

@@ -32,7 +32,16 @@ import kotlin.concurrent.thread
  * the device has it: on for the watch, whose mic hears a voice at arm's length too quietly for the voice's turn detection (a
  * peak near 3,000 of 32,767 with no speech detected); off for the phone, whose calls are heard at that distance as they are.
  */
-class AndroidVoiceAudio(private val context: Context, private val micLift: Boolean = false) : VoiceAudio {
+class AndroidVoiceAudio(
+  private val context: Context,
+  private val micLift: Boolean = false,
+  /**
+   * The watch: the taf's voice plays as media speech, outside the platform's call mode. A watch's call output path is band-limited
+   * and processed for calls, which on its small speaker sounds boxed; with no echo canceller there anyway (`processed` 0), the
+   * call's echo is held by [EchoGate], not by the call path. The phone keeps the call path, its echo canceller's reference.
+   */
+  private val mediaPlayback: Boolean = false,
+) : VoiceAudio {
   private val audioManager = context.getSystemService(AudioManager::class.java)
   private var record: AudioRecord? = null
   private var track: AudioTrack? = null
@@ -180,7 +189,7 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
     if (min <= 0) return null
     val t = AudioTrack.Builder()
       .setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+        AudioAttributes.Builder().setUsage(playbackUsage(mediaPlayback)).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
       )
       .setAudioFormat(
         AudioFormat.Builder().setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
@@ -207,6 +216,11 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
   /** Communication mode for the call, on the loudspeaker unless a headset is connected. */
   private fun enterCall() {
     val am = audioManager ?: return
+    if (mediaPlayback) {
+      // No call mode: the voice plays where media plays, on the speaker unless headphones or earbuds are connected.
+      loudspeaker = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).none { it.type in HEADSETS || it.type in MEDIA_HEADSETS }
+      return
+    }
     previousMode = am.mode
     am.mode = AudioManager.MODE_IN_COMMUNICATION
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -223,6 +237,7 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
   }
 
   private fun leaveCall() {
+    if (mediaPlayback) return
     val am = audioManager ?: return
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       am.clearCommunicationDevice()
@@ -233,7 +248,14 @@ class AndroidVoiceAudio(private val context: Context, private val micLift: Boole
     am.mode = previousMode
   }
 
-  private companion object {
+  companion object {
+    /** The voice's playback usage: media speech on the watch ([mediaPlayback]), the call path on the phone. */
+    fun playbackUsage(mediaPlayback: Boolean): Int =
+      if (mediaPlayback) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_VOICE_COMMUNICATION
+
+    /** Outputs that take media off the speaker: Bluetooth earbuds and headphones over A2DP, and hearing aids. */
+    val MEDIA_HEADSETS = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_HEARING_AID)
+
     const val RATE = VoiceRelay.SAMPLE_RATE
 
     /** A tenth of a second of 16-bit mono at 24 kHz: 4,800 bytes. */
