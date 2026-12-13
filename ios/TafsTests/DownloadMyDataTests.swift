@@ -340,7 +340,11 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(model.dataExport?.status, .preparing, "what was shown stays")
         // The follow stops at that read, with the why, and doesn't read again with the refused session.
         let reads = StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count
-        let followed = await model.followDataExport()
+        // Bounded: a follow that didn't stop would read every 5 s for ever, so it's cancelled after 15 s and fails here.
+        let follow = Task { @MainActor in await model.followDataExport() }
+        let bound = Task { try? await Task.sleep(nanoseconds: 15_000_000_000); follow.cancel() }
+        let followed = await follow.value
+        bound.cancel()
         XCTAssertEqual(followed, Words.Error.youreSignedOut)
         XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/me/data-export" }.count, reads + 1, "one read, then it stops")
         // Only a refusal stops it: a read that only failed, or a server error, gives no why.
