@@ -1478,8 +1478,9 @@
       if (!got.expected) return { ok: false, code: got.code };
       expected = got.expected;
     }
-    // A form the page's own constraints refuse (a date before its min, a number over its max, a required field left empty) is
-    // never sent: the browser stops its submit. The act says so (form_invalid) rather than come back done with nothing sent.
+    // A form the page's own constraints refuse (a date before its min, a number over its max, a required field left empty, a
+    // value past its maxlength or short of its minlength) is never sent: the browser stops its submit. The act says so
+    // (form_invalid) rather than come back done with nothing sent.
     if (a.kind === "click" && el.form && formSubmits(el) && !passesValidation(el.form, el, null)) return { ok: false, code: "form_invalid" };
     if (typedEnter(el, a) && el.form && !passesValidation(el.form, defaultButton(el.form), el, String(a.value).replace(/[\r\n]+$/, ""))) {
       return { ok: false, code: "form_invalid" };
@@ -1582,12 +1583,29 @@
       if (f === typing) {
         const copy = f.cloneNode(false);
         copy.value = stepValue(f, text, true);
-        if (!copy.validity.valid) return false;
+        if (!copy.validity.valid || !fitsLength(copy)) return false;
         continue;
       }
-      if (!f.validity.valid) return false;
+      if (!f.validity.valid || !fitsLength(f)) return false;
     }
     return true;
+  }
+
+  /** The fields a `maxlength` or `minlength` holds, as the HTML standard lists them. */
+  const LENGTH_TYPES = new Set(["text", "search", "url", "tel", "email", "password"]);
+
+  /**
+   * Whether [f]'s value is within its `maxlength` and `minlength`. The browser checks those only on a value a person typed
+   * (`tooLong`, `tooShort`), never on one a script set, so `validity` passes a value set by a fill that a person couldn't
+   * type (past `maxlength`) or that the browser would stop at the submit (short of `minlength`): read here instead. An
+   * empty value is `required`'s to refuse, not `minlength`'s.
+   */
+  function fitsLength(f) {
+    const held = f.tagName === "TEXTAREA" || (f.tagName === "INPUT" && LENGTH_TYPES.has(f.type));
+    if (!held) return true;
+    const n = f.value.length;
+    if (f.maxLength >= 0 && n > f.maxLength) return false;
+    return !(f.minLength > 0 && n > 0 && n < f.minLength);
   }
 
   /**

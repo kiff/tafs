@@ -954,6 +954,7 @@
     <string name="coach_what_conversation_about">この会話の内容</string>
     <string name="coach_will_work_like">はこのように動作します</string>
     <string name="commerce_approve_on_your_phone">スマートフォンで承認</string>
+    <string name="commerce_ask_about_it">これについて聞く</string>
     <string name="commerce_compare_delivery">配送</string>
     <string name="commerce_compare_price">価格</string>
     <string name="commerce_compare_returns">返品</string>
@@ -974,6 +975,7 @@
         <item quantity="other">最大%1$s日</item>
     </plurals>
     <string name="commerce_found">%1$s 件</string>
+    <string name="commerce_lowest_found">見つかった最安値</string>
     <string name="commerce_no_answer">時間内に回答なし</string>
     <string name="commerce_not_stated">ショップの記載なし</string>
     <string name="commerce_pay_in_chrome_body">お使いの Chrome で購入手続きのページが開き、入力済みです。そこでショップの規約を確認し、ご自身のカードでお支払いください。お支払いが済むと taf が続きを進めます。</string>
@@ -985,6 +987,8 @@
     <string name="commerce_picked_how">回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。</string>
     <string name="commerce_price_from">%1$sから</string>
     <string name="commerce_price_was">以前は %1$s（ショップの表示）</string>
+    <string name="commerce_prices_as_of">価格の時点</string>
+    <string name="commerce_products">商品</string>
     <string name="commerce_rank">%1$s位</string>
     <plurals name="commerce_returns_days">
         <item quantity="other">返品：%1$s日</item>
@@ -995,8 +999,10 @@
     <string name="commerce_returns_free_unlimited">返品無料：いつでも</string>
     <string name="commerce_returns_not_permitted">返品不可</string>
     <string name="commerce_returns_unlimited">返品：いつでも</string>
+    <string name="commerce_search_again">もう一度探す</string>
     <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
     <string name="commerce_shop_late">%1$s は時間内に回答がなかったため、この一覧には含まれていません。</string>
+    <string name="commerce_shops_picked_from">比較したショップ</string>
     <string name="commerce_show_more">さらに%1$s件を表示</string>
     <string name="commerce_still_checking">%1$sを確認中…</string>
     <string name="commerce_unit_item">個</string>
@@ -1532,6 +1538,7 @@
     <string name="error_signed_out">KIFFからサインアウトされました。もう一度サインインしてください。</string>
     <string name="error_slow_down">KIFFへの問い合わせが多すぎるため、間隔を空けています。</string>
     <string name="error_youre_signed_out">サインアウトしています。もう一度サインインしてください。</string>
+    <string name="export_device_not_saved">この%1$sにファイルを保存できませんでした。</string>
     <string name="export_download_about">チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。</string>
     <string name="export_download_failed">データを準備できませんでした。</string>
     <string name="export_download_gone">このダウンロードはもう保存されていません。「データをダウンロード」から新しく始めてください。</string>
@@ -2615,6 +2622,33 @@
     <string name="settings_privacy_policy">プライバシーポリシー</string>
     <string name="settings_read_alerts">通知の設定を読み込む</string>
     <string name="settings_refunds_answered_maria">サポート返信がmaria@…に回答しました</string>
+    <string name="settings_saved_signins_add">サインイン情報を追加</string>
+    <string name="settings_saved_signins_cleared">このスマートフォンの画面ロック、指紋、または顔が変更されたため、保存したサインイン情報は削除されました。スマートフォンから入力するには、もう一度保存してください。</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="other">このスマートフォンに%1$s件保存済み</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">ここで保存したサインイン情報は、このスマートフォンにのみ残ります。サーバーに送信されることも、バックアップに保存されることもありません。</string>
+    <string name="settings_saved_signins_lead_fill">tafがあなたのChromeでまさにそのサイトのサインインに達したら、指紋または顔でスマートフォンから入力できます。tafがこの一覧を見ることはありません。</string>
+    <string name="settings_saved_signins_lead_short">このスマートフォンのみ。tafがこの一覧を見ることはありません。</string>
+    <string name="settings_saved_signins_none">保存したサインイン情報はまだありません。</string>
+    <string name="settings_saved_signins_password">パスワード</string>
+    <string name="settings_saved_signins_password_hint">保存後は二度と表示されず、入力にのみ使われます。</string>
+    <string name="settings_saved_signins_prompt">このサインイン情報を保存</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s用、このスマートフォンのみ</string>
+    <string name="settings_saved_signins_remove">削除</string>
+    <string name="settings_saved_signins_remove_body">tafはこのスマートフォンから入力できなくなります。もう一度保存することもできます。</string>
+    <string name="settings_saved_signins_remove_title">%1$sのサインイン情報を削除しますか？</string>
+    <string name="settings_saved_signins_save">保存</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="other">%1$s件保存済み</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">%1$sに保存</string>
+    <string name="settings_saved_signins_site">サイト</string>
+    <string name="settings_saved_signins_site_hint">%1$sのみ。%2$sやその他のアドレスは対象外です。</string>
+    <string name="settings_saved_signins_site_invalid">このスマートフォンで入力できるサイトではありません。Chromeに表示されているとおりにアドレスを入力してください。</string>
+    <string name="settings_saved_signins_site_replaces">%1$sのサインイン情報はすでに保存されています。これを保存すると置き換わります。</string>
+    <string name="settings_saved_signins_title">保存したサインイン情報</string>
+    <string name="settings_saved_signins_username">ユーザー名またはメール</string>
     <string name="settings_search_time_zones">タイムゾーンを検索</string>
     <string name="settings_show_suggestions">提案を表示</string>
     <string name="settings_sign_in_again_confirm_body_device">この%1$sはまずKIFFからサインアウトし、その後ブラウザでもう一度サインインします。</string>
@@ -3251,6 +3285,7 @@
     <string name="watch_signed_out_here">このウォッチでサインアウトしました。スマートフォンはサインインしたままです。</string>
     <string name="watch_stopped_at_limit">上限の%1$sで停止しました。聞き取った内容は下にあります。</string>
     <string name="watch_swipe_settings">左にスワイプして設定を表示</string>
+    <string name="watch_talk_line">あなたの声はtafs cloudを経由してEUのMicrosoft Azureに送られます。</string>
     <string name="watch_tap_start">「開始」をタップしてから話してください。話している間、言葉がここに表示されます。</string>
     <string name="watch_timing">聞き取り %1$sms・領収書 %2$sms・結果 %3$sms</string>
     <string name="watch_transcribing">スマートフォンでテキストに変換しています…</string>

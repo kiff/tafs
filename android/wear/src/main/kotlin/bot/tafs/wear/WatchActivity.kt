@@ -74,10 +74,20 @@ class WatchActivity : ComponentActivity() {
   private var pendingListen = false
   /** A one-tap start waiting on the permission: its screen shows Ready behind the dialog, and listening starts once allowed. */
   private var pendingTalk = false
+  /** Talk from the wrist: the taf whose call waits on the microphone permission, asked before the phone starts anything. */
+  private var pendingCall: String? = null
+  /** The relay's socket for a call from the wrist: the phone's own dialer (`:voice`). */
+  private val dialer by lazy { bot.tafs.app.kiff.OkHttpVoiceDialer() }
 
   /** The microphone, and on Wear OS 4 and later the result's notification, asked once, at the first ask. */
   private val microphone = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { granted ->
     val mic = granted[android.Manifest.permission.RECORD_AUDIO] == true
+    // A call waiting on it: started now, or not at all, with the phone's line on the microphone (nothing asked of the phone).
+    pendingCall?.let { tafId ->
+      pendingCall = null
+      if (mic) startCall(tafId) else model.cantTalk(tafId, Words.Voice.Call.micRefused)
+      return@registerForActivityResult
+    }
     // A one-tap start begins listening, and its 30 s, only now: never behind the system's dialog.
     if (mic && pendingListen) { if (!pendingTalk || model.listen(pendingReply)) startListening(pendingReply) }
     else if (!mic) model.notListening(Words.Watch.micNeeded)
@@ -108,6 +118,22 @@ class WatchActivity : ComponentActivity() {
   private val speechInput = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
     val heard = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
     lifecycleScope.launch { if (heard != null) model.heard(heard) else model.heardNothing() }
+  }
+
+  /** Talk tapped: the microphone first, so the phone never starts a call the watch can't carry. */
+  private fun callTaf(tafId: String) {
+    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+      pendingCall = tafId
+      microphone.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO))
+      return
+    }
+    startCall(tafId)
+  }
+
+  private fun startCall(tafId: String) {
+    lifecycleScope.launch {
+      model.talk(tafId) { start -> bot.tafs.app.kiff.VoiceSession(start, dialer, bot.tafs.app.kiff.AndroidVoiceAudio(this@WatchActivity), lifecycleScope) }
+    }
   }
 
   private fun listen(replyTo: String? = null) {
@@ -159,7 +185,8 @@ class WatchActivity : ComponentActivity() {
         val wholes by model.wholes.collectAsState()
         // Words being said, typed or checked keep the screen on, so the moment isn't lost to the screen going off (row 13); if it
         // goes off anyway, the words come back as a review (WatchModel.putAway).
-        val inputUp = voice is WatchModel.Voice.Listening || voice is WatchModel.Voice.Review || voice is WatchModel.Voice.Transcribing ||
+        val talk by model.talk.collectAsState()
+        val inputUp = talk != null || voice is WatchModel.Voice.Listening || voice is WatchModel.Voice.Review || voice is WatchModel.Voice.Transcribing ||
           voice is WatchModel.Voice.Sending || voice is WatchModel.Voice.Ready
         androidx.compose.runtime.DisposableEffect(inputUp) {
           if (inputUp) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -221,6 +248,8 @@ class WatchActivity : ComponentActivity() {
           clearRead = { model.clearRead(); lifecycleScope.launch { model.sendMarks() } },
           openTaf = { taf -> lifecycleScope.launch { model.openTaf(taf) } },
           closeTaf = model::closeTaf,
+          callTaf = ::callTaf,
+          endCall = model::endTalk,
           pickToHalt = model::pickToHalt,
           togglePick = model::togglePick,
           togglePickAll = model::togglePickAll,
@@ -250,7 +279,11 @@ class WatchActivity : ComponentActivity() {
         val linking = shown.let { said.let { inbox.let { model.linking() } } }
         val timing = result?.let { r -> if (BuildConfig.TIMING) model.timing(r.clientId)?.let(::readout) else null }
         // v2's pages once every step is in (WatchPages.kt); v1 until then.
-        if (WATCH_V2) {
+        val call = talk
+        if (call != null) {
+          // Talk from the wrist: the call over every page until it's ended and closed.
+          TalkScreen(call, name = taf?.takeIf { it.tafId == call.tafId }?.name.orEmpty(), act = actions)
+        } else if (WATCH_V2) {
           WatchPages(shown, outcome, confirmingHaltAll, voice, result, working, ready, actions, kept = kept, timing = timing,
             // The Inbox kept on the watch, or, when it can't be (locked, no screen lock), what the phone answered now.
             probe = if (BuildConfig.TIMING) probe else null, linkTrace = if (BuildConfig.TIMING) linkTrace?.line else null, inbox = inbox.takeIf { inboxKept }, taf = taf, haltPick = haltPick,
@@ -335,6 +368,8 @@ class WatchActivity : ComponentActivity() {
 
   override fun onStop() {
     super.onStop()
+    // Leaving the screen ends a call from the wrist: no microphone runs out of sight.
+    model.endTalk()
     AskResults.shown = null
     KeptResults.marks = null
     KeptResults.chats = null
@@ -494,6 +529,9 @@ internal class Actions(
   /** A taf tapped on the Tafs page: its page, read from the phone. */
   val openTaf: (String) -> Unit = {},
   val closeTaf: () -> Unit = {},
+  /** Talk from the wrist (TalkScreens.kt): a call to a taf, by its id, once the microphone is allowed; End, Close or Back. */
+  val callTaf: (String) -> Unit = {},
+  val endCall: () -> Unit = {},
   /** The menu's Halt: Choose which to halt. */
   val pickToHalt: () -> Unit = {},
   val togglePick: (String) -> Unit = {},

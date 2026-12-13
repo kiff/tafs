@@ -393,7 +393,7 @@ describe("starting a voice call", () => {
   it("asks KIFF for the call's session on the person's own, and keeps only hashes of the ticket and the session", async () => {
     const w = world();
     await w.allow();
-    const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { car: true } });
+    const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { car: true, car_unlocked: true } });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, voice_session: "vs-1", included_seconds_left: 600, credits_per_minute: 20 });
     expect(r.body.ticket).toMatch(/^[A-Za-z0-9_-]{43}$/);
@@ -403,6 +403,21 @@ describe("starting a voice call", () => {
     expect(kept).not.toContain(r.body.ticket);
     expect(kept).not.toContain("vs-1");
     expect(await w.store.get(`t_acme#voice-call#${r.body.call}`)).toMatchObject({ state: "minted", taf: RAE, agent: "rae", car: true, subject: "u_ana" });
+  });
+
+  it("never starts a car call from a phone nobody unlocked since it connected to the car (one unlock per drive)", async () => {
+    const w = world();
+    await w.allow();
+    for (const body of [{ car: true }, { car: true, car_unlocked: false }]) {
+      const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body });
+      expect(r.status).toBe(403);
+      expect(r.body.code).toBe("car_locked");
+    }
+    for (const body of [{ car_unlocked: true }, { car: false, car_unlocked: true }, { car: true, car_unlocked: "yes" }]) {
+      expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body })).status).toBe(400);
+    }
+    expect(w.kiffCalls.filter((c) => c.url.endsWith("/sessions/voice"))).toEqual([]);
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
   });
 
   it("opens one call per account: another person's start is 409, and so is KIFF's own refusal, which frees the account again", async () => {

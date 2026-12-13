@@ -50,6 +50,18 @@
     <string name="taf_halt_title">Blokirajte</string>
     <string name="taf_pause">Pauzirajte</string>
     <string name="taf_state_halted">Blokirano</string>
+    <string name="voice_bubble_label">Glasovni poziv: %1$s</string>
+    <string name="voice_bubble_talk">Razgovarajte</string>
+    <string name="voice_call_connecting">Povezivanje…</string>
+    <string name="voice_call_end_call">Završite poziv</string>
+    <string name="voice_call_ended">Poziv je završio.</string>
+    <string name="voice_call_ended_credits">Poziv je završio: potrošili ste glasovne minute i kredite.</string>
+    <string name="voice_call_ended_limit">Poziv je dosegao svoje vremensko ograničenje.</string>
+    <string name="voice_call_listening">Sluša…</string>
+    <string name="voice_call_mic_refused">tafs ne može upotrijebiti mikrofon. Da biste razgovarali sa svojim tafom, dopustite ga u postavkama uređaja.</string>
+    <string name="voice_call_speaking">Govori…</string>
+    <string name="voice_call_thinking">Razmišlja…</string>
+    <string name="voice_minutes_out">Danas više nema glasovnih minuta.</string>
     <string name="watch_all_chats">Svi razgovori</string>
     <string name="watch_all_your_tafs">Svi vaši tafovi</string>
     <string name="watch_already_answered">Već je odgovoreno ili je završilo.</string>
@@ -165,6 +177,7 @@
     <string name="watch_signed_out_here">Odjavljeni na ovom satu. Vaš telefon ostaje prijavljen.</string>
     <string name="watch_stopped_at_limit">Zaustavljeno na ograničenju od %1$s. Što se čulo, nalazi se ispod.</string>
     <string name="watch_swipe_settings">Prijeđite ulijevo za njegove postavke</string>
+    <string name="watch_talk_line">Vaš glas ide preko tafs clouda u Microsoft Azure u EU-u.</string>
     <string name="watch_tap_start">Dodirnite Pokrenite, zatim govorite. Vaše se riječi prikazuju ovdje dok govorite.</string>
     <string name="watch_timing">Slušanje %1$s ms · potvrda %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Pretvaranje u tekst na vašem telefonu…</string>

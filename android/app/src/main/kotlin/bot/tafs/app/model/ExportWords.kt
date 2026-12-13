@@ -17,8 +17,14 @@ object ExportWords {
     at?.take(10)?.takeIf { DAY.matches(it) }?.let { "$ZIP_PREFIX-$it.zip" } ?: "$ZIP_PREFIX.zip"
   private val DAY = Regex("""\d{4}-\d{2}-\d{2}""")
 
-  /** The files couldn't be written on the phone or handed to another app. */
+  /** The files couldn't be written on the phone or handed to another app. Record's receipts still say it. */
   val NOT_OFFERED get() = Words.Export.notOffered
+
+  /** Export my chats: this device couldn't save the two files or hand them to another app. */
+  fun chatsNotSaved() = Words.Chat.chatsWereNotExportedCould(ThisDevice.word)
+
+  /** Download my data: the .zip came whole, but this device couldn't write it, move it into place or hand it on. */
+  fun dataNotSaved() = Words.Export.downloadNotSaved(ThisDevice.word)
 
   fun notExported(why: String) = Words.Export.notExported(why)
 }

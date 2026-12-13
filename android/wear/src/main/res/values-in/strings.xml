@@ -48,6 +48,18 @@
     <string name="taf_halt_title">Bekukan</string>
     <string name="taf_pause">Jeda</string>
     <string name="taf_state_halted">Dibekukan</string>
+    <string name="voice_bubble_label">Bicara dengan %1$s</string>
+    <string name="voice_bubble_talk">Bicara</string>
+    <string name="voice_call_connecting">Menghubungkan…</string>
+    <string name="voice_call_end_call">Akhiri panggilan</string>
+    <string name="voice_call_ended">Panggilan berakhir.</string>
+    <string name="voice_call_ended_credits">Panggilan berakhir: menit suara dan kredit Anda habis.</string>
+    <string name="voice_call_ended_limit">Panggilan mencapai batas waktunya.</string>
+    <string name="voice_call_listening">Mendengarkan…</string>
+    <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
+    <string name="voice_call_speaking">Berbicara…</string>
+    <string name="voice_call_thinking">Berpikir…</string>
+    <string name="voice_minutes_out">Tidak ada menit suara tersisa hari ini.</string>
     <string name="watch_all_chats">Semua obrolan</string>
     <string name="watch_all_your_tafs">Semua tafs Anda</string>
     <string name="watch_already_answered">Sudah dijawab, atau sudah berakhir.</string>
@@ -153,6 +165,7 @@
     <string name="watch_signed_out_here">Keluar di jam tangan ini. Ponsel Anda tetap masuk.</string>
     <string name="watch_stopped_at_limit">Berhenti di batas %1$s. Yang terdengar ada di bawah.</string>
     <string name="watch_swipe_settings">Geser ke kiri untuk pengaturannya</string>
+    <string name="watch_talk_line">Suara Anda dikirim melalui tafs cloud ke Microsoft Azure di Uni Eropa.</string>
     <string name="watch_tap_start">Ketuk Mulai, lalu bicara. Kata-kata Anda muncul di sini saat Anda berbicara.</string>
     <string name="watch_timing">Mendengarkan %1$s md · tanda terima %2$s md · hasil %3$s md</string>
     <string name="watch_transcribing">Mengubahnya menjadi teks di ponsel Anda…</string>

@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">De qué trata esta conversación</string>
     <string name="coach_will_work_like">" funcionará así"</string>
     <string name="commerce_approve_on_your_phone">Aprobar en tu teléfono</string>
+    <string name="commerce_ask_about_it">Preguntar sobre esto</string>
     <string name="commerce_compare_delivery">Envío</string>
     <string name="commerce_compare_price">Precio</string>
     <string name="commerce_compare_returns">Devoluciones</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Hasta %1$s días</item>
     </plurals>
     <string name="commerce_found">Resultados: %1$s</string>
+    <string name="commerce_lowest_found">Lo más barato encontrado</string>
     <string name="commerce_no_answer">No respondió a tiempo</string>
     <string name="commerce_not_stated">La tienda no lo indica</string>
     <string name="commerce_pay_in_chrome_body">El pago está abierto y rellenado en tu Chrome. Allí verás las condiciones de la tienda y pagarás con tu propia tarjeta. El taf sigue en cuanto hayas pagado.</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Elegidos entre las tiendas que respondieron, según tu petición: precio con envío, plazo de entrega, devoluciones y lo que pediste. Ninguna tienda paga por ser elegida.</string>
     <string name="commerce_price_from">desde %1$s</string>
     <string name="commerce_price_was">%1$s antes, según la tienda</string>
+    <string name="commerce_prices_as_of">Precios a fecha de</string>
+    <string name="commerce_products">Productos</string>
     <string name="commerce_rank">n.º %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Devoluciones: %1$s día</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Devoluciones gratis: en cualquier momento</string>
     <string name="commerce_returns_not_permitted">Sin devoluciones</string>
     <string name="commerce_returns_unlimited">Devoluciones: en cualquier momento</string>
+    <string name="commerce_search_again">Buscar de nuevo</string>
     <string name="commerce_seller_unstated">La tienda no ha indicado quién lo vende</string>
     <string name="commerce_shop_late">%1$s no respondió a tiempo, así que no está en esta lista.</string>
+    <string name="commerce_shops_picked_from">Tiendas comparadas</string>
     <string name="commerce_show_more">Mostrar %1$s más</string>
     <string name="commerce_still_checking">Aún comprobando %1$s…</string>
     <string name="commerce_unit_item">unidad</string>
@@ -1590,6 +1596,7 @@
     <string name="error_signed_out">Se cerró la sesión de KIFF. Tienes que volver a iniciar sesión.</string>
     <string name="error_slow_down">Se consultó a KIFF demasiadas veces; bajando el ritmo.</string>
     <string name="error_youre_signed_out">Has cerrado sesión. Tienes que volver a iniciar sesión.</string>
+    <string name="export_device_not_saved">Este %1$s no pudo guardar los archivos.</string>
     <string name="export_download_about">Tus chats y notas, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga.</string>
     <string name="export_download_failed">No se han podido preparar tus datos.</string>
     <string name="export_download_gone">Esta descarga ya no se guarda. Empieza una nueva desde Descargar mis datos.</string>
@@ -2693,6 +2700,35 @@
     <string name="settings_privacy_policy">Política de privacidad</string>
     <string name="settings_read_alerts">Leer las opciones de alertas</string>
     <string name="settings_refunds_answered_maria">Respuestas de soporte respondió a maria@…</string>
+    <string name="settings_saved_signins_add">Añadir un inicio de sesión</string>
+    <string name="settings_saved_signins_cleared">El bloqueo de pantalla, las huellas o la cara de este teléfono han cambiado, así que se han quitado tus inicios de sesión guardados. Vuelve a guardarlos para rellenarlos desde tu teléfono.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">%1$s guardado en este teléfono</item>
+        <item quantity="other">%1$s guardados en este teléfono</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Un inicio de sesión que guardas aquí se queda en este teléfono. Nunca se envía a un servidor ni se guarda en una copia de seguridad.</string>
+    <string name="settings_saved_signins_lead_fill">Cuando un taf llega a un inicio de sesión en ese sitio exacto en tu Chrome, puedes rellenarlo desde tu teléfono con tu huella o tu cara. Ningún taf ve nunca esta lista.</string>
+    <string name="settings_saved_signins_lead_short">Solo en este teléfono. Ningún taf ve nunca esta lista.</string>
+    <string name="settings_saved_signins_none">Aún no hay inicios de sesión guardados.</string>
+    <string name="settings_saved_signins_password">Contraseña</string>
+    <string name="settings_saved_signins_password_hint">Una vez guardada, no se vuelve a mostrar nunca: solo se rellena.</string>
+    <string name="settings_saved_signins_prompt">Guardar este inicio de sesión</string>
+    <string name="settings_saved_signins_prompt_sub">Para %1$s, solo en este teléfono</string>
+    <string name="settings_saved_signins_remove">Quitar</string>
+    <string name="settings_saved_signins_remove_body">Un taf ya no puede rellenarlo desde este teléfono. Puedes volver a guardarlo.</string>
+    <string name="settings_saved_signins_remove_title">¿Quitar el inicio de sesión de %1$s?</string>
+    <string name="settings_saved_signins_save">Guardar</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">%1$s guardado</item>
+        <item quantity="other">%1$s guardados</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Guardado el %1$s</string>
+    <string name="settings_saved_signins_site">Sitio</string>
+    <string name="settings_saved_signins_site_hint">Solo %1$s. Ni %2$s ni sus otras direcciones.</string>
+    <string name="settings_saved_signins_site_invalid">Ese no es un sitio que este teléfono pueda rellenar. Escribe su dirección tal como aparece en Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Ya guardaste un inicio de sesión para %1$s. Si guardas este, lo sustituye.</string>
+    <string name="settings_saved_signins_title">Inicios de sesión guardados</string>
+    <string name="settings_saved_signins_username">Usuario o correo</string>
     <string name="settings_search_time_zones">Buscar zonas horarias</string>
     <string name="settings_show_suggestions">Mostrar sugerencias</string>
     <string name="settings_sign_in_again_confirm_body_device">Primero este %1$s cierra la sesión de KIFF y luego vuelves a iniciar sesión en tu navegador.</string>
@@ -3344,6 +3380,7 @@
     <string name="watch_signed_out_here">Sesión cerrada en este reloj. Tu teléfono sigue con la sesión iniciada.</string>
     <string name="watch_stopped_at_limit">Se detuvo en el límite de %1$s. Lo que se oyó está abajo.</string>
     <string name="watch_swipe_settings">Desliza a la izquierda para sus ajustes</string>
+    <string name="watch_talk_line">Tu voz pasa por tafs cloud hasta Microsoft Azure en la UE.</string>
     <string name="watch_tap_start">Toca Empezar y habla. Tus palabras aparecen aquí mientras hablas.</string>
     <string name="watch_timing">Escucha %1$s ms · acuse %2$s ms · resultado %3$s ms</string>
     <string name="watch_transcribing">Tu teléfono lo está pasando a texto…</string>

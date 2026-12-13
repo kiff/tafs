@@ -109,6 +109,7 @@
   "watch.signed_out_here": "Энэ цагнаас гарсан. Таны утас нэвтэрсэн хэвээр байна.",
   "watch.stopped_at_limit": "{limit} хязгаарт зогслоо. Сонсогдсон зүйл доор байна.",
   "watch.swipe_settings": "Тохиргоог нь үзэхийн тулд зүүн тийш шудрана уу",
+  "watch.talk_line": "Таны дуу хоолой tafs cloud-аар дамжин Европын холбоон дахь Microsoft Azure руу очно.",
   "watch.tap_start": "Эхлэх-ийг товшоод ярина уу. Таны үгс ярих бүрт энд харагдана.",
   "watch.timing": "Сонсох {listen} мс · баримт {receipt} мс · үр дүн {result} мс",
   "watch.transcribing": "Утсан дээрээ текст болгож байна…",

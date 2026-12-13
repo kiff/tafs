@@ -1,8 +1,8 @@
 import XCTest
 
-/// The call made small (`design/voice-f-mockup`, "During the call, made small"), tapped as the person would: the chevron
-/// makes the call a bar over the taf's chat, the call goes on, Talk is hidden, Mute turns to Unmute and the status reads
-/// Muted, and a tap on the bar opens the call screen again, still muted, with Unmute under the status. The sample's call
+/// The call made small (`design/call-stays-alive-mockup`), tapped as the person would: the chevron makes the call a bar at
+/// the top of the app, the call goes on, Talk is hidden, Mute turns to Unmute and the status reads Muted, and a tap on the
+/// bar opens the call screen again, still muted, its Mute button now Unmute. The sample's call
 /// stands in for a taf's. Nothing is read or sent.
 final class VoiceCallSmallUITests: TafsUITestCase {
     @MainActor
@@ -15,7 +15,7 @@ final class VoiceCallSmallUITests: TafsUITestCase {
         XCTAssertTrue(small.waitForExistence(timeout: 30), "the call screen, with its chevron")
         small.tap()
         let bar = app.descendants(matching: .any)["voice-call.bar"]
-        XCTAssertTrue(bar.waitForExistence(timeout: 10), "made small: the bar over the chat")
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "made small: the bar at the top of the app")
         XCTAssertFalse(app.buttons["voice-call.small"].exists, "the call screen is closed")
         XCTAssertFalse(app.descendants(matching: .any)["voice-talk"].exists, "Talk hidden while the call is on")
         XCTAssertTrue(app.descendants(matching: .any)["chat-field"].exists, "typing stays on")
@@ -30,23 +30,23 @@ final class VoiceCallSmallUITests: TafsUITestCase {
         bar.tap()
         let state = app.descendants(matching: .any)["voice-call.state"]
         XCTAssertTrue(state.waitForExistence(timeout: 10), "a tap on the bar opens the call screen again")
-        XCTAssertTrue(app.buttons["voice-call.unmute"].exists, "still muted, with Unmute under the status")
+        XCTAssertTrue(app.buttons["voice-call.unmute"].exists, "still muted: its Mute button is Unmute")
         app.buttons["voice-call.unmute"].tap()
         let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.buttons["voice-call.unmute"])
         wait(for: [gone], timeout: 5)
     }
 
-    /// Leaving the chat with the call made small ends the call, as on Android: no call goes on out of sight. Back on the
-    /// chat, Talk is drawn again and there's no bar. (The bar's tap, which covers the chat with the call screen, never ends
-    /// it: the test above.) On the iPad the chat is left by opening another taf; on the iPhone, by going back.
+    /// Leaving the chat with the call made small keeps the call: its bar stays at the top of
+    /// the app, over the list on the iPhone and over another taf's page on the iPad, and back on the chat Talk stays hidden
+    /// while the call goes on. On the iPad the chat is left by opening another taf; on the iPhone, by going back.
     @MainActor
-    func testLeavingTheChatEndsASmallCall() throws {
+    func testLeavingTheChatKeepsASmallCall() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-voice", "YES", "-call", "YES", "-small", "YES"]
         launch(app)
 
         let bar = app.descendants(matching: .any)["voice-call.bar"]
-        XCTAssertTrue(bar.waitForExistence(timeout: 30), "the call, made small, over its chat")
+        XCTAssertTrue(bar.waitForExistence(timeout: 30), "the call, made small, at the top of the app")
         let page = app.staticTexts["taf-page-name"]
         XCTAssertTrue(page.waitForExistence(timeout: 10), "the taf's page")
         let name = page.label
@@ -66,13 +66,13 @@ final class VoiceCallSmallUITests: TafsUITestCase {
             let back = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: same)
             wait(for: [back], timeout: 10)
         }
-        // Past the chat's own moment (`TafChatView.leftAfter`), the call is over.
         sleep(2)
+        XCTAssertTrue(bar.exists, "away from the chat, the call goes on, its bar at the top")
 
         XCTAssertTrue(same.waitForExistence(timeout: 10), "the taf, to open again")
         same.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["voice-talk"].waitForExistence(timeout: 15), "back on the chat, Talk is drawn")
-        XCTAssertFalse(app.descendants(matching: .any)["voice-call.bar"].exists, "and the call is over: no bar")
+        XCTAssertTrue(app.descendants(matching: .any)["voice-call.bar"].waitForExistence(timeout: 15), "back on the chat, the bar")
+        XCTAssertFalse(app.descendants(matching: .any)["voice-talk"].exists, "and Talk hidden: the call is still on")
     }
 
     private var iPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }

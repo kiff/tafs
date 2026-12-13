@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">על מה השיחה הזו</string>
     <string name="coach_will_work_like">" יעבוד כך"</string>
     <string name="commerce_approve_on_your_phone">לאשר בטלפון</string>
+    <string name="commerce_ask_about_it">לשאול על זה</string>
     <string name="commerce_compare_delivery">משלוח</string>
     <string name="commerce_compare_price">מחיר</string>
     <string name="commerce_compare_returns">החזרות</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">עד %1$s ימים</item>
     </plurals>
     <string name="commerce_found">תוצאות: %1$s</string>
+    <string name="commerce_lowest_found">הזול ביותר שנמצא</string>
     <string name="commerce_no_answer">לא ענתה בזמן</string>
     <string name="commerce_not_stated">החנות לא ציינה</string>
     <string name="commerce_pay_in_chrome_body">דף התשלום פתוח וממולא ב-Chrome שלך. שם יוצגו תנאי החנות, והתשלום יהיה בכרטיס שלך. ה-taf ממשיך ברגע שהתשלום בוצע.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר.</string>
     <string name="commerce_price_from">החל מ-%1$s</string>
     <string name="commerce_price_was">%1$s קודם, לפי החנות</string>
+    <string name="commerce_prices_as_of">מחירים נכון ל-</string>
+    <string name="commerce_products">מוצרים</string>
     <string name="commerce_rank">מס׳ %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">החזרות: יום אחד</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">החזרות חינם: בכל עת</string>
     <string name="commerce_returns_not_permitted">אין החזרות</string>
     <string name="commerce_returns_unlimited">החזרות: בכל עת</string>
+    <string name="commerce_search_again">לחפש שוב</string>
     <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
     <string name="commerce_shop_late">%1$s לא ענתה בזמן, ולכן היא לא ברשימה הזו.</string>
+    <string name="commerce_shops_picked_from">חנויות שנבחר מהן</string>
     <string name="commerce_show_more">הצגת %1$s נוספים</string>
     <string name="commerce_still_checking">עדיין בודק: %1$s…</string>
     <string name="commerce_unit_item">יחידה</string>
@@ -1648,6 +1654,7 @@
     <string name="error_signed_out">יצאת מ-KIFF. יש להיכנס שוב.</string>
     <string name="error_slow_down">פנינו ל-KIFF יותר מדי פעמים; מאטים.</string>
     <string name="error_youre_signed_out">יצאת מהחשבון. יש להיכנס שוב.</string>
+    <string name="export_device_not_saved">ההתקן הזה (%1$s) לא הצליח לשמור את הקבצים.</string>
     <string name="export_download_about">השיחות וההערות שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.</string>
     <string name="export_download_failed">לא ניתן היה להכין את הנתונים שלך.</string>
     <string name="export_download_gone">ההורדה הזו כבר לא נשמרת. יש להתחיל הורדה חדשה דרך «הורדת הנתונים שלי».</string>
@@ -2771,6 +2778,37 @@
     <string name="settings_privacy_policy">מדיניות פרטיות</string>
     <string name="settings_read_alerts">קריאת בחירות ההתראות</string>
     <string name="settings_refunds_answered_maria">מענה לתמיכה השיב ל-maria@…</string>
+    <string name="settings_saved_signins_add">הוספת פרטי התחברות</string>
+    <string name="settings_saved_signins_cleared">נעילת המסך, טביעות האצבע או הפנים בטלפון הזה השתנו, ולכן פרטי ההתחברות השמורים שלך הוסרו. אפשר לשמור אותם שוב כדי למלא אותם מהטלפון.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">שמורים בטלפון הזה: %1$s</item>
+        <item quantity="two">שמורים בטלפון הזה: %1$s</item>
+        <item quantity="other">שמורים בטלפון הזה: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">פרטי התחברות שנשמרים כאן נשארים בטלפון הזה. הם אף פעם לא נשלחים לשרת ואף פעם לא נשמרים בגיבוי.</string>
+    <string name="settings_saved_signins_lead_fill">כש-taf מגיע להתחברות באותו אתר בדיוק ב-Chrome שלך, אפשר למלא אותה מהטלפון בעזרת טביעת האצבע או הפנים. אף taf לא רואה את הרשימה הזו אף פעם.</string>
+    <string name="settings_saved_signins_lead_short">רק בטלפון הזה. אף taf לא רואה את הרשימה הזו אף פעם.</string>
+    <string name="settings_saved_signins_none">עדיין אין פרטי התחברות שמורים.</string>
+    <string name="settings_saved_signins_password">סיסמה</string>
+    <string name="settings_saved_signins_password_hint">אחרי השמירה היא לא מוצגת שוב אף פעם: רק ממולאת.</string>
+    <string name="settings_saved_signins_prompt">שמירת פרטי ההתחברות האלה</string>
+    <string name="settings_saved_signins_prompt_sub">עבור %1$s, רק בטלפון הזה</string>
+    <string name="settings_saved_signins_remove">הסרה</string>
+    <string name="settings_saved_signins_remove_body">taf כבר לא יכול למלא אותם מהטלפון הזה. אפשר לשמור אותם שוב.</string>
+    <string name="settings_saved_signins_remove_title">להסיר את פרטי ההתחברות של %1$s?</string>
+    <string name="settings_saved_signins_save">שמירה</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">שמורים: %1$s</item>
+        <item quantity="two">שמורים: %1$s</item>
+        <item quantity="other">שמורים: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">נשמר ב-%1$s</string>
+    <string name="settings_saved_signins_site">אתר</string>
+    <string name="settings_saved_signins_site_hint">רק %1$s. לא %2$s ולא הכתובות האחרות שלו.</string>
+    <string name="settings_saved_signins_site_invalid">זה לא אתר שהטלפון הזה יכול למלא. יש להקליד את הכתובת כפי שהיא מופיעה ב-Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">כבר שמרת פרטי התחברות עבור %1$s. שמירה של אלה תחליף אותם.</string>
+    <string name="settings_saved_signins_title">פרטי התחברות שמורים</string>
+    <string name="settings_saved_signins_username">שם משתמש או אימייל</string>
     <string name="settings_search_time_zones">חיפוש אזורי זמן</string>
     <string name="settings_show_suggestions">הצגת הצעות</string>
     <string name="settings_sign_in_again_confirm_body_device">ההתקן הזה (%1$s) יוצא קודם מ-KIFF, ואז תיכנס שוב בדפדפן.</string>
@@ -3437,6 +3475,7 @@
     <string name="watch_signed_out_here">יצאת בשעון הזה. הטלפון שלך נשאר מחובר.</string>
     <string name="watch_stopped_at_limit">נעצר במגבלה של %1$s. מה שנשמע מופיע למטה.</string>
     <string name="watch_swipe_settings">החלקה ימינה להגדרות שלו</string>
+    <string name="watch_talk_line">הקול שלך עובר דרך tafs cloud אל Microsoft Azure באיחוד האירופי.</string>
     <string name="watch_tap_start">יש ללחוץ על «התחלה» ואז לדבר. המילים שלך מוצגות כאן תוך כדי דיבור.</string>
     <string name="watch_timing">האזנה %1$s אלפיות שנייה · קבלה %2$s אלפיות שנייה · תוצאה %3$s אלפיות שנייה</string>
     <string name="watch_transcribing">הופך את זה לטקסט בטלפון שלך…</string>

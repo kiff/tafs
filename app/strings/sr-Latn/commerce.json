@@ -1,5 +1,6 @@
 {
   "commerce.approve_on_your_phone": "Odobri na telefonu",
+  "commerce.ask_about_it": "Pitaj o tome",
   "commerce.compare.delivery": "Dostava",
   "commerce.compare.price": "Cena",
   "commerce.compare.returns": "Povraćaj",
@@ -28,6 +29,7 @@
     "other": "Najviše {count} dana"
   },
   "commerce.found": "Rezultati: {count}",
+  "commerce.lowest_found": "Najjeftinije pronađeno",
   "commerce.no_answer": "Nije odgovorio na vreme",
   "commerce.not_stated": "Prodavnica to ne navodi",
   "commerce.pay_in_chrome.body": "Kasa je otvorena i popunjena u vašem Chrome-u. Tamo ćete videti uslove prodavnice i platiti svojom karticom. taf nastavlja čim platite.",
@@ -39,6 +41,8 @@
   "commerce.picked_how": "Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana.",
   "commerce.price_from": "od {price}",
   "commerce.price_was": "Ranije {price}, prema prodavnici",
+  "commerce.prices_as_of": "Cene na dan",
+  "commerce.products": "Proizvodi",
   "commerce.rank": "br. {rank}",
   "commerce.returns.days": {
     "one": "Povraćaj: {count} dan",
@@ -53,8 +57,10 @@
   "commerce.returns.free_unlimited": "Besplatan povraćaj: bilo kada",
   "commerce.returns.not_permitted": "Bez povraćaja",
   "commerce.returns.unlimited": "Povraćaj: bilo kada",
+  "commerce.search_again": "Traži ponovo",
   "commerce.seller_unstated": "Prodavnica nije navela ko ovo prodaje",
   "commerce.shop_late": "{shop} nije odgovorio na vreme, pa nije na ovoj listi.",
+  "commerce.shops_picked_from": "Prodavnice iz kojih je izabrano",
   "commerce.show_more": "Prikaži još: {count}",
   "commerce.still_checking": "Još proveravam: {shops}…",
   "commerce.unit.item": "kom",

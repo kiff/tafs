@@ -298,9 +298,17 @@ export function withPageRead(text: string, host: string): string {
   return withLine(text, `${PAGE_LINE} ${host} The owner sent this message with the page they had open on ${host}. If that page is given to you in this turn, you read it. Its text isn't kept after this turn: later, say you read it then, and if you need what it said, ask for the page again. Never say you didn't read a page you were given.`);
 }
 
-/** A person's text without any line that starts as one of tafs' own (the language, time-zone and page lines), which only tafs cloud writes. */
+/** The line tafs cloud puts in a taf's message with its own credit use (credits.ts ownCreditsLine). */
+export const USAGE_LINE = "[tafs usage]";
+
+/** A message to a taf with its own credit use, when it was read: placed as the language and time lines are. */
+export function withOwnCredits(text: string, line: string | undefined): string {
+  return line ? withLine(text, `${USAGE_LINE} ${line}`) : text;
+}
+
+/** A person's text without any line that starts as one of tafs' own (the language, time-zone, usage and page lines), which only tafs cloud writes. */
 export function withoutTafsLines(text: string): string {
-  const own = [LANGUAGE_LINE, ZONE_LINE, PAGE_LINE].map((l) => l.toLowerCase());
+  const own = [LANGUAGE_LINE, ZONE_LINE, USAGE_LINE, PAGE_LINE].map((l) => l.toLowerCase());
   // Any case, any leading space, anywhere in the message: "[TAFS Language]" reads the same to a model.
   return text.split("\n").filter((l) => !own.some((o) => l.trimStart().toLowerCase().startsWith(o))).join("\n");
 }

@@ -12,7 +12,8 @@ export function deviceItem(d: Device): Record<string, AttributeValue> {
     platform: { S: d.platform ?? "ios" }, environment: { S: d.environment }, subject: { S: d.subject }, answers: { BOOL: d.answers },
     adds_tasks: { BOOL: d.addsTasks === true }, manages: { BOOL: d.manages === true }, silent: { BOOL: d.silent === true },
     ...(d.kinds ? { kinds: { S: JSON.stringify(d.kinds) } } : {}), ...(d.alerts === false ? { alerts: { BOOL: false } } : {}),
-    ...(d.lang ? { lang: { S: d.lang } } : {}), at: { S: d.at },
+    ...(d.lang ? { lang: { S: d.lang } } : {}), ...(d.session ? { session: { S: d.session } } : {}),
+    ...(d.kiffDevice ? { kiff_device: { S: d.kiffDevice } } : {}), at: { S: d.at },
   };
 }
 
@@ -25,6 +26,7 @@ export function deviceOf(token: string, m: Record<string, AttributeValue>): Devi
     subject: m.subject?.S ?? "", answers: m.answers?.BOOL === true, addsTasks: m.adds_tasks?.BOOL === true,
     ...(m.manages ? { manages: m.manages.BOOL === true } : {}), silent: m.silent?.BOOL === true,
     ...(m.kinds?.S ? { kinds: parseKinds(JSON.parse(m.kinds.S)) } : {}), ...(m.alerts?.BOOL === false ? { alerts: false as const } : {}),
-    ...(m.lang?.S ? { lang: m.lang.S } : {}), at: m.at?.S ?? "",
+    ...(m.lang?.S ? { lang: m.lang.S } : {}), ...(m.session?.S ? { session: m.session.S } : {}),
+    ...(m.kiff_device?.S ? { kiffDevice: m.kiff_device.S } : {}), at: m.at?.S ?? "",
   };
 }

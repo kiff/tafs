@@ -1,4 +1,5 @@
 {
+  "export.device_not_saved": "Ten {device} nie mógł zapisać plików.",
   "export.download_about": "Twoje czaty i notatki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.",
   "export.download_failed": "Nie udało się przygotować Twoich danych.",
   "export.download_gone": "Ten plik nie jest już przechowywany. Nowe pobieranie zaczniesz tutaj: Pobierz moje dane.",

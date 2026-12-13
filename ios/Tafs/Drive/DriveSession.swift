@@ -181,10 +181,11 @@ final class DriveSession: ObservableObject {
         }
     }
 
-    /// tafs cloud's words ("the owner stopped it") as a caption: "The owner stopped it".
+    /// tafs cloud's words ("the owner stopped it") as a caption: "The owner stopped it", its first letter by the app's
+    /// language's rules (`Eyebrow.caps`: Turkish and Azerbaijani "i" is "İ", a Georgian letter as written).
     nonisolated static func sentence(_ words: String) -> String {
         let w = words.trimmingCharacters(in: .whitespacesAndNewlines)
-        return w.prefix(1).uppercased() + w.dropFirst()
+        return Eyebrow.caps(String(w.prefix(1)), locale: Words.locale) + w.dropFirst()
     }
 
     // MARK: What ends it

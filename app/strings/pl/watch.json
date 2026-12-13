@@ -119,6 +119,7 @@
   "watch.signed_out_here": "Wylogowano na tym zegarku. Telefon pozostaje zalogowany.",
   "watch.stopped_at_limit": "Zatrzymano na limicie {limit}. To, co usłyszano, jest poniżej.",
   "watch.swipe_settings": "Przesuń w lewo, by zobaczyć ustawienia",
+  "watch.talk_line": "Twój głos trafia przez tafs cloud do Microsoft Azure w UE.",
   "watch.tap_start": "Dotknij Start i mów. Twoje słowa pojawiają się tu na bieżąco.",
   "watch.timing": "Słuchanie {listen} ms · potwierdzenie {receipt} ms · wynik {result} ms",
   "watch.transcribing": "Telefon zamienia to na tekst…",

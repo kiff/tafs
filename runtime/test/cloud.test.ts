@@ -763,6 +763,27 @@ describe("tafs cloud", () => {
     expect(JSON.parse(r.body).requests[0].credits).toEqual({ credits: 34, counted: true, words: "34 credits" });
   });
 
+  it("puts each run's credits line on Its runs as on the work page, a door's run's included", async () => {
+    const w = world();
+    await w.agents.api.startRun("t_acme", RAE, "a door's message", { requester: { kind: "door" as const, id: "door_1" } });
+    const id = w.agents.runs[0]!.id;
+    const deps = depsOf(w);
+    const fetch = (async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === "/v1/me/usage/credits/runs") {
+        return new Response(JSON.stringify({ items: [{ run: id, trigger: "door", ended: "2026-10-29T09:59:00Z", counted: true, credits: 25, refused: 0, declined: 0 }] }), { status: 200 });
+      }
+      return deps.fetch!(url, init);
+    }) as Deps["fetch"];
+    const page = await handle({ rawPath: `/v1/tafs/${RAE}/work/runs`, rawQueryString: "limit=20", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...deps, fetch });
+    expect(page.statusCode).toBe(200);
+    expect(JSON.parse(page.body).requests[0].credits).toEqual({ credits: 25, counted: true, words: "25 credits" });
+    // A credits read that fails leaves the line out, never the page.
+    const down = (async (url: string, init?: RequestInit) => new URL(url).pathname === "/v1/me/usage/credits/runs" ? new Response("", { status: 503 }) : deps.fetch!(url, init)) as Deps["fetch"];
+    const without = await handle({ rawPath: `/v1/tafs/${RAE}/work/runs`, rawQueryString: "limit=20", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...deps, fetch: down });
+    expect(without.statusCode).toBe(200);
+    expect(JSON.parse(without.body).requests[0].credits).toBeUndefined();
+  });
+
   it("lists the follow-ups a taf set itself on its dial, and removes one, only of that taf", async () => {
     const w = world();
     const fu = { id: "fu-1", agent: RAE, cron: "", input: "Check it again", enabled: true, kind: "once" as const, at: "2099-01-01T09:00:00Z", follow_up: true };
@@ -5948,6 +5969,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "Install it from your device: this version asks for your screen lock. Nothing was installed." });
       expect(JSON.parse((await install(sig, "device")).body)).toMatchObject({ code: "critical_key_required" });
       expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!.live).toBe(false);
+      // A switch begun to it, with no Card to confirm: a refused install ends the switch at once, so the live version
+      // runs again rather than wait for a Cancel (13 Dec, KIFF support's desk). The refusal is logged with its code.
+      const logged: string[] = [];
+      const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => void logged.push(String(line)));
+      try {
+        w.agents.switching.set(`t_acme|${RAE}`, { n: 2, at: "2026-11-29T08:00:00.000Z" });
+        const stuck = await install();
+        expect(stuck.statusCode).toBe(403);
+        expect(JSON.parse(stuck.body)).toMatchObject({ code: "signature_required", switch_ended: true });
+        expect(w.agents.switching.has(`t_acme|${RAE}`)).toBe(false);
+        expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.live).toBe(true);
+        expect(logged.map((l) => JSON.parse(l)).filter((l) => l.event === "version_install_refused"))
+          .toEqual([{ event: "version_install_refused", taf: RAE, n: 2, status: 403, code: "signature_required" }]);
+        // Without a switch, the refusal is only logged, and answered as before.
+        const plain = await install(sig, "device");
+        expect(JSON.parse(plain.body)).toMatchObject({ code: "critical_key_required" });
+        expect(JSON.parse(plain.body).switch_ended).toBeUndefined();
+      } finally {
+        spy.mockRestore();
+      }
       // Signed by the person's approval key: live, and KIFF was asked about exactly this POST.
       expect(JSON.parse((await install(sig)).body)).toEqual({ live: 2 });
       expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/live` });

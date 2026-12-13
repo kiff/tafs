@@ -1053,6 +1053,7 @@
     <string name="coach_what_conversation_about">Apie ką šis pokalbis</string>
     <string name="coach_will_work_like">" dirbs taip"</string>
     <string name="commerce_approve_on_your_phone">Patvirtinti telefone</string>
+    <string name="commerce_ask_about_it">Paklausti apie tai</string>
     <string name="commerce_compare_delivery">Pristatymas</string>
     <string name="commerce_compare_price">Kaina</string>
     <string name="commerce_compare_returns">Grąžinimas</string>
@@ -1085,6 +1086,7 @@
         <item quantity="other">Daugiausia %1$s dienų</item>
     </plurals>
     <string name="commerce_found">Rezultatai: %1$s</string>
+    <string name="commerce_lowest_found">Pigiausias rastas</string>
     <string name="commerce_no_answer">Neatsakė laiku</string>
     <string name="commerce_not_stated">Parduotuvė to nenurodo</string>
     <string name="commerce_pay_in_chrome_body">Apmokėjimas atidarytas ir užpildytas jūsų Chrome. Ten matysite parduotuvės sąlygas ir sumokėsite savo kortele. taf tęsia, kai tik sumokėsite.</string>
@@ -1096,6 +1098,8 @@
     <string name="commerce_picked_how">Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta.</string>
     <string name="commerce_price_from">nuo %1$s</string>
     <string name="commerce_price_was">Anksčiau %1$s, teigia parduotuvė</string>
+    <string name="commerce_prices_as_of">Kainų laikas</string>
+    <string name="commerce_products">Produktai</string>
     <string name="commerce_rank">Nr. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Grąžinimas: %1$s diena</item>
@@ -1112,8 +1116,10 @@
     <string name="commerce_returns_free_unlimited">Nemokamas grąžinimas: bet kada</string>
     <string name="commerce_returns_not_permitted">Grąžinti negalima</string>
     <string name="commerce_returns_unlimited">Grąžinimas: bet kada</string>
+    <string name="commerce_search_again">Ieškoti dar kartą</string>
     <string name="commerce_seller_unstated">Parduotuvė nenurodė, kas tai parduoda</string>
     <string name="commerce_shop_late">%1$s neatsakė laiku, todėl jos nėra šiame sąraše.</string>
+    <string name="commerce_shops_picked_from">Parduotuvės, iš kurių rinktasi</string>
     <string name="commerce_show_more">Rodyti dar: %1$s</string>
     <string name="commerce_still_checking">Dar tikrinama: %1$s…</string>
     <string name="commerce_unit_item">vnt.</string>
@@ -1706,6 +1712,7 @@
     <string name="error_signed_out">Atsijungta nuo KIFF. Prisijunkite dar kartą.</string>
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
+    <string name="export_device_not_saved">Šis įrenginys (%1$s) negalėjo išsaugoti failų.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
     <string name="export_download_gone">Šis atsisiuntimas nebesaugomas. Pradėkite naują per „Atsisiųsti mano duomenis“.</string>
@@ -2849,6 +2856,39 @@
     <string name="settings_privacy_policy">Privatumo politika</string>
     <string name="settings_read_alerts">Perskaityti pranešimų parinktis</string>
     <string name="settings_refunds_answered_maria">Pagalbos atsakymai atsakė maria@…</string>
+    <string name="settings_saved_signins_add">Pridėti prisijungimą</string>
+    <string name="settings_saved_signins_cleared">Pasikeitė šio telefono ekrano užraktas, piršto atspaudai arba veidas, todėl jūsų išsaugoti prisijungimai pašalinti. Išsaugokite juos iš naujo, kad galėtumėte juos įrašyti iš telefono.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Šiame telefone išsaugota: %1$s</item>
+        <item quantity="few">Šiame telefone išsaugota: %1$s</item>
+        <item quantity="many">Šiame telefone išsaugota: %1$s</item>
+        <item quantity="other">Šiame telefone išsaugota: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Čia išsaugotas prisijungimas lieka šiame telefone. Jis niekada nesiunčiamas į serverį ir nesaugomas atsarginėje kopijoje.</string>
+    <string name="settings_saved_signins_lead_fill">Kai taf jūsų Chrome naršyklėje pasiekia prisijungimą būtent toje svetainėje, galite jį įrašyti iš telefono piršto atspaudu arba veidu. Joks taf niekada nemato šio sąrašo.</string>
+    <string name="settings_saved_signins_lead_short">Tik šiame telefone. Joks taf niekada nemato šio sąrašo.</string>
+    <string name="settings_saved_signins_none">Išsaugotų prisijungimų dar nėra.</string>
+    <string name="settings_saved_signins_password">Slaptažodis</string>
+    <string name="settings_saved_signins_password_hint">Išsaugotas jis daugiau niekada nerodomas: tik įrašomas.</string>
+    <string name="settings_saved_signins_prompt">Išsaugoti šį prisijungimą</string>
+    <string name="settings_saved_signins_prompt_sub">Svetainei %1$s, tik šiame telefone</string>
+    <string name="settings_saved_signins_remove">Pašalinti</string>
+    <string name="settings_saved_signins_remove_body">Taf nebegalės jo įrašyti iš šio telefono. Galite jį išsaugoti iš naujo.</string>
+    <string name="settings_saved_signins_remove_title">Pašalinti svetainės %1$s prisijungimą?</string>
+    <string name="settings_saved_signins_save">Išsaugoti</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Išsaugota: %1$s</item>
+        <item quantity="few">Išsaugota: %1$s</item>
+        <item quantity="many">Išsaugota: %1$s</item>
+        <item quantity="other">Išsaugota: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Išsaugota %1$s</string>
+    <string name="settings_saved_signins_site">Svetainė</string>
+    <string name="settings_saved_signins_site_hint">Tik %1$s. Ne %2$s ir ne kiti jos adresai.</string>
+    <string name="settings_saved_signins_site_invalid">Tai ne svetainė, kurioje šis telefonas gali įrašyti duomenis. Įveskite adresą taip, kaip jis rodomas Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Jau išsaugojote svetainės %1$s prisijungimą. Išsaugojus šį, jis bus pakeistas.</string>
+    <string name="settings_saved_signins_title">Išsaugoti prisijungimai</string>
+    <string name="settings_saved_signins_username">Naudotojo vardas arba el. paštas</string>
     <string name="settings_search_time_zones">Ieškoti laiko juostų</string>
     <string name="settings_show_suggestions">Rodyti pasiūlymus</string>
     <string name="settings_sign_in_again_confirm_body_device">Šis įrenginys (%1$s) pirmiausia atsijungs nuo KIFF, tada vėl prisijungsite naršyklėje.</string>
@@ -3530,6 +3570,7 @@
     <string name="watch_signed_out_here">Atsijungta šiame laikrodyje. Telefonas lieka prisijungęs.</string>
     <string name="watch_stopped_at_limit">Sustabdyta ties %1$s riba. Tai, kas išgirsta, yra žemiau.</string>
     <string name="watch_swipe_settings">Braukite kairėn – jo nustatymai</string>
+    <string name="watch_talk_line">Jūsų balsas per tafs cloud siunčiamas į Microsoft Azure Europos Sąjungoje.</string>
     <string name="watch_tap_start">Palieskite „Pradėti“ ir kalbėkite. Jūsų žodžiai čia rodomi kalbant.</string>
     <string name="watch_timing">Klausymas %1$s ms · gavimas %2$s ms · rezultatas %3$s ms</string>
     <string name="watch_transcribing">Telefone verčiama tekstu…</string>

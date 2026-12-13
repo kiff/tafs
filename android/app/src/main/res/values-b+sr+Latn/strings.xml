@@ -1020,6 +1020,7 @@
     <string name="coach_what_conversation_about">O čemu je ovaj razgovor</string>
     <string name="coach_will_work_like">" radit će ovako"</string>
     <string name="commerce_approve_on_your_phone">Odobri na telefonu</string>
+    <string name="commerce_ask_about_it">Pitaj o tome</string>
     <string name="commerce_compare_delivery">Dostava</string>
     <string name="commerce_compare_price">Cena</string>
     <string name="commerce_compare_returns">Povraćaj</string>
@@ -1048,6 +1049,7 @@
         <item quantity="other">Najviše %1$s dana</item>
     </plurals>
     <string name="commerce_found">Rezultati: %1$s</string>
+    <string name="commerce_lowest_found">Najjeftinije pronađeno</string>
     <string name="commerce_no_answer">Nije odgovorio na vreme</string>
     <string name="commerce_not_stated">Prodavnica to ne navodi</string>
     <string name="commerce_pay_in_chrome_body">Kasa je otvorena i popunjena u vašem Chrome-u. Tamo ćete videti uslove prodavnice i platiti svojom karticom. taf nastavlja čim platite.</string>
@@ -1059,6 +1061,8 @@
     <string name="commerce_picked_how">Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana.</string>
     <string name="commerce_price_from">od %1$s</string>
     <string name="commerce_price_was">Ranije %1$s, prema prodavnici</string>
+    <string name="commerce_prices_as_of">Cene na dan</string>
+    <string name="commerce_products">Proizvodi</string>
     <string name="commerce_rank">br. %1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Povraćaj: %1$s dan</item>
@@ -1073,8 +1077,10 @@
     <string name="commerce_returns_free_unlimited">Besplatan povraćaj: bilo kada</string>
     <string name="commerce_returns_not_permitted">Bez povraćaja</string>
     <string name="commerce_returns_unlimited">Povraćaj: bilo kada</string>
+    <string name="commerce_search_again">Traži ponovo</string>
     <string name="commerce_seller_unstated">Prodavnica nije navela ko ovo prodaje</string>
     <string name="commerce_shop_late">%1$s nije odgovorio na vreme, pa nije na ovoj listi.</string>
+    <string name="commerce_shops_picked_from">Prodavnice iz kojih je izabrano</string>
     <string name="commerce_show_more">Prikaži još: %1$s</string>
     <string name="commerce_still_checking">Još proveravam: %1$s…</string>
     <string name="commerce_unit_item">kom</string>
@@ -1648,6 +1654,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF-a. Prijavite se ponovo.</string>
     <string name="error_slow_down">KIFF je pitan prečesto; usporavanje.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovo.</string>
+    <string name="export_device_not_saved">Ovaj uređaj (%1$s) nije mogao sačuvati datoteke.</string>
     <string name="export_download_about">Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.</string>
     <string name="export_download_failed">Vaši podaci nisu mogli da se pripreme.</string>
     <string name="export_download_gone">Ovo preuzimanje se više ne čuva. Pokrenite novo preko Preuzmi moje podatke.</string>
@@ -1772,7 +1779,7 @@
     <string name="home_opens_plan">Otvara %1$s.</string>
     <string name="home_other_agents">Drugi agenti s Cardovima</string>
     <string name="home_overview_column_card">CARD</string>
-    <string name="home_overview_column_last_result">Poslednji REZULTAT</string>
+    <string name="home_overview_column_last_result">POSLEDNJI REZULTAT</string>
     <string name="home_overview_column_now">SADA</string>
     <string name="home_overview_column_taf">TAF</string>
     <string name="home_overview_each_line_opens">Svaki red otvara taf.</string>
@@ -2771,6 +2778,37 @@
     <string name="settings_privacy_policy">Politika privatnosti</string>
     <string name="settings_read_alerts">Pročitajte odabir obaveštenja</string>
     <string name="settings_refunds_answered_maria">Odgovori podrške: odgovoreno maria@…</string>
+    <string name="settings_saved_signins_add">Dodajte prijavu</string>
+    <string name="settings_saved_signins_cleared">Zaključavanje ekrana, otisci prstiju ili lice na ovom telefonu su se promenili, pa su vaše sačuvane prijave uklonjene. Ponovo ih sačuvajte da biste ih popunjavali sa telefona.</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Sačuvano na ovom telefonu: %1$s</item>
+        <item quantity="few">Sačuvano na ovom telefonu: %1$s</item>
+        <item quantity="other">Sačuvano na ovom telefonu: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Prijava koju ovde sačuvate ostaje na ovom telefonu. Nikad se ne šalje na server i nikad se ne čuva u rezervnoj kopiji.</string>
+    <string name="settings_saved_signins_lead_fill">Kad taf u vašem Chrome-u dođe do prijave baš na tom sajtu, možete je popuniti sa telefona otiskom prsta ili licem. Nijedan taf nikad ne vidi ovu listu.</string>
+    <string name="settings_saved_signins_lead_short">Samo na ovom telefonu. Nijedan taf nikad ne vidi ovu listu.</string>
+    <string name="settings_saved_signins_none">Još nema sačuvanih prijava.</string>
+    <string name="settings_saved_signins_password">Lozinka</string>
+    <string name="settings_saved_signins_password_hint">Kad se sačuva, više se nikad ne prikazuje: samo se popunjava.</string>
+    <string name="settings_saved_signins_prompt">Sačuvajte ovu prijavu</string>
+    <string name="settings_saved_signins_prompt_sub">Za %1$s, samo na ovom telefonu</string>
+    <string name="settings_saved_signins_remove">Uklonite</string>
+    <string name="settings_saved_signins_remove_body">Taf više ne može da je popuni sa ovog telefona. Možete je ponovo sačuvati.</string>
+    <string name="settings_saved_signins_remove_title">Ukloniti prijavu za %1$s?</string>
+    <string name="settings_saved_signins_save">Sačuvajte</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Sačuvano: %1$s</item>
+        <item quantity="few">Sačuvano: %1$s</item>
+        <item quantity="other">Sačuvano: %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Sačuvano %1$s</string>
+    <string name="settings_saved_signins_site">Sajt</string>
+    <string name="settings_saved_signins_site_hint">Samo %1$s. Ne %2$s ni njegove druge adrese.</string>
+    <string name="settings_saved_signins_site_invalid">To nije sajt koji ovaj telefon može da popuni. Unesite adresu onako kako je prikazuje Chrome.</string>
+    <string name="settings_saved_signins_site_replaces">Već ste sačuvali prijavu za %1$s. Čuvanjem ove ona se zamenjuje.</string>
+    <string name="settings_saved_signins_title">Sačuvane prijave</string>
+    <string name="settings_saved_signins_username">Korisničko ime ili e-pošta</string>
     <string name="settings_search_time_zones">Pretražite vremenske zone</string>
     <string name="settings_show_suggestions">Prikažite predloge</string>
     <string name="settings_sign_in_again_confirm_body_device">Ovaj uređaj (%1$s) prvo se odjavljuje iz KIFF-a, a zatim se ponovo prijavljujete u pregledniku.</string>
@@ -3437,6 +3475,7 @@
     <string name="watch_signed_out_here">Odjavljeni na ovom satu. Vaš telefon ostaje prijavljen.</string>
     <string name="watch_stopped_at_limit">Zaustavljeno na ograničenju od %1$s. Ono što se čulo nalazi se ispod.</string>
     <string name="watch_swipe_settings">Pređite ulevo za njegove podešavanja</string>
+    <string name="watch_talk_line">Vaš glas ide preko tafs clouda u Microsoft Azure u EU.</string>
     <string name="watch_tap_start">Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovdje dok govorite.</string>
     <string name="watch_timing">Slušanje %1$s ms · potvrda %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Pretvaranje u tekst na vašem telefonu…</string>

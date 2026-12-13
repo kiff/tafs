@@ -49,6 +49,18 @@
     <string name="taf_halt_title">Dondurun</string>
     <string name="taf_pause">Fasilə verin</string>
     <string name="taf_state_halted">Donduruldu</string>
+    <string name="voice_bubble_label">Danış: %1$s</string>
+    <string name="voice_bubble_talk">Danış</string>
+    <string name="voice_call_connecting">Qoşulur…</string>
+    <string name="voice_call_end_call">Zəngi bitir</string>
+    <string name="voice_call_ended">Zəng başa çatdı.</string>
+    <string name="voice_call_ended_credits">Zəng başa çatdı: səs dəqiqələriniz və kreditləriniz bitdi.</string>
+    <string name="voice_call_ended_limit">Zəng vaxt limitinə çatdı.</string>
+    <string name="voice_call_listening">Dinləyir…</string>
+    <string name="voice_call_mic_refused">tafs mikrofondan istifadə edə bilmir. Taf-ınızla danışmaq üçün cihazınızın ayarlarında ona icazə verin.</string>
+    <string name="voice_call_speaking">Danışır…</string>
+    <string name="voice_call_thinking">Düşünür…</string>
+    <string name="voice_minutes_out">Bu gün səs dəqiqəsi qalmayıb.</string>
     <string name="watch_all_chats">Bütün söhbətlər</string>
     <string name="watch_all_your_tafs">Bütün taf-larınız</string>
     <string name="watch_already_answered">Artıq cavablandırılıb və ya bitib.</string>
@@ -159,6 +171,7 @@
     <string name="watch_signed_out_here">Bu saatda çıxış edildi. Telefonunuz daxil olmuş qalır.</string>
     <string name="watch_stopped_at_limit">%1$s limitində dayandı. Eşidilənlər aşağıdadır.</string>
     <string name="watch_swipe_settings">Parametrləri üçün sola çəkin</string>
+    <string name="watch_talk_line">Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir.</string>
     <string name="watch_tap_start">«Başlayın» düyməsinə toxunun, sonra danışın. Sözləriniz danışdıqca burada görünür.</string>
     <string name="watch_timing">Dinləmə %1$s ms · qəbz %2$s ms · nəticə %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda mətnə çevrilir…</string>

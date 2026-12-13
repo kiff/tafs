@@ -77,7 +77,37 @@ export interface Step { text: string; state: { code: ItemStateCode }; at?: strin
 export type Preview =
   | { type: "text"; text: string; quoted?: true }
   | { type: "table"; columns: string[]; rows: string[][] }
-  | { type: "image" | "chart"; file: string; alt: string };
+  | { type: "image" | "chart"; file: string; alt: string }
+  | ProductsPreview;
+
+/** Money as an item keeps it: minor units in an ISO 4217 currency, never a display string. */
+export interface StoredMoney { amount_minor: number; currency: string }
+
+/**
+ * One pick of a products item, as kept: the shop's facts typed (from planque's read), the taf's lines as its own, and the
+ * picture by its thumb id only. Words and displays are added when it's served, in the viewer's language.
+ */
+export interface ProductPick {
+  product: string;
+  rank?: number;
+  late?: true;
+  title: string;
+  thumb?: string;
+  price: StoredMoney;
+  from?: true;
+  was?: StoredMoney;
+  shop_domain: string;
+  seller?: string;
+  delivery?: { rate?: StoredMoney; min_days?: number; max_days?: number };
+  returns?: { window: "finite" | "unlimited" | "not_permitted"; days?: number; free?: true };
+  reason?: string;
+  trade_off?: string;
+  /** When planque read the shop's page: the card's "Prices as of" is the oldest of these. Never served on the pick. */
+  read_at?: string;
+}
+
+/** A products item's preview, as kept: made only by the products producer (products.ts), never by a taf's create_item. */
+export interface ProductsPreview { type: "products"; items: ProductPick[]; left_out?: string }
 
 /** The fields a taf sets, as kept: every text plain and within its caps. */
 export interface ItemFields {
@@ -109,6 +139,11 @@ export interface StoredItem {
    * way to read anyone else's words. Absent on a version from before, which counts as outside.
    */
   reach?: Reach;
+  /**
+   * A products item's pictures: each thumb id its picks name, and the shop picture's address planque read. Kept on the
+   * record for the thumb route alone, never served: the apps get a thumb id, never a shop's address.
+   */
+  thumbs?: Record<string, string>;
   at: string;
   updated_at: string;
 }
@@ -543,6 +578,39 @@ function servedState(code: ItemStateCode, lang: Lang): { code: ItemStateCode; la
   return { code, ...(label ? { label } : {}), tone: TONES[code] };
 }
 
+/**
+ * A products preview as the apps get it (the contract's products preview): each price and earlier price with its display
+ * in the viewer's language and zone, the shop's facts marked as theirs, the taf's lines as its own, a picture only as its
+ * /v1/thumbs/ address, and tafs cloud's how line in the viewer's language.
+ */
+export function servedProducts(p: ProductsPreview, lang: Lang, zone: string) {
+  const money = (m: StoredMoney) => {
+    const value = { type: "money" as const, amount_minor: m.amount_minor, currency: m.currency };
+    return { value, display: display(value, lang, zone) };
+  };
+  return {
+    type: "products" as const, by: "tafs" as By, how: { text: wordsIn(lang).picked_how, by: "tafs" as By },
+    items: p.items.map((x) => ({
+      product: x.product,
+      ...(x.rank !== undefined ? { rank: x.rank } : { late: true as const }),
+      title: { text: x.title, by: "them" as By },
+      ...(x.thumb ? { thumb: { src: `/v1/thumbs/${x.thumb}`, alt: x.title } } : {}),
+      price: { ...money(x.price), ...(x.from ? { from: true as const } : {}) },
+      ...(x.was ? { was: { ...money(x.was), by: "them" as By } } : {}),
+      shop_domain: x.shop_domain,
+      open: { route: "product" as const, id: x.product },
+      ...(x.seller ? { seller: { text: x.seller, by: "them" as By } } : {}),
+      ...(x.delivery ? { delivery: { ...(x.delivery.rate ? { rate: money(x.delivery.rate) } : {}),
+        ...(x.delivery.min_days !== undefined ? { min_days: x.delivery.min_days } : {}),
+        ...(x.delivery.max_days !== undefined ? { max_days: x.delivery.max_days } : {}), by: "them" as By } } : {}),
+      ...(x.returns ? { returns: { ...x.returns, by: "them" as By } } : {}),
+      ...(x.reason ? { reason: { text: x.reason, by: "taf" as By } } : {}),
+      ...(x.trade_off ? { trade_off: { text: x.trade_off, by: "taf" as By } } : {}),
+    })),
+    ...(p.left_out ? { left_out: { text: p.left_out, by: "taf" as By } } : {}),
+  };
+}
+
 /** How many of an item's facts its card shows, first ones first; every fact shows once it's opened (design/typed-items-mockup). */
 export const CARD_FACTS = 4;
 
@@ -554,10 +622,11 @@ export function served(item: StoredItem, v: ItemViewer) {
   // The step the bar names beside its line: the first that isn't done, none once all are. Served, so no app has a rule.
   const current = f.steps?.findIndex((s) => s.state.code !== "done") ?? -1;
   const preview = !f.preview ? undefined
+    : f.preview.type === "products" ? servedProducts(f.preview, v.lang, v.zone)
     : f.preview.type === "text" ? { type: "text", text: f.preview.text, by: byOf(f.preview) }
       : f.preview.type === "table" ? { type: "table", columns: f.preview.columns, rows: f.preview.rows, by: "taf" as By }
         : { type: f.preview.type, src: `/v1/tafs/${item.taf}/items/${encodeURIComponent(item.id)}/preview`, alt: f.preview.alt };
-  return {
+  const out = {
     schema: 1,
     id: item.id,
     kind: item.kind,
@@ -600,6 +669,38 @@ export function served(item: StoredItem, v: ItemViewer) {
       }),
     } : {}),
   };
+  return f.preview?.type === "products" ? { ...out, ...productsShell(f.preview, v) } : out;
+}
+
+/**
+ * What the products producer's item carries around its picks, all tafs cloud's: its kind, icon and look; the lowest
+ * ranked price as the headline, only when every pick shares one currency (never a converted guess); the count of shops
+ * the picks came from and the oldest time a price was read (one line stands for every price on the card, so it's the
+ * stalest); and the two actions the apps offer on it.
+ */
+function productsShell(p: ProductsPreview, v: ItemViewer) {
+  const w = wordsIn(v.lang);
+  const currencies = new Set(p.items.map((x) => x.price.currency));
+  const ranked = p.items.filter((x) => x.rank !== undefined);
+  const lowest = currencies.size === 1 && ranked.length
+    ? ranked.reduce((a, b) => (b.price.amount_minor < a.price.amount_minor ? b : a)).price : undefined;
+  const value = lowest ? { type: "money" as const, amount_minor: lowest.amount_minor, currency: lowest.currency } : undefined;
+  const shops = new Set(p.items.map((x) => x.shop_domain)).size;
+  const read = p.items.map((x) => x.read_at).filter((t): t is string => !!t && !Number.isNaN(Date.parse(t)))
+    .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  const facts: Array<{ label: { text: string; by: By }; value: Typed; display: string; by: By; card: true }> = [
+    { label: { text: w.products_shops_picked_from, by: "tafs" }, value: { type: "count", n: shops }, display: display({ type: "count", n: shops }, v.lang, v.zone), by: "tafs", card: true },
+    ...(read ? [{ label: { text: w.products_prices_as_of, by: "tafs" as By }, value: { type: "datetime" as const, at: read },
+      display: display({ type: "datetime", at: read }, v.lang, v.zone), by: "tafs" as By, card: true as const }] : []),
+  ];
+  return {
+    kind_label: { text: w.products_kind_label, by: "tafs" as By },
+    icon: "cart",
+    look: "products",
+    ...(value ? { headline: { label: { text: w.products_lowest_found, by: "tafs" as By }, value, display: display(value, v.lang, v.zone) } } : {}),
+    facts,
+    actions: [{ id: "ask", label: w.products_ask_about_it }, { id: "search_again", label: w.products_search_again }],
+  };
 }
 
 export type ServedItem = ReturnType<typeof served>;
@@ -641,4 +742,75 @@ export function productsPreviewProblems(preview: { items: ReadonlyArray<{ rank?:
     next++;
   });
   return out;
+}
+
+/**
+ * A products item's picks (`create_item` with `picks`, or `update_item` with `set.picks`): the taf's own part of it, as the 8 Dec split agreed. The taf names the reads it picked
+ * (the ids of product reads planque kept, whichever way the taf read them; today `browse_product`), their order, and its own view of each (`reason`, `trade_off`) and of what it left
+ * out. Every shop fact (title, price, earlier price, seller, delivery, returns, picture) comes from planque's kept read,
+ * never from here, and the `how` line is tafs cloud's own, in the person's language: the taf never words it.
+ */
+export interface Pick { read_id: string; rank?: number; late?: true; reason?: string; trade_off?: string }
+export interface Picks { title: string; picks: Pick[]; left_out?: string }
+
+/** A product read's id as planque keeps it (`prd_` and its random text), whichever tool made the read. */
+const READ_ID = /^prd_[A-Za-z0-9]{1,64}$/;
+
+/** At most this many picks (eight ranked, then late finds), and this many characters in each of the taf's lines. */
+export const PICKS_LIMITS = { picks: 12, ranked: 8, line: 200, left_out: 300, title: 120 } as const;
+
+/** One pick: a read id, ranked or late (exactly one of them), and the taf's optional reason and trade-off. */
+function pick(v: unknown, path: string, bad: Bad): Pick | undefined {
+  if (!isObject(v)) { bad(path, "bad_value"); return; }
+  let ok = true;
+  const no: Bad = (p, r, a) => { ok = false; bad(p, r, a); };
+  only(v, ["read_id", "rank", "late", "reason", "trade_off"], path, no);
+  let readId: string | undefined;
+  if (typeof v.read_id !== "string") no(`${path}.read_id`, v.read_id === undefined ? "missing" : "bad_value");
+  else if (!READ_ID.test(v.read_id)) no(`${path}.read_id`, "bad_value");
+  else readId = v.read_id;
+  let rank: number | undefined;
+  if (v.rank !== undefined) {
+    if (typeof v.rank !== "number" || !Number.isInteger(v.rank) || v.rank < 1 || v.rank > PICKS_LIMITS.ranked) no(`${path}.rank`, "bad_value");
+    else rank = v.rank;
+  }
+  if (v.late !== undefined && v.late !== true) no(`${path}.late`, "bad_value");
+  if (v.rank === undefined && v.late === undefined) no(`${path}.rank`, "missing");
+  if (v.rank !== undefined && v.late !== undefined) no(`${path}.late`, "not_allowed");
+  const reason = v.reason === undefined ? undefined : text(v.reason, PICKS_LIMITS.line, `${path}.reason`, no);
+  const tradeOff = v.trade_off === undefined ? undefined : text(v.trade_off, PICKS_LIMITS.line, `${path}.trade_off`, no);
+  if (!ok || !readId) return;
+  return { read_id: readId, ...(rank !== undefined ? { rank } : { late: true as const }), ...(reason ? { reason } : {}), ...(tradeOff ? { trade_off: tradeOff } : {}) };
+}
+
+/**
+ * The picks a taf gives, checked: the picks in order (ranked 1, 2, 3… each once, late finds after them, each read
+ * once), or every problem at once. A `how`, or any shop fact, is an unknown field: the taf can't word tafs cloud's line or
+ * put a price in.
+ */
+export function checkPicks(input: unknown): Checked<Picks> {
+  const refused: Refusal[] = [];
+  const bad: Bad = (path, reason, allowed) => { refused.push({ path, reason, ...(allowed ? { allowed: [...allowed] } : {}) }); };
+  if (!isObject(input)) return { refused: [{ path: "", reason: "bad_value" }] };
+  only(input, ["title", "picks", "left_out"], "", bad);
+  // The item's title is the taf's own line (by: "taf"), cleaned and capped as its other lines are.
+  if (input.title === undefined) bad("title", "missing");
+  const title = input.title === undefined ? undefined : text(input.title, PICKS_LIMITS.title, "title", bad);
+  if (input.picks === undefined) bad("picks", "missing");
+  const picks = input.picks === undefined ? undefined : list(input.picks, PICKS_LIMITS.picks, "picks", bad, (x, p) => pick(x, p, bad));
+  if (Array.isArray(input.picks) && input.picks.length === 0) bad("picks", "empty");
+  const leftOut = input.left_out === undefined ? undefined : text(input.left_out, PICKS_LIMITS.left_out, "left_out", bad);
+  if (picks) {
+    const seen = new Set<string>();
+    let next = 1;
+    let late = false;
+    picks.forEach((p, i) => {
+      if (seen.has(p.read_id)) bad(`picks[${i}].read_id`, "exists");
+      seen.add(p.read_id);
+      if (p.late) { late = true; return; }
+      if (late || p.rank !== next) bad(`picks[${i}].rank`, "bad_value");
+      next++;
+    });
+  }
+  return refused.length || !picks || !title ? { refused } : { ok: { title, picks, ...(leftOut ? { left_out: leftOut } : {}) } };
 }

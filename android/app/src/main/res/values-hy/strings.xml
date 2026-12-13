@@ -987,6 +987,7 @@
     <string name="coach_what_conversation_about">Ինչի մասին է այս զրույցը</string>
     <string name="coach_will_work_like">" կաշխատի այսպես"</string>
     <string name="commerce_approve_on_your_phone">Հաստատել հեռախոսով</string>
+    <string name="commerce_ask_about_it">Հարցնել դրա մասին</string>
     <string name="commerce_compare_delivery">Առաքում</string>
     <string name="commerce_compare_price">Գին</string>
     <string name="commerce_compare_returns">Վերադարձ</string>
@@ -1011,6 +1012,7 @@
         <item quantity="other">Մինչև %1$s օր</item>
     </plurals>
     <string name="commerce_found">Արդյունքներ՝ %1$s</string>
+    <string name="commerce_lowest_found">Գտնված ամենաէժանը</string>
     <string name="commerce_no_answer">Ժամանակին չպատասխանեց</string>
     <string name="commerce_not_stated">Խանութը չի նշել</string>
     <string name="commerce_pay_in_chrome_body">Վճարման էջը բաց է և լրացված ձեր Chrome-ում։ Այնտեղ կտեսնեք խանութի պայմանները և կվճարեք ձեր սեփական քարտով։ taf-ը շարունակում է, երբ վճարեք։</string>
@@ -1022,6 +1024,8 @@
     <string name="commerce_picked_how">Ընտրված է պատասխանած խանութներից՝ ըստ ձեր հարցման, հաշվի առնելով գինը՝ առաքմամբ, առաքման ժամկետը, վերադարձը և այն, ինչ խնդրել եք։ Ոչ մի խանութ չի վճարում ընտրվելու համար։</string>
     <string name="commerce_price_from">%1$s-ից</string>
     <string name="commerce_price_was">Նախկինում %1$s, ըստ խանութի</string>
+    <string name="commerce_prices_as_of">Գները՝ դրությամբ</string>
+    <string name="commerce_products">Ապրանքներ</string>
     <string name="commerce_rank">№%1$s</string>
     <plurals name="commerce_returns_days">
         <item quantity="one">Վերադարձ: %1$s օր</item>
@@ -1034,8 +1038,10 @@
     <string name="commerce_returns_free_unlimited">Անվճար վերադարձ: ցանկացած ժամանակ</string>
     <string name="commerce_returns_not_permitted">Վերադարձ չկա</string>
     <string name="commerce_returns_unlimited">Վերադարձ: ցանկացած ժամանակ</string>
+    <string name="commerce_search_again">Կրկին որոնել</string>
     <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
     <string name="commerce_shop_late">%1$s կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։</string>
+    <string name="commerce_shops_picked_from">Խանութներ, որոնցից ընտրվել է</string>
     <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>
     <string name="commerce_still_checking">Դեռ ստուգվում է՝ %1$s…</string>
     <string name="commerce_unit_item">հատ</string>
@@ -1590,6 +1596,7 @@
     <string name="error_signed_out">KIFF-ից դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="error_slow_down">KIFF-ին չափազանց հաճախ հարցրինք․ դանդաղեցնում ենք։</string>
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
+    <string name="export_device_not_saved">Այս սարքը (%1$s) չկարողացավ պահել ֆայլերը։</string>
     <string name="export_download_about">Ձեր զրույցներն ու նշումները, ձեր հաստատումներն ու սարքերը, և այն, ինչ ձեր դերը թույլ է տալիս տեսնել հաշվի taf-երից, Card-երից և կապերից, մեկ ներբեռնումով։</string>
     <string name="export_download_failed">Չհաջողվեց պատրաստել ձեր տվյալները։</string>
     <string name="export_download_gone">Այս ներբեռնումն այլևս չի պահվում։ Նորը սկսեք այստեղից՝ «Ներբեռնել իմ տվյալները»։</string>
@@ -2693,6 +2700,35 @@
     <string name="settings_privacy_policy">Գաղտնիության քաղաքականություն</string>
     <string name="settings_read_alerts">Կարդացեք ծանուցումների ընտրությունը</string>
     <string name="settings_refunds_answered_maria">Աջակցության պատասխանները պատասխանվեցին maria@…</string>
+    <string name="settings_saved_signins_add">Ավելացնել մուտքի տվյալներ</string>
+    <string name="settings_saved_signins_cleared">Այս հեռախոսի էկրանի կողպումը, մատնահետքերը կամ դեմքը փոխվել են, ուստի ձեր պահված մուտքի տվյալները հեռացվել են։ Պահեք դրանք նորից՝ հեռախոսից լրացնելու համար։</string>
+    <plurals name="settings_saved_signins_count">
+        <item quantity="one">Այս հեռախոսում պահված է՝ %1$s</item>
+        <item quantity="other">Այս հեռախոսում պահված է՝ %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_lead">Այստեղ պահված մուտքի տվյալները մնում են այս հեռախոսում։ Դրանք երբեք չեն ուղարկվում սերվեր և երբեք չեն պահվում պահուստային պատճենում։</string>
+    <string name="settings_saved_signins_lead_fill">Երբ taf-ը ձեր Chrome-ում հասնում է հենց այդ կայքի մուտքին, կարող եք այն լրացնել հեռախոսից՝ մատնահետքով կամ դեմքով։ Ոչ մի taf երբեք չի տեսնում այս ցանկը։</string>
+    <string name="settings_saved_signins_lead_short">Միայն այս հեռախոսում։ Ոչ մի taf երբեք չի տեսնում այս ցանկը։</string>
+    <string name="settings_saved_signins_none">Պահված մուտքի տվյալներ դեռ չկան։</string>
+    <string name="settings_saved_signins_password">Գաղտնաբառ</string>
+    <string name="settings_saved_signins_password_hint">Պահելուց հետո այն այլևս երբեք չի ցուցադրվում՝ միայն լրացվում է։</string>
+    <string name="settings_saved_signins_prompt">Պահել այս մուտքի տվյալները</string>
+    <string name="settings_saved_signins_prompt_sub">%1$s-ի համար, միայն այս հեռախոսում</string>
+    <string name="settings_saved_signins_remove">Հեռացնել</string>
+    <string name="settings_saved_signins_remove_body">taf-ն այլևս չի կարող դրանք լրացնել այս հեռախոսից։ Կարող եք նորից պահել։</string>
+    <string name="settings_saved_signins_remove_title">Հեռացնե՞լ %1$s-ի մուտքի տվյալները</string>
+    <string name="settings_saved_signins_save">Պահել</string>
+    <plurals name="settings_saved_signins_saved_count">
+        <item quantity="one">Պահված է՝ %1$s</item>
+        <item quantity="other">Պահված է՝ %1$s</item>
+    </plurals>
+    <string name="settings_saved_signins_saved_on">Պահված է %1$s</string>
+    <string name="settings_saved_signins_site">Կայք</string>
+    <string name="settings_saved_signins_site_hint">Միայն %1$s։ Ոչ %2$s, ոչ էլ նրա մյուս հասցեները։</string>
+    <string name="settings_saved_signins_site_invalid">Սա այն կայքը չէ, որը այս հեռախոսը կարող է լրացնել։ Մուտքագրեք հասցեն այնպես, ինչպես այն ցուցադրվում է Chrome-ում։</string>
+    <string name="settings_saved_signins_site_replaces">%1$s-ի համար արդեն պահել եք մուտքի տվյալներ։ Սրա պահելը կփոխարինի դրանք։</string>
+    <string name="settings_saved_signins_title">Պահված մուտքի տվյալներ</string>
+    <string name="settings_saved_signins_username">Օգտանուն կամ էլ. փոստ</string>
     <string name="settings_search_time_zones">Որոնեք ժամային գոտիներ</string>
     <string name="settings_show_suggestions">Ցույց տվեք առաջարկներ</string>
     <string name="settings_sign_in_again_confirm_body_device">Այս սարքը (%1$s) նախ դուրս է գալիս KIFF-ից, ապա դուք նորից մուտք եք գործում ձեր բրաուզերում։</string>
@@ -3344,6 +3380,7 @@
     <string name="watch_signed_out_here">Այս ժամացույցից դուրս եկաք։ Ձեր հեռախոսը մնում է մուտք գործած։</string>
     <string name="watch_stopped_at_limit">Կանգնեց %1$s սահմանին։ Լսվածը ներքևում է։</string>
     <string name="watch_swipe_settings">Սահեցրեք ձախ՝ նրա կարգավորումների համար</string>
+    <string name="watch_talk_line">Ձեր ձայնը tafs cloud-ի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։</string>
     <string name="watch_tap_start">Հպեք «Սկսել», ապա խոսեք։ Ձեր բառերը երևում են այստեղ խոսելիս։</string>
     <string name="watch_timing">Լսում %1$s մվ · անդորրագիր %2$s մվ · արդյունք %3$s մվ</string>
     <string name="watch_transcribing">Վերածվում է տեքստի ձեր հեռախոսում…</string>

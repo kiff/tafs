@@ -1205,8 +1205,12 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 
   **A form the page won't take** (`form_invalid`): before a click on a form's submit button, or an Enter typed into one of
   its fields, the page reads each of the form's fields' own `validity`, as the browser's submit does, with no event fired. A
-  field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met)
-  refuses the act as `form_invalid`, and nothing is sent. Without it the browser stopped the submit itself and the act came
+  field the page refuses (a date before its `min`, a number over its `max`, a required field left empty, a pattern not met,
+  a value longer than its `maxlength` or, not empty, shorter than its `minlength`) refuses the act as `form_invalid`, and
+  nothing is sent. The browser checks those two lengths only on what a person typed, never on a value a script set, so the
+  page reads them itself: a fill a person couldn't have typed, or one the browser would stop, doesn't go. A value the page's
+  own script put in a field past its `maxlength` is refused the same way, though the browser would send it: the safe side,
+  and the run reads the page again. Without it the browser stopped the submit itself and the act came
   back done with nothing sent. A form that says `novalidate`, or a submitter that says `formnovalidate`, is sent as the page
   asks, and the site decides. The field the act itself types into before its Enter isn't set yet, so it's read as the typed
   text will leave it, on a copy of the field that isn't on the page: its type, bounds, pattern and required go with the copy,
@@ -1491,7 +1495,8 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
 The next version moves the value itself from the phone to the page, sealed so that only the paired extension can open it.
 Its shared bytes are `vectors/chrome-release.json`'s `v2` and `vectors/chrome-seal.json`, made by
 `scripts/chrome_seal_vectors.mjs` (`--check` in the extension's tests). Every client builds to them, and each part stays
-behind the sealed-fill switch until all are in. The extension's half is built (below); the phones', planque's and KIFF's
+behind the sealed-fill switch until all are in. The extension's half is built (below), and so are Android's seal and release
+bytes (`ChromeSeal`, `SealedReleaseV2`, off; docs/android-app.md); the phones' cards and saved sign-ins, planque's and KIFF's
 are not yet.
 
 - **Release v2** covers 1 or 2 fields of one read on one origin, under one sheet and one fingerprint. It is signed as
@@ -2053,7 +2058,7 @@ A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6,
 - **No picture when it can't be sure.** The tab, its window and its address are read again once the picture is back: a tab switched to, moved to another window, or sent to another page during the covers or the capture means the picture may show what was never covered or never allowed, and it is dropped. The search for secrets is capped (200 shadow roots, 6000 text nodes); a page past a cap gets no picture, never a partial cover. A page with a one-time-code field to fill gets none either: it may be an authenticator's setup, whose QR code and seed are the second factor and look like nothing the covers know.
 - **Never taken** on a sensitive site, on a checkout or a payment frame, over plain http, or when the run's tab isn't in front of its window (a run in the owner's window is a background tab, so it has no pictures there while it stays in the background; one in a window of its own is in front, so it does): the browser takes the picture of a window, not of a tab, so a tab the person dragged into another window is not pictured (it would be the old window's front tab, which was never covered). A picture that can't be taken never holds the act.
 - **Sent over HTTPS, not the relay** (the relay's message limits are too small for a picture): `POST /v1/extension/steps/<step>/screenshot` with the JSON `{chrome_id, image, sig}`, `image` being the WebP bytes in unpadded base64url. `sig` is the extension's key over `tafs-chrome/screenshot/v1` and `{chrome_id, step, sha256}` (`sha256` the lower-case hex of the image bytes), so planque can tell the picture is this extension's, for this step, unaltered.
-- **On from 0.2.37.** The build ships with `screenshots: true` and `look: true` (`src/config.js`): planque stores the pictures behind its own flag and the privacy wording is live. `store/package.py` prints the build's line for planque's builds list with both marks (`<build name> <version> screenshots look`, read from production's settings in `config.js`), so planque words a grant as keeping pictures only for a build that takes them.
+- **On from 0.2.37.** The build ships with `screenshots: true` and `look: true` (`src/config.js`): planque stores the pictures behind its own flag and the privacy wording is live. `store/package.py` prints the build's line for planque's builds list with its marks (`<build name> <version> screenshots look full`, read from production's settings in `config.js`; `full` is the full scope's, below), so planque words a grant as keeping pictures only for a build that takes them.
 - **Taken in real Chromium.** `e2e/pictures.e2e.test.js` acts on a fixture site with the run's tab in front and checks the upload planque would be handed: one WebP per act, within the limits above, signed under `tafs-chrome/screenshot/v1`; an act in a background tab and a read post none. It is the test a unit test can't be: with the manifest's old `https://*/*`, Chrome refuses the capture and it fails.
 
 Limits: a step held for the owner and then refused is not pictured; a secret written in a way these rules don't recognise (a card number split across elements, a code in an image, a key in a short form, anything in a closed shadow root) may still show.
@@ -2153,6 +2158,11 @@ with the kinds of write it may take (`sign_in`, `submit`, `upload`; `[]` names i
 step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension checks it with the phone key it pinned
 (`protocol.js` `checkFullSites`): another Chrome's, another grant's, v1's label, a kind or a site added, or a pairing's
 carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
+
+**Only on a build marked `full`** (from 0.2.42). The build ships with `full: true` (`src/config.js`), which nothing in it
+reads: `store/package.py` prints it as the builds-list mark `full`, and planque runs a full-scope grant's steps only on a
+Chrome whose running build carries that mark (planque's `chrome_build_no_full` otherwise, with nothing sent). 0.2.41 and
+older never run one: they check only the v1 label, so a v2 statement fails there and the step is refused.
 
 Where a full run goes ([vectors/chrome-full-scope.json](../vectors/chrome-full-scope.json), the same lists planque holds;
 `sites.js` `refuseURL` with `full`):

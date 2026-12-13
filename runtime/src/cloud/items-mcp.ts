@@ -11,10 +11,12 @@ import { randomBytes } from "node:crypto";
 import contract from "../../../contracts/taf-item.json" with { type: "json" };
 import { type CoachStore, OP_ARG } from "./coach.js";
 import {
-  checkCreate, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemViewer, listRow, type Refusal, served,
+  checkCreate, checkPicks, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemFields, type ItemViewer, listRow, type Refusal, served,
   type Reach,
 } from "./items.js";
 import { countWrite, createItem, getItem, listItems, noteRead, updateItem } from "./items-store.js";
+import { type ProductRead, buildProducts } from "./products.js";
+import type { ProductReadResult } from "./planque-products.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 
 const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
@@ -37,6 +39,11 @@ export interface ItemsMCPConfig {
   store: CoachStore;
   /** The live taf whose KIFF agent this is, on the account. */
   tafOf: (tenant: string, agent: string) => Promise<ItemsTaf | undefined>;
+  /**
+   * planque's product read, by id, on the permit's account (planque-products.ts readProduct, with tafs cloud's
+   * `tafs_products` key). Missing: a products item (create_item with `picks`) is refused, and nothing is kept.
+   */
+  productRead?: (tenant: string, readId: string) => Promise<ProductReadResult>;
   now: () => Date;
 }
 
@@ -350,6 +357,8 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
   const limited = () => refusedAnswer([{ path: "", reason: "limit" }]);
   switch (tool.name) {
     case "create_item": {
+      // A products item: tafs cloud builds it from planque's kept reads (keepProducts); the taf names the picks.
+      if (a.kind === "products" || a.picks !== undefined) return await keepProducts(cfg, p, taf, run, viewer, now, a);
       const checked = await checkCreate(a, ctx);
       if ("refused" in checked) return refusedAnswer(checked.refused);
       if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
@@ -364,6 +373,9 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
     case "update_item": {
       const id = a.id;
       if (typeof id !== "string" || !ITEM_ID.test(id)) return notFound("id");
+      // New picks for a products item: built again from planque's reads, as when it was made.
+      const set = a.set as Record<string, unknown> | undefined;
+      if (set && typeof set === "object" && !Array.isArray(set) && set.picks !== undefined) return await keepProducts(cfg, p, taf, run, viewer, now, a, id);
       // Read again when another write came in between, so neither is lost; the check runs on what's kept now.
       for (let i = 0; i < 3; i++) {
         const from = await getItem(cfg.store, p.tenant, taf.id, id);
@@ -400,6 +412,104 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
 }
 
 const fence = () => randomBytes(9).toString("hex");
+
+/** How long a product read is kept here once read: the hour planque keeps it, so the same picks shown again ask nothing. */
+export const PRODUCT_READ_CACHE_MS = 60 * 60_000;
+const readKey = (tenant: string, readId: string) => `${tenant}#product-read#${readId}`;
+
+/**
+ * A planque product read, by id, for the permit's account: from what this server kept of it when there is one, else
+ * planque's answer, kept for PRODUCT_READ_CACHE_MS from its own read time. Only a read that came back whole is kept;
+ * gone or unavailable is asked again next time.
+ */
+async function productReadFor(cfg: ItemsMCPConfig, tenant: string, readId: string, now: Date): Promise<ProductReadResult> {
+  const kept = await cfg.store.get(readKey(tenant, readId)).catch(() => undefined) as ProductRead | undefined;
+  if (kept && kept.id === readId) return { ok: kept };
+  const got = await cfg.productRead!(tenant, readId);
+  if ("ok" in got) {
+    const until = Math.max(now.getTime() + 60_000, (Date.parse(got.ok.read_at) || now.getTime()) + PRODUCT_READ_CACHE_MS);
+    await cfg.store.put(readKey(tenant, readId), got.ok, new Date(Math.min(until, now.getTime() + PRODUCT_READ_CACHE_MS))).catch(() => undefined);
+  }
+  return got;
+}
+
+/**
+ * A products item, made or given new picks: \`create_item\` with \`kind: "products"\`, the taf's own \`key\` and \`title\`, and
+ * \`picks\` (the read ids in order, the taf's reasons, what it left out); or \`update_item\` with \`set.picks\` (and the
+ * title, if it changes) on a products item. tafs cloud reads each pick from planque for the permit's account, held to the
+ * permit's agent and run, and builds the item itself: the shop's facts are the reads', never the taf's, and each picture's
+ * address stays on the record. The same item writes, Cards and limits as any item: no tool or Card of its own.
+ */
+async function keepProducts(cfg: ItemsMCPConfig, p: Permit, taf: ItemsTaf, run: string, viewer: ItemViewer, now: Date,
+  a: Record<string, unknown>, updating?: string) {
+  const refused: Refusal[] = [];
+  const allowed = updating ? ["id", "set"] : ["key", "kind", "title", "picks"];
+  for (const k of Object.keys(a)) if (!allowed.includes(k)) refused.push({ path: k, reason: "unknown_field", allowed });
+  const set = (updating ? a.set : a) as Record<string, unknown>;
+  if (updating) for (const k of Object.keys(set)) if (!["title", "picks"].includes(k)) refused.push({ path: `set.${k}`, reason: "unknown_field", allowed: ["title", "picks"] });
+  let key: string | undefined;
+  if (!updating) {
+    if (a.kind !== "products") refused.push({ path: "picks", reason: "not_allowed" });
+    if (typeof a.key !== "string" || !ITEM_ID.test(`products:${a.key}`)) refused.push({ path: "key", reason: a.key === undefined ? "missing" : "bad_value" });
+    else key = a.key;
+  }
+  const from = updating ? await getItem(cfg.store, p.tenant, taf.id, updating) : undefined;
+  if (updating && !from) return refusedAnswer([{ path: "id", reason: "not_found" }]);
+  if (from && from.item.kind !== "products") return refusedAnswer([{ path: "set.picks", reason: "not_allowed" }]);
+  // The title the call gives ({text, quoted?}, as every item's), or on an update the one the item has.
+  const given = set.title as { text?: unknown; quoted?: unknown } | undefined;
+  const titlePath = updating ? "set.title" : "title";
+  if (given !== undefined && (!given || typeof given !== "object" || Array.isArray(given)
+    || Object.keys(given).some((k) => k !== "text" && k !== "quoted") || (given.quoted !== undefined && given.quoted !== true))) {
+    refused.push({ path: titlePath, reason: "bad_value" });
+  }
+  const title = given !== undefined ? (given && typeof given === "object" ? given.text : given) : from?.item.fields.title.text;
+  const quoted = given !== undefined ? given?.quoted === true : from?.item.fields.title.quoted === true;
+  const picks = set.picks as Record<string, unknown> | undefined;
+  const checked = checkPicks(picks && typeof picks === "object" && !Array.isArray(picks) ? { ...picks, title } : picks);
+  if ("refused" in checked) {
+    for (const r of checked.refused) refused.push({ ...r, path: r.path === "title" ? `${titlePath}.text` : `${updating ? "set." : ""}picks${r.path ? "." + r.path : ""}` });
+  }
+  if (refused.length || "refused" in checked) return refusedAnswer(refused);
+  if (!cfg.productRead) return plainRefusal("product reads aren't connected here");
+  // Each read from planque (or kept here), on the permit's account only: a read another account kept is not found there.
+  const got = await Promise.all(checked.ok.picks.map((pk) => productReadFor(cfg, p.tenant, pk.read_id, now)));
+  const reads = new Map<string, ProductRead>();
+  const gone: Refusal[] = [];
+  const at = updating ? "set.picks" : "picks";
+  for (const [i, r] of got.entries()) {
+    if ("ok" in r) reads.set(checked.ok.picks[i]!.read_id, r.ok);
+    else if ("gone" in r) gone.push({ path: `${at}.picks[${i}].read_id`, reason: "not_found" });
+    else return plainRefusal("planque couldn't give the product reads just now: call again");
+  }
+  if (gone.length) return refusedAnswer(gone);
+  // Held to the permit's own agent and run: a read another taf or another run made reads as not found.
+  const built = buildProducts(checked.ok, reads, { agent: p.subject, ...(p.run ? { run: p.run } : {}), lang: MODEL_VIEW.lang });
+  if ("refused" in built) return refusedAnswer(built.refused.map((r) => ({ ...r, path: `${at}.${r.path}` })));
+  // Counted only once the reads came and the item built: planque being away, or a pick refused, uses none of the run's writes.
+  if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return refusedAnswer([{ path: "", reason: "limit" }]);
+  const fields: ItemFields = { title: { text: checked.ok.title, ...(quoted ? { quoted: true as const } : {}) }, state: { code: "done" }, preview: built.ok.stored };
+  if (!from) {
+    const id = `products:${key!}`;
+    const kept = await createItem(cfg.store, p.tenant, taf.id, run, { id, key: key!, kind: "products", fields, thumbs: built.ok.thumbs }, now, taf.reach);
+    if ("refused" in kept) {
+      return kept.refused === "exists"
+        ? text(JSON.stringify({ refused: [{ path: "key", reason: "exists" }], id }), true)
+        : refusedAnswer([{ path: "", reason: "limit" }]);
+    }
+    return text(framed("item", { id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
+  }
+  // Read again when another write came in between, so neither is lost.
+  let base = from;
+  for (let i = 0; i < 3; i++) {
+    const kept = await updateItem(cfg.store, p.tenant, base, run, { ...base.item.fields, ...fields }, now, taf.reach, built.ok.thumbs);
+    if ("ok" in kept) return text(framed("item", { id: updating, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
+    const again = await getItem(cfg.store, p.tenant, taf.id, updating!);
+    if (!again) return refusedAnswer([{ path: "id", reason: "not_found" }]);
+    base = again;
+  }
+  return plainRefusal("the item changed while this call was being kept: read it and call again");
+}
 
 /**
  * Notes the ids a list_items or read_item answer gave, for the run the permit names (KIFF-Run, as kiff/agents named it), so

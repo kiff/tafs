@@ -1034,6 +1034,7 @@ object Words {
   }
   object Commerce {
     val approveOnYourPhone: String get() = Res.s(R.string.commerce_approve_on_your_phone)
+    val askAboutIt: String get() = Res.s(R.string.commerce_ask_about_it)
     object Compare {
       val delivery: String get() = Res.s(R.string.commerce_compare_delivery)
       val price: String get() = Res.s(R.string.commerce_compare_price)
@@ -1050,6 +1051,7 @@ object Words {
       fun withinDays(count: Int): String = Res.p(R.plurals.commerce_delivery_within_days, count, Res.number(count))
     }
     fun found(count: String): String = Res.s(R.string.commerce_found, count)
+    val lowestFound: String get() = Res.s(R.string.commerce_lowest_found)
     val noAnswer: String get() = Res.s(R.string.commerce_no_answer)
     val notStated: String get() = Res.s(R.string.commerce_not_stated)
     object PayInChrome {
@@ -1063,6 +1065,8 @@ object Words {
     val pickedHow: String get() = Res.s(R.string.commerce_picked_how)
     fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
     fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
+    val pricesAsOf: String get() = Res.s(R.string.commerce_prices_as_of)
+    val products: String get() = Res.s(R.string.commerce_products)
     fun rank(rank: String): String = Res.s(R.string.commerce_rank, rank)
     object Returns {
       fun days(count: Int): String = Res.p(R.plurals.commerce_returns_days, count, Res.number(count))
@@ -1071,8 +1075,10 @@ object Words {
       val notPermitted: String get() = Res.s(R.string.commerce_returns_not_permitted)
       val unlimited: String get() = Res.s(R.string.commerce_returns_unlimited)
     }
+    val searchAgain: String get() = Res.s(R.string.commerce_search_again)
     val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
     fun shopLate(shop: String): String = Res.s(R.string.commerce_shop_late, shop)
+    val shopsPickedFrom: String get() = Res.s(R.string.commerce_shops_picked_from)
     fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)
     fun stillChecking(shops: String): String = Res.s(R.string.commerce_still_checking, shops)
     object Unit {
@@ -1638,6 +1644,7 @@ object Words {
     val youreSignedOut: String get() = Res.s(R.string.error_youre_signed_out)
   }
   object Export {
+    fun deviceNotSaved(device: String): String = Res.s(R.string.export_device_not_saved, device, Words.demonstrative(device, capital = true))
     val downloadAbout: String get() = Res.s(R.string.export_download_about)
     val downloadFailed: String get() = Res.s(R.string.export_download_failed)
     val downloadGone: String get() = Res.s(R.string.export_download_gone)
@@ -2879,6 +2886,31 @@ object Words {
     val privacyPolicy: String get() = Res.s(R.string.settings_privacy_policy)
     val readAlerts: String get() = Res.s(R.string.settings_read_alerts)
     val refundsAnsweredMaria: String get() = Res.s(R.string.settings_refunds_answered_maria)
+    object SavedSignins {
+      val add: String get() = Res.s(R.string.settings_saved_signins_add)
+      val cleared: String get() = Res.s(R.string.settings_saved_signins_cleared)
+      fun count(count: Int): String = Res.p(R.plurals.settings_saved_signins_count, count, Res.number(count))
+      val lead: String get() = Res.s(R.string.settings_saved_signins_lead)
+      val leadFill: String get() = Res.s(R.string.settings_saved_signins_lead_fill)
+      val leadShort: String get() = Res.s(R.string.settings_saved_signins_lead_short)
+      val none: String get() = Res.s(R.string.settings_saved_signins_none)
+      val password: String get() = Res.s(R.string.settings_saved_signins_password)
+      val passwordHint: String get() = Res.s(R.string.settings_saved_signins_password_hint)
+      val prompt: String get() = Res.s(R.string.settings_saved_signins_prompt)
+      fun promptSub(site: String): String = Res.s(R.string.settings_saved_signins_prompt_sub, site)
+      val remove: String get() = Res.s(R.string.settings_saved_signins_remove)
+      val removeBody: String get() = Res.s(R.string.settings_saved_signins_remove_body)
+      fun removeTitle(site: String): String = Res.s(R.string.settings_saved_signins_remove_title, site)
+      val save: String get() = Res.s(R.string.settings_saved_signins_save)
+      fun savedCount(count: Int): String = Res.p(R.plurals.settings_saved_signins_saved_count, count, Res.number(count))
+      fun savedOn(date: String): String = Res.s(R.string.settings_saved_signins_saved_on, date)
+      val site: String get() = Res.s(R.string.settings_saved_signins_site)
+      fun siteHint(origin: String, parent: String): String = Res.s(R.string.settings_saved_signins_site_hint, origin, parent)
+      val siteInvalid: String get() = Res.s(R.string.settings_saved_signins_site_invalid)
+      fun siteReplaces(origin: String): String = Res.s(R.string.settings_saved_signins_site_replaces, origin)
+      val title: String get() = Res.s(R.string.settings_saved_signins_title)
+      val username: String get() = Res.s(R.string.settings_saved_signins_username)
+    }
     val searchTimeZones: String get() = Res.s(R.string.settings_search_time_zones)
     val showSuggestions: String get() = Res.s(R.string.settings_show_suggestions)
     object SignInAgainConfirm {
@@ -3571,6 +3603,7 @@ object Words {
     val signedOutHere: String get() = Res.s(R.string.watch_signed_out_here)
     fun stoppedAtLimit(limit: String): String = Res.s(R.string.watch_stopped_at_limit, limit)
     val swipeSettings: String get() = Res.s(R.string.watch_swipe_settings)
+    val talkLine: String get() = Res.s(R.string.watch_talk_line)
     val tapStart: String get() = Res.s(R.string.watch_tap_start)
     fun timing(listen: String, receipt: String, result: String): String = Res.s(R.string.watch_timing, listen, receipt, result)
     val transcribing: String get() = Res.s(R.string.watch_transcribing)

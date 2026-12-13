@@ -2412,6 +2412,13 @@ final class AppModel: ObservableObject {
             haltRequested = true
         // The theme and the language are on Settings itself.
         case .account, .accountTheme, .accountLanguage: requestedTab = .account
+        // Voice is a section of Settings: Account opens, and consent A's sheet with it while consent isn't given (the
+        // watch's "Open on phone" after tafs cloud's `consent_a`). Given already, Settings shows its switch on.
+        case .accountVoice:
+            // Voice is a KIFF account's: elsewhere (the sample, a device with no account) it opens nothing, as People does.
+            guard kiff else { return false }
+            requestedTab = .account
+            voice.askFromAccount()
         case .accountPeople: return openAccount(.people, when: kiff)
         case .accountDevices: return openAccount(.devices, when: kiff)
         case .accountApps: return openAccount(.apps, when: kiff)
@@ -7957,7 +7964,7 @@ final class AppModel: ObservableObject {
 
     private func amountLine(_ p: ProposedAction, _ tail: String) -> String {
         if let amount = p.amount { return "\(amount.formatted), \(tail)" }
-        return tail.prefix(1).uppercased() + tail.dropFirst()
+        return Eyebrow.caps(String(tail.prefix(1)), locale: Words.locale) + tail.dropFirst()
     }
 
     private func log(_ tafID: UUID, _ kind: RecordEntry.Kind, _ title: String, _ detail: String, signature: String? = nil) {

@@ -21,6 +21,7 @@ enum AppRoute: String, CaseIterable, Sendable {
     case accountTimeZone = "account/time-zone"
     case accountLanguage = "account/language"
     case accountTheme = "account/theme"
+    case accountVoice = "account/voice"
     case accountDelete = "account/delete"
     case taf = "taf/{taf}"
     case tafActivity = "taf/{taf}/activity"
@@ -53,6 +54,7 @@ enum AppRoute: String, CaseIterable, Sendable {
         case .accountTimeZone: return "settings.time_zone_title"
         case .accountLanguage: return "settings.language_title"
         case .accountTheme: return "settings.theme_title"
+        case .accountVoice: return "account.voice.title"
         case .accountDelete: return "settings.delete_account.title"
         case .taf: return "taf.section.chat"
         case .tafActivity: return "taf.section.activity"
@@ -88,6 +90,7 @@ enum AppRoute: String, CaseIterable, Sendable {
         case .accountTimeZone: return nil
         case .accountLanguage: return nil
         case .accountTheme: return nil
+        case .accountVoice: return nil
         case .accountDelete: return "account.delete"
         case .taf: return nil
         case .tafActivity: return nil

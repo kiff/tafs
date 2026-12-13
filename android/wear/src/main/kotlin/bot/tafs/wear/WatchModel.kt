@@ -163,6 +163,8 @@ class WatchModel(
   private val marks: MarkStore? = null,
   /** Everything of an account went (a change of sign-in, a sign-out): the watch's own notifications and recordings go too. */
   private val wiped: () -> Unit = {},
+  /** Talk from the wrist, as [bot.tafs.watchlink.WatchLink.TALK] has it; a test turns it on to read the path it guards. */
+  private val talkOn: Boolean = bot.tafs.watchlink.WatchLink.TALK,
 ) {
   /**
    * Whether what the watch keeps may be drawn yet (docs/watch-wear.md, "What the watch keeps"). Holding a mark, nothing kept is
@@ -250,6 +252,68 @@ class WatchModel(
    * phone answers, and never "halted" before tafs cloud says so.
    */
   suspend fun halt(tafId: String) = act(WatchRequest.Halt(now(), tafId))
+
+  /**
+   * Talk from the wrist, phone near (docs/watch-wear.md, Talk): the call the watch is asking the phone for, is on, or that couldn't
+   * start, with the line why. The call's ticket and session live only in its [Talk.On.call], in memory, and go at its end.
+   */
+  sealed interface Talk {
+    val tafId: String
+
+    data class Asking(override val tafId: String) : Talk
+
+    data class On(override val tafId: String, val call: bot.tafs.app.kiff.VoiceSession) : Talk
+
+    /** Why it didn't start, and [open], the phone's route for the one step missing there (consent A), when the phone named one. */
+    data class CantStart(override val tafId: String, val words: String, val open: String? = null) : Talk
+  }
+
+  private val _talk = MutableStateFlow<Talk?>(null)
+  val talk: StateFlow<Talk?> = _talk.asStateFlow()
+
+  /**
+   * Talk tapped on a taf's page: the phone starts the call with its own session and answers with that call's ticket alone, and the
+   * watch dials tafs cloud's relay itself through [open] (its own microphone and speaker, on its own connection). Nothing of the
+   * call is written down or logged here. Only while Talk is on, one call at a time, and never from a watch signed out on itself.
+   */
+  suspend fun talk(tafId: String, open: (bot.tafs.app.kiff.VoiceStart) -> bot.tafs.app.kiff.VoiceSession) {
+    if (!talkOn || _talk.value != null || _signedOutHere.value) return
+    _talk.value = Talk.Asking(tafId)
+    // The phone's answer: that call's ticket, or the line why there's none.
+    val next: Any = when (val asked = ask(WatchRequest.VoiceStart(now(), tafId))) {
+      is Asked.Answered -> when (val reply = asked.reply) {
+        is WatchReply.VoiceCall -> if (reply.openable) reply else Talk.CantStart(tafId, Words.Watch.openOnPhone)
+        // tafs cloud's own line, as the phone passed it on: no minutes, consent A not given, another call open, Talk off.
+        is WatchReply.Failed -> Talk.CantStart(tafId, reply.words, reply.open)
+        WatchReply.SignedOut -> Talk.CantStart(tafId, Words.Watch.signInOnPhone)
+        // A phone from before Talk refuses the path as unknown.
+        is WatchReply.Refused -> Talk.CantStart(tafId, Words.Watch.updatePhone)
+        else -> Talk.CantStart(tafId, Words.Watch.openOnPhone)
+      }
+      is Asked.Unreachable -> Talk.CantStart(tafId, asked.why.line)
+      Asked.NotUnderstood -> Talk.CantStart(tafId, Words.Watch.updatePhone)
+    }
+    // Ended while the phone was asked (End, Back, the screen gone, a sign-out): a call it started is never made here, nor opened.
+    if (_talk.value != Talk.Asking(tafId)) return
+    if (next is WatchReply.VoiceCall) {
+      val call = open(bot.tafs.app.kiff.VoiceStart(next.call, next.url, next.ticket, next.voiceSession, next.maxSeconds))
+      _talk.value = Talk.On(tafId, call)
+      call.open()
+    } else {
+      _talk.value = next as Talk
+    }
+  }
+
+  /** A call that can't start before the phone is asked (the microphone refused here): its line, and nothing sent. */
+  fun cantTalk(tafId: String, words: String) {
+    if (_talk.value == null) _talk.value = Talk.CantStart(tafId, words)
+  }
+
+  /** End, Back, the screen gone or a sign-out: the call hangs up, and its ticket and session go with it. */
+  fun endTalk() {
+    (_talk.value as? Talk.On)?.call?.hangUp()
+    _talk.value = null
+  }
 
   private val _confirmingHaltAll = MutableStateFlow(false)
 
@@ -1740,6 +1804,7 @@ class WatchModel(
 
   /** What the watch keeps once the phone signs out, or it's signed out here: nothing, the conversation included. */
   fun forget() {
+    endTalk()
     _shown.value = Shown.Asking
     _outcome.value = null
     _confirmingHaltAll.value = false

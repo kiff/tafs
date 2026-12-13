@@ -1,0 +1,2 @@
+- **A refused install no longer leaves your taf stopped.** If your device's signature is refused, the switch ends and the live version runs again. The reason is logged for support. tafs cloud ([api.md](../docs/api.md))
+- **The stop button quiets the voice.** A tap while it speaks stops it at once. In the car it also cancels a send still in its window, but a run already at work goes on, and a second tap stops it. tafs cloud ([voice.md](../docs/voice.md))

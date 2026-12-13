@@ -64,6 +64,12 @@ export interface Device {
    * in `SESSIONLESS_DEVICE_DAYS`.
    */
   session?: string;
+  /**
+   * KIFF's id for this phone (`dev_…`), read from KIFF with the registering session (`readThisDevice`), never taken from
+   * the app: a computer's ask names it, and only that phone hears of the ask. Absent when it couldn't be read: such a row
+   * still hears of its person's asks, and finds none that aren't its own.
+   */
+  kiffDevice?: string;
   at: string;
 }
 
@@ -305,6 +311,12 @@ export const CONNECTION_SIGNED_OUT = "connection_signed_out";
  * Every alert row that session registered goes, and nothing else: it only removes, never adds or moves a row.
  */
 export const SESSION_ENDED = "session_ended";
+/**
+ * KIFF's event that a computer a phone paired asks it to approve an act (Add this Mac, design/add-this-mac.md): `ask`
+ * names the ask's id, KIFF's id for the phone it waits on, and the person. Never the request: the phone reads the ask
+ * with its own session (`GET /v1/me/asks?for=me`).
+ */
+export const ASK_WAITING = "ask_waiting";
 /** The account's tafs used 80% of what the period has, or all of it and wait: once each a period. */
 export const CREDITS_WARNING = "credits_warning";
 /**
@@ -348,6 +360,8 @@ interface AlertBody {
    * money or sends outside the company). Each is left out when KIFF can't tell.
    */
   hold?: { id?: unknown; expires_at?: unknown; money_out?: unknown; can_wait?: unknown } | null;
+  /** On an ask's alert: its id, KIFF's id for the phone it waits on, and the person (their sign-in subject). */
+  ask?: { id?: unknown; phone?: unknown; subject?: unknown } | null;
   /** On a pack request's alerts: the request, who asked (their sign-in subject) and an admin's note. */
   request?: { id?: unknown; kind?: unknown; pack?: unknown; status?: unknown; asked_by?: unknown; note?: unknown } | null;
   /** On a credits warning: the share ("80" or "100") and, at 100, why the tafs wait. */
@@ -433,7 +447,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     return { removed: gone.length };
   }
   if (outcome !== HELD && outcome !== ANSWERED && outcome !== PACK_REQUESTED && outcome !== PACK_REQUEST_ANSWERED && outcome !== CONNECTION_SIGNED_OUT &&
-    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE) return { ignored: outcome };
+    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE && outcome !== ASK_WAITING) return { ignored: outcome };
   const eventID = typeof body.event_id === "string" ? body.event_id : "";
   // Built per language, once each: every phone hears it in its own (docs/languages.md).
   let build: (lang: Lang) => Notification | undefined;
@@ -456,6 +470,17 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     build = (lang) => signedOutNotification(taf, typeof c?.vendor === "string" ? c.vendor : "", grant, lang);
     // The people who may answer for the account's tafs: they sign in again.
     to = (d) => d.answers;
+  } else if (outcome === ASK_WAITING) {
+    const askID = typeof body.ask?.id === "string" ? body.ask.id : "";
+    const subject = typeof body.ask?.subject === "string" ? body.ask.subject : "";
+    if (!eventID || !askID || !subject) throw new PushError(400, "an ask names its event, its id and its person");
+    const phone = typeof body.ask?.phone === "string" ? body.ask.phone : "";
+    build = () => computerAskNotification(askID);
+    // The phone the ask waits on, when a row of the person's knows KIFF's id for it. Otherwise the person's phones whose
+    // id isn't known yet: each reads its asks with its own session, and only the one the ask waits on finds it. A phone
+    // known to be another device never hears of it.
+    const known = phone !== "" && devices.some((d) => d.subject === subject && d.kiffDevice === phone);
+    to = known ? (d) => d.subject === subject && d.kiffDevice === phone : (d) => d.subject === subject && !d.kiffDevice;
   } else if (outcome === REFUND_NOTICE) {
     const reasons = Array.isArray(body.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === "string") : [];
     const kind = reasons[0] ?? "", agent = reasons[1] ?? "";
@@ -729,6 +754,14 @@ export function changeNotification(change: Change, taf?: string): Notification {
  */
 export function watchAskNotification(askID: string): Notification {
   return { kind: "background", payload: { aps: { "content-available": 1 }, change: "watch_ask", ask_id: askID } };
+}
+
+/**
+ * A computer the phone paired asks it to approve an act (Add this Mac): a silent push with only the ask's id, for the
+ * phone to read its asks with its own session and show the one it waits on. Never the request, the act or the computer.
+ */
+export function computerAskNotification(askID: string): Notification {
+  return { kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: askID } };
 }
 
 /**

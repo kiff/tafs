@@ -241,29 +241,27 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-58), now: now), "0:58")
         XCTAssertEqual(VoiceCallBar.time(since: now.addingTimeInterval(-605), now: now), "10:05")
         XCTAssertEqual(VoiceCallBar.time(since: nil, now: now), "0:00")
-        // The views: the cover is off while small and never hangs up for it; a small call still ends off screen; the bar
-        // sits over its own taf's chat; Talk is hidden and the composer's mic dimmed while a call is on; leaving the chat
-        // ends a small call, as on Android.
+        // The views: the cover is off while small and never hangs up for it; the bar sits at the top of the app, over every
+        // screen; Talk is hidden and the composer's mic dimmed while a call is on; leaving the chat, picking another taf or
+        // the background never ends a call.
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
         XCTAssertTrue(views.contains("Binding(get: { voice.call != nil && !voice.small },"))
         XCTAssertTrue(views.contains("set: { shown in if !shown, !voice.small { voice.hangUp(); voice.close() } }"))
-        XCTAssertTrue(views.contains("if voice.small, VoiceCallScreen.endsCall(on: phase) { voice.hangUp(); voice.close() }"))
+        XCTAssertTrue(views.contains(".safeAreaInset(edge: .top, spacing: 0) { VoiceCallBar(voice: voice) }"), "the bar at the app's top")
+        XCTAssertTrue(views.contains("Text(VoiceCallBar.time(since: voice.openedAt, now: now.date)).monospacedDigit()\n                            .scaledFont(13, weight: .semibold).foregroundColor(VoiceCallBar.live)"), "the time under the name on the full screen")
+        XCTAssertFalse(views.contains("scenePhase"), "the background never ends a call")
         XCTAssertTrue(views.contains("Button { voice.makeSmall(true) } label: {"), "the chevron")
         XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.minimize)"))
         XCTAssertTrue(views.contains(".accessibilityLabel(Words.Voice.Call.barLabel(taf: call.name))"))
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
         // Each read where the calls are watched (`CallWatch`, `TalkButton`): the chat watches only the app's model, so the bar,
         // Talk and the mic follow a call's changes at once (the UI tests' made small and server's end).
-        XCTAssertTrue(chat.contains("CallWatch(voice: model.voice) { voice in\n                if voice.small, voice.call?.cloudID == callCloudID { VoiceCallBar(voice: voice) }"))
+        XCTAssertFalse(chat.contains("VoiceCallBar("), "the bar isn't the chat's: it's the app's")
         XCTAssertTrue(views.contains("if voice.talkable, voice.call == nil {"), "Talk hidden during a call")
         XCTAssertFalse(chat.contains("guard model.voice.call == nil"), "never read where the chat doesn't watch the calls")
         XCTAssertTrue(chat.contains(".disabled(voice.call != nil)"), "the composer's mic off during a call")
         XCTAssertTrue(chat.contains("struct CallWatch<Content: View>: View {\n    @ObservedObject var voice: VoiceCalls"))
-        XCTAssertTrue(chat.contains("if !onScreen, model.voice.small, model.voice.call?.cloudID == callCloudID { model.voice.hangUp(); model.voice.close() }"),
-                      "leaving the chat with the call small ends it, as on Android, once the chat stays gone")
-        XCTAssertTrue(chat.contains("try? await Task.sleep(nanoseconds: Self.leftAfter)"), "never on a cover's or a redraw's moment")
-        XCTAssertTrue(chat.contains(".onChange(of: tafID) { _ in\n            if model.voice.small { model.voice.hangUp(); model.voice.close() }"),
-                      "on the iPad, picking another taf beside the chat ends its small call")
+        XCTAssertFalse(chat.contains("model.voice.hangUp()"), "the chat never ends a call: leaving it or picking another taf keeps it")
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("voice.onSent = { [weak self] cloudID in self?.callEnded(cloudID: cloudID) }"))
     }
@@ -469,16 +467,78 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(app.contains("model.voice.onScreen = phase == .active"))
     }
 
-    /// Going to the background ends the call and closes its screen, so no microphone listens while the app isn't seen; the
-    /// app switcher or a pulled-down notification (inactive) keeps it.
-    func testTheBackgroundEndsTheCallAndClosesItsScreen() throws {
-        XCTAssertTrue(VoiceCallScreen.endsCall(on: .background))
-        XCTAssertFalse(VoiceCallScreen.endsCall(on: .inactive))
-        XCTAssertFalse(VoiceCallScreen.endsCall(on: .active))
-        // The call screen follows the scene phase through it: hang up, then close.
+    /// A call stays alive outside the app, like a phone call: iOS's background audio keeps the voice and
+    /// the microphone, no scene phase ends it, and its Live Activity shows it with Mute and End.
+    func testACallStaysAliveInTheBackground() throws {
+        let project = try String(contentsOf: Self.repo.appendingPathComponent("ios/project.yml"), encoding: .utf8)
+        XCTAssertTrue(project.contains("UIBackgroundModes: [remote-notification, audio]"), "background audio for an open call")
         let screen = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
-        XCTAssertTrue(screen.contains(".onChange(of: scenePhase) { phase in"), "the screen watches the scene phase")
-        XCTAssertTrue(screen.contains("if Self.endsCall(on: phase) { voice.hangUp(); voice.close() }"), "and ends the call on it")
+        XCTAssertFalse(screen.contains("scenePhase"), "the background, the lock and the app switcher never end it")
+        let calls = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/VoiceCalls.swift"), encoding: .utf8)
+        XCTAssertTrue(calls.contains("activity.show(self)"), "the Live Activity follows the call")
+        // A force-quit or a crash leaves no call: its Live Activity ends at the next launch, and a frozen one reads stale
+        // within 30 s while a live call's is sent again every 15 s.
+        let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app.contains("Task { await CallLiveActivity.endLeftovers() }"), "ended at launch")
+        let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
+        XCTAssertTrue(live.contains("for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }"))
+        let now = Date()
+        XCTAssertEqual(CallLiveActivity.staleDate(now: now), now.addingTimeInterval(30))
+        XCTAssertTrue(live.contains("try? await Task.sleep(nanoseconds: 15_000_000_000)"), "a live call's state, sent again")
+        // The earpiece: the voice-call mode with no `.defaultToSpeaker` (`.videoChat` plays on the speaker by itself).
+        XCTAssertEqual(CallAudioRoute.earpieceOptions, [.allowBluetooth])
+        let route = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallAudioRoute.swift"), encoding: .utf8)
+        XCTAssertTrue(route.contains("try? session.setCategory(.playAndRecord, mode: .voiceChat, options: Self.earpieceOptions)"))
+        // A stale Live Activity says the call ended, with no timer; a phone call or a route change starts the audio again.
+        let widget = try String(contentsOf: Self.repo.appendingPathComponent("ios/TafsWidgets/TafsWidgets.swift"), encoding: .utf8)
+        XCTAssertTrue(widget.contains("Text(context.attributes.endedLabel)"))
+        XCTAssertTrue(widget.contains("if !stale(context) {\n            if #available(iOS 17.0, *) {"), "no Mute or End on a stale one")
+        XCTAssertTrue(widget.contains("if #available(iOS 16.2, *) { return context.isStale }"))
+        let session = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
+        XCTAssertTrue(session.contains("forName: AVAudioSession.interruptionNotification"))
+        XCTAssertTrue(session.contains("forName: .AVAudioEngineConfigurationChange, object: engine"))
+        XCTAssertTrue(session.contains("guard capture(processed: processed) else { return stop() }"), "the microphone captured again")
+    }
+
+    /// The nudge and credits drawn (`design/call-stays-alive-mockup`): "Still there?" with Keep going and Don't ask again on
+    /// the call screen, "Still there?" in the bar and the Live Activity, and the low-credit line counting down whole minutes,
+    /// rounded down as on Android, with its own line under a minute. Muted, the screen says the taf can't hear; with no output name, Audio.
+    func testTheNudgeAndLowCreditAreDrawn() throws {
+        let now = Date()
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(110), now: now), Words.Voice.Call.lowCreditBar(count: 1))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(120), now: now), Words.Voice.Call.lowCreditBar(count: 2))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(60), now: now), Words.Voice.Call.lowCreditBar(count: 1))
+        XCTAssertEqual(VoiceCallBar.lowCredit(endsAt: now.addingTimeInterval(59), now: now), Words.Voice.Call.lowCreditLast)
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(130), rate: 2, now: now),
+                       Words.Voice.Call.lowCredit(count: 2, credits: Words.number(2)))
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(110), rate: nil, now: now), Words.Voice.Call.lowCreditBar(count: 1), "rounded down, as Android: never more time than is left")
+        XCTAssertEqual(VoiceCallScreen.lowCredit(endsAt: now.addingTimeInterval(10), rate: 2, now: now), Words.Voice.Call.lowCreditLast)
+        let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/VoiceViews.swift"), encoding: .utf8)
+        XCTAssertTrue(views.contains("if state.nudging, !state.over {"), "the nudge on the call screen")
+        XCTAssertTrue(views.contains("Button { voice.keepGoing() } label: {"))
+        XCTAssertTrue(views.contains("Button { voice.remindersOff() } label: {"))
+        XCTAssertTrue(views.contains("let status = call.state.nudging ? Words.Voice.Call.stillThere : voice.muted ? Words.Voice.Call.muted : call.state.stateWords"))
+        XCTAssertTrue(views.contains("Text(voice.muted && !state.over ? Words.Voice.Call.mutedCantHear : state.stateWords)"))
+        XCTAssertTrue(views.contains("route.name.isEmpty ? Words.Voice.Call.audio : route.name"), "Audio when the system names no output")
+        let live = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/CallLiveActivity.swift"), encoding: .utf8)
+        XCTAssertTrue(live.contains("let words = call.state.nudging ? Words.Voice.Call.stillThere + \" · \" + Words.Voice.Call.tapToGoOn"))
+    }
+
+    /// The Audio button's icon follows the output's kind, and a tap lists the outputs unless an iPhone has only its own:
+    /// then it switches earpiece and speaker, like a phone call. An iPad has no earpiece, so it always lists.
+    func testTheAudioButtonShowsTheOutputAndListsThemWhenThereAreOthers() {
+        XCTAssertEqual(CallAudioRoute.symbol(for: .builtInReceiver), "iphone")
+        XCTAssertEqual(CallAudioRoute.symbol(for: .builtInSpeaker), "speaker.wave.2.fill")
+        XCTAssertEqual(CallAudioRoute.symbol(for: .bluetoothA2DP), "headphones")
+        XCTAssertEqual(CallAudioRoute.symbol(for: .headphones), "headphones")
+        XCTAssertEqual(CallAudioRoute.symbol(for: .carAudio), "car.fill")
+        XCTAssertEqual(CallAudioRoute.symbol(for: .airPlay), "airplayaudio")
+        XCTAssertEqual(CallAudioRoute.symbol(for: nil), "speaker.wave.2.fill")
+        XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: false), "an iPhone alone: a toggle")
+        XCTAssertFalse(CallAudioRoute.picks(multiple: false, output: .builtInReceiver, pad: false))
+        XCTAssertTrue(CallAudioRoute.picks(multiple: true, output: .builtInSpeaker, pad: false), "headphones near: the list")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .bluetoothA2DP, pad: false), "on headphones: the list")
+        XCTAssertTrue(CallAudioRoute.picks(multiple: false, output: .builtInSpeaker, pad: true), "an iPad: always the list")
     }
 
     /// Consent A comes before the system's microphone prompt: a tap without the yes asks for nothing but consent A, Not now
@@ -530,19 +590,53 @@ final class VoiceCallTests: XCTestCase {
 
     // MARK: The socket
 
-    func testTheHelloGoesFirstThenTheMicrophoneAndAnUnknownMessageEndsTheCall() {
+    func testTheHelloGoesFirstThenTheMicrophoneAndANewTypeKeepsTheCall() {
         let dialer = Dialer(), sound = Sound()
         let session = VoiceSession(start: start, dialer: dialer, audio: sound)
         session.open()
         XCTAssertEqual(dialer.dialed.first?.absoluteString, "wss://voice.test/v1/call")
         XCTAssertFalse(sound.micOn, "no microphone before the socket opens")
         session.lineOpened()
-        let hello = try? JSONSerialization.jsonObject(with: Data((dialer.line.texts.first ?? "").utf8)) as? [String: String]
-        XCTAssertEqual(hello, ["type": "hello", "ticket": "tkt_secret", "voice_session": "vs_secret"])
+        let hello = try? JSONSerialization.jsonObject(with: Data((dialer.line.texts.first ?? "").utf8)) as? [String: Any]
+        XCTAssertEqual(hello?["type"] as? String, "hello")
+        XCTAssertEqual(hello?["ticket"] as? String, "tkt_secret")
+        XCTAssertEqual(hello?["voice_session"] as? String, "vs_secret")
+        XCTAssertEqual(hello?["reads"] as? [String], ["nudge", "minutes", "low_credit"], "the types it reads, so the relay sends them")
+        XCTAssertEqual(hello?.count, 4)
         XCTAssertTrue(sound.micOn)
         session.lineText(#"{"type":"state","state":"listening"}"#)
         XCTAssertEqual(session.state.phase, .open)
-        session.lineText(#"{"type":"surprise"}"#)
+        // A type the relay added after this build (here a made-up one) is left alone: the call goes on.
+        session.lineText(#"{"type":"surprise","left_seconds":30}"#)
+        XCTAssertFalse(session.over, "a new type never ends the call")
+        XCTAssertTrue(sound.micOn)
+        XCTAssertEqual(session.state.phase, .open)
+        XCTAssertTrue(VoiceRelay.isNewType(#"{"type":"renewal"}"#))
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"type":"minutes"}"#), "read since the hello asks for it")
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"type":"held"}"#), "a known type that's malformed isn't new")
+        XCTAssertFalse(VoiceRelay.isNewType("not json"))
+        XCTAssertFalse(VoiceRelay.isNewType(#"{"no_type":1}"#))
+        // The relay's nudge, its answer on screen, the minutes and the credits running low.
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        XCTAssertTrue(session.state.nudging)
+        session.keepGoing()
+        XCTAssertEqual(dialer.line.texts.last, #"{"type":"keep_going"}"#)
+        XCTAssertFalse(session.state.nudging)
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        session.remindersOff()
+        XCTAssertEqual(dialer.line.texts.last, #"{"type":"reminders_off"}"#)
+        XCTAssertTrue(session.state.remindersOff)
+        session.lineText(#"{"type":"nudge","on":true}"#)
+        XCTAssertFalse(session.state.nudging, "no nudge drawn once they're off")
+        session.lineText(#"{"type":"minutes","included_seconds_left":540}"#)
+        XCTAssertEqual(session.state.includedSecondsLeft, 540)
+        session.lineText(#"{"type":"low_credit","left_seconds":110,"credits_per_minute":2}"#)
+        XCTAssertEqual(session.state.creditsEndAt?.timeIntervalSinceNow ?? 0, 110, accuracy: 5)
+        XCTAssertEqual(session.state.creditsPerMinute, 2, "the rate the low-credit line names")
+        XCTAssertFalse(session.over)
+        XCTAssertNil(VoiceRelay.read(#"{"type":"nudge"}"#), "a nudge without on isn't the contract's")
+        // A text that isn't the contract's still ends it.
+        session.lineText("not json")
         XCTAssertTrue(session.over)
         XCTAssertTrue(dialer.line.closed)
         XCTAssertFalse(sound.micOn)
@@ -683,6 +777,14 @@ final class VoiceCallTests: XCTestCase {
         // The call's session: the loudspeaker's mode, with echo cancelling, on the speaker unless a headset is in.
         let audio = try? String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
         XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
+        // The iPad only, from iPadOS 18.2: the plain mode with the system's echo-cancelled input, so the voice is heard at every
+        // volume step; voice processing stays for every other device, and for an iPad whose route can't cancel the echo.
+        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return false }") == true)
+        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
+        XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
+        XCTAssertTrue(audio?.contains("echoCancelled = Self.echoCancelledOnPad(session)") == true)
+        // The relay's logs tell the iPad's path (2) from a fallback (0).
+        XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : 0),") == true)
         XCTAssertTrue(audio?.contains("loudness.apply(samples[0], count: Int(buffer.frameLength))") == true, "every frame played goes through it")
     }
 
@@ -902,7 +1004,13 @@ final class VoiceCallTests: XCTestCase {
         // What this app sends is all in the contract, which also lists what a newer app may send (keep_going,
         // reminders_off, and a hello with `reads`).
         let types = Set(fromApp.compactMap { $0["type"] as? String })
-        XCTAssertTrue(Set(["hello", "stop", "hangup", "mute"]).isSubset(of: types), "\(types)")
+        XCTAssertTrue(Set(["hello", "stop", "hangup", "mute", "keep_going", "reminders_off"]).isSubset(of: types), "\(types)")
+        // The nudge's two answers, as this build sends them, and the hello's `reads` as the contract writes it.
+        XCTAssertTrue(fromApp.contains { NSDictionary(dictionary: $0).isEqual(to: ["type": "keep_going"]) })
+        XCTAssertEqual(VoiceRelay.keepGoing, #"{"type":"keep_going"}"#)
+        XCTAssertEqual(VoiceRelay.remindersOff, #"{"type":"reminders_off"}"#)
+        let reads = fromApp.compactMap { $0["reads"] as? [String] }.first
+        XCTAssertEqual(reads, VoiceRelay.reads)
     }
 
     /// The mascot on Talk and on the call moves as the shared motion vector says (`vectors/mascot-motion.json`, the

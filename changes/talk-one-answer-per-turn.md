@@ -1,0 +1,1 @@
+- **On a call, one answer per turn:** the taf's answer waits until the voice's last word has been heard, then is said whole; the voice keeps only greetings, small talk and how the call works, and hands everything about your things to the taf with one holding word; and its own words picked up by the microphone never reach the taf or your bubble ([docs/voice.md](../docs/voice.md)).
