@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "म्युट छ · taf ले तपाईंलाई सुन्दैन",
   "voice.call.no_plan": "भ्वाइस कल योजनासँगै आउँछन्। आफ्ना taf सँग कुरा गर्न एउटा योजना छान्नुहोस्।",
   "voice.call.note_label": "आवाजको टिप्पणी · तपाईंको taf लाई पठाइँदैन",
+  "voice.call.only_output": "अहिलेलाई {output} मात्र छ। यहाँ छान्न हेडफोन वा AirPods जोड्नुहोस्।",
   "voice.call.speaking": "बोल्दैछ…",
   "voice.call.still_there": "अझै हुनुहुन्छ?",
   "voice.call.tap_to_go_on": "जारी राख्न ट्याप गर्नुहोस्",

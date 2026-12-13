@@ -33,6 +33,7 @@
   "voice.call.muted_cant_hear": "Vaigistatud · taf ei kuule sind",
   "voice.call.no_plan": "Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida.",
   "voice.call.note_label": "Hääle märkus · su tafile seda ei saadeta",
+  "voice.call.only_output": "{output} on praegu ainus valik. Ühenda kõrvaklapid või AirPods, et need siin valida.",
   "voice.call.speaking": "Räägib…",
   "voice.call.still_there": "Kas oled veel seal?",
   "voice.call.tap_to_go_on": "Puuduta, et jätkata",

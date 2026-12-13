@@ -35,6 +35,7 @@
   "voice.call.muted_cant_hear": "Mikrofon isključen · taf vas ne čuje",
   "voice.call.no_plan": "Glasovni pozivi dolaze uz plan. Odaberite ga da biste razgovarali sa svojim tafovima.",
   "voice.call.note_label": "Beleška glasa · ne šalje se vašem tafu",
+  "voice.call.only_output": "Zasad je dostupno samo {output}. Povežite slušalice ili AirPods da biste ih izabrali ovde.",
   "voice.call.speaking": "Govori…",
   "voice.call.still_there": "Jeste li još tu?",
   "voice.call.tap_to_go_on": "Dodirnite za nastavak",

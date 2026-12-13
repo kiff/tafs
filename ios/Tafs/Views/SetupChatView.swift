@@ -1912,6 +1912,10 @@ struct SetupApproval: View {
                     Text(grant.text).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         // An open approval's terms are the person's to read: blanked for a drive (docs/drive.md).
                         .driveTerms(grant.vendor)
+                    // The whole web in the owner's Chrome (work#924's frame 1): the fences named before Face ID.
+                    if grant.asksFullScope {
+                        FullScopeAsk(grant: grant, taf: grant.agentName ?? "")
+                    }
                     // The exact terms, for the owner who wants them (kiff/tafs#138, item 52).
                     if let terms = grant.terms, !terms.isEmpty {
                         DisclosureGroup {
