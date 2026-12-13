@@ -98,10 +98,11 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             }
         }
         var sections: [CPListSection] = []
-        if !rows.lately.isEmpty { sections.append(CPListSection(items: items(rows.lately))) }
-        if !rows.others.isEmpty {
-            sections.append(CPListSection(items: items(rows.others), header: rows.lately.isEmpty ? nil : Words.Car.others, sectionIndexTitle: nil))
+        // "Talked to lately" heads the tafs called last; the rest follow with no heading of their own.
+        if !rows.lately.isEmpty {
+            sections.append(CPListSection(items: items(rows.lately), header: Words.Car.talkedLately, sectionIndexTitle: nil))
         }
+        if !rows.others.isEmpty { sections.append(CPListSection(items: items(rows.others))) }
         let template = CPListTemplate(title: Words.Car.yourTafs, sections: sections)
         template.tabImage = UIImage(systemName: "person.wave.2")
         return template
