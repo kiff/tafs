@@ -474,3 +474,32 @@ struct FullScopeAsk: View {
             .filter { acts.contains($0.0) }.map(\.1).joined(separator: ", ")
     }
 }
+
+/// A connection in the owner's Chrome with the full scope, on its page (work#924's frame 3): the sites its Card names with the
+/// kinds of write each may take, as planque lists them (`chrome_named`), then any other site, which it may read but never write to
+/// without the owner.
+struct FullScopeSites: View {
+    let grant: PlanqueClient.Grant
+
+    var body: some View {
+        Section {
+            ForEach(grant.chromeNamed ?? [], id: \.site) { site in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.site).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                    if !site.acts.isEmpty {
+                        Text(FullScopeAsk.kinds(site.acts)).scaledFont(13).foregroundColor(Theme.dim)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Words.ChromeFull.anyOther).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.ChromeFull.anyOtherBody).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        } header: {
+            Text(Words.ChromeFull.sitesHeading)
+        }
+        .accessibilityIdentifier("chrome-full.sites")
+    }
+}
