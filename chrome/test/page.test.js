@@ -1154,6 +1154,30 @@ test("a typed Enter is held to what the field holds once typed: a URL field clea
   await page.close();
 });
 
+test("a typing that would end anywhere but where one set of the whole text would is refused before any key, and nothing is typed", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form action="/call"><input type="tel" name="p" aria-label="Phone"><button>Go</button></form></body></html>`);
+  // A field whose cleaning the key-by-key table doesn't know: a phone field made to drop a space at its end, as an email
+  // field does. Typed key by key, "06 12" would end as "0612"; set in one go, it keeps its space.
+  await page.evaluate(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(HTMLInputElement.prototype, "value", { ...d, set(v) { d.set.call(this, this.type === "tel" ? String(v).trimEnd() : v); } });
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const f = read.fields.find((x) => x.label === "Phone");
+  for (const value of ["06 12", "06 12\n"]) {
+    const r = await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: f.ref, keys: true, value, ...(value.endsWith("\n") ? { submits: true } : {}) }, read.read_id]);
+    assert.equal(r.ok, false, JSON.stringify(value));
+    assert.equal(r.code, "bad_step", JSON.stringify(r));
+    assert.equal(await page.$eval("[name=p]", (e) => e.value), "", "nothing typed");
+  }
+  // Where the two agree (no space to lose), the same field takes the typing.
+  const again = await page.evaluate(() => TafsPage.read());
+  const g = again.fields.find((x) => x.label === "Phone");
+  assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: g.ref, keys: true, value: "0612" }, again.read_id]), { ok: true });
+  assert.equal(await page.$eval("[name=p]", (e) => e.value), "0612");
+  await page.close();
+});
+
 test("a read builds its entries silently: the page's formdata listener isn't called by a read, and a field it adds at the submit isn't the read's", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s" action="/search"><input name="q" aria-label="Find" value="boots"><button>Go</button></form></body></html>`);
   await page.evaluate(() => {

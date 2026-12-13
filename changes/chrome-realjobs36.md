@@ -1,0 +1,1 @@
+- **Chrome, real jobs 36:** four more test-page jobs (a postcode's five-digit pattern, two emails typed into one field that takes several, half-hour call slots, a reference typed past its eight characters and at them), and a test that a typing which would end anywhere but the whole text is refused before any key ([chrome.md](docs/chrome.md)).
