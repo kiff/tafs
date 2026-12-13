@@ -152,6 +152,7 @@ export const sl: Words = {
   approval_items_not_ready: "Ta Card bi tafu dovolil hraniti elemente, a orodja za elemente vašega računa še niso pripravljena. Nič ni bilo odobreno.",
   approval_item_cards: "Cardi za elemente v tem osnutku niso takšni, kot jih daje tafs cloud. Nič ni bilo odobreno. Coach ga pripravi znova.",
   approval_stray: (tool: string) => `Ta Card bi tafu dovolil tudi orodje „${tool}“, ki ga ne daje nobena njegova povezava. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_kind_lowered: (tool: string) => `Ta Card bi „${tool}“ dovolil, da vas sprašuje manj, kot določa KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_browse_act_opens: (tool: string) => `Ta Card ne bi povedal, da vas „${tool}“ pred vsakim izpolnjevanjem ali klikom vpraša na telefonu, kot to počne KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_no_card: "Ta osnutek Card nima Card, zato ne pokriva nobenega orodja tafa. Nič ni bilo odobreno. Coach ga pripravi znova.",
   approval_registered_name: (asked: string, given: string) => `Ta Card navaja „${asked}“, a povezava tafu to orodje daje kot „${given}“. Nič ni bilo odobreno. Coach ga pripravi znova.`,

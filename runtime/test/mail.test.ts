@@ -67,6 +67,20 @@ describe("one mail layout", () => {
     expect(hostsOf(m.html!).every((h) => ["cid", "acme.example", "kiff.dev"].includes(h))).toBe(true);
   });
 
+  it("leaves the sender's footer line out of the owner's mail, which a reply never sends on, and keeps it on a reply", () => {
+    for (const lang of ["en", "fr"]) {
+      const m = ownerMail(KIT, lang, { state: "A reply is waiting for you.", waits: true, label: "Waiting for you", live: [] });
+      for (const part of [m.text, m.html!]) {
+        expect(part).not.toContain("Reply to this email to write back");
+        expect(part).not.toContain("Repondez a cet e-mail");
+        expect(part).toContain("Acme Ltd");
+      }
+      expect(m.html!).toContain("https://acme.example/privacy");
+      const r = replyMail(KIT, lang, { disclosure: AI, body: "Done.", live: [] });
+      expect(r.text + r.html!).toContain(lang === "en" ? "Reply to this email to write back" : "Repondez a cet e-mail");
+    }
+  });
+
   it("sets right-to-left languages right to left", () => {
     expect(replyMail(KIT, "ar", { disclosure: AI, body: "x", live: [] }).html).toContain('dir="rtl"');
     expect(replyMail(KIT, "fr", { disclosure: AI, body: "x", live: [] }).text).toContain("Repondez a cet e-mail");
