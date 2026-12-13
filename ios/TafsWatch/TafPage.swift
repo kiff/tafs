@@ -132,6 +132,8 @@ struct TafPageScreen: View {
                         .foregroundStyle(page.halted ? WatchLook.danger : Color.secondary)
                     // Talk, as on the phone's chat: a call the phone refuses says why in its own words (frames 9, 10).
                     if WatchTalkSwitch.on, !page.halted { WatchTalkButton(talk: model.talk, taf: model.taf) }
+                    // Pin keeps this taf first on Coach's home, with Talk (frame 0d); on this watch only.
+                    if WatchTalkSwitch.on, !page.halted { WatchPinButton(taf: model.taf.id) }
                 }
                 Section(Words.Watch.whatItDoes) {
                     Text(page.job).font(.footnote)
@@ -226,5 +228,21 @@ struct TafSettingsScreen: View {
         } message: {
             Text(Words.Halt.Explain.runningOne)
         }
+    }
+}
+
+/// Pin and Unpin on a taf's page (frame 0d): this taf first on Coach's home, with Talk. Kept on this watch only, by id.
+struct WatchPinButton: View {
+    let taf: String
+    @AppStorage(WatchPins.pinsKey) private var pins = ""
+
+    var body: some View {
+        let pinned = WatchPins.split(pins).contains(taf)
+        Button {
+            pins = WatchPins.joined(WatchPins.toggled(taf, in: WatchPins.split(pins)))
+        } label: {
+            Label(pinned ? Words.Watch.unpin : Words.Watch.pinToCall, systemImage: pinned ? "pin.slash" : "pin")
+        }
+        .accessibilityIdentifier("watch.taf.pin")
     }
 }
