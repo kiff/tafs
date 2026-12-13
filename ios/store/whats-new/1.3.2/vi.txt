@@ -20,15 +20,7 @@ NHỮNG GÌ BẠN THẤY
 
 CÓ GÌ MỚI TRONG 1.3.2
 • Nói chuyện với taf: chạm vào Nói chuyện trong cuộc trò chuyện của taf và nói điều bạn cần, taf sẽ trả lời thành tiếng. Toàn bộ cuộc gọi được ghi lại trong cuộc trò chuyện. Giọng nói không thể phê duyệt, từ chối hay thanh toán. Cuộc gọi thoại đi kèm với một gói đăng ký.
-• Thu nhỏ cuộc gọi: cuộc gọi thành một thanh phía trên cuộc trò chuyện của taf, có Tắt tiếng và Kết thúc cuộc gọi. Rời cuộc trò chuyện sẽ kết thúc cuộc gọi.
+• Thu nhỏ cuộc gọi: cuộc gọi thành một thanh ở đầu ứng dụng, phía trên mọi màn hình, có Tắt tiếng và Kết thúc cuộc gọi. Cuộc gọi vẫn tiếp tục khi bạn rời cuộc trò chuyện hoặc ứng dụng, hay khóa màn hình, cho đến khi bạn kết thúc. Trên iOS 17 trở lên, màn hình khóa hiển thị cuộc gọi, có Tắt tiếng và Kết thúc cuộc gọi.
+• Nói chuyện trong xe: với CarPlay trên iOS 26.4 trở lên, chạm vào một taf trên màn hình xe để nói chuyện với nó. Các phê duyệt chờ đến khi bạn đỗ xe.
+• Phê duyệt trong Đang chờ bạn và bạn trở về cuộc trò chuyện đã hỏi, kèm số mục còn đang chờ bạn.
 • Tải xuống dữ liệu của tôi cho biết vì sao lượt tải xuống bị dừng, không lưu được hoặc không còn được giữ, và bạn cần làm gì tiếp.
-
-CÓ GÌ MỚI TRONG 1.3
-• Coach bắt đầu cuộc trò chuyện: hãy nói ngay công việc bằng lời của bạn, những gì cần thiết Coach sẽ hỏi sau trong một lần phê duyệt.
-• Tải xuống dữ liệu của tôi: một lần chạm trong Tài khoản, hoặc trước Xóa tài khoản, sẽ chuẩn bị bản tải xuống các cuộc trò chuyện, ghi chú, phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf của mình. Bản này được giữ 24 giờ.
-• Các mục của một taf hiển thị trước những gì chúng chứa. Chạm vào một mục để mở toàn bộ.
-• Một bước không được thực hiện sẽ cho biết lý do.
-• Dòng của mỗi taf cho thấy nó đang làm gì: đang làm việc, đang chờ bạn hoặc đang nghỉ.
-• Trong cuộc trò chuyện, ngày giờ mà taf đưa ra theo múi giờ của thiết bị bạn.
-• Một taf không có ứng dụng chỉ giữ các mục có thể được phê duyệt.
-• Các dòng tiếng Ả Rập, tiếng Do Thái và tiếng Urdu bắt đầu bằng một từ chữ Latinh giờ được đọc từ phải sang trái.

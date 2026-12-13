@@ -29,6 +29,8 @@
   // and another field that blocks Enter): they carry no form mark, so their Enter has no submit hold. If the page changes while a
   // step runs so that Enter there would now send, nothing is pressed and the step is refused (form_mismatch).
   let quietEnter = new WeakSet();
+  /** Ends the last quiet Enter's hold on a `form.submit()` the page made in it (`quietHold`), or null. */
+  let quietSendDone = null;
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -1355,6 +1357,56 @@
     return quietEnter.has(el) && el.matches("input") && !!el.form && enterSubmits(el.form, el);
   }
 
+  /**
+   * While a step on a field the read saw Enter send nothing from (`quietEnter`) types and presses Enter: every submit on the page
+   * is stopped before anything goes (capture phase, on the window), whoever makes it, Enter or the page's own key listeners, and
+   * the step is refused (`stopped`). Such a field carries no form mark, so nothing else holds its form. Null for any other field.
+   */
+  function quietHold(el) {
+    if (!quietEnter.has(el)) return null;
+    const state = { stopped: false, stop: null };
+    const stopAll = (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.stopped = true;
+    };
+    // A form the page sends with its own `form.submit()` fires no submit event, and its navigation starts only after the step has
+    // answered: every navigation of this page then (a GET's carries no formData, a POST's does) is stopped here, until the next
+    // step starts (`quietSendDone`) or a second has passed. A form aimed at another frame or window (its `target`, or the page's
+    // `<base target>`) navigates that one, whose navigations this page can't see: while the step types and presses Enter, every
+    // form here is aimed at this page, and set back as the step ends. The step's answer is then what went out: nothing.
+    const stopSent = (e) => {
+      if (!e.cancelable) return;
+      e.preventDefault();
+      state.stopped = true;
+    };
+    const nav = typeof navigation === "object" && navigation ? navigation : null;
+    const aimed = [];
+    for (const f of Array.from(document.forms)) {
+      aimed.push([f, f.getAttribute("target")]);
+      f.setAttribute("target", "_self");
+    }
+    window.addEventListener("submit", stopAll, true);
+    if (nav) nav.addEventListener("navigate", stopSent);
+    if (quietSendDone) quietSendDone();
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      if (nav) nav.removeEventListener("navigate", stopSent);
+      if (quietSendDone === done) quietSendDone = null;
+    };
+    state.stop = () => {
+      window.removeEventListener("submit", stopAll, true);
+      for (const [f, target] of aimed) {
+        if (target === null) f.removeAttribute("target");
+        else f.setAttribute("target", target);
+      }
+      quietSendDone = done;
+      timer = setTimeout(done, 1000);
+    };
+    return state;
+  }
+
   /** Types `value` into `el` one character at a time, each with its key events, as a person typing it would. */
   function typeInto(el, value) {
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -1475,6 +1527,8 @@
   function act(a, readId, opts) {
     // The outline that showed where the taf would act (runner.js, before each act) goes as the act starts.
     unoutline();
+    // A quiet Enter's hold on the page's own `form.submit()` (`quietHold`) ends as the next step starts.
+    if (quietSendDone) quietSendDone();
     if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "page_changed" };
     if (dialog) return { ok: false, code: "dialog_open" };
     // A scroll of the page itself names no ref (gap 7): by most of a screen, so what was at the bottom stays in view.
@@ -1770,18 +1824,27 @@
           if (enterPays(el, true)) return { ok: false, code: "payment_step" };
           // Typed key by key, the field must end with the text approved, as one set of it would leave it; else nothing is typed.
           if (!typesWhole(el, text)) return { ok: false, code: "bad_step" };
-          typeInto(el, text);
-          // A field the read saw Enter send nothing from has no submit hold: if the page changed as the text went in (it opened
-          // a disabled button, or dropped a field) so that Enter would now send, nothing is pressed.
-          if (enterTurnedOn(el)) return { ok: false, code: "form_mismatch" };
-          // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
-          // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as the
-          // text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
-          if (el.form && enterSubmits(el.form, el) && !passesValidation(el.form, defaultButton(el.form), null)) {
-            TYPED.set(el, stepValue(el, text, true));
-            return { ok: false, code: "form_invalid" };
+          // A field the read saw Enter send nothing from has no submit hold: no submit may go while its step runs, from Enter or
+          // from the page's own listeners on the keys (`quietHold`), and if the page changed as the text went in (it opened a
+          // disabled button, or dropped a field) so that Enter would now send, nothing is pressed.
+          const quiet = quietHold(el);
+          try {
+            typeInto(el, text);
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+            // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
+            // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as
+            // the text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
+            if (el.form && enterSubmits(el.form, el) && !passesValidation(el.form, defaultButton(el.form), null)) {
+              TYPED.set(el, stepValue(el, text, true));
+              return { ok: false, code: "form_invalid" };
+            }
+            enter(el);
+            // The page's own Enter listeners run inside the key: one that opened the button, or submitted the form itself, is
+            // stopped above, and said here.
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+          } finally {
+            if (quiet) quiet.stop();
           }
-          enter(el);
         } else if (a.keys === true) {
           if (!typesWhole(el, String(a.value))) return { ok: false, code: "bad_step" };
           typeInto(el, String(a.value));
@@ -1794,8 +1857,16 @@
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
         if (a.value === "Enter" && enterPays(el)) return { ok: false, code: "payment_step" };
         if (a.value === "Enter" && enterTurnedOn(el)) return { ok: false, code: "form_mismatch" };
-        if (a.value === "Enter") enter(el);
-        else key(el, a.value);
+        if (a.value === "Enter") {
+          // As a typed Enter's: on a field the read saw Enter send nothing from, no submit goes while the key runs.
+          const quiet = quietHold(el);
+          try {
+            enter(el);
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+          } finally {
+            if (quiet) quiet.stop();
+          }
+        } else key(el, a.value);
         break;
       }
       case "scroll":
