@@ -213,6 +213,8 @@ export class VoiceCall {
   /** The person's last turn: whether a tool took it, and how many words the voice said in answer. Counts only. */
   private turnAnswer: { tool: boolean; words: number } | null = null;
   private alone = { voice_alone: 0, voice_alone_long: 0 };
+  /** Speech that began while the voice was heard: stopped it (`cut_in_stopped`), or didn't in the car (`cut_in_car`). Counts only. */
+  private cuts = { cut_in: 0, cut_in_stopped: 0, cut_in_car: 0 };
   /** The response whose audio past HOLD_WORD_MS from its send_to_taf call is stopped, and how much has come since. */
   private hold: { response: string; ms: number } | null = null;
   private playEnd = 0;
@@ -315,6 +317,14 @@ export class VoiceCall {
     if (!t || t.tool || !t.words) return;
     this.alone.voice_alone++;
     if (t.words > VOICE_ALONE_LONG_WORDS) this.alone.voice_alone_long++;
+  }
+  /**
+   * How often the person, or another voice, began speaking while the voice was heard, for the call's ended line: each
+   * stops the voice (cancel and flush), except in the car, where speech alone doesn't. Counts only. On an app that silences
+   * its microphone while the voice plays, a cut-in reaches here only once the answer has played, so it counts none.
+   */
+  cutIns(): { cut_in: number; cut_in_stopped: number; cut_in_car: number } {
+    return { ...this.cuts };
   }
   /** The turns the voice answered alone, for the call's ended line: counts only. */
   answers(): { voice_alone: number; voice_alone_long: number } {
@@ -453,6 +463,11 @@ export class VoiceCall {
         // The person talks over the voice: it stops (Voice Live cancels its own response, and a line is cancelled by
         // its id; the app stops playing). A line still waiting is dropped: the person's turn comes first. In the car
         // speech alone doesn't stop it (road noise, a passenger): the voice calls skip when they ask (onSkip).
+        if (this.speaking) {
+          this.cuts.cut_in++;
+          if (this.d.car) this.cuts.cut_in_car++;
+          else this.cuts.cut_in_stopped++;
+        }
         if (!this.d.car && this.speaking && this.responseId) this.d.toVoice(cancelResponse(this.responseId));
         if (!this.d.car && this.speaking) this.voiceCleared();
         if (this.lines.some((l) => l.moment)) this.log("line:dropped");
