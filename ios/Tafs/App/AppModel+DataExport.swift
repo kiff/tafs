@@ -74,7 +74,10 @@ extension AppModel {
     /// shared offline line (nothing is being prepared or failed); a timeout or a connection lost midway, nil: the start may
     /// have reached tafs cloud, so its state is read again first; anything else, that the data couldn't be prepared.
     static func exportStartWords(_ error: Error) -> String? {
-        if let refused = error as? TafsCloud.CloudError { return refused.words ?? Words.Export.downloadFailed }
+        // A refusal with no words of tafs cloud's: an expired session (401) or a right not held (403) says so plainly.
+        if let refused = error as? TafsCloud.CloudError {
+            return refused.words ?? ([401, 403].contains(refused.status) ? PlainError.words(status: refused.status) : Words.Export.downloadFailed)
+        }
         guard let e = error as? URLError else { return Words.Export.downloadFailed }
         if exportNeverSent.contains(e.code) { return Words.Error.offline }
         if e.code == .timedOut || e.code == .networkConnectionLost { return nil }

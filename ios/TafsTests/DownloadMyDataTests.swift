@@ -312,5 +312,9 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertNil(AppModel.exportStartWords(URLError(.networkConnectionLost)))
         XCTAssertEqual(AppModel.exportStartWords(URLError(.badServerResponse)), Words.Export.downloadFailed)
         XCTAssertEqual(AppModel.exportStartWords(CocoaError(.fileReadUnknown)), Words.Export.downloadFailed)
+        // A refusal with no words of tafs cloud's: an expired session says it's signed out, a right not held says so.
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 401, message: "KIFF did not accept this sign-in")), Words.Error.youreSignedOut)
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 403, message: "no")), Words.Error.notAllowed)
+        XCTAssertEqual(AppModel.exportStartWords(TafsCloud.CloudError(status: 410, message: "gone")), Words.Export.downloadFailed)
     }
 }
