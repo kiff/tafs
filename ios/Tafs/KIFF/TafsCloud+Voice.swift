@@ -30,9 +30,10 @@ extension TafsCloud {
     /// Ends the person's own open call on tafs cloud (`POST /v1/me/voice/end`), whatever the relay heard: End sends it beside
     /// the relay's `hangup`, so a call whose socket went while the app was away never stays open on the account. Ending none
     /// is fine (`ended: false`); another person's call is never ended.
+    /// `call`: the id the start answered, so only that call ends; without it, the open call the person started.
     @discardableResult
-    func endVoice() async throws -> VoiceEnded {
-        try await send("POST", "/v1/me/voice/end", body: [String: String](), timeout: Self.voiceStartWait)
+    func endVoice(call: String? = nil) async throws -> VoiceEnded {
+        try await send("POST", "/v1/me/voice/end", body: call.map { ["call": $0] } ?? [String: String](), timeout: Self.voiceStartWait)
     }
 
     func startVoice(cloudID: String, lang: String, car: VoiceCar? = nil) async throws -> VoiceStart {

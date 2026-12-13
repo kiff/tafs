@@ -167,6 +167,9 @@ final class VoiceCallTests: XCTestCase {
         voice.hangUp()
         for _ in 0..<50 where ends() == 0 { try await Task.sleep(nanoseconds: 20_000_000) }
         XCTAssertEqual(ends(), 1, "this process's call is ended on tafs cloud")
+        // By name: the id the start answered, so a late End can't end another call open by then.
+        let end = try XCTUnwrap(StubProtocol.sent.last { $0.url?.host == "end.test" && $0.url?.path == "/v1/me/voice/end" })
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: try XCTUnwrap(end.httpBody)) as? [String: String], ["call": "c1"])
         XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data(#"{"ended":true}"#.utf8)), VoiceEnded(ended: true))
         XCTAssertEqual(try JSONDecoder().decode(VoiceEnded.self, from: Data("{}".utf8)), VoiceEnded(ended: false))
     }

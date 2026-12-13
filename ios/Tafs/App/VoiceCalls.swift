@@ -219,7 +219,7 @@ final class VoiceCalls: ObservableObject {
         // Only for a call this process holds: tafs cloud's End names no call yet, so one sent for a stale Live Activity
         // could end the person's live call on another device. A call left by a process that's gone is ended by the relay
         // once its app goes quiet (`app_quiet`).
-        if session != nil || call != nil { endOnCloud() }
+        if session != nil || call != nil { endOnCloud(call: startedCall) }
         if let session { session.hangUp(); return }
         // No session (the app was started again under the call's Live Activity): its Live Activity goes too.
         if call == nil { activity.end() }
@@ -269,13 +269,17 @@ final class VoiceCalls: ObservableObject {
         sentTold = 0
     }
 
-    /// Ends the person's own open call on tafs cloud (End, or a Live Activity left by a process that's gone). tafs cloud's End
-    /// names no call, so the next start waits for it (`start`): a late End never closes the call that follows.
-    func endOnCloud() {
+    /// Ends the person's own open call on tafs cloud: the one this process started (`call`, the id its start answered), so a
+    /// late End ends nothing when another call is open by then, here or on another device. The next start here also waits
+    /// for it (`start`).
+    func endOnCloud(call: String? = nil) {
         let cloud = cloud
         let before = ending
-        ending = Task { await before?.value; _ = try? await cloud().endVoice() }
+        ending = Task { await before?.value; _ = try? await cloud().endVoice(call: call) }
     }
+
+    /// The id tafs cloud's start answered for this process's call, for End to name.
+    private var startedCall: String?
 
     /// The End on its way to tafs cloud, if any.
     private var ending: Task<Void, Never>?
@@ -379,6 +383,7 @@ final class VoiceCalls: ObservableObject {
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
+        startedCall = started.call.isEmpty ? nil : started.call
         hungUp = false
         small = false
         muted = false
