@@ -1,0 +1,1 @@
+- Android: a call goes to your car's hands-free or a Bluetooth headset when one is connected, and music pauses while it runs.

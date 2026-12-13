@@ -50,6 +50,12 @@ class AndroidVoiceAudio(
   private val generation = AtomicInteger()
   private var previousMode = AudioManager.MODE_NORMAL
 
+  /** The call's hold on audio focus: music and the radio pause or lower while the call runs, and come back after. */
+  private var focus: android.media.AudioFocusRequest? = null
+
+  /** Bluetooth SCO started for the call on Android 11 (before 12 picks a communication device): stopped when the call ends. */
+  private var scoStarted = false
+
   /** The voice raised to a speaker's level, on the speaker's thread only; one per call, as this object is. */
   val loudness = VoiceLoudness()
 
@@ -258,9 +264,16 @@ class AndroidVoiceAudio(
     mic.release()
   }
 
-  /** Communication mode for the call, on the loudspeaker unless a headset is connected. */
+  /**
+   * Communication mode for the call: on a car's or a Bluetooth headset when one is connected, else a wired one, else the
+   * loudspeaker; and audio focus, so music lowers or pauses while the call runs.
+   */
   private fun enterCall() {
     val am = audioManager ?: return
+    focus = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+      .setAudioAttributes(AudioAttributes.Builder().setUsage(playbackUsage(mediaPlayback)).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+      .build()
+      .also { runCatching { am.requestAudioFocus(it) } }
     if (mediaPlayback) {
       // No call mode: the voice plays where media plays, on the speaker unless headphones or earbuds are connected.
       loudspeaker = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).none { it.type in HEADSETS || it.type in MEDIA_HEADSETS }
@@ -269,24 +282,42 @@ class AndroidVoiceAudio(
     previousMode = am.mode
     am.mode = AudioManager.MODE_IN_COMMUNICATION
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      // Named, never left to the platform's default: a car's hands-free or a Bluetooth headset takes the call's mic and voice.
       val devices = am.availableCommunicationDevices
-      val speaker = devices.none { it.type in HEADSETS }
-      if (speaker) devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.let { am.setCommunicationDevice(it) }
-      loudspeaker = speaker
+      val pick = callDevice(devices.map { it.type })
+      pick?.let { t -> devices.firstOrNull { it.type == t }?.let { am.setCommunicationDevice(it) } }
+      loudspeaker = pick == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
     } else {
+      val outputs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.type }
+      if (callDevice(outputs) == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+        @Suppress("DEPRECATION")
+        am.startBluetoothSco()
+        @Suppress("DEPRECATION")
+        am.isBluetoothScoOn = true
+        scoStarted = true
+      }
       @Suppress("DEPRECATION")
-      am.isSpeakerphoneOn = !am.isWiredHeadsetOn && !am.isBluetoothScoOn
+      am.isSpeakerphoneOn = !am.isWiredHeadsetOn && !scoStarted && !am.isBluetoothScoOn
       @Suppress("DEPRECATION")
       loudspeaker = am.isSpeakerphoneOn
     }
   }
 
   private fun leaveCall() {
-    if (mediaPlayback) return
     val am = audioManager ?: return
+    focus?.let { runCatching { am.abandonAudioFocusRequest(it) } }
+    focus = null
+    if (mediaPlayback) return
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       am.clearCommunicationDevice()
     } else {
+      if (scoStarted) {
+        @Suppress("DEPRECATION")
+        am.isBluetoothScoOn = false
+        @Suppress("DEPRECATION")
+        am.stopBluetoothSco()
+        scoStarted = false
+      }
       @Suppress("DEPRECATION")
       am.isSpeakerphoneOn = false
     }
@@ -306,6 +337,20 @@ class AndroidVoiceAudio(
     /** The cues at the call's rate, as 16-bit PCM ([VoiceCues]). */
     private val TONE: ByteArray by lazy { VoiceCues.pcm16(VoiceCues.listening(RATE.toDouble())) }
     private val TAPS: ByteArray by lazy { VoiceCues.pcm16(VoiceCues.working(RATE.toDouble())) }
+
+    /**
+     * The device a phone's call goes to, from the types it can use: a car's hands-free or a Bluetooth headset first (SCO, then
+     * LE audio), then a wired or USB headset, then headphones, else the built-in loudspeaker; null when none is offered.
+     */
+    fun callDevice(types: List<Int>): Int? =
+      listOf(
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
+      ).firstOrNull { it in types }
 
     /** A tenth of a second of 16-bit mono at 24 kHz: 4,800 bytes. */
     const val TENTH_OF_A_SECOND = RATE / 10 * 2
