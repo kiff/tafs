@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Ponovo odobrite u pregledniku",
   "needs_you.approve_once": "Odobrite jednom",
   "needs_you.approve_once_with": "Odobrite jednom: {biometry}",
+  "needs_you.asked_in_chat": "Zatraženo u razgovoru: {taf}",
+  "needs_you.asked_in_coach": "Zatraženo u razgovoru: Coach",
   "needs_you.asks_lapses": "{taf} pita: {what}. {reason}. Prestaje važiti u {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Ovaj se zahtev promenio. Pročitajte ga ponovo pre odbacivanja.",
   "needs_you.card_unit.dismiss_prompt": "Odbacite: {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "Vaš potpis se dodaje ispod",
   "needs_you.mail.subject": "Tema",
   "needs_you.mail.to": "Za",
+  "needs_you.more_need_you": {
+    "one": "Još {count} čeka vas",
+    "few": "Još {count} čekaju vas",
+    "other": "Još {count} čeka vas"
+  },
   "needs_you.no_gives_card_room_back": "Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: {biometry}.",
   "needs_you.nothing": "Ništa ne čeka vas.",
   "needs_you.nothing_sent": "Ništa se ne šalje dok ne odobrite.",

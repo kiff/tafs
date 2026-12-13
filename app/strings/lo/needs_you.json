@@ -17,6 +17,8 @@
   "needs_you.approve_again": "ອະນຸມັດອີກໃນເບົາເຊີຂອງທ່ານ",
   "needs_you.approve_once": "ອະນຸມັດຄັ້ງດຽວ",
   "needs_you.approve_once_with": "ອະນຸມັດຄັ້ງດຽວດ້ວຍ {biometry}",
+  "needs_you.asked_in_chat": "ຂໍໃນການສົນທະນາຂອງ {taf}",
+  "needs_you.asked_in_coach": "ຂໍໃນ Coach",
   "needs_you.asks_lapses": "{taf} ຖາມ: {what}. {reason}. ມັນໝົດອາຍຸເວລາ {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "ຄຳຂໍນີ້ປ່ຽນແປງ. ອ່ານມັນອີກກ່ອນປິດ.",
   "needs_you.card_unit.dismiss_prompt": "ປິດ {title}",
@@ -62,6 +64,9 @@
   "needs_you.mail.signature": "ລາຍເຊັນຂອງທ່ານຖືກເພີ່ມໄວ້ດ້ານລຸ່ມ",
   "needs_you.mail.subject": "ຫົວຂໍ້",
   "needs_you.mail.to": "ເຖິງ",
+  "needs_you.more_need_you": {
+    "other": "ຍັງມີອີກ {count} ທີ່ຕ້ອງການທ່ານ"
+  },
   "needs_you.no_gives_card_room_back": "«ບໍ່» ໃຫ້ພື້ນທີ່ກັບຄືນແກ່ Card. ການຕອບຕ້ອງການ {biometry}.",
   "needs_you.nothing": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",
   "needs_you.nothing_sent": "ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸມັດ.",

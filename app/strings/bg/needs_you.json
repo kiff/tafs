@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Одобряване отново в браузъра",
   "needs_you.approve_once": "Еднократно одобрение",
   "needs_you.approve_once_with": "Еднократно одобрение с {biometry}",
+  "needs_you.asked_in_chat": "Поискано в чата на {taf}",
+  "needs_you.asked_in_coach": "Поискано в Coach",
   "needs_you.asks_lapses": "{taf} иска: {what}. {reason}. Изтича в {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Тази заявка се промени. Прочетете я отново, преди да я отхвърлите.",
   "needs_you.card_unit.dismiss_prompt": "Отхвърляне: {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Вашият подпис се добавя отдолу",
   "needs_you.mail.subject": "Тема",
   "needs_you.mail.to": "До",
+  "needs_you.more_need_you": {
+    "one": "Още {count} ви чака",
+    "other": "Още {count} ви чакат"
+  },
   "needs_you.no_gives_card_room_back": "„Не“ връща лимита на Card. Отговорът изисква {biometry}.",
   "needs_you.nothing": "Нищо не ви чака.",
   "needs_you.nothing_sent": "Нищо не се изпраща, докато не одобрите.",
