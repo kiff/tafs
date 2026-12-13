@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} tevi gaida: {kind}. Apstiprini to tālrunī, kad būsi novietojis auto.",
+  "car.call": "Runāt",
+  "car.doing": "Dara",
+  "car.kind_access": "piekļuves izmaiņa",
+  "car.kind_cancellation": "atcelšana",
+  "car.kind_change": "izmaiņa",
+  "car.kind_payment": "maksājums",
+  "car.kind_refund": "naudas atmaksa",
+  "car.kind_reply": "atbilde",
+  "car.kind_request": "pieprasījums",
+  "car.kind_shipment": "sūtījums",
+  "car.needs_you": "Gaida tevi",
+  "car.nothing_waits": "Nekas tevi negaida",
+  "car.now": "Tagad",
+  "car.others": "Citi",
+  "car.pinned": "Piesprausti",
+  "car.say_bye": "Lai beigtu sarunu, atvadies.",
+  "car.say_stop_skip": "Saki „stop” vai „tālāk”",
+  "car.unlock_once": "Atbloķē tālruni vienreiz, lai runātu ar saviem taf.",
+  "car.your_tafs": "Tavi taf"
+}

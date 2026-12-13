@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} đang chờ bạn: {kind}. Hãy duyệt trên điện thoại khi bạn đã đỗ xe.",
+  "car.call": "Nói chuyện",
+  "car.doing": "Đang làm",
+  "car.kind_access": "một thay đổi quyền truy cập",
+  "car.kind_cancellation": "một lần hủy",
+  "car.kind_change": "một thay đổi",
+  "car.kind_payment": "một khoản thanh toán",
+  "car.kind_refund": "một khoản hoàn tiền",
+  "car.kind_reply": "một câu trả lời",
+  "car.kind_request": "một yêu cầu",
+  "car.kind_shipment": "một lô hàng",
+  "car.needs_you": "Đang chờ bạn",
+  "car.nothing_waits": "Không có gì đang chờ bạn",
+  "car.now": "Bây giờ",
+  "car.others": "Khác",
+  "car.pinned": "Đã ghim",
+  "car.say_bye": "Nói tạm biệt để kết thúc cuộc gọi.",
+  "car.say_stop_skip": "Nói “dừng” hoặc “bỏ qua”",
+  "car.unlock_once": "Mở khóa điện thoại một lần để nói chuyện với các taf của bạn.",
+  "car.your_tafs": "Các tafs của bạn"
+}

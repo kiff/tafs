@@ -1,0 +1,11 @@
+{
+  "car.approve_on_phone": "{taf} está esperando por você: {kind}. Aprove no celular quando tiver estacionado.",
+  "car.doing": "Fazendo",
+  "car.kind_request": "uma solicitação",
+  "car.needs_you": "Precisa de você",
+  "car.nothing_waits": "Nada precisa de você",
+  "car.say_bye": "Diga tchau para encerrar a chamada.",
+  "car.say_stop_skip": "Diga “para” ou “próximo”",
+  "car.unlock_once": "Desbloqueie o celular uma vez para falar com seus tafs.",
+  "car.your_tafs": "Seus tafs"
+}

@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} таныг хүлээж байна: {kind}. Машинаа зогсоосны дараа утсан дээрээ зөвшөөрнө үү.",
+  "car.call": "Ярих",
+  "car.doing": "Хийж байна",
+  "car.kind_access": "хандалтын өөрчлөлт",
+  "car.kind_cancellation": "цуцлалт",
+  "car.kind_change": "өөрчлөлт",
+  "car.kind_payment": "төлбөр",
+  "car.kind_refund": "буцаан олголт",
+  "car.kind_reply": "хариу",
+  "car.kind_request": "хүсэлт",
+  "car.kind_shipment": "илгээмж",
+  "car.needs_you": "Таныг хүлээж байна",
+  "car.nothing_waits": "Таныг юу ч хүлээхгүй байна",
+  "car.now": "Одоо",
+  "car.others": "Бусад",
+  "car.pinned": "Тогтоосон",
+  "car.say_bye": "Дуудлагыг дуусгахын тулд баяртай гэж хэлээрэй.",
+  "car.say_stop_skip": "«Зогс» эсвэл «Алгас» гэж хэлээрэй",
+  "car.unlock_once": "Taf-уудтайгаа ярихын тулд утасныхаа түгжээг нэг удаа тайлна уу.",
+  "car.your_tafs": "Таны taf-ууд"
+}

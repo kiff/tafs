@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} vas čeka: {kind}. Odobrite to na telefonu kad parkirate.",
+  "car.call": "Razgovarajte",
+  "car.doing": "Radi",
+  "car.kind_access": "promjena pristupa",
+  "car.kind_cancellation": "otkazivanje",
+  "car.kind_change": "promjena",
+  "car.kind_payment": "plaćanje",
+  "car.kind_refund": "povrat novca",
+  "car.kind_reply": "odgovor",
+  "car.kind_request": "zahtjev",
+  "car.kind_shipment": "pošiljka",
+  "car.needs_you": "Čeka vas",
+  "car.nothing_waits": "Ništa ne čeka vas",
+  "car.now": "Sada",
+  "car.others": "Ostali",
+  "car.pinned": "Prikvačeno",
+  "car.say_bye": "Za kraj poziva recite doviđenja.",
+  "car.say_stop_skip": "Recite „stani” ili „dalje”",
+  "car.unlock_once": "Otključajte telefon jednom da biste razgovarali sa svojim tafovima.",
+  "car.your_tafs": "Vaši tafovi"
+}

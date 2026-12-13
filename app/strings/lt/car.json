@@ -1,0 +1,22 @@
+{
+  "car.approve_on_phone": "{taf} jūsų laukia: {kind}. Patvirtinkite telefone, kai pastatysite automobilį.",
+  "car.call": "Kalbėti",
+  "car.doing": "Daro",
+  "car.kind_access": "prieigos pakeitimas",
+  "car.kind_cancellation": "atšaukimas",
+  "car.kind_change": "pakeitimas",
+  "car.kind_payment": "mokėjimas",
+  "car.kind_refund": "pinigų grąžinimas",
+  "car.kind_reply": "atsakymas",
+  "car.kind_request": "prašymas",
+  "car.kind_shipment": "siunta",
+  "car.needs_you": "Laukia jūsų",
+  "car.nothing_waits": "Niekas jūsų nelaukia",
+  "car.now": "Dabar",
+  "car.others": "Kiti",
+  "car.pinned": "Prisegta",
+  "car.say_bye": "Kad baigtumėte pokalbį, atsisveikinkite.",
+  "car.say_stop_skip": "Sakykite „stop“ arba „toliau“",
+  "car.unlock_once": "Kad kalbėtumėte su savo tafais, vieną kartą atrakinkite telefoną.",
+  "car.your_tafs": "Jūsų taf"
+}
