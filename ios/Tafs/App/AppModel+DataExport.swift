@@ -112,8 +112,18 @@ extension AppModel {
     /// temporary file named for the day. Nil, with the why, when it can't be had now.
     func dataExportFile() async -> (file: URL?, why: String?) {
         let gen = accountGeneration
-        await loadDataExport()
+        // The link comes only from a read made at this tap: one that fails says why, and the earlier read's link, which may
+        // have run out or be for a session tafs cloud now refuses, is never fetched (as Linux, Windows and Android).
+        let fresh: TafsCloud.DataExport?
+        do {
+            fresh = try await cloud.dataExport()
+        } catch {
+            guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+            return (nil, Self.exportReadRefused(error) ?? Words.Error.ours)
+        }
         guard gen == accountGeneration else { return (nil, Words.Export.downloadFailed) }
+        dataExportOn = fresh != nil
+        dataExport = fresh
         // tafs cloud has none now: the 24 hours the row promised are over (or it was never made). It was prepared, so it's
         // not "couldn't be prepared": it's no longer kept, and a new one starts from the row (shared `export.download_gone`).
         if dataExport?.status == TafsCloud.DataExport.Status.none { return (nil, Words.Export.downloadGone) }
