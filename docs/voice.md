@@ -419,7 +419,10 @@ speech model's languages, and the Speech to text locales):
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
    it after its own gain (`loud_rms`, `loud_peak`), so a call found too quiet says whether the voice came quiet or was
    played quiet; and on an iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too
-   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key). The relay keeps the last one (at most one a second, also before the voice is open)
+   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key);
+   the input the microphone's tap is on (`in_port`: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another,
+   4 none) and how many times the audio route changed during the call (`route_changes`), so a car call with no buffers
+   says which input it listened to (absent from an app before the keys). The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
@@ -496,8 +499,8 @@ capture: the switch changes the output's format, and a player joined before it p
 waits at most 15 s for tafs cloud, so Talk, off while it waits, comes back even when the start went over a line that dropped.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak"}`
-(`processed` 1 while voice processing is on, 0 once it fell back for a tap that heard nothing, 2 on an iPad using the system's echo-cancelled input instead; on an iPad, `pad_ec` says why that input wasn't taken: 0 it was, 1 an iPadOS before 18.2, 2 not available on that iPad and route, 3 the session refused it, and no key off an iPad; on that raw path, with no echo cancelling, the app sends silence of the same length while the voice it queued is still playing and for 0.3 s after, so the relay never takes the taf's own answer as a turn, and the iPad's voice goes back to −16 dBFS; `peak` the loudest sample, 0 to 32768; `played` and
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak","in_port","route_changes"}`
+(`processed` 1 while voice processing is on, 0 once it fell back for a tap that heard nothing, 2 on an iPad using the system's echo-cancelled input instead; on an iPad, `pad_ec` says why that input wasn't taken: 0 it was, 1 an iPadOS before 18.2, 2 not available on that iPad and route, 3 the session refused it, and no key off an iPad; `in_port` the input the tap is on, 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none, and `route_changes` how many times the audio route changed during the call; on that raw path, with no echo cancelling, the app sends silence of the same length while the voice it queued is still playing and for 0.3 s after, so the relay never takes the taf's own answer as a turn, and the iPad's voice goes back to −16 dBFS; `peak` the loudest sample, 0 to 32768; `played` and
 `play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard;
 `voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs on the call's
 end), whole numbers
