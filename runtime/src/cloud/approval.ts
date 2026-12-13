@@ -91,7 +91,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "item_cards"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -223,6 +223,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
   const act = browseOpensOff(draft.cards);
   if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
+  // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
+  const lowered = kindBelowClass(draft.cards);
+  if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind: only the owner does, on the phone. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
   // without its Cards, or Cards in force that can't be read, isn't signed on trust.
@@ -575,6 +578,31 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
   return undefined;
 }
 
+/** How strict a class or kind is, as KIFF ranks them (kiff/cloud mandate/kind.go): a name it doesn't know ranks above all. */
+const KIND_RANK: Record<string, number> = { read: 0, write: 1, irreversible: 2, delete: 3, money: 4 };
+const kindRank = (k: string) => KIND_RANK[k] ?? Object.keys(KIND_RANK).length;
+
+export interface KindLowered { tool: string; kind: string; toolClass: string }
+
+/**
+ * A drafted grant that signs its tool a kind below the tool's class, as KIFF's draft shows them (`kind`, and `tool_class`
+ * from the gateway's stored record): only the person lowers a kind, on the phone's change sheet, never a draft. KIFF
+ * refuses such a draft too (kiff/cloud card_kind_floor.go); this is the second layer, before anything is drawn. A grant
+ * with no kind, or a tool KIFF shows no class for, isn't checked here: its calls are gated on KIFF's floor all the same.
+ */
+export function kindBelowClass(cards: unknown[]): KindLowered | undefined {
+  for (const raw of cards) {
+    const card = raw as { domain?: unknown; grants?: unknown };
+    if (typeof card.domain === "string" && card.domain !== "" && card.domain.toLowerCase() !== "gateway") continue;
+    for (const g of Array.isArray(card.grants) ? card.grants : []) {
+      const { action, kind, tool_class: toolClass } = g as { action?: unknown; kind?: unknown; tool_class?: unknown };
+      if (typeof kind !== "string" || !kind || typeof toolClass !== "string" || !toolClass || typeof action !== "string") continue;
+      if (kindRank(kind) < kindRank(toolClass)) return { tool: action, kind, toolClass };
+    }
+  }
+  return undefined;
+}
+
 /**
  * The step a tap asks once another app the draft's Cards cover is still waiting: a combined step (the tools or the key with
  * the Card) becomes this app's own step without the Card, as `decideCoded` falls through on `waitsFor` (the Card comes with the
@@ -901,6 +929,7 @@ export function approvalWords(lang: Lang = "en") {
     itemsNotReady: w.approval_items_not_ready,
     itemCards: w.approval_item_cards,
     browseActOpens: w.approval_browse_act_opens,
+    kindLowered: w.approval_kind_lowered,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,
