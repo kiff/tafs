@@ -415,7 +415,7 @@ speech model's languages, and the Speech to text locales):
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
    it after its own gain (`loud_rms`, `loud_peak`), so a call found too quiet says whether the voice came quiet or was
    played quiet; and on an iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too
-   old, 2 not available on that device and route, 3 it threw; 0 or absent, it took it). The relay keeps the last one (at most one a second, also before the voice is open)
+   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key). The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
