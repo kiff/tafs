@@ -260,6 +260,9 @@ enum VoiceRelay {
         /// The taf's voice while it spoke, 0 to 32768: its level as the relay sent it (`voice_`) and as the speaker was
         /// given it, raised and limited (`loud_`), each as RMS and peak. The same call's before and after, at one volume.
         var voiceRMS = 0, voicePeak = 0, loudRMS = 0, loudPeak = 0
+        /// On an iPad, why its own echo-cancelled input wasn't taken (`pad_ec`): 0 it was, 1 an iPadOS before 18.2, 2 not
+        /// available on this iPad and route, 3 the session refused it. None off an iPad, so the key isn't sent.
+        var padEC: Int?
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
@@ -272,6 +275,7 @@ enum VoiceRelay {
                                 "played": n(c.played), "play_dropped": n(c.playDropped),
                                 "voice_rms": n(c.voiceRMS), "voice_peak": n(c.voicePeak),
                                 "loud_rms": n(c.loudRMS), "loud_peak": n(c.loudPeak)]
+            .merging(c.padEC.map { ["pad_ec": n($0)] } ?? [:]) { a, _ in a }
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }

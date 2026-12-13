@@ -361,6 +361,19 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertLessThan(gap, tapPeak / 20, "quiet between the taps at 0 and 0.17 s")
     }
 
+    /// On an iPad, the `mic` message says why its echo-cancelled input wasn't taken, as a whole number (`pad_ec`), since the
+    /// relay keeps only numbers. Off an iPad the key isn't sent at all.
+    func testTheMicMessageSaysWhyAnIPadIsntOnItsEchoCancelledInput() throws {
+        func read(_ c: VoiceRelay.MicCounts) throws -> [String: Any] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: Data(VoiceRelay.mic(c).utf8)) as? [String: Any])
+        }
+        for code in 0...3 {
+            XCTAssertEqual(try read(VoiceRelay.MicCounts(padEC: code))["pad_ec"] as? Int, code)
+        }
+        XCTAssertNil(try read(VoiceRelay.MicCounts())["pad_ec"], "off an iPad: no key")
+        XCTAssertEqual(try read(VoiceRelay.MicCounts(padEC: -4))["pad_ec"] as? Int, 0, "a whole number from 0, as every count")
+    }
+
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
     func testAMutedCallsPeakIsWhatWasSentNotWhatWasHeard() throws {
         func level(_ v: Int16) -> Data {
@@ -985,10 +998,11 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
         // The iPad only, from iPadOS 18.2: the plain mode with the system's echo-cancelled input, so the voice is heard at every
         // volume step; voice processing stays for every other device, and for an iPad whose route can't cancel the echo.
-        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return false }") == true)
-        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
+        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }") == true)
+        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return 2 }") == true)
         XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
-        XCTAssertTrue(audio?.contains("echoCancelled = Self.echoCancelledOnPad(session)") == true)
+        XCTAssertTrue(audio?.contains("padEC = Self.padEchoCancel(session)") == true)
+        XCTAssertTrue(audio?.contains("echoCancelled = padEC == 0") == true)
         // The relay's logs tell the iPad's path (2), voice processing given up for the raw microphone (3), and plain (0).
         XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)),") == true)
         // Given up, the voice-call mode goes with it, so the voice plays on the media volume.
