@@ -7,7 +7,7 @@
   "turns": [
     {
       "owner": "Chaque lundi matin, dis-moi quelles tâches ClickUp sont en retard et qui s'en occupe.",
-      "text": "Je vais mettre ça en place : chaque lundi matin, je lirai les tâches ClickUp et je te dirai celles en retard, avec la personne qui s'en occupe.",
+      "text": "Je vais mettre ça en place : chaque lundi matin, je lirai les tâches ClickUp et je vous dirai celles en retard, avec la personne qui s'en occupe.",
       "calls": [
         {
           "tool": "taf_estimate",
