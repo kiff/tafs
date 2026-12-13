@@ -82,7 +82,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, labelled "The voice's note · not sent to your taf" (`voice.call.note_label`, upright, then the
-  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. On Android the hello lists
+  `reads: ["nudge", "minutes", "low_credit"]`, and the screen draws them: while the voice's nudge is on, "Still there?" with
+  Keep going (`keep_going`) and "Don't ask again this call" (`reminders_off`), the bar saying "Still there?" too; credits low
+  (`low_credit`, said once), the line counts its seconds down, whole minutes rounded down (as on the iPhone), with the credits a minute, and
+  "under a minute left" at the end, in place of the minutes line, the bar's in ink beside an amber dot in place of the
+  time; `minutes` moves the minutes line as the call uses them; and muted, "Muted · the taf can't hear you"
+  (`views/VoiceViews.kt`, `lowCreditLine`). The relay decides when to nudge and when to end; the screen only answers. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
   leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another
@@ -98,7 +104,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   so the socket has 30 s to open, its handshake up to 25 s, and a first socket that fails before it opens is dialled once
   more after 1 s; the call screen says it's connecting all that time, and the ticket (60 s, used only by the hello) still
   holds. Once open, the hello goes first with the ticket and session; the microphone streams only after it. An opened
-  socket that goes ends the call, with no redial. A text the contract doesn't name ends the call; audio that isn't whole
+  socket that goes ends the call, with no redial. On Android, a message of a type the app doesn't read yet (a JSON object whose
+  `type` is a string it doesn't know) is left as it is and the call goes on, so a type the relay adds later never hangs up an older
+  app; text that isn't such a message, or a known type in the wrong shape, ends the call. Audio that isn't whole
   16-bit PCM of at most 16 KB is dropped. A failure is logged as `voice_socket_failed` with three numbers only: the
   handshake's status (0 when the relay never answered), whether the socket had opened, and the milliseconds since
   dialling, never the response, its text or the address. Every end closes the socket, stops the microphone and the
