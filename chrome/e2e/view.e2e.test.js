@@ -61,8 +61,13 @@ test("a sort done by script answers the read after it, in_address false, and not
   assert.equal(r.page.in_address, false);
   assert.ok(flatten(r.page.tree).some((n) => n.name === "Order: Price"));
   assert.equal(h.sites.posts.length, posts);
-  // The send block is lifted with the act's read: only the tab's fence is left.
-  assert.ok(!(await sessionRules(h)).some((x) => x.condition.excludedRequestMethods), "no send block after the act");
+  // The send block holds after the act, for the tab alone (docs/chrome.md, "The send fence holds after the act"), and is lifted
+  // as the run's next step starts: then only the tab's fence is left.
+  const held = (await sessionRules(h)).filter((x) => x.condition.excludedRequestMethods);
+  assert.ok(held.length && held.every((x) => !x.condition.tabIds.includes(-1)), "the tab's send block holds after the act, the workers' doesn't");
+  const next = await send({ op: "read", run, read_id: r.page.read_id });
+  assert.equal(next.ok, true, JSON.stringify(next.error));
+  assert.ok(!(await sessionRules(h)).some((x) => x.condition.excludedRequestMethods), "no send block once the next step has started");
 });
 
 test("a sort whose script posts to the shop: the post is never sent, and the act answers sent_data", { skip }, async () => {
