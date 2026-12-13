@@ -1,1 +1,0 @@
-- iPhone in CarPlay: a tap on a taf now calls even when the car opened the app, and a tap that can't start a call says why on the car's screen instead of doing nothing.
