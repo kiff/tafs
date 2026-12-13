@@ -2160,9 +2160,10 @@ step as `sites_signed: {v: 2, scope: "full", sites, sig}`, and the extension che
 carried list never stands for it. [vectors/chrome-grant.json](../vectors/chrome-grant.json) has the bytes signed.
 
 **On iPhone and iPad:** a grant on offer as full (`chrome_scope_offered: "full"`) with no site list asks for it. Its approval
-card says what never opens, what opens only where the Card names it, and what still waits for the owner, then lists the
-named sites with their kinds of write; the approve, under Face ID, sends `chrome_scope: "full"` with the v2 signature over
-`chrome_named` (`ChromePairing.fullSignature`). tafs cloud's own approve body can't name the scope: the phone refuses such a
+card says what never opens, what opens only where the Card names it, and what still waits for the owner; the approve,
+under Face ID, sends `chrome_scope: "full"` with the v2 signature over `chrome_named` (`ChromePairing.fullSignature`). A full
+ask names no sites (an ask with a site list is a listed grant, approved v1), so `chrome_named` is empty then: the Card's sites
+come later, each by a site change the phone signs, and the connection's page lists them. tafs cloud's own approve body can't name the scope: the phone refuses such a
 body. A connection with the full scope lists its named sites on its page, then any other site.
 
 **Only on a build marked `full`** (from 0.2.42). The build ships with `full: true` (`src/config.js`), which nothing in it

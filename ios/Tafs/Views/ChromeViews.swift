@@ -425,8 +425,8 @@ struct PairChromeView: View {
 }
 
 /// The phones' approval of a paired Chrome's full scope (work#924's frame 1), on the approval card of a grant that asks for the
-/// whole web in the owner's Chrome (`asksFullScope`): what it opens, what stays closed, what still waits, and the sites its Card
-/// names. The card's own approve, with Face ID, signs v2 over those sites (`ChromePairing.fullSignature`).
+/// whole web in the owner's Chrome (`asksFullScope`): what it opens, what stays closed and what still waits. A full ask names no
+/// sites, so the card's own approve, with Face ID, signs v2 over none (`ChromePairing.fullSignature`); sites come later.
 struct FullScopeAsk: View {
     let grant: PlanqueClient.Grant
     /// The taf the grant is for, as the card names it.
@@ -444,19 +444,8 @@ struct FullScopeAsk: View {
             Eyebrow(text: Words.ChromeFull.waitsHeading)
             row("questionmark", Theme.amberText, Words.ChromeFull.waitsActs)
             row("questionmark", Theme.amberText, Words.ChromeFull.waitsLink)
-            let named = grant.chromeNamed ?? []
-            if !named.isEmpty {
-                Eyebrow(text: Words.ChromeFull.namedHeading)
-                ForEach(named, id: \.site) { site in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(site.site).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                        if !site.acts.isEmpty {
-                            Text(Self.kinds(site.acts)).scaledFont(12).foregroundColor(Theme.dim)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
+            // A full ask names no sites (planque builds `chrome_named` from the ask's own list, empty here): the Card's
+            // sites come later, one site change at a time, and its page lists them (`FullScopeSites`).
         }
         .accessibilityIdentifier("chrome-full.ask")
     }

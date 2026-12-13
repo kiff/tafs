@@ -241,9 +241,10 @@ final class ChromePairingTests: XCTestCase {
         XCTAssertEqual(try keys(.init(digest: "d", kiffProfile: nil, chromeSitesSig: "sig")), ["digest", "chrome_sites_sig"])
     }
 
-    /// The owner's Chrome with the full scope: a grant on offer as full with no site list asks for it, is read with its named
-    /// sites and their kinds, and is approved with the v2 signature over them (the vector's bytes) and `chrome_scope: "full"`.
-    /// A grant with sites, or one not on offer, asks for nothing more and signs v1 as before.
+    /// The owner's Chrome with the full scope: a grant on offer as full with no site list asks for it and is approved with the
+    /// v2 signature and `chrome_scope: "full"`. A full ask names no sites (planque builds `chrome_named` from the ask's own
+    /// list), so the signature is over none, the vector's bytes; a later site change names them, and the list reads each
+    /// site's kinds. A grant with sites, or one not on offer, asks for nothing more and signs v1 as before.
     func testAFullScopeGrantIsReadAndSignedOverItsNamedSites() throws {
         let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
         func grant(sites: [String], offered: String?, named: String = "") throws -> PlanqueClient.Grant {
@@ -253,10 +254,13 @@ final class ChromePairingTests: XCTestCase {
                 + "\"request\":{\"server\":\"s\",\"agent\":\"a\",\"tools\":[],\"browser\":{\"driver\":\"extension\",\"chrome\":\"\(g.chromeId)\",\"sites\":\(sitesJSON)}}}"
             return try JSONDecoder().decode(PlanqueClient.Grant.self, from: Data(json.utf8))
         }
-        let named = #","chrome_named":[{"site":"paypal.com","acts":["submit","sign_in"]},{"site":"shop.example","acts":["upload","submit"]},{"site":"mail.example"}]"#
-        let full = try grant(sites: [], offered: "full", named: named)
+        let full = try grant(sites: [], offered: "full")
         XCTAssertTrue(full.asksFullScope)
-        XCTAssertEqual(full.chromeNamed?.last, PlanqueClient.Grant.ChromeNamed(site: "mail.example", acts: []), "no kinds is read only")
+        // After site changes, the list is read with each site's kinds; no kinds is read only.
+        let named = #","chrome_scope":"full","chrome_named":[{"site":"paypal.com","acts":["submit","sign_in"]},{"site":"mail.example"}]"#
+        let later = try grant(sites: [], offered: "full", named: named)
+        XCTAssertEqual(later.chromeNamed?.last, PlanqueClient.Grant.ChromeNamed(site: "mail.example", acts: []), "no kinds is read only")
+        XCTAssertEqual(later.chromeScope, "full")
         XCTAssertFalse(try grant(sites: ["shop.example"], offered: "full").asksFullScope, "a grant with sites signs v1")
         XCTAssertFalse(try grant(sites: [], offered: nil).asksFullScope, "not on offer")
         let key = P256.Signing.PrivateKey()
@@ -265,10 +269,10 @@ final class ChromePairingTests: XCTestCase {
             signed.append(message)
             return try key.signature(for: message).derRepresentation.base64EncodedString()
         })
-        let want = try ChromePairing.fullSitesBytes(chromeID: g.chromeId, grant: g.grant, sites: [
-            .init(site: "paypal.com", acts: ["submit", "sign_in"]), .init(site: "shop.example", acts: ["upload", "submit"]),
-            .init(site: "mail.example", acts: [])])
-        XCTAssertEqual(signed, [want], "the one message signed is the v2 statement over the named sites")
+        let want = try ChromePairing.fullSitesBytes(chromeID: g.chromeId, grant: g.grant, sites: [])
+        XCTAssertEqual(signed, [want], "the one message signed is the v2 statement, over no site")
+        XCTAssertEqual(ChromePairing.base64URL(want), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119",
+                       "the vector's bytes for a job that names no site")
         XCTAssertTrue(ChromePairing.base64URL(signed[0]).hasPrefix("dGFmcy1jaHJvbWUvc2l0ZXMvdjIA"), "under tafs-chrome/sites/v2")
         XCTAssertTrue(key.publicKey.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: try XCTUnwrap(ChromePairing.base64URLDecoded(sig))), for: want))
         XCTAssertNil(try ChromePairing.fullSignature(of: try grant(sites: ["shop.example"], offered: "full")) { _ in XCTFail("nothing signed"); return "" })
