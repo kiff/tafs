@@ -1098,7 +1098,12 @@ is told on the next step: that step answers `sent_data` with the act's kind as `
 and doesn't run on a page that tried to send. After the last step it's the close that answers so, and the run is closed all
 the same. A tab that's the person's again (their touch, Pause, a pause for failures, a tab given back, Chrome's page for a
 late form post the fence stopped among them) lifts the fence at once, and a send it stopped before then answers the run's
-next step the same way, before anything else is said of the tab. A run that ends another way (planque's `stop`, the person's
+next step the same way, before anything else is said of the tab. A send stopped from the moment of the person's own touch
+(Chrome's time for both) is theirs, never counted as the act's. **The person's own submit** right after an act would meet the
+fence before their touch reaches the worker: page.js holds a submit that comes within a second of their own key or press,
+tells no page listener of it, waits for the worker to lift the fence, and submits the form again with their button. A submit
+with no key or press of theirs just before it (the page's own script, a taf's act) is left to the fence: Chrome marks every
+submit trusted, whoever started it. A run that ends another way (planque's `stop`, the person's
 Stop, the idle sweep) lifts it too, and a send it stopped is in the run's step log and its `sent_data` tally, by the act's
 kind. Either way it's never lost, and counted once. Whatever held the tab to a GET form's host or a view act's page comes
 down when the act answers; only the sends stay fenced. An act that submits, or one the fence already failed, holds nothing.
@@ -1272,10 +1277,13 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
   submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
   in its address gets through. The vector's `notes` say so. A page that sends later is stopped (above), up to the run's
-  next step; one that sends after that step has started sends under that step, as any page does. Between steps the held
-  fence keeps the tab's own rules only: the service workers' rule comes down with the act, since a site's worker serves it
-  in every tab and would stop the person's own sends in their other tabs for as long as the taf takes. A send the page
-  hands its service worker after the act isn't stopped.
+  next step; one that sends after that step has started sends under that step, as any page does. **A site's service
+  worker serves it in every tab:** the held fence keeps the workers' rule only while the person has no other tab on those
+  sites (none when the act ends, and none they go to while it holds). Once they do, the rule comes down, since it would stop
+  their own sends too: a worker's send to the run's sites or a payment host in the held window isn't stopped, but it's
+  seen, and the next step answers `sent_data` as for any late send (and so does one the person's own tab made then). Tabs
+  that can't be listed count as theirs. A page's script that sends in the very moment of the person's first key (not a
+  form's submit, which waits, above) can still meet the fence: stopped, and theirs, never the act's.
 
 ## Masking
 

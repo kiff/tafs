@@ -1917,6 +1917,9 @@
   // touches that field (docs/chrome.md, "When you use its tab").
   let told = false;
   let lastTyped = null;
+  // While the run's send fence is held after an act (runner.js `keepOrLift`), and when the person last pressed, clicked or typed.
+  let fenceHeld = false;
+  let personAt = -Infinity;
   function typedInto(e) {
     if (e.type !== "keydown" && e.type !== "paste") return null;
     const el = e.composedPath()[0];
@@ -1926,6 +1929,7 @@
     if (!e.isTrusted) return;
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
+    personAt = performance.now();
     const el = typedInto(e);
     // What the person typed into, or pressed on (a box, a radio, a select or a label), is theirs now: no step's pin holds it.
     if (el) unpin(el);
@@ -1941,8 +1945,11 @@
       const had = named.get(el);
       if (had && had.ref[0] === "f") info.field = had.ref;
     }
-    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s.
-    if (told && (!el || el === lastTyped)) return;
+    // When it was, as Chrome times the sends it stops: a send the held fence stopped from then on is theirs, never the act's.
+    info.at = performance.timeOrigin + e.timeStamp;
+    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s. Under a held fence, every input
+    // is told at once: it's what lifts the fence.
+    if (told && !fenceHeld && (!el || el === lastTyped)) return;
     told = true;
     if (el) lastTyped = el;
     try {
@@ -1955,6 +1962,42 @@
   // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
   // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
   for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+
+  // The person's own submit under a held fence (their Enter in a form, or their click on its button, as their key or press
+  // says, within a second of it) would meet the fence before their touch reaches the worker, and be stopped. It waits here
+  // instead: not sent, and no page listener told, until the worker has lifted the fence; then the form is submitted again
+  // with their button, page listeners and all. A submit with no input of theirs just before it (the page's own script, a
+  // taf's act) is left to the fence. Chrome marks every submit trusted, whoever started it, so only their key or press says.
+  addEventListener(
+    "submit",
+    (e) => {
+      if (!fenceHeld || !e.isTrusted || performance.now() - personAt > 1000) return;
+      const form = e.target;
+      if (!form || form.localName !== "form") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fenceHeld = false;
+      const by = e.submitter && e.submitter.form === form ? e.submitter : undefined;
+      const again = () => {
+        try {
+          form.requestSubmit(by);
+        } catch {
+          form.requestSubmit();
+        }
+      };
+      try {
+        chrome.runtime.sendMessage({ type: "owner_input", held: true, at: performance.timeOrigin + e.timeStamp }, () => again());
+      } catch {
+        again();
+      }
+    },
+    { capture: true },
+  );
+  /** The worker says whether the run's fence is held on this tab (runner.js `keepOrLift`, `dropHeld`). */
+  function setHeld(on) {
+    fenceHeld = on === true;
+    return fenceHeld;
+  }
 
   // The floating bar is bar.js's own element (docs/chrome.md, "While a taf works"): looked through, and a press on it isn't
   // the person using the page. Known by identity (bar.js holds it in this isolated world), never by its name: a page can make
@@ -3158,7 +3201,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct, setHeld,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

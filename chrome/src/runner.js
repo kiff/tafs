@@ -937,8 +937,9 @@ export class Runner {
   ownerInput(tabId, info = {}) {
     const run = this.runOfTab(tabId);
     if (!run || run.stopped) return;
-    // The tab is the person's once they touch it: what they send is theirs, never the run's held fence's to stop.
-    if (run.held) this.dropHeld(run);
+    // The tab is the person's once they touch it: what they send is theirs, never the run's held fence's to stop. A send it
+    // stopped from the moment of their touch (`at`, page.js) is theirs too, never counted as the act's.
+    if (run.held) this.dropHeld(run, true, typeof info.at === "number" ? info.at : null);
     // While a step is handed to the person, their typing in the page is what was asked: it pauses nothing, and a touch after
     // Done or Not now pauses as before.
     if (this.handOpen(run)) return;
@@ -2775,6 +2776,14 @@ export class Runner {
     // A Stop, a Pause or a touch while it narrowed found nothing held to drop: it comes down now.
     if (lift()) return fence.lift();
     run.held = { fence, kind, op };
+    // The page holds the person's own submit until the fence is lifted (page.js `setHeld`).
+    await this.inTab(fence.tab, (on) => !!(globalThis.TafsPage && globalThis.TafsPage.setHeld(on)), [true]).catch(() => {});
+  }
+
+  /** Once a held fence on [tabId]'s run is lifted (page.js waits on it to send the person's own submit). */
+  lifted(tabId) {
+    const run = this.runOfTab(tabId);
+    return (run && run.lifting) || Promise.resolve();
   }
 
   /**
@@ -2790,12 +2799,14 @@ export class Runner {
     this.record(run, { op: l.op, kind: l.kind, error: "sent_data", late: true });
   }
 
-  dropHeld(run, tell = true) {
+  dropHeld(run, tell = true, before = null) {
     const h = run && run.held;
     if (!h) return Promise.resolve(null);
     run.held = null;
-    // What it stopped up to now, never after: a send once the tab is the person's again is none of the act's.
-    const sent = h.fence.sent;
+    // What it stopped up to now, never after: a send once the tab is the person's again is none of the act's, nor one from the
+    // moment of their touch ([before], Chrome's time) that the drop came after.
+    const sent = h.fence.sent && !(before !== null && h.fence.sentAt !== null && h.fence.sentAt >= before);
+    this.inTab(h.fence.tab, (on) => !!(globalThis.TafsPage && globalThis.TafsPage.setHeld(on)), [false]).catch(() => {});
     // Dropped for a pause, a touch or a tab given back, the run's next step tells it (`run.late`); one that's ending records it.
     if (sent && tell) {
       run.late = { op: h.op, kind: h.kind };
@@ -2808,6 +2819,21 @@ export class Runner {
       if (run.lifting === lifting) run.lifting = null;
       return sent ? h.kind : null;
     });
+  }
+
+  /** Whether [url] is on [sites] (a site or its subdomain), or, with [sites] null (every worker), any web page. */
+  onSites(url, sites) {
+    const host = hostOf(String(url || ""));
+    if (!host || !/^https?:/i.test(String(url))) return false;
+    return sites === null || sites.some((s) => host === s || host.endsWith("." + s));
+  }
+
+  /** Whether the person has a tab, none of [run]'s, on [sites] (`onSites`): a held fence's workers' rule would stop its sends. */
+  async personOn(run, sites) {
+    const all = await this.chrome.tabs.query({}).catch(() => null);
+    // Not known: as if they had, so nothing of theirs is stopped.
+    if (!Array.isArray(all)) return true;
+    return all.some((t) => !run.tabs.has(t.id) && this.onSites(t.url, sites));
   }
 
   async sendFence(run, tabId, stay = null, claimed = null) {
@@ -2864,11 +2890,16 @@ export class Runner {
     }
     // Observing only, and only while this act runs: no extraInfoSpec (no body, no headers), and nothing kept but whether a
     // send the fence stopped went to the run's sites or a payment host.
-    const state = { sent: false, off: false, narrowed: false };
+    const state = { sent: false, off: false, narrowed: false, sentAt: null, workersKept: false };
+    // The first send it stopped, and when (Chrome's time): a held fence's drop on the person's touch counts only one before it.
+    const sentBy = (d) => {
+      if (!state.sent) state.sentAt = typeof d.timeStamp === "number" ? d.timeStamp : Date.now();
+      state.sent = true;
+    };
     const onBlocked = (d) => {
       if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) return;
       // Held between steps, the fence has no worker rule: a worker's send something else stopped is none of the act's.
-      if (state.narrowed && d.tabId === -1) return;
+      if (state.narrowed && !state.workersKept && d.tabId === -1) return;
       // A page the step would go to elsewhere is the step's own failure: another host is `off_site`, the same host at another
       // path `not_a_view` (only a held path tells them apart). A send counts as it does for any fenced act, below.
       // The form hold's own redirect, stopped while the hold came down, is the hold's to load (`formHold` `late`), never the tab
@@ -2898,7 +2929,7 @@ export class Runner {
       // A new WebSocket the fence stopped is a send, wherever it went: what it would carry isn't seen (as the hosted
       // browser answers, 0.2.28).
       if (d.type === "websocket") {
-        state.sent = true;
+        sentBy(d);
         return;
       }
       if (/^(GET|HEAD)$/i.test(d.method || "")) return;
@@ -2909,10 +2940,10 @@ export class Runner {
         return;
       }
       const on = (list) => list.some((s) => host === s || host.endsWith("." + s));
-      if (on(run.sites) || on(PAYMENT_HOSTS)) state.sent = true;
+      if (on(run.sites) || on(PAYMENT_HOSTS)) sentBy(d);
       // Under the full scope the run acts on sites it doesn't name: a send this fence stopped, to any host, is a send. A worker's
       // counts when it's one of the workers stopped here, never another site's that something else blocked.
-      if (run.full && (d.tabId !== -1 || workers === null || workerOf(d, workers))) state.sent = true;
+      if (run.full && (d.tabId !== -1 || workers === null || workerOf(d, workers))) sentBy(d);
     };
     // Two listeners, one per filter, so each is removed for sure.
     const inTab = (d) => onBlocked(d);
@@ -2937,9 +2968,33 @@ export class Runner {
         });
       });
     }
+    // Held with the person on the workers' sites in another tab: a worker's send isn't stopped (theirs would be too), but one in
+    // the held window, from those sites to the run's sites or a payment host (any host under the full scope), is the act's.
+    let onTab = null;
+    let seen = null;
+    const watchWorkers = () => {
+      const wr = this.chrome.webRequest.onBeforeRequest;
+      if (seen || !wr || !wr.addListener) return;
+      seen = (d) => {
+        if (lifted || d.tabId !== -1 || /^(GET|HEAD)$/i.test(d.method || "")) return;
+        if (workers !== null && !workerOf(d, workers)) return;
+        const host = hostOf(String(d.url || ""));
+        const on = (list) => list.some((x) => host === x || host.endsWith("." + x));
+        if (run.full || on(run.sites) || on(PAYMENT_HOSTS)) sentBy(d);
+      };
+      wr.addListener(seen, { urls: ["<all_urls>"], tabId: -1 });
+    };
+    const unkeep = () => {
+      state.workersKept = false;
+      if (this.frameWatch && run.full) this.frameWatch.delete(tabId);
+      watchWorkers();
+      changing = changing.then(() => dnr.updateSessionRules({ removeRuleIds: [sendIds[1]] })).catch(() => {});
+    };
     const lift = async () => {
       lifted = true;
       if (this.frameWatch && run.full) this.frameWatch.delete(tabId);
+      if (onTab) this.chrome.tabs.onUpdated.removeListener(onTab);
+      if (seen) this.chrome.webRequest.onBeforeRequest.removeListener(seen);
       watch.removeListener(inTab);
       watch.removeListener(inWorker);
       await changing;
@@ -2958,6 +3013,11 @@ export class Runner {
       get off() {
         return state.off;
       },
+      // When the first send it stopped was, Chrome's time (`sentBy`), and the tab it fences.
+      get sentAt() {
+        return state.sentAt;
+      },
+      tab: tabId,
       // Once the frame watch's rule changes so far are done: one Chrome refused has made the act sent_data.
       settled: () => changing,
       // The act is over: what held its tab to a form's host or a view's path comes down, and the sends stay stopped, as the
@@ -2966,10 +3026,29 @@ export class Runner {
       // held for as long as the taf takes it would stop the person's own sends in their other tabs.
       narrow: async () => {
         state.narrowed = true;
-        if (this.frameWatch && run.full) this.frameWatch.delete(tabId);
         await changing;
-        const ids = [...formIds.splice(0), ...(rules.some((x) => x.id === sendIds[1]) ? [sendIds[1]] : [])];
+        const ids = formIds.splice(0);
         held = null;
+        const workerRule = rules.some((x) => x.id === sendIds[1]);
+        // The workers' rule stays while the person has no other tab on those sites: nothing of theirs can meet it. Once they
+        // do, now or while it holds, it comes down, and the workers' sends are watched instead (`watchWorkers`).
+        if (workerRule && !(await this.personOn(run, workers))) {
+          state.workersKept = true;
+          const tabsOn = this.chrome.tabs.onUpdated;
+          if (tabsOn && tabsOn.addListener) {
+            onTab = (id, change, tab) => {
+              const url = (change && change.url) || (tab && tab.url) || "";
+              if (!lifted && state.workersKept && !run.tabs.has(id) && this.onSites(url, workers)) unkeep();
+            };
+            tabsOn.addListener(onTab);
+          }
+        } else {
+          if (this.frameWatch && run.full) this.frameWatch.delete(tabId);
+          if (workerRule) {
+            ids.push(sendIds[1]);
+            watchWorkers();
+          }
+        }
         if (ids.length) await dnr.updateSessionRules({ removeRuleIds: ids }).catch(() => {});
       },
       lift,

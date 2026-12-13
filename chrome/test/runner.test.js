@@ -3536,7 +3536,7 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.deepEqual(rules[1].condition.initiatorDomains, ["shop.example"]);
   const ids = rules.map((x) => x.id);
   const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
-  assert.deepEqual(last.removeRuleIds, [...ids.slice(3), ids[1]], "the hold on its page, and the workers' rule, lifted once the act's read is taken");
+  assert.deepEqual(last.removeRuleIds, ids.slice(3), "the hold on its page lifted once the act's read is taken (the person has no other tab on the site: the workers' rule stays)");
   assert.equal(last.addRules, undefined);
   assert.equal((await r.handle(step({ id: "op3", op: "read" }))).error, undefined);
   assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, ids.slice(0, 3), "its tab's sends' rules lifted as the next step starts");
@@ -3818,8 +3818,7 @@ test("a step whose form sends a GET is fenced, its pages held to the form's own 
     assert.deepEqual(["https://shop.example/search?q=boots", "https://a.shop.example/", "https://a.b.shop.example:8443/x", "https://shop.example.evil/", "https://xshop.example/"].map((u) => sub.test(u)), [false, true, true, false, false]);
     // The act over, the form's hold on the tab's pages comes down and its sends stay stopped, until the next step starts.
     const pageIds = rules.filter((x) => !x.condition.excludedRequestMethods && !x.condition.resourceTypes.includes("websocket")).map((x) => x.id);
-    const workerId = rules.find((x) => x.condition.tabIds[0] === -1).id;
-    assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, [...pageIds, workerId], "the pages' hold, and the workers' rule, lifted after the act");
+    assert.deepEqual(liftCalls(c).at(-1)[1].removeRuleIds, pageIds, "the pages' hold lifted after the act");
     assert.equal(c.webRequest.onErrorOccurred.added.length, 2, "its sends still watched");
     assert.equal((await r.handle(step({ id: "op2", op: "read" }))).error, undefined);
     const sendIds = rules.filter((x) => !pageIds.includes(x.id)).map((x) => x.id);  // the workers' id again: lift names them all
@@ -4213,11 +4212,11 @@ test("the held fence never outlives the run's hold on the tab: a no-progress pau
   {
     const c = fakeChrome();
     const { r, read } = await actRun(c);
-    const update = c.declarativeNetRequest.updateSessionRules;
+    // The person's tabs are asked for as it narrows (`personOn`): the Stop comes then.
     let stopped = null;
-    c.declarativeNetRequest.updateSessionRules = async (o) => {
-      if (!stopped && o.removeRuleIds && !o.addRules && fenceUps(c).length) stopped = r.stop("run_1");
-      return update(o);
+    c.tabs.query = async () => {
+      if (!stopped && fenceUps(c).length) stopped = r.stop("run_1");
+      return [];
     };
     await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
     await stopped;
@@ -4225,13 +4224,55 @@ test("the held fence never outlives the run's hold on the tab: a no-progress pau
     assert.ok(!r.runs.get("run_1").held, "stop: nothing held");
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "stop: lifted");
   }
-  // Held between steps, the workers' rule is down: a worker's send something else stopped is none of the act's.
+  // The site's worker between steps. With no other tab of the person's on the site, its rule holds and a send it stops is the
+  // act's. With one, the rule comes down (theirs would be stopped too), a send something else stopped is none of the act's,
+  // and a worker's send to the shop is seen, unstopped, and is the act's. A tab of theirs that goes to the site while it holds
+  // brings the rule down too.
+  const worker = (o) => ({ url: "https://shop.example/sync", method: "POST", tabId: -1, initiator: "https://shop.example", ...o });
+  for (const [what, theirs, go, code] of [
+    ["kept: a worker's send it stopped", [], (c) => c.webRequest.onErrorOccurred.added.forEach((x) => x.f(worker({ error: "net::ERR_BLOCKED_BY_CLIENT" }))), "sent_data"],
+    ["watched: a block something else made", [{ id: 555, url: "https://shop.example/cart" }], (c) => c.webRequest.onErrorOccurred.added.forEach((x) => x.f(worker({ error: "net::ERR_BLOCKED_BY_CLIENT" }))), undefined],
+    ["watched: a worker's post to the shop", [{ id: 555, url: "https://www.shop.example/cart" }], (c) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f(worker())), "sent_data"],
+    ["watched: a worker's GET", [{ id: 555, url: "https://shop.example/cart" }], (c) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f(worker({ method: "GET" }))), undefined],
+    ["watched: another site's worker", [{ id: 555, url: "https://shop.example/cart" }], (c) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f(worker({ initiator: "https://tracker.example" }))), undefined],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    c.tabs.query = async () => [{ id: 100, url: "https://shop.example/" }, ...theirs];
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    const workerId = fenceUps(c).at(-1)[1].addRules.find((x) => x.condition.tabIds[0] === -1).id;
+    const down = liftCalls(c).some((x) => x[1].removeRuleIds.includes(workerId));
+    assert.equal(down, theirs.length > 0, what + ": the workers' rule " + (theirs.length ? "down" : "kept"));
+    go(c);
+    const next = await r.handle(step({ id: "op9", op: "read" }));
+    assert.deepEqual(next.error, code ? { code, late: "click" } : undefined, what);
+    assert.equal(c.webRequest.onBeforeRequest.added.filter((x) => x.args[1] && x.args[1].tabId === -1 && x.args[1].urls[0] === "<all_urls>").length, 0, what + ": no watch left");
+  }
+  {
+    const c = fakeChrome();
+    const updated = [];
+    c.tabs.onUpdated = { addListener: (f) => updated.push(f), removeListener: (f) => updated.splice(updated.indexOf(f), 1) };
+    const { r, read } = await actRun(c);
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    const workerId = fenceUps(c).at(-1)[1].addRules.find((x) => x.condition.tabIds[0] === -1).id;
+    assert.equal(updated.length, 1, "it watches the person's tabs while it keeps the rule");
+    updated[0](555, { url: "https://shop.example/account" }, { id: 555 });
+    await new Promise((go) => setTimeout(go, 5));
+    assert.ok(liftCalls(c).some((x) => x[1].removeRuleIds.includes(workerId)), "their tab on the site brings the workers' rule down");
+    c.webRequest.onBeforeRequest.added.forEach((x) => x.f(worker()));
+    assert.deepEqual((await r.handle(step({ id: "op9", op: "read" }))).error, { code: "sent_data", late: "click" }, "then a worker's post is seen");
+    assert.equal(updated.length, 0, "no tab listener left");
+  }
+  // The person's tabs can't be listed: as if they had one on the site, so nothing of theirs is stopped.
   {
     const c = fakeChrome();
     const { r, read } = await actRun(c);
+    c.tabs.query = async () => {
+      throw new Error("No tabs");
+    };
     await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
-    for (const x of c.webRequest.onErrorOccurred.added) x.f({ url: "https://shop.example/sync", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: -1 });
-    assert.equal((await r.handle(step({ id: "op9", op: "read" }))).error, undefined, "a worker's send between steps");
+    const workerId = fenceUps(c).at(-1)[1].addRules.find((x) => x.condition.tabIds[0] === -1).id;
+    assert.ok(liftCalls(c).some((x) => x[1].removeRuleIds.includes(workerId)), "tabs not known: the workers' rule down");
   }
   // A Pause drops it without waiting: the next act's fence, on the same rule ids, goes up only once that lift is done.
   {
@@ -4253,6 +4294,39 @@ test("the held fence never outlives the run's hold on the tab: a no-progress pau
     const done = c.calls.findIndex((x) => x[0] === "lift done");
     assert.ok(done >= 0 && done < c.calls.indexOf(fenceUps(c).at(-1)), "the old lift is done before the new fence goes up");
   }
+});
+
+test("the person's touch or a tab given back drops the held fence; a send stopped before the touch is the act's, one from it on theirs", async () => {
+  const blockedAt = (timeStamp) => ({ url: "https://shop.example/save", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100, timeStamp });
+  for (const [what, before, counted] of [
+    ["a send before their touch", 1000, true],
+    ["a send from their touch on", 3000, false],
+    ["a touch page.js didn't time", null, true],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    assert.ok(r.runs.get("run_1").held, what + ": held");
+    for (const x of c.webRequest.onErrorOccurred.added) x.f(blockedAt(2000));
+    r.ownerInput(100, before === null ? {} : { at: before === 1000 ? 2500 : 1500 });
+    await r.lifted(100);
+    const run = r.runs.get("run_1");
+    assert.ok(!run.held, what + ": dropped at the touch");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, what + ": lifted");
+    assert.deepEqual(run.late || null, counted ? { op: "act", kind: "click" } : null, what);
+  }
+  // A tab given back (the person's own move in it) drops it too, and the run's next word on it says the act sent.
+  const c = fakeChrome();
+  const { r, read } = await actRun(c);
+  await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
+  for (const x of c.webRequest.onErrorOccurred.added) x.f(blockedAt(2000));
+  const run = r.runs.get("run_1");
+  await r.giveBack(run, [run.tab], true);
+  await r.lifted(100);
+  assert.ok(!run.held, "given back: dropped");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "given back: lifted");
+  assert.deepEqual((await r.handle(step({ id: "op9", op: "read" }))).error, { code: "sent_data", late: "fill" }, "told before given_back");
+  assert.equal((await r.handle(step({ id: "op10", op: "read" }))).error.code, "given_back", "then the tab is gone");
 });
 
 test("a fence that can't be put up fails its act, and both of its listeners are removed", async () => {
@@ -5707,13 +5781,21 @@ test("under the full scope a frame the page adds while the act runs joins the st
   assert.equal(last.id, workerRules[0].id, "the same rule, replaced");
   assert.ok(last.condition.initiatorDomains.includes("late.example"), "the late frame's site: " + JSON.stringify(last.condition.initiatorDomains));
   assert.ok(last.condition.initiatorDomains.includes("news.example"), "the tab's site still");
-  // Held between steps, the fence keeps only the tab's own rules: the workers' rule and its watch end with the act.
-  assert.ok(!(r.frameWatch && r.frameWatch.size), "the watch ends with the act");
-  assert.ok(liftCalls(c).at(-1)[1].removeRuleIds.includes(last.id), "the workers' rule lifted after the act");
-  const before = c.calls.length;
+  // Held after the act, with no other tab of the person's on those sites: the workers' rule and its watch hold too, so a frame
+  // the page adds then joins the stopped workers.
+  assert.equal(r.frameWatch && r.frameWatch.size, 1, "the watch holds with the fence");
+  let before = c.calls.length;
   c.listeners.before({ tabId: r.runs.get("run_1").tab, frameId: 9, url: "https://after.example/" });
   await new Promise((s) => setTimeout(s, 0));
-  assert.ok(!c.calls.slice(before).some((x) => x[0] === "dnr" && x[1].addRules), "no rule after the act");
+  const joined = c.calls.slice(before).filter((x) => x[0] === "dnr" && x[1].addRules).flatMap((x) => x[1].addRules);
+  assert.ok(joined.some((x) => x.id === last.id && x.condition.initiatorDomains.includes("after.example")), "a frame added after the act joins while the fence holds");
+  // The next step lifts it, and the watch with it: a frame then changes nothing.
+  assert.equal((await r.handle(step({ sites: [], sites_signed: signed, id: "op2", op: "read" }))).error, undefined);
+  assert.ok(!(r.frameWatch && r.frameWatch.size), "the watch ends with the fence");
+  before = c.calls.length;
+  c.listeners.before({ tabId: r.runs.get("run_1").tab, frameId: 9, url: "https://later.example/" });
+  await new Promise((s) => setTimeout(s, 0));
+  assert.ok(!c.calls.slice(before).some((x) => x[0] === "dnr" && x[1].addRules), "no rule once it's lifted");
   assert.equal((await go([{ url: "https://api.late.example/collect", tabId: -1, initiator: "https://box.late.example" }])).code, "sent_data", "the late frame's worker");
   // Chrome refusing the wider rule fails the act closed: nothing was seen sent, and still sent_data.
   assert.equal((await go([], true)).code, "sent_data", "a refused rule change");
