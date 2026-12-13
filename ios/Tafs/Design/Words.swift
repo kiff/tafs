@@ -3571,6 +3571,48 @@ enum Words {
         static var handsToYou: String { Words.line("may_do.hands_to_you") }
         /// What this taf may do
         static var heading: String { Words.line("may_do.heading") }
+        enum Kind {
+            /// Hands out access
+            static var access: String { Words.line("may_do.kind.access") }
+            /// asks you every time
+            static var asksAlways: String { Words.line("may_do.kind.asks_always") }
+            /// asks you each time
+            static var asksEach: String { Words.line("may_do.kind.asks_each") }
+            /// Changes
+            static var change: String { Words.line("may_do.kind.change") }
+            /// Change a kind
+            static var changeButton: String { Words.line("may_do.kind.change_button") }
+            /// It can be undone. On its own or asking you, your choice on the Card.
+            static var changeLine: String { Words.line("may_do.kind.change_line") }
+            /// on its own, for this job
+            static var changeRule: String { Words.line("may_do.kind.change_rule") }
+            /// closed
+            static var closed: String { Words.line("may_do.kind.closed") }
+            /// Deletes
+            static var delete: String { Words.line("may_do.kind.delete") }
+            /// Closed until you open it on the Card.
+            static var deleteLine: String { Words.line("may_do.kind.delete_line") }
+            /// guessed
+            static var guessed: String { Words.line("may_do.kind.guessed") }
+            /// KIFF guessed this from the tool's name. If it does something else, change it.
+            static var guessedWhy: String { Words.line("may_do.kind.guessed_why") }
+            /// Can't be undone
+            static var irreversible: String { Words.line("may_do.kind.irreversible") }
+            /// Asks you each time, unless you open it on the Card.
+            static var irreversibleLine: String { Words.line("may_do.kind.irreversible_line") }
+            /// known
+            static var known: String { Words.line("may_do.kind.known") }
+            /// Checked by KIFF for {app}. You can make it stricter.
+            static func knownWhy(app: String) -> String { Words.line("may_do.kind.known_why", app) }
+            /// Open on Card
+            static var openOnCard: String { Words.line("may_do.kind.open_on_card") }
+            /// Reads
+            static var read: String { Words.line("may_do.kind.read") }
+            /// always allowed
+            static var readRule: String { Words.line("may_do.kind.read_rule") }
+            /// you changed it
+            static var youChanged: String { Words.line("may_do.kind.you_changed") }
+        }
         /// One approval. To change what it may do, tell Coach in your own words, any time.
         static var oneApproval: String { Words.line("may_do.one_approval") }
         /// If it can't tell what a step would do, it doesn't do it without you.

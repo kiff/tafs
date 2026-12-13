@@ -997,6 +997,10 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
 
 As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
 
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). Each row is ✓ known when KIFF's `kind_floor` is the tool's class (a reviewed row, the app's mark, money), or ? guessed when the floor is below it; a tap says why. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering

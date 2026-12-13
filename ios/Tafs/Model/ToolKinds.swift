@@ -1,0 +1,60 @@
+import Foundation
+
+/// What a taf may do, by kind (design/coach-tool-kinds.md §2, §3): each tool of a drafted Card, grouped by the kind it signs,
+/// marked known (KIFF's floor is the tool's class: a reviewed row, the app's mark, money, access) or guessed (KIFF may let the
+/// person lower it one step), with the kinds the person may pick, from KIFF's `kind_floor` up. Never worked out from names
+/// here: KIFF serves the class and the floor, and checks them again at issue and on every call.
+enum ToolKind: String, CaseIterable, Comparable {
+    case read, write, irreversible, delete, money
+
+    /// As KIFF ranks them (kiff/cloud mandate/kind.go).
+    var rank: Int { ToolKind.allCases.firstIndex(of: self) ?? 0 }
+    static func < (a: ToolKind, b: ToolKind) -> Bool { a.rank < b.rank }
+}
+
+struct ToolKindRow: Equatable, Identifiable {
+    let action: String
+    let title: String
+    /// The kind the Card signs: the grant's own, else the tool's class.
+    let kind: ToolKind
+    let toolClass: ToolKind
+    /// The floor is the class: nothing reviewed or marked lets it be less strict.
+    let known: Bool
+    /// The kinds the person may pick for it, least strict first: from the floor up, never into money unless it is money.
+    let choices: [ToolKind]
+    var id: String { action }
+}
+
+enum ToolKinds {
+    /// Every grant KIFF shows a class for, in the drafted Cards' order. A grant with no class (KIFF can't read the tables, or
+    /// a Card of before this) isn't drawn here: its calls are gated on KIFF's floor all the same.
+    static func rows(_ cards: [KIFFClient.DraftCard]) -> [ToolKindRow] {
+        var seen = Set<String>()
+        var rows: [ToolKindRow] = []
+        for card in cards {
+            for g in card.grants ?? [] {
+                guard let cls = g.toolClass.flatMap(ToolKind.init(rawValue:)), seen.insert(g.action).inserted else { continue }
+                let kind = g.kind.flatMap(ToolKind.init(rawValue:)) ?? cls
+                let floor = g.kindFloor.flatMap(ToolKind.init(rawValue:)) ?? cls
+                let title = (g.title?.isEmpty == false ? g.title : nil) ?? g.action
+                rows.append(ToolKindRow(action: g.action, title: title, kind: kind, toolClass: cls, known: floor >= cls,
+                                        choices: choices(floor: floor, toolClass: cls)))
+            }
+        }
+        return rows
+    }
+
+    /// From the floor up to delete; money stays money. A floor above the class (never served) offers the floor alone.
+    static func choices(floor: ToolKind, toolClass: ToolKind) -> [ToolKind] {
+        if toolClass == .money || floor == .money { return [.money] }
+        return ToolKind.allCases.filter { $0 >= floor && $0 <= .delete }
+    }
+
+    /// The rows by kind, in the screen's order (reads first, money last), each kind once, only those with rows.
+    static func groups(_ rows: [ToolKindRow]) -> [(kind: ToolKind, rows: [ToolKindRow])] {
+        ToolKind.allCases.compactMap { kind in
+            let these = rows.filter { $0.kind == kind }
+            return these.isEmpty ? nil : (kind, these)
+        }
+    }
+}
