@@ -51,7 +51,7 @@ fun YourStepPanel(step: YourStep, state: AppState) {
     Text(step.what, style = scaled(16, FontWeight.SemiBold, Theme.ink))
     if (step.why.isNotBlank()) Text(step.why, style = scaled(14, color = Theme.soft))
     // Where it was asked, when tafs cloud names the chat: Done goes back there.
-    step.taf?.name?.takeIf { it.isNotBlank() && step.session.isNotEmpty() }?.let { Text(Words.NeedsYou.askedInChat(it), style = scaled(12, color = Theme.dim)) }
+    step.taf?.name?.takeIf { it.isNotBlank() && step.session.isNotEmpty() }?.let { Text(Words.NeedsYou.askedInChat(it), style = scaled(12, color = Theme.blue)) }
     step.open?.let { o ->
       OutlineButton(o.words, { val open = actions?.open; if (open != null) open(o.link) else runCatching { uri.openUri(o.link) } }, Modifier.fillMaxWidth())
       // Where it really goes, as tafs cloud read the link.

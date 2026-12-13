@@ -18,7 +18,8 @@ import bot.tafs.app.model.Words
 
 /**
  * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): "{n} more need you", once, at that chat's
- * top. A tap opens Needs you; it goes when tapped or when the chat closes. As the iPhone's `MoreNeedYouPill`.
+ * top. A tap opens Needs you; it goes when tapped or when the chat closes. In the mockup's look, as the iPhone's and the Mac's:
+ * the solid amber with its text on it (`amberInk`, dark in Dark Mode where the amber is light).
  */
 @Composable
 fun MoreNeedYouPill(count: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -26,11 +27,11 @@ fun MoreNeedYouPill(count: Int, onOpen: () -> Unit, modifier: Modifier = Modifie
   Box(
     modifier
       .heightIn(min = 44.dp)
-      .background(Theme.amber.copy(alpha = 0.18f), RoundedCornerShape(50))
+      .background(Theme.amberText, RoundedCornerShape(50))
       .tapping(onClick = onOpen)
       .padding(horizontal = 16.dp, vertical = 10.dp)
       .testTag("needsYou.moreNeedYou"),
   ) {
-    Text(Words.NeedsYou.moreNeedYou(count), style = scaled(14, FontWeight.SemiBold, Theme.amberText))
+    Text(Words.NeedsYou.moreNeedYou(count), style = scaled(13, FontWeight.Bold, Theme.amberInk))
   }
 }

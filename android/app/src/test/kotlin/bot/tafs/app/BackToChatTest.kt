@@ -160,4 +160,16 @@ class BackToChatTest {
     // The chat's own card stays where it is.
     assertTrue(main.contains("answer = { call, answer -> model.answer(call, answer) },"))
   }
+
+  @Test fun theLookIsTheMockupsAsOnIPhoneAndMac() {
+    // design/approve-back-to-chat-mockup: the pill solid amber (#B35500) with its text on it; "Asked in" in blue (#2A64F5).
+    val pill = File("src/main/kotlin/bot/tafs/app/views/MoreNeedYouPill.kt").readText()
+    assertTrue(pill.contains(".background(Theme.amberText, RoundedCornerShape(50))"))
+    assertTrue(pill.contains("FontWeight.Bold, Theme.amberInk)"))
+    val step = File("src/main/kotlin/bot/tafs/app/views/YourStepViews.kt").readText()
+    assertTrue(step.contains("Words.NeedsYou.askedInChat(it), style = scaled(12, color = Theme.blue)"))
+    val theme = File("src/main/kotlin/bot/tafs/app/design/Theme.kt").readText()
+    assertTrue(theme.contains("val amberText: Color get() = pick(0xFFB35500,"))
+    assertTrue(theme.contains("val blue: Color get() = pick(0xFF2A64F5,"))
+  }
 }
