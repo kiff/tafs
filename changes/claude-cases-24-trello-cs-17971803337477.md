@@ -1,0 +1,1 @@
+- A Trello job asked in Czech replays through the handler: Coach says tafs cloud's estimate as given, in Czech, right before the one approval, then asks for Trello (cases batch 24).
