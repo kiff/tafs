@@ -17,6 +17,8 @@
   "needs_you.approve_again": "আপনার ব্রাউজারে আবার অনুমোদন করুন",
   "needs_you.approve_once": "একবার অনুমোদন করুন",
   "needs_you.approve_once_with": "{biometry} দিয়ে একবার অনুমোদন করুন",
+  "needs_you.asked_in_chat": "{taf}-এর চ্যাটে চাওয়া হয়েছে",
+  "needs_you.asked_in_coach": "Coach-এ চাওয়া হয়েছে",
   "needs_you.asks_lapses": "{taf} জিজ্ঞেস করছে: {what}। {reason}। এটি {time}-এ শেষ হয়ে যায়। {nothing_sent}",
   "needs_you.card_unit.changed": "এই অনুরোধ বদলেছে। বাতিল করার আগে আবার পড়ুন।",
   "needs_you.card_unit.dismiss_prompt": "{title} বাতিল করুন",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "আপনার স্বাক্ষর নিচে যোগ হয়",
   "needs_you.mail.subject": "বিষয়",
   "needs_you.mail.to": "প্রতি",
+  "needs_you.more_need_you": {
+    "one": "আরও {count}টির আপনাকে দরকার",
+    "other": "আরও {count}টির আপনাকে দরকার"
+  },
   "needs_you.no_gives_card_room_back": "«না» বললে এর Card জায়গা ফিরে পায়। উত্তর দিতে {biometry} লাগে।",
   "needs_you.nothing": "আপনার অপেক্ষায় কিছু নেই।",
   "needs_you.nothing_sent": "আপনি অনুমোদন না করা পর্যন্ত কিছু পাঠানো হয় না।",

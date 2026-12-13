@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Jóváhagyás újra a böngésződben",
   "needs_you.approve_once": "Egyszeri jóváhagyás",
   "needs_you.approve_once_with": "Egyszeri jóváhagyás ezzel: {biometry}",
+  "needs_you.asked_in_chat": "Kérés a csevegésből: {taf}",
+  "needs_you.asked_in_coach": "Kérés a csevegésből: Coach",
   "needs_you.asks_lapses": "{taf} kéri: {what}. {reason}. Lejár ekkor: {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Ez a kérés megváltozott. Elvetés előtt olvasd el újra.",
   "needs_you.card_unit.dismiss_prompt": "Elvetés: {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Az aláírásod alul kerül hozzá",
   "needs_you.mail.subject": "Tárgy",
   "needs_you.mail.to": "Címzett",
+  "needs_you.more_need_you": {
+    "one": "Még {count} rád vár",
+    "other": "Még {count} rád vár"
+  },
   "needs_you.no_gives_card_room_back": "A Nem visszaadja a keretet a Cardnak. A válaszhoz ez kell: {biometry}.",
   "needs_you.nothing": "Semmi sem vár rád.",
   "needs_you.nothing_sent": "Semmi sem megy el, amíg jóvá nem hagyod.",

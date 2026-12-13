@@ -1631,15 +1631,43 @@ final class TafsCloud {
         return .kept(sent: r.sent, held: r.held)
     }
 
+    /// The chat that asked for a held call or a step (`chat: {taf, session}`): this person's own chat with that taf, the
+    /// one an approval made elsewhere goes back to. Coach's chat names `setup` as its taf.
+    struct AskingChat: Decodable, Equatable {
+        var taf = ""
+        var session = ""
+        init(taf: String, session: String) { self.taf = taf; self.session = session }
+        enum CodingKeys: String, CodingKey { case taf, session }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            taf = ((try? c.decodeIfPresent(String.self, forKey: .taf)) ?? nil) ?? ""
+            session = ((try? c.decodeIfPresent(String.self, forKey: .session)) ?? nil) ?? ""
+        }
+        /// Usable only with both.
+        var usable: Bool { !taf.isEmpty && !session.isEmpty }
+    }
+
+    /// What going on answered: the run's status ("waiting" while KIFF still holds one of its calls), and the chat that
+    /// asked, when it's this person's own.
+    struct HeldContinued: Decodable, Equatable {
+        var status = ""
+        var chat: AskingChat?
+        enum CodingKeys: String, CodingKey { case status, chat }
+        init(status: String, chat: AskingChat? = nil) { self.status = status; self.chat = chat }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            status = ((try? c.decodeIfPresent(String.self, forKey: .status)) ?? nil) ?? ""
+            chat = ((try? c.decodeIfPresent(AskingChat.self, forKey: .chat)) ?? nil).flatMap { $0.usable ? $0 : nil }
+        }
+    }
+
     /// The owner just answered one of the taf's held calls in KIFF (kiff/tafs#206): the
     /// run that paused on it goes on now, not when KIFF's alert reaches it. tafs cloud
     /// asks KIFF for the answer itself, so this only asks sooner. Returns the run's
-    /// status, or "waiting" while KIFF still holds one of its calls.
+    /// status, and the chat that asked.
     @discardableResult
-    func continueHeld(_ id: String, exception: String) async throws -> String {
-        struct Response: Decodable { let status: String }
-        let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/holds/\(escaped(exception))/continue")
-        return r.status
+    func continueHeld(_ id: String, exception: String) async throws -> HeldContinued {
+        try await send("POST", "/v1/tafs/\(escaped(id))/holds/\(escaped(exception))/continue")
     }
 
     struct Sent: Decodable, Equatable {

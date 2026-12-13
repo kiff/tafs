@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Miratoni sërish në shfletuesin tuaj",
   "needs_you.approve_once": "Miratoni një herë",
   "needs_you.approve_once_with": "Miratoni një herë me: {biometry}",
+  "needs_you.asked_in_chat": "Kërkuar në bisedë: {taf}",
+  "needs_you.asked_in_coach": "Kërkuar në Coach",
   "needs_you.asks_lapses": "{taf} pyet: {what}. {reason}. Skadon në {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Kjo kërkesë ndryshoi. Lexojeni sërish para se ta hidhni poshtë.",
   "needs_you.card_unit.dismiss_prompt": "Hidhni poshtë: {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Nënshkrimi juaj shtohet poshtë",
   "needs_you.mail.subject": "Subjekti",
   "needs_you.mail.to": "Për",
+  "needs_you.more_need_you": {
+    "one": "Edhe {count} ka nevojë për ju",
+    "other": "Edhe {count} kanë nevojë për ju"
+  },
   "needs_you.no_gives_card_room_back": "Jo ia kthen hapësirën Card-it. Përgjigjja kërkon: {biometry}.",
   "needs_you.nothing": "Asgjë nuk ju pret.",
   "needs_you.nothing_sent": "Asgjë nuk dërgohet derisa të miratoni.",

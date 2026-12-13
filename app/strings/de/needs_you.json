@@ -17,6 +17,8 @@
   "needs_you.approve_again": "In deinem Browser erneut genehmigen",
   "needs_you.approve_once": "Einmal genehmigen",
   "needs_you.approve_once_with": "Einmal genehmigen mit {biometry}",
+  "needs_you.asked_in_chat": "Gefragt im Chat von {taf}",
+  "needs_you.asked_in_coach": "Gefragt in Coach",
   "needs_you.asks_lapses": "{taf} fragt: {what}. {reason}. Läuft um {time} ab. {nothing_sent}",
   "needs_you.card_unit.changed": "Diese Anfrage hat sich geändert. Lies sie erneut, bevor du sie verwirfst.",
   "needs_you.card_unit.dismiss_prompt": "{title} verwerfen",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Deine Signatur wird unten angefügt",
   "needs_you.mail.subject": "Betreff",
   "needs_you.mail.to": "An",
+  "needs_you.more_need_you": {
+    "one": "Noch {count} braucht dich",
+    "other": "Noch {count} brauchen dich"
+  },
   "needs_you.no_gives_card_room_back": "„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach {biometry}.",
   "needs_you.nothing": "Nichts braucht dich.",
   "needs_you.nothing_sent": "Nichts wird gesendet, bevor du genehmigst.",

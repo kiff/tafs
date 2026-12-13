@@ -632,6 +632,8 @@ struct SetupChatView: View {
             .onChange(of: model.setupChat) { _ in drawn = [] }
             .onChange(of: model.setupFresh) { _ in drawn = [] }
         }
+        // Back here after an approval made elsewhere: how many more need the person.
+        .overlay(alignment: .top) { MoreNeedYouPill() }
     }
 
     private static let bottom = "bottom"

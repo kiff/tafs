@@ -3663,6 +3663,10 @@ enum Words {
         static var approveOnce: String { Words.line("needs_you.approve_once") }
         /// Approve once with {biometry}
         static func approveOnceWith(biometry: String) -> String { Words.line("needs_you.approve_once_with", biometry) }
+        /// Asked in {taf|possessive} chat
+        static func askedInChat(taf: String) -> String { Words.line("needs_you.asked_in_chat", taf, Words.possessive(taf)) }
+        /// Asked in Coach
+        static var askedInCoach: String { Words.line("needs_you.asked_in_coach") }
         /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
         static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent) }
         enum CardUnit {
@@ -3745,6 +3749,8 @@ enum Words {
             /// To
             static var to: String { Words.line("needs_you.mail.to") }
         }
+        /// {count} more need you
+        static func moreNeedYou(count: Int) -> String { Words.count("needs_you.more_need_you", count) }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.
@@ -6671,6 +6677,8 @@ enum Words {
         static var askingPhone: String { Words.line("watch.asking_phone") }
         /// Today's calendar
         static var calendarToday: String { Words.line("watch.calendar_today") }
+        /// Talk
+        static var callTile: String { Words.line("watch.call_tile") }
         /// Check your phone's connection
         static var checkPhone: String { Words.line("watch.check_phone") }
         /// Approve the call there, in Needs you.
@@ -6763,10 +6771,18 @@ enum Words {
         static var phoneNoAnswer: String { Words.line("watch.phone_no_answer") }
         /// tafs isn't on your phone. Install it there, then try again.
         static var phoneNoApp: String { Words.line("watch.phone_no_app") }
+        /// Your phone isn't near, so you can't talk to {taf} now.
+        static func phoneNotNearCall(taf: String) -> String { Words.line("watch.phone_not_near_call", taf) }
         /// Your phone isn't in reach. Bring it closer, then try again.
         static var phoneNotReachable: String { Words.line("watch.phone_not_reachable") }
         /// Update tafs on your phone, then try again.
         static var phoneUpdateApp: String { Words.line("watch.phone_update_app") }
+        /// To keep a taf here, tap Pin on its page.
+        static var pinHint: String { Words.line("watch.pin_hint") }
+        /// Pin
+        static var pinToCall: String { Words.line("watch.pin_to_call") }
+        /// Pinned
+        static var pinned: String { Words.line("watch.pinned") }
         /// Play
         static var play: String { Words.line("watch.play") }
         enum Qr {
@@ -6843,6 +6859,10 @@ enum Words {
         static var swipeSettings: String { Words.line("watch.swipe_settings") }
         /// Your voice goes through tafs cloud to Microsoft Azure in the EU.
         static var talkLine: String { Words.line("watch.talk_line") }
+        /// To talk from this watch, set a screen lock on it.
+        static var talkNeedsLock: String { Words.line("watch.talk_needs_lock") }
+        /// Talked to lately
+        static var talkedLately: String { Words.line("watch.talked_lately") }
         /// Tap Start, then speak. Your words show here as you talk.
         static var tapStart: String { Words.line("watch.tap_start") }
         /// Listen {listen} ms · receipt {receipt} ms · result {result} ms
@@ -6855,6 +6875,12 @@ enum Words {
         static var type: String { Words.line("watch.type") }
         /// Write to Coach…
         static var typeHint: String { Words.line("watch.type_hint") }
+        /// Unlock to talk
+        static var unlockToCall: String { Words.line("watch.unlock_to_call") }
+        /// Unpin
+        static var unpin: String { Words.line("watch.unpin") }
+        /// To unpin one, open its page.
+        static var unpinHint: String { Words.line("watch.unpin_hint") }
         /// Update tafs on your phone, then try again.
         static var updatePhone: String { Words.line("watch.update_phone") }
         /// View on phone

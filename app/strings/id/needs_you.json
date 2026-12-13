@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Setujui lagi di browser Anda",
   "needs_you.approve_once": "Setujui sekali",
   "needs_you.approve_once_with": "Setujui sekali dengan {biometry}",
+  "needs_you.asked_in_chat": "Diminta di obrolan {taf}",
+  "needs_you.asked_in_coach": "Diminta di Coach",
   "needs_you.asks_lapses": "{taf} bertanya: {what}. {reason}. Kedaluwarsa pada {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Permintaan ini berubah. Baca lagi sebelum mengabaikannya.",
   "needs_you.card_unit.dismiss_prompt": "Abaikan {title}",
@@ -62,6 +64,9 @@
   "needs_you.mail.signature": "Tanda tangan Anda ditambahkan di bawah",
   "needs_you.mail.subject": "Subjek",
   "needs_you.mail.to": "Kepada",
+  "needs_you.more_need_you": {
+    "other": "{count} lagi membutuhkan Anda"
+  },
   "needs_you.no_gives_card_room_back": "Menolak mengembalikan ruang ke Card-nya. Menjawab memerlukan {biometry}.",
   "needs_you.nothing": "Tidak ada yang menunggu Anda.",
   "needs_you.nothing_sent": "Tidak ada yang dikirim sampai Anda menyetujui.",

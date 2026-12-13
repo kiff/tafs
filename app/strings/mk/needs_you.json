@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Одобри повторно во прелистувачот",
   "needs_you.approve_once": "Одобри еднаш",
   "needs_you.approve_once_with": "Одобри еднаш со {biometry}",
+  "needs_you.asked_in_chat": "Побарано во разговорот со {taf}",
+  "needs_you.asked_in_coach": "Побарано во Coach",
   "needs_you.asks_lapses": "{taf} бара: {what}. {reason}. Истекува во {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Ова барање се промени. Прочитај го повторно пред да го отфрлиш.",
   "needs_you.card_unit.dismiss_prompt": "Отфрли {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Твојот потпис се додава подолу",
   "needs_you.mail.subject": "Наслов",
   "needs_you.mail.to": "До",
+  "needs_you.more_need_you": {
+    "one": "Уште {count} те чека",
+    "other": "Уште {count} те чекаат"
+  },
   "needs_you.no_gives_card_room_back": "Не му го враќа просторот на неговиот Card. Одговарањето бара {biometry}.",
   "needs_you.nothing": "Ништо не те чека.",
   "needs_you.nothing_sent": "Ништо не се испраќа додека не одобриш.",

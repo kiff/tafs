@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Brauzeriňizde täzeden tassyklaň",
   "needs_you.approve_once": "Bir gezek tassyklaň",
   "needs_you.approve_once_with": "{biometry} bilen bir gezek tassyklaň",
+  "needs_you.asked_in_chat": "Söhbetdeşlikde soraldy: {taf}",
+  "needs_you.asked_in_coach": "Söhbetdeşlikde soraldy: Coach",
   "needs_you.asks_lapses": "{taf} soraýar: {what}. {reason}. Ol {time} möhleti gutarýar. {nothing_sent}",
   "needs_you.card_unit.changed": "Bu haýyş üýtgedi. Ony ýapmazdan öň täzeden okaň.",
   "needs_you.card_unit.dismiss_prompt": "{title} ýapyň",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Goluňyz aşakda goşulýar",
   "needs_you.mail.subject": "Tema",
   "needs_you.mail.to": "Kime",
+  "needs_you.more_need_you": {
+    "one": "Ýene {count} size zerur",
+    "other": "Ýene {count} size zerur"
+  },
   "needs_you.no_gives_card_room_back": "Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek {biometry} soraýar.",
   "needs_you.nothing": "Size hiç zat garaşmaýar.",
   "needs_you.nothing_sent": "Siz tassyklamaňyzça hiç zat iberilmeýär.",

@@ -1838,6 +1838,8 @@
     <string name="needs_you_approve_again">ອະນຸມັດອີກໃນເບົາເຊີຂອງທ່ານ</string>
     <string name="needs_you_approve_once">ອະນຸມັດຄັ້ງດຽວ</string>
     <string name="needs_you_approve_once_with">ອະນຸມັດຄັ້ງດຽວດ້ວຍ %1$s</string>
+    <string name="needs_you_asked_in_chat">ຂໍໃນການສົນທະນາຂອງ %1$s</string>
+    <string name="needs_you_asked_in_coach">ຂໍໃນ Coach</string>
     <string name="needs_you_asks_lapses">%1$s ຖາມ: %2$s. %3$s. ມັນໝົດອາຍຸເວລາ %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">ຄຳຂໍນີ້ປ່ຽນແປງ. ອ່ານມັນອີກກ່ອນປິດ.</string>
     <string name="needs_you_card_unit_dismiss_prompt">ປິດ %1$s</string>
@@ -1883,6 +1885,9 @@
     <string name="needs_you_mail_signature">ລາຍເຊັນຂອງທ່ານຖືກເພີ່ມໄວ້ດ້ານລຸ່ມ</string>
     <string name="needs_you_mail_subject">ຫົວຂໍ້</string>
     <string name="needs_you_mail_to">ເຖິງ</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="other">ຍັງມີອີກ %1$s ທີ່ຕ້ອງການທ່ານ</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«ບໍ່» ໃຫ້ພື້ນທີ່ກັບຄືນແກ່ Card. ການຕອບຕ້ອງການ %1$s.</string>
     <string name="needs_you_nothing">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.</string>
     <string name="needs_you_nothing_sent">ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸມັດ.</string>
@@ -3264,6 +3269,7 @@
     <string name="watch_ask_text_only">tafs ໄດ້ຮັບຄຳເວົ້າຂອງທ່ານເປັນຂໍ້ຄວາມ, ບໍ່ເຄີຍເປັນສຽງ.</string>
     <string name="watch_asking_phone">ກຳລັງຖາມໂທລະສັບຂອງທ່ານ…</string>
     <string name="watch_calendar_today">ປະຕິທິນມື້ນີ້</string>
+    <string name="watch_call_tile">ລົມ</string>
     <string name="watch_check_phone">ກວດການເຊື່ອມຕໍ່ຂອງໂທລະສັບທ່ານ</string>
     <string name="watch_check_phone_sub">ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ, ໃນ «ຕ້ອງການທ່ານ».</string>
     <string name="watch_check_phone_title">ກວດໂທລະສັບຂອງທ່ານ</string>
@@ -3317,8 +3323,12 @@
     <string name="watch_phone_link_failed">ເວົ້າກັບໂທລະສັບຂອງທ່ານບໍ່ໄດ້. ລອງໃໝ່.</string>
     <string name="watch_phone_no_answer">ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ຕອບທັນເວລາ. ລອງໃໝ່.</string>
     <string name="watch_phone_no_app">tafs ບໍ່ຢູ່ໃນໂທລະສັບຂອງທ່ານ. ຕິດຕັ້ງມັນຢູ່ບ່ອນນັ້ນ ແລ້ວລອງໃໝ່.</string>
+    <string name="watch_phone_not_near_call">ໂທລະສັບຂອງທ່ານບໍ່ຢູ່ໃກ້, ສະນັ້ນທ່ານຍັງລົມກັບ %1$s ບໍ່ໄດ້ຕອນນີ້.</string>
     <string name="watch_phone_not_reachable">ໂທລະສັບຂອງທ່ານບໍ່ຢູ່ໃນໄລຍະ. ເອົາມັນມາໃກ້ກວ່າ ແລ້ວລອງໃໝ່.</string>
     <string name="watch_phone_update_app">ອັບເດດ tafs ໃນໂທລະສັບຂອງທ່ານ ແລ້ວລອງໃໝ່.</string>
+    <string name="watch_pin_hint">ເພື່ອເກັບ taf ໄວ້ບ່ອນນີ້, ໃຫ້ແຕະ “ປັກໝຸດ” ຢູ່ໜ້າຂອງມັນ.</string>
+    <string name="watch_pin_to_call">ປັກໝຸດ</string>
+    <string name="watch_pinned">ປັກໝຸດແລ້ວ</string>
     <string name="watch_play">ຫຼິ້ນ</string>
     <string name="watch_qr_needs_me_today">ມື້ນີ້ຫຍັງຕ້ອງການຂ້ອຍ?</string>
     <string name="watch_qr_not_now">ບໍ່ແມ່ນດຽວນີ້</string>
@@ -3358,12 +3368,17 @@
     <string name="watch_stopped_at_limit">ຢຸດທີ່ຂີດຈຳກັດ %1$s. ສິ່ງທີ່ໄດ້ຍິນຢູ່ລຸ່ມນີ້.</string>
     <string name="watch_swipe_settings">ປັດຊ້າຍເພື່ອເບິ່ງການຕັ້ງຄ່າຂອງມັນ</string>
     <string name="watch_talk_line">ສຽງຂອງທ່ານຖືກສົ່ງຜ່ານ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ.</string>
+    <string name="watch_talk_needs_lock">ເພື່ອລົມຈາກໂມງນີ້, ໃຫ້ຕັ້ງການລັອກໜ້າຈໍໃສ່ມັນ.</string>
+    <string name="watch_talked_lately">ລົມລ່າສຸດ</string>
     <string name="watch_tap_start">ແຕະ ເລີ່ມ ແລ້ວເວົ້າ. ຄຳເວົ້າຂອງທ່ານສະແດງຢູ່ທີ່ນີ້ໃນຂະນະທີ່ທ່ານເວົ້າ.</string>
     <string name="watch_timing">ຟັງ %1$s ms · ໃບຮັບເງິນ %2$s ms · ຜົນ %3$s ms</string>
     <string name="watch_transcribing">ກຳລັງປ່ຽນເປັນຂໍ້ຄວາມໃນໂທລະສັບຂອງທ່ານ…</string>
     <string name="watch_trust">ໂມງນີ້ບໍ່ຖືລະຫັດຜ່ານ ຫຼື ກຸນແຈ ແລະ ບໍ່ອະນຸມັດຫຍັງ: ສິ່ງທີ່ຕ້ອງການການເຫັນດີຂອງທ່ານລໍຖ້າຢູ່ໃນໂທລະສັບຂອງທ່ານ. taf ຂອງທ່ານເຮັດສະເພາະສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.</string>
     <string name="watch_type">ພິມ</string>
     <string name="watch_type_hint">ຂຽນຫາ Coach…</string>
+    <string name="watch_unlock_to_call">ປົດລັອກເພື່ອລົມ</string>
+    <string name="watch_unpin">ຖອນປັກໝຸດ</string>
+    <string name="watch_unpin_hint">ເພື່ອຖອນປັກໝຸດ, ໃຫ້ເປີດໜ້າຂອງມັນ.</string>
     <string name="watch_update_phone">ອັບເດດ tafs ໃນໂທລະສັບຂອງທ່ານ ແລ້ວລອງໃໝ່.</string>
     <string name="watch_view_on_phone">ເບິ່ງໃນໂທລະສັບ</string>
     <string name="watch_view_only_phone">ໂທລະສັບນີ້ເບິ່ງໄດ້ຢ່າງດຽວ ສະນັ້ນທ່ານຖາມຈາກໂມງບໍ່ໄດ້. ເຂົ້າສູ່ລະບົບໃນໂທລະສັບທີ່ອະນຸມັດໄດ້.</string>

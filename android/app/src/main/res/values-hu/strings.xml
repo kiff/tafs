@@ -1904,6 +1904,8 @@
     <string name="needs_you_approve_again">Jóváhagyás újra a böngésződben</string>
     <string name="needs_you_approve_once">Egyszeri jóváhagyás</string>
     <string name="needs_you_approve_once_with">Egyszeri jóváhagyás ezzel: %1$s</string>
+    <string name="needs_you_asked_in_chat">Kérés a csevegésből: %1$s</string>
+    <string name="needs_you_asked_in_coach">Kérés a csevegésből: Coach</string>
     <string name="needs_you_asks_lapses">%1$s kéri: %2$s. %3$s. Lejár ekkor: %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">Ez a kérés megváltozott. Elvetés előtt olvasd el újra.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Elvetés: %1$s</string>
@@ -1952,6 +1954,10 @@
     <string name="needs_you_mail_signature">Az aláírásod alul kerül hozzá</string>
     <string name="needs_you_mail_subject">Tárgy</string>
     <string name="needs_you_mail_to">Címzett</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Még %1$s rád vár</item>
+        <item quantity="other">Még %1$s rád vár</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">A Nem visszaadja a keretet a Cardnak. A válaszhoz ez kell: %1$s.</string>
     <string name="needs_you_nothing">Semmi sem vár rád.</string>
     <string name="needs_you_nothing_sent">Semmi sem megy el, amíg jóvá nem hagyod.</string>
@@ -3354,6 +3360,7 @@
     <string name="watch_ask_text_only">A tafs szövegként kapja meg a szavaidat, soha nem a hangodat.</string>
     <string name="watch_asking_phone">A telefonod kérdezése…</string>
     <string name="watch_calendar_today">A mai naptár</string>
+    <string name="watch_call_tile">Beszélgetés</string>
     <string name="watch_check_phone">Ellenőrizd a telefonod kapcsolatát</string>
     <string name="watch_check_phone_sub">Ott hagyd jóvá a hívást, a Rád vár részben.</string>
     <string name="watch_check_phone_title">Nézd meg a telefonodat</string>
@@ -3411,8 +3418,12 @@
     <string name="watch_phone_link_failed">Nem sikerült kapcsolódni a telefonodhoz. Próbáld újra.</string>
     <string name="watch_phone_no_answer">A telefonod nem válaszolt időben. Próbáld újra.</string>
     <string name="watch_phone_no_app">A tafs nincs a telefonodon. Telepítsd ott, majd próbáld újra.</string>
+    <string name="watch_phone_not_near_call">A telefonod nincs a közelben, ezért most nem beszélhetsz ezzel: %1$s.</string>
     <string name="watch_phone_not_reachable">A telefonod nincs elérhető közelségben. Hozd közelebb, majd próbáld újra.</string>
     <string name="watch_phone_update_app">Frissítsd a tafst a telefonodon, majd próbáld újra.</string>
+    <string name="watch_pin_hint">Ha itt szeretnél tartani egy tafot, koppints a lapján a „Kitűzés” gombra.</string>
+    <string name="watch_pin_to_call">Kitűzés</string>
+    <string name="watch_pinned">Kitűzve</string>
     <string name="watch_play">Lejátszás</string>
     <string name="watch_qr_needs_me_today">Mi vár rám ma?</string>
     <string name="watch_qr_not_now">Most nem</string>
@@ -3453,12 +3464,17 @@
     <string name="watch_stopped_at_limit">Leállt a(z) %1$s korlátnál. Az elhangzottak lent vannak.</string>
     <string name="watch_swipe_settings">Húzd balra a beállításaiért</string>
     <string name="watch_talk_line">A hangod a tafs cloudon át jut el a Microsoft Azure-hoz az EU-ban.</string>
+    <string name="watch_talk_needs_lock">Ha erről az óráról szeretnél beszélni, állíts be rajta képernyőzárat.</string>
+    <string name="watch_talked_lately">Legutóbbi beszélgetések</string>
     <string name="watch_tap_start">Koppints az Indításra, majd beszélj. A szavaid beszéd közben itt jelennek meg.</string>
     <string name="watch_timing">Figyelés %1$s ms · nyugta %2$s ms · eredmény %3$s ms</string>
     <string name="watch_transcribing">Szöveggé alakítás a telefonodon…</string>
     <string name="watch_trust">Ez az óra nem tárol jelszót vagy kulcsot, és semmit sem hagy jóvá: ami az igenedre vár, az a telefonodra vár. A tafjaid csak azt teszik, amit a Cardjaik engednek.</string>
     <string name="watch_type">Írás</string>
     <string name="watch_type_hint">Írj a Coachnak…</string>
+    <string name="watch_unlock_to_call">Oldd fel a beszélgetéshez</string>
+    <string name="watch_unpin">Kitűzés megszüntetése</string>
+    <string name="watch_unpin_hint">A kitűzés megszüntetéséhez nyisd meg a lapját.</string>
     <string name="watch_update_phone">Frissítsd a tafst a telefonodon, majd próbáld újra.</string>
     <string name="watch_view_on_phone">Megtekintés a telefonon</string>
     <string name="watch_view_only_phone">Ez a telefon csak megtekinteni tud, ezért az óráról nem kérdezhetsz. Jelentkezz be egy jóváhagyásra képes telefonon.</string>

@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Opnieuw goedkeuren in je browser",
   "needs_you.approve_once": "Eenmalig goedkeuren",
   "needs_you.approve_once_with": "Eenmalig goedkeuren met {biometry}",
+  "needs_you.asked_in_chat": "Gevraagd in de chat van {taf}",
+  "needs_you.asked_in_coach": "Gevraagd in Coach",
   "needs_you.asks_lapses": "{taf} vraagt: {what}. {reason}. Het vervalt om {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Dit verzoek is gewijzigd. Lees het opnieuw voordat je het negeert.",
   "needs_you.card_unit.dismiss_prompt": "{title} negeren",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Je handtekening wordt eronder toegevoegd",
   "needs_you.mail.subject": "Onderwerp",
   "needs_you.mail.to": "Aan",
+  "needs_you.more_need_you": {
+    "one": "Nog {count} wacht op jou",
+    "other": "Nog {count} wachten op jou"
+  },
   "needs_you.no_gives_card_room_back": "Nee geeft zijn Card de ruimte terug. Antwoorden vraagt om {biometry}.",
   "needs_you.nothing": "Niets wacht op jou.",
   "needs_you.nothing_sent": "Er wordt niets verzonden tot je goedkeurt.",

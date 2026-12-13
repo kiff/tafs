@@ -79,14 +79,16 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual(MascotBody.pose(.idle, 9.6).dy, 0, accuracy: 0.000_01, "Idle ends at rest")
     }
 
-    /// Success jumps only on a change to it, never again when the app comes back to the front or the view appears
-    /// (Android's `bounces = state == Success && previous != Success`); loops and Idle's breaths restart on a return.
-    func testSuccessJumpsOnlyOnAChangeToIt() throws {
+    /// The look is the floating, breathing mascot with its rings, dots and glow (as built before the body motion); the body's own
+    /// motion is drawn only with tafs cloud's `rich` (`TAFS_MASCOT_MOTION`), never by default, and then in place of the float.
+    func testTheBodyMovesOnlyWithRichAndTheFloatStaysTheDefault() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let view = try String(contentsOf: repo.appendingPathComponent("ios/Tafs/Design/MascotView.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("        if state != .success { began = Date() }"), "a return to the app never replays Success")
-        XCTAssertTrue(view.contains("            began = Date()\n            start()"), "a change of state starts from rest")
-        XCTAssertTrue(view.contains("if state == .success { began = Date().addingTimeInterval(-MascotBody.successEnds) }"), "Success shown on appear is its still")
-        XCTAssertTrue(view.contains(".onChange(of: scenePhase) { _ in start() }"))
+        XCTAssertTrue(view.contains("motion == .rich && motion.shown(reduceMotion: reduceMotion) == .simple && onScreen && scenePhase == .active"),
+                      "the body moves only with rich")
+        XCTAssertTrue(view.contains("                picture\n                    .offset(y: offsetY)\n                    .scaleEffect(moving && phase ? MascotTiming.breatheScale : 1)"),
+                      "otherwise the float and the breathing, as before")
+        XCTAssertTrue(view.contains("if moving, state == .calling { rings }"), "the call's rings")
+        XCTAssertEqual(MascotMotion(served: nil), .simple, "unset is simple: the float, never the body")
     }
 }

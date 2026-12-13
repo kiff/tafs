@@ -4193,9 +4193,14 @@ final class AppModel: ObservableObject {
         capabilities?.contains("holds.allow") ?? false
     }
 
+    /// Where Allow's sheet was opened: on the chat or the taf's own page, a call let go with it stays there; elsewhere it
+    /// goes back to the chat that asked.
+    private var allowInChat = false
+
     /// "Allow this from now on" tapped: the sheet opens, and tafs cloud makes the offer now.
-    func openAllow(_ call: HeldCall) {
+    func openAllow(_ call: HeldCall, inChat: Bool = false) {
         guard HoldAllow.allowable(call) else { return }
+        allowInChat = inChat
         allow = AllowSheet(call: call, busy: true)
         Task { await loadAllow(round: false) }
     }
@@ -4290,6 +4295,15 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return false }
         allow = nil
+        // With the call let go too, its run goes on now, as after Approve, and an approval made elsewhere goes back to the
+        // chat that asked.
+        if let hold, let taf = cloudTaf(for: open.call.tafID) {
+            let inChat = allowInChat
+            Task {
+                guard let went = try? await cloud.continueHeld(taf.id, exception: hold.id) else { return }
+                if !inChat, let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }
+            }
+        }
         // The Card changed, and with the switch on the call went: Needs you and the taf read again.
         await refresh()
         return true
@@ -4374,9 +4388,10 @@ final class AppModel: ObservableObject {
     /// version Coach's held call names is live already. `fromNotification`: the answer was
     /// chosen on its notification, so the unlock that opened the app for it counts as its
     /// Face ID or Touch ID (kiff/tafs#236, item 25), for this answer only: it ends here,
-    /// signed or not, and the next approval anywhere asks again.
+    /// signed or not, and the next approval anywhere asks again. `inChat`: answered on the chat's own card, so nothing moves;
+    /// an approval made anywhere else goes back to the chat that asked, once tafs cloud names it.
     func answer(_ call: HeldCall, with answer: Answer, confirmed: Bool = false, installed: Bool = false,
-                fromNotification: Bool = false) async {
+                fromNotification: Bool = false, inChat: Bool = false) async {
         if fromNotification { signer.allowUnlockReuse() }
         defer { if fromNotification { signer.endUnlockReuse() } }
         guard held.contains(where: { same($0, call) }) else { return }
@@ -4514,7 +4529,12 @@ final class AppModel: ObservableObject {
             let taf = cloudTaf(for: call.tafID)
             Task {
                 if let taf {
-                    do { _ = try await cloud.continueHeld(taf.id, exception: kiffID) }
+                    do {
+                        let went = try await cloud.continueHeld(taf.id, exception: kiffID)
+                        // Approved on Needs you, the lock screen or the watch: back to the chat that asked, at the request.
+                        if answer == .approveOnce || answer == .extraRoom, !inChat,
+                           let chat = Self.backTo(went.chat, heldBy: taf.id) { await goBack(to: chat) }
+                    }
                     catch let refusal as TafsCloud.CloudError where refusal.status == 404 && refusal.code == "run_ended" {
                         // The yes landed after the run that waited on the call had ended: nothing ran, and the owner is told so
                         // (tafs cloud's words), with Retry on the message that run was for, never silence.
@@ -9411,6 +9431,10 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return }
         drop(step)
+        // Done on Needs you (not the taf's own page): back to the chat that asked, when tafs cloud named it.
+        if done, tafID == nil, let t = step.taf, !step.session.isEmpty {
+            await goBack(to: TafsCloud.AskingChat(taf: t.id, session: step.session))
+        }
         // The taf's work shows the run going on once it hears the answer.
         let taf = tafID ?? step.taf.flatMap { t in cloudTafs.first { $0.value.id == t.id }.flatMap { holderIDs[$0.key] } }
         await refresh()
@@ -9561,6 +9585,34 @@ final class AppModel: ObservableObject {
         guard canFinishSetup(finish) else { return }
         coachOpen = true
         await openSetupChat(finish.session)
+    }
+
+    /// How many more need the person, said once in the chat an approval went back to ("2 more need you"), until it's
+    /// tapped or the chat closes; nil when none wait.
+    @Published var moreNeedYou: Int?
+
+    /// The chat an approval goes back to: only the held call's own taf's, or Coach's (`setup`, whose installs ask for
+    /// another taf's version). Another taf's chat is never opened, whatever tafs cloud named.
+    static func backTo(_ chat: TafsCloud.AskingChat?, heldBy taf: String) -> TafsCloud.AskingChat? {
+        guard let chat, chat.usable, chat.taf == taf || chat.taf == setupAgent else { return nil }
+        return chat
+    }
+
+    /// Back to the chat that asked after an approval made elsewhere (design/approve-back-to-chat-mockup): Coach's own chat
+    /// for Coach, else the taf's chat; a taf this phone doesn't list opens nothing, and Needs you stays.
+    func goBack(to chat: TafsCloud.AskingChat) async {
+        guard mode == .kiff, chat.usable else { return }
+        if chat.taf == Self.setupAgent {
+            guard mayUseCoach else { return }
+            coachOpen = true
+            await openSetupChat(chat.session)
+        } else {
+            guard let id = cloudTafs.first(where: { $0.value.id == chat.taf }).flatMap({ holderIDs[$0.key] }) else { return }
+            requestedTab = .tafs
+            requestedTafPage = TafPageRequest(taf: id, page: .chat)
+        }
+        let more = needsYouCount
+        moreNeedYou = more > 0 ? more : nil
     }
 
     /// A Coach chat waiting on the owner, from Needs you: Coach opens on that chat, where its card waits.

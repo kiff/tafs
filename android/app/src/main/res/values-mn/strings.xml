@@ -1904,6 +1904,8 @@
     <string name="needs_you_approve_again">Хөтөч дээрээ дахин зөвшөөрөх</string>
     <string name="needs_you_approve_once">Нэг удаа зөвшөөрөх</string>
     <string name="needs_you_approve_once_with">%1$s-ээр нэг удаа зөвшөөрөх</string>
+    <string name="needs_you_asked_in_chat">Чатад хүссэн: %1$s</string>
+    <string name="needs_you_asked_in_coach">Чатад хүссэн: Coach</string>
     <string name="needs_you_asks_lapses">%1$s асууж байна: %2$s. %3$s. %4$s-д хугацаа дуусна. %5$s</string>
     <string name="needs_you_card_unit_changed">Энэ хүсэлт өөрчлөгдсөн. Хаахаасаа өмнө дахин уншина уу.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s-ийг хаах</string>
@@ -1952,6 +1954,10 @@
     <string name="needs_you_mail_signature">Таны гарын үсэг доор нэмэгдэнэ</string>
     <string name="needs_you_mail_subject">Гарчиг</string>
     <string name="needs_you_mail_to">Хэнд</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Дахиад %1$s таныг хүлээж байна</item>
+        <item quantity="other">Дахиад %1$s таныг хүлээж байна</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад %1$s шаардана.</string>
     <string name="needs_you_nothing">Таныг юу ч хүлээхгүй байна.</string>
     <string name="needs_you_nothing_sent">Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.</string>
@@ -3354,6 +3360,7 @@
     <string name="watch_ask_text_only">tafs таны үгийг текст хэлбэрээр авдаг, хэзээ ч дуу хоолойг нь биш.</string>
     <string name="watch_asking_phone">Утаснаасаа асууж байна…</string>
     <string name="watch_calendar_today">Өнөөдрийн хуанли</string>
+    <string name="watch_call_tile">Ярих</string>
     <string name="watch_check_phone">Утасныхаа холболтыг шалгана уу</string>
     <string name="watch_check_phone_sub">Дуудлагыг тэнд, Таныг хүлээж байна хэсэгт зөвшөөрнө үү.</string>
     <string name="watch_check_phone_title">Утсаа шалгана уу</string>
@@ -3411,8 +3418,12 @@
     <string name="watch_phone_link_failed">Утастай чинь холбогдож чадсангүй. Дахин оролдоно уу.</string>
     <string name="watch_phone_no_answer">Таны утас цагтаа хариулсангүй. Дахин оролдоно уу.</string>
     <string name="watch_phone_no_app">tafs таны утсанд алга. Тэнд суулгаад дахин оролдоно уу.</string>
+    <string name="watch_phone_not_near_call">Таны утас ойрхон биш тул одоо %1$s-тэй ярих боломжгүй.</string>
     <string name="watch_phone_not_reachable">Таны утас ойрхон биш байна. Ойртуулаад дахин оролдоно уу.</string>
     <string name="watch_phone_update_app">Утсан дээрээ tafs-ыг шинэчлээд дахин оролдоно уу.</string>
+    <string name="watch_pin_hint">Taf-ыг энд байлгахын тулд түүний хуудсан дээр «Тогтоох»-ыг дарна уу.</string>
+    <string name="watch_pin_to_call">Тогтоох</string>
+    <string name="watch_pinned">Тогтоосон</string>
     <string name="watch_play">Тоглуулах</string>
     <string name="watch_qr_needs_me_today">Өнөөдөр надаас юу хамааралтай вэ?</string>
     <string name="watch_qr_not_now">Одоо биш</string>
@@ -3453,12 +3464,17 @@
     <string name="watch_stopped_at_limit">%1$s хязгаарт зогслоо. Сонсогдсон зүйл доор байна.</string>
     <string name="watch_swipe_settings">Тохиргоог нь үзэхийн тулд зүүн тийш шудрана уу</string>
     <string name="watch_talk_line">Таны дуу хоолой tafs cloud-аар дамжин Европын холбоон дахь Microsoft Azure руу очно.</string>
+    <string name="watch_talk_needs_lock">Энэ цагнаас ярихын тулд түүнд дэлгэцийн түгжээ тохируулна уу.</string>
+    <string name="watch_talked_lately">Саяхан ярьсан</string>
     <string name="watch_tap_start">Эхлэх-ийг товшоод ярина уу. Таны үгс ярих бүрт энд харагдана.</string>
     <string name="watch_timing">Сонсох %1$s мс · баримт %2$s мс · үр дүн %3$s мс</string>
     <string name="watch_transcribing">Утсан дээрээ текст болгож байна…</string>
     <string name="watch_trust">Энэ цаг нууц үг, түлхүүр хадгалдаггүй бөгөөд юу ч зөвшөөрдөггүй: таны зөвшөөрөл шаардсан зүйл таны утсан дээр хүлээнэ. Таны taf-ууд зөвхөн Card-уудын зөвшөөрсөн зүйлийг л хийдэг.</string>
     <string name="watch_type">Бичих</string>
     <string name="watch_type_hint">Coach-д бичих…</string>
+    <string name="watch_unlock_to_call">Ярихын тулд түгжээг тайлна уу</string>
+    <string name="watch_unpin">Тогтоолтыг цуцлах</string>
+    <string name="watch_unpin_hint">Тогтоолтыг цуцлахын тулд түүний хуудсыг нээнэ үү.</string>
     <string name="watch_update_phone">Утсан дээрээ tafs-ыг шинэчлээд дахин оролдоно уу.</string>
     <string name="watch_view_on_phone">Утсан дээр харах</string>
     <string name="watch_view_only_phone">Энэ утас зөвхөн харах боломжтой тул цагнаасаа асууж чадахгүй. Зөвшөөрч чадах утсан дээр нэвтэрнэ үү.</string>

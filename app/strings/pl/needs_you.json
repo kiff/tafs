@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Zatwierdź ponownie w przeglądarce",
   "needs_you.approve_once": "Zatwierdź raz",
   "needs_you.approve_once_with": "Zatwierdź raz przez {biometry}",
+  "needs_you.asked_in_chat": "Prośba z czatu: {taf}",
+  "needs_you.asked_in_coach": "Prośba z czatu: Coach",
   "needs_you.asks_lapses": "{taf} pyta: {what}. {reason}. Wygasa: {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Ta prośba się zmieniła. Odczytaj ją ponownie, zanim ją odrzucisz.",
   "needs_you.card_unit.dismiss_prompt": "Odrzuć {title}",
@@ -71,6 +73,12 @@
   "needs_you.mail.signature": "Twój podpis zostanie dodany poniżej",
   "needs_you.mail.subject": "Temat",
   "needs_you.mail.to": "Do",
+  "needs_you.more_need_you": {
+    "one": "Czeka na Ciebie jeszcze {count}",
+    "few": "Czekają na Ciebie jeszcze {count}",
+    "many": "Czeka na Ciebie jeszcze {count}",
+    "other": "Czeka na Ciebie jeszcze {count}"
+  },
   "needs_you.no_gives_card_room_back": "„Nie” przywraca zapas jego Card. Odpowiedź wymaga {biometry}.",
   "needs_you.nothing": "Nic nie czeka na Ciebie.",
   "needs_you.nothing_sent": "Nic nie zostanie wysłane, dopóki nie zatwierdzisz.",

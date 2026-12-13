@@ -27,6 +27,15 @@ extension TafsCloud {
     /// before the requests' 70 s and Talk can be tapped again.
     static let voiceStartWait: TimeInterval = 15
 
+    /// Ends the person's own open call on tafs cloud (`POST /v1/me/voice/end`), whatever the relay heard: End sends it beside
+    /// the relay's `hangup`, so a call whose socket went while the app was away never stays open on the account. Ending none
+    /// is fine (`ended: false`); another person's call is never ended.
+    /// `call`: the id the start answered, so only that call ends; without it, the open call the person started.
+    @discardableResult
+    func endVoice(call: String? = nil) async throws -> VoiceEnded {
+        try await send("POST", "/v1/me/voice/end", body: call.map { ["call": $0] } ?? [String: String](), timeout: Self.voiceStartWait)
+    }
+
     func startVoice(cloudID: String, lang: String, car: VoiceCar? = nil) async throws -> VoiceStart {
         try await send("POST", "/v1/tafs/\(escaped(cloudID))/voice/session", body: VoiceStartBody(lang: lang, car: car),
                        timeout: Self.voiceStartWait)
@@ -52,4 +61,15 @@ struct VoiceStartBody: Encodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey { case lang, car, carUnlocked = "car_unlocked" }
+}
+
+/// tafs cloud's answer to End: whether an open call of this person's was ended.
+struct VoiceEnded: Decodable, Equatable {
+    var ended = false
+    enum CodingKeys: String, CodingKey { case ended }
+    init(ended: Bool = false) { self.ended = ended }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        ended = (try? c.decodeIfPresent(Bool.self, forKey: .ended)) ?? false
+    }
 }

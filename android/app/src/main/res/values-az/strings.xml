@@ -1904,6 +1904,8 @@
     <string name="needs_you_approve_again">Brauzerinizdə yenidən təsdiq edin</string>
     <string name="needs_you_approve_once">Bir dəfə təsdiq edin</string>
     <string name="needs_you_approve_once_with">Bir dəfə təsdiq edin: %1$s</string>
+    <string name="needs_you_asked_in_chat">Söhbətdə istənib: %1$s</string>
+    <string name="needs_you_asked_in_coach">Söhbətdə istənib: Coach</string>
     <string name="needs_you_asks_lapses">%1$s soruşur: %2$s. %3$s. Vaxtı %4$s-da bitir. %5$s</string>
     <string name="needs_you_card_unit_changed">Bu sorğu dəyişdi. Onu bağlamazdan əvvəl yenidən oxuyun.</string>
     <string name="needs_you_card_unit_dismiss_prompt">%1$s bağlansın</string>
@@ -1952,6 +1954,10 @@
     <string name="needs_you_mail_signature">İmzanız aşağıda əlavə olunur</string>
     <string name="needs_you_mail_subject">Mövzu</string>
     <string name="needs_you_mail_to">Kimə</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">Daha %1$s sizi gözləyir</item>
+        <item quantity="other">Daha %1$s sizi gözləyir</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün %1$s tələb olunur.</string>
     <string name="needs_you_nothing">Sizi gözləyən heç nə yoxdur.</string>
     <string name="needs_you_nothing_sent">Siz təsdiq edənə qədər heç nə göndərilmir.</string>
@@ -3354,6 +3360,7 @@
     <string name="watch_ask_text_only">tafs sözlərinizi mətn kimi alır, səsinizi heç vaxt.</string>
     <string name="watch_asking_phone">Telefonunuzdan soruşulur…</string>
     <string name="watch_calendar_today">Bu günün təqvimi</string>
+    <string name="watch_call_tile">Danış</string>
     <string name="watch_check_phone">Telefonunuzun bağlantısını yoxlayın</string>
     <string name="watch_check_phone_sub">Çağırışı orada, «Sizi gözləyir» bölməsində təsdiq edin.</string>
     <string name="watch_check_phone_title">Telefonunuzu yoxlayın</string>
@@ -3411,8 +3418,12 @@
     <string name="watch_phone_link_failed">Telefonunuzla əlaqə alınmadı. Yenidən cəhd edin.</string>
     <string name="watch_phone_no_answer">Telefonunuz vaxtında cavab vermədi. Yenidən cəhd edin.</string>
     <string name="watch_phone_no_app">tafs telefonunuzda yoxdur. Onu orada quraşdırın, sonra yenidən cəhd edin.</string>
+    <string name="watch_phone_not_near_call">Telefonunuz yaxında deyil, ona görə də indi %1$s ilə danışa bilməzsiniz.</string>
     <string name="watch_phone_not_reachable">Telefonunuz əlçatan deyil. Onu yaxınlaşdırın, sonra yenidən cəhd edin.</string>
     <string name="watch_phone_update_app">Telefonunuzda tafs-ı yeniləyin, sonra yenidən cəhd edin.</string>
+    <string name="watch_pin_hint">Taf-ı burada saxlamaq üçün onun səhifəsində “Bərkit”ə toxunun.</string>
+    <string name="watch_pin_to_call">Bərkit</string>
+    <string name="watch_pinned">Bərkidilənlər</string>
     <string name="watch_play">Oxudun</string>
     <string name="watch_qr_needs_me_today">Bu gün mənə nə lazımdır?</string>
     <string name="watch_qr_not_now">İndi yox</string>
@@ -3453,12 +3464,17 @@
     <string name="watch_stopped_at_limit">%1$s limitində dayandı. Eşidilənlər aşağıdadır.</string>
     <string name="watch_swipe_settings">Parametrləri üçün sola çəkin</string>
     <string name="watch_talk_line">Səsiniz tafs cloud vasitəsilə Avropa İttifaqındakı Microsoft Azure-a gedir.</string>
+    <string name="watch_talk_needs_lock">Bu saatdan danışmaq üçün onda ekran kilidi qurun.</string>
+    <string name="watch_talked_lately">Son danışılanlar</string>
     <string name="watch_tap_start">«Başlayın» düyməsinə toxunun, sonra danışın. Sözləriniz danışdıqca burada görünür.</string>
     <string name="watch_timing">Dinləmə %1$s ms · qəbz %2$s ms · nəticə %3$s ms</string>
     <string name="watch_transcribing">Telefonunuzda mətnə çevrilir…</string>
     <string name="watch_trust">Bu saatda parol və ya açar yoxdur və o, heç nəyi təsdiq etmir: sizin «bəli»-nizi gözləyən hər şey telefonunuzu gözləyir. Taf-larınız yalnız Card-larının icazə verdiyini edir.</string>
     <string name="watch_type">Yazın</string>
     <string name="watch_type_hint">Coach-a yazın…</string>
+    <string name="watch_unlock_to_call">Danışmaq üçün kilidi açın</string>
+    <string name="watch_unpin">Bərkitməni ləğv et</string>
+    <string name="watch_unpin_hint">Bərkitməni ləğv etmək üçün onun səhifəsini açın.</string>
     <string name="watch_update_phone">Telefonunuzda tafs-ı yeniləyin, sonra yenidən cəhd edin.</string>
     <string name="watch_view_on_phone">Telefonda baxın</string>
     <string name="watch_view_only_phone">Bu telefon yalnız baxa bilir, ona görə saatdan soruşa bilməzsiniz. Təsdiq edə bilən telefonda daxil olun.</string>

@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Tarayıcınızda tekrar onaylayın",
   "needs_you.approve_once": "Bir kez onayla",
   "needs_you.approve_once_with": "Bir kez onayla: {biometry}",
+  "needs_you.asked_in_chat": "Sohbette istendi: {taf}",
+  "needs_you.asked_in_coach": "Sohbette istendi: Coach",
   "needs_you.asks_lapses": "{taf} soruyor: {what}. {reason}. Süresi şu saatte dolar: {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Bu istek değişti. Kapatmadan önce tekrar okuyun.",
   "needs_you.card_unit.dismiss_prompt": "Kapat: {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "İmzanız alta eklenir",
   "needs_you.mail.subject": "Konu",
   "needs_you.mail.to": "Alıcı",
+  "needs_you.more_need_you": {
+    "one": "{count} tane daha sizi bekliyor",
+    "other": "{count} tane daha sizi bekliyor"
+  },
   "needs_you.no_gives_card_room_back": "Hayır, Card'ına payını geri verir. Yanıtlamak için gerekir: {biometry}.",
   "needs_you.nothing": "Sizi bekleyen bir şey yok.",
   "needs_you.nothing_sent": "Siz onaylayana kadar hiçbir şey gönderilmez.",

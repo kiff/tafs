@@ -65,12 +65,18 @@ final class CallLiveActivity {
     }
     #endif
 
-    /// At launch: a call's Live Activity left by a process that's gone (a force-quit, a crash) ends at once, since no call
-    /// can be open in a process that just started and its End would act on nothing.
-    nonisolated static func endLeftovers() async {
+    /// At launch: a call's Live Activity left by a process that's gone (a force-quit, a crash, iPadOS ending the app) ends at
+    /// once, since no call can be open in a process that just started and its End would act on nothing. True when there was
+    /// one: that call may still be open on tafs cloud, so the app ends it there too (`VoiceCalls.endOnCloud`).
+    @discardableResult
+    nonisolated static func endLeftovers() async -> Bool {
         #if !targetEnvironment(macCatalyst)
-        guard #available(iOS 16.2, *) else { return }
-        for activity in Activity<CallActivityAttributes>.activities { await activity.end(nil, dismissalPolicy: .immediate) }
+        guard #available(iOS 16.2, *) else { return false }
+        let left = Activity<CallActivityAttributes>.activities
+        for activity in left { await activity.end(nil, dismissalPolicy: .immediate) }
+        return !left.isEmpty
+        #else
+        return false
         #endif
     }
 

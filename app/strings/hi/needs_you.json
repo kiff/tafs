@@ -17,6 +17,8 @@
   "needs_you.approve_again": "अपने ब्राउज़र में फिर मंज़ूर करें",
   "needs_you.approve_once": "एक बार मंज़ूर करें",
   "needs_you.approve_once_with": "{biometry} से एक बार मंज़ूर करें",
+  "needs_you.asked_in_chat": "{taf} की चैट में पूछा गया",
+  "needs_you.asked_in_coach": "Coach में पूछा गया",
   "needs_you.asks_lapses": "{taf} पूछता है: {what}। {reason}। यह {time} पर खत्म हो जाता है। {nothing_sent}",
   "needs_you.card_unit.changed": "यह अनुरोध बदल गया। इसे खारिज करने से पहले फिर पढ़ें।",
   "needs_you.card_unit.dismiss_prompt": "{title} खारिज करें",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "आपका हस्ताक्षर नीचे जुड़ जाता है",
   "needs_you.mail.subject": "विषय",
   "needs_you.mail.to": "प्रति",
+  "needs_you.more_need_you": {
+    "one": "{count} और को आपकी ज़रूरत है",
+    "other": "{count} और को आपकी ज़रूरत है"
+  },
   "needs_you.no_gives_card_room_back": "अस्वीकार करना उसके Card को जगह लौटा देता है। उत्तर देने के लिए {biometry} चाहिए।",
   "needs_you.nothing": "आपके लिए कुछ इंतज़ार में नहीं है।",
   "needs_you.nothing_sent": "आपके मंज़ूर करने तक कुछ नहीं भेजा जाता।",

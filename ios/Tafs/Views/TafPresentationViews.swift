@@ -346,7 +346,7 @@ struct TafActivityList: View {
                     case .knocks:
                         if let doors = model.doors(for: tafID) { TafKnocksPanel(tafID: tafID, doors: doors) }
                     case .held:
-                        ForEach(model.heldCalls(for: tafID)) { HeldCallCard(call: $0) }
+                        ForEach(model.heldCalls(for: tafID)) { HeldCallCard(call: $0, inChat: true) }
                     case .cardUnits:
                         ForEach(cache.pages.last?.card_unit_exceptions ?? model.cardUnitExceptions.filter { $0.taf == model.cloudTaf(for: tafID)?.id }) { exception in CardUnitExceptionPanel(ask: exception) }
                         if let notice = cache.pages.last?.card_unit_exceptions_notice { Text(notice).scaledFont(13).foregroundColor(Theme.dim) }

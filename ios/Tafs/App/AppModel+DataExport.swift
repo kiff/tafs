@@ -55,8 +55,33 @@ extension AppModel {
             return nil
         } catch {
             guard gen == accountGeneration else { return nil }
-            return (error as? TafsCloud.CloudError)?.words ?? Words.Export.downloadFailed
+            if let words = Self.exportStartWords(error) { return words }
+            // A timeout or a connection lost midway: the start may have reached tafs cloud. Its state read again says;
+            // preparing shows as preparing, and otherwise it didn't reach the server.
+            await loadDataExport()
+            guard gen == accountGeneration else { return nil }
+            return dataExport?.status == .preparing ? nil : Words.Error.offline
         }
+    }
+
+    /// The network failures where nothing was sent: no connection, no address, no way to the host. A timeout or a
+    /// connection lost midway may come after tafs cloud has the start, so they aren't here.
+    static let exportNeverSent: Set<URLError.Code> = [.notConnectedToInternet, .cannotFindHost, .dnsLookupFailed,
+                                                      .cannotConnectToHost, .dataNotAllowed, .internationalRoamingOff,
+                                                      .secureConnectionFailed]
+
+    /// What a Download my data tap that didn't start says: tafs cloud's own words for a refusal; where nothing was sent, the
+    /// shared offline line (nothing is being prepared or failed); a timeout or a connection lost midway, nil: the start may
+    /// have reached tafs cloud, so its state is read again first; anything else, that the data couldn't be prepared.
+    static func exportStartWords(_ error: Error) -> String? {
+        // A refusal with no words of tafs cloud's: an expired session (401) or a right not held (403) says so plainly.
+        if let refused = error as? TafsCloud.CloudError {
+            return refused.words ?? ([401, 403].contains(refused.status) ? PlainError.words(status: refused.status) : Words.Export.downloadFailed)
+        }
+        guard let e = error as? URLError else { return Words.Export.downloadFailed }
+        if exportNeverSent.contains(e.code) { return Words.Error.offline }
+        if e.code == .timedOut || e.code == .networkConnectionLost { return nil }
+        return Words.Export.downloadFailed
     }
 
     /// While the row shows a preparing download, it's read again every few seconds until it's ready or failed.

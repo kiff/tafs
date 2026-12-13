@@ -1904,6 +1904,8 @@
     <string name="needs_you_approve_again">Approve again in your browser</string>
     <string name="needs_you_approve_once">Approve once</string>
     <string name="needs_you_approve_once_with">Approve once with %1$s</string>
+    <string name="needs_you_asked_in_chat">Asked in %2$s chat</string>
+    <string name="needs_you_asked_in_coach">Asked in Coach</string>
     <string name="needs_you_asks_lapses">%1$s asks: %2$s. %3$s. It lapses at %4$s. %5$s</string>
     <string name="needs_you_card_unit_changed">This request changed. Read it again before dismissing it.</string>
     <string name="needs_you_card_unit_dismiss_prompt">Dismiss %1$s</string>
@@ -1952,6 +1954,10 @@
     <string name="needs_you_mail_signature">Your signature is added below</string>
     <string name="needs_you_mail_subject">Subject</string>
     <string name="needs_you_mail_to">To</string>
+    <plurals name="needs_you_more_need_you">
+        <item quantity="one">%1$s more needs you</item>
+        <item quantity="other">%1$s more need you</item>
+    </plurals>
     <string name="needs_you_no_gives_card_room_back">No gives its Card the room back. Answering asks for %1$s.</string>
     <string name="needs_you_nothing">Nothing needs you.</string>
     <string name="needs_you_nothing_sent">Nothing is sent until you approve.</string>
@@ -3354,6 +3360,7 @@
     <string name="watch_ask_text_only">tafs gets your words as text, never your voice.</string>
     <string name="watch_asking_phone">Asking your phone…</string>
     <string name="watch_calendar_today">Today\'s calendar</string>
+    <string name="watch_call_tile">Talk</string>
     <string name="watch_check_phone">Check your phone\'s connection</string>
     <string name="watch_check_phone_sub">Approve the call there, in Needs you.</string>
     <string name="watch_check_phone_title">Check your phone</string>
@@ -3411,8 +3418,12 @@
     <string name="watch_phone_link_failed">Couldn\'t talk to your phone. Try again.</string>
     <string name="watch_phone_no_answer">Your phone didn\'t answer in time. Try again.</string>
     <string name="watch_phone_no_app">tafs isn\'t on your phone. Install it there, then try again.</string>
+    <string name="watch_phone_not_near_call">Your phone isn\'t near, so you can\'t talk to %1$s now.</string>
     <string name="watch_phone_not_reachable">Your phone isn\'t in reach. Bring it closer, then try again.</string>
     <string name="watch_phone_update_app">Update tafs on your phone, then try again.</string>
+    <string name="watch_pin_hint">To keep a taf here, tap Pin on its page.</string>
+    <string name="watch_pin_to_call">Pin</string>
+    <string name="watch_pinned">Pinned</string>
     <string name="watch_play">Play</string>
     <string name="watch_qr_needs_me_today">What needs me today?</string>
     <string name="watch_qr_not_now">Not now</string>
@@ -3453,12 +3464,17 @@
     <string name="watch_stopped_at_limit">Stopped at the %1$s limit. What was heard is below.</string>
     <string name="watch_swipe_settings">Swipe left for its settings</string>
     <string name="watch_talk_line">Your voice goes through tafs cloud to Microsoft Azure in the EU.</string>
+    <string name="watch_talk_needs_lock">To talk from this watch, set a screen lock on it.</string>
+    <string name="watch_talked_lately">Talked to lately</string>
     <string name="watch_tap_start">Tap Start, then speak. Your words show here as you talk.</string>
     <string name="watch_timing">Listen %1$s ms · receipt %2$s ms · result %3$s ms</string>
     <string name="watch_transcribing">Turning it into text on your phone…</string>
     <string name="watch_trust">This watch holds no password or key, and approves nothing: what needs your yes waits for your phone. Your tafs only do what their Cards allow.</string>
     <string name="watch_type">Type</string>
     <string name="watch_type_hint">Write to Coach…</string>
+    <string name="watch_unlock_to_call">Unlock to talk</string>
+    <string name="watch_unpin">Unpin</string>
+    <string name="watch_unpin_hint">To unpin one, open its page.</string>
     <string name="watch_update_phone">Update tafs on your phone, then try again.</string>
     <string name="watch_view_on_phone">View on phone</string>
     <string name="watch_view_only_phone">This phone can only view, so you can\'t ask from the watch. Sign in on a phone that can approve.</string>

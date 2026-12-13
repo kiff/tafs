@@ -64,6 +64,8 @@ final class WatchAccountMark {
         WatchCache.shared.clear()
         FileInboxStore().clear()
         FileDraftStore().clear()
+        // The pins and the tafs talked to lately (ids only) go with the rest.
+        WatchPins.forget()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
     }

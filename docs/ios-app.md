@@ -997,6 +997,14 @@ is one the phone can't read, never taken for a trial with no Card (`TafsCloud.tr
 
 As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
 
+## Back to the chat that asked
+
+An approval made on Needs you, the lock screen or the watch goes back to the chat that asked, at the request (`design/approve-back-to-chat-mockup`):
+
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on `holds/{id}/continue`, only for this person's own chat with that taf). Only the held call's own taf's chat, or Coach's (`setup`), is opened (`AppModel.backTo`); another taf's chat never is. Extra room goes back too, and so does Allow this from now on when the call goes with it (its run goes on at once). Approved on the chat's own card or the taf's own page (`HeldCallCard(inChat: true)`), nothing moves. Refused, failed or with no chat named, Needs you stays.
+- **A step a taf handed its owner:** Done on Needs you goes back to `your_steps[].session`. The row says "Asked in {taf}'s chat" when it names one. Skip, or Done on the taf's own page, stays.
+- **The pill:** back in the chat, "{n} more need you" at its top while others wait. A tap opens Needs you.
+
 ## What this taf may do, by kind
 
 Coach's setup approval draws, under KIFF's draft Card, each tool of the job grouped by the kind it signs (`design/coach-tool-kinds.md` §2): reads (always allowed), changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every time). Each row is ✓ known when KIFF's `kind_floor` is the tool's class (a reviewed row, the app's mark, money), or ? guessed when the floor is below it; a tap says why. Rows come from the drafted grants' `tool_class` (a grant with none isn't drawn), with `kind` and `kind_floor`, read leniently (`ToolKinds`). The kinds the person may pick run from `kind_floor` up, never into money; the sheet that changes one, and its signing, come with the change sheet's route.

@@ -17,6 +17,8 @@
   "needs_you.approve_again": "在瀏覽器中再次核准",
   "needs_you.approve_once": "核准一次",
   "needs_you.approve_once_with": "用{biometry}核准一次",
+  "needs_you.asked_in_chat": "在 {taf} 的對話中提出",
+  "needs_you.asked_in_coach": "在 Coach 中提出",
   "needs_you.asks_lapses": "{taf} 詢問：{what}。{reason}。將於 {time} 失效。{nothing_sent}",
   "needs_you.card_unit.changed": "此請求已變更。請重新閱讀後再關閉。",
   "needs_you.card_unit.dismiss_prompt": "關閉{title}",
@@ -62,6 +64,9 @@
   "needs_you.mail.signature": "您的簽名會加在下方",
   "needs_you.mail.subject": "主旨",
   "needs_you.mail.to": "收件者",
+  "needs_you.more_need_you": {
+    "other": "還有 {count} 項需要您"
+  },
   "needs_you.no_gives_card_room_back": "選「否」會把額度還給它的 Card。回覆需要{biometry}。",
   "needs_you.nothing": "沒有需要您處理的項目。",
   "needs_you.nothing_sent": "在您核准之前不會傳送任何內容。",

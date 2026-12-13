@@ -179,6 +179,8 @@ struct HeldCallCard: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.layoutDirection) private var direction
     let call: HeldCall
+    /// In the chat that asked, or on its taf's own page: an approval here stays here. On Needs you, it goes back to that chat.
+    var inChat = false
     @State private var sending = false
     /// A purchase's lines, opened with Show more: closed each time the card is drawn (Thune).
     @State private var purchaseOpen = false
@@ -281,7 +283,7 @@ struct HeldCallCard: View {
             // A third answer, for someone who manages Cards: change the Card so calls like this
             // go on their own (docs/allow-from-now-on.md). Shown from the held call itself.
             if !refuseOnly, !model.showsApprovalKeyLost, model.offersAllow(call) {
-                Button { model.openAllow(call) } label: {
+                Button { model.openAllow(call, inChat: inChat) } label: {
                     Text(Words.NeedsYou.allowFromNowOn)
                 }
                 .buttonStyle(OutlineButtonStyle())
@@ -580,7 +582,7 @@ struct HeldCallCard: View {
     private func send(_ answer: Answer, fromNotification: Bool = false) {
         sending = true
         Task {
-            await model.answer(call, with: answer, fromNotification: fromNotification)
+            await model.answer(call, with: answer, fromNotification: fromNotification, inChat: inChat)
             sending = false
         }
     }
