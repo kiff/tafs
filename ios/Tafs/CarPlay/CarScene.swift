@@ -4,7 +4,7 @@ import Combine
 import UIKit
 
 /// tafs in the car (docs/ios-app.md › CarPlay; design/carplay-mockup, the owner's answers of 13 Dec): two lists, Your tafs
-/// and Needs you, and the call on tafs's own information screen (2b: what it's doing, Mute, End on the right). Tafs only,
+/// and Needs you, and the call on tafs's own information screen (2b: what it's doing, Stop, Mute, End on the right). Tafs only,
 /// never Coach, and never an approval: Needs you says the taf and the kind of what it asks, and to approve on the phone.
 /// The car shows a taf's name, its state and that kind, never the taf's own words, an amount or a customer's name
 /// (`CarLines`). A call needs the phone unlocked once since it connected to this car (the owner's "one unlock per drive").
@@ -165,7 +165,13 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         let doing = Self.model?.tafs.first { Self.model?.cloudTaf(for: $0.id)?.id == call.cloudID }?.state.label
         var items = [CPInformationItem(title: Words.Car.now, detail: voice.muted ? Words.Voice.Call.muted : call.state.stateWords)]
         if let doing { items.append(CPInformationItem(title: Words.Car.doing, detail: doing)) }
+        items.append(CPInformationItem(title: nil, detail: Words.Car.sayStopSkip))
         items.append(CPInformationItem(title: nil, detail: Words.Car.sayBye))
+        // In the car speech doesn't cut the voice off (road noise would), so Stop is the sure way to stop it mid-sentence,
+        // as the phone's mascot is (`VoiceCalls.stop`, the relay's `stop`).
+        let stop = CPTextButton(title: Words.Chat.stop, textStyle: .normal) { _ in
+            Task { @MainActor in voice.stop() }
+        }
         let mute = CPTextButton(title: voice.muted ? Words.Voice.Call.unmute : Words.Voice.Call.mute, textStyle: .normal) { _ in
             Task { @MainActor in voice.mute(!voice.muted) }
         }
@@ -178,9 +184,9 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         }
         if let callScreen {
             callScreen.items = items
-            callScreen.actions = [mute, end]
+            callScreen.actions = [stop, mute, end]
         } else {
-            let screen = CPInformationTemplate(title: call.name, layout: .leading, items: items, actions: [mute, end])
+            let screen = CPInformationTemplate(title: call.name, layout: .leading, items: items, actions: [stop, mute, end])
             callScreen = screen
             interface.pushTemplate(screen, animated: true, completion: nil)
         }

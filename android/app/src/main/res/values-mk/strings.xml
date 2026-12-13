@@ -434,10 +434,9 @@
     <string name="car_needs_you">Те чека</string>
     <string name="car_nothing_waits">Ништо не те чека</string>
     <string name="car_now">Сега</string>
-    <string name="car_others">Други</string>
-    <string name="car_pinned">Закачени</string>
     <string name="car_say_bye">Кажи збогум за да го завршиш повикот.</string>
-    <string name="car_say_stop_skip">Кажи „стоп“ или „следно“</string>
+    <string name="car_say_stop_skip">Со свои зборови замоли го да запре или да продолжи понатаму.</string>
+    <string name="car_talked_lately">Неодамнешни разговори</string>
     <string name="car_unlock_once">Отклучи го телефонот еднаш за да зборуваш со твоите tafs.</string>
     <string name="car_your_tafs">Твоите tafови</string>
     <plurals name="card_all_of">

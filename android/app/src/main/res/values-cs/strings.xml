@@ -454,10 +454,9 @@
     <string name="car_needs_you">Čeká na vás</string>
     <string name="car_nothing_waits">Nic na vás nečeká</string>
     <string name="car_now">Teď</string>
-    <string name="car_others">Ostatní</string>
-    <string name="car_pinned">Připnuté</string>
     <string name="car_say_bye">Hovor ukončíte rozloučením.</string>
-    <string name="car_say_stop_skip">Řekněte „stop“ nebo „dál“</string>
+    <string name="car_say_stop_skip">Vlastními slovy ho požádejte, ať přestane, nebo pokračuje dál.</string>
+    <string name="car_talked_lately">Nedávno</string>
     <string name="car_unlock_once">Odemkněte telefon jednou, abyste mohli mluvit se svými tafy.</string>
     <string name="car_your_tafs">Vaše tafy</string>
     <plurals name="card_all_of">

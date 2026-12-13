@@ -476,10 +476,9 @@ object Words {
     val needsYou: String get() = Res.s(R.string.car_needs_you)
     val nothingWaits: String get() = Res.s(R.string.car_nothing_waits)
     val now: String get() = Res.s(R.string.car_now)
-    val others: String get() = Res.s(R.string.car_others)
-    val pinned: String get() = Res.s(R.string.car_pinned)
     val sayBye: String get() = Res.s(R.string.car_say_bye)
     val sayStopSkip: String get() = Res.s(R.string.car_say_stop_skip)
+    val talkedLately: String get() = Res.s(R.string.car_talked_lately)
     val unlockOnce: String get() = Res.s(R.string.car_unlock_once)
     val yourTafs: String get() = Res.s(R.string.car_your_tafs)
   }

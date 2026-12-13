@@ -434,10 +434,9 @@
     <string name="car_needs_you">Needs you</string>
     <string name="car_nothing_waits">Nothing needs you</string>
     <string name="car_now">Now</string>
-    <string name="car_others">Others</string>
-    <string name="car_pinned">Pinned</string>
     <string name="car_say_bye">Say goodbye to end the call.</string>
-    <string name="car_say_stop_skip">Say “stop” or “skip”</string>
+    <string name="car_say_stop_skip">Ask it to stop or move on, in your own words.</string>
+    <string name="car_talked_lately">Talked to lately</string>
     <string name="car_unlock_once">Unlock your phone once to talk to your tafs.</string>
     <string name="car_your_tafs">Your tafs</string>
     <plurals name="card_all_of">

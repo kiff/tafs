@@ -434,10 +434,9 @@
     <string name="car_needs_you">Սպասում է ձեզ</string>
     <string name="car_nothing_waits">Ոչինչ չի սպասում ձեզ</string>
     <string name="car_now">Հիմա</string>
-    <string name="car_others">Այլ</string>
-    <string name="car_pinned">Ամրացված</string>
     <string name="car_say_bye">Զանգն ավարտելու համար հրաժեշտ տվեք։</string>
-    <string name="car_say_stop_skip">Ասեք «կանգ» կամ «բաց թող»</string>
+    <string name="car_say_stop_skip">Ձեր բառերով խնդրեք, որ կանգ առնի կամ անցնի առաջ։</string>
+    <string name="car_talked_lately">Վերջերս խոսած</string>
     <string name="car_unlock_once">Ձեր tafs-երի հետ խոսելու համար մեկ անգամ ապակողպեք հեռախոսը։</string>
     <string name="car_your_tafs">Ձեր taf-երը</string>
     <plurals name="card_all_of">

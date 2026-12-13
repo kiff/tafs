@@ -454,10 +454,9 @@
     <string name="car_needs_you">Laukia jūsų</string>
     <string name="car_nothing_waits">Niekas jūsų nelaukia</string>
     <string name="car_now">Dabar</string>
-    <string name="car_others">Kiti</string>
-    <string name="car_pinned">Prisegta</string>
     <string name="car_say_bye">Kad baigtumėte pokalbį, atsisveikinkite.</string>
-    <string name="car_say_stop_skip">Sakykite „stop“ arba „toliau“</string>
+    <string name="car_say_stop_skip">Savais žodžiais paprašykite sustoti arba tęsti toliau.</string>
+    <string name="car_talked_lately">Neseniai kalbėta</string>
     <string name="car_unlock_once">Kad kalbėtumėte su savo tafais, vieną kartą atrakinkite telefoną.</string>
     <string name="car_your_tafs">Jūsų taf</string>
     <plurals name="card_all_of">

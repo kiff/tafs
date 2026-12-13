@@ -434,10 +434,9 @@
     <string name="car_needs_you">Precisa de si</string>
     <string name="car_nothing_waits">Nada precisa de si</string>
     <string name="car_now">Agora</string>
-    <string name="car_others">Outros</string>
-    <string name="car_pinned">Fixados</string>
     <string name="car_say_bye">Diga adeus para terminar a chamada.</string>
-    <string name="car_say_stop_skip">Diga «para» ou «seguinte»</string>
+    <string name="car_say_stop_skip">Peça-lhe que pare ou que avance, por palavras suas.</string>
+    <string name="car_talked_lately">Falou recentemente</string>
     <string name="car_unlock_once">Desbloqueie o telemóvel uma vez para falar com os seus tafs.</string>
     <string name="car_your_tafs">Os seus tafs</string>
     <plurals name="card_all_of">

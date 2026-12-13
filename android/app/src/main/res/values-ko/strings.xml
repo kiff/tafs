@@ -424,10 +424,9 @@
     <string name="car_needs_you">확인 필요</string>
     <string name="car_nothing_waits">확인할 것이 없습니다</string>
     <string name="car_now">지금</string>
-    <string name="car_others">기타</string>
-    <string name="car_pinned">고정됨</string>
     <string name="car_say_bye">통화를 끝내려면 작별 인사를 하세요.</string>
-    <string name="car_say_stop_skip">‘멈춰’ 또는 ‘건너뛰어’라고 말하세요</string>
+    <string name="car_say_stop_skip">멈추거나 넘어가 달라고 편하게 말씀하세요.</string>
+    <string name="car_talked_lately">최근 대화</string>
     <string name="car_unlock_once">tafs와 말하려면 휴대폰 잠금을 한 번 해제하세요.</string>
     <string name="car_your_tafs">내 tafs</string>
     <plurals name="card_all_of">

@@ -875,14 +875,12 @@ enum Words {
         static var nothingWaits: String { Words.line("car.nothing_waits") }
         /// Now
         static var now: String { Words.line("car.now") }
-        /// Others
-        static var others: String { Words.line("car.others") }
-        /// Pinned
-        static var pinned: String { Words.line("car.pinned") }
         /// Say goodbye to end the call.
         static var sayBye: String { Words.line("car.say_bye") }
-        /// Say “stop” or “skip”
+        /// Ask it to stop or move on, in your own words.
         static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        /// Talked to lately
+        static var talkedLately: String { Words.line("car.talked_lately") }
         /// Unlock your phone once to talk to your tafs.
         static var unlockOnce: String { Words.line("car.unlock_once") }
         /// Your tafs

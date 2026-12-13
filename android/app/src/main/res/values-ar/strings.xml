@@ -474,10 +474,9 @@
     <string name="car_needs_you">بانتظارك</string>
     <string name="car_nothing_waits">لا شيء بانتظارك</string>
     <string name="car_now">الآن</string>
-    <string name="car_others">أخرى</string>
-    <string name="car_pinned">مثبّتة</string>
     <string name="car_say_bye">قل وداعًا لإنهاء المكالمة.</string>
-    <string name="car_say_stop_skip">قل «توقّف» أو «تخطَّ»</string>
+    <string name="car_say_stop_skip">اطلب منه بكلماتك أن يتوقف أو أن ينتقل إلى ما بعده.</string>
+    <string name="car_talked_lately">تحدّثت إليه مؤخرًا</string>
     <string name="car_unlock_once">افتح قفل هاتفك مرة واحدة للتحدث إلى tafs الخاصة بك.</string>
     <string name="car_your_tafs">tafs لديك</string>
     <plurals name="card_all_of">

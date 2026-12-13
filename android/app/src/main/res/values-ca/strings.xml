@@ -434,10 +434,9 @@
     <string name="car_needs_you">Et necessita</string>
     <string name="car_nothing_waits">Res no et necessita</string>
     <string name="car_now">Ara</string>
-    <string name="car_others">Altres</string>
-    <string name="car_pinned">Fixats</string>
     <string name="car_say_bye">Digues adeu per acabar la trucada.</string>
-    <string name="car_say_stop_skip">Digues «para» o «següent»</string>
+    <string name="car_say_stop_skip">Demana-li amb les teves paraules que s\'aturi o que passi al següent.</string>
+    <string name="car_talked_lately">Parlats fa poc</string>
     <string name="car_unlock_once">Desbloqueja el telèfon una vegada per parlar amb els teus taf.</string>
     <string name="car_your_tafs">Els teus taf</string>
     <plurals name="card_all_of">

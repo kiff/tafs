@@ -424,10 +424,9 @@
     <string name="car_needs_you">รอคุณอยู่</string>
     <string name="car_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
     <string name="car_now">ตอนนี้</string>
-    <string name="car_others">อื่นๆ</string>
-    <string name="car_pinned">ปักหมุดแล้ว</string>
     <string name="car_say_bye">พูดลาก่อนเพื่อวางสาย</string>
-    <string name="car_say_stop_skip">พูดว่า “หยุด” หรือ “ข้าม”</string>
+    <string name="car_say_stop_skip">บอกให้หยุดหรือไปต่อได้ด้วยคำพูดของคุณเอง</string>
+    <string name="car_talked_lately">คุยล่าสุด</string>
     <string name="car_unlock_once">ปลดล็อกโทรศัพท์หนึ่งครั้งเพื่อคุยกับ tafs ของคุณ</string>
     <string name="car_your_tafs">taf ของคุณ</string>
     <plurals name="card_all_of">

@@ -424,10 +424,9 @@
     <string name="car_needs_you">ຕ້ອງການທ່ານ</string>
     <string name="car_nothing_waits">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ</string>
     <string name="car_now">ຕອນນີ້</string>
-    <string name="car_others">ອື່ນໆ</string>
-    <string name="car_pinned">ປັກໝຸດແລ້ວ</string>
     <string name="car_say_bye">ເວົ້າລາກ່ອນເພື່ອວາງສາຍ.</string>
-    <string name="car_say_stop_skip">ເວົ້າ “ຢຸດ” ຫຼື “ຂ້າມ”</string>
+    <string name="car_say_stop_skip">ຂໍໃຫ້ມັນຢຸດ ຫຼື ໄປຕໍ່ ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ.</string>
+    <string name="car_talked_lately">ລົມລ່າສຸດ</string>
     <string name="car_unlock_once">ປົດລັອກໂທລະສັບຂອງທ່ານໜຶ່ງຄັ້ງເພື່ອລົມກັບ tafs ຂອງທ່ານ.</string>
     <string name="car_your_tafs">taf ຂອງທ່ານ</string>
     <plurals name="card_all_of">

@@ -434,10 +434,9 @@
     <string name="car_needs_you">Vous attend</string>
     <string name="car_nothing_waits">Rien ne vous attend</string>
     <string name="car_now">Maintenant</string>
-    <string name="car_others">Autres</string>
-    <string name="car_pinned">Épinglés</string>
     <string name="car_say_bye">Dites au revoir pour terminer l\'appel.</string>
-    <string name="car_say_stop_skip">Dites « stop » ou « suivant »</string>
+    <string name="car_say_stop_skip">Demandez-lui de s\'arrêter ou de passer à la suite, avec vos propres mots.</string>
+    <string name="car_talked_lately">Récemment</string>
     <string name="car_unlock_once">Déverrouillez votre téléphone une fois pour parler à vos tafs.</string>
     <string name="car_your_tafs">Vos tafs</string>
     <plurals name="card_all_of">

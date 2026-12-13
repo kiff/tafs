@@ -2097,7 +2097,9 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
   the car or by voice.
 - **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
-  state, or Muted), Doing (the taf's state), "Say goodbye to end the call.", and Mute and End, End on the right. A car call
+  state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
+  Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way
+  to stop it mid-sentence. A car call
   opens with the phone's own screen away (`VoiceCalls.car`), since the car's screen is where the person sees it.
 - **One unlock per drive:** the phone must have been unlocked once since it connected to the car (protected data at the
   connect, or `protectedDataDidBecomeAvailable` after it). Without it the car says `car.unlock_once` and asks for no

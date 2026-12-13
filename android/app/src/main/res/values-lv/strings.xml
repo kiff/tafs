@@ -444,10 +444,9 @@
     <string name="car_needs_you">Gaida tevi</string>
     <string name="car_nothing_waits">Nekas tevi negaida</string>
     <string name="car_now">Tagad</string>
-    <string name="car_others">Citi</string>
-    <string name="car_pinned">Piesprausti</string>
     <string name="car_say_bye">Lai beigtu sarunu, atvadies.</string>
-    <string name="car_say_stop_skip">Saki „stop” vai „tālāk”</string>
+    <string name="car_say_stop_skip">Saviem vārdiem palūdz apstāties vai turpināt.</string>
+    <string name="car_talked_lately">Nesen runāts</string>
     <string name="car_unlock_once">Atbloķē tālruni vienreiz, lai runātu ar saviem taf.</string>
     <string name="car_your_tafs">Tavi taf</string>
     <plurals name="card_all_of">

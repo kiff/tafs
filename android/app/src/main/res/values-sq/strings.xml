@@ -434,10 +434,9 @@
     <string name="car_needs_you">Ju pret</string>
     <string name="car_nothing_waits">Asgjë nuk ju pret</string>
     <string name="car_now">Tani</string>
-    <string name="car_others">Të tjerët</string>
-    <string name="car_pinned">Të fiksuara</string>
     <string name="car_say_bye">Thoni mirupafshim për ta mbyllur thirrjen.</string>
-    <string name="car_say_stop_skip">Thoni „ndalo“ ose „kalo“</string>
+    <string name="car_say_stop_skip">Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej.</string>
+    <string name="car_talked_lately">Folur së fundmi</string>
     <string name="car_unlock_once">Shkyçni telefonin një herë për të folur me tafs-at tuaj.</string>
     <string name="car_your_tafs">Tafs-et tuaj</string>
     <plurals name="card_all_of">

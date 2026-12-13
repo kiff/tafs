@@ -110127,532 +110127,6 @@
         }
       }
     },
-    "car.others": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أخرى"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Digərləri"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Други"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "অন্যান্য"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Altres"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ostatní"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weitere"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Others"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otros"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teised"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autres"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "אחרים"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अन्य"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ostali"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Többi"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Այլ"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lainnya"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Altri"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "その他"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "სხვები"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ផ្សេងទៀត"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기타"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ອື່ນໆ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kiti"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Citi"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Други"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бусад"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अन्य"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pozostałe"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outros"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outros"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Altele"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ostatné"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drugi"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Të tjerët"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ostali"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "อื่นๆ"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beýlekiler"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diğerleri"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "دیگر"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khác"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "其他"
-          }
-        }
-      }
-    },
-    "car.pinned": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مثبّتة"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bərkidilənlər"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закачени"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "পিন করা"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixats"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Připnuté"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Angeheftet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinned"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fijados"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kinnitatud"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Épinglés"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מוצמדים"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पिन किए गए"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prikvačeno"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kitűzve"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ամրացված"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Disematkan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fissati"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "固定済み"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ჩამაგრებული"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "បានខ្ទាស់"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "고정됨"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ປັກໝຸດແລ້ວ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prisegta"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Piesprausti"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закачени"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тогтоосон"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "पिन गरिएका"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vastgezet"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Przypięte"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixados"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixados"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fixate"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pripnuté"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pripeto"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Të fiksuara"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zakačeno"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ปักหมุดแล้ว"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Berkidilenler"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sabitlenenler"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "پن کیے گئے"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã ghim"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已釘選"
-          }
-        }
-      }
-    },
     "car.say_bye": {
       "extractionState": "manual",
       "localizations": {
@@ -110922,259 +110396,522 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قل «توقّف» أو «تخطَّ»"
+            "value": "اطلب منه بكلماتك أن يتوقف أو أن ينتقل إلى ما بعده."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Dayan” və ya “keç” deyin"
+            "value": "Öz sözlərinizlə dayanmasını və ya davam etməsini xahiş edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кажете „стоп“ или „напред“"
+            "value": "Помолете го със свои думи да спре или да продължи нататък."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "“থামো” বা “পরেরটা” বলুন"
+            "value": "নিজের কথায় থামতে বা এগিয়ে যেতে বলুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digues «para» o «següent»"
+            "value": "Demana-li amb les teves paraules que s'aturi o que passi al següent."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Řekněte „stop“ nebo „dál“"
+            "value": "Vlastními slovy ho požádejte, ať přestane, nebo pokračuje dál."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sag „Stopp“ oder „Weiter“"
+            "value": "Bitte es mit deinen eigenen Worten, aufzuhören oder weiterzumachen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say “stop” or “skip”"
+            "value": "Ask it to stop or move on, in your own words."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di «para» o «siguiente»"
+            "value": "Pídele que pare o que siga, con tus propias palabras."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ütle „stopp“ või „edasi“"
+            "value": "Palu tal oma sõnadega peatuda või edasi minna."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites « stop » ou « suivant »"
+            "value": "Demandez-lui de s'arrêter ou de passer à la suite, avec vos propres mots."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אפשר לומר “עצור” או “דלג”"
+            "value": "אפשר לבקש במילים שלך שיפסיק או שימשיך הלאה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "“रुको” या “छोड़ो” कहें"
+            "value": "अपने शब्दों में रुकने या आगे बढ़ने को कहें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite „stani” ili „dalje”"
+            "value": "Svojim riječima zamolite ga da stane ili nastavi dalje."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mondd: „állj” vagy „tovább”"
+            "value": "Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ասեք «կանգ» կամ «բաց թող»"
+            "value": "Ձեր բառերով խնդրեք, որ կանգ առնի կամ անցնի առաջ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ucapkan “berhenti” atau “lewati”"
+            "value": "Minta ia berhenti atau lanjut, dengan kata-kata Anda sendiri."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di’ «stop» o «salta»"
+            "value": "Chiedigli di fermarsi o di andare avanti, con parole tue."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「止めて」または「スキップ」と言う"
+            "value": "止めるか先に進むよう、自分の言葉で伝えてください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვით „გაჩერდი“ ან „გამოტოვე“"
+            "value": "საკუთარი სიტყვებით სთხოვეთ, შეჩერდეს ან გააგრძელოს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "និយាយ “ឈប់” ឬ “រំលង”"
+            "value": "សុំឱ្យវាឈប់ ឬបន្តទៅមុខ ដោយពាក្យរបស់អ្នកផ្ទាល់។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "‘멈춰’ 또는 ‘건너뛰어’라고 말하세요"
+            "value": "멈추거나 넘어가 달라고 편하게 말씀하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເວົ້າ “ຢຸດ” ຫຼື “ຂ້າມ”"
+            "value": "ຂໍໃຫ້ມັນຢຸດ ຫຼື ໄປຕໍ່ ດ້ວຍຄຳເວົ້າຂອງທ່ານເອງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sakykite „stop“ arba „toliau“"
+            "value": "Savais žodžiais paprašykite sustoti arba tęsti toliau."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saki „stop” vai „tālāk”"
+            "value": "Saviem vārdiem palūdz apstāties vai turpināt."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кажи „стоп“ или „следно“"
+            "value": "Со свои зборови замоли го да запре или да продолжи понатаму."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Зогс» эсвэл «Алгас» гэж хэлээрэй"
+            "value": "Өөрийн үгээр зогсох эсвэл үргэлжлүүлэхийг хүсээрэй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "“रोक” वा “छोड” भन्नुहोस्"
+            "value": "आफ्नै शब्दमा रोक्न वा अगाडि बढ्न भन्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeg “stop” of “volgende”"
+            "value": "Vraag het te stoppen of verder te gaan, in je eigen woorden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Powiedz „stop” albo „dalej”"
+            "value": "Poproś go własnymi słowami, żeby przestał albo przeszedł dalej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diga «para» ou «seguinte»"
+            "value": "Peça-lhe que pare ou que avance, por palavras suas."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diga “para” ou “próximo”"
+            "value": "Peça que pare ou que siga em frente, com suas próprias palavras."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spuneți „stop” sau „mai departe”"
+            "value": "Cereți-i, cu propriile cuvinte, să se oprească sau să treacă mai departe."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povedzte „stop“ alebo „ďalej“"
+            "value": "Vlastnými slovami ho požiadajte, nech prestane alebo pokračuje ďalej."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite »stop« ali »naprej«"
+            "value": "S svojimi besedami ga prosite, naj se ustavi ali nadaljuje."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thoni „ndalo“ ose „kalo“"
+            "value": "Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite „stani” ili „dalje”"
+            "value": "Svojim rečima zamolite ga da stane ili nastavi dalje."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "พูดว่า “หยุด” หรือ “ข้าม”"
+            "value": "บอกให้หยุดหรือไปต่อได้ด้วยคำพูดของคุณเอง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Dur” ýa-da “geç” diýiň"
+            "value": "Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Dur” ya da “geç” deyin"
+            "value": "Kendi sözlerinizle durmasını ya da devam etmesini isteyin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "“رکو” یا “چھوڑو” کہیں"
+            "value": "اپنے الفاظ میں رکنے یا آگے بڑھنے کو کہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nói “dừng” hoặc “bỏ qua”"
+            "value": "Hãy bảo nó dừng lại hoặc chuyển tiếp, bằng lời của bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "說「停」或「跳過」"
+            "value": "用您自己的話請它停下或繼續。"
+          }
+        }
+      }
+    },
+    "car.talked_lately": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحدّثت إليه مؤخرًا"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son danışılanlar"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скорошни разговори"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সম্প্রতি কথা হয়েছে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlats fa poc"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedávno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gesprochen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talked to lately"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hablaste hace poco"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiljuti räägitud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récemment"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דיברת לאחרונה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाल में बात की"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedavni razgovori"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legutóbbi beszélgetések"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վերջերս խոսած"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baru diajak bicara"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parlato di recente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近話した"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ბოლოს ნასაუბრები"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បាននិយាយថ្មីៗ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 대화"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລົມລ່າສຸດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neseniai kalbėta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesen runāts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неодамнешни разговори"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Саяхан ярьсан"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हालै कुरा भएका"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onlangs gesproken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnie rozmowy"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falou recentemente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falou recentemente"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedávno"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedavni pogovori"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folur së fundmi"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedavni razgovori"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุยล่าสุด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soňky gürleşilenler"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son konuşulanlar"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حال ہی میں بات کی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã nói chuyện gần đây"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近說過話"
           }
         }
       }

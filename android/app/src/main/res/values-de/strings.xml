@@ -434,10 +434,9 @@
     <string name="car_needs_you">Braucht dich</string>
     <string name="car_nothing_waits">Nichts braucht dich</string>
     <string name="car_now">Jetzt</string>
-    <string name="car_others">Weitere</string>
-    <string name="car_pinned">Angeheftet</string>
     <string name="car_say_bye">Sag Tschüss, um das Gespräch zu beenden.</string>
-    <string name="car_say_stop_skip">Sag „Stopp“ oder „Weiter“</string>
+    <string name="car_say_stop_skip">Bitte es mit deinen eigenen Worten, aufzuhören oder weiterzumachen.</string>
+    <string name="car_talked_lately">Zuletzt gesprochen</string>
     <string name="car_unlock_once">Entsperre dein Handy einmal, um mit deinen tafs zu sprechen.</string>
     <string name="car_your_tafs">Deine tafs</string>
     <plurals name="card_all_of">

@@ -434,10 +434,9 @@
     <string name="car_needs_you">გელოდებათ</string>
     <string name="car_nothing_waits">არაფერი გელოდებათ</string>
     <string name="car_now">ახლა</string>
-    <string name="car_others">სხვები</string>
-    <string name="car_pinned">ჩამაგრებული</string>
     <string name="car_say_bye">ზარის დასასრულებლად დაემშვიდობეთ.</string>
-    <string name="car_say_stop_skip">თქვით „გაჩერდი“ ან „გამოტოვე“</string>
+    <string name="car_say_stop_skip">საკუთარი სიტყვებით სთხოვეთ, შეჩერდეს ან გააგრძელოს.</string>
+    <string name="car_talked_lately">ბოლოს ნასაუბრები</string>
     <string name="car_unlock_once">თქვენს tafs-თან სასაუბროდ ერთხელ განბლოკეთ ტელეფონი.</string>
     <string name="car_your_tafs">თქვენი taf-ები</string>
     <plurals name="card_all_of">

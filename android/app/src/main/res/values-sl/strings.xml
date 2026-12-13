@@ -454,10 +454,9 @@
     <string name="car_needs_you">Čaka na vas</string>
     <string name="car_nothing_waits">Nič ne čaka na vas</string>
     <string name="car_now">Zdaj</string>
-    <string name="car_others">Drugi</string>
-    <string name="car_pinned">Pripeto</string>
     <string name="car_say_bye">Za konec klica se poslovite.</string>
-    <string name="car_say_stop_skip">Recite »stop« ali »naprej«</string>
+    <string name="car_say_stop_skip">S svojimi besedami ga prosite, naj se ustavi ali nadaljuje.</string>
+    <string name="car_talked_lately">Nedavni pogovori</string>
     <string name="car_unlock_once">Enkrat odklenite telefon, da se boste lahko pogovarjali s svojimi tafi.</string>
     <string name="car_your_tafs">Vaši tafi</string>
     <plurals name="card_all_of">

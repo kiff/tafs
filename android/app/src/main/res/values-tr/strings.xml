@@ -434,10 +434,9 @@
     <string name="car_needs_you">Sizi bekliyor</string>
     <string name="car_nothing_waits">Sizi bekleyen bir şey yok</string>
     <string name="car_now">Şimdi</string>
-    <string name="car_others">Diğerleri</string>
-    <string name="car_pinned">Sabitlenenler</string>
     <string name="car_say_bye">Aramayı bitirmek için hoşça kal deyin.</string>
-    <string name="car_say_stop_skip">“Dur” ya da “geç” deyin</string>
+    <string name="car_say_stop_skip">Kendi sözlerinizle durmasını ya da devam etmesini isteyin.</string>
+    <string name="car_talked_lately">Son konuşulanlar</string>
     <string name="car_unlock_once">Taf\'larınızla konuşmak için telefonunuzun kilidini bir kez açın.</string>
     <string name="car_your_tafs">tafs\'larınız</string>
     <plurals name="card_all_of">

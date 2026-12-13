@@ -434,10 +434,9 @@
     <string name="car_needs_you">آپ کی ضرورت</string>
     <string name="car_nothing_waits">کسی چیز کو آپ کی ضرورت نہیں</string>
     <string name="car_now">ابھی</string>
-    <string name="car_others">دیگر</string>
-    <string name="car_pinned">پن کیے گئے</string>
     <string name="car_say_bye">کال ختم کرنے کے لیے خدا حافظ کہیں۔</string>
-    <string name="car_say_stop_skip">“رکو” یا “چھوڑو” کہیں</string>
+    <string name="car_say_stop_skip">اپنے الفاظ میں رکنے یا آگے بڑھنے کو کہیں۔</string>
+    <string name="car_talked_lately">حال ہی میں بات کی</string>
     <string name="car_unlock_once">اپنے tafs سے بات کرنے کے لیے فون کو ایک بار ان لاک کریں۔</string>
     <string name="car_your_tafs">آپ کے tafs</string>
     <plurals name="card_all_of">

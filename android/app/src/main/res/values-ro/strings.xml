@@ -444,10 +444,9 @@
     <string name="car_needs_you">Vă așteaptă</string>
     <string name="car_nothing_waits">Nimic nu vă așteaptă</string>
     <string name="car_now">Acum</string>
-    <string name="car_others">Altele</string>
-    <string name="car_pinned">Fixate</string>
     <string name="car_say_bye">Spuneți la revedere pentru a încheia apelul.</string>
-    <string name="car_say_stop_skip">Spuneți „stop” sau „mai departe”</string>
+    <string name="car_say_stop_skip">Cereți-i, cu propriile cuvinte, să se oprească sau să treacă mai departe.</string>
+    <string name="car_talked_lately">Recent</string>
     <string name="car_unlock_once">Deblocați telefonul o dată pentru a vorbi cu tafs-urile dvs.</string>
     <string name="car_your_tafs">Tafurile dvs.</string>
     <plurals name="card_all_of">

@@ -434,10 +434,9 @@
     <string name="car_needs_you">Таныг хүлээж байна</string>
     <string name="car_nothing_waits">Таныг юу ч хүлээхгүй байна</string>
     <string name="car_now">Одоо</string>
-    <string name="car_others">Бусад</string>
-    <string name="car_pinned">Тогтоосон</string>
     <string name="car_say_bye">Дуудлагыг дуусгахын тулд баяртай гэж хэлээрэй.</string>
-    <string name="car_say_stop_skip">«Зогс» эсвэл «Алгас» гэж хэлээрэй</string>
+    <string name="car_say_stop_skip">Өөрийн үгээр зогсох эсвэл үргэлжлүүлэхийг хүсээрэй.</string>
+    <string name="car_talked_lately">Саяхан ярьсан</string>
     <string name="car_unlock_once">Taf-уудтайгаа ярихын тулд утасныхаа түгжээг нэг удаа тайлна уу.</string>
     <string name="car_your_tafs">Таны taf-ууд</string>
     <plurals name="card_all_of">

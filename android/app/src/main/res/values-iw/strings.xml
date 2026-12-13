@@ -444,10 +444,9 @@
     <string name="car_needs_you">זקוק לך</string>
     <string name="car_nothing_waits">אף אחד לא זקוק לך</string>
     <string name="car_now">עכשיו</string>
-    <string name="car_others">אחרים</string>
-    <string name="car_pinned">מוצמדים</string>
     <string name="car_say_bye">כדי לסיים את השיחה, אפשר לומר להתראות.</string>
-    <string name="car_say_stop_skip">אפשר לומר “עצור” או “דלג”</string>
+    <string name="car_say_stop_skip">אפשר לבקש במילים שלך שיפסיק או שימשיך הלאה.</string>
+    <string name="car_talked_lately">דיברת לאחרונה</string>
     <string name="car_unlock_once">כדי לדבר עם ה-tafs שלך, יש לבטל את נעילת הטלפון פעם אחת.</string>
     <string name="car_your_tafs">ה-taf שלך</string>
     <plurals name="card_all_of">

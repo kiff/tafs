@@ -434,10 +434,9 @@
     <string name="car_needs_you">Size garaşýar</string>
     <string name="car_nothing_waits">Size hiç zat garaşmaýar</string>
     <string name="car_now">Häzir</string>
-    <string name="car_others">Beýlekiler</string>
-    <string name="car_pinned">Berkidilenler</string>
     <string name="car_say_bye">Jaňy tamamlamak üçin hoşlaşyň.</string>
-    <string name="car_say_stop_skip">“Dur” ýa-da “geç” diýiň</string>
+    <string name="car_say_stop_skip">Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň.</string>
+    <string name="car_talked_lately">Soňky gürleşilenler</string>
     <string name="car_unlock_once">Taf-laryňyz bilen gürleşmek üçin telefonyňyzyň gulpuny bir gezek açyň.</string>
     <string name="car_your_tafs">Siziň tafs-laryňyz</string>
     <plurals name="card_all_of">

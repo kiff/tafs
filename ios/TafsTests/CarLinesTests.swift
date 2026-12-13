@@ -67,6 +67,8 @@ final class CarLinesTests: XCTestCase {
         let scene = try String(contentsOf: url, encoding: .utf8)
         XCTAssertTrue(scene.contains("self?.say(Words.Car.approveOnPhone(taf: line.taf, kind: line.kind))"))
         for word in ["approve(", "decide(", "release(", "signApproval"] { XCTAssertFalse(scene.contains(word), word) }
+        // Stop is the sure way to stop the voice, since speech doesn't cut it off in the car.
+        XCTAssertTrue(scene.contains("callScreen.actions = [stop, mute, end]"))
         // One unlock per drive: no unlock, no ticket asked.
         XCTAssertTrue(scene.contains("guard unlocked else { return say(Words.Car.unlockOnce) }"))
     }

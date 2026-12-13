@@ -424,10 +424,9 @@
     <string name="car_needs_you">Menunggu Anda</string>
     <string name="car_nothing_waits">Tidak ada yang menunggu Anda</string>
     <string name="car_now">Sekarang</string>
-    <string name="car_others">Lainnya</string>
-    <string name="car_pinned">Disematkan</string>
     <string name="car_say_bye">Ucapkan selamat tinggal untuk mengakhiri panggilan.</string>
-    <string name="car_say_stop_skip">Ucapkan “berhenti” atau “lewati”</string>
+    <string name="car_say_stop_skip">Minta ia berhenti atau lanjut, dengan kata-kata Anda sendiri.</string>
+    <string name="car_talked_lately">Baru diajak bicara</string>
     <string name="car_unlock_once">Buka kunci ponsel Anda sekali untuk bicara dengan tafs Anda.</string>
     <string name="car_your_tafs">tafs Anda</string>
     <plurals name="card_all_of">

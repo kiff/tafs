@@ -434,10 +434,9 @@
     <string name="car_needs_you">Vajab sind</string>
     <string name="car_nothing_waits">Miski ei vaja sind</string>
     <string name="car_now">Praegu</string>
-    <string name="car_others">Teised</string>
-    <string name="car_pinned">Kinnitatud</string>
     <string name="car_say_bye">Kõne lõpetamiseks ütle head aega.</string>
-    <string name="car_say_stop_skip">Ütle „stopp“ või „edasi“</string>
+    <string name="car_say_stop_skip">Palu tal oma sõnadega peatuda või edasi minna.</string>
+    <string name="car_talked_lately">Hiljuti räägitud</string>
     <string name="car_unlock_once">Oma tafsidega rääkimiseks ava telefon üks kord lukust.</string>
     <string name="car_your_tafs">Sinu tafid</string>
     <plurals name="card_all_of">

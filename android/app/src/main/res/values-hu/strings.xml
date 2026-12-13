@@ -434,10 +434,9 @@
     <string name="car_needs_you">Rád vár</string>
     <string name="car_nothing_waits">Semmi sem vár rád</string>
     <string name="car_now">Most</string>
-    <string name="car_others">Többi</string>
-    <string name="car_pinned">Kitűzve</string>
     <string name="car_say_bye">A hívás befejezéséhez köszönj el.</string>
-    <string name="car_say_stop_skip">Mondd: „állj” vagy „tovább”</string>
+    <string name="car_say_stop_skip">Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább.</string>
+    <string name="car_talked_lately">Legutóbbi beszélgetések</string>
     <string name="car_unlock_once">Oldd fel egyszer a telefonod, hogy beszélhess a tafjaiddal.</string>
     <string name="car_your_tafs">Tafjaid</string>
     <plurals name="card_all_of">
