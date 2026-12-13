@@ -1,0 +1,5 @@
+Nouveau :
+• Votre montre s'ouvre sur vos tafs épinglés, chacun à un toucher d'un appel ; Épingler et Désépingler sont sur la page d'un taf.
+• Une carte « Parler » avec vos tafs épinglés, ou les deux derniers appelés, chacun à un toucher de son appel.
+• Pendant un appel, la voix du taf est lue comme un média, et sonne moins étouffée.
+• « Parler » joue un son montant quand il écoute et de légers tapotements pendant que le taf travaille.

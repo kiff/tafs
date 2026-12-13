@@ -1,0 +1,6 @@
+Neu:
+• Genehmige unter „Braucht dich“ und du bist zurück im Chat, der gefragt hat, und siehst, wie viele noch warten.
+• Die Einrichtungs-Zustimmung von Coach zeigt, was ein taf tun darf, Art für Art.
+• „Sprechen“ spielt einen steigenden Ton, wenn es zuhört, und leise Klopfer, während der taf arbeitet.
+• Ohne Echounterdrückung hält ein Anruf über den Lautsprecher die Stimme des tafs nicht mehr für deine.
+• „Meine Daten herunterladen“ sagt, wenn du abgemeldet bist, und prüft nicht weiter.

@@ -277,7 +277,11 @@ object KeptResults {
         cache = if (WATCH_V2) KeystoreCacheStore(context) else null,
         drafts = if (WATCH_V2) PreferencesDraftStore(context) else null,
         tile = EncryptedTileStore.of(context),
-        others = { VoiceFiles.dir(context).deleteRecursively() },
+        // Recordings, and the pins, the last calls and the Talk tile's names, which the app keeps apart from these stores.
+        others = {
+          VoiceFiles.dir(context).deleteRecursively()
+          TalkTile.forgetAccount(context)
+        },
         // The Inbox's own rule: kept only on a watch with a screen lock, unlocked now. A locked watch gets the notification's
         // locked words only, and the app takes the answer in at its next open, from the phone's read.
         secure = context.getSystemService(android.app.KeyguardManager::class.java)?.let { it.isDeviceSecure && !it.isDeviceLocked } == true,

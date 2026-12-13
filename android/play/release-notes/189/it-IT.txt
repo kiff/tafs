@@ -1,0 +1,6 @@
+Novità:
+• Approva in «Ti aspetta» e torni nella chat che l'ha chiesto, con quante altre richieste ti aspettano.
+• L'approvazione di configurazione di Coach mostra cosa può fare un taf, tipo per tipo.
+• «Parla» emette un tono ascendente quando ascolta e lievi tocchi mentre il taf lavora.
+• Su un telefono senza cancellazione dell'eco, una chiamata in vivavoce non scambia più la voce del taf per la tua.
+• «Scarica i miei dati» dice quando sei uscito dall'account e smette di controllare.
