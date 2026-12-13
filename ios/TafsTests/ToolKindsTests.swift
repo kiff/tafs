@@ -42,4 +42,32 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(rows.map(\.action), ["a.c"], "a class of another shape is none, and the draft is still read")
         XCTAssertEqual(rows.first?.kind, .write, "a kind of another shape falls back to the class")
     }
+
+    /// A tool KIFF doesn't know, whose app marks it read-only: KIFF serves a `read` floor under its closed class. It's
+    /// "not known", its choices are `read` or its class and stricter (never `write`), and a pick of `read` is kept only
+    /// as a choice it has.
+    func testAToolKIFFDoesntKnowOnAReadFloorMayBeSaidToOnlyRead() throws {
+        let grants = #"{"action":"wiki.page","title":"Read a page","tool_class":"irreversible","kind_floor":"read"},{"action":"gmail.label","title":"Add a label","tool_class":"irreversible","kind_floor":"write"},{"action":"gmail.list","title":"Read your inbox","tool_class":"read","kind_floor":"read","kind_known":true}"#
+        let rows = ToolKinds.rows(try cards(grants))
+        let page = try XCTUnwrap(rows.first { $0.action == "wiki.page" })
+        XCTAssertEqual(page.sureness, .unknown)
+        XCTAssertEqual(page.choices, [.read, .irreversible, .delete], "read, or leave it; never a change")
+        XCTAssertEqual(page.kind, .irreversible, "until the person says so, it signs its class")
+        XCTAssertFalse(page.saidReads)
+        XCTAssertEqual(rows.first { $0.action == "gmail.label" }?.sureness, .guessed, "a floor one step down is still guessed")
+        XCTAssertEqual(rows.first { $0.action == "gmail.list" }?.sureness, .known, "a read KIFF knows isn't unknown")
+        XCTAssertEqual(ToolKinds.unknownCount(rows), 1)
+        // The person says it only reads: the row signs read and is marked so. A pick that isn't a choice is dropped.
+        let said = ToolKinds.rows(try cards(grants), picks: ["wiki.page": .read, "gmail.label": .read])
+        let saidPage = try XCTUnwrap(said.first { $0.action == "wiki.page" })
+        XCTAssertEqual(saidPage.kind, .read)
+        XCTAssertTrue(saidPage.saidReads)
+        XCTAssertEqual(said.first { $0.action == "gmail.label" }?.kind, .irreversible, "read isn't one of its choices")
+        XCTAssertEqual(ToolKinds.groups(said).first?.kind, .read, "it moves to reads")
+        // The pick lives with the approval, by the draft's version, so a changed Card asks again; it's drawn from there.
+        XCTAssertEqual(AppModel.kindPicksKey(try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","version":"v2","status":"draft"}"#.utf8))), "d1@v2")
+        let setup = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(setup.contains("ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),"))
+    }
 }

@@ -1,0 +1,1 @@
+- iPhone and iPad: on a setup approval, a tool KIFF doesn't know, whose app marks it read-only, is marked "not known". A tap says why it asks each time and offers "It only reads", which says what that means before it's kept.

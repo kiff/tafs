@@ -2010,7 +2010,10 @@ struct SetupApproval: View {
                         Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
                     }
                     // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
-                    ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? []), app: grant.map { model.appName($0) } ?? "")
+                    let picksKey = AppModel.kindPicksKey(draft)
+                    ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),
+                                     app: grant.map { model.appName($0) } ?? "",
+                                     picks: Binding(get: { model.kindPicks[picksKey] ?? [:] }, set: { model.kindPicks[picksKey] = $0 }))
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
