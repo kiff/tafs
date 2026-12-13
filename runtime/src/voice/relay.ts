@@ -74,10 +74,13 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
  * while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played it after its own gain
  * (`loud_rms`, `loud_peak`), so a call the person found too quiet says whether the voice came quiet or was played quiet;
  * and, on the iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too old, 2 not
- * available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key), so a call on the raw microphone says why.
+ * available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key), so a call on the raw microphone says why;
+ * and the input the tap is on (`in_port`: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none) and how many
+ * times the audio route changed during the call (`route_changes`), so a car call with no buffers says which input it
+ * listened to; absent from an app before the keys.
  */
 export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak", "played", "play_dropped",
-  "voice_rms", "voice_peak", "loud_rms", "loud_peak", "pad_ec"] as const;
+  "voice_rms", "voice_peak", "loud_rms", "loud_peak", "pad_ec", "in_port", "route_changes"] as const;
 /** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
 export const MIC_EVERY_MS = 1000;
 

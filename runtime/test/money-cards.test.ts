@@ -472,6 +472,12 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe", kind_unknown: true })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(kiffMarks)], agreed, AGENT)).toBeUndefined();
+    // A Card that lowers a kind carries KIFF's kinds_said beside its lines: set aside on the Card, where KIFF writes it.
+    const said = (c: MoneyCard) => ({ ...kiffMarks(c), kinds_said: "create_refund: read" });
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(said)], agreed, AGENT)).toBeUndefined();
+    // On a grant, where KIFF never writes it, it's a term like any other, and refused.
+    const onGrant = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, kinds_said: "create_refund: read" })) }));
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...onGrant], agreed, AGENT)).toMatchObject({ action: "create_refund" });
     // Only the marks are set aside: a term beside them, an opening or a kind on the money grant, still differs.
     for (const term of [{ opens: [{ class: "money" }] }, { kind: "irreversible" }]) {
       const cards = built().map(kiffMarks).map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, ...term })) }));
