@@ -1,0 +1,62 @@
+{
+  "about": "Cases batch 16, a random Composio app (GitLab, drawn with Notion and Freshdesk from Composio's toolkit list): a real job with no recipe, asked in Spanish, every Friday afternoon the owner hears which GitLab merge requests have waited more than three days for a review. Coach asks tafs cloud's estimate in the owner's language and says its words as given, never a figure of its own, then asks for GitLab with one approval. Hand-written: the calls marked side agents are kiff/agents' own (planque asks planque for a connection, show the card the owner answers), never sent to tafs cloud, each with the answer agents serves; every other result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Cada viernes por la tarde, dime qué merge requests de GitLab llevan más de tres días esperando revisión.",
+      "text": "Lo preparo así: cada viernes por la tarde leeré las merge requests de GitLab y te diré cuáles llevan más de tres días esperando revisión.",
+      "calls": [
+        {
+          "tool": "taf_estimate",
+          "input": {
+            "lang": "es"
+          },
+          "result": {
+            "estimate": true,
+            "source": "none",
+            "words": "Aún no puedo saber cuántos créditos usará. Tras su primera semana, verás lo que usa de verdad.",
+            "say": "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Necesita GitLab para leer las merge requests. Aquí tienes la conexión para aprobar.",
+      "calls": [
+        {
+          "tool": "planque",
+          "side": "agents",
+          "input": {
+            "action": "request",
+            "entry": "connector:composio:gitlab",
+            "name": "stale-merge-requests",
+            "taf_name": "Revisiones pendientes del viernes"
+          },
+          "result": {
+            "id": "grt_b16gitlab",
+            "agent": "stale-merge-requests-friday-h4n9t2we",
+            "status": "pending"
+          }
+        },
+        {
+          "tool": "show",
+          "side": "agents",
+          "input": {
+            "type": "approval",
+            "id": "connect-gitlab",
+            "grant": "grt_b16gitlab"
+          },
+          "result": "approved"
+        }
+      ]
+    },
+    {
+      "text": "GitLab está conectado. Ahora preparo su Card: solo lectura de las merge requests y un mensaje cada viernes.",
+      "calls": []
+    }
+  ]
+}
