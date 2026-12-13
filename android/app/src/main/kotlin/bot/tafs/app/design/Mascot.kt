@@ -8,6 +8,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -181,9 +182,12 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
       try {
         coroutineScope {
           if (!played) launch {
-            val start = withFrameNanos { it }
+            // A state that moves while it lasts (plays == null) waits on frames as an infinite animation, so the app's idle
+            // checks (Compose's tests, the device's animation policy) never wait on it; Idle's breaths and Success's jump end.
+            suspend fun frame(): Long = if (plays == null) withInfiniteAnimationFrameNanos { it } else withFrameNanos { it }
+            val start = frame()
             while (true) {
-              val s = (withFrameNanos { it } - start) / 1e9
+              val s = (frame() - start) / 1e9
               if (plays != null && s >= plays) { seconds.doubleValue = 0.0; played = true; resting = true; break }
               seconds.doubleValue = s
             }
