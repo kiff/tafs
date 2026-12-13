@@ -150,6 +150,8 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   as Linux and Windows do; a read that only failed keeps reading. `ready` (with an https `url`): "Ready · {size}", "The
   download is kept for 24 hours. A new one replaces it.", **Save** and **Share**. `failed`, or `ready` with no usable link:
   "Your data couldn't be prepared. Try again." A status the app doesn't know reads as `none`, and the tap is offered again.
+  tafs cloud checks the link first: a `ready` whose link from kiff/agents isn't https, has no host, or carries a user or
+  password is answered `failed` (logged `data_export_link_refused`, with no link), so the apps' own check isn't the only one.
 - **Save and Share** read the status again first, for a fresh link (each lasts a minute), then stream the .zip to the app's
   cache (`exports/tafs-data-<day>.zip`, the day of tafs cloud's time for the tap in the phone's own time zone) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
