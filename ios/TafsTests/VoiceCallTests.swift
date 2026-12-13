@@ -148,6 +148,37 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
+    /// A tap before anything read Talk's state (the car opens the app, and its tap comes before any chat on the phone read
+    /// it) reads it first and calls, once: never a tap that does nothing. A read that fails starts nothing and leaves it unread.
+    func testATapBeforeTalksStateWasReadReadsItFirstAndCalls() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        XCTAssertNil(voice.read, "nothing read it yet")
+        await voice.talk(cloudID: "taf_1", name: "Day assistant", car: VoiceCar(unlocked: true))
+        XCTAssertNotNil(voice.read)
+        XCTAssertEqual(StubProtocol.sent.filter { $0.httpMethod == "GET" && $0.url?.path == "/v1/me/voice" }.count, 1, "read once")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == "/v1/tafs/taf_1/voice/session" }.count, 1, "and called")
+        // Unreadable: no call, and still unread, so the car says it didn't reach the server.
+        let off = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (503, "")
+        let unread = VoiceCalls(cloud: { off }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await unread.talk(cloudID: "taf_1", name: "Day assistant", car: VoiceCar(unlocked: true))
+        XCTAssertNil(unread.read)
+        XCTAssertNil(unread.call)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path.hasSuffix("/voice/session") == true })
+        // The car says why on every tap that didn't call.
+        let scene = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/CarPlay/CarScene.swift"), encoding: .utf8)
+        for line in ["guard let cloudID = model.cloudTaf(for: taf.id)?.id else { return say(Words.Car.cantTakeCalls) }",
+                     "if let error = model.voice.error { return say(error) }",
+                     "guard let read = model.voice.read else { return say(Words.Error.offline) }",
+                     "if !read.on { return say(Words.Car.talkOff) }",
+                     "if model.voice.asking != nil { say(Words.Car.allowVoiceFirst) }"] {
+            XCTAssertTrue(scene.contains(line), line)
+        }
+    }
+
     /// End reaches tafs cloud whatever the relay heard (`POST /v1/me/voice/end`), beside the relay's `hangup`, for a call this
     /// process holds. With none (a stale Live Activity after a relaunch), nothing is sent: tafs cloud's End names no call
     /// yet, so it could end the person's live call on another device. Its answer is read leniently: none ended is fine.

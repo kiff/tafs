@@ -106971,6 +106971,17 @@
         }
       }
     },
+    "car.allow_voice_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow voice on your phone first, then talk here."
+          }
+        }
+      }
+    },
     "car.approve_on_phone": {
       "extractionState": "manual",
       "localizations": {
@@ -107493,6 +107504,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "說話"
+          }
+        }
+      }
+    },
+    "car.cant_take_calls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This taf can't take calls yet."
           }
         }
       }
@@ -111438,6 +111460,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "用您自己的話請它停下或繼續。"
+          }
+        }
+      }
+    },
+    "car.talk_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Talk to your tafs is off. Turn it on in Account on your phone."
           }
         }
       }

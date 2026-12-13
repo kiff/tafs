@@ -93,6 +93,9 @@ final class VoiceCalls: ObservableObject {
     /// call, so the system's microphone prompt never comes before consent A (as Android's). `cloudID` is tafs cloud's id for
     /// the taf; Coach's chat has no Talk.
     func talk(cloudID: String, name: String, car: VoiceCar? = nil) async {
+        // Talk's state not read yet: the car can open the app, and tap, before any chat on the phone read it. Read it first,
+        // so a tap there isn't lost; a read that fails leaves `read` nil, and the caller says so.
+        if read == nil, !busy, call == nil { await load() }
         guard !busy, call == nil, let read, read.on else { return }
         self.car = car
         error = nil
