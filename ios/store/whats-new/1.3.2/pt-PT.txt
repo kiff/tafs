@@ -20,15 +20,7 @@ O QUE VÊ
 
 NOVIDADES DA 1.3.2
 • Fale com um taf: toque em Falar no chat dele e diga o que precisa, e ele responde em voz alta. A chamada inteira fica escrita no chat. A voz não pode aprovar, recusar nem pagar. As chamadas de voz vêm com um plano.
-• Minimize uma chamada: ela passa a ser uma barra sobre o chat do taf, com Desativar microfone e Terminar chamada. Sair do chat termina a chamada.
+• Minimize uma chamada: ela passa a ser uma barra no topo da app, sobre todos os ecrãs, com Desativar microfone e Terminar chamada. A chamada continua quando sai do chat ou da app, ou bloqueia o ecrã, até a terminar. No iOS 17 e posterior, o ecrã bloqueado mostra-a, com Desativar microfone e Terminar chamada.
+• Fale no carro: com o CarPlay no iOS 26.4 e posterior, toque num taf no ecrã do carro para falar com ele. As aprovações esperam até estacionar.
+• Aprove em Precisa de si e volta ao chat que o pediu, com quantas mais ainda precisam de si.
 • Transferir os meus dados diz porque é que uma transferência parou, não pôde ser guardada ou já não está guardada, e o que fazer a seguir.
-
-NOVIDADES DA 1.3
-• O Coach começa a conversa: diga-lhe logo a tarefa por palavras suas, e o que ele precisar pede-lhe depois numa só aprovação.
-• Transferir os meus dados: um toque em Conta, ou antes de Eliminar conta, prepara uma transferência das suas conversas, notas, aprovações e dispositivos, e do que a sua função lhe deixa ver dos seus tafs. Fica guardada 24 horas.
-• Os itens de um taf mostram primeiro o que contêm. Toque num para o abrir por inteiro.
-• Um passo que não foi feito diz porquê.
-• A linha de cada taf mostra o que está a fazer: a trabalhar, à sua espera ou em repouso.
-• Num chat, as datas e horas que um taf indica seguem o fuso horário do seu dispositivo.
-• Um taf sem app que só guarda itens pode ser aprovado.
-• As linhas em árabe, hebraico e urdu que começam por uma palavra latina leem-se agora da direita para a esquerda.

@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@31", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@85", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@31", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@86", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -307,7 +307,7 @@ describe("Coach's core", () => {
 
   // 11 Dec (the Android emulator's browser taf): a read-only taf's Card carried the item Cards, though the rules the person
   // agreed listed only pages. The item Cards go only on a draft whose agreed rules keep something, and those rules name
-  // them; a taf whose rules keep nothing gets none (draft-the-card@85).
+  // them; a taf whose rules keep nothing gets none (draft-the-card@86).
   it("gives the item Cards only to a taf whose agreed rules keep something, named in its rules", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain('and only for a taf whose agreed rules keep something (a result), in one rule: "Keeps what it makes as items, up to 500 a day". Once agreed,');
@@ -328,18 +328,21 @@ describe("Coach's core", () => {
   // Eval 47828991686 (desk, replay-intros held): Coach wrote a 4-rule rules notice on one line; kiff/agents' show refused it
   // ("a row for each rule, one rule a line: 4 rules, 1 rows") and Coach sent the confirm under a notice never shown.
   // Eval 48394161836 (desk alone, 9 Dec): the same refusal again, so the rule is shown by example, a read's rule counted.
-  it("writes a rules notice's text one rule a line, and shows a refused one again before its confirm", () => {
+  // Eval phase 2, 13 Dec: three rounds running, Coach wrote four rules on one row. Each rule now carries its own line, and
+  // kiff/agents' show writes the notice's rows from them (tool/show/kept.go ruleRows), so the rows never rest on line breaks.
+  it("gives each rule its own line for show to write the notice from, and shows a refused one again before its confirm", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain(`one rule a line, each on its own line (a line break between rules, as many lines as rules, a read's rule its own line too: refunds with two reads is 3 rules, so 3 lines, "Up to 10 refunds a day, €50 each\\nReads orders: KIFF adds it\\nReads customers: KIFF adds it", never one line or a lead-in over them); show refused: show it again fixed, and its confirm only after`);
+    expect(body).toContain(`every rule has its line, a read's rule too (refunds with two reads is 3 rules, 3 lines: "Up to 10 refunds a day, €50 each", "Reads orders: KIFF adds it", "Reads customers: KIFF adds it"); the notice itself sends no text, lines or lang: show writes its text from the rules' lines, one a row; show refused: show it again fixed, and its confirm only after`)
+    expect(body).not.toContain("never lines or lang, and states");;
   });
 
   // kiff/agents' show counts a notice's rows against its rules (tool/show/kept.go rowEachRule): the skill's own example has
   // as many rows as the rules it names, counted the same way, so the example never teaches a notice show would refuse.
   it("shows the rules notice by an example show would take: as many rows as rules, a read's own row too", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    const m = /is (\d+) rules, so \1 lines, "([^"]+)"/.exec(body);
+    const m = /is (\d+) rules, \1 lines: ((?:"[^"]+"(?:, )?)+)\)/.exec(body);
     expect(m).not.toBeNull();
-    const rows = m![2]!.split("\\n").filter((r) => r.trim() !== "");
+    const rows = [...m![2]!.matchAll(/"([^"]+)"/g)].map((r) => r[1]!);
     expect(rows).toHaveLength(Number(m![1]));
     expect(rows.filter((r) => r.startsWith("Reads "))).toHaveLength(2);
   });
@@ -400,7 +403,7 @@ describe("Coach's core", () => {
   // The owner's setup showed a failed step. The notice's text is always written out (draft-the-card@40).
   it("writes the rules notice's text out in full, never an empty notice", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("its text is the notice, always written out, never empty, never lines or lang");
+    expect(body).toContain("each rule's line is its row of the notice, always written out, never empty");
     expect(body).not.toContain("its text is the notice, never lines or lang;");
   });
 
@@ -409,7 +412,7 @@ describe("Coach's core", () => {
   // tafs cloud refuses one whose words leave a figure out (rules_unsaid).
   it("says every limit the Card will hold in the rules notice's words, each figure in digits", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain('never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"), one rule a line');
+    expect(body).toContain('and states every limit that rule\'s Card will hold, in digits ("10 a day", "1 per order"); every rule has its line');
   });
 
   // A door from another application (the-dial@7 on): Coach drafts it with taf_door_api, asks only what's missing, refuses a
@@ -535,7 +538,7 @@ describe("Coach's core", () => {
     // 30 Nov, a test purchase: the rules named the pay but not "Open a page", a write the draft covered, so tafs cloud
     // refused the draft (rules_missing). Every write the draft covers has its rule, a browser's page tools too; a taf with
     // no tools has rules: [], which its confirm agrees to (draft-the-card@62).
-    expect(body).toContain(`with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only the owner's figures, as on the Card (no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"), one rule a line, each on its own line (a line break between rules, as many lines as rules, a read's rule its own line too: refunds with two reads is 3 rules, so 3 lines, "Up to 10 refunds a day, €50 each\\nReads orders: KIFF adds it\\nReads customers: KIFF adds it", never one line or a lead-in over them); show refused: show it again fixed, and its confirm only after; then a confirm with agrees: its id`);
+    expect(body).toContain(`with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only the owner's figures, as on the Card (no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; each rule's line is its row of the notice, always written out, never empty, in the owner's language, and states every limit that rule's Card will hold, in digits ("10 a day", "1 per order"); every rule has its line, a read's rule too (refunds with two reads is 3 rules, 3 lines: "Up to 10 refunds a day, €50 each", "Reads orders: KIFF adds it", "Reads customers: KIFF adds it"); the notice itself sends no text, lines or lang: show writes its text from the rules' lines, one a row; show refused: show it again fixed, and its confirm only after; then a confirm with agrees: its id`);
     expect(body).toContain("never another rule as an option: ask it as its own question first, and put the answer in the rules.");
     // The Card follows the rule's over, and the line says it, so words, rule and Card agree (19 Nov, a Pipedrive check:
     // a read's line said nothing past its count, its rule asked, and the first Card refused) (draft-the-card@39).
@@ -851,7 +854,7 @@ describe("Coach's core", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(card).toContain("one short line per rule, and where it's kept if not on the Card: \"the connection keeps it\", \"KIFF adds it\", \"in its instructions\")");
     // A notice sent with lines on a definition without kept_words was refused, unshown, and its Agree never made (draft-the-card@39).
-    expect(card).toContain("its text is the notice, always written out, never empty, never lines or lang");
+    expect(card).toContain("each rule's line is its row of the notice, always written out, never empty");
     // Evals 44005248914 and 44023858161, Replay: a column-only line without where it's kept, once in three runs,
     // while the clause sat inside a parenthetical. It's a sentence of its own.
     expect(card).toContain("A rule that keeps a write to one column ends \"(that column is in its instructions)\", unless the request fixes that column: never the column alone.");
@@ -1050,7 +1053,7 @@ describe("Coach's core", () => {
   // A rule's title names the tool or what's counted (kiff/agents tool/show ruleWords), and disclose is the taf's.
   it("a rule's title carries no figure, and disclose goes in the result's taf, never on a card (draft-the-card@68)", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("(no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice");
+    expect(body).toContain("(no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; each rule's line is its row of the notice");
     expect(body).toContain("goes in the result's taf (never a card) as disclose:");
   });
 
@@ -1251,17 +1254,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@86", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@86", "improve-a-taf@11", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "the-tafs@4", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@86", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "the-tafs@4", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@86", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@31", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@85", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@31", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@86", "halting@2", "improve-a-taf@11", "name-the-tools@24", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

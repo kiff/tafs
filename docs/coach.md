@@ -525,7 +525,9 @@ things (`runtime/src/cloud/approval.ts`):
   (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
   in a message (409 `rules_blank`), when the notice isn't in the conversation, when its text has
   fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
-  isn't drawn), or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
+  isn't drawn; from `draft-the-card@86` each rule carries its own `line`, and kiff/agents' `show`
+  writes the notice's text from them, one a row, so the rows never rest on Coach's line breaks),
+  or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
   connection's approval shown, or a connection asked of planque), where it lists nothing the taf
   may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
   tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The `confirm` that agrees to them

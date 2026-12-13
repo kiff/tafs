@@ -73,6 +73,8 @@ final class VoiceCallTests: XCTestCase {
         var counts = VoiceRelay.MicCounts()
         func micCounts() -> VoiceRelay.MicCounts { counts }
         var echoUnguarded = false
+        var cues: [VoiceCue] = []
+        func cue(_ cue: VoiceCue) { cues.append(cue) }
     }
 
     private var start: VoiceStart {
@@ -297,6 +299,79 @@ final class VoiceCallTests: XCTestCase {
         clock = clock.addingTimeInterval(0.31)
         session.recorded(pcm)
         XCTAssertEqual(dialer.line.frames.last, pcm, "raw: after a flush, heard once the tail is over")
+    }
+
+    /// The call's own sounds, as the voice test page's: the tone each time the relay turns to listening, the taps while the
+    /// taf works, stopped at the voice's first frame. On the raw microphone there are no taps, and the tone counts toward
+    /// the echo's silence.
+    func testTheCallsSoundsFollowItsState() throws {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        var clock = Date(timeIntervalSince1970: 1_000)
+        session.now = { clock }
+        session.open()
+        session.lineOpened()
+        func state(_ s: String) { session.lineText(#"{"type":"state","state":""# + s + #""}"#) }
+        state("listening")
+        XCTAssertEqual(sound.cues, [.listening])
+        state("listening")
+        XCTAssertEqual(sound.cues, [.listening], "once per turn to listening")
+        state("working")
+        XCTAssertEqual(sound.cues.last, .working(true), "the taps while the taf works")
+        state("working")
+        XCTAssertEqual(sound.cues.count, 2, "the taps go on: nothing new")
+        session.lineAudio(Data(count: 960))
+        XCTAssertEqual(sound.cues.last, .working(false), "stopped at the voice's first frame")
+        state("speaking")
+        state("listening")
+        XCTAssertEqual(sound.cues, [.listening, .working(true), .working(false), .listening])
+        // The raw microphone: no taps, and the tone goes as silence with its tail.
+        sound.echoUnguarded = true
+        state("working")
+        XCTAssertEqual(sound.cues.count, 4, "no taps the microphone would hear")
+        clock = clock.addingTimeInterval(5)
+        state("listening")
+        XCTAssertEqual(sound.cues.last, .listening)
+        let pcm = Data((0..<960).map { UInt8($0 % 251) })
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, Data(count: 960), "raw: the tone counts as voice")
+        clock = clock.addingTimeInterval(VoiceCues.listeningSeconds + VoiceSession.echoTail + 0.01)
+        session.recorded(pcm)
+        XCTAssertEqual(dialer.line.frames.last, pcm, "raw: heard once the tone and its tail are over")
+    }
+
+    /// The cues are the test page's numbers: the tone 160 ms from nothing, at most 0.12, then
+    /// quiet; the taps 1.6 s, the same every time, soft, with quiet between them.
+    func testTheCuesAreTheTestPagesSounds() {
+        let rate = VoiceRelay.sampleRate
+        let tone = VoiceCues.listening(rate: rate)
+        XCTAssertEqual(tone.count, 4_320, "160 ms of tone and 20 ms of quiet at 24 kHz")
+        let peak = tone.map(abs).max() ?? 0
+        XCTAssertGreaterThan(peak, 0.1)
+        XCTAssertLessThanOrEqual(peak, 0.12)
+        XCTAssertLessThan(abs(tone[0]), 0.001, "it starts from nothing")
+        XCTAssertTrue(tone[3_840...].allSatisfy { $0 == 0 }, "quiet after 160 ms")
+        let taps = VoiceCues.working(rate: rate)
+        XCTAssertEqual(taps.count, 38_400, "1.6 s, looped")
+        XCTAssertEqual(taps, VoiceCues.working(rate: rate), "the same taps every time")
+        let tapPeak = taps.map(abs).max() ?? 0
+        XCTAssertGreaterThan(tapPeak, 0.005)
+        XCTAssertLessThan(tapPeak, 0.1, "soft")
+        let gap = taps[2_400..<3_840].map(abs).max() ?? 1
+        XCTAssertLessThan(gap, tapPeak / 20, "quiet between the taps at 0 and 0.17 s")
+    }
+
+    /// On an iPad, the `mic` message says why its echo-cancelled input wasn't taken, as a whole number (`pad_ec`), since the
+    /// relay keeps only numbers. Off an iPad the key isn't sent at all.
+    func testTheMicMessageSaysWhyAnIPadIsntOnItsEchoCancelledInput() throws {
+        func read(_ c: VoiceRelay.MicCounts) throws -> [String: Any] {
+            try XCTUnwrap(JSONSerialization.jsonObject(with: Data(VoiceRelay.mic(c).utf8)) as? [String: Any])
+        }
+        for code in 0...3 {
+            XCTAssertEqual(try read(VoiceRelay.MicCounts(padEC: code))["pad_ec"] as? Int, code)
+        }
+        XCTAssertNil(try read(VoiceRelay.MicCounts())["pad_ec"], "off an iPad: no key")
+        XCTAssertEqual(try read(VoiceRelay.MicCounts(padEC: -4))["pad_ec"] as? Int, 0, "a whole number from 0, as every count")
     }
 
     /// `mic.peak` is what went to the relay: a muted call's loud microphone never shows in it (as Android's).
@@ -923,10 +998,11 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(audio?.contains("setCategory(.playAndRecord, mode: .videoChat, options: [.defaultToSpeaker, .allowBluetooth])") == true)
         // The iPad only, from iPadOS 18.2: the plain mode with the system's echo-cancelled input, so the voice is heard at every
         // volume step; voice processing stays for every other device, and for an iPad whose route can't cancel the echo.
-        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return false }") == true)
-        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return false }") == true)
+        XCTAssertTrue(audio?.contains("guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }") == true)
+        XCTAssertTrue(audio?.contains("guard session.isEchoCancelledInputAvailable else { return 2 }") == true)
         XCTAssertTrue(audio?.contains("try session.setPrefersEchoCancelledInput(true)") == true)
-        XCTAssertTrue(audio?.contains("echoCancelled = Self.echoCancelledOnPad(session)") == true)
+        XCTAssertTrue(audio?.contains("padEC = Self.padEchoCancel(session)") == true)
+        XCTAssertTrue(audio?.contains("echoCancelled = padEC == 0") == true)
         // The relay's logs tell the iPad's path (2), voice processing given up for the raw microphone (3), and plain (0).
         XCTAssertTrue(audio?.contains("processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)),") == true)
         // Given up, the voice-call mode goes with it, so the voice plays on the media volume.

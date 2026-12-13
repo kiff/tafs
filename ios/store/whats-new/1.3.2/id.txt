@@ -20,15 +20,7 @@ YANG ANDA LIHAT
 
 BARU DI 1.3.2
 • Bicara dengan taf: ketuk Bicara di chat-nya dan sampaikan yang Anda perlukan, lalu taf menjawab dengan suara. Seluruh panggilan ditulis di chat. Suara tidak bisa menyetujui, menolak, atau membayar. Panggilan suara tersedia dengan paket langganan.
-• Perkecil panggilan: panggilan menjadi bilah di atas chat taf, dengan Bisukan dan Akhiri panggilan. Keluar dari chat mengakhiri panggilan.
+• Perkecil panggilan: panggilan menjadi bilah di bagian atas aplikasi, di atas setiap layar, dengan Bisukan dan Akhiri panggilan. Panggilan tetap berjalan saat Anda keluar dari chat atau aplikasi, atau mengunci layar, sampai Anda mengakhirinya. Di iOS 17 dan yang lebih baru, layar kunci menampilkannya, dengan Bisukan dan Akhiri panggilan.
+• Bicara di mobil: dengan CarPlay di iOS 26.4 dan yang lebih baru, ketuk taf di layar mobil Anda untuk berbicara dengannya. Persetujuan menunggu sampai mobil diparkir.
+• Setujui di Menunggu Anda, dan Anda kembali ke chat yang meminta, beserta jumlah yang masih menunggu Anda.
 • Unduh data saya memberi tahu mengapa unduhan berhenti, tidak dapat disimpan, atau tidak disimpan lagi, dan apa yang perlu dilakukan.
-
-BARU DI 1.3
-• Coach memulai percakapan: sampaikan tugasnya dengan kata-kata Anda sendiri sejak awal, dan yang dibutuhkannya akan diminta nanti dalam satu persetujuan.
-• Unduh data saya: satu ketukan di Akun, atau sebelum Hapus akun, menyiapkan unduhan chat, catatan, persetujuan, dan perangkat Anda, serta apa yang boleh Anda lihat dari tafs Anda menurut peran Anda. Unduhan disimpan 24 jam.
-• Item taf menampilkan isinya lebih dulu. Ketuk salah satunya untuk membuka seluruh item.
-• Langkah yang tidak dijalankan menyebutkan alasannya.
-• Baris setiap taf menunjukkan apa yang sedang dikerjakannya: bekerja, menunggu Anda, atau diam.
-• Di chat, tanggal dan waktu yang diberikan taf mengikuti zona waktu perangkat Anda.
-• Taf tanpa aplikasi yang hanya menyimpan item dapat disetujui.
-• Baris bahasa Arab, Ibrani, dan Urdu yang diawali kata Latin kini dibaca dari kanan ke kiri.

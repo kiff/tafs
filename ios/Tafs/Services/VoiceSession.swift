@@ -51,11 +51,71 @@ protocol VoiceAudio: AnyObject {
     /// microphone took over (`processed` 3). The voice from the loudspeaker then reaches it, so the session sends silence
     /// while the voice plays (`VoiceSession.recorded`).
     var echoUnguarded: Bool { get }
+    /// The call's own sounds, beside the taf's voice and never sent up the microphone (`VoiceCue`).
+    func cue(_ cue: VoiceCue)
 }
 
 extension VoiceAudio {
     func micCounts() -> VoiceRelay.MicCounts { VoiceRelay.MicCounts() }
     var echoUnguarded: Bool { false }
+    func cue(_ cue: VoiceCue) {}
+}
+
+/// The call's own sounds, as the voice test page made them, which the owner heard there: a short rising tone when the call starts listening, and soft, uneven taps
+/// while the taf works, which stop before the voice's first word.
+enum VoiceCue: Equatable {
+    case listening
+    case working(Bool)
+}
+
+/// The cues' sound, made in code from the test page's numbers, so no sound file ships: samples from -1 to 1 at `rate`.
+enum VoiceCues {
+    /// 440 Hz rising to 880 Hz over 160 ms, up to 0.12 in 8 ms and back down by its end, then 20 ms of quiet.
+    static let listeningSeconds = 0.18
+    static func listening(rate: Double) -> [Float] {
+        let length = 0.16, rise = 0.008, top = 0.12, floor = 0.0001
+        let count = Int((listeningSeconds * rate).rounded())
+        return (0..<count).map { i -> Float in
+            let t = Double(i) / rate
+            guard t < length else { return 0 }
+            // An exponential sweep, as Web Audio's exponentialRampToValueAtTime: its phase is the frequency's integral.
+            let phase = 2 * Double.pi * 440 * length / log(2) * (pow(2, t / length) - 1)
+            let gain = t < rise ? floor * pow(top / floor, t / rise) : top * pow(floor / top, (t - rise) / (length - rise))
+            return Float(sin(phase) * gain)
+        }
+    }
+
+    /// About 1.6 s of eight soft taps (18 ms of noise each, dying in 4 ms) through a 2.4 kHz band-pass, at 0.05, looped.
+    static let workingSeconds = 1.6
+    static let tapsAt: [Double] = [0.0, 0.17, 0.29, 0.52, 0.66, 0.9, 1.02, 1.31]
+    static func working(rate: Double) -> [Float] {
+        let count = Int((workingSeconds * rate).rounded())
+        var raw = [Double](repeating: 0, count: count)
+        var seed: UInt64 = 0x7AF5_C0DE // the same taps every time
+        func noise() -> Double {
+            seed &+= 0x9E37_79B9_7F4A_7C15
+            var z = seed
+            z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+            z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+            return Double(z ^ (z >> 31)) / Double(UInt64.max) * 2 - 1
+        }
+        for at in tapsAt {
+            let start = Int((at * rate).rounded())
+            for i in 0..<Int(rate * 0.018) where start + i < count {
+                raw[start + i] += noise() * exp(-Double(i) / (rate * 0.004))
+            }
+        }
+        // Web Audio's band-pass (Q 1, the peak at 0 dB): the biquad of the Audio EQ Cookbook.
+        let w = 2 * Double.pi * 2400 / rate, alpha = sin(w) / 2
+        let a0 = 1 + alpha
+        let b0 = alpha / a0, b2 = -alpha / a0, a1 = -2 * cos(w) / a0, a2 = (1 - alpha) / a0
+        var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
+        return raw.map { x in
+            let y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2
+            x2 = x1; x1 = x; y2 = y1; y1 = y
+            return Float(y * 0.05)
+        }
+    }
 }
 
 /// URLSession's WebSocket, and only that: the platform's TLS as it is (no trust override or pinning of our own), its own
@@ -315,6 +375,7 @@ final class VoiceSession: VoiceLineListener {
         // A type this build doesn't know yet (a message the relay added later) is read and left alone, never a hang-up;
         // a text that isn't the contract's at all still ends the call.
         guard let event = VoiceRelay.read(message) else { return VoiceRelay.isNewType(message) ? () : end() }
+        if case .state(let next, _) = event { cues(from: state.state, to: next) }
         if event == .flush {
             audio.flush()
             playsUntil = min(playsUntil, now())
@@ -330,8 +391,31 @@ final class VoiceSession: VoiceLineListener {
             unplayable += 1
             return
         }
+        // The taps stop before the voice's first word.
+        working(false)
         audio.play(pcm)
         playsUntil = max(playsUntil, now()).addingTimeInterval(Double(pcm.count / 2) / Double(VoiceRelay.sampleRate))
+    }
+
+    /// The call's sounds as its state changes (`VoiceCue`): the tone each time it turns to listening, the taps while the
+    /// taf works. On a microphone with no echo cancelling there are no taps, which it would hear through the whole wait,
+    /// and the tone counts as voice for the echo's silence.
+    private func cues(from old: String, to next: String) {
+        if next == "listening", old != "listening" {
+            audio.cue(.listening)
+            if audio.echoUnguarded {
+                playsUntil = max(playsUntil, now()).addingTimeInterval(VoiceCues.listeningSeconds)
+            }
+        }
+        working(next == "working" && !audio.echoUnguarded)
+    }
+
+    /// Whether the taps are on: changed only when it changes.
+    private(set) var tapping = false
+    private func working(_ on: Bool) {
+        guard on != tapping else { return }
+        tapping = on
+        audio.cue(.working(on))
     }
 
     /// The relay's frames this call couldn't play, counted beside the speaker's own (`play_dropped`).
@@ -480,6 +564,8 @@ final class VoiceSendCounts: @unchecked Sendable {
 final class PhoneVoiceAudio: VoiceAudio {
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
+    /// The call's own sounds (`VoiceCue`), beside the voice: never through its loudness, never up the microphone.
+    private let cuePlayer = AVAudioPlayerNode()
     /// What the relay sends and takes: 16-bit integers, mono, 24 kHz, interleaved.
     private let wire = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: VoiceRelay.sampleRate, channels: 1, interleaved: true)!
     /// What the player plays: the same rate, as floats, which the mixer takes.
@@ -494,7 +580,8 @@ final class PhoneVoiceAudio: VoiceAudio {
         return VoiceRelay.MicCounts(buffers: c.buffers, converted: c.converted, failed: c.failed, bytes: c.bytes,
                                     channels: c.channels, rate: c.rate, processed: processed ? 1 : (echoCancelled ? 2 : (fellBack ? 3 : 0)), peak: counts.peak,
                                     played: played, playDropped: unplayed, voiceRMS: loudness.voiceRMS,
-                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak)
+                                    voicePeak: loudness.voicePeak, loudRMS: loudness.loudRMS, loudPeak: loudness.loudPeak,
+                                    padEC: padEC)
     }
 
     /// Whether the microphone may be used, asking the person the first time.
@@ -530,22 +617,30 @@ final class PhoneVoiceAudio: VoiceAudio {
     /// keeps the loudspeaker's echo out of the microphone without voice processing's quieter output. False, with nothing
     /// asked of the system, anywhere else (the iPhone, the Mac, an older iPad, or a route where the system can't cancel the
     /// echo), and the call takes voice processing as before.
-    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool {
+    static func echoCancelledOnPad(_ session: AVAudioSession) -> Bool { padEchoCancel(session) == 0 }
+
+    /// The same, saying why not (the `mic` message's `pad_ec`): nil off an iPad, 0 taken, 1 an iPadOS before 18.2, 2 not
+    /// available on this iPad and route, 3 the session refused it. The owner's iPad took the raw microphone (`processed` 3)
+    /// on 13 Dec, and nothing said which of these kept it off the echo-cancelled input.
+    static func padEchoCancel(_ session: AVAudioSession) -> Int? {
         #if os(iOS) && !targetEnvironment(macCatalyst)
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
-        guard #available(iOS 18.2, *) else { return false }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }
+        guard #available(iOS 18.2, *) else { return 1 }
         do {
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
-            guard session.isEchoCancelledInputAvailable else { return false }
+            guard session.isEchoCancelledInputAvailable else { return 2 }
             try session.setPrefersEchoCancelledInput(true)
-            return true
+            return 0
         } catch {
-            return false
+            return 3
         }
         #else
-        return false
+        return nil
         #endif
     }
+
+    /// Why this call's iPad isn't on its echo-cancelled input, as `padEchoCancel` said at the start; nil off an iPad.
+    private(set) var padEC: Int?
 
     func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool {
         guard AVAudioSession.sharedInstance().recordPermission == .granted else { return false }
@@ -558,7 +653,8 @@ final class PhoneVoiceAudio: VoiceAudio {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [])
             processed = false
             #else
-            echoCancelled = Self.echoCancelledOnPad(session)
+            padEC = Self.padEchoCancel(session)
+            echoCancelled = padEC == 0
             if echoCancelled {
                 // The iPad: the system's echo-cancelled input in the plain mode, so the voice plays on the media volume, heard
                 // at every step. Voice processing's own output was heard on the owner's iPad only from step 11 of 16, with the
@@ -578,6 +674,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             if UIDevice.current.userInterfaceIdiom == .pad { loudness.aim = VoiceLoudness.padTarget }
             #endif
             engine.attach(player)
+            engine.attach(cuePlayer)
             guard capture(processed: processed) else {
                 stop()
                 return false
@@ -586,6 +683,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             engine.prepare()
             try engine.start()
             player.play()
+            cuePlayer.play()
             watchForNothing()
             watchInterruptions()
             return true
@@ -612,6 +710,7 @@ final class PhoneVoiceAudio: VoiceAudio {
         let output = engine.outputNode.inputFormat(forBus: 0)
         engine.connect(engine.mainMixerNode, to: engine.outputNode, format: output.channelCount > 0 ? output : nil)
         engine.connect(player, to: engine.mainMixerNode, format: playFormat)
+        engine.connect(cuePlayer, to: engine.mainMixerNode, format: playFormat)
         let inFormat = input.outputFormat(forBus: 0)
         counts.input(channels: Int(inFormat.channelCount), rate: inFormat.sampleRate)
         guard inFormat.sampleRate > 0, inFormat.channelCount > 0, let converter = Self.micConverter(from: inFormat, to: wire),
@@ -653,7 +752,34 @@ final class PhoneVoiceAudio: VoiceAudio {
             self.engine.prepare()
             do { try self.engine.start() } catch { return self.stop() }
             self.player.play()
+            // The raw microphone would hear the taps: any still scheduled are dropped (the session plays none from now on).
+            self.cuePlayer.stop()
+            self.cuePlayer.play()
         }
+    }
+
+    func cue(_ cue: VoiceCue) {
+        guard running else { return }
+        switch cue {
+        case .listening:
+            guard let buffer = Self.buffer(VoiceCues.listening(rate: VoiceRelay.sampleRate), format: playFormat) else { return }
+            cuePlayer.scheduleBuffer(buffer, completionHandler: nil)
+        case .working(true):
+            guard let buffer = Self.buffer(VoiceCues.working(rate: VoiceRelay.sampleRate), format: playFormat) else { return }
+            cuePlayer.scheduleBuffer(buffer, at: nil, options: [.loops, .interrupts], completionHandler: nil)
+        case .working(false):
+            // Drops the loop (and a tone still playing), then ready for the next.
+            cuePlayer.stop()
+        }
+        if !cuePlayer.isPlaying { cuePlayer.play() }
+    }
+
+    nonisolated static func buffer(_ samples: [Float], format: AVAudioFormat) -> AVAudioPCMBuffer? {
+        guard !samples.isEmpty, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+              let out = buffer.floatChannelData else { return nil }
+        for (i, s) in samples.enumerated() { out[0][i] = s }
+        buffer.frameLength = AVAudioFrameCount(samples.count)
+        return buffer
     }
 
     /// The taf's sound this call was given and scheduled to play; logged once when it stops.
@@ -708,6 +834,7 @@ final class PhoneVoiceAudio: VoiceAudio {
             do { try engine.start() } catch { return stop() }
         }
         if !player.isPlaying { player.play() }
+        if !cuePlayer.isPlaying { cuePlayer.play() }
         Self.log.notice("voice_resumed=\(self.engine.isRunning, privacy: .public)")
     }
 
@@ -726,6 +853,7 @@ final class PhoneVoiceAudio: VoiceAudio {
         }
         running = false
         player.stop()
+        cuePlayer.stop()
         if engine.isRunning { engine.stop() }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
