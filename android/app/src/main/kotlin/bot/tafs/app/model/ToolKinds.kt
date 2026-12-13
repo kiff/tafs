@@ -1,0 +1,88 @@
+package bot.tafs.app.model
+
+import bot.tafs.app.kiff.DraftCard
+
+/** A tool's kind as KIFF ranks them (kiff/cloud mandate/kind.go), least strict first. */
+enum class ToolKind(val wire: String) {
+  read("read"), write("write"), irreversible("irreversible"), delete("delete"), money("money");
+
+  companion object {
+    fun of(wire: String?): ToolKind? = entries.firstOrNull { it.wire == wire }
+  }
+}
+
+/**
+ * One tool of a drafted Card, by the kind it signs (design/coach-tool-kinds.md §2): the grant's own kind, else the tool's class;
+ * how sure KIFF is of it; and the kinds the person may pick, from KIFF's `kind_floor` up. As the iPhone's `ToolKindRow`.
+ */
+data class ToolKindRow(
+  val action: String,
+  val title: String,
+  val kind: ToolKind,
+  val toolClass: ToolKind,
+  val sureness: Sureness,
+  val choices: List<ToolKind>,
+) {
+  /**
+   * Known only when KIFF says review covers the tool (`kind_known`); guessed when its floor is below its class (KIFF guessed from
+   * the name and lets the person lower it); else unmarked: a floor at the class alone doesn't say anything was reviewed.
+   */
+  enum class Sureness { known, guessed, unmarked }
+}
+
+/**
+ * What a taf may do, by kind: each tool of the drafted Cards, grouped. Never worked out from names here: KIFF serves the class and
+ * the floor, and checks them again at issue and on every call. As the iPhone's `ToolKinds`.
+ */
+object ToolKinds {
+  /** Every grant KIFF shows a class for, in the drafted Cards' order, each action once. A grant with no class isn't drawn. */
+  fun rows(cards: List<DraftCard>): List<ToolKindRow> {
+    val seen = mutableSetOf<String>()
+    val rows = mutableListOf<ToolKindRow>()
+    for (card in cards) for (g in card.grants.orEmpty()) {
+      val cls = ToolKind.of(g.toolClass) ?: continue
+      if (!seen.add(g.action)) continue
+      val kind = ToolKind.of(g.kind) ?: cls
+      val floor = ToolKind.of(g.kindFloor) ?: cls
+      val sureness = when {
+        g.kindKnown -> ToolKindRow.Sureness.known
+        floor < cls -> ToolKindRow.Sureness.guessed
+        else -> ToolKindRow.Sureness.unmarked
+      }
+      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls))
+    }
+    return rows
+  }
+
+  /**
+   * From the floor up to delete; money stays money. A read floor (a tool KIFF doesn't know that its app marks read-only) offers
+   * "it only reads" or the tool's own class and stricter, never a change in between: KIFF refuses `write` there (`kindBelowFloor`).
+   */
+  fun choices(floor: ToolKind, toolClass: ToolKind): List<ToolKind> = when {
+    toolClass == ToolKind.money || floor == ToolKind.money -> listOf(ToolKind.money)
+    floor == ToolKind.read && toolClass > ToolKind.read -> listOf(ToolKind.read) + ToolKind.entries.filter { it >= toolClass && it <= ToolKind.delete }
+    else -> ToolKind.entries.filter { it >= floor && it <= ToolKind.delete }
+  }
+
+  /** The rows by kind, reads first and money last, each kind once, only those with rows. */
+  fun groups(rows: List<ToolKindRow>): List<Pair<ToolKind, List<ToolKindRow>>> =
+    ToolKind.entries.mapNotNull { k -> rows.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { k to it } }
+
+  /** A kind's name on the screen. */
+  fun name(kind: ToolKind): String = when (kind) {
+    ToolKind.read -> Words.MayDo.Kind.read
+    ToolKind.write -> Words.MayDo.Kind.change
+    ToolKind.irreversible -> Words.MayDo.Kind.irreversible
+    ToolKind.delete -> Words.MayDo.Kind.delete
+    ToolKind.money -> Words.MayDo.Category.money
+  }
+
+  /** How a kind runs, as the Card's rules have it. */
+  fun rule(kind: ToolKind): String = when (kind) {
+    ToolKind.read -> Words.MayDo.Kind.readRule
+    ToolKind.write -> Words.MayDo.Kind.changeRule
+    ToolKind.irreversible -> Words.MayDo.Kind.asksEach
+    ToolKind.delete -> Words.MayDo.Kind.closed
+    ToolKind.money -> Words.MayDo.Kind.asksAlways
+  }
+}

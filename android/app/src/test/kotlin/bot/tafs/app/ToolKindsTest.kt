@@ -1,0 +1,69 @@
+package bot.tafs.app
+
+import bot.tafs.app.kiff.DraftCard
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.model.ToolKind
+import bot.tafs.app.model.ToolKindRow
+import bot.tafs.app.model.ToolKinds
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * What this taf may do, by kind (design/coach-tool-kinds.md §2), from KIFF's drafted grants (`tool_class`, `kind`, `kind_floor`,
+ * `kind_known`, read leniently), as the iPhone's `ToolKinds`: nothing worked out from a tool's name.
+ */
+class ToolKindsTest {
+  private fun cards(grants: String) = KiffClient.json.decodeFromString<List<DraftCard>>("""[{"grants":[$grants]}]""")
+
+  @Test fun rowsComeFromKiffsClassesInTheCardsOrder() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"stripe_list_charges","title":"Look up payments","tool_class":"read","kind_known":true},""" +
+        """{"action":"gmail_add_label","title":"Add a label","tool_class":"delete","kind_floor":"irreversible"},""" +
+        """{"action":"stripe_api_details","tool_class":"irreversible","kind_floor":"read"},""" +
+        """{"action":"stripe_create_refund","title":"Refund a payment","tool_class":"money"},""" +
+        """{"action":"no_class_here","title":"Not drawn"}""",
+    ))
+    assertEquals(listOf("stripe_list_charges", "gmail_add_label", "stripe_api_details", "stripe_create_refund"), rows.map { it.action })
+    assertEquals(ToolKindRow.Sureness.known, rows[0].sureness)
+    assertEquals(ToolKindRow.Sureness.guessed, rows[1].sureness)
+    assertEquals("on a read floor: it only reads, or its class and stricter, never a change", listOf(ToolKind.read, ToolKind.irreversible, ToolKind.delete), rows[2].choices)
+    assertEquals("the action names it when KIFF sends no title", "stripe_api_details", rows[2].title)
+    assertEquals("money stays money", listOf(ToolKind.money), rows[3].choices)
+    assertEquals(ToolKindRow.Sureness.unmarked, rows[3].sureness)
+  }
+
+  @Test fun aGrantsOwnKindWinsAndTheGroupsGoReadsFirstMoneyLast() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"refund","tool_class":"money"},{"action":"label","tool_class":"delete","kind":"write","kind_floor":"write"},{"action":"read","tool_class":"read"}""",
+    ))
+    assertEquals(ToolKind.write, rows.single { it.action == "label" }.kind)
+    assertEquals(listOf(ToolKind.read, ToolKind.write, ToolKind.money), ToolKinds.groups(rows).map { it.first })
+  }
+
+  @Test fun eachActionOnceAndOddShapesAreNone() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"a","tool_class":"write"},{"action":"a","tool_class":"delete"},""" +
+        """{"action":"b","tool_class":7},{"action":"c","tool_class":"write","kind_floor":{"x":1},"kind_known":"true"},{"action":"d","tool_class":"spend"}""",
+    ))
+    assertEquals(listOf("a", "c"), rows.map { it.action })
+    assertEquals(ToolKind.write, rows[0].toolClass)
+    assertEquals("a floor of another shape is the class", ToolKindRow.Sureness.unmarked, rows[1].sureness)
+    assertFalse("kind_known only as a JSON true", rows[1].sureness == ToolKindRow.Sureness.known)
+  }
+
+  @Test fun theChoicesRunFromTheFloorUpNeverIntoMoney() {
+    assertEquals(listOf(ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(ToolKind.irreversible, ToolKind.delete))
+    assertEquals(listOf(ToolKind.money), ToolKinds.choices(ToolKind.read, ToolKind.money))
+    assertTrue(ToolKinds.choices(ToolKind.read, ToolKind.irreversible).none { it == ToolKind.money })
+    assertTrue("no write on a read floor (KIFF refuses it)", ToolKinds.choices(ToolKind.read, ToolKind.irreversible).none { it == ToolKind.write })
+    assertEquals("a tool that is a read stays a read", listOf(ToolKind.read, ToolKind.write, ToolKind.irreversible, ToolKind.delete), ToolKinds.choices(ToolKind.read, ToolKind.read))
+  }
+
+  @Test fun coachsApprovalDrawsItUnderTheDraftedCard() {
+    val coach = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
+    assertTrue(coach.contains("ToolKindsSection(bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())"))
+  }
+}

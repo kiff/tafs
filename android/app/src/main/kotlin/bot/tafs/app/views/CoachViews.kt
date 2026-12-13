@@ -656,7 +656,11 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             signsCard -> {
               Eyebrow(Words.Card.itsCard)
               when {
-                draft != null -> DraftCardsView(draft)
+                draft != null -> {
+                  DraftCardsView(draft)
+                  // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
+                  ToolKindsSection(bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty()), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps))
+                }
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
                 state.draftErrors[c.draft] != null -> DraftNotRead(state.draftErrors.getValue(c.draft)) { actions.loadDraft(c.draft) }
                 else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))

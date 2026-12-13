@@ -251,7 +251,18 @@ data class DraftGrant(
   val opens: List<kotlinx.serialization.json.JsonElement>? = null,
   /** A purchase rule (KIFF's `purchase`): only KIFF's lines word it, so a grant with one needs them, as one that opens does. */
   val purchase: kotlinx.serialization.json.JsonElement? = null,
+  /** KIFF's class for the tool, the kind the grant signs, the least strict kind it may take, and whether review covers it. Read leniently. */
+  @SerialName("tool_class") val toolClassValue: JsonElement? = null,
+  @SerialName("kind") val kindValue: JsonElement? = null,
+  @SerialName("kind_floor") val kindFloorValue: JsonElement? = null,
+  @SerialName("kind_known") val kindKnownValue: JsonElement? = null,
 ) {
+  val toolClass: String? get() = text(toolClassValue)
+  val kind: String? get() = text(kindValue)
+  val kindFloor: String? get() = text(kindFloorValue)
+  val kindKnown: Boolean get() = (kindKnownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+  private fun text(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+
   /** Its openings as comparable text, each a canonical JSON object, in order. */
   val openTerms: List<String> get() = opens.orEmpty().map { Jcs.canonical(it) }.sorted()
 }
