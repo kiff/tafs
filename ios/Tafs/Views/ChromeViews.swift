@@ -423,3 +423,54 @@ struct PairChromeView: View {
         }
     }
 }
+
+/// The phones' approval of a paired Chrome's full scope (work#924's frame 1), on the approval card of a grant that asks for the
+/// whole web in the owner's Chrome (`asksFullScope`): what it opens, what stays closed, what still waits, and the sites its Card
+/// names. The card's own approve, with Face ID, signs v2 over those sites (`ChromePairing.fullSignature`).
+struct FullScopeAsk: View {
+    let grant: PlanqueClient.Grant
+    /// The taf the grant is for, as the card names it.
+    let taf: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Words.ChromeFull.askTitle(taf: taf)).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chrome-full.title")
+            Text(Words.ChromeFull.askBody).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            Eyebrow(text: Words.ChromeFull.neverHeading)
+            row("xmark", Theme.no, Words.ChromeFull.neverList)
+            row("exclamationmark", Theme.amberText, Words.ChromeFull.namedOnly)
+            Eyebrow(text: Words.ChromeFull.waitsHeading)
+            row("questionmark", Theme.amberText, Words.ChromeFull.waitsActs)
+            row("questionmark", Theme.amberText, Words.ChromeFull.waitsLink)
+            let named = grant.chromeNamed ?? []
+            if !named.isEmpty {
+                Eyebrow(text: Words.ChromeFull.namedHeading)
+                ForEach(named, id: \.site) { site in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(site.site).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                        if !site.acts.isEmpty {
+                            Text(Self.kinds(site.acts)).scaledFont(12).foregroundColor(Theme.dim)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .accessibilityIdentifier("chrome-full.ask")
+    }
+
+    private func row(_ symbol: String, _ tone: Color, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol).scaledFont(11, weight: .bold).foregroundColor(tone).accessibilityHidden(true)
+            Text(text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// A named site's kinds of write in the app's words, in the frames' order: forms, sign-in, uploads.
+    static func kinds(_ acts: [String]) -> String {
+        [("submit", Words.ChromeFull.kindForms), ("sign_in", Words.ChromeFull.kindSignIn), ("upload", Words.ChromeFull.kindUploads)]
+            .filter { acts.contains($0.0) }.map(\.1).joined(separator: ", ")
+    }
+}
