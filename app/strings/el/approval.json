@@ -8,7 +8,7 @@
   "approval.approving_asks_none_set_up": "Η έγκριση ζητά {either}, και τίποτα από αυτά δεν έχει ρυθμιστεί ακόμα σε αυτό το {device}. Ρύθμισέ το εδώ: {kind}, και μετά επίστρεψε.",
   "approval.approving_needs_none_set_up": "Η έγκριση χρειάζεται {either}, και τίποτα από αυτά δεν έχει ρυθμιστεί. Ρύθμισέ το εδώ: {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Η έγκριση χρειάζεται κωδικό και {either}. Όρισε κωδικό εδώ: {kind}, και μετά πρόσθεσε {either_2}.",
-  "approval.ask_cant_approve_here": "Αυτό το αίτημα δεν μπορεί να εγκριθεί εδώ. Μπορείτε να το απορρίψετε.",
+  "approval.ask_cant_approve_here": "Αυτό το αίτημα δεν μπορεί να εγκριθεί εδώ. Μπορείς να το απορρίψεις.",
   "approval.asked_from_device": "Το αίτημα προέρχεται από τη συσκευή {device}.",
   "approval.biometry.face": "το ξεκλείδωμα με πρόσωπο",
   "approval.biometry.fingerprint": "το δακτυλικό σου αποτύπωμα",

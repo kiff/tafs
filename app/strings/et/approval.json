@@ -8,7 +8,7 @@
   "approval.approving_asks_none_set_up": "Kinnitamiseks on vaja: {either}, kuid selles seadmes ({device}) pole seda veel seadistatud. Seadista see menüüs {kind} ja tule siis tagasi.",
   "approval.approving_needs_none_set_up": "Kinnitamiseks on vaja: {either}, kuid seda pole seadistatud. Seadista see menüüs {kind}.",
   "approval.approving_needs_passcode_set_passcode": "Kinnitamiseks on vaja pääsukoodi ja seda: {either}. Määra pääsukood menüüs {kind}, siis lisa {either_2}.",
-  "approval.ask_cant_approve_here": "Seda taotlust ei saa siin kinnitada. Saate selle tagasi lükata.",
+  "approval.ask_cant_approve_here": "Seda taotlust ei saa siin kinnitada. Saad selle tagasi lükata.",
   "approval.asked_from_device": "Taotlus tuleb seadmest {device}.",
   "approval.biometry.face": "näoga avamise",
   "approval.biometry.fingerprint": "sõrmejälje",

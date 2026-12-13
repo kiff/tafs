@@ -81,7 +81,7 @@
     <string name="approval_approving_asks_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено на овој %2$s. Постави го во %3$s, па врати се.</string>
     <string name="approval_approving_needs_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено. Постави го во %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
-    <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можете да го одбиете.</string>
+    <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можеш да го одбиеш.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>
