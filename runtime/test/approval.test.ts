@@ -997,6 +997,33 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("browse_open_4vxj", "stray");
   });
 
+  it("never signs a draft that lowers a tool's kind below its class", async () => {
+    const s = services();
+    const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
+      { tool: "browse_act", name: "browse_act_4vxj", title: "Fill in and click on a page" }, { tool: "browse_pay", name: "browse_pay_4vxj", title: "Pay" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const day = (limit: number) => [{ quantity: "count", limit, window: "calendar_day" }];
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "browse_open_4vxj" }, { action: "browse_read_4vxj" }], on_exceed: "refuse", aggregates: day(10000) };
+    const pay = { id: "c3", subject: "refunds-x", grants: [{ action: "browse_pay_4vxj", opens: [{ class: "money" }] }], on_exceed: "owner", aggregates: day(0) };
+    const act = (g: Record<string, unknown>, card: Record<string, unknown> = {}) => ({ id: "c2", subject: "refunds-x",
+      grants: [{ action: "browse_act_4vxj", opens: [{ class: "irreversible" }], ...g }], on_exceed: "owner", aggregates: day(0), ...card });
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(REDRAFT_CODES.has("kind_lowered")).toBe(true);
+    // Drafted below its class: refused, and Coach hears the tool, the kind and the class.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads, act({ kind: "write", tool_class: "irreversible", kind_floor: "write" }), pay] };
+    const r = await ask();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.kindLowered("browse_act_4vxj") });
+    expect(r.answer).toContain('"browse_act_4vxj" as write, below its class (irreversible)');
+    expect(r.answer).toContain(REFUSAL_CLOSED);
+    // At its class, stricter, with no class shown, or on a Card outside the gateway: signed.
+    for (const g of [{ kind: "irreversible", tool_class: "irreversible" }, { kind: "delete", tool_class: "irreversible" }, { kind: "write" }]) {
+      s.drafts.drf_1.cards = [reads, act(g), pay];
+      expect(await ask(), JSON.stringify(g)).toMatchObject({ outcome: "sign" });
+    }
+    s.drafts.drf_1.cards = [reads, act({ kind: "write", tool_class: "irreversible" }, { domain: "orders" }), pay];
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
   // A door's own send: its Cards are only send_connect's (doors/send.ts doorCardsDraft), so what the owner read on the
   // taf's doors holds. A Coach draft that also covers a door tool, a looser door_send or a door_answer with no scope, is
   // never signed, even when a door Card is in force already (the stray check lets an action in force through).
