@@ -140,6 +140,48 @@ class AndroidVoiceAudio(
     }
   }
 
+  /** The tone and the taps, each on its own static player beside the voice's, made once a call. */
+  private var toneTrack: AudioTrack? = null
+  private var tapsTrack: AudioTrack? = null
+
+  override val echoUnguarded: Boolean get() = processed != 1L && loudspeaker
+
+  override fun cue(cue: VoiceCue) {
+    speak {
+      if (!running) return@speak
+      when (cue) {
+        VoiceCue.Listening -> {
+          val t = toneTrack ?: cueTrack(TONE)?.also { toneTrack = it } ?: return@speak
+          runCatching { t.stop(); t.reloadStaticData(); t.play() }
+          // Where nothing cancels the echo, the tone counts as voice for its silence, so it never comes back as speech.
+          echo.played(SystemClock.elapsedRealtime(), TONE.size, RATE)
+        }
+        is VoiceCue.Working -> if (cue.on) {
+          val t = tapsTrack ?: cueTrack(TAPS)?.also { tapsTrack = it } ?: return@speak
+          runCatching { t.stop(); t.reloadStaticData(); t.setLoopPoints(0, TAPS.size / 2, -1); t.play() }
+        } else {
+          tapsTrack?.let { runCatching { it.pause(); it.stop() } }
+        }
+      }
+    }
+  }
+
+  /** A static player holding [pcm], with the voice's own attributes; null when the platform won't make one. */
+  private fun cueTrack(pcm: ByteArray): AudioTrack? = runCatching {
+    AudioTrack.Builder()
+      .setAudioAttributes(AudioAttributes.Builder().setUsage(playbackUsage(mediaPlayback)).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+      .setAudioFormat(AudioFormat.Builder().setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+      .setTransferMode(AudioTrack.MODE_STATIC)
+      .setBufferSizeInBytes(pcm.size)
+      .build()
+      .also { t ->
+        if (t.write(pcm, 0, pcm.size) != pcm.size || t.state != AudioTrack.STATE_INITIALIZED) {
+          t.release()
+          throw IllegalStateException()
+        }
+      }
+  }.getOrNull()
+
   override fun flush() {
     generation.incrementAndGet()
     echo.cut(SystemClock.elapsedRealtime())
@@ -172,6 +214,9 @@ class AndroidVoiceAudio(
         it.release()
       }
       track = null
+      listOfNotNull(toneTrack, tapsTrack).forEach { runCatching { it.stop() }; it.release() }
+      toneTrack = null
+      tapsTrack = null
     }
     player.shutdown()
     leaveCall()
@@ -257,6 +302,10 @@ class AndroidVoiceAudio(
     val MEDIA_HEADSETS = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_HEARING_AID)
 
     const val RATE = VoiceRelay.SAMPLE_RATE
+
+    /** The cues at the call's rate, as 16-bit PCM ([VoiceCues]). */
+    private val TONE: ByteArray by lazy { VoiceCues.pcm16(VoiceCues.listening(RATE.toDouble())) }
+    private val TAPS: ByteArray by lazy { VoiceCues.pcm16(VoiceCues.working(RATE.toDouble())) }
 
     /** A tenth of a second of 16-bit mono at 24 kHz: 4,800 bytes. */
     const val TENTH_OF_A_SECOND = RATE / 10 * 2

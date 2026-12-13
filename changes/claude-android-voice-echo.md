@@ -2,3 +2,4 @@
 - Wear OS: the watch opens on your pinned tafs, each one tap from a call; Pin and Unpin are on a taf's page.
 - Wear OS: a call from the watch plays the taf's voice as media speech, not through the watch's call path, so it sounds less boxed.
 - Android: an approval made on Needs you opens the chat that asked, at the request, and says how many more need you, as on iPhone and Mac.
+- Android and Wear OS: Talk plays a rising tone when it listens and soft taps while the taf works, as on iPhone.
