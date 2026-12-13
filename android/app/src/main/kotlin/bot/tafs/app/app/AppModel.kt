@@ -9597,10 +9597,11 @@ class AppModel(
       else try {
         cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
       } catch (e: CloudError) {
-        // A tap install tafs cloud now refuses unsigned (403 `signature_required`): what the version changes moved between the
-        // switch and the install, a Card revoked meanwhile, say. The fingerprint is asked once and the install sent once more,
+        // An install sent unsigned that tafs cloud refuses for its signature (403 `signature_required`): a tap whose change
+        // moved between the switch and the install (a Card revoked meanwhile, say), or a switch whose Card was confirmed already
+        // where tafs cloud's `…/live` finds no Card to go by. The approval key is asked once and the install sent once more,
         // signed; backed out, nothing more is sent. Never sent again unsigned, and any other refusal says so below.
-        if (!tapped || e.status != 403 || e.code != "signature_required" || generation != accountGeneration) throw e
+        if (e.status != 403 || e.code != "signature_required" || generation != accountGeneration) throw e
         signedLive()
       }
     } catch (e: SignerException) {
