@@ -468,10 +468,11 @@ struct FullScopeAsk: View {
         }
     }
 
-    /// A named site's kinds of write in the app's words, in the frames' order: forms, sign-in, uploads.
+    /// A named site's kinds of write in the app's words, in the frames' order: forms, sign-in, uploads, joined by `Words.list`.
     static func kinds(_ acts: [String]) -> String {
-        [("submit", Words.ChromeFull.kindForms), ("sign_in", Words.ChromeFull.kindSignIn), ("upload", Words.ChromeFull.kindUploads)]
-            .filter { acts.contains($0.0) }.map(\.1).joined(separator: ", ")
+        // Joined as the lines' language joins a list (ar, ja and zh join differently).
+        Words.list([("submit", Words.ChromeFull.kindForms), ("sign_in", Words.ChromeFull.kindSignIn), ("upload", Words.ChromeFull.kindUploads)]
+            .filter { acts.contains($0.0) }.map(\.1))
     }
 }
 
