@@ -1,0 +1,4 @@
+• Your pinned tafs open first, each a tap from a call.
+• A Talk tile: tap a pinned taf to talk to it, while your watch is unlocked.
+• The taf's voice plays clearer on the watch's speaker.
+• A short tone when a call is listening, and soft typing while the taf works.
