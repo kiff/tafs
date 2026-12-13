@@ -495,7 +495,12 @@ data class YourStep(
   val since: String? = null,
   val expires: String? = null,
   val words: YourStepWords = YourStepWords(),
+  /** The chat that asked for the step, read leniently as [session]. */
+  @SerialName("session") val sessionValue: JsonElement? = null,
 ) {
+  /** The chat the step was asked in (`your_steps[].session`), this person's own with its taf; empty when tafs cloud names none. */
+  val session: String get() = AskingChat.text(sessionValue)
+
   /**
    * The vendor's page, only as tafs cloud vouched for it: an https link, its host apart ([linkHost]) and the button's words. The
    * host must be the link's own, so the line under the button names where it really goes; anything else is no button, only the
@@ -510,6 +515,29 @@ data class YourStep(
     return OpenLink(w, l, host)
   }
 }
+
+/**
+ * The chat that asked for a held call or a step (`chat: {taf, session}`): this person's own chat with that taf, the one an approval
+ * made elsewhere goes back to. Coach's chat names `setup` as its taf. Read leniently: missing, empty or of another shape is none.
+ */
+data class AskingChat(val taf: String, val session: String) {
+  companion object {
+    /** The chat [value] names, only with both its taf and its session as text. */
+    fun of(value: JsonElement?): AskingChat? {
+      val o = value as? kotlinx.serialization.json.JsonObject ?: return null
+      val taf = text(o["taf"])
+      val session = text(o["session"])
+      return if (taf.isNotEmpty() && session.isNotEmpty()) AskingChat(taf, session) else null
+    }
+
+    /** [value] when it's text, else empty. */
+    fun text(value: JsonElement?): String =
+      (value as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.trim().orEmpty()
+  }
+}
+
+/** What going on answered: the run's status ("waiting" while KIFF still holds one of its calls), and the chat that asked, when it's this person's own. */
+data class HeldContinued(val status: String, val chat: AskingChat?)
 
 /** A step's button: its words, the link it opens, and the host shown under it. */
 data class OpenLink(val words: String, val link: String, val host: String)

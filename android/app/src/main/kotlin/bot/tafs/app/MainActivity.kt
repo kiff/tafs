@@ -923,6 +923,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         if (taf == null && state.tafs.isEmpty()) return@LaunchedEffect
         tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = taf?.id
         if (AlertPayload.opensActivity(open)) openOnActivity = taf?.id
+        // Back to the chat that asked, after an approval on Needs you: the taf's page on its chat.
+        if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }
         // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
         if (AlertPayload.opensVersions(open)) versionsTaf = taf?.id
       }
@@ -1209,8 +1211,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           }
         }
         // "Your brief" in Needs you's place once tafs cloud sends one (Missions design v2.1); Needs you, as today, otherwise.
-        Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer) }) {
-          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
+        // Approved on Needs you: back to the chat that asked (back = true), once tafs cloud names it.
+        Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }) {
+          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnActivity = id }) else null,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
@@ -1249,7 +1252,18 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           onConnectApps = { showingConnectApps = true },
         )
       }
+      // Back in the chat that asked after an approval: "{n} more need you" at its top, once. A tap opens Needs you.
+      val more = model.moreNeedYou.collectAsState().value
+      if (more != null && tab == Tab.Tafs && (openTaf != null || coachOpen)) {
+        bot.tafs.app.views.MoreNeedYouPill(
+          more,
+          onOpen = { model.moreNeedYouSeen(); coachOpen = false; tab = Tab.NeedsYou; showingSettings = false },
+          modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+        )
+      }
     }
+    // The pill goes when its chat closes.
+    LaunchedEffect(openTaf, coachOpen) { if (openTaf == null && !coachOpen) model.moreNeedYouSeen() }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {
     if (showingSettings) {
       SettingsSheet(
