@@ -466092,6 +466092,17 @@
         }
       }
     },
+    "may_do.kind.opened_limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, within the Card's limits"
+          }
+        }
+      }
+    },
     "may_do.kind.read": {
       "extractionState": "manual",
       "localizations": {

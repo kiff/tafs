@@ -29,6 +29,7 @@
   "may_do.kind.known": "known",
   "may_do.kind.known_why": "Checked by KIFF for {app}. You can make it stricter.",
   "may_do.kind.open_on_card": "Open on Card",
+  "may_do.kind.opened_limits": "open, within the Card's limits",
   "may_do.kind.read": "Reads",
   "may_do.kind.read_rule": "always allowed",
   "may_do.kind.say_reads": "It only reads",

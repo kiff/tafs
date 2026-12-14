@@ -1687,9 +1687,13 @@ An approval made on **Needs you** opens the chat that asked, at the request
 ## What this taf may do, by kind
 
 Coach's setup approval draws, under KIFF's drafted Card, each tool of the job grouped by the kind it signs
-(`design/coach-tool-kinds.md` §2; `ToolKindsSection`, `model/ToolKinds.kt`), as the iPhone does: reads (always allowed),
-changes (on their own, for this job), can't be undone (asks you each time), deletes (closed) and money (asks you every
-time). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
+(`design/coach-tool-kinds.md` §2; `ToolKindsSection`, `model/ToolKinds.kt`): reads (always allowed) and changes (on their
+own, for this job). A gated kind (can't be undone, deletes, money) says what KIFF does with that row's calls on these Cards,
+never from its kind alone: **closed** unless every Card covering the action opens the kind whole (an opening for one
+argument's value leaves the rest closed); opened, money **asks you every time** (KIFF asks every money call), can't be
+undone **asks you each time** unless every covering Card also holds a count above 0, and then, like an opened delete, reads
+**open, within the Card's limits**. A heading never holds two rules: a refund that asks and a lookup that's closed are two
+headings (the Refunds desk's Card of 14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
 it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark

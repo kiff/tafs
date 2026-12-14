@@ -58,7 +58,7 @@ fun ToolKindsSection(
     // always allowed" (it runs on its own only within the Card's count).
     ToolKinds.groups(rows).forEach { (kind, these) ->
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(kind), style = scaled(13, FontWeight.SemiBold, Theme.ink))
+        Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(kind, these.first().gate), style = scaled(13, FontWeight.SemiBold, Theme.ink))
         these.forEach { row ->
           val drafted = row
           val changeable = onPick != null && drafted.choices.size > 1
