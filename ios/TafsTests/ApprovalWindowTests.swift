@@ -326,6 +326,47 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertNil(model.kiff.windowReconfirm)
     }
 
+    /// planque's re-ask of Setup's reads, approved on Coach's card through tafs cloud's `connect` step over the re-ask's digest:
+    /// Face ID over exactly that message, never a window, and planque's approve signed by the approval key itself (a v1), with
+    /// the person's picks and KIFF's `kinds_said` when there are some. The device key never signs it.
+    func testAReaskIsApprovedThroughTheConnectStepByTheApprovalKeyNeverAWindow() async throws {
+        let signer = TwoKeySigner()
+        let model = await model(signer)
+        XCTAssertTrue(model.sessionHasApprovalKey)
+        let reaskDigest = "sha256:aa"
+        let connected = String(PlanqueTests.grantJSONFor(status: "connected").dropLast()) + #","setup_reads_ask":{"tools":["wiki.page"],"digest":"\#(reaskDigest)"}}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(connected)]}"#)
+        await model.refreshConnections()
+        let grant = try XCTUnwrap(model.grants.first)
+        XCTAssertEqual(grant.reask?.digest, reaskDigest)
+        let card = #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#
+        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page"] = (200, card)
+        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page&kind=wiki.page%3Aread"] = (200,
+            #"{"id":"setup-reads-g_01","kinds_said":"sha256:bb","lines":["You said “Read a page” only reads."],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
+        await model.loadReask(grant)
+        let message = "tafs.connect.v1|t_01|g_01|\(reaskDigest)"
+        // tafs cloud hints a tap: a re-ask takes Face ID all the same.
+        StubProtocol.responses[askRoute] = (200, #"{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"\#(message)","reason":"Let Setup read Stripe again","key":"window","planque":{"grant":"g_01","body":{"digest":"\#(reaskDigest)"}}}}"#)
+        StubProtocol.responses["POST /v1/me/window"] = (201, windowOpened)
+        let component = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"g_01","signs":{"card":false,"takes":"tap"}}"#)
+        // The person says the tool only reads; KIFF's preview with it comes before Approve signs.
+        let shown = try XCTUnwrap(model.reaskCards["g_01"])
+        model.pickKinds(["wiki.page": .read], for: shown)
+        for _ in 0..<200 where model.kindPreviews["reask:g_01@\(reaskDigest)"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        StubProtocol.sent = []
+        await model.approve(component, shown: reaskDigest, shownDraft: nil)
+        XCTAssertEqual(signer.currentPrompted, [message], model.cardNotes["connect-stripe"] ?? "one Face ID, over the re-ask's message")
+        XCTAssertTrue(sent("POST", "/v1/me/window").isEmpty, "no window for a re-ask")
+        let approve = try XCTUnwrap(sent("POST", "/v1/accounts/t_01/grants/g_01/approve", host: "planque.test").first)
+        let header = approve.value(forHTTPHeaderField: "Planque-Device-Signature") ?? ""
+        XCTAssertTrue(header.contains(",v1=approval"), "signed by the approval key: \(header)")
+        XCTAssertFalse(header.contains("=current"), "never the device key")
+        XCTAssertEqual(json(approve)["digest"] as? String, reaskDigest)
+        XCTAssertEqual(json(approve)["kinds"] as? [String: String], ["wiki.page": "read"])
+        XCTAssertEqual(json(approve)["kinds_said"] as? [String: String], ["setup-reads-g_01": "sha256:bb"])
+        XCTAssertTrue(signer.approval.contains { $0.hasPrefix("planque.request.v1\n") })
+    }
+
     func testASecondWindowAskInsideTheWindowAsksNoFaceID() async throws {
         let signer = TwoKeySigner()
         let model = await model(signer)
