@@ -2236,11 +2236,14 @@ export class Runner {
   }
 
   /**
-   * The picture kept of an act, taken just before it, with the page's secret fields covered (shot.js). The act waits only for
-   * the picture to be taken; the encoding and the upload go on after it. Nothing here can stop the act.
+   * The picture kept of an act, taken just before it, with the page's secret fields covered (shot.js), only when planque's signed
+   * step says this act may be pictured (`shots: true`): the person who paired this Chrome said yes to its record, no manager turned
+   * it off, and the account's AI consent covers pictures. A step without it takes none and sends nothing, so a planque that
+   * doesn't send it gets no picture. The act waits only for the picture to be taken; the encoding and the upload go on after it.
+   * Nothing here can stop the act.
    */
   async pictureOf(run, step, page) {
-    if (!this.shots) return;
+    if (!this.shots || step.shots !== true) return;
     try {
       const got = await this.shots.capture({ tabId: run.tab, windowId: run.windowId, page, coverFields: await this.coverFields(run) });
       if (got && got.png) this.shots.send(got.png, step.id, got).catch(() => {});
