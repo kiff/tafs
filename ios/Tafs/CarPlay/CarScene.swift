@@ -292,8 +292,9 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             return
         }
         let states = CarCallScreen.all.map { shown -> CPVoiceControlState in
+            // The iOS 12 initializer: the one with `backgroundImage` is iOS 27's, which Xcode 26 doesn't have.
             let state = CPVoiceControlState(identifier: shown.id, titleVariants: [shown.title], image: UIImage(named: shown.mascot),
-                                            backgroundImage: nil, repeats: false)
+                                            repeats: false)
             state.actionButtons = shown.buttons.prefix(CPVoiceControlState.maximumActionButtonCount).map { kind in
                 let button = CPButton(image: UIImage(systemName: Self.symbol(kind)) ?? UIImage()) { _ in
                     Task { @MainActor in
