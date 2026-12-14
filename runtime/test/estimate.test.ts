@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { type CreditRun, type KIFFBalance, type KIFFRun, readCoachCredits } from "../src/cloud/credits.js";
-import { estimate, ESTIMATES_KEY, type Own, paceLine, testsFor, testsIn, weekOneWords } from "../src/cloud/estimate.js";
+import { estimate, ESTIMATES_KEY, type Own, paceLine, samplesFromKIFF, testsFor, testsIn, weekOneWords } from "../src/cloud/estimate.js";
 import { coachTool, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { baseLanguage, FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -61,6 +61,30 @@ describe("a taf's estimate: the source, best first", () => {
     const e = estimate({ own: { runs: [], from: new Date(NOW.getTime() - 3 * DAY).toISOString() }, now: NOW });
     expect(e).toEqual({ source: "none", words: `${UNKNOWN} ${FIRST_WEEK}` });
     expect(e.words).not.toMatch(/\d/);
+  });
+});
+
+// Real asks (cases 34): "How many credits will Refunds use a month?" A month's estimate comes from the taf's own
+// counted runs of the last 30 days only: never a run a trial started, and never a busy month long gone.
+describe("a taf's estimate: only its own recent counted runs", () => {
+  it("leaves out a run a trial started, even one KIFF counted", () => {
+    const at = new Date(NOW.getTime() - DAY).toISOString();
+    const runs: CreditRun[] = [
+      { run: "r1", ended: at, credits: 40, counted: true },
+      { run: "r2", ended: at, credits: 900, counted: true, trigger: "trial" },
+      { run: "r3", ended: at, credits: 700, counted: true, free: "trial" },
+    ];
+    expect(samplesFromKIFF(runs)).toEqual([{ at, credits: 40 }]);
+  });
+
+  it("takes its pace from the last 30 days only, however far back the record goes", () => {
+    // Sixty days of record: forty runs a day apart from 31 to 70 days ago, and six in the last 30.
+    const old = Array.from({ length: 40 }, (_, i) => ({ at: new Date(NOW.getTime() - (31 + i) * DAY).toISOString(), credits: 20 }));
+    const recent = Array.from({ length: 6 }, (_, i) => ({ at: new Date(NOW.getTime() - (1 + i * 5) * DAY).toISOString(), credits: 20 }));
+    const e = estimate({ own: { runs: [...recent, ...old], from: new Date(NOW.getTime() - 70 * DAY).toISOString() }, now: NOW });
+    // Six runs in 30 days: six a month, at 20 credits each.
+    expect(e.runs_a_month).toEqual({ low: 6, high: 6 });
+    expect(e.credits).toEqual({ low: 120, high: 120 });
   });
 });
 
