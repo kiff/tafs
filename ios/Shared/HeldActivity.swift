@@ -30,9 +30,16 @@ struct HeldActivityAttributes: ActivityAttributes {
 /// the value is never drawn under it, whatever the redaction looks like.
 struct HeldPrivateText: View {
     let text: String
-    var font: Font
-    var color: Color
+    let font: Font
+    let color: Color
     @Environment(\.redactionReasons) private var reasons
+
+    // Written out: the private environment value would make the memberwise one private to this file.
+    init(text: String, font: Font, color: Color) {
+        self.text = text
+        self.font = font
+        self.color = color
+    }
 
     var body: some View {
         Text(reasons.contains(.privacy) ? Self.mask : text)
