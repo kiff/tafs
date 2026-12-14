@@ -58,6 +58,7 @@
   "watch.mic_needed": "Za glasovna vprašanja dovolite tafs uporabo mikrofona na tej uri.",
   "watch.more_on_phone": "Ostalo je v telefonu.",
   "watch.needs_lock": "Za pošiljanje, zavračanje ali ustavljanje s te ure nastavite na njej zaklepanje zaslona in jo odklenite.",
+  "watch.needs_phone_tafs": "tafs v tej uri potrebuje tafs v vašem telefonu.",
   "watch.needs_you_count": {
     "one": "{count} čaka na vas",
     "two": "{count} čakata na vas",
@@ -109,6 +110,7 @@
   "watch.resume_on_phone": "Nadaljujte v telefonu",
   "watch.retry": "Poskusi znova",
   "watch.review": "Preveri pred pošiljanjem",
+  "watch.sample_tag": "Vzorec",
   "watch.seconds_left": "Še {seconds} s",
   "watch.sending": "Pošiljam…",
   "watch.sent": "Poslano",

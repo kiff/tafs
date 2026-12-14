@@ -6775,6 +6775,8 @@ enum Words {
         static var moreOnPhone: String { Words.line("watch.more_on_phone") }
         /// To send, refuse or halt from this watch, set a screen lock on it and unlock it.
         static var needsLock: String { Words.line("watch.needs_lock") }
+        /// tafs on this watch needs tafs on your phone.
+        static var needsPhoneTafs: String { Words.line("watch.needs_phone_tafs") }
         /// {count} need you
         static func needsYouCount(count: Int) -> String { Words.count("watch.needs_you_count", count) }
         /// Your phone can't turn speech into text in this language by itself. Type instead.
@@ -6861,6 +6863,8 @@ enum Words {
         static var retry: String { Words.line("watch.retry") }
         /// Check before sending
         static var review: String { Words.line("watch.review") }
+        /// Sample
+        static var sampleTag: String { Words.line("watch.sample_tag") }
         /// {seconds} s left
         static func secondsLeft(seconds: String) -> String { Words.line("watch.seconds_left", seconds) }
         /// Sending…

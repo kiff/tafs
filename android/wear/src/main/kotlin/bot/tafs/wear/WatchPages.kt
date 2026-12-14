@@ -207,6 +207,8 @@ internal fun WatchPages(
         } else {
           item { ListHeader { Text(page.title) } }
         }
+        // The phone's sample: said on every page, so nothing on it reads as an account's.
+        if (act.sample) sampleTag()
         outcome?.let { item { OutcomeCard(it, act) } }
         // The watch's own tries went unanswered: what's shown stays, with one small line and Try again.
         (shown as? WatchModel.Shown.Read)?.unreachable?.let { why -> if (page != Page.Account) unreachableLine(why, act) }
@@ -331,12 +333,29 @@ internal const val TALK_LOCKED = "talk_locked"
  * A page's lines before the phone has answered, or when it can't. True once [shown] is the phone's read. While it's asked, nothing:
  * what's kept is drawn, with the dot at the top (with nothing kept, the linking screen is shown instead of the pages).
  */
+/** The tag on every page while the phone answers from its sample ([WatchModel.sample]). */
+internal fun ScalingLazyListScope.sampleTag() {
+  item {
+    Text(Words.Watch.sampleTag, style = MaterialTheme.typography.labelMedium, color = Look.held, textAlign = TextAlign.Center,
+      modifier = Modifier.fillMaxWidth().testTag(SAMPLE_TAG))
+  }
+}
+
+internal const val SAMPLE_TAG = "sample_tag"
+internal const val OPEN_STORE_ON_PHONE = "open_store_on_phone"
+
 private fun ScalingLazyListScope.notRead(shown: WatchModel.Shown, act: Actions): Boolean {
   when (shown) {
     WatchModel.Shown.Asking -> Unit
     WatchModel.Shown.SignedOut -> line(Words.Watch.signInOnPhone)
     is WatchModel.Shown.PhoneUnreachable -> {
+      // What tafs on the watch needs, first (docs/watch-wear.md): then why it isn't there, and what to do.
+      line(Words.Watch.needsPhoneTafs)
       line(shown.why.line)
+      // No tafs on the phone: its Play page, there. The target is the watch's own, never one from a reply.
+      if (shown.why == LinkFailure.NoApp) item {
+        Button(onClick = act.openStoreOnPhone, modifier = Modifier.fillMaxWidth().testTag(OPEN_STORE_ON_PHONE), colors = neutralButton()) { Text(Words.Watch.openOnPhone) }
+      }
       item { Button(onClick = act.tryAgain, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Common.tryAgain) } }
     }
     WatchModel.Shown.OpenOnPhone -> item {

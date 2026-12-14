@@ -55,6 +55,7 @@
   "watch.mic_needed": "Da pitate glasom, dozvolite mikrofon za tafs na ovom satu.",
   "watch.more_on_phone": "Ostalo je na vašem telefonu.",
   "watch.needs_lock": "Da šaljete, odbijete ili blokirate s ovog sata, podesite na njemu zaključavanje ekrana i otključajte ga.",
+  "watch.needs_phone_tafs": "tafs na ovom satu zahteva tafs na vašem telefonu.",
   "watch.needs_you_count": {
     "one": "{count} čeka vas",
     "few": "{count} čekaju vas",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "Nastavite na telefonu",
   "watch.retry": "Pokušajte ponovo",
   "watch.review": "Proverite pre slanja",
+  "watch.sample_tag": "Primer",
   "watch.seconds_left": "Još {seconds} s",
   "watch.sending": "Slanje…",
   "watch.sent": "Poslato",

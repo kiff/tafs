@@ -52,6 +52,7 @@
   "watch.mic_needed": "Ձայնով հարցնելու համար այս ժամացույցում թույլ տվեք tafs-ին օգտագործել խոսափողը։",
   "watch.more_on_phone": "Մնացածը ձեր հեռախոսում է։",
   "watch.needs_lock": "Այս ժամացույցից ուղարկելու, մերժելու կամ կանգնեցնելու համար դրա վրա կարգավորեք էկրանի կողպում և ապակողպեք այն։",
+  "watch.needs_phone_tafs": "Այս ժամացույցի tafs-ին անհրաժեշտ է tafs ձեր հեռախոսում։",
   "watch.needs_you_count": {
     "one": "{count}-ը սպասում է ձեզ",
     "other": "{count}-ը սպասում է ձեզ"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Վերսկսեք ձեր հեռախոսով",
   "watch.retry": "Փորձեք նորից",
   "watch.review": "Ստուգեք ուղարկելուց առաջ",
+  "watch.sample_tag": "Օրինակ",
   "watch.seconds_left": "Մնաց {seconds} վ",
   "watch.sending": "Ուղարկվում է…",
   "watch.sent": "Ուղարկվեց",

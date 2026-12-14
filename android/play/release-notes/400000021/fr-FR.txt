@@ -1,0 +1,3 @@
+Nouveau :
+• Tant que votre téléphone affiche l’exemple, la montre affiche les mêmes tafs d’exemple, marqués « Exemple ». Une action vous demande de vous connecter sur le téléphone, et rien n’est envoyé.
+• Sans téléphone à proximité, le premier écran dit « tafs sur cette montre a besoin de tafs sur votre téléphone. » Sans tafs sur le téléphone, « Ouvrir sur le téléphone » ouvre sa page Play.
