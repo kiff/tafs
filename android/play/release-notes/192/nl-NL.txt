@@ -1,3 +1,4 @@
 Nieuw:
 • Als een taf een stap vasthoudt tot je antwoordt, telt de melding af tot het moment waarop je moet antwoorden, ook op het vergrendelscherm, waar die nog steeds alleen 'Een taf wacht op jou' toont.
-• In de instel-goedkeuring van Coach toont een tool die KIFF niet kent en die zijn app als alleen-lezen markeert zijn keuzes, waaronder 'Hij leest alleen', zonder dat je eerst hoeft te tikken.
+• In de instel-goedkeuring van Coach toont een voor KIFF onbekende tool die zijn app als alleen-lezen markeert zijn keuzes, waaronder 'Hij leest alleen', zonder eerst te tikken.
+• Voor een beheerder bevat 'Mijn gegevens downloaden' nu ook de accountgegevens bij KIFF, zonder omweg via kiff.dev.

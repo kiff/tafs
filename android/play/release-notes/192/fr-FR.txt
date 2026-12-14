@@ -1,3 +1,4 @@
 Nouveau :
-• Quand un taf retient une étape en attendant votre réponse, sa notification affiche un compte à rebours jusqu'à l'heure limite pour répondre, aussi sur l'écran de verrouillage, où elle n'affiche toujours que « Un taf vous attend ».
-• Dans l'approbation de configuration de Coach, un outil que KIFF ne connaît pas et que son app marque en lecture seule affiche ses choix, dont « Il ne fait que lire », sans qu'il faille toucher d'abord.
+• Quand un taf attend votre réponse pour une étape, sa notification décompte jusqu'à l'heure limite, aussi sur l'écran verrouillé, qui n'affiche toujours que « Un taf vous attend ».
+• Dans l'approbation de configuration de Coach, un outil inconnu de KIFF que son app marque en lecture seule affiche ses choix, dont « Il ne fait que lire », sans toucher.
+• Pour un administrateur, « Télécharger mes données » inclut désormais les données du compte chez KIFF, sans passer par kiff.dev.

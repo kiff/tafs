@@ -1,3 +1,4 @@
 Novidades:
-• Quando um taf segura uma etapa esperando sua resposta, a notificação faz uma contagem regressiva até o horário limite para responder, também na tela de bloqueio, onde continua mostrando só “Um taf precisa de você”.
-• Na aprovação de configuração do Coach, uma ferramenta que o KIFF não conhece e que o app dela marca como somente leitura mostra as opções, incluindo “Só lê”, sem precisar tocar antes.
+• Quando um taf segura uma etapa esperando sua resposta, a notificação faz uma contagem regressiva até o horário limite, também na tela de bloqueio, onde continua mostrando só “Um taf precisa de você”.
+• Na aprovação de configuração do Coach, uma ferramenta desconhecida do KIFF que o app dela marca como somente leitura mostra as opções, incluindo “Só lê”, sem tocar antes.
+• Para um administrador, “Baixar meus dados” agora inclui os dados da conta no KIFF, sem ir ao kiff.dev.
