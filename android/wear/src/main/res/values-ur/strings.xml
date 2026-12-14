@@ -131,7 +131,7 @@
     <string name="watch_phone_link_failed">آپ کے فون سے بات نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_no_answer">آپ کے فون نے وقت پر جواب نہیں دیا۔ دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_no_app">tafs آپ کے فون پر نہیں ہے۔ اسے وہاں انسٹال کریں، پھر دوبارہ کوشش کریں۔</string>
-    <string name="watch_phone_not_near_call">آپ کا فون قریب نہیں ہے، اس لیے آپ ابھی %1$s سے بات نہیں کر سکتے۔</string>
+    <string name="watch_phone_not_near_call">آپ کا فون قریب نہیں ہے، اس لیے ابھی %1$s سے بات نہیں ہو سکتی۔</string>
     <string name="watch_phone_not_reachable">آپ کا فون پہنچ میں نہیں۔ اسے قریب لائیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_update_app">اپنے فون پر tafs اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_pin_hint">کسی taf کو یہاں رکھنے کے لیے اس کے صفحے پر “پن کریں” پر ٹیپ کریں۔</string>
@@ -190,7 +190,7 @@
     <string name="watch_unpin_hint">ان پن کرنے کے لیے اس کا صفحہ کھولیں۔</string>
     <string name="watch_update_phone">اپنے فون پر tafs اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_view_on_phone">فون پر دیکھیں</string>
-    <string name="watch_view_only_phone">یہ فون صرف دیکھ سکتا ہے، اس لیے آپ گھڑی سے پوچھ نہیں سکتے۔ ایسے فون پر سائن اِن کریں جو منظور کر سکتا ہو۔</string>
+    <string name="watch_view_only_phone">یہ فون صرف دیکھ سکتا ہے، اس لیے گھڑی سے پوچھا نہیں جا سکتا۔ ایسے فون پر سائن اِن کریں جو منظور کر سکتا ہو۔</string>
     <string name="watch_voice_text_only">Coach کو آپ کے الفاظ متن کے طور پر ملتے ہیں، آپ کی آواز کبھی نہیں۔</string>
     <string name="watch_waiting_for_phone">آپ کے فون کا انتظار…</string>
     <string name="watch_what_it_does">یہ کیا کرتا ہے</string>
