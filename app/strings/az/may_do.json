@@ -39,6 +39,7 @@
     "other": "KIFF-in tanımadığı {count} alət"
   },
   "may_do.kind.unknown_why": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. {app} onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, bunu bildirə bilərsiniz.",
+  "may_do.kind.unknown_why_phone": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. {app} onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, telefonunuzda və ya iPad-də təsdiq edərkən bunu bildirə bilərsiniz.",
   "may_do.kind.unknown_why_write": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur.",
   "may_do.kind.you_changed": "siz dəyişdiniz",
   "may_do.kind.you_said_reads": "yalnız oxuduğunu bildirdiniz",

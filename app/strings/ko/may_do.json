@@ -38,6 +38,7 @@
     "other": "KIFF가 알지 못하는 도구 {count}개"
   },
   "may_do.kind.unknown_why": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다. {app}에서는 읽기 전용으로 표시합니다. 읽기만 한다면 그렇게 지정할 수 있습니다.",
+  "may_do.kind.unknown_why_phone": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다. {app}에서는 읽기 전용으로 표시합니다. 읽기만 한다면 휴대폰이나 iPad에서 승인할 때 그렇게 지정할 수 있습니다.",
   "may_do.kind.unknown_why_write": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다.",
   "may_do.kind.you_changed": "내가 변경함",
   "may_do.kind.you_said_reads": "읽기만 한다고 지정함",

@@ -39,6 +39,7 @@
     "other": "{count} eines que KIFF no coneix"
   },
   "may_do.kind.unknown_why": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada. {app} la marca com a només de lectura: si només llegeix, pots indicar-ho.",
+  "may_do.kind.unknown_why_phone": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada. {app} la marca com a només de lectura: si només llegeix, pots indicar-ho quan ho aprovis al telèfon o a l'iPad.",
   "may_do.kind.unknown_why_write": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada.",
   "may_do.kind.you_changed": "canviat per tu",
   "may_do.kind.you_said_reads": "has dit que només llegeix",

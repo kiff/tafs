@@ -38,6 +38,7 @@
     "other": "{count} 項 KIFF 不認識的工具"
   },
   "may_do.kind.unknown_why": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。{app} 將它標為唯讀：如果它只會讀取，您可以這樣表示。",
+  "may_do.kind.unknown_why_phone": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。{app} 將它標為唯讀：如果它只會讀取，您可以在手機或 iPad 上核准時這樣表示。",
   "may_do.kind.unknown_why_write": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。",
   "may_do.kind.you_changed": "由您變更",
   "may_do.kind.you_said_reads": "您表示只會讀取",

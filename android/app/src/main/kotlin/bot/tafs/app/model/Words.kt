@@ -1944,6 +1944,7 @@ object Words {
       val unknown: String get() = Res.s(R.string.may_do_kind_unknown)
       fun unknownCount(count: Int): String = Res.p(R.plurals.may_do_kind_unknown_count, count, Res.number(count))
       fun unknownWhy(app: String): String = Res.s(R.string.may_do_kind_unknown_why, app)
+      fun unknownWhyPhone(app: String): String = Res.s(R.string.may_do_kind_unknown_why_phone, app)
       val unknownWhyWrite: String get() = Res.s(R.string.may_do_kind_unknown_why_write)
       val youChanged: String get() = Res.s(R.string.may_do_kind_you_changed)
       val youSaidReads: String get() = Res.s(R.string.may_do_kind_you_said_reads)

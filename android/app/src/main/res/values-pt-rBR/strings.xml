@@ -1894,6 +1894,7 @@
         <item quantity="other">%1$s ferramentas que o KIFF não conhece</item>
     </plurals>
     <string name="may_do_kind_unknown_why">O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. %1$s a marca como somente leitura: se ela só lê, você pode dizer isso.</string>
+    <string name="may_do_kind_unknown_why_phone">O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. %1$s a marca como somente leitura: se ela só lê, você pode dizer isso ao aprovar no celular ou no iPad.</string>
     <string name="may_do_kind_unknown_why_write">O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez.</string>
     <string name="may_do_kind_you_changed">alterado por você</string>
     <string name="may_do_kind_you_said_reads">você disse que só lê</string>

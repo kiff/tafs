@@ -1894,6 +1894,7 @@
         <item quantity="other">KIFF\'in bilmediği %1$s araç</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. %1$s onu salt okunur olarak işaretliyor: yalnızca okuyorsa bunu belirtebilirsiniz.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. %1$s onu salt okunur olarak işaretliyor: yalnızca okuyorsa, telefonunuzda veya iPad\'inizde onaylarken bunu belirtebilirsiniz.</string>
     <string name="may_do_kind_unknown_why_write">KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar.</string>
     <string name="may_do_kind_you_changed">siz değiştirdiniz</string>
     <string name="may_do_kind_you_said_reads">yalnızca okuduğunu belirttiniz</string>
