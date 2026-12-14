@@ -365,6 +365,11 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertEqual(json(approve)["kinds"] as? [String: String], ["wiki.page": "read"])
         XCTAssertEqual(json(approve)["kinds_said"] as? [String: String], ["setup-reads-g_01": "sha256:bb"])
         XCTAssertTrue(signer.approval.contains { $0.hasPrefix("planque.request.v1\n") })
+        // The report tells Coach what happened, device-signed (v1), as every report: tafs cloud answers "approved" only on
+        // KIFF's own record of the read Card issued at this digest, never on the report's word.
+        let report = try XCTUnwrap(sent("POST", "/v1/tafs/taf-setup/components/connect-stripe/approval/ask_1").first)
+        XCTAssertTrue(report.value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false, "the report is the device's")
+        XCTAssertEqual(json(report)["result"] as? String, "connected")
     }
 
     /// A re-ask with no picks takes Face ID and the approval key all the same: no window, a v1 by the approval key, and the
@@ -391,6 +396,9 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertTrue(header.contains(",v1=approval"), "signed by the approval key: \(header)")
         XCTAssertFalse(header.contains("=current"), "never the device key")
         XCTAssertEqual(String(decoding: approve.httpBody ?? Data(), as: UTF8.self), #"{"digest":"sha256:aa"}"#)
+        let report = try XCTUnwrap(sent("POST", "/v1/tafs/taf-setup/components/connect-stripe/approval/ask_1").first)
+        XCTAssertTrue(report.value(forHTTPHeaderField: "KIFF-Device-Signature")?.contains(",v1=current") ?? false, "the report is the device's")
+        XCTAssertEqual(json(report)["result"] as? String, "connected")
     }
 
     func testASecondWindowAskInsideTheWindowAsksNoFaceID() async throws {
