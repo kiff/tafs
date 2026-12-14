@@ -20,6 +20,7 @@ struct HeldActivityAttributes: ActivityAttributes {
         var waitingLine: String?
         /// KIFF's `expires_at` for the hold: the countdown, which the phone computes no rule from.
         var expiresAt: Date
+        var taf: String? = nil
     }
 }
 
@@ -66,7 +67,7 @@ struct HeldLockScreenView: View {
         HStack(alignment: .center, spacing: 6) {
             Image("IslandMascot").resizable().scaledToFit().frame(width: 20, height: 20)
             VStack(alignment: .leading, spacing: 0) {
-                Text(state.title).font(.caption.weight(.semibold)).lineLimit(1)
+                Text(state.title + (state.taf ?? "")).font(.caption.weight(.semibold)).lineLimit(1)
                 Text(timerInterval: Date()...max(Date(), state.expiresAt), countsDown: true)
                     .font(.system(.body, design: .monospaced).weight(.semibold))
                     .foregroundColor(Self.orange)
@@ -82,7 +83,7 @@ private struct HeldByFamily: View {
     @Environment(\.activityFamily) private var family
     let view: HeldLockScreenView
     var body: some View {
-        if family == .small { view.small } else { view.full }
+        if family == .small { view.full } else { view.small }
     }
 }
 #endif

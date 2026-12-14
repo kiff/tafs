@@ -1,4 +1,5 @@
 #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+import ActivityKit
 import AVFoundation
 import CarPlay
 import Combine
@@ -47,6 +48,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         interfaceController.setRootTemplate(tabs(), animated: false, completion: nil)
         seenHolds = Set(Self.model?.held.map(\.id) ?? [])
         remind = []
+        _ = Activity<HeldActivityAttributes>.activities.count
         watch()
         modelWatch = NotificationCenter.default.addObserver(forName: Self.modelSet, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -59,7 +61,6 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didDisconnectInterfaceController interfaceController: CPInterfaceController) {
-        remindAfterDrive()
         watching.removeAll()
         interface = nil
         callScreen = nil
@@ -100,6 +101,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         let later = CPAlertAction(title: Words.Car.remindAfterDrive, style: .default) { [weak self] _ in
             Task { @MainActor in
                 self?.remind.insert(hold.id)
+                if let m = Self.model { await m.answer(hold, with: .refuse) }
                 self?.dismissThenSayNext()
             }
         }
@@ -242,7 +244,6 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             callScreen = nil
             shownCall = nil
             // A hold that came during the call is said now that the car is free.
-            sayNewHold()
             return
         }
         if #available(iOS 26.4, *) { return followVoice(call, voice: voice, interface: interface) }
