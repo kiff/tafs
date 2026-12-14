@@ -80,10 +80,12 @@ If anything readable ever reaches a log, revoke the certificate in App Store Con
 The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) can run on a Mac of our own in the
 cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
 
-**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` and `ios.yml`'s `test`, `ipad` and
-`watch` run on the label `cloud-mac-ci` instead of `macos-26`. `ui-tests` stays on `macos-26`: on 14 Dec the cloud Mac's
-per-job CI user couldn't start a UI test ("Timed out waiting for AX loaded notification"). So they don't wait in GitHub's macOS queue while a host is up,
-though the cloud Mac takes one job at a time. Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main that uploads nothing; a release dispatch's own tests stay on `macos-26`, since the loop makes no CI runner while a release runs. The cloud Mac builds with its own Xcode (27.2 on 14 Dec), newer than `macos-26`'s 26.6, which the release's own tests use; so whenever `test` runs on the cloud Mac, `sdk-26` builds the app and the watch app on `macos-26` too (a build, no tests), and an API newer than the release SDK fails there, not at release time. With `CLOUD_MAC` off, which is how it's left when no host is up, they run on
+**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` and `ios.yml`'s `test` run on the
+label `cloud-mac-ci` instead of `macos-26`, so they don't wait in GitHub's macOS queue while a host is up. The cloud Mac has
+one runner and takes one job at a time (a fresh user each, checked against its baseline after), so only `test` goes
+there: on 14 Dec a main push's `test`, `ipad` and `watch` took ~53 min in a row on it, longer than main's merges. `ipad`
+and `watch` stay on `macos-26`. So does `ui-tests`: on 14 Dec the cloud Mac's per-job CI user couldn't start a UI test
+("Timed out waiting for AX loaded notification"). Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main that uploads nothing; a release dispatch's own tests stay on `macos-26`, since the loop makes no CI runner while a release runs. The cloud Mac builds with its own Xcode (27.2 on 14 Dec), newer than `macos-26`'s 26.6, which the release's own tests use; so whenever `test` runs on the cloud Mac, `sdk-26` builds the app and the watch app on `macos-26` too (a build, no tests), and an API newer than the release SDK fails there, not at release time. With `CLOUD_MAC` off, which is how it's left when no host is up, they run on
 `macos-26`. `screenshots` (tags, main screen changes, `ios-full` and manual runs) and `watch-store-shots` (manual runs) stay on `macos-26`. `ipad` tests on an iPad on the runtime
 `ui-tests` uses for the iPhone, made there when it has none, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
