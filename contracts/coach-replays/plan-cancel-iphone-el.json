@@ -1,6 +1,7 @@
 {
   "about": "Cases batch 28, a real plans ask in Greek: the owner signed up on their iPhone and asks how to cancel and what the cheaper plan costs. A replay has no person's permit, so Coach can't read the plans: it says so and that Plan & usage shows them, with no price, no currency, no figure of its own and no place to buy, as taf_offering's own words ask. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
+  "lang": "el",
   "state": {
     "tafs": []
   },

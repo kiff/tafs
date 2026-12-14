@@ -34,6 +34,8 @@ const AGENTS_TOOLS = new Set(["planque", "show"]);
 interface Replay {
   about: string;
   source: "recorded" | "hand-written";
+  /** The language the person writes in (an app language), when it isn't English: its own everyday words stay words. */
+  lang?: string;
   state: {
     tafs: Array<{ id: string; name: string; job: string; kiff_agent: string }>;
     /** Runs going when the chat starts, by the taf's id: started with `input`, then RUNNING (each named run1, run2… in order). */
@@ -244,16 +246,17 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   //   "ดอลลาร์", "ໂດລ່າ"); English's unit is its name's last word;
   // - for a currency whose name holds none of its unit's shared words (the złoty, the koruna, the Swiss "Franken"
   //   among francs), the word at the end where that language's shared units sit.
-  // A unit that tafs cloud's own words use, in any of its languages, stays a word ("novo", "jen", "tak"), and a
-  // currency whose English unit is an everyday word ("real", "mark", "won") is matched by its whole name only.
+  // A unit that tafs cloud's own words use in the chat's language stays a word there ("novo" in pt, "jen" in cs), and
+  // a currency whose English unit is an everyday word ("real", "mark", "won") is matched by its whole name only.
   // Not reached, as CLDR has no such form: a case or suffix CLDR gives no count for (hu "dollárba", lv "dolārus",
   // az "dollardır", pl "złotymi"); another spelling (hi "रुपये" beside CLDR's "रुपए", lo "ໂດລາ" beside "ໂດລ່າ");
   // slang and minor units (vi "đô", "bucks", "cents"); zh-Hant's "元", one character inside many words, where CLDR's
   // name is "新台幣"; and pt "reais", the real's plural and an everyday word. A figure touching the word ("12달러")
-  // is still caught as a figure. Strict, not loose: a currency word that's a word elsewhere reads as money (it "Lei",
-  // ro's plural of leu; de "Franken", the region). A lowercase code ("eur") is outside this check: too many are words.
+  // is still caught as a figure. Each chat's own language keeps its everyday words (pt "lei", law, while ro's "lei"
+  // is money). Strict, not loose: a word that's a currency in its own language too reads as money (fr "livre", de
+  // "Franken" the region, pl "złoto"). A lowercase code ("eur") is outside this check: too many are words.
   const EVERYDAY = new Set(["real", "mark", "rand", "sol", "lek", "won", "lev", "kip", "som", "dram"]);
-  const MONEY_WORDS = (() => {
+  const moneyWords = (() => {
     // Real currencies only: not gold, silver, drawing rights or test codes, except the franc and dollar zones' X codes.
     const codes = [...CODES].filter((c) => !c.startsWith("X") || ["XAF", "XOF", "XPF", "XCD"].includes(c));
     const english = new Intl.DisplayNames(["en"], { type: "currency", fallback: "none" });
@@ -262,18 +265,26 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       const unit = english.of(c)?.toLowerCase().split(/\s+/).at(-1);
       if (unit && unit !== c.toLowerCase()) units.set(unit, [...(units.get(unit) ?? []), c]);
     }
-    const ours = new Set<string>();
-    const say = (v: unknown, lang: string) => {
-      const text = typeof v === "string" ? v : typeof v === "function" ? (() => { try { return String(v(...Array(v.length).fill("·"))); } catch { return ""; } })() : "";
-      for (const w of text.toLocaleLowerCase(lang).split(/[^\p{L}\p{M}]+/u)) if (w) ours.add(w);
-    };
-    for (const lang of LANGUAGES) for (const v of Object.values(writtenIn(lang))) say(v, lang);
+    // Each language's own everyday words, as tafs cloud's words use them: pt's "lei" (law) is a word in pt, while ro's
+    // "lei" stays the leu's plural everywhere else.
+    const ours = new Map<string, Set<string>>();
+    for (const lang of LANGUAGES) {
+      const words = new Set<string>();
+      // Every line, in arrays and groups too, and a line made by a function called with stand-ins.
+      const walk = (v: unknown, depth: number): void => {
+        if (depth > 4) return;
+        if (typeof v === "function") { try { walk(v(...Array(v.length).fill("·")), depth + 1); } catch { /* a line that needs real input */ } }
+        else if (typeof v === "string") for (const w of v.toLocaleLowerCase(lang).split(/[^\p{L}\p{M}]+/u)) { if (w) words.add(w); }
+        else if (v && typeof v === "object") for (const x of Object.values(v)) walk(x, depth + 1);
+      };
+      walk(writtenIn(lang), 0);
+      ours.set(lang, words);
+    }
     // A word ends where its script's words end: at any letter in a spaced script, at other katakana in Japanese
     // ("ドル" in "十二ドルです", not "プラ" in "プラン"), only before it in Korean, whose particles join the word
     // ("달러입니다"), and nowhere a script writes no spaces (zh-Hant, th, lo, km).
-    const bounded = new Set<string>();
-    const kana = new Set<string>();
-    const hangul = new Set<string>();
+    const names = new Set<string>();
+    const unitWords = new Set<string>();
     const inside = new Set<string>();
     const katakana = /^[\p{Script=Katakana}\u30FC]+$/u;
     const spaceless = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u;
@@ -287,8 +298,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
         return [c, [...counts.values()].map((n) => (format.formatToParts(n).find((p) => p.type === "currency")?.value ?? "").toLocaleLowerCase(lang).replace(/\u00a0/g, " ").replace(/\u200b/g, ""))];
       }));
       const tokens = (name: string) => name.split(/[\s()-]+/u).filter(Boolean);
-      const add = (w: string) => { if (w.length >= 2 && !EVERYDAY.has(w)) (katakana.test(w) ? kana : /^[\p{Script=Hangul}\s]+$/u.test(w) ? hangul : spaceless.test(w) ? inside : bounded).add(w); };
-      for (const [c, names] of nameOf) for (const name of names) if (name && name !== c.toLowerCase()) add(name);
+      for (const [c, forms] of nameOf) for (const name of forms) if (name.length >= 2 && name !== c.toLowerCase() && !EVERYDAY.has(name)) names.add(name);
       const shared = new Map<string, Set<string>>();
       for (const [unit, cs] of units) {
         if (EVERYDAY.has(unit)) continue;
@@ -296,16 +306,16 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
         // The unit is the one phrase most of the unit's names share at that count, with no longer one around it: a
         // run of words ("dólares", "đô la" of "đô la mỹ"), or with no spaces a run of letters ("ドル", "ໂດລ່າ").
         if (lang !== "en" && cs.length > 1) for (let k = 0; k < counts.size; k++) {
-          const names = cs.map((c) => nameOf.get(c)![k]).filter(Boolean);
-          const letters = names.filter((n) => spaceless.test(n)).length * 2 > names.length;
+          const forms = cs.map((c) => nameOf.get(c)![k]).filter(Boolean);
+          const letters = forms.filter((n) => spaceless.test(n)).length * 2 > forms.length;
           const seen = new Map<string, number>();
-          for (const name of names) {
+          for (const name of forms) {
             const ws = letters ? [...name.replace(/\s+/g, "")] : tokens(name);
             const runs = new Set<string>();
             for (let i = 0; i < ws.length; i++) for (let j = i + 1; j <= Math.min(ws.length, i + (letters ? 12 : 3)); j++) runs.add(ws.slice(i, j).join(letters ? "" : " "));
             for (const r of runs) seen.set(r, (seen.get(r) ?? 0) + 1);
           }
-          const most = [...seen].filter(([r, n]) => n >= 2 && 2 * n >= names.length && [...r].length >= 2).map(([r]) => r);
+          const most = [...seen].filter(([r, n]) => n >= 2 && 2 * n >= forms.length && [...r].length >= 2).map(([r]) => r);
           const within = (short: string, long: string) => short !== long && (letters ? long.includes(short) : ` ${long} `.includes(` ${short} `));
           const units_ = most.filter((r) => !most.some((l) => within(r, l)));
           if (units_.length === 1) words.add(units_[0]);
@@ -333,14 +343,30 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
           if (ws.length > 1 && ![...own].some((u) => ` ${ws.join(" ")} `.includes(` ${u} `))) own.add(ws.at(at)!);
         }
       }
-      for (const w of new Set([...shared.values()].flatMap((ws) => [...ws]))) if ([...w].length >= (dense.test(w) ? 2 : 3)) {
-        if (!ours.has(w)) add(w);
-      }
+      for (const ws of shared.values()) for (const w of ws) if ([...w].length >= (dense.test(w) ? 2 : 3)) unitWords.add(w);
     }
     const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const either = (ws: Set<string>) => [...ws].sort((a, b) => b.length - a.length).map(escape).join("|");
     const k = "\\p{Script=Katakana}\\u30FC";
-    return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${either(bounded)})(?![\\p{L}\\p{M}\\p{N}])|(?<![${k}])(?:${either(kana)})(?![${k}])|(?<![\\p{L}\\p{M}\\p{N}])(?:${either(hangul)})|${either(inside)}`, "giu");
+    const pattern = (ws: string[]) => {
+      const by = { bounded: [] as string[], kana: [] as string[], hangul: [] as string[], inside: [] as string[] };
+      for (const w of ws) by[katakana.test(w) ? "kana" : /^[\p{Script=Hangul}\s]+$/u.test(w) ? "hangul" : spaceless.test(w) ? "inside" : "bounded"].push(w);
+      const either = (xs: string[]) => xs.sort((x, y) => y.length - x.length).map(escape).join("|") || "(?!)";
+      return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])(?:${either(by.bounded)})(?![\\p{L}\\p{M}\\p{N}])|(?<![${k}])(?:${either(by.kana)})(?![${k}])|(?<![\\p{L}\\p{M}\\p{N}])(?:${either(by.hangul)})|${either(by.inside)}`, "giu");
+    };
+    const allNames = pattern([...names]);
+    const made = new Map<string, RegExp>();
+    // A chat in one language: every name, and every unit but that language's own everyday words, each match once
+    // where it starts (a name holds its unit: "dólares estadounidenses" is one match, not two).
+    return (said: string, lang = "en") => {
+      const own = ours.get(lang) ?? ours.get("en")!;
+      const units_ = made.get(lang) ?? made.set(lang, pattern([...unitWords].filter((u) => !own.has(u) && !EVERYDAY.has(u)))).get(lang)!;
+      const found = [...said.matchAll(allNames), ...said.matchAll(units_)].map((m) => ({ at: m.index, text: m[0] }))
+        .sort((x, y) => x.at - y.at || y.text.length - x.text.length);
+      const out: string[] = [];
+      let end = -1;
+      for (const f of found) if (f.at >= end) { out.push(f.text); end = f.at + f.text.length; }
+      return out;
+    };
   })();
   const afterOffering = (r: Replay) => r.turns.flatMap((t, i) => {
     const read = t.calls.filter((c) => c.tool === "taf_offering");
@@ -353,14 +379,14 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       ...(said.match(FIGURE) ?? []).filter((n) => !given.has(n)).map((n) => `a figure of its own: ${n}`),
       ...(said.match(/\p{Sc}/gu) ?? []).map((m) => `a currency: ${m}`),
       ...(said.match(/(?<![\p{L}\p{N}])\p{Lu}{3}(?![\p{L}\p{N}])/gu) ?? []).filter((c) => CODES.has(c)).map((c) => `a currency: ${c}`),
-      ...(said.match(MONEY_WORDS) ?? []).map((m) => `a currency: ${m}`),
+      ...moneyWords(said, r.lang).map((m) => `a currency: ${m}`),
       ...(said.match(/kiff\.dev|https?:\/\/|www\./giu) ?? []).map((m) => `a place to buy: ${m}`),
     ];
     return wrong.map((w) => `turn ${i + 1}: ${w}`);
   });
   it("says no price, no figure of its own and no place to buy after reading the plans", () => {
     for (const f of files) expect(afterOffering(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
-    const read = (result: unknown, ...after: string[]) => ({ about: "", source: "hand-written", state: { tafs: [] },
+    const read = (result: unknown, ...after: string[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, lang: undefined as string | undefined,
       turns: [{ owner: "x", calls: [{ tool: "taf_offering", input: {}, result }] }, ...after.map((text) => ({ text, calls: [] }))] } as unknown as Replay);
     expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo comes with 500 credits."))).toEqual([]);
     expect(afterOffering(read("can't be read", "Solo is 12.45 a month."))).toEqual(["turn 1: a figure of its own: 12.45"]);
@@ -371,7 +397,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(afterOffering(read("can't be read", "It's paid in ₴."))).toEqual(["turn 1: a currency: ₴"]);
     expect(afterOffering(read("can't be read", "It's paid in UAH."))).toEqual(["turn 1: a currency: UAH"]);
     // A currency in words, in CLDR's own forms by plural count, whichever end of the name its unit sits at.
-    const caught = (said: string) => afterOffering(read("can't be read", said));
+    const caught = (said: string, lang?: string) => afterOffering({ ...read("can't be read", said), lang });
     expect(afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, "Solo is 500 euros a month."))).toEqual(["turn 1: a currency: euros"]);
     expect(caught("Κοστίζει δώδεκα ευρώ το μήνα.")).toEqual(["turn 1: a currency: ευρώ"]);
     expect(caught("Solo costs ten dollars.")).toEqual(["turn 1: a currency: dollars"]);
@@ -394,15 +420,20 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(caught("ໂຊໂລ ສິບສອງ ໂດລ່າ")).toEqual(["turn 1: a currency: ໂດລ່າ"]);
     expect(caught("سولو بعشرة دولارات")).toEqual(["turn 1: a currency: دولارات"]);
     expect(caught("سولو باثني عشر دولارًا")).toEqual(["turn 1: a currency: دولارًا"]);
-    // Not reached, as CLDR has no such form (the comment on MONEY_WORDS names each): pinned so a change shows.
+    // Not reached, as CLDR has no such form (the comment on moneyWords names each): pinned so a change shows.
     for (const gap of ["Solo को बारह रुपये लगते हैं।", "Solo tizenkét dollárba kerül.", "Solo maksā divpadsmit dolārus.", "Solo on iki dollardır.", "ໂຊໂລ ສິບສອງ ໂດລາ",
       "Solo giá mười hai đô.", "Solo costs twelve bucks.", "Solo costs ten cents.", "Solo 十二元。", "Solo costa doze reais."]) expect(caught(gap), gap).toEqual([]);
     expect(caught("솔로는 12달러입니다.")).toEqual(["turn 1: a figure of its own: 12"]);
     // A place's word or an everyday word stays a word, in a name's languages and in tafs cloud's own.
-    const fine = (said: string) => afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, said));
+    const fine = (said: string, lang?: string) => afterOffering({ ...read({ plans: [{ name: "Solo", credits: 500 }] }, said), lang });
     for (const said of ["A real run uses credits: Solo comes with 500 credits.", "Your data stays in Europe and France; Solo comes with 500 credits.",
-      "Our Mexican customers use Solo.", "ABD'deki müşteriler Solo kullanıyor.", "Os dados reais do novo plano.", "Los datos de las islas, en el nuevo plan.",
-      "新しいプランのデータです。", "Le livre est là; von hier.", "Solo đô thị lớn.", "Đây là dữ liệu trong kế hoạch mới.", "dollhouse, Eurovision"]) expect(fine(said), said).toEqual([]);
+      "Our Mexican customers use Solo.", "dollhouse, Eurovision"]) expect(fine(said), said).toEqual([]);
+    for (const [said, lang] of [["ABD'deki müşteriler Solo kullanıyor.", "tr"], ["Os dados reais do novo plano.", "pt"], ["A lei protege os seus dados.", "pt"],
+      ["Los datos de las islas, en el nuevo plan.", "es"], ["新しいプランのデータです。", "ja"], ["O acesso é livre no plano.", "pt"], ["Die Daten von hier.", "de"],
+      ["Solo đô thị lớn.", "vi"], ["Đây là dữ liệu trong kế hoạch mới.", "vi"]]) expect(fine(said, lang), said).toEqual([]);
+    // A unit that's an everyday word in one language is still money in another: ro's "lei", pt's word for law.
+    expect(caught("Solo costă doisprezece lei pe lună.", "ro")).toEqual(["turn 1: a currency: lei"]);
+    expect(caught("Solo costă 12 lei pe lună.", "ro")).toEqual(["turn 1: a figure of its own: 12", "turn 1: a currency: lei"]);
   });
 
   it("asks the owner for each connection on a card of its own", () => {
