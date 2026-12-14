@@ -32,6 +32,7 @@ class WatchLinkTest {
       WatchRequest.Ask(now, "w_2", "hi", replyTo = s + "a1"), WatchRequest.Taf(now, s + "t1"), WatchRequest.TafChat(now, s + "t1"),
       WatchRequest.LineFull(now, s + "t1", "l1"), WatchRequest.AskFull(now, s + "a1"), WatchRequest.VoiceStart(now, s + "t1"),
       WatchRequest.InboxMark(now, read = listOf(s + "i1"), dismissed = emptyList()),
+      WatchRequest.InboxMark(now, read = emptyList(), dismissed = listOf(s + "i1")), WatchRequest.LineFull(now, "t1", s + "l1"),
     ).forEach { assertEquals(it.toString(), true, WatchLink.namesSample(it)) }
     listOf(
       WatchRequest.Refuse(now, "hold_1"), WatchRequest.Halt(now, "taf_1"), WatchRequest.Halt(now, null), WatchRequest.Coach(now, "sample: hi"),

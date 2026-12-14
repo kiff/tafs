@@ -107,6 +107,7 @@ class WatchSampleTest {
       WatchRequest.Refuse(now, s + "h1"), WatchRequest.Halt(now, s + "t1"), WatchRequest.Ask(now, "w_1", "Refund it", tafId = s + "t1"),
       WatchRequest.Ask(now, "w_2", "Make it six", replyTo = s + "a1"), WatchRequest.VoiceStart(now, s + "t1"),
       WatchRequest.InboxMark(now, read = listOf(s + "i1")),
+      WatchRequest.InboxMark(now, dismissed = listOf(s + "i1")), WatchRequest.LineFull(now, "t1", s + "l1"),
     )
     // With no mark (a watch still drawing the sample holds none), and under this sign-in's own mark.
     for (act in acts) for (mark in listOf(null, m.watchMark())) {
