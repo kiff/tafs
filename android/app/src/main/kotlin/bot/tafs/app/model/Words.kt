@@ -469,6 +469,7 @@ object Words {
     val call: String get() = Res.s(R.string.car_call)
     val cantTakeCalls: String get() = Res.s(R.string.car_cant_take_calls)
     val doing: String get() = Res.s(R.string.car_doing)
+    fun inTheCar(time: String, length: String): String = Res.s(R.string.car_in_the_car, time, length)
     val kindAccess: String get() = Res.s(R.string.car_kind_access)
     val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
     val kindChange: String get() = Res.s(R.string.car_kind_change)
@@ -478,14 +479,22 @@ object Words {
     val kindReply: String get() = Res.s(R.string.car_kind_reply)
     val kindRequest: String get() = Res.s(R.string.car_kind_request)
     val kindShipment: String get() = Res.s(R.string.car_kind_shipment)
+    val musicLowered: String get() = Res.s(R.string.car_music_lowered)
     val needsYou: String get() = Res.s(R.string.car_needs_you)
     val nothingWaits: String get() = Res.s(R.string.car_nothing_waits)
     val now: String get() = Res.s(R.string.car_now)
+    val remindAfterDrive: String get() = Res.s(R.string.car_remind_after_drive)
     val sayBye: String get() = Res.s(R.string.car_say_bye)
     val sayStopSkip: String get() = Res.s(R.string.car_say_stop_skip)
+    object Status {
+      fun reading(app: String): String = Res.s(R.string.car_status_reading, app)
+      val speaking: String get() = Res.s(R.string.car_status_speaking)
+      fun writing(app: String): String = Res.s(R.string.car_status_writing, app)
+    }
     val talkOff: String get() = Res.s(R.string.car_talk_off)
     val talkedLately: String get() = Res.s(R.string.car_talked_lately)
     val unlockOnce: String get() = Res.s(R.string.car_unlock_once)
+    fun voice(voice: String): String = Res.s(R.string.car_voice, voice)
     val yourTafs: String get() = Res.s(R.string.car_your_tafs)
   }
   object Card {
