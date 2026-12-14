@@ -13268,3 +13268,34 @@ describe("cases batch 45: a trial opens and installs only on a draft that holds 
     expect(opened(w)).toEqual([`openTrial ${RAE} 2 drf_x`]);
   });
 });
+
+describe("cases batch 46: Setup's own taf takes no promise and no result places, as it has no dial", () => {
+  const SETUP = "taf-5e70000000000000000a";
+  const withSetup = () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    return w;
+  };
+
+  it("refuses a promise on Setup (404) and keeps none on its record, as its dial and estimate are 404", async () => {
+    const w = withSetup();
+    const r = await call(w, "PUT", `/v1/tafs/${SETUP}/promise`, { token: "ana", body: { hours: 4 } });
+    expect(r.status).toBe(404);
+    expect(w.tafs.held.get(`t_acme#${SETUP}`)?.respondWithin).toBeUndefined();
+    expect((await call(w, "GET", `/v1/tafs/${SETUP}/knob`, { token: "ana" })).status).toBe(404);
+  });
+
+  it("refuses result places on Setup (404) and keeps none on its record", async () => {
+    const w = withSetup();
+    const r = await call(w, "PUT", `/v1/tafs/${SETUP}/results`, { token: "ana", body: { places: ["app"] } });
+    expect(r.status).toBe(404);
+    expect(w.tafs.held.get(`t_acme#${SETUP}`)?.results).toBeUndefined();
+  });
+
+  it("control: an ordinary taf still takes both", async () => {
+    const w = withSetup();
+    expect((await call(w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours: 4 } })).status).toBe(200);
+    expect((await call(w, "PUT", `/v1/tafs/${RAE}/results`, { token: "ana", body: { places: ["app"] } })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)).toMatchObject({ respondWithin: 4, results: ["app"] });
+  });
+});

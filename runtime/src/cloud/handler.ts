@@ -1456,6 +1456,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // The owner's promise (waiting.ts): set by someone who manages the taf, whole hours up to a week, or none.
     need(me, "cards.manage");
     await needTaf(event, me, taf, deps);
+    // Setup works only in its chat: nothing waits on its owner's answer, so it takes no promise, as it has no dial.
+    if (taf.job === SETUP_JOB) throw new HTTPError(404, "not found");
     const hours = parseBody(event).hours;
     if (hours !== null && !(Number.isInteger(hours) && (hours as number) >= 1 && (hours as number) <= PROMISE_MAX_HOURS)) {
       throw new HTTPError(400, `hours is a whole number from 1 to ${PROMISE_MAX_HOURS}, or null for no promise`);
@@ -1620,6 +1622,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts.length === 4 && method === "PUT" && action === "results") {
     await needTaf(event, me, taf, deps);
+    // Setup's results are its chat's: it has no places to send them, as it has no dial.
+    if (taf.job === SETUP_JOB) throw new HTTPError(404, "not found");
     const updated = { ...taf, results: resultPlaces(parseBody(event).places) };
     await deps.tafs.put(me.tenantID, updated);
     await tellChange(me.tenantID, "taf", taf.id, deps);
