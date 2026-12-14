@@ -291,11 +291,14 @@ class PlanqueTest {
     transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
   }
 
-  private suspend fun model(signIn: VendorSignIn = FakeSignIn(), keyed: Boolean = true, scope: kotlinx.coroutines.CoroutineScope? = null): AppModel {
+  private suspend fun model(
+    signIn: VendorSignIn = FakeSignIn(), keyed: Boolean = true, scope: kotlinx.coroutines.CoroutineScope? = null,
+    signer: bot.tafs.app.signing.ApprovalSigning = this.signer,
+  ): AppModel {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     if (keyed) secrets.save("1", AppModel.KEYED)
-    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    if (signer.approvalPublicKeyDER.isNotEmpty()) secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
     return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false, vendorSignIn = signIn, scope = scope).also { it.restore() }
   }
 
@@ -1089,7 +1092,15 @@ class PlanqueTest {
     assertTrue("the approval key signs it", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
     assertEquals("one fingerprint", 1, auth.fingerprints.size)
     assertEquals("no window opened", 0, transport.requestsTo("POST /v1/me/window").size)
-    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+    // The report to tafs cloud, as its check reads it: this phone's device key, a v1 over exactly this request, never a window's
+    // tap, and "connected" as what came of it. It grants nothing: tafs cloud says "approved" only on KIFF's re-issued Card.
+    val report = transport.requestsTo(reportRoute).single()
+    assertEquals("connected", bodyOf(report).getValue("result").jsonPrimitive.content)
+    val reportParts = report.headers.getValue("KIFF-Device-Signature").split(",")
+    assertTrue(reportParts.toString(), reportParts[1].startsWith("v1=") && reportParts.none { it.startsWith("w=") })
+    val reportMessage = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/setup_1/components/a1/approval/ask_1", report.body!!, reportParts[0].removePrefix("t="))
+    assertTrue("the device key signs the report", verifies(signer.publicKeyDER, reportMessage, reportParts[1].removePrefix("v1=")))
+    assertEquals("still one fingerprint, none for the report", 1, auth.fingerprints.size)
   }
 
   /** "It only reads", said on the re-ask card: planque's approve carries the kinds and KIFF's kinds_said, still by the approval key. */
@@ -1111,6 +1122,29 @@ class PlanqueTest {
     val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/approve", sent.body!!, parts[0].removePrefix("t="))
     assertTrue(verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
     assertFalse("never the device key", verifies(signer.publicKeyDER, message, parts[1].removePrefix("v1=")))
+  }
+
+  /** A debug phone's one key, with no approval key: as SigningTest's. */
+  private class OneKey(private val keys: bot.tafs.app.signing.SoftwareKeys = bot.tafs.app.signing.SoftwareKeys()) : bot.tafs.app.signing.SigningKeys {
+    override val publicKeyDER get() = keys.publicKeyDER
+    override val approvalPublicKeyDER get() = ByteArray(0)
+    override fun sign(message: ByteArray) = keys.sign(message)
+    override fun approvalSignature(): java.security.Signature = throw bot.tafs.app.signing.SignerException(bot.tafs.app.signing.DeviceSigner.NO_FINGERPRINT)
+  }
+
+  /** The card path on a debug phone with no lock and no approval key: tafs cloud's connect step is never signed with its one key. */
+  @Test fun aDebugPhoneWithNoApprovalKeySignsNoReaskOnTheCard() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[$reaskGrant]}""")
+    transport.answer(previewRoute, 200, reaskCard)
+    transport.answer(askRoute, 200, signReask())
+    transport.answer(approve, 200, reaskGrant)
+    val m = model(signer = bot.tafs.app.signing.DeviceSigner(OneKey(), FakeAuthenticator(available = false), demoWithoutLock = true))
+    coachWithCard(m)
+    m.readReask(KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(reaskGrant))
+    m.approveCoach(approvalComponent(), askDigest, null)
+    assertTrue("the ask reached tafs cloud", transport.requestsTo(askRoute).isNotEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
   }
 
   /** A re-ask whose Setup read Card isn't read signs nothing: the card says it's out of date. */

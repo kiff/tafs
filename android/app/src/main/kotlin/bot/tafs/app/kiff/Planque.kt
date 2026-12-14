@@ -889,12 +889,13 @@ class PlanqueClient(
     // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one.
     val held = window.takeIf { override == null && approval == null }
     val message = messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), signedAt, held)
-    val signature = if (approval != null) {
-      approval { signingTime.next().also { signedAt = it }.let { at -> messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), at, null) } }
-    } else sign!!(message)
     // planque asks KIFF whether this device signed: never a key alone. One read while the account changed is kept only if the
     // account is still this request's: kept otherwise, it would name the last account's device to the next.
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
+    // Signed only once the device is known: a call that can't be sent signs nothing.
+    val signature = if (approval != null) {
+      approval { signingTime.next().also { signedAt = it }.let { at -> messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), at, null) } }
+    } else sign!!(message)
     val sent = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",

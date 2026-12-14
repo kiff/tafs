@@ -149,6 +149,16 @@ class SetupReadsReaskModelTest {
     assertEquals(0, transport.requestsTo(approve).size)
   }
 
+  /** Signing out leaves no re-ask Card behind: the next account never sees the last one's. */
+  @Test fun signingOutLeavesNoReaskCardBehind() = runTest {
+    val m = model()
+    transport.answer(preview, 200, card)
+    m.readReask(connectedGrant())
+    assertTrue(m.reaskCards.value.containsKey("g1"))
+    m.signOut(tellKiff = false)
+    assertTrue(m.reaskCards.value.toString(), m.reaskCards.value.isEmpty())
+  }
+
   @Test fun aReaskThatChangedSinceItWasShownSignsNothing() = runTest {
     val m = model()
     transport.answer(preview, 200, card)
