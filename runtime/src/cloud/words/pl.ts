@@ -94,6 +94,7 @@ export const pl: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Nie udało się przygotować odczytów Coacha w ${vendor}` : "Nie udało się przygotować odczytów Coacha w aplikacji",
   step_reads_why: (vendor: string) => vendor ? `${vendor} jest połączony: nie zezwolono jedynie na odczyty, które Coach wykonuje podczas konfiguracji.` : "Aplikacja jest połączona: nie zezwolono jedynie na odczyty, które Coach wykonuje podczas konfiguracji.",
   step_reads_next: (vendor: string) => vendor ? `Dalej: poproś Coacha, by kontynuował bez wcześniejszego odczytu ${vendor}.` : "Dalej: poproś Coacha, by kontynuował bez wcześniejszego odczytu aplikacji.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} jest połączony` : "Aplikacja jest połączona"}: odczyty, które Coach wykonuje podczas konfiguracji, nie zostały ponownie zatwierdzone${why ? `: ${why}` : ""}. Nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "odchodzą" : "odchodzi"} razem z nim.`,
   removal_stays: (app: string, tafs: string[]) => `${app} zostaje: ${tafs.length > 1 ? "używają" : "używa"} go ${list(tafs)}.`,
   doing_draft: "Przygotowuję Card…",

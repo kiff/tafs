@@ -89,6 +89,7 @@ export const cs: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Čtení Coach z ${vendor} se nepodařilo nastavit` : "Čtení Coach z aplikace se nepodařilo nastavit",
   step_reads_why: (vendor: string) => vendor ? `${vendor} je připojeno: nepovolená byla jen čtení, která Coach provádí při nastavování.` : "Aplikace je připojena: nepovolená byla jen čtení, která Coach provádí při nastavování.",
   step_reads_next: (vendor: string) => vendor ? `Dále: požádejte Coach, aby pokračoval bez předchozího čtení ${vendor}.` : "Dále: požádejte Coach, aby pokračoval bez předchozího čtení aplikace.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} je připojeno` : "Aplikace je připojena"}: čtení, která Coach provádí při nastavování, nebyla znovu schválena${why ? `: ${why}` : ""}. Nic se neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "odejdou" : "odejde"} s ním.`,
   removal_stays: (app: string, tafs: string[]) => `${app} zůstává: používá ho ${list(tafs)}.`,
   doing_draft: "Připravuji Card…",

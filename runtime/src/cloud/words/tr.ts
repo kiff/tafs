@@ -89,6 +89,7 @@ export const tr: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach'un ${vendor} okumaları kurulamadı` : "Coach'un uygulama okumaları kurulamadı",
   step_reads_why: (vendor: string) => vendor ? `${vendor} bağlı: yalnızca Coach'un kurulum sırasında yaptığı okumalara izin verilmedi.` : "Uygulama bağlı: yalnızca Coach'un kurulum sırasında yaptığı okumalara izin verilmedi.",
   step_reads_next: (vendor: string) => vendor ? `Sırada: Coach'tan önce ${vendor} uygulamasını okumadan devam etmesini isteyin.` : "Sırada: Coach'tan önce uygulamayı okumadan devam etmesini isteyin.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} bağlı` : "Uygulama bağlı"}: Coach'un kurulum sırasında yaptığı okumalar yeniden onaylanmadı${why ? `: ${why}` : ""}. Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.`,
   removal_goes: (apps: string[]) => `${list(apps)} onunla birlikte gider.`,
   removal_stays: (app: string, tafs: string[]) => `${app} kalır: ${list(tafs)} onu kullanıyor.`,
   doing_draft: "Card'ı hazırlıyorum…",

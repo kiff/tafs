@@ -89,6 +89,7 @@ export const sl: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Branj Coach iz ${vendor} ni bilo mogoče nastaviti` : "Branj Coach iz aplikacije ni bilo mogoče nastaviti",
   step_reads_why: (vendor: string) => vendor ? `${vendor} je povezan: ni bilo dovoljeno le branje, ki ga Coach opravi med nastavljanjem.` : "Aplikacija je povezana: ni bilo dovoljeno le branje, ki ga Coach opravi med nastavljanjem.",
   step_reads_next: (vendor: string) => vendor ? `Naprej: prosite Coach, naj nadaljuje, ne da bi prej bral ${vendor}.` : "Naprej: prosite Coach, naj nadaljuje, ne da bi prej bral aplikacijo.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} je povezan` : "Aplikacija je povezana"}: branje, ki ga Coach opravi med nastavljanjem, ni bilo znova odobreno${why ? `: ${why}` : ""}. Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 2 ? "gredo" : apps.length === 2 ? "gresta" : "gre"} z njim.`,
   removal_stays: (app: string, tafs: string[]) => `${app} ostane: uporablja ga ${list(tafs)}.`,
   doing_draft: "Pripravljam Card…",

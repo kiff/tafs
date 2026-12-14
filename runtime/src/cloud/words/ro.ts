@@ -89,6 +89,7 @@ export const ro: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Citirile lui Coach din ${vendor} nu au putut fi configurate` : "Citirile lui Coach din aplicație nu au putut fi configurate",
   step_reads_why: (vendor: string) => vendor ? `${vendor} este conectat: doar citirile pe care Coach le face la configurare nu au fost permise.` : "Aplicația este conectată: doar citirile pe care Coach le face la configurare nu au fost permise.",
   step_reads_next: (vendor: string) => vendor ? `Urmează: cereți-i lui Coach să continue fără a citi mai întâi ${vendor}.` : "Urmează: cereți-i lui Coach să continue fără a citi mai întâi aplicația.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} este conectat` : "Aplicația este conectată"}: citirile pe care Coach le face la configurare nu au fost aprobate din nou${why ? `: ${why}` : ""}. Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "pleacă" : "pleacă"} odată cu el.`,
   removal_stays: (app: string, tafs: string[]) => `${app} rămâne: îl folosește ${list(tafs)}.`,
   doing_draft: "Redactez Cardul…",

@@ -89,6 +89,7 @@ export const vi: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Không thể thiết lập các lượt đọc của Coach từ ${vendor}` : "Không thể thiết lập các lượt đọc của Coach từ ứng dụng",
   step_reads_why: (vendor: string) => vendor ? `${vendor} đã kết nối: chỉ các lượt đọc mà Coach thực hiện khi thiết lập là không được phép.` : "Ứng dụng đã kết nối: chỉ các lượt đọc mà Coach thực hiện khi thiết lập là không được phép.",
   step_reads_next: (vendor: string) => vendor ? `Tiếp theo: nhờ Coach tiếp tục mà không đọc ${vendor} trước.` : "Tiếp theo: nhờ Coach tiếp tục mà không đọc ứng dụng trước.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} đã kết nối` : "Ứng dụng đã kết nối"}: các lượt đọc mà Coach thực hiện khi thiết lập không được phê duyệt lại${why ? `: ${why}` : ""}. Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.`,
   removal_goes: (apps: string[]) => `${list(apps)} sẽ đi cùng nó.`,
   removal_stays: (app: string, tafs: string[]) => `${app} vẫn ở lại: ${list(tafs)} đang dùng nó.`,
   doing_draft: "Đang soạn Card…",

@@ -89,6 +89,7 @@ export const hu: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `A Coach olvasásait (${vendor}) nem sikerült beállítani` : "A Coach olvasásait az alkalmazásban nem sikerült beállítani",
   step_reads_why: (vendor: string) => vendor ? `A(z) ${vendor} csatlakoztatva van: csak azok az olvasások nem voltak engedélyezve, amelyeket a Coach a beállítás közben végez.` : "Az alkalmazás csatlakoztatva van: csak azok az olvasások nem voltak engedélyezve, amelyeket a Coach a beállítás közben végez.",
   step_reads_next: (vendor: string) => vendor ? `Következő lépés: kérd meg a Coachot, hogy előzetes olvasás nélkül folytassa (${vendor}).` : "Következő lépés: kérd meg a Coachot, hogy az alkalmazás előzetes olvasása nélkül folytassa.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `A(z) ${vendor} csatlakoztatva van` : "Az alkalmazás csatlakoztatva van"}: a Coach által a beállítás közben végzett olvasásokat nem hagyták jóvá újra${why ? `: ${why}` : ""}. Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.`,
   removal_goes: (apps: string[]) => `${list(apps)} vele együtt távozik.`,
   removal_stays: (app: string, tafs: string[]) => `${app} marad: ${list(tafs)} használja.`,
   doing_draft: "Összeállítom a Cardot…",
