@@ -1873,7 +1873,7 @@
     <string name="error_needs_confirmation_first">تحتاج هذه الخطوة إلى تأكيدك أولًا.</string>
     <string name="error_no_device_name">تعذّر الوصول إلى KIFF لتسمية هذا الجهاز. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="error_not_allowed">دورك في هذا الحساب لا يسمح بذلك.</string>
-    <string name="error_offline">لم يصل الطلب إلى الخادم. حاول مرة أخرى عندما تكون متصلًا بالإنترنت.</string>
+    <string name="error_offline">لم يصل الطلب إلى الخادم. حاول مرة أخرى عند توفر الاتصال بالإنترنت.</string>
     <string name="error_on_our_side">لا شيء مطلوب منك؛ نحن نعمل على ذلك.</string>
     <string name="error_ours">لم يتفاهم هذا التطبيق والخادم. نحن نعمل على ذلك.</string>
     <string name="error_request_mismatch">هذا الطلب لا يطابق ما يطلبه. لم تتم الموافقة على شيء.</string>
@@ -2309,7 +2309,7 @@
     <string name="onboarding_control_lead_android">عندما يحتاجك taf ينتظر في «بانتظارك»، وعلى ساعتك إن كانت لديك. توافق ببصمة إصبعك أو وجهك، أو ترفض.</string>
     <string name="onboarding_control_lead_desktop">عندما يحتاجك taf ينتظر في «بانتظارك». توافق على هاتفك، أو على هذا الكمبيوتر إن سجّلت الدخول عليه بمفتاح مرور أو مفتاح أمان، أو ترفض.</string>
     <string name="onboarding_control_lead_mac">عندما يحتاجك taf ينتظر في «بانتظارك». توافق بـ Touch ID أو على هاتفك، أو ترفض.</string>
-    <string name="onboarding_control_title">أنت تبقى المتحكم</string>
+    <string name="onboarding_control_title">القرار يبقى لك</string>
     <string name="onboarding_credits_title">الأرصدة تدفع ثمن العمل</string>
     <string name="onboarding_get_started">ابدأ</string>
     <string name="onboarding_home_lead">أخبر Coach بما تريد إنجازه بكلماتك. يجهّز معك الـ taf ويعرض لك الـ Card الخاصة به قبل أن يعمل أي شيء.</string>
@@ -2488,7 +2488,7 @@
     <string name="protect_wall_payment">وصل %1$s إلى خطوة دفع، وتبقى هذه الخطوة لك.</string>
     <string name="protect_wall_refused">رفض %1$s الطلب.</string>
     <string name="protect_wall_robot_check">طلب %1$s التحقق من أنك لست روبوتًا.</string>
-    <string name="protect_wall_sign_in">يريد %1$s أن تكون مسجّل الدخول.</string>
+    <string name="protect_wall_sign_in">يطلب %1$s تسجيل الدخول.</string>
     <string name="protect_wall_sign_in_hint">سجّل الدخول على %1$s، ثم انقر على تم.</string>
     <string name="protect_wall_still_waiting">لم يصل ضغطك على تم في %1$s بعد، لذا لا يزال ينتظرك هناك.</string>
     <string name="protect_wall_stopped_waiting">توقف عن انتظارك على %1$s.</string>
@@ -3174,7 +3174,7 @@
     <string name="settings_sign_out">تسجيل الخروج</string>
     <string name="settings_sign_out_of_kiff_body_device">يتوقف هذا الجهاز (%1$s) عن العمل لحسابك حتى تسجّل الدخول مرة أخرى. وتواصل tafs لديك عملها.</string>
     <string name="settings_sign_out_of_kiff_title">تسجيل الخروج من KIFF؟</string>
-    <string name="settings_signed_in_as">مسجّل الدخول باسم</string>
+    <string name="settings_signed_in_as">تم تسجيل الدخول باسم</string>
     <string name="settings_suggestions_not_changed">لم يتغير. %1$s</string>
     <string name="settings_terms">الشروط</string>
     <string name="settings_theme_dark">داكن</string>
@@ -3254,7 +3254,7 @@
     <string name="sign_in_again_to_sign_device">سجّل الدخول عبر KIFF مرة أخرى: لا يستطيع تسجيل الدخول هذا التوقيع عن الجهاز (%1$s).</string>
     <string name="sign_in_agree">بتسجيل الدخول فإنك توافق على %1$s من KIFF، وهي تشمل tafs، وعلى %2$s.</string>
     <string name="sign_in_check_code">تحقق من أن KIFF يعرض الرمز نفسه قبل أن توافق.</string>
-    <string name="sign_in_connected">أنت متصل.</string>
+    <string name="sign_in_connected">تم الاتصال.</string>
     <string name="sign_in_connected_line">هيا نبنِ أشياء رائعة معًا.</string>
     <string name="sign_in_could_not_finish">تعذّر الإكمال: %1$s. حاول مرة أخرى.</string>
     <string name="sign_in_could_not_start">تعذّر البدء: %1$s. حاول مرة أخرى.</string>

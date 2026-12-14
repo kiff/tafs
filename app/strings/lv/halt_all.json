@@ -14,6 +14,6 @@
   },
   "halt_all.halting_all": "Aptur tavus taf: neviena palaišana nesākas. KIFF vēl nav apstiprinājis visas daļas; tafs parādīs, kad būs.",
   "halt_all.running": "tafs nevarēja apturēt tavus taf. Atver tafs, lai tos apturētu.",
-  "halt_all.signed_out": "Tu esi izrakstījies no tafs. Pieraksties, lai apturētu savus taf.",
+  "halt_all.signed_out": "Tava tafs sesija ir beigusies. Pieraksties, lai apturētu savus taf.",
   "halt_all.title": "Apturēt visus taf"
 }

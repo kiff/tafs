@@ -3,7 +3,7 @@
   "sign_in.again_to_sign_device": "سجّل الدخول عبر KIFF مرة أخرى: لا يستطيع تسجيل الدخول هذا التوقيع عن الجهاز ({device}).",
   "sign_in.agree": "بتسجيل الدخول فإنك توافق على {terms} من KIFF، وهي تشمل tafs، وعلى {privacy}.",
   "sign_in.check_code": "تحقق من أن KIFF يعرض الرمز نفسه قبل أن توافق.",
-  "sign_in.connected": "أنت متصل.",
+  "sign_in.connected": "تم الاتصال.",
   "sign_in.connected_line": "هيا نبنِ أشياء رائعة معًا.",
   "sign_in.could_not_finish": "تعذّر الإكمال: {why}. حاول مرة أخرى.",
   "sign_in.could_not_start": "تعذّر البدء: {why}. حاول مرة أخرى.",
