@@ -54,7 +54,7 @@ import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
-import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
+import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
@@ -2275,6 +2275,9 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
 async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string } }> {
+  // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
+  // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
+  if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
   let name = str(body.name).trim();
   if (!name || name.length > MAX_NAME) throw new HTTPError(400, `give the taf a name of ${MAX_NAME} characters at most`);
   // Setup's word that the taf's tools can't find its work (kiff/tafs#138): no

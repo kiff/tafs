@@ -13073,3 +13073,28 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect(read).toEqual([]);
   });
 });
+
+describe("cases batch 41: a taf's name reads as it shows", () => {
+  // Each is a name a person or Coach could send: blank-looking, reordered by a bidi control, or two lines.
+  for (const [what, name] of [
+    ["only a Hangul filler (draws nothing)", "ㅤ"],
+    ["only a braille blank", "⠀"],
+    ["only a zero-width space", "​"],
+    ["a right-to-left override that shows 'Refunds' backwards", "‮spnufeR"],
+    ["a line break", "Refunds\nPayroll"],
+    ["a bell control character", "Refunds\u0007"],
+    ["a byte-order mark pasted before it, refused rather than trimmed away", "\ufeffRefunds"],
+  ] as const) {
+    it(`refuses a name with ${what}, as every buying field does`, async () => {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, name } });
+      expect(r.status, JSON.stringify(name)).toBe(400);
+    });
+  }
+  it("still takes a name in any script, its joiners kept", async () => {
+    for (const name of ["Remboursements", "返金", "استرداد", "क्‍ष"]) {
+      const r = await call(world(), "POST", "/v1/tafs", { token: "ana", body: { ...START, name } });
+      expect(r.status, name).toBe(200);
+    }
+  });
+});
