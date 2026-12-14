@@ -5927,5 +5927,5 @@ test("the person's own submit held under the fence is answered only once the fen
   assert.equal(asked, 0);
   // sw.js hands every owner_input to it.
   const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
-  assert.ok(sw.includes('if (m.type === "owner_input") return ownerInputMessage(runner, m, sender, reply);'));
+  assert.match(sw, /m\.type === "owner_input"\)\s*return ownerInputMessage\(runner, m, sender, \w+\)/);
 });

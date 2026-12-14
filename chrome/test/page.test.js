@@ -2483,7 +2483,7 @@ test("under a held fence, each key in the same field is told at once; with none 
     await page.close();
     return owner;
   };
-  // Each key lifts the fence (runner.js `dropHeld`), so none waits behind the 2 s throttle while one is held.
+  // The worker hasn't lifted the fence here (no reply comes): while page.js holds it, no key waits behind the 2 s throttle.
   const held = await keys(true);
   assert.equal(held.length, 2, "both keys told");
   assert.ok(held.every((m) => typeof m.at === "number" && !m.held), "each with its time, neither a held submit");
