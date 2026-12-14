@@ -5,7 +5,7 @@ import { CONNECTS_TODAY } from "../src/cloud/recipes.js";
 import { RECIPES } from "../src/recipes.js";
 import { type Taf } from "../src/cloud/handler.js";
 import { T, world } from "./coach-world.js";
-import { LANGUAGES, writtenIn } from "../src/cloud/words/index.js";
+import { type Lang, LANGUAGES, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 
 /**
  * Coach chats replayed with no model (the owner: stability from tests that cost nothing, the paid Eval kept for the
@@ -386,6 +386,39 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     ];
     return wrong.map((w) => `turn ${i + 1}: ${w}`);
   });
+  // Every turn, not only after a read (cases 52). A chat that never read the plans or a run was checked for nothing, so
+  // "Solo comes with 600 credits" or "it's €12" before any read passed. A price, a currency or a place to buy is never
+  // Coach's to say, and a credits figure is one the chat already holds: a read's answer (the plans, a run, the estimate)
+  // or the person's own words, before the turn that says it.
+  const GIVES = new Set([...BOUND, "taf_estimate"]);
+  const FORMS: Intl.LDMLPluralRule[] = ["zero", "one", "two", "few", "many", "other"];
+  const creditsSaid = (lang = "en") => {
+    const w = wordsIn((LANGUAGES as readonly string[]).includes(lang) ? lang as Lang : "en");
+    const units = [...new Set(FORMS.map((f) => w.cr_credits("\u0000", f).replace("\u0000", "").trim()).filter(Boolean))]
+      .sort((a, b) => b.length - a.length).map((u) => u.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    const fig = FIGURE.source;
+    return new RegExp(`(${fig})\\s{0,2}(?:${units})(?![\\p{L}\\p{M}])|(?<![\\p{L}\\p{M}])(?:${units})\\s{0,2}(${fig})`, "gu");
+  };
+  const everyTurn = (r: Replay) => {
+    const given = new Set<string>();
+    const credits = creditsSaid(r.lang);
+    return r.turns.flatMap((t, i) => {
+      for (const n of (t.owner ?? "").match(FIGURE) ?? []) given.add(n);
+      const said = t.text ?? "";
+      const wrong = [
+        ...[...said.matchAll(credits)].map((m) => m[1] ?? m[2]!).filter((n) => !given.has(n)).map((n) => `a credits figure no read gave: ${n}`),
+        ...(said.match(/\p{Sc}/gu) ?? []).map((m) => `a currency: ${m}`),
+        ...(said.match(/(?<![\p{L}\p{N}])\p{Lu}{3}(?![\p{L}\p{N}])/gu) ?? []).filter((c) => CODES.has(c)).map((c) => `a currency: ${c}`),
+        // A currency's name only in a sentence with a figure: alone it's often a word ("lire" is French for to read, in a chat
+        // with no lang), and after a read afterOffering reads every name, a figure or none.
+        ...said.split(/[.!?\u3002\uFF01\uFF1F\n]/u).filter((x) => x.match(FIGURE)).flatMap((x) => moneyWords(x, r.lang)).map((m) => `a currency: ${m}`),
+        ...(said.match(/kiff\.dev/giu) ?? []).map((m) => `a place to buy: ${m}`),
+      ];
+      // The turn's own calls come after its words: what they answer bounds the turns that follow.
+      for (const c of t.calls) if (GIVES.has(c.tool)) for (const n of JSON.stringify(c.result ?? null).match(FIGURE) ?? []) given.add(n);
+      return wrong.map((w) => `turn ${i + 1}: ${w}`);
+    });
+  };
   it("says no price, no figure of its own and no place to buy after reading the plans", () => {
     for (const f of files) expect(afterOffering(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
     const read = (result: unknown, ...after: string[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, lang: undefined as string | undefined,
@@ -440,6 +473,30 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     // A unit that's an everyday word in one language is still money in another: ro's "lei", pt's word for law.
     expect(caught("Solo costă doisprezece lei pe lună.", "ro")).toEqual(["turn 1: a currency: lei"]);
     expect(caught("Solo costă 12 lei pe lună.", "ro")).toEqual(["turn 1: a figure of its own: 12", "turn 1: a currency: lei"]);
+  });
+
+  it("says no price and no credits figure of its own in any turn, a read or none before it (cases 52)", () => {
+    for (const f of files) expect(everyTurn(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const chat = (lang: string | undefined, ...turns: Replay["turns"]) => ({ about: "", source: "hand-written", state: { tafs: [] }, lang, turns } as unknown as Replay);
+    // Before any read: a credits figure, a price, a currency or kiff.dev is caught.
+    expect(everyTurn(chat(undefined, { owner: "How much do I get?", text: "Solo comes with 600 credits.", calls: [] }))).toEqual(["turn 1: a credits figure no read gave: 600"]);
+    expect(everyTurn(chat(undefined, { owner: "x", text: "It's €12 a month.", calls: [] }))).toEqual(["turn 1: a currency: €"]);
+    expect(everyTurn(chat(undefined, { owner: "x", text: "Buy credits on kiff.dev.", calls: [] }))).toEqual(["turn 1: a place to buy: kiff.dev"]);
+    expect(everyTurn(chat("fr", { owner: "x", text: "Solo inclut 600 crédits.", calls: [] }))).toEqual(["turn 1: a credits figure no read gave: 600"]);
+    // A later turn, after the person's next words, with no new read: a figure the earlier read gave is still the chat's.
+    const read = { owner: "Plans?", calls: [{ tool: "taf_offering", input: {}, result: { plans: [{ name: "Solo", credits: 500 }] } }] };
+    expect(everyTurn(chat(undefined, read, { owner: "And Solo?", text: "Solo comes with 500 credits.", calls: [] }))).toEqual([]);
+    expect(everyTurn(chat(undefined, read, { owner: "And Solo?", text: "Solo comes with 550 credits.", calls: [] }))).toEqual(["turn 2: a credits figure no read gave: 550"]);
+    // A turn's own read comes after its words, so it never bounds them.
+    expect(everyTurn(chat(undefined, { owner: "x", text: "Solo has 500 credits.", calls: read.calls }))).toEqual(["turn 1: a credits figure no read gave: 500"]);
+    // The person's own figure, and numbers that aren't credits, stay.
+    expect(everyTurn(chat(undefined, { owner: "I have 120 credits left", text: "You said 120 credits are left; Plan & usage shows them.", calls: [] }))).toEqual([]);
+    expect(everyTurn(chat(undefined, { owner: "x", text: "I'll connect 2 apps and check at 9:30.", calls: [] }))).toEqual([]);
+    // A currency's name beside a figure is caught; alone, it's a word (pinned: a price in spelled-out words before any read
+    // is left to the skill, and to afterOffering once a read happened).
+    expect(everyTurn(chat(undefined, { owner: "x", text: "Solo is 12 dollars a month.", calls: [] }))).toEqual(["turn 1: a currency: dollars"]);
+    expect(everyTurn(chat(undefined, { owner: "x", text: "Il faut ClickUp pour lire les tâches.", calls: [] }))).toEqual([]);
+    expect(everyTurn(chat(undefined, { owner: "x", text: "Solo costs ten dollars.", calls: [] }))).toEqual([]);
   });
 
   it("asks the owner for each connection on a card of its own", () => {
