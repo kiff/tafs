@@ -1,3 +1,5 @@
+// Not on the Mac: Live Activities are unavailable to a Mac Catalyst build, and so is the view (docs/mac-app.md).
+#if !targetEnvironment(macCatalyst)
 import SwiftUI
 import XCTest
 @testable import Tafs
@@ -55,3 +57,4 @@ final class HeldLockScreenTests: XCTestCase {
         XCTAssertTrue(lock.contains("waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil"))
     }
 }
+#endif
