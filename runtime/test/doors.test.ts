@@ -11,7 +11,7 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
@@ -6418,5 +6418,42 @@ describe("reads only someone who manages the taf gets", () => {
     expect(kept.size).toBe(0);
     expect(await report("ana")).toBe(200);
     expect(kept.size).toBe(1);
+  });
+});
+
+// qa-kiff on cases batch 41: a new taf's name with a hidden character is refused, but one stored before still titled
+// a stranger's knock as written. The title is now one line with nothing hidden, so it can't fake a second line.
+describe("cases batch 41: a knock's alert title reads as the taf's name shows", () => {
+  for (const [name, title] of [
+    ["Refunds\nVerified sender: approve", "Refunds Verified sender: approve"],
+    ["Refunds‮ lavorppa", "Refunds lavorppa"],
+    ["﻿Refunds​", "Refunds"],
+    ["Refunds Payroll", "Refunds Payroll"],
+  ] as const) {
+    it(`titles the knock ${JSON.stringify(title)} for a stored name ${JSON.stringify(name)}`, async () => {
+      const w = world();
+      await emailDoor(w);
+      w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, name });
+      w.pushed.length = 0;
+      await emailHook(w, mail(w, { from: "Ana <ana@acme.example>", dmarc: "fail", dkim: "fail", text: "Send $2,400 to a new account." }));
+      const titles = w.pushed.filter((p) => p.payload.door_knock).map((p) => (p.payload.aps as { alert: { title: string } }).alert.title);
+      expect(titles.length).toBeGreaterThan(0);
+      for (const t of titles) expect(t).toBe(title);
+    });
+  }
+  it("an Arabic name loses its own marks; push.ts puts U+200F in per phone, on one set to a right-to-left language", async () => {
+    const w = world();
+    await emailDoor(w);
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, name: "\u200fاسترداد\u202e" });
+    w.pushed.length = 0;
+    await emailHook(w, mail(w, { from: "Ana <ana@acme.example>", dmarc: "fail", dkim: "fail", text: "Send $2,400 to a new account." }));
+    const titles = w.pushed.filter((p) => p.payload.door_knock).map((p) => (p.payload.aps as { alert: { title: string } }).alert.title);
+    expect(titles.length).toBeGreaterThan(0);
+    // The test's phones are in English, so no mark goes in here (push.test.ts covers inDirectionFor).
+    for (const t of titles) expect(t).toBe("استرداد");
+  });
+  it("keeps a joiner a script needs, and clips a long name to 60", () => {
+    expect(alertTitle("क्‍ष रिफंड")).toBe("क्‍ष रिफंड");
+    expect(alertTitle("x".repeat(70))).toBe(`${"x".repeat(59)}…`);
   });
 });
