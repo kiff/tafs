@@ -9,6 +9,8 @@ import { checkStep, Nonces, result } from "../src/protocol.js";
 import { handMessage } from "../src/hand.js";
 import { signLook } from "../src/look.js";
 import { extensionProof, oneTouchProof, readCarried, hex } from "../src/pairing.js";
+import { Runner } from "../src/runner.js";
+import { problems as relayProblems } from "../../scripts/chrome_relay_vector.mjs";
 
 const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-pairing.json", import.meta.url), "utf8"));
 
@@ -103,8 +105,30 @@ test("every step planque signs is taken by checkStep, and its ops are exactly th
   const src = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("async dispatch(run, step)"));
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((x) => x[1]);
-  // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref), and none other.
+  // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref; act has two: one planque
+  // lets the extension picture, one it doesn't), and none other.
   assert.deepEqual([...new Set(relay.steps.map((m) => m.body.op))].sort(), [...ops].sort());
+});
+
+test("scripts/chrome_relay_vector.mjs finds every message in the file signed under the key it names", async () => {
+  assert.deepEqual(await relayProblems(relay), []);
+  const broken = structuredClone(relay);
+  broken.steps.find((m) => m.body.shots === true).body.shots = false;
+  assert.match((await relayProblems(broken)).join("\n"), /doesn't verify under the planque key/);
+});
+
+test("planque's signed shots: the pictured act is the one step with shots: true, and the runner pictures it and no other step", async () => {
+  const acts = relay.steps.filter((m) => m.body.op === "act");
+  assert.deepEqual(acts.map((m) => m.body.shots), [undefined, true], "one act planque doesn't let the extension picture, one it does");
+  assert.deepEqual(relay.steps.filter((m) => "shots" in m.body).map((m) => m.body.id), [acts[1].body.id], "no other step names it");
+  for (const m of relay.steps) {
+    const checked = await checkStep(m.wire, { planqueKey: relay.planque_key, chromeId: relay.chrome_id, nonces: new Nonces(() => relay.now), now: relay.now });
+    const taken = [];
+    // The runner's own pictureOf, with a camera that notes each picture taken and no page fields to cover.
+    const self = { shots: { capture: async () => (taken.push(m.body.id), { png: new Uint8Array([1]) }), send: async () => {} }, coverFields: async () => [] };
+    await Runner.prototype.pictureOf.call(self, { tab: 1, windowId: 1 }, checked.step, null);
+    assert.deepEqual(taken, m.body.shots === true ? [m.body.id] : [], m.name);
+  }
 });
 
 test("a look's upload signs the vector's bytes, and its picture answer names the same SHA-256", async () => {
