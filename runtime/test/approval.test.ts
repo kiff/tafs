@@ -1579,7 +1579,9 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     }
     // KIFF's record unread (a failure, not "no Card"): never "approved". The phone reads that the Cards couldn't be read,
     // the ask waits, and its next report, once KIFF answers, settles it.
-    for (const down of [502, 500, 401]) {
+    // KIFF answering 200 but saying it couldn't read the Card's history ("unknown, not empty") is unread too.
+    const historyUnread = { id: "setup-reads-g_1", revisions: [], revisions_error: "this card's issuance history could not be read; it is unknown, not empty" };
+    for (const down of [502, 500, 401, historyUnread] as Array<number | Record<string, unknown>>) {
       const { r, sx, wx } = await reported({ "setup-reads-g_1": down });
       expect(r.status, `KIFF ${down}`).toBe(502);
       expect(r.body, `KIFF ${down}`).toEqual({ error: WORDS.tafCardsUnread, code: "cards_unread" });

@@ -2059,13 +2059,15 @@ export const setupReadsCardID = (grant: string) => `setup-reads-${grant}`;
  * revision naming no re-ask never counts. No Card is false; any other failure throws, for the caller to keep the ask.
  */
 async function setupReadsProof(ctx: Pick<ReportContext, "token" | "fetch" | "kiffBase">, grant: string, pending: Pending): Promise<boolean> {
-  let statement: { revisions?: Array<{ changed_at?: unknown; reask?: unknown; grants?: Array<{ action?: unknown }> | null }> };
+  let statement: { revisions?: Array<{ changed_at?: unknown; reask?: unknown; grants?: Array<{ action?: unknown }> | null }>; revisions_error?: unknown };
   try {
     statement = await askKIFF(ctx.token, "GET", `/v1/me/mandates/${encodeURIComponent(setupReadsCardID(grant))}/statement`, undefined, ctx.fetch, ctx.kiffBase ?? KIFF_API);
   } catch (err) {
     if (err instanceof KIFFError && err.status === 404) return false;
     throw err;
   }
+  // KIFF couldn't read the Card's history: unknown, not empty (kiff/cloud mandates.go), so unread, never "no Card".
+  if (statement.revisions_error !== undefined) throw new KIFFError(502, "KIFF couldn't read Setup's read Card's revisions");
   const made = Date.parse(pending.made);
   const want = [...(pending.reaskTools ?? [])].sort().join("\n");
   if (!want) return false;
