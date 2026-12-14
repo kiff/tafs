@@ -22,7 +22,7 @@
   "may_do.kind.unknown_why_write": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez.",
   "may_do.kind.you_changed": "alterado por você",
   "may_do.kind.you_said_reads": "você disse que só lê",
-  "may_do.kind.you_say_reads": "O KIFF não conhece {tool}. Você está dizendo que ela só lê, então ela vai rodar sem perguntar a você, dentro dos limites deste Card. Uma chamada que cite um valor ainda pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo.",
+  "may_do.kind.you_say_reads": "O KIFF não conhece {tool}. Você está dizendo que ela só lê. O KIFF não consegue verificar isso, então as chamadas dela continuam contando como chamadas que não podem ser desfeitas: cada uma pergunta a você antes, ou é recusada, a menos que este Card abra {tool} e conte as chamadas dela; aí elas rodam dentro dessa contagem. Uma chamada que cite um valor sempre pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo.",
   "may_do.one_approval": "Uma única aprovação. Para mudar o que ele pode fazer, diga ao Coach com suas palavras, quando quiser.",
   "may_do.unclear_step": "Se não conseguir saber o que uma etapa faria, não a faz sem você."
 }

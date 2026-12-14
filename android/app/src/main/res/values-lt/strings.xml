@@ -2044,7 +2044,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.</string>
     <string name="may_do_kind_you_changed">pakeitėte jūs</string>
     <string name="may_do_kind_you_said_reads">nurodėte, kad tik skaito</string>
-    <string name="may_do_kind_you_say_reads">KIFF nežino įrankio %1$s. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.</string>
+    <string name="may_do_kind_you_say_reads">KIFF nežino įrankio %1$s. Nurodote, kad jis tik skaito. KIFF negali to patikrinti, todėl jo užklausos vis tiek laikomos tokiomis, kurių negalima atšaukti: kiekviena pirmiausia klausia jūsų arba atmetama, nebent ši Card atidaro %1$s ir skaičiuoja jo užklausas; tada jos veikia to skaičiaus ribose. Užklausa, kurioje nurodyta suma, visada klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.</string>
     <string name="may_do_one_approval">Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.</string>
     <string name="may_do_unclear_step">Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro.</string>
     <string name="mission_log">Istorija</string>

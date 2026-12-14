@@ -56,7 +56,7 @@
   "may_do.kind.unknown_why_write": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem.",
   "may_do.kind.you_changed": "zmienione przez Ciebie",
   "may_do.kind.you_said_reads": "według Ciebie tylko odczytuje",
-  "may_do.kind.you_say_reads": "KIFF nie zna {tool}. Wskazujesz, że tylko odczytuje, więc będzie działać bez pytania Cię, w limitach tej Card. Wywołanie, które podaje kwotę, nadal Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie.",
+  "may_do.kind.you_say_reads": "KIFF nie zna {tool}. Wskazujesz, że tylko odczytuje. KIFF nie może tego sprawdzić, więc jego wywołania nadal liczą się jako takie, których nie da się cofnąć: każde najpierw Cię pyta albo zostaje odrzucone, chyba że ta Card otwiera {tool} i liczy jego wywołania; wtedy działają w ramach tej liczby. Wywołanie, które podaje kwotę, zawsze Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie.",
   "may_do.one_approval": "Jedna zgoda. Aby zmienić, co może robić, powiedz Coachowi własnymi słowami, w dowolnej chwili.",
   "may_do.unclear_step": "Jeśli nie potrafi rozpoznać, co zrobiłby dany krok, nie robi go bez Ciebie."
 }

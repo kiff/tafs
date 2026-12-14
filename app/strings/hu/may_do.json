@@ -54,7 +54,7 @@
   "may_do.kind.unknown_why_write": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez.",
   "may_do.kind.you_changed": "te módosítottad",
   "may_do.kind.you_said_reads": "szerinted csak olvas",
-  "may_do.kind.you_say_reads": "A KIFF nem ismeri ezt: {tool}. Azt adod meg, hogy csak olvas, így kérdezés nélkül fut, ennek a Cardnak a limitjein belül. Az összeget megnevező hívás továbbra is megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.",
+  "may_do.kind.you_say_reads": "A KIFF nem ismeri ezt: {tool}. Azt adod meg, hogy csak olvas. A KIFF ezt nem tudja ellenőrizni, ezért a hívásai továbbra is vissza nem vonhatónak számítanak: mindegyik előbb megkérdez, vagy elutasításra kerül, kivéve, ha ez a Card megnyitja, és számolja a hívásait; ekkor ezen a számon belül futnak. Az összeget megnevező hívás mindig megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.",
   "may_do.one_approval": "Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.",
   "may_do.unclear_step": "Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled."
 }

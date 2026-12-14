@@ -1910,7 +1910,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF non sa cosa fa questo strumento, quindi ti chiede ogni volta.</string>
     <string name="may_do_kind_you_changed">l\'hai cambiato tu</string>
     <string name="may_do_kind_you_said_reads">hai detto che legge soltanto</string>
-    <string name="may_do_kind_you_say_reads">KIFF non conosce %1$s. Stai dicendo che legge soltanto, quindi funzionerà senza chiederti, entro i limiti di questa Card. Una chiamata che indica un importo ti chiede comunque. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo.</string>
+    <string name="may_do_kind_you_say_reads">KIFF non conosce %1$s. Stai dicendo che legge soltanto. KIFF non può verificarlo, quindi le sue chiamate contano comunque come chiamate che non si possono annullare: ognuna ti chiede prima, o viene rifiutata, a meno che questa Card non apra %1$s e ne conti le chiamate; allora funzionano entro quel conteggio. Una chiamata che indica un importo ti chiede sempre. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo.</string>
     <string name="may_do_one_approval">Una sola approvazione. Per cambiare cosa può fare, dillo a Coach con parole tue, quando vuoi.</string>
     <string name="may_do_unclear_step">Se non sa dire cosa farebbe un passaggio, non lo fa senza di te.</string>
     <string name="mission_log">Cronologia</string>

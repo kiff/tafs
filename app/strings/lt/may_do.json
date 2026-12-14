@@ -55,7 +55,7 @@
   "may_do.kind.unknown_why_write": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.",
   "may_do.kind.you_changed": "pakeitėte jūs",
   "may_do.kind.you_said_reads": "nurodėte, kad tik skaito",
-  "may_do.kind.you_say_reads": "KIFF nežino įrankio {tool}. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.",
+  "may_do.kind.you_say_reads": "KIFF nežino įrankio {tool}. Nurodote, kad jis tik skaito. KIFF negali to patikrinti, todėl jo užklausos vis tiek laikomos tokiomis, kurių negalima atšaukti: kiekviena pirmiausia klausia jūsų arba atmetama, nebent ši Card atidaro {tool} ir skaičiuoja jo užklausas; tada jos veikia to skaičiaus ribose. Užklausa, kurioje nurodyta suma, visada klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo.",
   "may_do.one_approval": "Vienas patvirtinimas. Norėdami pakeisti, ką jis gali daryti, bet kada pasakykite Coach savais žodžiais.",
   "may_do.unclear_step": "Jei negali nustatyti, ką padarytų žingsnis, be jūsų jo nedaro."
 }
