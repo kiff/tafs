@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Tafs
 
@@ -70,6 +71,52 @@ final class DownloadMyDataTests: XCTestCase {
         let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
         let none = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(bare.httpBody)) as? [String: Any])
         XCTAssertNil(none["planque_signatures"])
+    }
+
+    /// An admin's tap carries `kiff_signature`: the device key's signature over exactly KIFF's `GET /v1/me/export` with an
+    /// empty body (`kiff.request.v1`), as `t=…,v1=…`, verified here with the key's public half; no Face ID. A member, no
+    /// account, or a key that can't sign: none, and the body leaves the key out.
+    func testAnAdminsTapSignsKIFFsWholeAccountExportWithTheDeviceKey() async throws {
+        let key = P256.Signing.PrivateKey()
+        // Kept in a box: a global-actor closure mutating a captured var is refused in Swift 6.
+        final class Signed { var messages: [Data] = [] }
+        let signed = Signed()
+        let sign: @MainActor (Data) throws -> String = { message in
+            signed.messages.append(message)
+            return try key.signature(for: message).derRepresentation.base64EncodedString()
+        }
+        let header = try XCTUnwrap(AppModel.kiffExportSignature(admin: true, tenant: "t_01", signedAt: "1765700000", signedBy: sign))
+        let parts = header.split(separator: ",", maxSplits: 1).map(String.init)
+        XCTAssertEqual(parts.first, "t=1765700000")
+        let v1 = try XCTUnwrap(parts.last.flatMap { $0.hasPrefix("v1=") ? String($0.dropFirst(3)) : nil })
+        let message = KIFFClient.requestMessage(tenant: "t_01", method: "GET", uri: "/v1/me/export", body: Data(), signedAt: "1765700000")
+        XCTAssertEqual(signed.messages, [message], "exactly KIFF's export GET, once")
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: try XCTUnwrap(Data(base64Encoded: v1)))
+        XCTAssertTrue(key.publicKey.isValidSignature(signature, for: message), "the device key over GET /v1/me/export, empty body")
+        // A member, no account, or a key that can't sign: none.
+        signed.messages = []
+        XCTAssertNil(AppModel.kiffExportSignature(admin: false, tenant: "t_01", signedAt: "1", signedBy: sign))
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: nil, signedAt: "1", signedBy: sign))
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: "", signedAt: "1", signedBy: sign))
+        XCTAssertEqual(signed.messages, [], "nothing signed for a member or with no account")
+        XCTAssertNil(AppModel.kiffExportSignature(admin: true, tenant: "t_01", signedAt: "1", signedBy: { _ in throw ApprovalSigner.SignerError.notAuthenticated }))
+        // tafs cloud gets it as `kiff_signature`, beside planque's proofs; left out when there's none.
+        let cloud = stubbedCloud()
+        StubProtocol.responses["POST /v1/me/data-export"] = (200, #"{"status":"preparing","at":"2026-12-08T17:00:00Z"}"#)
+        _ = try await cloud.startDataExport(mine: "t=1,v1=m,d=dev", account: "t=1,v1=a,d=dev", kiff: header)
+        let sent = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(sent.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["kiff_signature"] as? String, header)
+        XCTAssertEqual(body["planque_signatures"] as? [String: String], ["mine": "t=1,v1=m,d=dev", "account": "t=1,v1=a,d=dev"])
+        _ = try await cloud.startDataExport(mine: "t=1,v1=m,d=dev", account: nil)
+        let bare = try XCTUnwrap(StubProtocol.sent.last { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/data-export" })
+        let none = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(bare.httpBody)) as? [String: Any])
+        XCTAssertFalse(none.keys.contains("kiff_signature"), "no key at all, not even null")
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/export" }, "the phone never calls KIFF's export")
+        // The tap signs it for an admin only, with the device key's confirmed signer (no Face ID), and sends it.
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("let kiffProof = Self.kiffExportSignature(admin: exportsAccount, tenant: kiffTenant, signedAt: SigningTime.next(), signedBy: planqueSigning())"))
+        XCTAssertTrue(model.contains("let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account, kiff: kiffProof)"))
     }
 
     /// The proofs are for planque's own export reads, signed by the device key: the person's own, and the account's only

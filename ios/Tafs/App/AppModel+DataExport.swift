@@ -70,10 +70,11 @@ extension AppModel {
         let gen = accountGeneration
         planque.tenant = kiffTenant
         let proofs = try? await planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())
+        let kiffProof = Self.kiffExportSignature(admin: exportsAccount, tenant: kiffTenant, signedAt: SigningTime.next(), signedBy: planqueSigning())
         // Signed out while the proofs were made: nothing is started for the person before.
         guard gen == accountGeneration else { return nil }
         do {
-            let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account)
+            let started = try await cloud.startDataExport(mine: proofs?.mine, account: proofs?.account, kiff: kiffProof)
             guard gen == accountGeneration else { return nil }
             dataExportOn = started != nil
             dataExport = started
@@ -87,6 +88,18 @@ extension AppModel {
             guard gen == accountGeneration else { return nil }
             return dataExport?.status == .preparing ? nil : Words.Error.offline
         }
+    }
+
+    /// KIFF's whole-account export, for an admin (`account.export`) only: this phone's device-key signature over exactly
+    /// `GET /v1/me/export` with an empty body (`kiff.request.v1`), as `t=…,v1=…`, as Android's. No Face ID: exporting
+    /// approves nothing, as planque's read proofs. tafs cloud passes it to KIFF as it came; the phone never calls KIFF's
+    /// export itself. Nil for a member, with no account, or when the device key can't sign: KIFF's part is then left out.
+    static let kiffExportPath = "/v1/me/export"
+    static func kiffExportSignature(admin: Bool, tenant: String?, signedAt: String, signedBy sign: @MainActor (Data) throws -> String) -> String? {
+        guard admin, let tenant, !tenant.isEmpty else { return nil }
+        let message = KIFFClient.requestMessage(tenant: tenant, method: "GET", uri: kiffExportPath, body: Data(), signedAt: signedAt)
+        guard let signature = try? sign(message) else { return nil }
+        return "t=\(signedAt),v1=\(signature)"
     }
 
     /// The network failures where nothing was sent: no connection, no address, no way to the host. A timeout or a
