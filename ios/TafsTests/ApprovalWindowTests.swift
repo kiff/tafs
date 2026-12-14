@@ -367,6 +367,32 @@ final class ApprovalWindowTests: XCTestCase {
         XCTAssertTrue(signer.approval.contains { $0.hasPrefix("planque.request.v1\n") })
     }
 
+    /// A re-ask with no picks takes Face ID and the approval key all the same: no window, a v1 by the approval key, and the
+    /// body the digest alone.
+    func testAReaskWithNoPicksIsApprovedByTheApprovalKeyWithItsDigestAlone() async throws {
+        let signer = TwoKeySigner()
+        let model = await model(signer)
+        let connected = String(PlanqueTests.grantJSONFor(status: "connected").dropLast()) + #","setup_reads_ask":{"tools":["wiki.page"],"digest":"sha256:aa"}}"#
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(connected)]}"#)
+        await model.refreshConnections()
+        StubProtocol.responses["GET /v1/me/setup-reads/preview?grant=g_01&tool=wiki.page"] = (200,
+            #"{"id":"setup-reads-g_01","lines":["Read a page"],"grants":[{"action":"wiki.page","tool_class":"irreversible","kind_floor":"read","kind_unknown":true}]}"#)
+        await model.loadReask(try XCTUnwrap(model.grants.first))
+        let message = "tafs.connect.v1|t_01|g_01|sha256:aa"
+        StubProtocol.responses[askRoute] = (200, #"{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"\#(message)","reason":"Let Setup read Stripe again","key":"window","planque":{"grant":"g_01","body":{"digest":"sha256:aa"}}}}"#)
+        StubProtocol.responses["POST /v1/me/window"] = (201, windowOpened)
+        StubProtocol.sent = []
+        let component = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"g_01","signs":{"card":false,"takes":"tap"}}"#)
+        await model.approve(component, shown: "sha256:aa", shownDraft: nil)
+        XCTAssertEqual(signer.currentPrompted, [message], model.cardNotes["connect-stripe"] ?? "one Face ID, picks or none")
+        XCTAssertTrue(sent("POST", "/v1/me/window").isEmpty, "no window for a re-ask, picks or none")
+        let approve = try XCTUnwrap(sent("POST", "/v1/accounts/t_01/grants/g_01/approve", host: "planque.test").first)
+        let header = approve.value(forHTTPHeaderField: "Planque-Device-Signature") ?? ""
+        XCTAssertTrue(header.contains(",v1=approval"), "signed by the approval key: \(header)")
+        XCTAssertFalse(header.contains("=current"), "never the device key")
+        XCTAssertEqual(String(decoding: approve.httpBody ?? Data(), as: UTF8.self), #"{"digest":"sha256:aa"}"#)
+    }
+
     func testASecondWindowAskInsideTheWindowAsksNoFaceID() async throws {
         let signer = TwoKeySigner()
         let model = await model(signer)
