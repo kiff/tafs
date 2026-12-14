@@ -433,7 +433,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     // A place's word or an everyday word stays a word, in a name's languages and in tafs cloud's own.
     const fine = (said: string, lang?: string) => afterOffering({ ...read({ plans: [{ name: "Solo", credits: 500 }] }, said), lang });
     for (const said of ["A real run uses credits: Solo comes with 500 credits.", "Your data stays in Europe and France; Solo comes with 500 credits.",
-      "Our Mexican customers use Solo.", "dollhouse, Eurovision"]) expect(fine(said), said).toEqual([]);
+      "Our Mexican customers use Solo.", "dollhouse, Eurovision", "Gabriel uses Solo."]) expect(fine(said), said).toEqual([]);
     for (const [said, lang] of [["ABD'deki müşteriler Solo kullanıyor.", "tr"], ["Os dados reais do novo plano.", "pt"], ["A lei protege os seus dados.", "pt"],
       ["Los datos de las islas, en el nuevo plan.", "es"], ["新しいプランのデータです。", "ja"], ["O acesso é livre no plano.", "pt"], ["Die Daten von hier.", "de"],
       ["Solo đô thị lớn.", "vi"], ["Đây là dữ liệu trong kế hoạch mới.", "vi"]]) expect(fine(said, lang), said).toEqual([]);
