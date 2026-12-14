@@ -1696,7 +1696,8 @@ safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, 
 for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
 say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
 get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). A gate
-KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, reads **? not known**, never a
+KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
+stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
 softer line, and says why (`unknown_why_hands_out`, `unknown_why_gate_missing`); a tool KIFF doesn't know says why by its gate
 (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). Every app draws the same, from the shared
 `vectors/card-gate.json`, which `ToolKindsTest` reads case by case. A heading never holds two rules: rows group by kind and by

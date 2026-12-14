@@ -514,6 +514,19 @@
       "rule_when": false,
       "lines": [],
       "why": "may_do.kind.unknown_why_hands_out"
+    },
+    {
+      "name": "none served below the floor: the kind falls back to its class, not known",
+      "grant": {
+        "tool_class": "irreversible",
+        "kind": "read",
+        "kind_floor": "irreversible",
+        "gate": "none"
+      },
+      "rule": "may_do.kind.unknown",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_gate_missing"
     }
   ]
 }

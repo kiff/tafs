@@ -79,6 +79,27 @@ class ToolKindsTest {
   }
 
   /**
+   * `none` served on a kind stricter than a change (a signed kind below KIFF's floor, drawn at the class) reads "not known" on
+   * the row as well as its heading, with the why for a gate not served; on a read or a change `none` is the kind's own rule.
+   */
+  @Test fun noneOnAStricterKindReadsNotKnownOnTheRowToo() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"below","tool_class":"irreversible","kind_floor":"irreversible","kind":"write","gate":"none"},""" +
+        """{"action":"r","tool_class":"read","gate":"none"},{"action":"w","tool_class":"write","gate":"none"}""",
+    ))
+    val below = rows.single { it.action == "below" }
+    assertEquals(ToolKind.irreversible, below.kind)
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(below))
+    assertTrue(below.gateNotKnown)
+    assertEquals(Words.MayDo.Kind.unknownWhyGateMissing, ToolKinds.unknownWhy(below, "Stripe"))
+    for (a in listOf("r", "w")) {
+      val row = rows.single { it.action == a }
+      assertFalse(a, row.gateNotKnown)
+      assertEquals(a, null, ToolKinds.unknownWhy(row, "Stripe"))
+    }
+  }
+
+  /**
    * The shared vector (vectors/card-gate.json, one case for each combination KIFF's gate can take at kiff/cloud card_gate.go): the
    * served grant in, the row's rule, the lines under it and the not-known why out, as every app draws them.
    */

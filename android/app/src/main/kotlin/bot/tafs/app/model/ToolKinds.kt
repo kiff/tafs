@@ -62,8 +62,12 @@ data class ToolKindRow(
   /** "not known" is drawn wherever KIFF says so; the "{app} marks it as read-only" line only on a read floor. */
   val notKnown: Boolean get() = unknown
 
-  /** KIFF served no gate for its calls, or can't say yet whether a call hands out access: the row reads "not known" and says why. */
-  val gateNotKnown: Boolean get() = gate == Gate.unknown || gate == Gate.missing
+  /**
+   * KIFF served no gate for its calls, can't say yet whether a call hands out access, or served `none` on a kind that isn't a
+   * read or a change (a signed kind below KIFF's floor drawn at the class): the row reads "not known" and says why.
+   */
+  val gateNotKnown: Boolean get() = gate == Gate.unknown || gate == Gate.missing ||
+    (gate == Gate.none && kind != ToolKind.read && kind != ToolKind.write)
 }
 
 /**
@@ -219,6 +223,8 @@ object ToolKinds {
     ToolKindRow.Gate.closed -> Words.MayDo.Kind.unknownWhyClosedWrite
     ToolKindRow.Gate.unknown -> Words.MayDo.Kind.unknownWhyHandsOut
     ToolKindRow.Gate.missing -> Words.MayDo.Kind.unknownWhyGateMissing
-    ToolKindRow.Gate.none, ToolKindRow.Gate.limits, ToolKindRow.Gate.open -> null
+    // `none` on a read or a change needs no why; on a stricter kind its rule reads "not known", as a gate not served.
+    ToolKindRow.Gate.none -> if (row.gateNotKnown) Words.MayDo.Kind.unknownWhyGateMissing else null
+    ToolKindRow.Gate.limits, ToolKindRow.Gate.open -> null
   }
 }
