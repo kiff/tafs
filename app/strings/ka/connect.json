@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "შეინახეთ თქვენი აპების შესვლები დალუქული",
   "connect.reading_asks": "იკითხება, რას ითხოვს…",
   "connect.reading_request": "იკითხება მოთხოვნა…",
+  "connect.reask_not_approved": "{app} დაკავშირებულია: წაკითხვები, რომლებსაც Coach დაყენებისას აკეთებს, ხელახლა არ დამტკიცდა. {why}",
   "connect.reconnect_in_coach": "დააკავშირეთ ხელახლა Coach-ში.",
   "connect.replace_key": "შეცვალეთ გასაღები",
   "connect.request_does_not_match_what": "ეს მოთხოვნა არ ემთხვევა იმას, რასაც აჩვენებს, ამიტომ ვერ დამტკიცდება.",

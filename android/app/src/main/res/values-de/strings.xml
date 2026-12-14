@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Die Anmeldungen deiner Apps versiegelt halten</string>
     <string name="connect_reading_asks">Liest, worum es bittet…</string>
     <string name="connect_reading_request">Anfrage wird gelesen…</string>
+    <string name="connect_reask_not_approved">%1$s ist verbunden: Die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erneut genehmigt. %2$s</string>
     <string name="connect_reconnect_in_coach">Verbinde es in Coach erneut.</string>
     <string name="connect_replace_key">Schlüssel ersetzen</string>
     <string name="connect_request_does_not_match_what">Diese Anfrage stimmt nicht mit dem überein, was sie zeigt, daher kann sie nicht genehmigt werden.</string>

@@ -2489,6 +2489,8 @@ enum Words {
         static var readingAsks: String { Words.line("connect.reading_asks") }
         /// Reading the request…
         static var readingRequest: String { Words.line("connect.reading_request") }
+        /// {app} is connected: the reads Coach makes while it sets up weren't approved again. {why}
+        static func reaskNotApproved(app: String, why: String) -> String { Words.line("connect.reask_not_approved", app, why) }
         /// Reconnect it in Coach.
         static var reconnectInCoach: String { Words.line("connect.reconnect_in_coach") }
         /// Replace the key

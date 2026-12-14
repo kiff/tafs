@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "आफ्ना एपका साइन इन बन्द राख्नुहोस्",
   "connect.reading_asks": "यसले के माग्छ पढ्दैछ…",
   "connect.reading_request": "अनुरोध पढ्दैछ…",
+  "connect.reask_not_approved": "{app} जडान भएको छ: सेटअप गर्दा Coach ले गर्ने पढाइहरू फेरि स्वीकृत भएनन्। {why}",
   "connect.reconnect_in_coach": "यसलाई Coach मा फेरि जडान गर्नुहोस्।",
   "connect.replace_key": "कुञ्जी बदल्नुहोस्",
   "connect.request_does_not_match_what": "यो अनुरोध यसले देखाएको कुरासँग मेल खाँदैन, त्यसैले स्वीकृत गर्न सकिँदैन।",

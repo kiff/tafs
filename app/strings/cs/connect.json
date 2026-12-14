@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "Uchovat přihlášení do vašich aplikací zapečetěná",
   "connect.reading_asks": "Načítám, o co žádá…",
   "connect.reading_request": "Načítám žádost…",
+  "connect.reask_not_approved": "{app} je připojeno: čtení, která Coach provádí při nastavování, nebyla znovu schválena. {why}",
   "connect.reconnect_in_coach": "Připojte ho znovu v Coachovi.",
   "connect.replace_key": "Nahradit klíč",
   "connect.request_does_not_match_what": "Tato žádost neodpovídá tomu, co ukazuje, takže ji nelze schválit.",

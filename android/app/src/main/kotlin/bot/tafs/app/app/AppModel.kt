@@ -1403,7 +1403,7 @@ class AppModel(
    * window. Nothing is signed when the re-ask changed since it was shown, or the picks have no preview.
    */
   private suspend fun approveReask(
-    cardId: String, grant: Grant, ask: bot.tafs.app.kiff.SetupReadsAsk, shown: String?, tenant: String, sign: (ByteArray) -> String, generation: Int,
+    cardId: String, grant: Grant, ask: bot.tafs.app.kiff.SetupReadsAsk, shown: String?, generation: Int,
   ): Connected {
     val base = _reaskCards.value[grant.id]?.takeIf { it.version == ask.digest }
     if (ask.digest != shown || base == null) {
@@ -1417,17 +1417,19 @@ class AppModel(
         return Connected.Stopped
       }
       val prompt = bot.tafs.app.model.ConnectionWords.connectPrompt(grant, _state.value.connectApps) { _state.value.taf(it)?.name }
-      confirmGrant("tafs.setup-reads.v1|$tenant|${grant.id}|${ask.digest}", prompt)
       if (generation != accountGeneration) return Connected.Stopped
       val picked = kinds as? KindsToConfirm.Picked
-      planque.approveReask(grant, picked?.kinds, picked?.said, sign)
+      // The approval key behind its own fingerprint signs it, with or without picks: a re-ask grants Setup's reads again.
+      planque.approveReask(grant, picked?.kinds, picked?.said) { built -> signer.signApproval(prompt, built) }
     } catch (e: SignerException) {
       note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
       return Connected.Stopped
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      return Connected.Failed(Words.Connect.cardsNotIssued(why = ErrorWords.of(e)), "planque didn't take the approval of Setup's reads: ${e.message}")
+      // Setup's read Card, not the taf's Cards, and the connection itself is fine: said so, whoever refused (planque or KIFF).
+      val app = bot.tafs.app.model.ConnectionWords.appName(grant, _state.value.connectApps)
+      return Connected.Failed(Words.Connect.reaskNotApproved(app = app, why = ErrorWords.of(e)), "planque didn't take the approval of Setup's reads: ${e.message}")
     }
     return Connected.Done(grant)
   }
@@ -1926,6 +1928,8 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _reaskCards.value = emptyMap()
+    reaskAsks.clear()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
     openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
@@ -2624,6 +2628,8 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _reaskCards.value = emptyMap()
+    reaskAsks.clear()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -6890,7 +6896,7 @@ class AppModel(
         // Done only after a signature made here: a connection already connected with no Cards left to confirm signs nothing, so it
         // isn't approved. Coach hears that, and asks for what it needs as a new grant.
         // planque asks again for Setup's reads on it (a re-ask): the owner's approve of that, with any "It only reads" said.
-        grant.setupReadsAsk?.takeIf { draftId == null }?.let { return approveReask(cardId, grant, it, shownDraft, tenant, sign, generation) }
+        grant.setupReadsAsk?.takeIf { draftId == null }?.let { return approveReask(cardId, grant, it, shownDraft, generation) }
         val d = draft
         if (d == null) return Connected.Failed(CoachWords.nothingToApprove(grant.vendor), "${grant.vendor} is already connected; nothing new to approve")
         // Its Card confirmed already: a real approval, signed earlier. Said as that, never as done here, nor as failed.
@@ -7267,7 +7273,10 @@ class AppModel(
           // The phone is the last check, not a signing service: it signs only the message this card implies, rebuilt from
           // what it holds (its own account, the card's grant or draft, the ask's digest or version), and refuses any other.
           // KIFF's words for the connection's profile, as the card showed them: the approve body carries their digests, or none.
-          val shownProfile = c.grant?.let { g -> _state.value.grants.firstOrNull { it.id == g } }?.let { _state.value.profileWordsFor(it) }?.approval()
+          val cardGrant = c.grant?.let { g -> _state.value.grants.firstOrNull { it.id == g } }
+          // planque's re-ask of Setup's reads on this connected grant, as the card showed it: its approve is the digest alone.
+          val reaskGrant = cardGrant?.takeIf { g -> g.connected && c.draft == null && g.setupReadsAsk?.digest?.let { it == shownDigest } == true }
+          val shownProfile = cardGrant?.takeIf { reaskGrant == null }?.let { _state.value.profileWordsFor(it) }?.approval()
           if (asked.message != expectedApprovalMessage(asked, c, tenant, shownDigest, shownDraft, shownProfile)) { note(c.id, CoachWords.ASK_NOT_THIS_CARDS); return true }
           // What the card drew is what the fingerprint signs: tafs cloud's mark was its prediction when the thread was read, and the
           // grant can change before the tap. A step that disagrees with it is never signed: the card is read again.
@@ -7284,6 +7293,27 @@ class AppModel(
           } else if (asked.step == "tools_and_cards") {
             // The connection's tools and its Card under one signature, built here from the two requests.
             came = toolsAndCards(asked, c.id, grantId, shownDigest, tenant) ?: return true
+          } else if (reaskGrant != null && asked.step == "connect" && askedDigest(asked) == reaskGrant.setupReadsAsk?.digest) {
+            // tafs cloud's connect step at the re-ask's digest: the person's picks go in, from KIFF's preview read for exactly them,
+            // and the approval key signs it behind its own fingerprint, never a window's tap, whatever tafs cloud's hint says.
+            val base = _reaskCards.value[reaskGrant.id]?.takeIf { it.version == shownDigest }
+            val kinds = base?.let { kindsToConfirm(it) }
+            if (base == null || kinds == KindsToConfirm.Refused) {
+              note(c.id, VersionWords.OUT_OF_DATE_CARD)
+              return true
+            }
+            val picked = kinds as? KindsToConfirm.Picked
+            came = try {
+              planque.approveReask(reaskGrant, picked?.kinds, picked?.said) { built -> signer.signApproval(asked.reason, built) }
+              Came.Of("connected")
+            } catch (e: SignerException) {
+              note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+              return true
+            } catch (e: CancellationException) {
+              throw e
+            } catch (e: Exception) {
+              Came.Of("failed", why = e.message ?: "planque didn't take the approval of Setup's reads")
+            }
           } else {
             // tafs cloud's hint that the call takes an approval window (kiff/tafs#494): one fingerprint opens it, unless this
             // phone holds one, and the call goes as a tap. The service decides; a KIFF without windows leaves the step as it was.

@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">შეინახეთ თქვენი აპების შესვლები დალუქული</string>
     <string name="connect_reading_asks">იკითხება, რას ითხოვს…</string>
     <string name="connect_reading_request">იკითხება მოთხოვნა…</string>
+    <string name="connect_reask_not_approved">%1$s დაკავშირებულია: წაკითხვები, რომლებსაც Coach დაყენებისას აკეთებს, ხელახლა არ დამტკიცდა. %2$s</string>
     <string name="connect_reconnect_in_coach">დააკავშირეთ ხელახლა Coach-ში.</string>
     <string name="connect_replace_key">შეცვალეთ გასაღები</string>
     <string name="connect_request_does_not_match_what">ეს მოთხოვნა არ ემთხვევა იმას, რასაც აჩვენებს, ამიტომ ვერ დამტკიცდება.</string>

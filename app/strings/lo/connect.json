@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "ເກັບການເຂົ້າສູ່ລະບົບຂອງແອັບທ່ານໃຫ້ປິດຜະນຶກ",
   "connect.reading_asks": "ກຳລັງອ່ານສິ່ງທີ່ມັນຂໍ…",
   "connect.reading_request": "ກຳລັງອ່ານຄຳຂໍ…",
+  "connect.reask_not_approved": "{app} ເຊື່ອມຕໍ່ແລ້ວ: ການອ່ານທີ່ Coach ເຮັດໃນລະຫວ່າງການຕັ້ງຄ່າ ບໍ່ໄດ້ຮັບການອະນຸມັດອີກ. {why}",
   "connect.reconnect_in_coach": "ເຊື່ອມຕໍ່ມັນອີກໃນ Coach.",
   "connect.replace_key": "ປ່ຽນກຸນແຈ",
   "connect.request_does_not_match_what": "ຄຳຂໍນີ້ບໍ່ກົງກັບສິ່ງທີ່ມັນສະແດງ ສະນັ້ນອະນຸມັດບໍ່ໄດ້.",

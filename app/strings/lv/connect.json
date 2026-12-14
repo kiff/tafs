@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "Glabā savu lietotņu pierakstīšanās datus aizzīmogotus",
   "connect.reading_asks": "Lasa, ko tas lūdz…",
   "connect.reading_request": "Lasa pieprasījumu…",
+  "connect.reask_not_approved": "{app} ir pievienots: lasījumi, ko Coach veic iestatīšanas laikā, netika apstiprināti atkārtoti. {why}",
   "connect.reconnect_in_coach": "Pievieno to vēlreiz Coach.",
   "connect.replace_key": "Nomainīt atslēgu",
   "connect.request_does_not_match_what": "Šis pieprasījums neatbilst tam, ko tas rāda, tāpēc to nevar apstiprināt.",

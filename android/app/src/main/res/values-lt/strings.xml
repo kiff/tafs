@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Laikykite savo programėlių prisijungimus užsandarintus</string>
     <string name="connect_reading_asks">Skaitoma, ko prašoma…</string>
     <string name="connect_reading_request">Skaitoma užklausa…</string>
+    <string name="connect_reask_not_approved">%1$s prijungta: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti iš naujo. %2$s</string>
     <string name="connect_reconnect_in_coach">Prijunkite iš naujo per Coach.</string>
     <string name="connect_replace_key">Pakeisti raktą</string>
     <string name="connect_request_does_not_match_what">Ši užklausa neatitinka to, ką rodo, todėl jos patvirtinti negalima.</string>

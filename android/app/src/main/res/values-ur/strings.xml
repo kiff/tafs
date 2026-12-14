@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">اپنی ایپس کے سائن اِن سیل کر کے رکھیں</string>
     <string name="connect_reading_asks">وہ کیا مانگتا ہے یہ پڑھا جا رہا ہے…</string>
     <string name="connect_reading_request">درخواست پڑھی جا رہی ہے…</string>
+    <string name="connect_reask_not_approved">%1$s منسلک ہے: سیٹ اپ کے دوران Coach جو ریڈز کرتا ہے، انہیں دوبارہ منظوری نہیں ملی۔ %2$s</string>
     <string name="connect_reconnect_in_coach">اسے Coach میں دوبارہ جوڑیں۔</string>
     <string name="connect_replace_key">کلید بدلیں</string>
     <string name="connect_request_does_not_match_what">یہ درخواست اس سے نہیں ملتی جو وہ دکھاتی ہے، اس لیے منظور نہیں کی جا سکتی۔</string>

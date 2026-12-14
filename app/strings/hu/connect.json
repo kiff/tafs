@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Az alkalmazásaid bejelentkezéseinek lezárva tartása",
   "connect.reading_asks": "Annak beolvasása, mit kér…",
   "connect.reading_request": "A kérés beolvasása…",
+  "connect.reask_not_approved": "A(z) {app} csatlakoztatva van: a Coach beállítás közben végzett olvasásai nem lettek újra jóváhagyva. {why}",
   "connect.reconnect_in_coach": "Csatlakoztasd újra a Coachban.",
   "connect.replace_key": "A kulcs cseréje",
   "connect.request_does_not_match_what": "Ez a kérés nem egyezik azzal, amit mutat, ezért nem hagyható jóvá.",

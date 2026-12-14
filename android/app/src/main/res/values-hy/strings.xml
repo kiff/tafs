@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Պահեք ձեր հավելվածների մուտքերը կնքված</string>
     <string name="connect_reading_asks">Կարդացվում է՝ ինչ է խնդրում…</string>
     <string name="connect_reading_request">Հարցումը կարդացվում է…</string>
+    <string name="connect_reask_not_approved">%1$s-ը միացված է. Coach-ի կարգավորման ընթացքում կատարվող ընթերցումները կրկին չհաստատվեցին։ %2$s</string>
     <string name="connect_reconnect_in_coach">Նորից միացրեք այն Coach-ում։</string>
     <string name="connect_replace_key">Փոխարինեք բանալին</string>
     <string name="connect_request_does_not_match_what">Այս հարցումը չի համապատասխանում նրան, ինչ ցույց է տալիս, ուստի չի կարող հաստատվել։</string>

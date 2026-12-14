@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "שמירת הכניסות של האפליקציות שלך אטומות",
   "connect.reading_asks": "קורא מה הוא מבקש…",
   "connect.reading_request": "קורא את הבקשה…",
+  "connect.reask_not_approved": "{app} מחובר: הקריאות ש-Coach עושה בזמן ההגדרה לא אושרו שוב. {why}",
   "connect.reconnect_in_coach": "יש לחבר אותו מחדש ב-Coach.",
   "connect.replace_key": "החלפת המפתח",
   "connect.request_does_not_match_what": "הבקשה הזו לא תואמת למה שהיא מציגה, ולכן אי אפשר לאשר אותה.",

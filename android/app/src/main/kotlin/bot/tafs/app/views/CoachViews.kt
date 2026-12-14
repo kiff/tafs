@@ -731,7 +731,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 c.signs?.nothingToSign == true -> Words.Approval.approve
                 else -> Words.Approval.approveWith(biometry)
               },
-              { if (needsKey) actions.openKeySheet(c, draft?.version) else actions.approve(c, grant.digest, reask?.digest ?: draft?.version) },
+              { if (needsKey) actions.openKeySheet(c, draft?.version) else if (reask != null) actions.approve(c, reask.digest, null) else actions.approve(c, grant.digest, draft?.version) },
               Modifier.weight(1f).confirms(),
               // With a profile, nothing is approved before KIFF's words for it are read and shown; with a Card, nor before its draft.
               enabled = !busy && (!profiled || words != null) && (if (reask != null) reaskCard != null else (!signsCard || draft != null)),

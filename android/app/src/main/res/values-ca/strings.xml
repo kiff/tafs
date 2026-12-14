@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Mantén segellats els inicis de sessió de les teves aplicacions</string>
     <string name="connect_reading_asks">Llegint què demana…</string>
     <string name="connect_reading_request">Llegint la sol·licitud…</string>
+    <string name="connect_reask_not_approved">%1$s està connectat: les lectures que Coach fa mentre el configura no s\'han tornat a aprovar. %2$s</string>
     <string name="connect_reconnect_in_coach">Torna a connectar-lo a Coach.</string>
     <string name="connect_replace_key">Substitueix la clau</string>
     <string name="connect_request_does_not_match_what">Aquesta sol·licitud no coincideix amb el que mostra, així que no es pot aprovar.</string>

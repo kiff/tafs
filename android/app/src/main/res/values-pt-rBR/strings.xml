@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Manter selados os logins dos seus apps</string>
     <string name="connect_reading_asks">Lendo o que pede…</string>
     <string name="connect_reading_request">Lendo o pedido…</string>
+    <string name="connect_reask_not_approved">%1$s está conectado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. %2$s</string>
     <string name="connect_reconnect_in_coach">Volte a ligá-lo no Coach.</string>
     <string name="connect_replace_key">Substituir a chave</string>
     <string name="connect_request_does_not_match_what">Este pedido não corresponde ao que mostra, por isso não pode ser aprovado.</string>

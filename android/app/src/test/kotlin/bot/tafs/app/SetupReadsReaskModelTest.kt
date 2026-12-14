@@ -74,7 +74,6 @@ class SetupReadsReaskModelTest {
     transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
     transport.answer(setup, 200, connectAgain)
     transport.answer(grants, 200, """{"grants":[${grant("connected")}]}""")
-    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
@@ -106,6 +105,28 @@ class SetupReadsReaskModelTest {
     val header = sent.headers["Planque-Device-Signature"]!!
     assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
     assertEquals("no window opened", 0, transport.requestsTo(open).size)
+    // The approval key signed it, behind exactly one fingerprint: never the device's signing key.
+    val parts = header.split(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/approve", sent.body!!, parts[0].removePrefix("t="))
+    val v1 = java.util.Base64.getDecoder().decode(parts[1].removePrefix("v1="))
+    fun verifies(der: ByteArray) = java.security.Signature.getInstance("SHA256withECDSA").run {
+      initVerify(java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(der))); update(message); verify(v1)
+    }
+    assertTrue("the approval key", verifies(signer.approvalPublicKeyDER))
+    assertEquals("one fingerprint", 1, auth.fingerprints.size)
+  }
+
+  /** A refused approve (here KIFF's, through planque) is said as Setup's reads not approved again, never as the taf's Cards not issued. */
+  @Test fun aRefusedReaskIsSaidAsItsReadsNotApprovedAgain() = runTest {
+    val m = model()
+    transport.answer(preview, 200, card)
+    m.readReask(connectedGrant())
+    transport.answer(approve, 502, """{"error":"KIFF didn't set Setup's reads up again"}""")
+    val done = m.connect("cr", "g1", digestOf(request), shownDraft = askDigest)
+    assertTrue(done.toString(), done is AppModel.Connected.Failed)
+    val words = (done as AppModel.Connected.Failed).why
+    assertTrue(words, words.startsWith("Gmail is connected: the reads Coach makes while it sets up weren't approved again."))
+    assertTrue(words, !words.contains("taf's Cards"))
   }
 
   @Test fun aReaskThatChangedSinceItWasShownSignsNothing() = runTest {

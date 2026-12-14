@@ -184,6 +184,7 @@
   "connect.prompt.keep_sealed": "إبقاء تسجيلات دخول تطبيقاتك مختومة",
   "connect.reading_asks": "جارٍ قراءة ما يطلبه…",
   "connect.reading_request": "جارٍ قراءة الطلب…",
+  "connect.reask_not_approved": "{app} متصل: لم تتم الموافقة مجددًا على القراءات التي يجريها Coach أثناء الإعداد. {why}",
   "connect.reconnect_in_coach": "أعد ربطه في Coach.",
   "connect.replace_key": "استبدال المفتاح",
   "connect.request_does_not_match_what": "هذا الطلب لا يطابق ما يعرضه، لذا لا يمكن الموافقة عليه.",

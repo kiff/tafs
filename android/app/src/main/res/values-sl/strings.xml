@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Ohrani prijave v vaše aplikacije zapečatene</string>
     <string name="connect_reading_asks">Berem, kaj zahteva…</string>
     <string name="connect_reading_request">Berem zahtevo…</string>
+    <string name="connect_reask_not_approved">%1$s je povezan: branje, ki ga Coach opravi med nastavljanjem, ni bilo znova odobreno. %2$s</string>
     <string name="connect_reconnect_in_coach">Znova ga povežite v Coachu.</string>
     <string name="connect_replace_key">Zamenjaj ključ</string>
     <string name="connect_request_does_not_match_what">Ta zahteva se ne ujema s tem, kar prikazuje, zato je ni mogoče odobriti.</string>

@@ -170,6 +170,7 @@
   "connect.prompt.keep_sealed": "Ohrani prijave v vaše aplikacije zapečatene",
   "connect.reading_asks": "Berem, kaj zahteva…",
   "connect.reading_request": "Berem zahtevo…",
+  "connect.reask_not_approved": "{app} je povezan: branje, ki ga Coach opravi med nastavljanjem, ni bilo znova odobreno. {why}",
   "connect.reconnect_in_coach": "Znova ga povežite v Coachu.",
   "connect.replace_key": "Zamenjaj ključ",
   "connect.request_does_not_match_what": "Ta zahteva se ne ujema s tem, kar prikazuje, zato je ni mogoče odobriti.",

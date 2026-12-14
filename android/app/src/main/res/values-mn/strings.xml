@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Аппуудынхаа нэвтрэлтийг битүү байлгах</string>
     <string name="connect_reading_asks">Юу хүсч байгааг уншиж байна…</string>
     <string name="connect_reading_request">Хүсэлтийг уншиж байна…</string>
+    <string name="connect_reask_not_approved">%1$s холбогдсон: Coach тохируулах явцад хийдэг уншилтууд дахин зөвшөөрөгдсөнгүй. %2$s</string>
     <string name="connect_reconnect_in_coach">Үүнийг Coach дээр дахин холбоно уу.</string>
     <string name="connect_replace_key">Түлхүүрийг солих</string>
     <string name="connect_request_does_not_match_what">Энэ хүсэлт өөрийн харуулсантай таарахгүй тул зөвшөөрч болохгүй.</string>

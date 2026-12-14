@@ -451,9 +451,9 @@ class PlanqueClient(
 
   /**
    * Approves the re-ask of Setup's reads on [grant]: the body is its digest and, where the person said a tool only reads, the
-   * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. With kinds it's signed by [critical],
-   * the approval key behind the fingerprint, as a `planque.request.v1`, never inside an approval window (KIFF refuses a window
-   * for a pick that lowers a kind); without, as any approve.
+   * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. Signed by [approveReask]'s
+   * `approval`, the approval key behind its own fingerprint, as a `planque.request.v1`, with or without kinds, never inside an
+   * approval window (KIFF refuses a window for a pick that lowers a kind, and a re-ask grants authority either way).
    */
   internal fun reaskBody(ask: SetupReadsAsk, kinds: Map<String, String>?, kindsSaid: Map<String, String>?): ByteArray {
     val fields = buildMap {
@@ -468,13 +468,11 @@ class PlanqueClient(
     return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
   }
 
-  suspend fun approveReask(grant: Grant, kinds: Map<String, String>?, kindsSaid: Map<String, String>?, critical: ((ByteArray) -> String)?): Approved {
+  suspend fun approveReask(grant: Grant, kinds: Map<String, String>?, kindsSaid: Map<String, String>?, approval: suspend (built: () -> ByteArray) -> String): Approved {
     val ask = grant.setupReadsAsk ?: throw PlanqueError.DigestMismatch
     val body = reaskBody(ask, kinds, kindsSaid)
-    val picked = !kinds.isNullOrEmpty()
-    if (picked && critical == null) throw PlanqueError.NotSigning
-    // Given, [critical] signs it with or without picks: a v1 by the approval key, never a tap inside a window.
-    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, override = critical))
+    // Always the approval key behind its own fingerprint, with or without picks: a v1, never a tap inside a window.
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, approval = approval))
   }
 
   /**
@@ -874,16 +872,26 @@ class PlanqueClient(
 
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
-  private suspend fun raw(method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap()): ByteArray {
+  private suspend fun raw(
+    method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap(),
+    /**
+     * Signs with the approval key behind its own fingerprint, as KIFF's approvalSigner does: the message is built inside it, so the
+     * signed time is when the person confirmed. A `planque.request.v1`, never inside a window.
+     */
+    approval: (suspend (built: () -> ByteArray) -> String)? = null,
+  ): ByteArray {
     val account = tenant
     val sign = override ?: signer
-    if (account == null || sign == null) throw PlanqueError.NotSigning
+    if (account == null || (sign == null && approval == null)) throw PlanqueError.NotSigning
     // The account itself when path is empty (erasing it), else one of its routes.
     val uri = "/v1/accounts/${escaped(account)}" + if (path.isEmpty()) "" else "/$path"
-    val signedAt = signingTime.next()
+    var signedAt = signingTime.next()
     // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one.
-    val held = window.takeIf { override == null }
+    val held = window.takeIf { override == null && approval == null }
     val message = messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), signedAt, held)
+    val signature = if (approval != null) {
+      approval { signingTime.next().also { signedAt = it }.let { at -> messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), at, null) } }
+    } else sign!!(message)
     // planque asks KIFF whether this device signed: never a key alone. One read while the account changed is kept only if the
     // account is still this request's: kept otherwise, it would name the last account's device to the next.
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
@@ -894,7 +902,7 @@ class PlanqueClient(
       "Accept-Language" to KiffClient.screenLanguage(),
       // The person's time zone, as tafs cloud gets it: the times in planque's words are in it ("last used 00:32").
       "X-Time-Zone" to java.time.ZoneId.systemDefault().id,
-      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=${sign(message)},w=$held,d=$device" else "t=$signedAt,v1=${sign(message)},d=$device",
+      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=$signature,w=$held,d=$device" else "t=$signedAt,v1=$signature,d=$device",
     )
     if (body != null) sent["Content-Type"] = "application/json"
     sent.putAll(headers)

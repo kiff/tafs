@@ -83,6 +83,7 @@
   "connect.prompt.keep_sealed": "Manter selados os logins dos seus apps",
   "connect.reading_asks": "Lendo o que pede…",
   "connect.reading_request": "Lendo o pedido…",
+  "connect.reask_not_approved": "{app} está conectado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. {why}",
   "connect.schedule_chats_run_reports_memory": "{cards} O agendamento, chats, relatórios de execução, memória e chave dele são excluídos, e o nome {taf} fica livre. Os recibos do KIFF são mantidos.",
   "connect.sign_came_back_connection": "o login voltou, mas a conexão está {status}",
   "connect.sign_in_again": "Entrar novamente",

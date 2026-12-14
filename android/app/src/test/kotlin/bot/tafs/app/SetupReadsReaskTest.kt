@@ -64,26 +64,25 @@ class SetupReadsReaskTest {
   @Test fun aPickIsSignedByTheApprovalKeyNeverInAWindow() = runBlocking {
     transport.answer("POST /v1/accounts/t_01/grants/grt_1/approve", 200, """{"grant":{"id":"grt_1","status":"connected"}}""")
     val p = planque().also { it.window = "win_abcdefghijklmnopqrstuvwxyz" }
-    p.approveReask(grant, mapOf("other_list" to "read"), mapOf("setup-reads-grt_1" to "sha256:said"), critical = { "approvalkey" })
+    p.approveReask(grant, mapOf("other_list" to "read"), mapOf("setup-reads-grt_1" to "sha256:said")) { built -> built(); "approvalkey" }
     val (body, header) = sent()
     assertTrue(header, header.contains(",v1=approvalkey,"))
     assertFalse(header, header.contains("v2=") || header.contains("w="))
     assertEquals(ask.digest, body["digest"]!!.jsonPrimitive.content)
   }
 
-  @Test fun aPickWithNoApprovalKeyIsNeverSent() = runBlocking {
+  @Test fun aFingerprintThatDidntHappenSendsNothing() = runBlocking {
     try {
-      planque().approveReask(grant, mapOf("other_list" to "read"), mapOf("setup-reads-grt_1" to "sha256:said"), critical = null)
-      fail("a pick with no approval key")
-    } catch (e: PlanqueError) {
-      assertEquals(PlanqueError.NotSigning, e)
+      planque().approveReask(grant, mapOf("other_list" to "read"), mapOf("setup-reads-grt_1" to "sha256:said")) { throw IllegalStateException("closed") }
+      fail("sent with no signature")
+    } catch (_: IllegalStateException) {
     }
     assertTrue(transport.requests.isEmpty())
   }
 
   @Test fun noReaskIsNoApprove() = runBlocking {
     try {
-      planque().approveReask(grant.copy(setupReadsAsk = null), null, null, critical = { "approvalkey" })
+      planque().approveReask(grant.copy(setupReadsAsk = null), null, null) { "approvalkey" }
       fail("an approve with no re-ask")
     } catch (e: PlanqueError) {
       assertEquals(PlanqueError.DigestMismatch, e)

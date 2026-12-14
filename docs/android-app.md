@@ -1710,11 +1710,16 @@ in KIFF's names, and the digest the owner signs). Coach's approval for that conn
 Card from KIFF's `GET /v1/me/setup-reads/preview?grant=…&tool=…` (`KiffClient.setupReadsPreview`, `AppModel.loadReask`), read as
 a one-Card draft keyed `reask:<grant>@<digest>`, so a new re-ask asks again, and the same kinds section and change sheet as a
 draft: "It only reads" only where KIFF's answer gives a tool `kind_floor: read` above its class. A pick reads the preview again
-with `kind=<tool>:read`. Approve reads the grant again, refuses before the fingerprint when the re-ask's digest isn't the one
-shown or a pick has no preview read for exactly it, then signs planque's `POST …/grants/{grant}/approve` with
-`{"digest", "kinds"?, "kinds_said"?}` and nothing else (`PlanqueClient.approveReask`), as a `planque.request.v1` by the approval
-key behind the fingerprint, with or without picks: never a tap inside an approval window. planque sends it on to KIFF, which
-alone judges the kinds. `SetupReadsReaskTest` pins it.
+with `kind=<tool>:read`. The card's Approve asks tafs cloud as any approval card does, with `shown_digest` the re-ask's digest
+and no draft; tafs cloud answers its `connect` step at that digest (`tafs.connect.v1|<tenant>|<grant>|<digest>`, planque's body
+`{digest}`), which the phone checks as it checks every step (`AppModel.approveCoach`). Before anything is signed, the phone refuses
+when Setup's read Card isn't read at that digest or a pick has no preview read for exactly it. It then sends planque's
+`POST …/grants/{grant}/approve` itself, with `{"digest", "kinds"?, "kinds_said"?}` and nothing else (`PlanqueClient.approveReask`),
+signed as a `planque.request.v1` by the approval key behind its own fingerprint (`signApproval`, the message built inside it),
+with or without picks, whatever key tafs cloud's hint names: never the device's signing key, never a tap inside a window.
+Connect apps reaches the same through `AppModel.connect`. planque sends the body on to KIFF, which alone judges the kinds; a
+refusal reads "{app} is connected: the reads Coach makes while it sets up weren't approved again." `SetupReadsReaskTest`,
+`SetupReadsReaskModelTest` and `PlanqueTest`'s re-ask cases pin it.
 
 ## A taf's question
 

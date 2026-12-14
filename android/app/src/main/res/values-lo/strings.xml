@@ -1248,6 +1248,7 @@
     <string name="connect_prompt_keep_sealed">ເກັບການເຂົ້າສູ່ລະບົບຂອງແອັບທ່ານໃຫ້ປິດຜະນຶກ</string>
     <string name="connect_reading_asks">ກຳລັງອ່ານສິ່ງທີ່ມັນຂໍ…</string>
     <string name="connect_reading_request">ກຳລັງອ່ານຄຳຂໍ…</string>
+    <string name="connect_reask_not_approved">%1$s ເຊື່ອມຕໍ່ແລ້ວ: ການອ່ານທີ່ Coach ເຮັດໃນລະຫວ່າງການຕັ້ງຄ່າ ບໍ່ໄດ້ຮັບການອະນຸມັດອີກ. %2$s</string>
     <string name="connect_reconnect_in_coach">ເຊື່ອມຕໍ່ມັນອີກໃນ Coach.</string>
     <string name="connect_replace_key">ປ່ຽນກຸນແຈ</string>
     <string name="connect_request_does_not_match_what">ຄຳຂໍນີ້ບໍ່ກົງກັບສິ່ງທີ່ມັນສະແດງ ສະນັ້ນອະນຸມັດບໍ່ໄດ້.</string>

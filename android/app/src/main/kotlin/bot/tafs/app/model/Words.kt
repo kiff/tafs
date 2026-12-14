@@ -1338,6 +1338,7 @@ object Words {
     }
     val readingAsks: String get() = Res.s(R.string.connect_reading_asks)
     val readingRequest: String get() = Res.s(R.string.connect_reading_request)
+    fun reaskNotApproved(app: String, why: String): String = Res.s(R.string.connect_reask_not_approved, app, why)
     val reconnectInCoach: String get() = Res.s(R.string.connect_reconnect_in_coach)
     val replaceKey: String get() = Res.s(R.string.connect_replace_key)
     val requestDoesNotMatchWhat: String get() = Res.s(R.string.connect_request_does_not_match_what)

@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "Zadržite prijave svojih aplikacija zapečaćenima",
   "connect.reading_asks": "Čitanje šta traži…",
   "connect.reading_request": "Čitanje zahteva…",
+  "connect.reask_not_approved": "{app} je povezan: čitanja koja Coach obavlja tokom podešavanja nisu ponovo odobrena. {why}",
   "connect.reconnect_in_coach": "Ponovo je povežite u Coachu.",
   "connect.replace_key": "Zamenite ključ",
   "connect.request_does_not_match_what": "Ovaj zahtev ne odgovara onome šta prikazuje pa se ne može odobriti.",

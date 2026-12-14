@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Keep your apps\' sign-ins sealed</string>
     <string name="connect_reading_asks">Reading what it asks for…</string>
     <string name="connect_reading_request">Reading the request…</string>
+    <string name="connect_reask_not_approved">%1$s is connected: the reads Coach makes while it sets up weren\'t approved again. %2$s</string>
     <string name="connect_reconnect_in_coach">Reconnect it in Coach.</string>
     <string name="connect_replace_key">Replace the key</string>
     <string name="connect_request_does_not_match_what">This request doesn\'t match what it shows, so it can\'t be approved.</string>

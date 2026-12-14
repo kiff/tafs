@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "Laikykite savo programėlių prisijungimus užsandarintus",
   "connect.reading_asks": "Skaitoma, ko prašoma…",
   "connect.reading_request": "Skaitoma užklausa…",
+  "connect.reask_not_approved": "{app} prijungta: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti iš naujo. {why}",
   "connect.reconnect_in_coach": "Prijunkite iš naujo per Coach.",
   "connect.replace_key": "Pakeisti raktą",
   "connect.request_does_not_match_what": "Ši užklausa neatitinka to, ką rodo, todėl jos patvirtinti negalima.",

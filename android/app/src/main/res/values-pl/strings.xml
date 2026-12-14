@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Zachowaj logowania swoich aplikacji zapieczętowane</string>
     <string name="connect_reading_asks">Odczytywanie, o co prosi…</string>
     <string name="connect_reading_request">Odczytywanie prośby…</string>
+    <string name="connect_reask_not_approved">%1$s jest połączony: odczyty, które Coach wykonuje podczas konfiguracji, nie zostały ponownie zatwierdzone. %2$s</string>
     <string name="connect_reconnect_in_coach">Połącz ponownie w Coachu.</string>
     <string name="connect_replace_key">Zastąp klucz</string>
     <string name="connect_request_does_not_match_what">Ta prośba nie zgadza się z tym, co pokazuje, więc nie można jej zatwierdzić.</string>
