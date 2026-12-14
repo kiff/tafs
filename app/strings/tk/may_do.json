@@ -39,6 +39,7 @@
     "other": "KIFF-iň tanamaýan {count} guraly"
   },
   "may_do.kind.unknown_why": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. {app} ony diňe okalýan diýip belleýär: diňe okaýan bolsa, muny görkezip bilersiňiz.",
+  "may_do.kind.unknown_why_phone": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. {app} ony diňe okalýan diýip belleýär: diňe okaýan bolsa, telefonyňyzda ýa-da iPad-da tassyklanyňyzda muny görkezip bilersiňiz.",
   "may_do.kind.unknown_why_write": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar.",
   "may_do.kind.you_changed": "siz üýtgetdiňiz",
   "may_do.kind.you_said_reads": "diňe okaýar diýdiňiz",

@@ -13,6 +13,7 @@
   "may_do.kind.kept": "O KIFF sabe o que esta ferramenta faz, então o tipo dela fica como está.",
   "may_do.kind.known_why": "Verificado pelo KIFF para {app}. Você pode deixar mais restrito.",
   "may_do.kind.unknown_why": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. {app} a marca como somente leitura: se ela só lê, você pode dizer isso.",
+  "may_do.kind.unknown_why_phone": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. {app} a marca como somente leitura: se ela só lê, você pode dizer isso ao aprovar no celular ou no iPad.",
   "may_do.kind.unknown_why_write": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez.",
   "may_do.kind.you_changed": "alterado por você",
   "may_do.kind.you_said_reads": "você disse que só lê",

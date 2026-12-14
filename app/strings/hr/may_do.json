@@ -40,6 +40,7 @@
     "other": "{count} alata koje KIFF ne poznaje"
   },
   "may_do.kind.unknown_why": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita. {app} ga označava kao samo za čitanje: ako samo čita, to možete navesti.",
+  "may_do.kind.unknown_why_phone": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita. {app} ga označava kao samo za čitanje: ako samo čita, to možete navesti kad odobravate na telefonu ili iPadu.",
   "may_do.kind.unknown_why_write": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita.",
   "may_do.kind.you_changed": "promijenili ste vi",
   "may_do.kind.you_said_reads": "prema vama samo čita",

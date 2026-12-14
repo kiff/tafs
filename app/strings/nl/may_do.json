@@ -39,6 +39,7 @@
     "other": "{count} tools die KIFF niet kent"
   },
   "may_do.kind.unknown_why": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. {app} markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven.",
+  "may_do.kind.unknown_why_phone": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. {app} markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven wanneer je goedkeurt op je telefoon of iPad.",
   "may_do.kind.unknown_why_write": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer.",
   "may_do.kind.you_changed": "door jou gewijzigd",
   "may_do.kind.you_said_reads": "volgens jou leest hij alleen",

@@ -41,6 +41,7 @@
     "other": "{count} orodij, ki jih KIFF ne pozna"
   },
   "may_do.kind.unknown_why": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša. {app} ga označuje kot samo za branje: če samo bere, lahko to navedete.",
+  "may_do.kind.unknown_why_phone": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša. {app} ga označuje kot samo za branje: če samo bere, lahko to navedete, ko odobrite v telefonu ali iPadu.",
   "may_do.kind.unknown_why_write": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša.",
   "may_do.kind.you_changed": "spremenili ste vi",
   "may_do.kind.you_said_reads": "po vaše samo bere",

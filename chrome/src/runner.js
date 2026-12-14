@@ -322,6 +322,22 @@ export function siteRefusedWhy(error) {
   return error && error.code === "site_refused" && Object.hasOwn(SITE_REFUSED_LINES, error.why) ? error.why : undefined;
 }
 
+/**
+ * A content script's "owner_input" (page.js `ownerInput`): the person's own key, press or paste in a run's tab, told to the
+ * runner with what was typed into, never what was typed. With `held`, it's the person's own submit that page.js held under
+ * the run's fence: answered only once the fence is lifted (`lifted`), so page.js sends it then, never into the fence. Returns
+ * true when [reply] comes later, as Chrome's onMessage wants.
+ */
+export function ownerInputMessage(runner, m, sender, reply) {
+  const at = typeof m.at === "number" && Number.isFinite(m.at) ? m.at : null;
+  if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null, at });
+  if (m.held === true && sender.tab) {
+    runner.lifted(sender.tab.id).then(() => reply(true), () => reply(false));
+    return true;
+  }
+  return undefined;
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.

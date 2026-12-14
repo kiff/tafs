@@ -40,6 +40,7 @@
     "other": "{count} rīki, ko KIFF nezina"
   },
   "may_do.kind.unknown_why": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev. {app} to atzīmē kā tikai lasāmu: ja tas tikai lasa, vari to norādīt.",
+  "may_do.kind.unknown_why_phone": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev. {app} to atzīmē kā tikai lasāmu: ja tas tikai lasa, vari to norādīt, kad apstiprini tālrunī vai iPad.",
   "may_do.kind.unknown_why_write": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev.",
   "may_do.kind.you_changed": "mainīji tu",
   "may_do.kind.you_said_reads": "tu norādīji, ka tikai lasa",

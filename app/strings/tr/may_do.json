@@ -39,6 +39,7 @@
     "other": "KIFF'in bilmediği {count} araç"
   },
   "may_do.kind.unknown_why": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. {app} onu salt okunur olarak işaretliyor: yalnızca okuyorsa bunu belirtebilirsiniz.",
+  "may_do.kind.unknown_why_phone": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. {app} onu salt okunur olarak işaretliyor: yalnızca okuyorsa, telefonunuzda veya iPad'inizde onaylarken bunu belirtebilirsiniz.",
   "may_do.kind.unknown_why_write": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar.",
   "may_do.kind.you_changed": "siz değiştirdiniz",
   "may_do.kind.you_said_reads": "yalnızca okuduğunu belirttiniz",

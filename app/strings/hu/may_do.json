@@ -39,6 +39,7 @@
     "other": "{count} eszköz, amelyet a KIFF nem ismer"
   },
   "may_do.kind.unknown_why": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez. A(z) {app} csak olvashatóként jelöli: ha csak olvas, ezt megadhatod.",
+  "may_do.kind.unknown_why_phone": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez. A(z) {app} csak olvashatóként jelöli: ha csak olvas, ezt megadhatod, amikor a telefonodon vagy iPadeden jóváhagyod.",
   "may_do.kind.unknown_why_write": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez.",
   "may_do.kind.you_changed": "te módosítottad",
   "may_do.kind.you_said_reads": "szerinted csak olvas",
