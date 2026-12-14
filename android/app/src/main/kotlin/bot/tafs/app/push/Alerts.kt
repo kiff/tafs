@@ -122,6 +122,11 @@ sealed interface Alert {
     val goBack: GoBack? = null,
     /** The one button a credits warning offers beside its tap (Add a pack, Raise the limit), in tafs cloud's words: [Action]. */
     val action: Action? = null,
+    /**
+     * A held call's answer-by time, KIFF's `expires_at` as tafs cloud sends it: its notification counts down to it, locked too
+     * (B10). Only an alert that opens Needs you has one; the phone computes no time of its own.
+     */
+    val countsDownTo: Instant? = null,
   ) : Alert {
     /**
      * What this alert says on a locked phone, or a locked watch it bridges to: only that a taf needs you (`alert.needs_you`, iOS's
@@ -331,7 +336,7 @@ object AlertPayload {
         // A door's alerts with nothing else to name them are one per taf: the latest replaces the one before.
         val tagged = tag.ifEmpty { if (briefKind == "brief") BRIEF else tafOf(open)?.let(::taf) ?: "alert" }
         val loud = data["level"] != "quiet"
-        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), action = actionOf(data, open))
+        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), countsDownTo = expires.takeIf { open == NEEDS_YOU && briefKind == null }, action = actionOf(data, open))
       }
       // The brief's alert, or an urgent one (Missions design v2.1): the brief, whose urgent card leads it, unless it names where it
       // opens. Urgency is tafs cloud's: its `level` says whether it sounds, as any alert's does.
