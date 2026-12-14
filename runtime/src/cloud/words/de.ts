@@ -94,6 +94,7 @@ export const de: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coachs Lesezugriffe auf ${vendor} konnten nicht eingerichtet werden` : "Coachs Lesezugriffe auf die App konnten nicht eingerichtet werden",
   step_reads_why: (vendor: string) => vendor ? `${vendor} ist verbunden: Nur die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erlaubt.` : "Die App ist verbunden: Nur die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erlaubt.",
   step_reads_next: (vendor: string) => vendor ? `Als Nächstes: Bitte Coach, ohne vorheriges Lesen von ${vendor} weiterzumachen.` : "Als Nächstes: Bitte Coach, ohne vorheriges Lesen der App weiterzumachen.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} ist verbunden` : "Die App ist verbunden"}: Die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erneut genehmigt${why ? `: ${why}` : ""}. Es wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "gehen" : "geht"} mit.`,
   removal_stays: (app: string, tafs: string[]) => `${app} bleibt: ${list(tafs)} ${tafs.length > 1 ? "nutzen" : "nutzt"} es.`,
   doing_draft: "Ich entwerfe die Card…",

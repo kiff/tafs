@@ -89,6 +89,7 @@ export const zhHant: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `無法設定 Coach 對 ${vendor} 的讀取` : "無法設定 Coach 對該應用程式的讀取",
   step_reads_why: (vendor: string) => vendor ? `${vendor} 已連接：只有 Coach 在設定時進行的讀取未獲允許。` : "該應用程式已連接：只有 Coach 在設定時進行的讀取未獲允許。",
   step_reads_next: (vendor: string) => vendor ? `接下來：請 Coach 先不讀取 ${vendor}，繼續進行。` : "接下來：請 Coach 先不讀取該應用程式，繼續進行。",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} 已連接` : "該應用程式已連接"}：Coach 在設定時進行的讀取未再次獲得核准${why ? `：${why}` : ""}。未核准任何項目。請求仍保留：準備好時再次核准。`,
   removal_goes: (apps: string[]) => `${list(apps)} 會隨之移除。`,
   removal_stays: (app: string, tafs: string[]) => `${app} 會保留：${list(tafs)} 正在使用它。`,
   doing_draft: "正在擬定 Card…",

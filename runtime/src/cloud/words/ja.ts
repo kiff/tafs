@@ -96,6 +96,7 @@ export const ja: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coachによる${vendor}の読み取りを設定できませんでした` : "Coachによるアプリの読み取りを設定できませんでした",
   step_reads_why: (vendor: string) => vendor ? `${vendor}は接続されています：許可されなかったのは、Coachがセットアップ中に行う読み取りだけです。` : "アプリは接続されています：許可されなかったのは、Coachがセットアップ中に行う読み取りだけです。",
   step_reads_next: (vendor: string) => vendor ? `次の手順：先に${vendor}を読まずに進めるようCoachに依頼してください。` : "次の手順：先にアプリを読まずに進めるようCoachに依頼してください。",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor}は接続されています` : "アプリは接続されています"}：Coachがセットアップ中に行う読み取りは、再承認されませんでした${why ? `：${why}` : ""}。何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。`,
   removal_goes: (apps: string[]) => `${list(apps)}も一緒に削除されます。`,
   removal_stays: (app: string, tafs: string[]) => `${app}は残ります：${list(tafs)}が使用しています。`,
   doing_draft: "Cardの下書きを作成しています…",

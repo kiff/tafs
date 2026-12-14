@@ -1,0 +1,1 @@
+- tafs cloud: when reads asked again at setup aren't approved, Coach's line in Arabic, Czech, Croatian, Lithuanian, Slovak and Slovenian ends with the same words the apps show for a request that's kept, so the chat and the approval screen agree ([docs/chat.md](../docs/chat.md)).

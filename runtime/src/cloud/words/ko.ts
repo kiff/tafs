@@ -93,6 +93,7 @@ export const ko: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach의 ${vendor} 읽기를 설정하지 못했습니다` : "Coach의 앱 읽기를 설정하지 못했습니다",
   step_reads_why: (vendor: string) => vendor ? `${vendor}은(는) 연결되었습니다. Coach가 설정하는 동안 하는 읽기만 허용되지 않았습니다.` : "앱은 연결되었습니다. Coach가 설정하는 동안 하는 읽기만 허용되지 않았습니다.",
   step_reads_next: (vendor: string) => vendor ? `다음: ${vendor}을(를) 먼저 읽지 않고 계속하도록 Coach에게 요청하세요.` : "다음: 앱을 먼저 읽지 않고 계속하도록 Coach에게 요청하세요.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor}은(는) 연결되었습니다` : "앱은 연결되었습니다"}. Coach가 설정하는 동안 하는 읽기는 다시 승인되지 않았습니다${why ? `: ${why}` : ""}. 승인된 것은 없습니다. 요청은 남아 있으니 준비되면 다시 승인하세요.`,
   removal_goes: (apps: string[]) => `${list(apps)}도 함께 제거됩니다.`,
   removal_stays: (app: string, tafs: string[]) => `${app}은(는) 남습니다: ${list(tafs)}이(가) 사용합니다.`,
   doing_draft: "Card 초안을 작성하는 중…",

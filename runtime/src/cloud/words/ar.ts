@@ -256,6 +256,7 @@ export const ar: Partial<Words> = {
   step_reads_not_set_up: (vendor) => (vendor ? `تعذّر إعداد قراءات Coach من ${vendor}` : "تعذّر إعداد قراءات Coach من التطبيق"),
   step_reads_why: (vendor) => (vendor ? `${vendor} متصل: لم يُسمح فقط بالقراءات التي يجريها Coach أثناء الإعداد.` : "التطبيق متصل: لم يُسمح فقط بالقراءات التي يجريها Coach أثناء الإعداد."),
   step_reads_next: (vendor) => (vendor ? `التالي: اطلب من Coach المتابعة دون قراءة ${vendor} أولًا.` : "التالي: اطلب من Coach المتابعة دون قراءة التطبيق أولًا."),
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} متصل` : "التطبيق متصل"}: لم تتم الموافقة مرة أخرى على القراءات التي يجريها Coach أثناء الإعداد${why ? `: ${why}` : ""}. لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.`,
   removal_goes: (apps) => `${list(apps)} ${apps.length > 1 ? "تُزال" : "يُزال"} معه.`,
   removal_stays: (app, tafs) => `${app} يبقى: ${list(tafs)} ${tafs.length > 1 ? "تستخدمه" : "يستخدمه"}.`,
   doing_draft: "يصوغ الـ Card…",
