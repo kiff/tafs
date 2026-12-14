@@ -28,12 +28,21 @@ the terms below, so a word on a button is the word in a notification, an email a
   the feminine, as a call is, ली री री थी ठी then वीं, with 0 bare (6ठी); Bengali ম য় য় র্থ ষ্ঠ by class, else তম (৬ষ্ঠ, ২১তম);
   Mongolian -р (6-р). iOS writes them in `Words.ordinal`, Android in `Ordinals`.
 - **A line never guesses the person's gender.** Where a language would mark it in how a line addresses the
-  person (French *prêt*, Italian *pronto*, Portuguese *pronto*, Latvian *gatavs*, Hebrew *מוכן*, Czech
-  *připraveni*, Arabic *مستعدًا*), it says the same another way: "approve again when you're ready" is *quand vous le
-  souhaitez*, *quando vuoi*, *quando quiser*, *kad vēlies*, *בכל עת*, *kdykoli budete chtít*, *في أي وقت*. The same
+  person (French *prêt*, Italian *pronto*, Portuguese *pronto*, Latvian *gatavs*, Hebrew *מוכן*, Arabic
+  *مستعدًا*), it says the same another way: "approve again when you're ready" is *quand vous le souhaitez*,
+  *quando vuoi*, *quando quiser*, *kad vēlies*, *בכל עת*, *kdykoli budete chtít*, *في أي وقت*. The same
   goes for a participle about the person: "you're signed out" is *votre session est fermée*, never *vous êtes
   déconnecté*; "didn't recognise you" is *n'a pas pu vous reconnaître*, never *ne vous a pas reconnu*. A word about
-  a thing keeps its own gender ("when it's ready", *quando estiver pronto*).
+  a thing keeps its own gender ("when it's ready", *quando estiver pronto*). The polite plural that Czech, Slovak,
+  Lithuanian, Croatian, Serbian, Slovenian and Bulgarian use for "you" (*odhlásili jste se*, *odhlásili ste sa*) is
+  how those languages address anyone, and stays; a new line still prefers a form with no participle where one reads
+  as naturally (*kdykoli budete chtít* over *až budete připraveni*). A singular form that marks one gender is a guess
+  wherever it appears (*sunteți conectat*, *не си најавен*, Latvian *esi pierakstījies*), and says the same another
+  way (*Conectare reușită*, *Нема активна најава*, *kurā ir pierakstīts tavs konts*). Arabic's imperative (*اختر*,
+  *سجّل الدخول*) is how Arabic addresses anyone, and stays; an adjective about the person (*أنت متصل*,
+  *مسجّل الدخول*) is a guess, and says it another way (*تم الاتصال*, *تم تسجيل الدخول*).
+  Polish marks it in the past and the conditional (*zaakceptowałeś*, *płaciłbyś*), and Catalan in a participle
+  (*estàs connectat*): those say it another way too (*zasady zaakceptowane przez Ciebie*, *Connexió establerta*).
 - **The binding texts are in English:** Terms, Privacy and the DPA. Their translations, and each country's section,
   are published in the country's language beside English; the English text binds, except where local law requires
   the local-language text to bind (Quebec's Charter of the French language). The owner's ruling, 20 Nov.
