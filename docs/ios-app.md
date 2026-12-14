@@ -2154,6 +2154,13 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
 - **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
   an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
   the car or by voice.
+- **The call's screen, iOS 26.4 and later** (design/carplay-redesign-mockup, frames 1 and 2): Apple's voice control screen
+  (`CPVoiceControlTemplate`), made once per call with one state for each moment (`CarCallScreen.all`): connecting, listening,
+  thinking, speaking and muted, each with the mascot, the call's own state words and at most the template's two buttons
+  (`CPVoiceControlState.actionButtons`). Listening has Mute and End, speaking has Stop and End, muted has Unmute and End, and
+  End is always on the right. The car switches to the call's state as it changes (`CarCallScreen.shown`). Frame 2's status
+  line ("Reading", "Working") waits on tafs cloud's `status` message, so until then the screen says the call's own state,
+  never a guessed one. Before iOS 26.4, the information screen below.
 - **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
   state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
   Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way

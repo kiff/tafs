@@ -1,0 +1,1 @@
+- **iPhone in CarPlay:** a call in the car is on Apple's voice control screen, with the mascot and the call's state. Listening has Mute and End, and speaking has Stop and End. Needs iOS 26.4 or later; earlier versions keep the information screen. ([docs/ios-app.md](../docs/ios-app.md))

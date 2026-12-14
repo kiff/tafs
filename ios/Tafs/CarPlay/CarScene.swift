@@ -24,8 +24,11 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     private(set) var unlocked = false
     private var unlock: NSObjectProtocol?
     private var watching: Set<AnyCancellable> = []
-    /// The call's screen while a car call runs.
-    private var callScreen: CPInformationTemplate?
+    /// The call's screen while a car call runs: Apple's voice control screen (iOS 26.4 and later), else the information
+    /// screen of before.
+    private var callScreen: CPTemplate?
+    /// The voice control screen's state now, so a call that doesn't change shape isn't switched again.
+    private var shownCall: String?
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
@@ -50,6 +53,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         watching.removeAll()
         interface = nil
         callScreen = nil
+        shownCall = nil
         unlocked = false
         if let unlock { NotificationCenter.default.removeObserver(unlock) }
         unlock = nil
@@ -162,15 +166,19 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         if model.voice.asking != nil { say(Words.Car.allowVoiceFirst) }
     }
 
-    /// The call's screen (2b): Now (its state), Doing (the taf's state), and Mute and End, End on the right. It goes when
-    /// the call is closed.
+    /// The call's screen. On iOS 26.4 and later, Apple's voice control screen (frames 1 and 2 of
+    /// design/carplay-redesign-mockup, `CarCallScreen`): the mascot, the call's state and its two buttons. Before, the
+    /// information screen (2b): Now (its state), Doing (the taf's state), and Stop, Mute and End, End on the right. It goes
+    /// when the call is closed.
     private func follow(_ call: VoiceCalls.Call?) {
         guard let interface, let voice = Self.model?.voice, voice.car != nil else { return }
         guard let call else {
             if callScreen != nil { interface.popToRootTemplate(animated: true, completion: nil) }
             callScreen = nil
+            shownCall = nil
             return
         }
+        if #available(iOS 26.4, *) { return followVoice(call, voice: voice, interface: interface) }
         let doing = Self.model?.tafs.first { Self.model?.cloudTaf(for: $0.id)?.id == call.cloudID }?.state.label
         var items = [CPInformationItem(title: Words.Car.now, detail: voice.muted ? Words.Voice.Call.muted : call.state.stateWords)]
         if let doing { items.append(CPInformationItem(title: Words.Car.doing, detail: doing)) }
@@ -191,13 +199,63 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             voice.close()
             return
         }
-        if let callScreen {
+        if let callScreen = callScreen as? CPInformationTemplate {
             callScreen.items = items
             callScreen.actions = [stop, mute, end]
         } else {
             let screen = CPInformationTemplate(title: call.name, layout: .leading, items: items, actions: [stop, mute, end])
             callScreen = screen
             interface.pushTemplate(screen, animated: true, completion: nil)
+        }
+    }
+
+    /// Frames 1 and 2 on Apple's voice control screen: each of `CarCallScreen.all` is a state, with its buttons. The template
+    /// is made once per call, with every state, and switched to the call's own as it changes.
+    @available(iOS 26.4, *)
+    private func followVoice(_ call: VoiceCalls.Call, voice: VoiceCalls, interface: CPInterfaceController) {
+        guard let id = CarCallScreen.shown(call.state, muted: voice.muted) else {
+            voice.close()
+            return
+        }
+        if let screen = callScreen as? CPVoiceControlTemplate {
+            guard id != shownCall else { return }
+            shownCall = id
+            screen.activateVoiceControlState(withIdentifier: id)
+            return
+        }
+        let states = CarCallScreen.all.map { shown -> CPVoiceControlState in
+            let state = CPVoiceControlState(identifier: shown.id, titleVariants: [shown.title], image: UIImage(named: shown.mascot),
+                                            backgroundImage: nil, repeats: false)
+            state.actionButtons = shown.buttons.prefix(CPVoiceControlState.maximumActionButtonCount).map { kind in
+                let button = CPButton(image: UIImage(systemName: Self.symbol(kind)) ?? UIImage()) { _ in
+                    Task { @MainActor in
+                        switch kind {
+                        case .mute: voice.mute(true)
+                        case .unmute: voice.mute(false)
+                        case .stop: voice.stop()
+                        case .end: voice.hangUp(); voice.close()
+                        }
+                    }
+                }
+                button.title = CarCallScreen.title(kind)
+                return button
+            }
+            return state
+        }
+        let screen = CPVoiceControlTemplate(voiceControlStates: states)
+        callScreen = screen
+        shownCall = id
+        interface.pushTemplate(screen, animated: true, completion: nil)
+        screen.activateVoiceControlState(withIdentifier: id)
+    }
+
+    /// The symbol on a voice control button, beside its words.
+    static func symbol(_ button: CarCallScreen.Button) -> String {
+        switch button {
+        case .mute: return "mic.slash.fill"
+        case .unmute: return "mic.fill"
+        case .stop: return "stop.fill"
+        case .end: return "phone.down.fill"
         }
     }
 }
