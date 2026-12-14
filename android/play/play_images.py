@@ -47,13 +47,9 @@ KINDS = {
 # Kinds the listing sends none of: an apply deletes Play's images of the kind in every listing language and puts none
 # up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back. None now:
 # Play won't save a listing that has the Wear OS form factor and no Wear OS screenshots ("Cannot opt-in to Android Wear
-# without screenshots", a 403 at the commit, 14 Dec) (docs/android-app.md, "The listing's images and text").
+# without screenshots", a 403 at the commit, 14 Dec), so while a Wear build is live its screenshots stay
+# (docs/android-app.md, "The listing's images and text").
 CLEARED = set()
-
-# Kinds the listing never touches: an apply neither deletes nor uploads them, so Play keeps what it has, and a plan says
-# how many Play keeps per language. The Wear OS screenshots, while Wear 0.4.16 isn't out: the live 0.4.12's stay as Play
-# has them. The folder stays here, unchecked and unsent.
-KEPT = {"wearScreenshots"}
 
 # A listing's text: Play's field, its file here, and Play's limit in characters.
 TEXT = "listing"
@@ -164,9 +160,6 @@ def local(root: str = HERE):
     sets = [(locale, TEXT, [fields[f] for f in TEXT_FIELDS if f in fields]) for locale, fields in sorted(found.items())]
     listed = set(LOCALES) | set(found)
     for kind, folder in KINDS.items():
-        if kind in KEPT:
-            sets += [(locale, kind, None) for locale in sorted(listed)]
-            continue
         if kind in CLEARED:
             sets += [(locale, kind, []) for locale in sorted(listed)]
             continue
@@ -204,7 +197,7 @@ def digest(sets) -> str:
     """One short id for exactly these images, in this order, per language and kind: what an --apply must name."""
     h = hashlib.sha256()
     for locale, kind, paths in sets:
-        h.update(f"{locale}/{kind}:{'kept' if paths is None else ','.join(sha256(p) for p in paths)};".encode())
+        h.update(f"{locale}/{kind}:{','.join(sha256(p) for p in paths)};".encode())
     return h.hexdigest()[:16]
 
 
@@ -261,9 +254,6 @@ def plan(root: str = HERE) -> None:
                     print(f"{locale} {field}: Play has {len(old)} characters, here {len(text)}: {'the same' if old == text else 'would change'}")
                 continue
             now = on_play(edit, locale, kind, tok)
-            if paths is None:
-                print(f"{locale} {kind}: Play has {len(now)}: kept as Play has them")
-                continue
             if not paths:
                 print(f"{locale} {kind}: Play has {len(now)}, here none: {'none, as here' if not now else 'would be removed'}")
                 continue
@@ -284,8 +274,6 @@ def apply(agreed: str, root: str = HERE) -> None:
     committed = False
     try:
         for locale, kind, paths in sets:
-            if paths is None:
-                continue  # a kept kind: nothing deleted, nothing uploaded, so Play keeps its own
             if kind == TEXT:
                 here = text_fields(paths)
                 if listing_on_play(edit, locale, tok) is None:
@@ -316,14 +304,14 @@ def apply(agreed: str, root: str = HERE) -> None:
                 call("DELETE", f"{API}/edits/{edit}", tok)
             except BaseException:
                 pass
-    print(f"the listing ({', '.join(f'{l} {k} {len(p)}' for l, k, p in sets if p is not None)}) is committed, {how}. digest {agreed}")
+    print(f"the listing ({', '.join(f'{l} {k} {len(p)}' for l, k, p in sets)}) is committed, {how}. digest {agreed}")
 
 
 def main(argv: list) -> None:
     if argv == ["--check"]:
         sets = checked()
         for locale, kind, paths in sets:
-            print(f"{locale} {kind}: {'kept as Play has them' if paths is None else len(paths)}")
+            print(f"{locale} {kind}: {len(paths)}")
         print(f"digest {digest(sets)}")
     elif argv == ["--plan"]:
         plan()
