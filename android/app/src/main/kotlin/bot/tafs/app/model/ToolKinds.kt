@@ -96,7 +96,7 @@ object ToolKinds {
         else -> ToolKindRow.Sureness.unmarked
       }
       rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls), g.kindUnknown,
-        gate(cards, g.action, kind))
+        gate(cards, g.action, kind, reviewed = g.kindKnown))
     }
     return rows
   }
@@ -107,10 +107,13 @@ object ToolKinds {
   /**
    * What KIFF does with [action]'s calls of [kind] on these Cards ([ToolKindRow.Gate]). Every Card that covers the action must open
    * the kind whole (an opening for one argument's value leaves the rest closed). Then money asks on every call; irreversible asks
-   * unless every covering Card holds a count above 0 for all its calls, and is drawn within limits when they all do, since KIFF may
-   * then run it within that count (drawn so, it never says more than KIFF does); delete runs within the Cards' limits.
+   * unless review covers the tool ([reviewed], KIFF's `kind_known`) and every covering Card holds a count above 0 for all its calls,
+   * and is drawn within limits only then, since KIFF lets a count answer an irreversible call only when review classed it
+   * (kiff/cloud handlers/proposals_class.go classInto: an unreviewed one asks each call, "KIFF can't tell whether it moves money").
+   * A signed kind KIFF may also run within the count is drawn as asking: the line never says less asking than KIFF does. Delete
+   * runs within the Cards' limits.
    */
-  fun gate(cards: List<DraftCard>, action: String, kind: ToolKind): ToolKindRow.Gate {
+  fun gate(cards: List<DraftCard>, action: String, kind: ToolKind, reviewed: Boolean): ToolKindRow.Gate {
     if (!gated(kind)) return ToolKindRow.Gate.none
     val covering = cards.filter { c -> c.grants.orEmpty().any { it.action == action } }
     val opened = covering.isNotEmpty() && covering.all { c ->
@@ -119,7 +122,7 @@ object ToolKinds {
     return when {
       !opened -> ToolKindRow.Gate.closed
       kind == ToolKind.money -> ToolKindRow.Gate.asks
-      kind == ToolKind.irreversible && !covering.all { c -> c.aggregates.orEmpty().any { it.quantity.trim() == "count" && it.limit > 0L && it.per.isNullOrBlank() } } ->
+      kind == ToolKind.irreversible && (!reviewed || !covering.all { c -> c.aggregates.orEmpty().any { it.quantity.trim() == "count" && it.limit > 0L && it.per.isNullOrBlank() } }) ->
         ToolKindRow.Gate.asks
       else -> ToolKindRow.Gate.limits
     }

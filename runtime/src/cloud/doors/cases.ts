@@ -10,7 +10,7 @@ import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, ty
 import { cut, writerName } from "./text.js";
 import { concernWords } from "./guard.js";
 import { DOOR as DOOR_CHANNELS } from "../request.js";
-import { INVISIBLE, line } from "../plain.js";
+import { HIDDEN_IN_NAMES, INVISIBLE, line } from "../plain.js";
 
 /**
  * A door's cases: each mail conversation that came through a door, as one thread the apps draw the same way
@@ -161,9 +161,9 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   if (!(await casesOn(ctx))) return undefined;
   const id = caseID(door.id, a.from, a.threadKey);
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
-  // On every door, a file's name and the subject lose INVISIBLE's characters, which can turn a name around or hide part of it.
-  const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n.replace(INVISIBLE, ""), ATTACHMENT_NAMES.chars)).filter(Boolean);
-  const subject = a.subject?.replace(INVISIBLE, "");
+  // On every door, a file's name and the subject lose HIDDEN_IN_NAMES's characters, which can turn a name around or hide part of it.
+  const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n.replace(HIDDEN_IN_NAMES, ""), ATTACHMENT_NAMES.chars)).filter(Boolean);
+  const subject = a.subject?.replace(HIDDEN_IN_NAMES, "");
   const message: CaseMessage = {
     id: messageID, dir: "in", from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).

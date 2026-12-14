@@ -1691,8 +1691,10 @@ Coach's setup approval draws, under KIFF's drafted Card, each tool of the job gr
 own, for this job). A gated kind (can't be undone, deletes, money) says what KIFF does with that row's calls on these Cards,
 never from its kind alone: **closed** unless every Card covering the action opens the kind whole (an opening for one
 argument's value leaves the rest closed); opened, money **asks you every time** (KIFF asks every money call), can't be
-undone **asks you each time** unless every covering Card also holds a count above 0, and then, like an opened delete, reads
-**open, within the Card's limits**. A heading never holds two rules: a refund that asks and a lookup that's closed are two
+undone **asks you each time** unless KIFF's review covers the tool (`kind_known`) and every covering Card also holds a count
+above 0, and then, like an opened delete, reads **open, within the Card's limits** (KIFF asks each call of an irreversible tool
+no review classed, whatever the Cards count: `classInto`; a signed kind KIFF may run within the count still reads asks, so the
+line never says less asking than KIFF does). A heading never holds two rules: a refund that asks and a lookup that's closed are two
 headings (the Refunds desk's Card of 14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks

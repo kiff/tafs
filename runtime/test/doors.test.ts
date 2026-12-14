@@ -5543,10 +5543,11 @@ describe("a door's cases", () => {
   });
 
   it("keeps a stranger's file names and subject without the characters that turn text around or hide it", async () => {
-    // Each of INVISIBLE's characters, alone, inside a file name and the subject: "Invoice <U+202E>fdp.exe" is drawn as
-    // "Invoice exe.pdf" by an app that draws the name as it came.
+    // Each of HIDDEN_IN_NAMES's characters, alone, inside a file name and the subject: "Invoice <U+202E>fdp.exe" is drawn as
+    // "Invoice exe.pdf" by an app that draws the name as it came. The tag characters draw nothing and can spell words no one sees.
     const marks = ["\u00ad", "\u061c", "\u180e", "\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
-      "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u2066", "\u2067", "\u2068", "\u2069", "\ufeff"];
+      "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u2066", "\u2067", "\u2068", "\u2069", "\u206a", "\u206b", "\u206c", "\u206d", "\u206e", "\u206f",
+      "\ufeff", "\u{E0000}", "\u{E0001}", "\u{E0020}", "\u{E0041}", "\u{E007F}"];
     // A world for every few, so no door's limit on new writers stands in the way.
     for (let at = 0; at < marks.length; at += 5) {
       const w = casesWorld();
@@ -5563,14 +5564,26 @@ describe("a door's cases", () => {
         expect(c.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"], attachments: 2 });
         // The sender's name is as it was: already shown without them.
         expect(c.name).toBe("Ana Ruiz");
-        expect(JSON.stringify(c)).not.toMatch(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/);
+        expect(JSON.stringify(c)).not.toMatch(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/u);
       }
     }
     // At the email door itself, before any case: the subject a reply's "Re:" is made from, too.
-    const a = emailArrival(parseReceived({ id: "em-x", from: "Ana <ana@acme.example>", to: ["refunds@tafs.example"], subject: "Invoice \u202efdp.exe",
+    const a = emailArrival(parseReceived({ id: "em-x", from: "Ana <ana@acme.example>", to: ["refunds@tafs.example"], subject: "Invoice \u202efdp.exe\u{E0069}\u{E0067}",
       message_id: "<em-x@mail.acme.example>", text: "Hello", html: null, headers: {}, authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
-      attachments: [{ id: "a0", filename: "receipt\u2067fdp.exe", content_disposition: "attachment" }], created_at: NOW.toISOString() }), "tafs.example")!;
+      attachments: [{ id: "a0", filename: "receipt\u2067fdp.exe\u206e", content_disposition: "attachment" }], created_at: NOW.toISOString() }), "tafs.example")!;
     expect(a).toMatchObject({ subject: "Invoice fdp.exe", attachmentNames: ["receiptfdp.exe"], thread: { subject: "Invoice fdp.exe" } });
+    // On a door that strips nothing before the case, the case strips them: what any door hands it is kept clean.
+    const { noteArrival } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const app = APPS.find((x) => x.id === "email")!;
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: NOW, lang: "en", zone: "UTC" } as never;
+    const raw = { route: "r", from: "ben@partner.example", name: "Ben", id: "m-raw", at: NOW.toISOString(), text: "hi", attachments: 1, threadKey: "root-raw", thread: {},
+      subject: "Invoice \u206afdp.exe\u{E0041}", attachmentNames: ["receipt\u{E0001}\u202efdp.exe\u206f"] } as never;
+    await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, raw, {});
+    const kept = (await one(w, (await cases(w)).cases[0]!.id)).body;
+    expect(kept.subject).toBe("Invoice fdp.exe");
+    expect(kept.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"] });
   });
 
   it("says since when as the day the case started in the person's zone, and never moves it with a later message", async () => {

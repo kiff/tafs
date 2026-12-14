@@ -740,7 +740,8 @@ reads `{cases: []}`.
   if its From had none, so the address shown is always the one a reply goes to.
 - **A file's name and the subject:** on any door, an attachment's name and the subject lose the characters that turn
   text around or hide it (the zero-width, direction-mark, direction-embedding and isolate characters, the byte order
-  mark and the other invisible format characters) as they arrive, before a knock, case, prompt or reply's `Re:` takes
+  mark, the soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to U+E007F,
+  which draw nothing and can spell words no person sees: `HIDDEN_IN_NAMES`) as they arrive, before a knock, case, prompt or reply's `Re:` takes
   them, so `receipt\u202Efdp.exe` reads `receiptfdp.exe`. A name left empty is dropped. A writer's name keeps its own rule (above).
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.

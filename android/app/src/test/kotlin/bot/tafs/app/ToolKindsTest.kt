@@ -68,16 +68,16 @@ class ToolKindsTest {
     assertEquals(listOf(listOf("create_refund"), listOf("list_payments", "get_payment", "get_charge", "list_refunds")), groups.map { g -> g.second.map { it.action } })
     assertEquals(listOf(Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed), groups.map { (k, g) -> ToolKinds.rule(k, g.first().gate) })
     assertEquals("a money call asks every time once opened, whatever the Card counts", ToolKindRow.Gate.asks,
-      ToolKinds.gate(desk.map { it.copy(aggregates = listOf(DraftAggregate("count", 100, "calendar_day"))) }, "create_refund", ToolKind.money))
+      ToolKinds.gate(desk.map { it.copy(aggregates = listOf(DraftAggregate("count", 100, "calendar_day"))) }, "create_refund", ToolKind.money, reviewed = true))
   }
 
   @Test fun everyCardThatCoversAnActionMustOpenIt() {
     val two = KiffClient.json.decodeFromString<List<DraftCard>>(
       """[{"grants":[{"action":"pay","tool_class":"money","opens":[{"class":"money"}]}]},{"grants":[{"action":"pay","tool_class":"money"}]}]""",
     )
-    assertEquals(ToolKindRow.Gate.closed, ToolKinds.gate(two, "pay", ToolKind.money))
+    assertEquals(ToolKindRow.Gate.closed, ToolKinds.gate(two, "pay", ToolKind.money, reviewed = true))
     assertEquals("an opening of another class opens nothing here", ToolKindRow.Gate.closed,
-      ToolKinds.gate(KiffClient.json.decodeFromString("""[{"grants":[{"action":"pay","opens":[{"class":"irreversible"}]}]}]"""), "pay", ToolKind.money))
+      ToolKinds.gate(KiffClient.json.decodeFromString("""[{"grants":[{"action":"pay","opens":[{"class":"irreversible"}]}]}]"""), "pay", ToolKind.money, reviewed = true))
   }
 
   @Test fun anOpenedIrreversibleCallAsksUnlessEveryCardCountsItAndAnOpenedDeleteRunsWithinTheLimits() {
@@ -85,8 +85,10 @@ class ToolKindsTest {
     val counted = """{"quantity":"count","limit":20,"window":"calendar_day"}"""
     val perInvoice = """{"quantity":"count","limit":1,"window":"week","per":"invoice"}"""
     val askEach = """{"quantity":"count","limit":0,"window":"calendar_day"}"""
-    fun gate(json: String, action: String, kind: ToolKind) = ToolKinds.gate(KiffClient.json.decodeFromString("[$json]"), action, kind)
+    fun gate(json: String, action: String, kind: ToolKind, reviewed: Boolean = true) = ToolKinds.gate(KiffClient.json.decodeFromString("[$json]"), action, kind, reviewed)
     assertEquals(ToolKindRow.Gate.limits, gate(card("send", "irreversible", counted), "send", ToolKind.irreversible))
+    assertEquals("an irreversible tool no review classed asks each call, whatever the Cards count", ToolKindRow.Gate.asks,
+      gate(card("send", "irreversible", counted), "send", ToolKind.irreversible, reviewed = false))
     assertEquals(ToolKindRow.Gate.asks, gate(card("send", "irreversible", askEach), "send", ToolKind.irreversible))
     assertEquals("a count per value bounds each value, not the calls", ToolKindRow.Gate.asks, gate(card("send", "irreversible", perInvoice), "send", ToolKind.irreversible))
     assertEquals("every covering Card counts it, or it asks", ToolKindRow.Gate.asks,
@@ -97,6 +99,12 @@ class ToolKindsTest {
     assertEquals(Words.MayDo.Kind.asksEach, ToolKinds.rule(ToolKind.irreversible, ToolKindRow.Gate.asks))
     assertEquals(Words.MayDo.Kind.closed, ToolKinds.rule(ToolKind.irreversible, ToolKindRow.Gate.closed))
     assertEquals("reads and changes aren't gated", ToolKindRow.Gate.none, gate("""{"grants":[{"action":"r"}]}""", "r", ToolKind.read))
+    val drawn = ToolKinds.rows(KiffClient.json.decodeFromString("""[{"grants":[""" +
+      """{"action":"sent","tool_class":"irreversible","kind_known":true,"opens":[{"class":"irreversible"}]},""" +
+      """{"action":"unsure","tool_class":"irreversible","opens":[{"class":"irreversible"}]}""" +
+      """],"aggregates":[$counted]}]"""))
+    assertEquals("a reviewed row runs within the count", ToolKindRow.Gate.limits, drawn.single { it.action == "sent" }.gate)
+    assertEquals("a row KIFF's review doesn't cover asks", ToolKindRow.Gate.asks, drawn.single { it.action == "unsure" }.gate)
   }
 
   @Test fun eachActionOnceAndOddShapesAreNone() {
