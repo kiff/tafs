@@ -90,7 +90,7 @@
     <string name="approval_biometry_timed_out">Isteklo je vreme za: %1$s. Pokušajte ponovo.</string>
     <string name="approval_can_not_used_right_try">%1$s trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.</string>
     <string name="approval_cancelled">Otkazano. Ništa se nije promenilo.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Otkazano, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Otkazano, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_cant_approve_none_enrolled">Za odobravanje je potreban otisak prsta na ovom telefonu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Senzor otiska prsta trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.</string>
     <string name="approval_cant_approve_unsupported">Ovaj telefon ne može da odobrava. Odobrite sa drugog podržanog uređaja.</string>
@@ -99,7 +99,7 @@
     <string name="approval_check_timed_out">Isteklo je vreme za proveru otiska prsta. Pokušajte ponovo.</string>
     <string name="approval_continue_without">Nastavite bez odobravanja</string>
     <string name="approval_device_can_not_approve_approve">Ovaj uređaj ne može da odobrava. Odobrite na drugom uređaju prijavljenom na vaš nalog.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s vas nije prepoznao, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s vas nije prepoznao, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ili Touch ID</string>
     <string name="approval_first_taf">Podešavanje tafa traži odobravanja: Coach traži da odobrite njegove alate i Card tafa.</string>
@@ -122,7 +122,7 @@
     <string name="approval_not_confirmed">Nije potvrđeno</string>
     <string name="approval_not_recognized">Pokušajte ponovo ili se ponovo prijavite ako su se otisci prstiju promenili.</string>
     <string name="approval_not_recognized_biometry">Pokušajte ponovo ili se ponovo prijavite ako se promenilo: %1$s.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_open_settings">Otvorite podešavanja</string>
     <string name="approval_prompt_approve_on_kiff">Odobrite na KIFF-u</string>
     <string name="approval_ready_approve">Ovaj uređaj (%1$s) je spreman da odobrava pomoću: %2$s.</string>
@@ -137,14 +137,14 @@
     <string name="approval_security_key_add_what">Sigurnosni ključ je mali USB ključ, na primer YubiKey, kojim odobravate na ovom računaru. Nije obavezan.</string>
     <string name="approval_security_key_before">Za to je potreban vaš sigurnosni ključ: %1$s. Priključite ga, dodirnite ga i unesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Unesite PIN svog sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne čuva.</string>
-    <string name="approval_security_key_failed">Sigurnosni ključ nije mogao da potpiše, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_security_key_failed">Sigurnosni ključ nije mogao da potpiše, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_security_key_locked">Ovaj sigurnosni ključ je zaključan posle previše pogrešnih PIN-ova, pa ne može da odobrava. Odobrite na telefonu. Resetovanje ključa ga briše, pa da biste ponovo odobravali ključem, ponovo uparite ovaj računar.</string>
     <string name="approval_security_key_no_key">Priključite svoj sigurnosni ključ, pa pokušajte ponovo.</string>
     <string name="approval_security_key_no_library">Ovaj računar ne može da koristi bezbednosni ključ dok se ne instalira libfido2 1.14 ili noviji (na Ubuntuu paket libfido2-1), pa ništa nije odobreno. Instalirajte ga, pa ponovo odobrite. Zahtev ostaje.</string>
     <string name="approval_security_key_no_library_pairing">Ovaj računar ne može da koristi bezbednosni ključ dok se ne instalira libfido2 1.14 ili noviji (na Ubuntuu paket libfido2-1). Da biste dodali ključ, otkažite, instalirajte ga i ponovo uparite. Ili sada uparite bez ključa.</string>
     <string name="approval_security_key_no_pin_set">Ovaj sigurnosni ključ nema PIN, pa ne može da odobrava. Priključite onaj koji pripada ovom računaru. Ako je resetovan, odobrite na telefonu i ponovo uparite ovaj računar da biste odobravali ključem.</string>
     <string name="approval_security_key_none_paired">Ovaj računar još nema sigurnosni ključ. Sigurnosni ključ je mali USB ključ koji dodirnete radi odobrenja; običan USB fleš ne radi.</string>
-    <string name="approval_security_key_not_allowed">Sigurnosni ključ to nije dozvolio, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_security_key_not_allowed">Sigurnosni ključ to nije dozvolio, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_security_key_not_fido2">Ovaj sigurnosni ključ ne može da proveri PIN, pa ne može da odobrava. Priključite onaj koji pripada ovom računaru.</string>
     <string name="approval_security_key_not_this_key">Ovo nije sigurnosni ključ koji pripada ovom računaru. Priključite taj i pokušajte ponovo ili odobrite na telefonu.</string>
     <string name="approval_security_key_on_phone">Umesto toga odobrite na telefonu</string>
@@ -154,7 +154,7 @@
     <string name="approval_security_key_pin_too_long">Taj PIN je predugačak za sigurnosni ključ.</string>
     <string name="approval_security_key_pin_too_short">PIN sigurnosnog ključa ima najmanje 4 znaka.</string>
     <string name="approval_security_key_several_keys">Priključeno je više sigurnosnih ključeva. Isključite ostale, ostavite onaj koji pripada ovom računaru, pa pokušajte ponovo.</string>
-    <string name="approval_security_key_timed_out">Sigurnosni ključ nije dodirnut na vreme, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_security_key_timed_out">Sigurnosni ključ nije dodirnut na vreme, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_security_key_title">Odobrite svojim sigurnosnim ključem</string>
     <string name="approval_security_key_touch">Dodirnite svoj sigurnosni ključ.</string>
     <plurals name="approval_security_key_tries_left">
@@ -162,7 +162,7 @@
         <item quantity="few">Preostala su %1$s pokušaja pre zaključavanja ključa.</item>
         <item quantity="other">Preostalo je %1$s pokušaja pre zaključavanja ključa.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Sigurnosni ključ je isključen, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni.</string>
+    <string name="approval_security_key_unplugged">Sigurnosni ključ je isključen, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_security_key_use_phone">Koristi moj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Pogrešan PIN. Preostao je %1$s pokušaj pre zaključavanja ključa.</item>
@@ -1207,7 +1207,7 @@
     <string name="connect_apps_not_read">Aplikacije nije bilo moguće pročitati. %1$s</string>
     <string name="connect_cancel_request_button">Otkažite zahtev</string>
     <string name="connect_cancel_request_title">Otkazati zahtev za aplikaciju %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Ništa još nije povezano. Ponovo povežite aplikaciju %1$s iz Coacha ili Poveži aplikacije kad budete spremni.</string>
+    <string name="connect_cancel_sign_in_body">Ništa još nije povezano. Ponovo povežite aplikaciju %1$s iz Coacha ili Poveži aplikacije kad god želite.</string>
     <string name="connect_cancel_sign_in_button">Otkažite prijavu</string>
     <string name="connect_cancel_sign_in_keep_waiting">Nastavite čekati</string>
     <string name="connect_cancel_sign_in_title">Otkazati prijavu za aplikaciju %1$s?</string>

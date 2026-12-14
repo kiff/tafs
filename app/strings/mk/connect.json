@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Апликациите не можеа да се прочитаат. {why}",
   "connect.cancel_request.button": "Откажи го барањето",
   "connect.cancel_request.title": "Да се откаже барањето за {vendor}?",
-  "connect.cancel_sign_in.body": "Сè уште ништо не е поврзано. Поврзи го {vendor} повторно од Coach или Поврзи апликации кога ќе си подготвен.",
+  "connect.cancel_sign_in.body": "Сè уште ништо не е поврзано. Поврзи го {vendor} повторно од Coach или Поврзи апликации кога ќе сакаш.",
   "connect.cancel_sign_in.button": "Откажи ја најавата",
   "connect.cancel_sign_in.keep_waiting": "Продолжи да чекаш",
   "connect.cancel_sign_in.title": "Да се откаже најавата кај {vendor}?",

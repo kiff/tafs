@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Aplikácie sa nepodarilo načítať. {why}",
   "connect.cancel_request.button": "Zrušiť žiadosť",
   "connect.cancel_request.title": "Zrušiť žiadosť pre {vendor}?",
-  "connect.cancel_sign_in.body": "Zatiaľ nie je nič pripojené. {vendor} pripojte znova z Coacha alebo z Pripojiť aplikácie, keď budete pripravení.",
+  "connect.cancel_sign_in.body": "Zatiaľ nie je nič pripojené. {vendor} pripojte znova z Coacha alebo z Pripojiť aplikácie, kedykoľvek budete chcieť.",
   "connect.cancel_sign_in.button": "Zrušiť prihlásenie",
   "connect.cancel_sign_in.keep_waiting": "Čakať ďalej",
   "connect.cancel_sign_in.title": "Zrušiť prihlásenie do {vendor}?",

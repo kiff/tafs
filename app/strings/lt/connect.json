@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Nepavyko nuskaityti programėlių. {why}",
   "connect.cancel_request.button": "Atšaukti užklausą",
   "connect.cancel_request.title": "Atšaukti {vendor} užklausą?",
-  "connect.cancel_sign_in.body": "Niekas dar neprijungta. Kai būsite pasirengę, vėl prijunkite {vendor} per Coach arba skiltyje „Prijungti programėles“.",
+  "connect.cancel_sign_in.body": "Niekas dar neprijungta. Kai norėsite, vėl prijunkite {vendor} per Coach arba skiltyje „Prijungti programėles“.",
   "connect.cancel_sign_in.button": "Atšaukti prisijungimą",
   "connect.cancel_sign_in.keep_waiting": "Laukti toliau",
   "connect.cancel_sign_in.title": "Atšaukti prisijungimą prie {vendor}?",

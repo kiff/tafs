@@ -20,7 +20,7 @@
   "drive.ended.other": "Coach s'est arrêté",
   "drive.ended.owner_took_over": "Vous avez pris la main, alors Coach vous laisse continuer",
   "drive.ended.replaced": "Un autre pilotage a commencé",
-  "drive.ended.signed_out": "Vous vous êtes déconnecté, Coach s'est donc arrêté",
+  "drive.ended.signed_out": "Vous avez fermé votre session, Coach s'est donc arrêté",
   "drive.ended.stopped": "Vous avez arrêté Coach",
   "drive.long_pressed": "Appui long",
   "drive.long_pressed_on": "Appui long sur {what}",
