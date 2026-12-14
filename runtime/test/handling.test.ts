@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HANDLING_MAX, handlingOf, type OpenCase } from "../src/cloud/handling.js";
+import { chatHandlingAccess, HANDLING_MAX, handlingFor, handlingOf, type OpenCase } from "../src/cloud/handling.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 import type { RunStatus } from "../src/cloud/agents.js";
 
@@ -46,3 +46,23 @@ describe("handlingOf (what I'm handling)", () => {
     expect(handlingOf([{ id: "c1", status: "waiting_on_you", at: at(1) }], [], new Set(), de).handling[0]!.line).toBe(de.case_state_waiting_on_you);
   });
 });
+
+describe("who gets the running list (TAFS_CHAT_HANDLING, TAFS_CHAT_HANDLING_TENANTS)", () => {
+  it("reads the switch and the accounts, \";\" between them, as voice's list is read", () => {
+    expect(chatHandlingAccess({})).toEqual({ on: false });
+    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on" })).toEqual({ on: true });
+    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "yes" })).toEqual({ on: false });
+    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " t_a ; ;t_b " })).toEqual({ on: true, tenants: ["t_a", "t_b"] });
+    expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " ; " })).toEqual({ on: true });
+  });
+
+  it("gives it to a listed account only, to every account with no list, and to none while the switch is off", () => {
+    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_a")).toBe(true);
+    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_b")).toBe(false);
+    expect(handlingFor({ on: true }, "t_b")).toBe(true);
+    expect(handlingFor({ on: false, tenants: ["t_a"] }, "t_a")).toBe(false);
+    expect(handlingFor(undefined, "t_a")).toBe(false);
+    expect(handlingFor(true, "t_a")).toBe(true);
+  });
+});
+

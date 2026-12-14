@@ -57,3 +57,23 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
   items.sort((a, b) => first(a) - first(b) || b.since.localeCompare(a.since));
   return { handling: items.slice(0, HANDLING_MAX), more: Math.max(0, items.length - HANDLING_MAX) };
 }
+
+/**
+ * Who gets the list, from tafs cloud's settings: the switch (TAFS_CHAT_HANDLING, "on") and the accounts
+ * (TAFS_CHAT_HANDLING_TENANTS, ";" between tenant ids), the same pattern as voice's TAFS_VOICE_TENANTS. With the switch
+ * on and a list, only those accounts get it, as a test account does before everyone; on with no list, every account;
+ * off, none, whatever the list says.
+ */
+export interface ChatHandlingAccess { on: boolean; tenants?: string[] }
+
+export function chatHandlingAccess(env: Record<string, string | undefined>): ChatHandlingAccess {
+  const tenants = (env.TAFS_CHAT_HANDLING_TENANTS ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  return { on: env.TAFS_CHAT_HANDLING === "on", ...(tenants.length ? { tenants } : {}) };
+}
+
+/** Whether this account gets the list: the switch on, and the account in the list when there is one. */
+export function handlingFor(access: ChatHandlingAccess | boolean | undefined, tenant: string): boolean {
+  if (typeof access === "boolean" || access === undefined) return access === true;
+  return access.on && (!access.tenants || access.tenants.includes(tenant));
+}
+
