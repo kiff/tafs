@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Чувај ги најавите на твоите апликации запечатени</string>
     <string name="connect_reading_asks">Читам што бара…</string>
     <string name="connect_reading_request">Го читам барањето…</string>
+    <string name="connect_reask_not_approved">%1$s е поврзан: читањата што Coach ги прави при поставувањето не беа повторно одобрени. %2$s</string>
     <string name="connect_reconnect_in_coach">Поврзи го повторно во Coach.</string>
     <string name="connect_replace_key">Замени го клучот</string>
     <string name="connect_request_does_not_match_what">Ова барање не одговара на она што го покажува, па не може да се одобри.</string>

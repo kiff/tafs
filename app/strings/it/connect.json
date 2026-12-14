@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Tieni sigillati gli accessi alle tue app",
   "connect.reading_asks": "Lettura di ciò che chiede…",
   "connect.reading_request": "Lettura della richiesta…",
+  "connect.reask_not_approved": "{app} è collegato: le letture che Coach fa durante la configurazione non sono state approvate di nuovo. {why}",
   "connect.reconnect_in_coach": "Ricollegalo in Coach.",
   "connect.replace_key": "Sostituisci la chiave",
   "connect.request_does_not_match_what": "Questa richiesta non corrisponde a ciò che mostra, quindi non può essere approvata.",

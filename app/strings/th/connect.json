@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "เก็บการเข้าสู่ระบบของแอปไว้เป็นความลับ",
   "connect.reading_asks": "กำลังอ่านสิ่งที่มันขอ…",
   "connect.reading_request": "กำลังอ่านคำขอ…",
+  "connect.reask_not_approved": "{app} เชื่อมต่อแล้ว: การอ่านที่ Coach ทำระหว่างตั้งค่าไม่ได้รับการอนุมัติอีกครั้ง {why}",
   "connect.reconnect_in_coach": "เชื่อมต่อใหม่ใน Coach",
   "connect.replace_key": "เปลี่ยนกุญแจ",
   "connect.request_does_not_match_what": "คำขอนี้ไม่ตรงกับสิ่งที่มันแสดง จึงอนุมัติไม่ได้",

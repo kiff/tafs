@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "اپنی ایپس کے سائن اِن سیل کر کے رکھیں",
   "connect.reading_asks": "وہ کیا مانگتا ہے یہ پڑھا جا رہا ہے…",
   "connect.reading_request": "درخواست پڑھی جا رہی ہے…",
+  "connect.reask_not_approved": "{app} منسلک ہے: سیٹ اپ کے دوران Coach جو ریڈز کرتا ہے، انہیں دوبارہ منظوری نہیں ملی۔ {why}",
   "connect.reconnect_in_coach": "اسے Coach میں دوبارہ جوڑیں۔",
   "connect.replace_key": "کلید بدلیں",
   "connect.request_does_not_match_what": "یہ درخواست اس سے نہیں ملتی جو وہ دکھاتی ہے، اس لیے منظور نہیں کی جا سکتی۔",

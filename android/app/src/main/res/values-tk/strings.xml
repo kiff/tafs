@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Programmalaryňyzyň girişlerini möhürlenen saklaň</string>
     <string name="connect_reading_asks">Soraýan zady okalýar…</string>
     <string name="connect_reading_request">Haýyş okalýar…</string>
+    <string name="connect_reask_not_approved">%1$s birikdirildi: Coach-yň sazlanyşyk wagtynda edýän okamalary täzeden tassyklanmady. %2$s</string>
     <string name="connect_reconnect_in_coach">Ony Coach-da täzeden birikdiriň.</string>
     <string name="connect_replace_key">Açary çalyşyň</string>
     <string name="connect_request_does_not_match_what">Bu haýyş görkezýän zadyna gabat gelmeýär, şonuň üçin tassyklanyp bilinmeýär.</string>

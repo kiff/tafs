@@ -163,6 +163,7 @@
   "connect.prompt.keep_sealed": "Păstrați sigilate conectările aplicațiilor dvs.",
   "connect.reading_asks": "Se citește ce cere…",
   "connect.reading_request": "Se citește solicitarea…",
+  "connect.reask_not_approved": "{app} este conectat: citirile pe care Coach le face la configurare nu au fost aprobate din nou. {why}",
   "connect.reconnect_in_coach": "Reconectați-o în Coach.",
   "connect.replace_key": "Înlocuiți cheia",
   "connect.request_does_not_match_what": "Această solicitare nu corespunde cu ce afișează, așa că nu poate fi aprobată.",

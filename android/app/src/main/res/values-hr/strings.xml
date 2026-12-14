@@ -1340,6 +1340,7 @@
     <string name="connect_prompt_keep_sealed">Zadržite prijave svojih aplikacija zapečaćenima</string>
     <string name="connect_reading_asks">Čitanje što traži…</string>
     <string name="connect_reading_request">Čitanje zahtjeva…</string>
+    <string name="connect_reask_not_approved">%1$s je povezan: čitanja koja Coach radi tijekom postavljanja nisu ponovno odobrena. %2$s</string>
     <string name="connect_reconnect_in_coach">Ponovno je povežite u Coachu.</string>
     <string name="connect_replace_key">Zamijenite ključ</string>
     <string name="connect_request_does_not_match_what">Ovaj zahtjev ne odgovara onome što prikazuje pa se ne može odobriti.</string>

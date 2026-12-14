@@ -669,6 +669,22 @@ class KiffClient(
   }
 
   /**
+   * Setup's read Card for planque's re-ask of [grant]'s reads, as KIFF would issue it on the owner's approve, with [kinds] (the
+   * person's "It only reads") written in: `GET /v1/me/setup-reads/preview`. Read as a one-Card draft keyed `reask:<grant>` at the
+   * re-ask's digest, so a new re-ask is a new key and asks again. KIFF issues nothing for it.
+   */
+  suspend fun setupReadsPreview(grant: String, ask: SetupReadsAsk, kinds: Map<String, String>? = null): AgentDraft {
+    fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+    val query = (listOf("grant=" + enc(grant)) + ask.tools.sorted().map { "tool=" + enc(it) } +
+      kinds.orEmpty().entries.sortedBy { it.key }.map { (a, k) -> "kind=" + enc("$a:$k") }).joinToString("&")
+    val bytes = send("GET", "/v1/me/setup-reads/preview?$query", null, true, null)
+    val text = if (bytes.isEmpty()) "{}" else String(bytes)
+    val card = json.decodeFromString<DraftCard>(text)
+    val raw = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()
+    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)).copy(rawCards = raw?.let { kotlinx.serialization.json.JsonArray(listOf(it)) }))
+  }
+
+  /**
    * As [confirmDraft], with the person's [kinds] by tool and [kindsSaid], each Card's digest of the lines they read for them
    * ([draftPicked]). KIFF issues each pick as the person's kind; one that lowers a kind takes the approval key.
    */
@@ -1148,6 +1164,8 @@ class KiffClient(
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
   companion object {
+    /** The key prefix of a re-ask's Setup read Card, read as a draft: `reask:<grant>`. */
+    const val REASK = "reask:"
     /**
      * KIFF's held list, leniency only inside it: each call is read on its own, and one that doesn't read is left out and counted.
      * `arguments` that aren't an object are read apart, so that call is still listed (Refuse only), never left out.

@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Mbajini të vulosura hyrjet e aplikacioneve tuaja</string>
     <string name="connect_reading_asks">Po lexohet çfarë kërkon…</string>
     <string name="connect_reading_request">Po lexohet kërkesa…</string>
+    <string name="connect_reask_not_approved">%1$s është i lidhur: leximet që Coach bën gjatë konfigurimit nuk u miratuan sërish. %2$s</string>
     <string name="connect_reconnect_in_coach">Lidheni sërish te Coach.</string>
     <string name="connect_replace_key">Zëvendësoni çelësin</string>
     <string name="connect_request_does_not_match_what">Kjo kërkesë nuk përputhet me atë që shfaq, ndaj nuk mund të miratohet.</string>

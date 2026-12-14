@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Uygulamalarınızın oturum açma bilgilerini mühürlü tutun",
   "connect.reading_asks": "İstedikleri okunuyor…",
   "connect.reading_request": "İstek okunuyor…",
+  "connect.reask_not_approved": "{app} bağlı: Coach'un kurulum sırasında yaptığı okumalar yeniden onaylanmadı. {why}",
   "connect.reconnect_in_coach": "Coach'ta tekrar bağlayın.",
   "connect.replace_key": "Anahtarı değiştir",
   "connect.request_does_not_match_what": "Bu istek, gösterdiğiyle eşleşmiyor, bu yüzden onaylanamaz.",

@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Uchovať prihlásenia do vašich aplikácií zapečatené</string>
     <string name="connect_reading_asks">Načítavam, o čo žiada…</string>
     <string name="connect_reading_request">Načítavam žiadosť…</string>
+    <string name="connect_reask_not_approved">%1$s je pripojené: čítania, ktoré Coach vykonáva pri nastavovaní, neboli znova schválené. %2$s</string>
     <string name="connect_reconnect_in_coach">Pripojte ho znova v Coachovi.</string>
     <string name="connect_replace_key">Nahradiť kľúč</string>
     <string name="connect_request_does_not_match_what">Táto žiadosť nezodpovedá tomu, čo ukazuje, takže ju nemožno schváliť.</string>

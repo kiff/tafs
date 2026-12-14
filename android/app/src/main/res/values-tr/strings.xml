@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Uygulamalarınızın oturum açma bilgilerini mühürlü tutun</string>
     <string name="connect_reading_asks">İstedikleri okunuyor…</string>
     <string name="connect_reading_request">İstek okunuyor…</string>
+    <string name="connect_reask_not_approved">%1$s bağlı: Coach\'un kurulum sırasında yaptığı okumalar yeniden onaylanmadı. %2$s</string>
     <string name="connect_reconnect_in_coach">Coach\'ta tekrar bağlayın.</string>
     <string name="connect_replace_key">Anahtarı değiştir</string>
     <string name="connect_request_does_not_match_what">Bu istek, gösterdiğiyle eşleşmiyor, bu yüzden onaylanamaz.</string>

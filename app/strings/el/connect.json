@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Κράτα σφραγισμένες τις συνδέσεις των εφαρμογών σου",
   "connect.reading_asks": "Ανάγνωση του τι ζητά…",
   "connect.reading_request": "Ανάγνωση του αιτήματος…",
+  "connect.reask_not_approved": "Το {app} είναι συνδεδεμένο: οι αναγνώσεις που κάνει το Coach κατά τη ρύθμιση δεν εγκρίθηκαν ξανά. {why}",
   "connect.reconnect_in_coach": "Σύνδεσέ το ξανά στον Coach.",
   "connect.replace_key": "Αντικατάσταση κλειδιού",
   "connect.request_does_not_match_what": "Αυτό το αίτημα δεν ταιριάζει με αυτό που δείχνει, οπότε δεν μπορεί να εγκριθεί.",
