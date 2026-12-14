@@ -1551,16 +1551,17 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" }, PASSKEY)).body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(s5.checks.at(-1)).toMatchObject({ passkey: PASSKEY["kiff-passkey-assertion"] });
     expect(s5.checks.at(-1)).not.toHaveProperty("signature");
-    // A tap inside a window, open or closed, isn't that key: refused before planque's answer is read, and the ask waits.
+    // A tap inside a window, open or closed, isn't that key, even when KIFF names the fingerprint's key for it: refused
+    // before planque's answer is read, and the ask waits.
     const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
-    for (const open of [true, false]) {
+    for (const key of ["device", "critical"]) for (const open of [true, false]) {
       const s3 = services();
       s3.grants = [asking()];
       w = await asked(s3, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
-      s3.signedKey = "device";
+      s3.signedKey = key;
       s3.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open };
       s3.grants = [grant({ status: "connected" })];
-      expect((await w.report({ result: "connected" }, windowSig)).body, `open ${open}`).toMatchObject({ code: "critical_key_required" });
+      expect((await w.report({ result: "connected" }, windowSig)).body, `key ${key}, open ${open}`).toEqual({ error: WORDS.reaskKey, code: "critical_key_required" });
     }
 
     // The failures, each in the words that stay true for it; none says "Not connected", which is false.
