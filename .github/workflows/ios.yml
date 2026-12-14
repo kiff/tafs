@@ -269,10 +269,12 @@ jobs:
   test:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), for
-    # main and this repository's own branches, as ios-k5.yml; else, and for a fork's pull request, GitHub's macos-26.
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), only
+    # for what its loop takes: a pull request from this repository's own branches, a push to main, or a dispatch on main
+    # that uploads nothing. A release dispatch's tests (upload) stay on macos-26, since no CI runner is made while a
+    # release runs. Else, and for a fork's pull request, a tag or another branch, GitHub's macos-26.
     # Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -365,7 +367,7 @@ jobs:
     # With CLOUD_MAC on, a cloud Mac `ui-ax` host (cloud-mac-ci + ui-ax, the labels its loop gives each runner): the UI
     # tests reached the simulator's accessibility there on 9 and 10 Dec. Else, and for a fork's pull request, GitHub's
     # macos-26 (#3183), which ran the unit and UI tests in 20 to 29 minutes together.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -459,7 +461,7 @@ jobs:
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
     # As test: the cloud Mac's cloud-mac-ci runner while CLOUD_MAC is on, else (and for a fork's pull request) macos-26.
     # Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -553,7 +555,7 @@ jobs:
     # The iPad is on the
     # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
     # Xcode 26.6 couldn't test on it and listed only a placeholder.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
