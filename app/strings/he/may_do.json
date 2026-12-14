@@ -29,6 +29,7 @@
   "may_do.kind.known": "ידוע",
   "may_do.kind.known_why": "KIFF בדק את זה עבור {app}. אפשר להחמיר.",
   "may_do.kind.open_on_card": "לפתוח ב-Card",
+  "may_do.kind.opened_limits": "פתוח, בתוך המגבלות של ה-Card",
   "may_do.kind.read": "קורא",
   "may_do.kind.read_rule": "מותר תמיד",
   "may_do.kind.say_reads": "הוא רק קורא",

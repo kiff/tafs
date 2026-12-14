@@ -1819,6 +1819,7 @@
     <string name="may_do_kind_known">diketahui</string>
     <string name="may_do_kind_known_why">Diperiksa oleh KIFF untuk %1$s. Anda bisa membuatnya lebih ketat.</string>
     <string name="may_do_kind_open_on_card">Buka di Card</string>
+    <string name="may_do_kind_opened_limits">dibuka, dalam batas Card</string>
     <string name="may_do_kind_read">Membaca</string>
     <string name="may_do_kind_read_rule">selalu diizinkan</string>
     <string name="may_do_kind_say_reads">Hanya membaca</string>

@@ -29,6 +29,7 @@
   "may_do.kind.known": "ismert",
   "may_do.kind.known_why": "A KIFF ellenőrizte a(z) {app} esetében. Szigorúbbá teheted.",
   "may_do.kind.open_on_card": "Megnyitás a Cardon",
+  "may_do.kind.opened_limits": "nyitva, a Card limitjein belül",
   "may_do.kind.read": "Olvas",
   "may_do.kind.read_rule": "mindig engedélyezett",
   "may_do.kind.say_reads": "Csak olvas",

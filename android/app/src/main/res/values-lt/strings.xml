@@ -2017,6 +2017,7 @@
     <string name="may_do_kind_known">žinoma</string>
     <string name="may_do_kind_known_why">KIFF patikrino %1$s. Galite padaryti griežčiau.</string>
     <string name="may_do_kind_open_on_card">Atidaryti Card</string>
+    <string name="may_do_kind_opened_limits">atidaryta, Card ribose</string>
     <string name="may_do_kind_read">Skaito</string>
     <string name="may_do_kind_read_rule">visada leidžiama</string>
     <string name="may_do_kind_say_reads">Tik skaito</string>

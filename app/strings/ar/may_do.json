@@ -29,6 +29,7 @@
   "may_do.kind.known": "معروف",
   "may_do.kind.known_why": "تحقّق منه KIFF لـ {app}. يمكنك جعله أكثر صرامة.",
   "may_do.kind.open_on_card": "افتح في Card",
+  "may_do.kind.opened_limits": "مفتوح، ضمن حدود Card",
   "may_do.kind.read": "يقرأ",
   "may_do.kind.read_rule": "مسموح دائمًا",
   "may_do.kind.say_reads": "تقرأ فقط",
