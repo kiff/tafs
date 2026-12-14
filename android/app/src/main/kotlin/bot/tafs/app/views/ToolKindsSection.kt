@@ -44,7 +44,10 @@ fun ToolKindsSection(
   onPick: ((String, ToolKind) -> Unit)? = null,
 ) {
   if (rows.isEmpty()) return
-  var open by rememberSaveable { mutableStateOf<String?>(null) }
+  // A tool KIFF doesn't know whose app marks it read-only starts open while it's unpicked and may still be picked: its why and its
+  // choices show before any tap, with the drafted kind still chosen until the person picks. A tap closes it, as any open row.
+  val startsOpen = rows.filter { onPick != null && it.notKnown && it.readFloor && it.choices.size > 1 && picks[it.action] == null }.map { it.action }
+  var open by rememberSaveable(rows.joinToString { it.action }) { mutableStateOf(ArrayList(startsOpen)) }
   Column(Modifier.padding(top = 6.dp).testTag("approval.kinds"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Eyebrow(Words.Taf.App.whatItMayDo)
     // How many tools KIFF says it doesn't know, before the groups, as iOS draws it.
@@ -62,7 +65,7 @@ fun ToolKindsSection(
           val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
-              .then(if (opens) Modifier.tapping { open = if (open == row.action) null else row.action } else Modifier)
+              .then(if (opens) Modifier.tapping { open = ArrayList(if (row.action in open) open - row.action else open + row.action) } else Modifier)
               .testTag("kinds.row." + row.action),
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
@@ -76,7 +79,7 @@ fun ToolKindsSection(
               else -> Unit
             }
           }
-          if (open == row.action && opens) {
+          if (row.action in open && opens) {
             val why = when {
               drafted.notKnown && drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)
               drafted.notKnown -> Words.MayDo.Kind.unknownWhyWrite

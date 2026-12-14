@@ -1696,7 +1696,10 @@ it as read-only: if it only reads, you can say so" only on a read floor and "it 
 says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
 reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
-`KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked; a pick stays in the row's drafted
+`KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
+doesn't know whose app marks it read-only) starts open while it's unpicked on a card that may still change, so its why and
+"It only reads" show before any tap, with the drafted kind still chosen until the person picks; a tap closes it
+(`ReadPickOpenTest`). A pick stays in the row's drafted
 group with "you changed it" or "you said it only reads" (no ✓, never under "Reads · always allowed"), and "? {n} tools KIFF
 doesn't know" sits at the top. Each pick reads the draft again with the picks written in (`KiffClient.draftPicked`,
 `?kind=<action>:<kind>`), and the approval draws KIFF's Cards from that read, its "You said…" lines included, under the line
