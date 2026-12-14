@@ -6421,7 +6421,7 @@ describe("reads only someone who manages the taf gets", () => {
   });
 });
 
-// qa-kiff on cases batch 41: a new taf's name with a hidden character is refused, but one stored before still titled
+// Cases batch 41: a new taf's name with a hidden character is refused, but one stored before still titled
 // a stranger's knock as written. The title is now one line with nothing hidden, so it can't fake a second line.
 describe("cases batch 41: a knock's alert title reads as the taf's name shows", () => {
   for (const [name, title] of [

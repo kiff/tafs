@@ -50,7 +50,7 @@ describe("a taf that keeps the run its start fired leaves out exactly that one",
     expect(weekOneOf(runs, now, START, "run-first")).toMatchObject({ credits: 80, month: 170 });
   });
 
-  // qa-review's case: a quiet start (its check found nothing), then the 09:00 timetable ten minutes later. The time rule
+  // A review's case: a quiet start (its check found nothing), then the 09:00 timetable ten minutes later. The time rule
   // alone would take that run for the start's; a taf that kept "none" counts it.
   it("counts every run when its start fired none, a timetable run ten minutes after it too", () => {
     const runs = Array.from({ length: 7 }, (_, d) => ({ at: at(d * DAY + 10 * 60_000), credits: 10, run: `run-${d}` }));
