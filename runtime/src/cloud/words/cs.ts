@@ -248,6 +248,7 @@ export const cs: Words = {
   each_item_total_day: "celkem za den",
   each_item_name: (key: string) => ({ payment_intent: "platba", payment: "platba", charge: "poplatek", invoice: "faktura", customer: "zákazník", order: "objednávka", subscription: "předplatné", refund: "vrácení peněz" } as Record<string, string>)[key] ?? "položka",
   approval_critical_key: "Tohle rozšiřuje, co taf smí dělat, proto je potřeba váš otisk prstu. Nic nebylo schváleno; schvalte znovu otiskem prstu.",
+  approval_reask_key: "Opětovné schválení čtení, která Coach provádí při nastavování, vyžaduje váš otisk prstu. Nic nebylo schváleno; schvalte znovu otiskem prstu.",
   approval_drive_key: "Aby Coach mohl ovládat aplikaci, je potřeba váš otisk prstu. Nic nezačalo; schvalte znovu otiskem prstu.",
   remove_signed: "Odeberte ho ze svého zařízení: odebrání tafu pokaždé vyžaduje zámek obrazovky. Nic nebylo odebráno.",
   version_signed: "Tato verze se nainstaluje, až ji potvrdíte zámkem obrazovky. Nic nebylo nainstalováno.",

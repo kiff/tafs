@@ -1539,8 +1539,18 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       w = await asked(s4, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
       s4.signedKey = key;
       s4.grants = [grant({ status: "connected" })];
-      expect((await w.report({ result: "connected" })).body, `key ${key}`).toEqual({ error: WORDS.criticalKey, code: "critical_key_required" });
+      expect((await w.report({ result: "connected" })).body, `key ${key}`).toEqual({ error: WORDS.reaskKey, code: "critical_key_required" });
     }
+    // A computer paired with a passkey: KIFF takes the passkey as the approval key, with no window, and it's approved.
+    const PASSKEY = { "kiff-passkey-assertion": "t=2026-10-16T12:00:30Z,a=assertion" };
+    const s5 = services();
+    s5.grants = [asking()];
+    w = await asked(s5, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+    s5.signedKey = "critical";
+    s5.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" }, PASSKEY)).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(s5.checks.at(-1)).toMatchObject({ passkey: PASSKEY["kiff-passkey-assertion"] });
+    expect(s5.checks.at(-1)).not.toHaveProperty("signature");
     // A tap inside a window, open or closed, isn't that key: refused before planque's answer is read, and the ask waits.
     const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
     for (const open of [true, false]) {
@@ -1625,6 +1635,15 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       const mid = said.slice(w.step_reads_not_set_up("Stripe").length, said.length - w.step_reads_next("Stripe").length);
       expect(mid, lang).toBe({ ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " }[lang as string] ?? ". ");
       expect(w.step_reads_not_set_up("Stripe"), lang).not.toMatch(/[.。۔!?]$/u);
+    }
+    // The fingerprint line of a re-ask: never the taf's Card ("what the taf may do"), and it ends as approval_critical_key does.
+    for (const lang of langs) {
+      const w = wordsIn(lang);
+      const crit = w.approval_critical_key;
+      const tail = lang === "th" ? crit.slice(crit.indexOf("ไม่มี")) : lang === "ro" ? crit.slice(crit.indexOf("dvs. ") + 5) : crit.slice(crit.search(/\. |。|۔ /u)).replace(/^(\. |。|۔ )/u, "");
+      expect(w.approval_reask_key.endsWith(tail) && w.approval_reask_key !== crit, `${lang}: ${w.approval_reask_key}`).toBe(true);
+      expect(w.approval_reask_key, lang).not.toMatch(/taf/);
+      expect(w.approval_reask_key, lang).toContain("Coach");
     }
     // A partial language reads it in English, as it reads step_reads_why.
     expect(wordsIn("az").reask_not_approved("Stripe")).toBe(en.reask_not_approved("Stripe"));

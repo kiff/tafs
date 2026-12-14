@@ -255,6 +255,7 @@ export const ja: Words = {
   each_item_total_day: "1日の合計",
   each_item_name: (key: string) => ({ payment_intent: "支払い", payment: "支払い", charge: "請求", invoice: "請求書", customer: "顧客", order: "注文", subscription: "サブスクリプション", refund: "返金" } as Record<string, string>)[key] ?? "項目",
   approval_critical_key: "tafができることが広がるため、指紋が必要です。何も承認されていません。指紋でもう一度承認してください。",
+  approval_reask_key: "Coachがセットアップ中に行う読み取りをもう一度承認するには、指紋が必要です。何も承認されていません。指紋でもう一度承認してください。",
   approval_drive_key: "Coachにアプリを操作させるには指紋が必要です。何も開始されていません。指紋でもう一度承認してください。",
   remove_signed: "デバイスから削除してください：tafを削除するたびに画面ロックが求められます。何も削除されていません。",
   version_signed: "このバージョンは、画面ロックで確認したときにだけインストールされます。何もインストールされていません。",

@@ -962,7 +962,8 @@ connection works. Its lines say so and never ask for a sign-in: "Coach's reads o
 is connected: only the reads Coach makes while it sets up weren't allowed.", "Next: ask Coach to go on without reading
 Stripe first." (`step_reads_*`). When planque asks for those reads again on the connection (its grant's `setup_reads_ask`), the
 connection's approval signs that re-ask's digest alone, with the approval key behind the fingerprint (it has KIFF
-issue a Card), and it's approved only once planque no longer waits on a re-ask.
+issue a Card): any other signature, a tap in a window included, is refused with "Approving the reads Coach makes while
+it sets up again takes your fingerprint. …" (`approval_reask_key`), and a computer approves it only with its passkey; and it's approved only once planque no longer waits on a re-ask.
 Not approved, the person reads what stays true: while planque still waits on that same re-ask, "Stripe is connected: the
 reads Coach makes while it sets up weren't approved again: <why>. Nothing was approved. The request is kept: approve again
 when you're ready." (`reask_not_approved`, never "Not connected"); a newer re-ask, the out-of-date line, to read it again;

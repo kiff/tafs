@@ -248,6 +248,7 @@ export const hu: Words = {
   each_item_total_day: "naponta összesen",
   each_item_name: (key: string) => ({ payment_intent: "fizetés", payment: "fizetés", charge: "terhelés", invoice: "számla", customer: "ügyfél", order: "rendelés", subscription: "előfizetés", refund: "visszatérítés" } as Record<string, string>)[key] ?? "elem",
   approval_critical_key: "Ez kiterjeszti, mit tehet a taf, ezért az ujjlenyomatod kell hozzá. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
+  approval_reask_key: "A Coach által a beállítás közben végzett olvasások újbóli jóváhagyásához az ujjlenyomatod kell. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_drive_key: "Ahhoz, hogy a Coach vezérelje az alkalmazást, az ujjlenyomatod kell. Semmi sem indult el; hagyd jóvá újra az ujjlenyomatoddal.",
   remove_signed: "Töröld az eszközödről: egy taf eltávolításához mindig kell a képernyőzárad. Semmi sem lett eltávolítva.",
   version_signed: "Ez a verzió csak akkor települ, ha megerősíted a képernyőzáraddal. Semmi sem lett telepítve.",

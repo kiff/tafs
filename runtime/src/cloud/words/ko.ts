@@ -252,6 +252,7 @@ export const ko: Words = {
   each_item_total_day: "하루 합계",
   each_item_name: (key: string) => ({ payment_intent: "결제", payment: "결제", charge: "청구", invoice: "인보이스", customer: "고객", order: "주문", subscription: "구독", refund: "환불" } as Record<string, string>)[key] ?? "항목",
   approval_critical_key: "taf가 할 수 있는 일을 넓히므로 내 지문이 필요합니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
+  approval_reask_key: "Coach가 설정하는 동안 하는 읽기를 다시 승인하려면 내 지문이 필요합니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_drive_key: "Coach가 앱을 조작하게 하려면 내 지문이 필요합니다. 시작된 것은 없습니다. 지문으로 다시 승인하세요.",
   remove_signed: "기기에서 삭제하세요. taf를 삭제할 때마다 화면 잠금을 요청합니다. 삭제된 것은 없습니다.",
   version_signed: "이 버전은 화면 잠금으로 확인한 뒤에만 설치됩니다. 설치된 것은 없습니다.",

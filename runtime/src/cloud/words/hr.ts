@@ -248,6 +248,7 @@ export const hr: Words = {
   each_item_total_day: "ukupno dnevno",
   each_item_name: (key: string) => ({ payment_intent: "plaćanje", payment: "plaćanje", charge: "terećenje", invoice: "račun", customer: "kupac", order: "narudžba", subscription: "pretplata", refund: "povrat novca" } as Record<string, string>)[key] ?? "stavka",
   approval_critical_key: "Ovo proširuje što taf smije raditi, pa je potreban vaš otisak prsta. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
+  approval_reask_key: "Ponovno odobravanje čitanja koja Coach radi tijekom postavljanja traži vaš otisak prsta. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
   approval_drive_key: "Da bi Coach upravljao aplikacijom, potreban je vaš otisak prsta. Ništa nije počelo; odobrite ponovno otiskom prsta.",
   remove_signed: "Uklonite ga sa svog uređaja: uklanjanje tafa uvijek traži vaše zaključavanje zaslona. Ništa nije uklonjeno.",
   version_signed: "Ova se verzija instalira tek kad je potvrdite zaključavanjem zaslona. Ništa nije instalirano.",

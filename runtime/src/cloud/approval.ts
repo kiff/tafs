@@ -955,6 +955,7 @@ export function approvalWords(lang: Lang = "en") {
     rulesRequired: w.approval_rules_required,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
+    reaskKey: w.approval_reask_key,
     windowClosed: w.approval_window_closed,
     signMissing: w.approval_sign_missing,
     signBoth: w.approval_sign_both,
@@ -1995,7 +1996,7 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544), and a step new enough that no
   // phone signs it with its signing key alone (approval_card: Setup's reads asked again, which has KIFF issue a Card).
   if ((key === "approval" || key === "approval_card") && (out.key !== "critical" || out.window)) {
-    throw new ApprovalError(403, key === "approval" ? W.driveKey : W.criticalKey, "critical_key_required");
+    throw new ApprovalError(403, key === "approval" ? W.driveKey : W.reaskKey, "critical_key_required");
   }
   if (!out.window) return; // signed outside a window: as every report before (the device key's, v1)
   if (key === "critical") throw new ApprovalError(403, W.criticalKey, "critical_key_required");

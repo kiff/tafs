@@ -200,6 +200,7 @@ export const ptBR: Words = {
   setup_connection_in_use: "Ela está em uso agora, então não foi desconectada. Abra de novo a configuração do taf.",
   setup_connections_unproved: "Conecte este dispositivo para ler seus apps conectados",
   approval_critical_key: "Isto amplia o que o taf pode fazer, por isso precisa da sua impressão digital. Nada foi aprovado; aprove novamente com sua impressão digital.",
+  approval_reask_key: "Aprovar novamente as leituras que o Coach faz durante a configuração precisa da sua impressão digital. Nada foi aprovado; aprove novamente com sua impressão digital.",
   approval_drive_key: "Deixar o Coach usar o app precisa da sua impressão digital. Nada começou; aprove novamente com sua impressão digital.",
   remove_signed: "Remova-o no seu dispositivo: remover um taf pede sempre o bloqueio da tela. Nada foi removido.",
   version_signed: "Esta versão só é instalada depois que você a confirma com o bloqueio da tela. Nada foi instalado.",

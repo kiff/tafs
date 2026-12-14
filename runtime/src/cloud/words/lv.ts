@@ -248,6 +248,7 @@ export const lv: Words = {
   each_item_total_day: "kopā dienā",
   each_item_name: (key: string) => ({ payment_intent: "maksājums", payment: "maksājums", charge: "maksa", invoice: "rēķins", customer: "klients", order: "pasūtījums", subscription: "abonements", refund: "atmaksa" } as Record<string, string>)[key] ?? "vienums",
   approval_critical_key: "Tas paplašina to, ko taf drīkst darīt, tāpēc vajadzīgs tavs pirksta nospiedums. Nekas netika apstiprināts; apstiprini vēlreiz ar savu pirksta nospiedumu.",
+  approval_reask_key: "Lai atkārtoti apstiprinātu lasījumus, ko Coach veic iestatīšanas laikā, vajadzīgs tavs pirksta nospiedums. Nekas netika apstiprināts; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   approval_drive_key: "Lai Coach vadītu lietotni, vajadzīgs tavs pirksta nospiedums. Nekas nesākās; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   remove_signed: "Noņem to no savas ierīces: taf noņemšana katru reizi prasa tavu ekrāna bloķēšanu. Nekas netika noņemts.",
   version_signed: "Šī versija tiek instalēta tikai tad, kad to apstiprini ar ekrāna bloķēšanu. Nekas netika instalēts.",

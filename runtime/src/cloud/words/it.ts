@@ -254,6 +254,7 @@ export const it: Words = {
   each_item_total_day: "in totale al giorno",
   each_item_name: (key) => ({ payment_intent: "pagamento", payment: "pagamento", charge: "addebito", invoice: "fattura", customer: "cliente", order: "ordine", subscription: "abbonamento", refund: "rimborso" } as Record<string, string>)[key] ?? "elemento",
   approval_critical_key: "Questo amplia ciò che il taf può fare, quindi serve la tua impronta. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
+  approval_reask_key: "Approvare di nuovo le letture che Coach fa durante la configurazione richiede la tua impronta. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
   approval_drive_key: "Per lasciare che Coach usi l'app serve la tua impronta. Non è partito nulla; approva di nuovo con la tua impronta.",
   remove_signed: "Rimuovilo dal tuo dispositivo: rimuovere un taf chiede ogni volta il blocco schermo. Non è stato rimosso nulla.",
   version_signed: "Questa versione si installa solo dopo che la confermi con il blocco schermo. Non è stato installato nulla.",

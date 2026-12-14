@@ -248,6 +248,7 @@ export const ro: Words = {
   each_item_total_day: "în total pe zi",
   each_item_name: (key: string) => ({ payment_intent: "plată", payment: "plată", charge: "taxare", invoice: "factură", customer: "client", order: "comandă", subscription: "abonament", refund: "rambursare" } as Record<string, string>)[key] ?? "element",
   approval_critical_key: "Aceasta lărgește ce are voie să facă tafului, așa că are nevoie de amprenta dvs. Nu s-a aprobat nimic; aprobați din nou cu amprenta.",
+  approval_reask_key: "Aprobarea din nou a citirilor pe care Coach le face la configurare are nevoie de amprenta dvs. Nu s-a aprobat nimic; aprobați din nou cu amprenta.",
   approval_drive_key: "Ca Coach să conducă aplicația, este nevoie de amprenta dvs. Nu a pornit nimic; aprobați din nou cu amprenta.",
   remove_signed: "Eliminați-l de pe dispozitivul dvs.: eliminarea unui taf cere de fiecare dată blocarea ecranului. Nu a fost eliminat nimic.",
   version_signed: "Această versiune se instalează doar după ce o confirmați cu blocarea ecranului. Nu a fost instalat nimic.",

@@ -254,6 +254,7 @@ export const pt: Words = {
   each_item_total_day: "no total por dia",
   each_item_name: (key) => ({ payment_intent: "pagamento", payment: "pagamento", charge: "cobrança", invoice: "fatura", customer: "cliente", order: "pedido", subscription: "assinatura", refund: "reembolso" } as Record<string, string>)[key] ?? "elemento",
   approval_critical_key: "Isto alarga o que o taf pode fazer, por isso precisa da sua impressão digital. Nada foi aprovado; aprove novamente com a sua impressão digital.",
+  approval_reask_key: "Aprovar novamente as leituras que o Coach faz durante a configuração precisa da sua impressão digital. Nada foi aprovado; aprove novamente com a sua impressão digital.",
   approval_drive_key: "Deixar o Coach usar a app precisa da sua impressão digital. Nada começou; aprove novamente com a sua impressão digital.",
   remove_signed: "Remova-o no seu dispositivo: remover um taf pede sempre o bloqueio do ecrã. Nada foi removido.",
   version_signed: "Esta versão só é instalada depois de a confirmar com o bloqueio do ecrã. Nada foi instalado.",

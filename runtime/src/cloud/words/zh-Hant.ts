@@ -248,6 +248,7 @@ export const zhHant: Words = {
   each_item_total_day: "每天總共",
   each_item_name: (key: string) => ({ payment_intent: "付款", payment: "付款", charge: "收費", invoice: "發票", customer: "客戶", order: "訂單", subscription: "訂閱", refund: "退款" } as Record<string, string>)[key] ?? "項目",
   approval_critical_key: "這會擴大 taf 可以做的事，因此需要您的指紋。未核准任何內容；請用指紋再次核准。",
+  approval_reask_key: "再次核准 Coach 在設定時進行的讀取需要您的指紋。未核准任何內容；請用指紋再次核准。",
   approval_drive_key: "讓 Coach 操作應用程式需要您的指紋。尚未開始任何操作；請用指紋再次核准。",
   remove_signed: "請從您的裝置移除它：移除 taf 每次都需要您的螢幕鎖定。尚未移除任何東西。",
   version_signed: "此版本須以您的螢幕鎖定確認後才會安裝。尚未安裝任何東西。",
