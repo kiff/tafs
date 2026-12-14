@@ -78,7 +78,7 @@ describe("a taf's estimate: only its own recent counted runs", () => {
       { run: "r2", ended: at, credits: 900, counted: true, trigger: "trial" },
       { run: "r3", ended: at, credits: 700, counted: true, free: "trial" },
     ];
-    expect(samplesFromKIFF(runs)).toEqual([{ at, credits: 40 }]);
+    expect(samplesFromKIFF(runs)).toEqual([{ at, credits: 40, run: "r1" }]);
   });
 
   it("takes its pace from the last 30 days only, however far back the record goes", () => {
