@@ -733,7 +733,7 @@ export const ar: Partial<Words> = {
   case_pair: "إقران",
   case_do_it: "تنفيذ",
   case_says: (taf: string) => `ملاحظة ${taf}`,
-  case_sent_by_person: "أرسله شخص",
+  case_sent_by_person: "أرسلها شخص",
   case_sent_by_taf: (taf: string) => `أرسلها ${taf}`,
   case_note_line: (taf: string, who: string) => `ملاحظة ${taf} · لم تُرسَل إلى ${who}`,
   case_note_short: (taf: string) => `ملاحظة ${taf} · لم تُرسَل`,

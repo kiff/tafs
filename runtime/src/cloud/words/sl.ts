@@ -687,7 +687,7 @@ export const sl: Words = {
   case_do_it: "Naredi",
   case_says: (taf: string) => `Opomba: ${taf}`,
   case_sent_by_person: "Poslala oseba",
-  case_sent_by_taf: (taf: string) => `Poslal(a): ${taf}`,
+  case_sent_by_taf: (taf: string) => `Pošiljatelj: ${taf}`,
   case_note_line: (taf: string, who: string) => `Opomba: ${taf} · ni poslana prejemniku ${who}`,
   case_note_short: (taf: string) => `Opomba: ${taf} · ni poslana`,
   case_draft_line: (who: string, channel?: string) => (channel ? `Za: ${who} · prek ${channel} · še ni poslano` : `Za: ${who} · še ni poslano`),
