@@ -53,7 +53,7 @@ export function forEveryone(r: Pick<Run, "trigger" | "source" | "requester">): b
 export const ANSWER_MAX = 20_000;
 
 /** The doors a run can come in by, as its source names them, and how each is called. */
-const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
+export const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
 /** Where a run came from, in words. */
 export function fromOf(r: Run, lang: Lang = "en", handedBy?: string, appEvent?: string): string {

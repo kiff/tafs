@@ -16743,7 +16743,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
  */
 async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.doors) throw new HTTPError(404, "not found");
-  const ctx = { ...doorContext(deps), lang: langOf(event) };
+  const ctx = { ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" };
   const owner: Owner = {
     tenant: me.tenantID,
     ...(me.email ? { email: me.email, subject: me.subject } : {}),

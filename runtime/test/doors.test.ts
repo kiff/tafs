@@ -4748,7 +4748,8 @@ describe("a door's cases", () => {
     const c = (await one(w, row.id)).body;
     expect(c.proposal.kind).toBe("draft");
     expect(c.proposal.draft.text).toBe("Refunded the duplicate $180 on order 4471.");
-    expect(c.proposal.reason).toEqual({ by: "taf", label: "Note from Refunds", text: reasonText("**Ben** was charged twice; see https://evil.example\u200b.com now") });
+    expect(c.proposal.reason).toEqual({ by: "taf", label: "Note from Refunds", text: reasonText("**Ben** was charged twice; see https://evil.example\u200b.com now"), at: c.proposal.draft.at,
+      line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" });
     expect(c.proposal.reason.text).not.toMatch(/\*|https?:\/\/|\u200b/);
     // A kind it doesn't know changes nothing: the same draft, no reason.
     const w2 = casesWorld();
@@ -4761,6 +4762,48 @@ describe("a door's cases", () => {
     expect(ids(c2)).toEqual(ids(c));
   });
 
+  it("serves a thread's times, channel and who sent each reply, so an app draws them and never words them itself", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    const run = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    // The taf answers four minutes after Ben wrote: the note and the draft carry that time, never his message's.
+    const later = new Date(NOW.getTime() + 4 * 60_000);
+    w.at(later);
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: Ben was charged twice.");
+    const [row] = (await cases(w)).cases;
+    expect(row.source_line).toBe("By email");
+    const c = (await one(w, row.id)).body;
+    expect(c.source_line).toBe("By email");
+    expect(c.messages[0].at).toBe(NOW.toISOString());
+    expect(c.messages[0].by_line).toBeUndefined();
+    expect(c.proposal.reason.at).toBe(later.toISOString());
+    expect(c.proposal.draft.at).toBe(later.toISOString());
+    // Each line whole, as its words key says it: the note went to no one, the draft isn't sent yet, and since when.
+    expect(c.proposal.reason).toMatchObject({ line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" });
+    expect(c.proposal.draft).toMatchObject({ line: "To Ben · by email · not sent yet", short_line: "Not sent yet" });
+    expect(c.since_line).toBe(`Since ${new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(NOW)}`);
+    // The owner sends it: their reply reads as theirs.
+    await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: c.proposal.draft.text_sha256 });
+    // A person on the account sent it: never "you", since a manager opening the case may not be the one who did.
+    expect((await one(w, row.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner", by_line: "Sent by a person" });
+    // A reply the taf sent on its own reads as the taf's, by its name.
+    const auto = casesWorld();
+    await emailDoor(auto, "auto");
+    await pairBen(auto);
+    await answered(auto, "Refunded the duplicate.");
+    expect(auto.outbox).toHaveLength(1);
+    const sent = (await one(auto, (await cases(auto)).cases[0].id)).body;
+    expect(sent.messages.at(-1)).toMatchObject({ dir: "out", by: "taf", by_line: "Sent by Refunds" });
+    contract("door-case-sent", "GET /v1/tafs/{id}/cases/{case} after the taf replied on its own: each sent message's by_line says whose reply it was (\"Sent by Refunds\", or \"Sent by a person\" for one sent from the account), and source_line and since_line are the lines the thread draws as given.", sent);
+    // In the owner's language, from tafs cloud's words.
+    const fr = (await send(auto, "GET", `/v1/tafs/${REFUNDS}/cases/${sent.id}`, { token: "ana", headers: { "accept-language": "fr" } })).body;
+    expect(fr.source_line).toBe("Par e-mail");
+    expect(fr.messages.at(-1).by_line).toBe("Envoyé par Refunds");
+    expect(fr.since_line).toMatch(/^Depuis le \d+ /);
+  });
+
   it("sends nothing on an archive proposal and offers Archive or Keep, with its reason; Keep leaves it handled", async () => {
     const w = casesWorld();
     await emailDoor(w, "auto");
@@ -4771,7 +4814,8 @@ describe("a door's cases", () => {
     expect(row).toMatchObject({ status: "waiting_on_you", proposal: "archive" });
     expect(row.actions).toEqual([{ id: "archive", label: "Archive" }, { id: "keep", label: "Keep" }]);
     const c = (await one(w, row.id)).body;
-    expect(c.proposal).toEqual({ kind: "archive", reason: { by: "taf", label: "Note from Refunds", text: "a delivery notice that asks nothing." } });
+    expect(c.proposal).toEqual({ kind: "archive", reason: { by: "taf", label: "Note from Refunds", text: "a delivery notice that asks nothing.", at: c.proposal.reason.at,
+      line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" } });
     expect((await act(w, row.id, { action: "keep" })).status).toBe(200);
     const kept = (await one(w, row.id)).body;
     expect(kept.status).toBe("handled");

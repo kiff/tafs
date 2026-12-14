@@ -74,6 +74,8 @@ export interface DoorsContext {
   now: Date;
   /** The person's language, when a request names one (docs/languages.md): a door's page is written in it. */
   lang?: Lang;
+  /** The person's time zone, when a request is theirs: a case's dates are drawn in it (UTC without it). */
+  zone?: string;
   /** The account's kept language, for what tafs cloud mails its owner; English without it. */
   ownerLang?: (tenant: string) => Promise<Lang>;
   /** The account's signed brand kit and its logo (PNG, base64), for the mail layout (mail.ts); none: plain mail. */
