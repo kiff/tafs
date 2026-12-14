@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">This doesn\'t look like a tax ID from the invoice address\'s country.</string>
     <string name="buying_intro">What a taf\'s orders need besides the payment. Coach drafts each buying taf\'s Card from this, and you sign it. A taf can\'t change it.</string>
     <string name="buying_invoice_address">Invoice address</string>
-    <string name="buying_invoice_help_company">Required for a company, so the shop\'s invoice carries what its tax office asks for.</string>
+    <string name="buying_invoice_help_company">Required for a company whose country gives tax IDs, so the shop\'s invoice carries what its tax office asks for.</string>
     <string name="buying_invoice_help_person">Optional. Without it, the shop\'s own receipt is kept.</string>
     <string name="buying_invoice_name">Name on invoices</string>
     <string name="buying_invoice_same_address">Same as the first delivery address</string>

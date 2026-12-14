@@ -42,7 +42,7 @@
   "buying.error.vat_number": "See ei näe välja nagu arve aadressi riigi maksukohustuslase number.",
   "buying.intro": "Mida tafi tellimused lisaks maksele vajavad. Coach koostab selle põhjal iga ostva tafi Cardi ja sina allkirjastad selle. Taf ei saa seda muuta.",
   "buying.invoice_address": "Arve aadress",
-  "buying.invoice_help_company": "Ettevõttele kohustuslik, et poe arvel oleks see, mida tema maksuamet nõuab.",
+  "buying.invoice_help_company": "Kohustuslik ettevõttele, mille riik annab maksukohustuslase numbreid, et poe arvel oleks see, mida tema maksuamet nõuab.",
   "buying.invoice_help_person": "Valikuline. Ilma selleta jääb alles poe enda kviitung.",
   "buying.invoice_name": "Nimi arvetel",
   "buying.invoice_same_address": "Sama mis esimene tarneaadress",

@@ -345,7 +345,7 @@
     <string name="buying_error_vat_number">זה לא נראה כמו מספר מס מהמדינה של כתובת החשבונית.</string>
     <string name="buying_intro">מה שהזמנות של taf צריכות מלבד התשלום. Coach מנסח מזה את ה-Card של כל taf שקונה, ואתה חותם עליו. taf לא יכול לשנות את זה.</string>
     <string name="buying_invoice_address">כתובת לחשבונית</string>
-    <string name="buying_invoice_help_company">חובה לעסק, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת.</string>
+    <string name="buying_invoice_help_company">חובה לעסק ממדינה שמנפיקה מספרי מס, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת.</string>
     <string name="buying_invoice_help_person">לא חובה. בלעדיו נשמרת הקבלה של החנות עצמה.</string>
     <string name="buying_invoice_name">שם בחשבוניות</string>
     <string name="buying_invoice_same_address">זהה לכתובת הראשונה למשלוח</string>

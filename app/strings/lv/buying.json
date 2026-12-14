@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Tas neizskatās pēc rēķina adreses valsts nodokļu maksātāja numura.",
   "buying.intro": "Kas taf pasūtījumiem vajadzīgs papildus maksājumam. Coach no tā sagatavo katra pērkošā taf Card, un tu to paraksti. Taf to nevar mainīt.",
   "buying.invoice_address": "Rēķina adrese",
-  "buying.invoice_help_company": "Obligāts uzņēmumam, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde.",
+  "buying.invoice_help_company": "Obligāts uzņēmumam, kura valsts piešķir nodokļu maksātāja numurus, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde.",
   "buying.invoice_help_person": "Nav obligāts. Bez tā paliek veikala paša čeks.",
   "buying.invoice_name": "Vārds rēķinos",
   "buying.invoice_same_address": "Tāda pati kā pirmā piegādes adrese",

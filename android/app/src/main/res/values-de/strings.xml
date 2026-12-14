@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Das sieht nicht wie eine Steuernummer aus dem Land der Rechnungsadresse aus.</string>
     <string name="buying_intro">Was die Bestellungen eines tafs außer der Zahlung brauchen. Coach entwirft daraus die Card jedes einkaufenden tafs, und du unterschreibst sie. Ein taf kann das nicht ändern.</string>
     <string name="buying_invoice_address">Rechnungsadresse</string>
-    <string name="buying_invoice_help_company">Für ein Unternehmen erforderlich, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt.</string>
+    <string name="buying_invoice_help_company">Für ein Unternehmen erforderlich, dessen Land Steuernummern vergibt, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt.</string>
     <string name="buying_invoice_help_person">Optional. Ohne sie bleibt die eigene Quittung des Shops.</string>
     <string name="buying_invoice_name">Name auf Rechnungen</string>
     <string name="buying_invoice_same_address">Wie die erste Lieferadresse</string>

@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Ovo ne liči na poreski broj iz zemlje adrese za račun.",
   "buying.intro": "Šta porudžbine tafa traže osim plaćanja. Coach iz toga sastavlja Card svakog tafa koji kupuje, a vi ga potpisujete. Taf to ne može da promeni.",
   "buying.invoice_address": "Adresa na računu",
-  "buying.invoice_help_company": "Obavezno za firmu, kako bi račun prodavnice sadržao ono što traži njena poreska uprava.",
+  "buying.invoice_help_company": "Obavezno za firmu iz zemlje koja dodeljuje poreske brojeve, kako bi račun prodavnice sadržao ono što traži njena poreska uprava.",
   "buying.invoice_help_person": "Opciono. Bez njega ostaje sopstvena potvrda prodavnice.",
   "buying.invoice_name": "Ime na računima",
   "buying.invoice_same_address": "Ista kao prva adresa za isporuku",

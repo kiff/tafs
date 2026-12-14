@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Das sieht nicht wie eine Steuernummer aus dem Land der Rechnungsadresse aus.",
   "buying.intro": "Was die Bestellungen eines tafs außer der Zahlung brauchen. Coach entwirft daraus die Card jedes einkaufenden tafs, und du unterschreibst sie. Ein taf kann das nicht ändern.",
   "buying.invoice_address": "Rechnungsadresse",
-  "buying.invoice_help_company": "Für ein Unternehmen erforderlich, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt.",
+  "buying.invoice_help_company": "Für ein Unternehmen erforderlich, dessen Land Steuernummern vergibt, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt.",
   "buying.invoice_help_person": "Optional. Ohne sie bleibt die eigene Quittung des Shops.",
   "buying.invoice_name": "Name auf Rechnungen",
   "buying.invoice_same_address": "Wie die erste Lieferadresse",

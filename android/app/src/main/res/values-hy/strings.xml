@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Սա հաշիվ-ապրանքագրի հասցեի երկրի հարկային համարի նման չէ։</string>
     <string name="buying_intro">Ինչ է պետք taf-ի պատվերներին վճարումից բացի։ Սրանից Coach-ը կազմում է գնումներ կատարող յուրաքանչյուր taf-ի Card-ը, իսկ դուք այն ստորագրում եք։ taf-ը չի կարող սա փոխել։</string>
     <string name="buying_invoice_address">Հաշիվ-ապրանքագրի հասցե</string>
-    <string name="buying_invoice_help_company">Պարտադիր է ընկերության համար, որպեսզի խանութի հաշիվ-ապրանքագրում լինի այն, ինչ պահանջում է նրա հարկային մարմինը։</string>
+    <string name="buying_invoice_help_company">Պարտադիր է այն ընկերության համար, որի երկիրը հարկային համարներ է տալիս, որպեսզի խանութի հաշիվ-ապրանքագրում լինի այն, ինչ պահանջում է նրա հարկային մարմինը։</string>
     <string name="buying_invoice_help_person">Ըստ ցանկության։ Առանց դրա պահվում է խանութի սեփական կտրոնը։</string>
     <string name="buying_invoice_name">Անունը հաշիվ-ապրանքագրերում</string>
     <string name="buying_invoice_same_address">Նույնը, ինչ առաջին առաքման հասցեն</string>

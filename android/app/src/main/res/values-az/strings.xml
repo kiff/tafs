@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Bu, faktura ünvanının ölkəsinə aid vergi nömrəsinə oxşamır.</string>
     <string name="buying_intro">Taf-ın sifarişlərinə ödənişdən başqa nə lazımdır. Coach bundan alış edən hər taf-ın Card-ını hazırlayır, siz isə onu imzalayırsınız. Taf bunu dəyişə bilməz.</string>
     <string name="buying_invoice_address">Faktura ünvanı</string>
-    <string name="buying_invoice_help_company">Şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun.</string>
+    <string name="buying_invoice_help_company">Ölkəsi vergi nömrəsi verən şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun.</string>
     <string name="buying_invoice_help_person">İstəyə bağlı. Onsuz mağazanın öz qəbzi saxlanılır.</string>
     <string name="buying_invoice_name">Fakturalarda ad</string>
     <string name="buying_invoice_same_address">Birinci çatdırılma ünvanı ilə eyni</string>

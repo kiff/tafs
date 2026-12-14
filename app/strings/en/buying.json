@@ -42,7 +42,7 @@
   "buying.error.vat_number": "This doesn't look like a tax ID from the invoice address's country.",
   "buying.intro": "What a taf's orders need besides the payment. Coach drafts each buying taf's Card from this, and you sign it. A taf can't change it.",
   "buying.invoice_address": "Invoice address",
-  "buying.invoice_help_company": "Required for a company, so the shop's invoice carries what its tax office asks for.",
+  "buying.invoice_help_company": "Required for a company whose country gives tax IDs, so the shop's invoice carries what its tax office asks for.",
   "buying.invoice_help_person": "Optional. Without it, the shop's own receipt is kept.",
   "buying.invoice_name": "Name on invoices",
   "buying.invoice_same_address": "Same as the first delivery address",

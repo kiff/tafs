@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Kjo nuk duket si numër tatimor nga shteti i adresës së faturës.",
   "buying.intro": "Çfarë u nevojitet porosive të një taf-i përveç pagesës. Coach harton prej kësaj Card-in e çdo taf-i që blen, dhe ju e nënshkruani. Një taf nuk mund ta ndryshojë këtë.",
   "buying.invoice_address": "Adresa e faturimit",
-  "buying.invoice_help_company": "I detyrueshëm për një kompani, që fatura e dyqanit të ketë atë që kërkon administrata e saj tatimore.",
+  "buying.invoice_help_company": "I detyrueshëm për një kompani nga një shtet që jep numra tatimorë, që fatura e dyqanit të ketë atë që kërkon administrata e saj tatimore.",
   "buying.invoice_help_person": "Opsional. Pa të, mbetet kuitanca e vetë dyqanit.",
   "buying.invoice_name": "Emri në fatura",
   "buying.invoice_same_address": "E njëjtë me adresën e parë të dorëzimit",

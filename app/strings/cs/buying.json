@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Tohle nevypadá jako DIČ ze země fakturační adresy.",
   "buying.intro": "Co objednávky tafu potřebují kromě platby. Coach z toho připraví Card každého nakupujícího tafu a vy ji podepíšete. Taf to nemůže změnit.",
   "buying.invoice_address": "Fakturační adresa",
-  "buying.invoice_help_company": "Povinné pro firmu, aby faktura obchodu obsahovala, co žádá její finanční úřad.",
+  "buying.invoice_help_company": "Povinné pro firmu ze země, která DIČ přiděluje, aby faktura obchodu obsahovala, co žádá její finanční úřad.",
   "buying.invoice_help_person": "Nepovinné. Bez něj zůstane vlastní účtenka obchodu.",
   "buying.invoice_name": "Jméno na fakturách",
   "buying.invoice_same_address": "Stejná jako první doručovací adresa",

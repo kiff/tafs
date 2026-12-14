@@ -331,7 +331,7 @@
     <string name="buying_error_vat_number">這看起來不像是發票地址所在國家的稅號。</string>
     <string name="buying_intro">taf 的訂單除了付款之外所需的資料。Coach 會據此為每個會購買的 taf 擬定 Card，並由您簽署。taf 無法更改這些資料。</string>
     <string name="buying_invoice_address">帳單地址</string>
-    <string name="buying_invoice_help_company">公司必填，讓商店的發票載明其稅務機關要求的內容。</string>
+    <string name="buying_invoice_help_company">所在國家核發稅號的公司必填，讓商店的發票載明其稅務機關要求的內容。</string>
     <string name="buying_invoice_help_person">選填。沒有的話，會保留商店的收據。</string>
     <string name="buying_invoice_name">發票抬頭</string>
     <string name="buying_invoice_same_address">與第一個收件地址相同</string>

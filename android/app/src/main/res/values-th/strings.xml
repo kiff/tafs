@@ -331,7 +331,7 @@
     <string name="buying_error_vat_number">ดูเหมือนไม่ใช่เลขประจำตัวผู้เสียภาษีของประเทศตามที่อยู่ในใบแจ้งหนี้</string>
     <string name="buying_intro">สิ่งที่คำสั่งซื้อของ taf ต้องใช้นอกจากการชำระเงิน Coach ใช้ข้อมูลนี้ร่าง Card ของ taf แต่ละตัวที่ซื้อของ และคุณเป็นผู้ลงนาม taf เปลี่ยนข้อมูลนี้ไม่ได้</string>
     <string name="buying_invoice_address">ที่อยู่ในใบแจ้งหนี้</string>
-    <string name="buying_invoice_help_company">จำเป็นสำหรับบริษัท เพื่อให้ใบแจ้งหนี้ของร้านค้ามีสิ่งที่หน่วยงานภาษีของบริษัทต้องการ</string>
+    <string name="buying_invoice_help_company">จำเป็นสำหรับบริษัทในประเทศที่ออกเลขประจำตัวผู้เสียภาษี เพื่อให้ใบแจ้งหนี้ของร้านค้ามีสิ่งที่หน่วยงานภาษีของบริษัทต้องการ</string>
     <string name="buying_invoice_help_person">ไม่บังคับ หากไม่มี จะเก็บใบเสร็จของร้านค้าไว้</string>
     <string name="buying_invoice_name">ชื่อในใบแจ้งหนี้</string>
     <string name="buying_invoice_same_address">เหมือนที่อยู่จัดส่งแรก</string>

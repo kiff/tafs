@@ -352,7 +352,7 @@
     <string name="buying_error_vat_number">To ni videti kot davčna številka iz države naslova za račun.</string>
     <string name="buying_intro">Kar naročila tafa potrebujejo poleg plačila. Coach iz tega pripravi Card vsakega tafa, ki nakupuje, vi pa jo podpišete. Taf tega ne more spremeniti.</string>
     <string name="buying_invoice_address">Naslov za račun</string>
-    <string name="buying_invoice_help_company">Obvezno za podjetje, da račun trgovine vsebuje, kar zahteva njegova davčna uprava.</string>
+    <string name="buying_invoice_help_company">Obvezno za podjetje iz države, ki dodeljuje davčne številke, da račun trgovine vsebuje, kar zahteva njegova davčna uprava.</string>
     <string name="buying_invoice_help_person">Neobvezno. Brez nje ostane potrdilo trgovine.</string>
     <string name="buying_invoice_name">Ime na računih</string>
     <string name="buying_invoice_same_address">Enak kot prvi naslov za dostavo</string>

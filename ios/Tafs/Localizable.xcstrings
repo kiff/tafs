@@ -86259,259 +86259,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مطلوب للشركة، كي تحمل فاتورة المتجر ما تطلبه مصلحة الضرائب لديها."
+            "value": "مطلوب للشركة إن كان بلدها يمنح أرقامًا ضريبية، كي تحمل فاتورة المتجر ما تطلبه مصلحة الضرائب لديها."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun."
+            "value": "Ölkəsi vergi nömrəsi verən şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задължително за фирма, за да съдържа фактурата на магазина това, което изисква данъчната ѝ служба."
+            "value": "Задължително за фирма от държава, която дава данъчни номера, за да съдържа фактурата на магазина това, което изисква данъчната ѝ служба."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েসে তার কর অফিস যা চায় তা থাকে।"
+            "value": "যে দেশ কর শনাক্তকরণ নম্বর দেয়, সেখানকার কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েসে তার কর অফিস যা চায় তা থাকে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatori per a una empresa, perquè la factura de la botiga porti el que demana la seva agència tributària."
+            "value": "Obligatori per a una empresa d'un país que dona identificadors fiscals, perquè la factura de la botiga porti el que demana la seva agència tributària."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné pro firmu, aby faktura obchodu obsahovala, co žádá její finanční úřad."
+            "value": "Povinné pro firmu ze země, která DIČ přiděluje, aby faktura obchodu obsahovala, co žádá její finanční úřad."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für ein Unternehmen erforderlich, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt."
+            "value": "Für ein Unternehmen erforderlich, dessen Land Steuernummern vergibt, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Required for a company, so the shop's invoice carries what its tax office asks for."
+            "value": "Required for a company whose country gives tax IDs, so the shop's invoice carries what its tax office asks for."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatorio para una empresa, para que la factura de la tienda lleve lo que pide su autoridad tributaria."
+            "value": "Obligatorio para una empresa de un país que da números de identificación fiscal, para que la factura de la tienda lleve lo que pide su autoridad tributaria."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ettevõttele kohustuslik, et poe arvel oleks see, mida tema maksuamet nõuab."
+            "value": "Kohustuslik ettevõttele, mille riik annab maksukohustuslase numbreid, et poe arvel oleks see, mida tema maksuamet nõuab."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatoire pour une entreprise, pour que la facture de la boutique porte ce que demande son administration fiscale."
+            "value": "Obligatoire pour une entreprise dont le pays attribue des identifiants fiscaux, pour que la facture de la boutique porte ce que demande son administration fiscale."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חובה לעסק, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת."
+            "value": "חובה לעסק ממדינה שמנפיקה מספרי מס, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंपनी के लिए ज़रूरी, ताकि दुकान के इनवॉइस में वह हो जो उसका कर विभाग माँगता है।"
+            "value": "उस कंपनी के लिए ज़रूरी जिसका देश कर पहचान संख्या देता है, ताकि दुकान के इनवॉइस में वह हो जो उसका कर विभाग माँगता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obavezno za tvrtku, kako bi račun trgovine sadržavao ono što traži njezina porezna uprava."
+            "value": "Obavezno za tvrtku iz države koja dodjeljuje porezne brojeve, kako bi račun trgovine sadržavao ono što traži njezina porezna uprava."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cégnek kötelező, hogy a bolt számláján ott legyen, amit az adóhatósága kér."
+            "value": "Kötelező annak a cégnek, amelynek az országa ad adószámot, hogy a bolt számláján ott legyen, amit az adóhatósága kér."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Պարտադիր է ընկերության համար, որպեսզի խանութի հաշիվ-ապրանքագրում լինի այն, ինչ պահանջում է նրա հարկային մարմինը։"
+            "value": "Պարտադիր է այն ընկերության համար, որի երկիրը հարկային համարներ է տալիս, որպեսզի խանութի հաշիվ-ապրանքագրում լինի այն, ինչ պահանջում է նրա հարկային մարմինը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wajib untuk perusahaan, agar faktur toko memuat apa yang diminta kantor pajaknya."
+            "value": "Wajib untuk perusahaan yang negaranya memberi nomor pajak, agar faktur toko memuat apa yang diminta kantor pajaknya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obbligatorio per un'azienda, perché la fattura del negozio riporti ciò che chiede la sua amministrazione fiscale."
+            "value": "Obbligatorio per un'azienda di un paese che rilascia identificativi fiscali, perché la fattura del negozio riporti ciò che chiede la sua amministrazione fiscale."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "会社の場合は必須です。ショップの請求書に、その会社の税務当局が求める内容を載せるためです。"
+            "value": "税番号を発行する国の会社の場合は必須です。ショップの請求書に、その会社の税務当局が求める内容を載せるためです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "სავალდებულოა კომპანიისთვის, რომ მაღაზიის ინვოისში იყოს ის, რასაც მისი საგადასახადო სამსახური ითხოვს."
+            "value": "სავალდებულოა კომპანიისთვის, რომლის ქვეყანაც საგადასახადო ნომრებს გასცემს, რომ მაღაზიის ინვოისში იყოს ის, რასაც მისი საგადასახადო სამსახური ითხოვს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ចាំបាច់សម្រាប់ក្រុមហ៊ុន ដើម្បីឱ្យវិក្កយបត្ររបស់ហាងមានអ្វីដែលរដ្ឋបាលពន្ធរបស់វាស្នើសុំ។"
+            "value": "ចាំបាច់សម្រាប់ក្រុមហ៊ុនដែលប្រទេសរបស់វាផ្តល់លេខសម្គាល់ពន្ធ ដើម្បីឱ្យវិក្កយបត្ររបស់ហាងមានអ្វីដែលរដ្ឋបាលពន្ធរបស់វាស្នើសុំ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "회사는 필수입니다. 쇼핑몰의 세금계산서에 그 회사의 세무 당국이 요구하는 내용을 담기 위해서입니다."
+            "value": "납세자 번호를 발급하는 나라의 회사는 필수입니다. 쇼핑몰의 세금계산서에 그 회사의 세무 당국이 요구하는 내용을 담기 위해서입니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບັງຄັບສຳລັບບໍລິສັດ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານມີສິ່ງທີ່ຫ້ອງການອາກອນຂອງມັນຮຽກຮ້ອງ."
+            "value": "ບັງຄັບສຳລັບບໍລິສັດທີ່ປະເທດຂອງມັນອອກເລກປະຈຳຕົວຜູ້ເສຍອາກອນ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານມີສິ່ງທີ່ຫ້ອງການອາກອນຂອງມັນຮຽກຮ້ອງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privaloma įmonei, kad parduotuvės sąskaitoje faktūroje būtų tai, ko prašo jos mokesčių administratorius."
+            "value": "Privaloma įmonei, kurios šalis suteikia mokesčių mokėtojo kodus, kad parduotuvės sąskaitoje faktūroje būtų tai, ko prašo jos mokesčių administratorius."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligāts uzņēmumam, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde."
+            "value": "Obligāts uzņēmumam, kura valsts piešķir nodokļu maksātāja numurus, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задолжително за фирма, за фактурата од продавницата да го содржи она што го бара нејзината даночна управа."
+            "value": "Задолжително за фирма од земја што дава даночни броеви, за фактурата од продавницата да го содржи она што го бара нејзината даночна управа."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компанид заавал, дэлгүүрийн нэхэмжлэхэд түүний татварын байгууллагын шаарддаг зүйл байхын тулд."
+            "value": "Татвар төлөгчийн дугаар олгодог улсын компанид заавал, дэлгүүрийн нэхэмжлэхэд түүний татварын байгууллагын шаарддаг зүйл байхын тулд."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसमा उसको कर कार्यालयले मागेको कुरा होस्।"
+            "value": "कर नम्बर दिने देशका कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसमा उसको कर कार्यालयले मागेको कुरा होस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verplicht voor een bedrijf, zodat de factuur van de winkel vermeldt wat de belastingdienst van dat bedrijf vraagt."
+            "value": "Verplicht voor een bedrijf uit een land dat fiscale nummers geeft, zodat de factuur van de winkel vermeldt wat de belastingdienst van dat bedrijf vraagt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wymagany dla firmy, aby faktura sklepu zawierała to, czego wymaga jej urząd skarbowy."
+            "value": "Wymagany dla firmy z kraju, który nadaje numery podatkowe, aby faktura sklepu zawierała to, czego wymaga jej urząd skarbowy."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrigatório para uma empresa, para que a fatura da loja tenha o que a sua autoridade tributária pede."
+            "value": "Obrigatório para uma empresa de um país que atribui números fiscais, para que a fatura da loja tenha o que a sua autoridade tributária pede."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrigatório para uma empresa, para que a nota fiscal da loja traga o que a autoridade fiscal dela pede."
+            "value": "Obrigatório para uma empresa de um país que emite números de identificação fiscal, para que a nota fiscal da loja traga o que a autoridade fiscal dela pede."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatoriu pentru o firmă, ca factura magazinului să conțină ce cere autoritatea ei fiscală."
+            "value": "Obligatoriu pentru o firmă dintr-o țară care atribuie coduri fiscale, ca factura magazinului să conțină ce cere autoritatea ei fiscală."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné pre firmu, aby faktúra obchodu obsahovala, čo žiada jej daňový úrad."
+            "value": "Povinné pre firmu z krajiny, ktorá DIČ prideľuje, aby faktúra obchodu obsahovala, čo žiada jej daňový úrad."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obvezno za podjetje, da račun trgovine vsebuje, kar zahteva njegova davčna uprava."
+            "value": "Obvezno za podjetje iz države, ki dodeljuje davčne številke, da račun trgovine vsebuje, kar zahteva njegova davčna uprava."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "I detyrueshëm për një kompani, që fatura e dyqanit të ketë atë që kërkon administrata e saj tatimore."
+            "value": "I detyrueshëm për një kompani nga një shtet që jep numra tatimorë, që fatura e dyqanit të ketë atë që kërkon administrata e saj tatimore."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obavezno za firmu, kako bi račun prodavnice sadržao ono što traži njena poreska uprava."
+            "value": "Obavezno za firmu iz zemlje koja dodeljuje poreske brojeve, kako bi račun prodavnice sadržao ono što traži njena poreska uprava."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "จำเป็นสำหรับบริษัท เพื่อให้ใบแจ้งหนี้ของร้านค้ามีสิ่งที่หน่วยงานภาษีของบริษัทต้องการ"
+            "value": "จำเป็นสำหรับบริษัทในประเทศที่ออกเลขประจำตัวผู้เสียภาษี เพื่อให้ใบแจ้งหนี้ของร้านค้ามีสิ่งที่หน่วยงานภาษีของบริษัทต้องการ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kompaniýa üçin hökmany, dükanyň fakturasynda onuň salgyt edarasynyň talap edýän zatlary bolar ýaly."
+            "value": "Ýurdy salgyt belgisini berýän kompaniýa üçin hökmany, dükanyň fakturasynda onuň salgyt edarasynyň talap edýän zatlary bolar ýaly."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şirketler için zorunludur; böylece mağazanın faturasında şirketin vergi dairesinin istedikleri yer alır."
+            "value": "Ülkesi vergi numarası veren şirketler için zorunludur; böylece mağazanın faturasında şirketin vergi dairesinin istedikleri yer alır."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کمپنی کے لیے لازمی، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔"
+            "value": "اس کمپنی کے لیے لازمی جس کا ملک ٹیکس نمبر دیتا ہے، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt buộc với công ty, để hóa đơn của cửa hàng có những gì cơ quan thuế của công ty yêu cầu."
+            "value": "Bắt buộc với công ty ở quốc gia có cấp mã số thuế, để hóa đơn của cửa hàng có những gì cơ quan thuế của công ty yêu cầu."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "公司必填，讓商店的發票載明其稅務機關要求的內容。"
+            "value": "所在國家核發稅號的公司必填，讓商店的發票載明其稅務機關要求的內容。"
           }
         }
       }

@@ -331,7 +331,7 @@
     <string name="buying_error_vat_number">請求先住所の国の税番号ではないようです。</string>
     <string name="buying_intro">tafの注文に支払い以外で必要な情報です。Coachはこれをもとに、購入するtafそれぞれのCardを作成し、あなたが署名します。tafはこれを変更できません。</string>
     <string name="buying_invoice_address">請求先住所</string>
-    <string name="buying_invoice_help_company">会社の場合は必須です。ショップの請求書に、その会社の税務当局が求める内容を載せるためです。</string>
+    <string name="buying_invoice_help_company">税番号を発行する国の会社の場合は必須です。ショップの請求書に、その会社の税務当局が求める内容を載せるためです。</string>
     <string name="buying_invoice_help_person">任意。ない場合はショップの領収書が保管されます。</string>
     <string name="buying_invoice_name">請求書の宛名</string>
     <string name="buying_invoice_same_address">1つ目の配送先住所と同じ</string>

@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Tai nepanašu į sąskaitos faktūros adreso šalies mokesčių mokėtojo kodą.",
   "buying.intro": "Ko tafo užsakymams reikia be mokėjimo. Coach pagal tai parengia kiekvieno perkančio tafo Card, o jūs ją pasirašote. Tafas to pakeisti negali.",
   "buying.invoice_address": "Sąskaitos faktūros adresas",
-  "buying.invoice_help_company": "Privaloma įmonei, kad parduotuvės sąskaitoje faktūroje būtų tai, ko prašo jos mokesčių administratorius.",
+  "buying.invoice_help_company": "Privaloma įmonei, kurios šalis suteikia mokesčių mokėtojo kodus, kad parduotuvės sąskaitoje faktūroje būtų tai, ko prašo jos mokesčių administratorius.",
   "buying.invoice_help_person": "Neprivaloma. Be jo lieka pačios parduotuvės kvitas.",
   "buying.invoice_name": "Vardas sąskaitose faktūrose",
   "buying.invoice_same_address": "Toks pat kaip pirmasis pristatymo adresas",

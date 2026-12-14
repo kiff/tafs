@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">यो इनभ्वाइसको ठेगानाको देशको कर नम्बर जस्तो देखिँदैन।</string>
     <string name="buying_intro">कुनै taf का अर्डरलाई भुक्तानीबाहेक के चाहिन्छ। Coach ले यसैबाट खरिद गर्ने हरेक taf को Card तयार गर्छ, र तपाईं त्यसमा हस्ताक्षर गर्नुहुन्छ। taf ले यसलाई बदल्न सक्दैन।</string>
     <string name="buying_invoice_address">इनभ्वाइसको ठेगाना</string>
-    <string name="buying_invoice_help_company">कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसमा उसको कर कार्यालयले मागेको कुरा होस्।</string>
+    <string name="buying_invoice_help_company">कर नम्बर दिने देशका कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसमा उसको कर कार्यालयले मागेको कुरा होस्।</string>
     <string name="buying_invoice_help_person">वैकल्पिक। यो बिना पसलकै रसिद रहन्छ।</string>
     <string name="buying_invoice_name">इनभ्वाइसमा नाम</string>
     <string name="buying_invoice_same_address">पहिलो डेलिभरी ठेगाना जस्तै</string>

@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">এটি ইনভয়েসের ঠিকানার দেশের কর শনাক্তকরণ নম্বরের মতো দেখাচ্ছে না।</string>
     <string name="buying_intro">একটি taf-এর অর্ডারে পেমেন্ট ছাড়া আর কী লাগে। Coach এ থেকে কেনাকাটা করা প্রতিটি taf-এর Card তৈরি করে, আর আপনি তাতে সই করেন। taf এটি বদলাতে পারে না।</string>
     <string name="buying_invoice_address">ইনভয়েসের ঠিকানা</string>
-    <string name="buying_invoice_help_company">কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েসে তার কর অফিস যা চায় তা থাকে।</string>
+    <string name="buying_invoice_help_company">যে দেশ কর শনাক্তকরণ নম্বর দেয়, সেখানকার কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েসে তার কর অফিস যা চায় তা থাকে।</string>
     <string name="buying_invoice_help_person">ঐচ্ছিক। এটি ছাড়া দোকানের নিজের রসিদ রাখা হয়।</string>
     <string name="buying_invoice_name">ইনভয়েসে নাম</string>
     <string name="buying_invoice_same_address">প্রথম ডেলিভারির ঠিকানার মতোই</string>

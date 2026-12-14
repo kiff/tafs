@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Isto não parece um número fiscal do país da morada de faturação.",
   "buying.intro": "O que as encomendas de um taf precisam além do pagamento. O Coach redige a partir daqui o Card de cada taf que compra, para o assinar. Um taf não pode alterar isto.",
   "buying.invoice_address": "Morada de faturação",
-  "buying.invoice_help_company": "Obrigatório para uma empresa, para que a fatura da loja tenha o que a sua autoridade tributária pede.",
+  "buying.invoice_help_company": "Obrigatório para uma empresa de um país que atribui números fiscais, para que a fatura da loja tenha o que a sua autoridade tributária pede.",
   "buying.invoice_help_person": "Opcional. Sem ele, fica o recibo da própria loja.",
   "buying.invoice_name": "Nome nas faturas",
   "buying.invoice_same_address": "Igual à primeira morada de entrega",
