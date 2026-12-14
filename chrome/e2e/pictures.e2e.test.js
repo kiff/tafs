@@ -98,6 +98,23 @@ test("an act planque's signed step doesn't mark shots isn't pictured, and still 
   assert.equal(h.planque.uploads.length, before, "no picture leaves the browser without the person's yes");
 });
 
+test("a picture mark planque didn't sign, sent beside its act, isn't pictured, and the act still goes ahead", { skip }, async () => {
+  const run = newRun("mark-beside");
+  const url = h.sites.url("shop.test", "/form");
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const tab = await until(() => h.context.pages().filter((p) => p.url() === url).at(-1), "the form's tab");
+  // In front, as in the first test: only where the mark sits keeps the picture from being taken.
+  await tab.bringToFront();
+  const before = h.planque.uploads.length;
+  const sent = await h.planque.step({ op: "act", run, read_id: r.page.read_id, act: { kind: "fill", ref: ref(r.page, "Full name"), value: "Katherine Johnson" } });
+  r = await h.planque.sendRaw({ ...sent, shots: true });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(await tab.inputValue("#name"), "Katherine Johnson");
+  await new Promise((done) => setTimeout(done, 1500));
+  assert.equal(h.planque.uploads.length, before, "a mark outside planque's signature takes no picture");
+});
+
 test("a read is never pictured", { skip }, async () => {
   const run = newRun("read-no-picture");
   const url = h.sites.url("news.test", "/article");

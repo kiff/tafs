@@ -534,6 +534,29 @@ test("the relay takes steps only after both ends proved themselves", async () =>
   relay.close();
 });
 
+// The relay hands the runner what planque signed, and nothing else: a picture mark beside the step reaches no runner.
+test("the relay hands the runner planque's signed step as it is: a picture mark beside it never gets there", async () => {
+  const p = await planque();
+  const { relay, handled, ws } = await relayWith(p);
+  try {
+    await handshake(p, ws);
+    const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+    // Beside the signed step, in the message: it never reaches the runner.
+    const plain = { ...act, nonce: "n_beside" };
+    await ws.deliver({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true });
+    assert.equal(handled.length, 1, "the signed act still runs");
+    assert.equal(handled[0].shots, undefined, "no mark: the runner takes no picture");
+    assert.deepEqual(handled[0], plain, "the signed body, field for field");
+    // Signed with it: the mark is planque's, and the runner gets it.
+    const marked = { ...act, nonce: "n_marked", shots: true };
+    await ws.deliver({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) });
+    assert.equal(handled.length, 2);
+    assert.equal(handled[1].shots, true);
+  } finally {
+    relay.close(); // a failed assertion still stops its keepalive, so the run ends
+  }
+});
+
 // The security read: a forged step was answered with a signed bad_step over the id and nonce it chose.
 test("a step that doesn't verify gets no signed answer; a verified one the runner refuses keeps its signed refusal", async () => {
   const p = await planque();
