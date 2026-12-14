@@ -109,7 +109,9 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   saying the AI already reads the text of those websites.
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
-  the next yes at 3 a manager gives takes its place. A browser connection that sends pictures (`look` on its grant in
+  the next yes at 3 a manager gives takes its place. Its holder is among the people a manager's read checks against
+  the account's (at most every 10 minutes), even one who consents for no taf, so one who leaves stops it. A browser
+  connection that sends pictures (`look` on its grant in
   planque's hosted browser, `shots` in the owner's Chrome, whose screenshots the AI may also see) is approved only
   while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is signed. planque
   pictures only under a signed grant that carries one, behind its own switch.
