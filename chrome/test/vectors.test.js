@@ -10,7 +10,7 @@ import { handMessage } from "../src/hand.js";
 import { signLook } from "../src/look.js";
 import { extensionProof, oneTouchProof, readCarried, hex } from "../src/pairing.js";
 import { Runner } from "../src/runner.js";
-import { problems as relayProblems } from "../../scripts/chrome_relay_vector.mjs";
+import { problems as relayProblems, signed as relaySigned } from "../../scripts/chrome_relay_vector.mjs";
 
 const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-pairing.json", import.meta.url), "utf8"));
 
@@ -115,6 +115,17 @@ test("scripts/chrome_relay_vector.mjs finds every message in the file signed und
   const broken = structuredClone(relay);
   broken.steps.find((m) => m.body.shots === true).body.shots = false;
   assert.match((await relayProblems(broken)).join("\n"), /doesn't verify under the planque key/);
+  // A wire that no longer carries what was signed: planque checks the wire, so the check must too.
+  const stale = structuredClone(relay);
+  stale.steps.find((m) => m.body.op === "act").wire.step.act.value = "other";
+  stale.look_uploads[0].wire.sha256 = "0".repeat(64);
+  assert.deepEqual((await relayProblems(stale)).filter((l) => l.includes("doesn't carry")).length, 2);
+  // A look's upload can't be signed again without its sealed image, which the script can't make.
+  const bare = structuredClone(relay);
+  bare.look_uploads.push({ name: "look upload, no wire", label: LABEL.look, body: relay.look_uploads[0].body });
+  await assert.rejects(relaySigned(bare), /sealed image/);
+  // Signed again, the file is whole: every message verifies under the new keys and travels as signed.
+  assert.deepEqual(await relayProblems(await relaySigned(relay)), []);
 });
 
 test("planque's signed shots: the pictured act is the one step with shots: true, and the runner pictures it and no other step", async () => {
