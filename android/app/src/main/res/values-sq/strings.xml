@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Në shportë</string>
     <string name="chrome_held_in">Në: %1$s</string>
     <string name="chrome_held_page">Në faqe</string>
+    <string name="chrome_look_help">Një pamje ekrani e faqes ku punon një taf, që ta shohë IA, me fushat sekrete të fshehura. KIFF nuk e ruan. Ndjek pëlqimin për IA të llogarisë suaj.</string>
+    <string name="chrome_look_title">IA e sheh faqen</string>
     <string name="chrome_name_label">Emri</string>
     <string name="chrome_none">Asnjë Chrome nuk është çiftuar.</string>
     <string name="chrome_not_loaded">Chrome-t tuaja nuk u lexuan dot: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Çiftimi nuk nisi dot: %1$s</string>
     <string name="chrome_pair_prompt">Çiftoni %1$s me tafs-in tuaj</string>
     <string name="chrome_pair_proof_failed">Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua.</string>
+    <string name="chrome_pair_record">Ruani një imazh të çdo hapi që bën një taf në këtë Chrome</string>
+    <string name="chrome_pair_record_help">Një pamje ekrani pak para çdo hapi që vepron, me fushat e fjalëkalimit, kartës dhe kodit të fshehura, dhe asnjë në një sajt banke, pagesash ose sajt tjetër të ndjeshëm. KIFF e ruan secilën 30 ditë. Ju dhe administratorët e llogarisë e shihni në Aktivitetin e tafit. Asnjëherë nga shfletimi juaj. Mund ta çaktivizoni në çdo kohë.</string>
     <string name="chrome_pair_scan_body">Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij.</string>
     <string name="chrome_pair_scan_title">Skanoni kodin në Chrome</string>
     <string name="chrome_pair_scanner_off">Skaneri i kodeve nuk u hap. Shkruani kodin në vend të tij.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Shkruani kodin</string>
     <string name="chrome_paired">%1$s është çiftuar.</string>
     <string name="chrome_paired_setup">Chrome juaj është çiftuar. Tafs tuaj mund të punojnë aty në sajtet që miratoni. Nuk ju duhet të ndryshoni asgjë në Chrome.</string>
+    <string name="chrome_panel_record_on">Ky Chrome ruan një imazh të çdo hapi që bën një taf. Çaktivizojeni në aplikacionin tafs.</string>
+    <string name="chrome_pictures_admin_off">Joaktive për çdo Chrome në këtë llogari</string>
     <string name="chrome_pictures_not_yet">Tafs tuaj ende nuk bëjnë pamje në Chrome.</string>
     <string name="chrome_pictures_off">Pamjet e faqeve: joaktive</string>
     <string name="chrome_pictures_on">Pamjet e faqeve: aktive</string>
     <string name="chrome_pictures_stop">Për t\'i ndalur, tërhiqni pëlqimin tuaj te %1$s. Kjo ndal edhe çdo përdorim të IA-së.</string>
     <string name="chrome_pictures_turn_on">Për t\'i aktivizuar, shkoni te %1$s.</string>
     <string name="chrome_profile_note">tafs punon në profilin e vet të Chrome. Hyni aty vetëm në sajtet që doni t\'i përdorë tafs-i juaj.</string>
+    <string name="chrome_record_admin_off">Një administrator çaktivizoi imazhet e hapave për çdo Chrome në këtë llogari.</string>
+    <string name="chrome_record_help">Ruhen 30 ditë, vetëm në një Chrome ku i aktivizoi personi që e çiftoi. I shohin vetëm ai person dhe administratorët.</string>
+    <string name="chrome_record_off_confirm">Të çaktivizohen imazhet e hapave për çdo Chrome? Ato të ruajtura fshihen.</string>
+    <string name="chrome_record_title">Imazhet e hapave</string>
     <string name="chrome_refused">Një Chrome tjetër e përdori këtë kod, ndaj asgjë nuk u çiftua. Filloni sërish.</string>
     <string name="chrome_release_allow">Lejo këtë plotësim</string>
     <string name="chrome_release_never_leaves">Nuk largohet kurrë nga Chrome-i juaj. tafs nuk e sheh.</string>

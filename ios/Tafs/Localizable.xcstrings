@@ -181649,6 +181649,532 @@
         }
       }
     },
+    "chrome.look_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطة شاشة للصفحة التي يعمل عليها taf، ليراها الذكاء الاصطناعي، مع إخفاء الحقول السرية. لا يحتفظ بها KIFF. تتبع موافقة حسابك على الذكاء الاصطناعي."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-ın işlədiyi səhifənin süni intellektin görməsi üçün ekran görüntüsü; gizli sahələr gizlədilir. KIFF onu saxlamır. Hesabınızın süni intellekt razılığına əsaslanır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екранна снимка на страницата, по която работи taf, за да я види ИИ, със скрити тайни полета. KIFF не я пази. Следва съгласието за ИИ на акаунта ви."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একটি taf যে পেজে কাজ করে তার একটি স্ক্রিনশট, AI-এর দেখার জন্য, গোপন ঘরগুলো লুকানো অবস্থায়। KIFF এটি রাখে না। এটি আপনার অ্যাকাউন্টের AI সম্মতি মেনে চলে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una captura de pantalla de la pàgina on treballa un taf, perquè la IA la vegi, amb els camps secrets ocults. KIFF no la guarda. Segueix el consentiment d'IA del teu compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímek obrazovky stránky, na které taf pracuje, aby ji AI viděla, se skrytými tajnými poli. KIFF ho neuchovává. Řídí se souhlasem s AI vašeho účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Screenshot der Seite, auf der ein taf arbeitet, damit die KI sie sieht, mit verborgenen geheimen Feldern. KIFF bewahrt ihn nicht auf. Er folgt der KI-Einwilligung deines Kontos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A screenshot of the page a taf works on, for the AI to see, with secret fields hidden. KIFF doesn't keep it. It follows your account's AI consent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una captura de pantalla de la página en la que trabaja un taf, para que la IA la vea, con los campos secretos ocultos. KIFF no la guarda. Sigue el consentimiento de IA de tu cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekraanipilt lehest, millel taf töötab, et tehisintellekt seda näeks, salajased väljad peidetud. KIFF seda ei hoia. See järgib sinu konto tehisintellekti nõusolekut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une capture d'écran de la page où travaille un taf, pour que l'IA la voie, avec les champs secrets masqués. KIFF ne la conserve pas. Elle suit le consentement IA de votre compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צילום מסך של הדף ש-taf עובד עליו, כדי שה-AI יראה אותו, כשהשדות הסודיים מוסתרים. KIFF לא שומר אותו. זה פועל לפי הסכמת ה-AI של החשבון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "उस पेज का स्क्रीनशॉट जिस पर taf काम करता है, AI के देखने के लिए, गुप्त फ़ील्ड छिपे हुए। KIFF इसे नहीं रखता। यह आपके खाते की AI सहमति के हिसाब से चलता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snimka zaslona stranice na kojoj taf radi, kako bi je umjetna inteligencija vidjela, sa skrivenim tajnim poljima. KIFF je ne čuva. Slijedi privolu za umjetnu inteligenciju vašeg računa."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Képernyőkép arról az oldalról, amelyen egy taf dolgozik, hogy az MI lássa, elrejtett titkos mezőkkel. A KIFF nem őrzi meg. A fiókod MI-hozzájárulását követi."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Էջի սքրինշոթ, որի վրա taf-ն աշխատում է, որպեսզի AI-ն տեսնի, գաղտնի դաշտերը թաքցված։ KIFF-ը այն չի պահում։ Այն հետևում է ձեր հաշվի AI համաձայնությանը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangkapan layar halaman tempat taf bekerja, agar AI dapat melihatnya, dengan kolom rahasia disembunyikan. KIFF tidak menyimpannya. Mengikuti persetujuan AI akun Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno screenshot della pagina su cui lavora un taf, perché l'IA la veda, con i campi segreti nascosti. KIFF non lo conserva. Segue il consenso IA del tuo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafが作業するページのスクリーンショットをAIが見ます。秘密の欄は隠されます。KIFFは保存しません。アカウントのAIへの同意に従います。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "იმ გვერდის ეკრანის სურათი, რომელზეც taf მუშაობს, რომ AI-მ დაინახოს, საიდუმლო ველები დამალულია. KIFF მას არ ინახავს. ის თქვენი ანგარიშის AI თანხმობას მიჰყვება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបថតអេក្រង់នៃទំព័រដែល taf កំពុងធ្វើការ ដើម្បីឱ្យ AI មើលឃើញ ដោយលាក់វាលសម្ងាត់។ KIFF មិនរក្សាទុកវាទេ។ វាធ្វើតាមការយល់ព្រម AI របស់គណនីអ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf가 작업하는 페이지의 스크린샷을 AI가 봅니다. 비밀 필드는 가려집니다. KIFF는 보관하지 않습니다. 계정의 AI 동의를 따릅니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພາບໜ້າຈໍຂອງໜ້າເວັບທີ່ taf ເຮັດວຽກຢູ່, ເພື່ອໃຫ້ AI ເຫັນ, ໂດຍເຊື່ອງຊ່ອງທີ່ເປັນຄວາມລັບ. KIFF ບໍ່ເກັບມັນໄວ້. ມັນເຮັດຕາມຄວາມຍິນຍອມ AI ຂອງບັນຊີທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapio, kuriame dirba taf, ekrano nuotrauka, kad ją matytų dirbtinis intelektas, su paslėptais slaptais laukais. KIFF jos nesaugo. Taikomas jūsų paskyros sutikimas dėl dirbtinio intelekto."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekrānuzņēmums no lapas, kurā strādā taf, lai to redzētu mākslīgais intelekts, ar paslēptiem slepeniem laukiem. KIFF to neglabā. Tas atbilst tava konta piekrišanai mākslīgajam intelektam."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слика од екранот на страницата на која работи taf, за да ја види ВИ, со скриени тајни полиња. KIFF не ја чува. Ја следи согласноста за ВИ на твојата сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-ын ажиллаж буй хуудасны дэлгэцийн зураг, AI-д харуулахын тулд, нууц талбаруудыг нууж. KIFF үүнийг хадгалдаггүй. Энэ нь таны бүртгэлийн AI зөвшөөрлийг дагана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf ले काम गर्ने पेजको स्क्रिनसट, AI ले देखोस् भनेर, गोप्य फिल्ड लुकाएर। KIFF ले यसलाई राख्दैन। यो तपाईंको खाताको AI सहमति अनुसार चल्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een screenshot van de pagina waarop een taf werkt, zodat de AI hem ziet, met geheime velden verborgen. KIFF bewaart het niet. Het volgt de AI-toestemming van je account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zrzut ekranu strony, na której pracuje taf, aby AI ją widziała, z ukrytymi polami poufnymi. KIFF go nie przechowuje. Zależy od zgody na AI Twojego konta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma captura de ecrã da página onde um taf trabalha, para a IA a ver, com os campos secretos ocultos. A KIFF não a guarda. Segue o consentimento de IA da sua conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma captura de tela da página em que um taf trabalha, para a IA ver, com os campos secretos ocultos. O KIFF não a guarda. Segue o consentimento de IA da sua conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O captură de ecran a paginii pe care lucrează un taf, pentru ca IA să o vadă, cu câmpurile secrete ascunse. KIFF nu o păstrează. Urmează consimțământul pentru IA al contului dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snímok obrazovky stránky, na ktorej taf pracuje, aby ju AI videla, so skrytými tajnými poľami. KIFF ho neuchováva. Riadi sa súhlasom s AI vášho účtu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posnetek zaslona strani, na kateri dela taf, da jo UI vidi, s skritimi tajnimi polji. KIFF ga ne hrani. Sledi soglasju za UI vašega računa."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një pamje ekrani e faqes ku punon një taf, që ta shohë IA, me fushat sekrete të fshehura. KIFF nuk e ruan. Ndjek pëlqimin për IA të llogarisë suaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snimak ekrana stranice na kojoj taf radi, da bi ga veštačka inteligencija videla, sa skrivenim tajnim poljima. KIFF ga ne čuva. Prati saglasnost za veštačku inteligenciju vašeg naloga."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าจอของหน้าที่ taf ทำงานอยู่ เพื่อให้ AI เห็น โดยซ่อนช่องที่เป็นความลับ KIFF ไม่เก็บภาพนี้ เป็นไปตามความยินยอมด้าน AI ของบัญชีคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-yň işleýän sahypasynyň emeli aňyň görmegi üçin ekran suraty; gizlin meýdançalar gizlenýär. KIFF ony saklamaýar. Hasabyňyzyň emeli aň razylygyna eýerýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf'ın çalıştığı sayfanın, yapay zekânın görmesi için alınan ekran görüntüsü; gizli alanlar gizlenir. KIFF bunu saklamaz. Hesabınızın yapay zekâ onayına bağlıdır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس صفحے کا اسکرین شاٹ جس پر taf کام کرتا ہے، AI کے دیکھنے کے لیے، خفیہ خانے چھپا کر۔ KIFF اسے نہیں رکھتا۔ یہ آپ کے اکاؤنٹ کی AI رضامندی کے مطابق چلتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh chụp màn hình của trang mà một taf đang làm việc, để AI nhìn thấy, với các ô bí mật được ẩn. KIFF không giữ ảnh này. Theo sự đồng ý về AI của tài khoản bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf 工作中頁面的螢幕截圖，供 AI 查看，並隱藏機密欄位。KIFF 不會保存。依照您帳號的 AI 同意。"
+          }
+        }
+      }
+    },
+    "chrome.look_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الذكاء الاصطناعي يرى الصفحة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süni intellekt səhifəni görür"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ вижда страницата"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI পেজটি দেখে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La IA veu la pàgina"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI vidí stránku"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die KI sieht die Seite"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI sees the page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La IA ve la página"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tehisintellekt näeb lehte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'IA voit la page"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-AI רואה את הדף"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI पेज देखता है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umjetna inteligencija vidi stranicu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az MI látja az oldalt"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-ն տեսնում է էջը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI melihat halaman"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'IA vede la pagina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AIがページを見る"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ხედავს გვერდს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI មើលឃើញទំព័រ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI가 페이지를 봄"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ເຫັນໜ້າເວັບ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirbtinis intelektas mato puslapį"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mākslīgais intelekts redz lapu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ВИ ја гледа страницата"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI хуудсыг хардаг"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ले पेज देख्छ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De AI ziet de pagina"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI widzi stronę"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A IA vê a página"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A IA vê a página"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA vede pagina"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI vidí stránku"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UI vidi stran"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA e sheh faqen"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veštačka inteligencija vidi stranicu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI เห็นหน้าเว็บ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emeli aň sahypany görýär"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ sayfayı görür"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI صفحہ دیکھتا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI nhìn thấy trang"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 會看到頁面"
+          }
+        }
+      }
+    },
     "chrome.name_label": {
       "extractionState": "manual",
       "localizations": {
@@ -186383,6 +186909,532 @@
         }
       }
     },
+    "chrome.pair_record": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احتفظ بصورة لكل خطوة يقوم بها taf في Chrome هذا"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-ın bu Chrome-da atdığı hər addımın şəklini saxlayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пазене на изображение от всяка стъпка, която taf прави в този Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Chrome-এ একটি taf-এর নেওয়া প্রতিটি ধাপের একটি ছবি রাখুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda una imatge de cada pas que fa un taf en aquest Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchovávat obrázek každého kroku, který taf v tomto Chromu udělá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Bild von jedem Schritt behalten, den ein taf in diesem Chrome macht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a picture of each step a taf takes in this Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar una imagen de cada paso que un taf da en este Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoia pilti igast sammust, mille taf selles Chrome'is teeb"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder une image de chaque étape qu'un taf fait dans ce Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשמור תמונה של כל צעד ש-taf עושה ב-Chrome הזה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस Chrome में taf के हर कदम की एक तस्वीर रखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadrži sliku svakog koraka koji taf napravi u ovom Chromeu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kép megőrzése minden lépésről, amelyet egy taf ebben a Chrome-ban tesz"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահել նկար յուրաքանչյուր քայլից, որ taf-ն անում է այս Chrome-ում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan gambar setiap langkah yang diambil taf di Chrome ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva un'immagine di ogni passaggio che un taf fa in questo Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このChromeでtafが行う各ステップの画像を保存する"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეინახე სურათი თითოეული ნაბიჯისა, რომელსაც taf ამ Chrome-ში დგამს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រក្សារូបភាពនៃជំហាននីមួយៗដែល taf ធ្វើក្នុង Chrome នេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Chrome에서 taf가 하는 각 단계의 이미지 보관"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເກັບຮູບຂອງແຕ່ລະຂັ້ນຕອນທີ່ taf ເຮັດໃນ Chrome ນີ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saugoti kiekvieno žingsnio, kurį taf atlieka šiame Chrome, vaizdą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saglabāt attēlu no katra soļa, ko taf veic šajā Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чувај слика од секој чекор што taf го прави во овој Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Chrome дээр taf-ын хийсэн алхам бүрийн зургийг хадгалах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Chrome मा taf ले चाल्ने हरेक कदमको एउटा तस्बिर राख्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een afbeelding bewaren van elke stap die een taf in deze Chrome zet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachowuj obraz każdego kroku, który taf wykona w tym Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar uma imagem de cada passo que um taf dá neste Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar uma imagem de cada etapa que um taf faz neste Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Păstrați o imagine a fiecărui pas pe care un taf îl face în acest Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchovávať obrázok každého kroku, ktorý taf v tomto Chrome urobí"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shrani sliko vsakega koraka, ki ga taf naredi v tem Chromu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruani një imazh të çdo hapi që bën një taf në këtë Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadrži sliku svakog koraka koji taf napravi u ovom Chrome-u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก็บภาพของทุกขั้นตอนที่ taf ทำใน Chrome นี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf-yň bu Chrome-da edýän her ädiminiň suratyny saklaň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir taf'ın bu Chrome'da attığı her adımın görüntüsünü sakla"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Chrome میں taf کے ہر قدم کی ایک تصویر رکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ hình ảnh của từng bước mà một taf thực hiện trong Chrome này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存 taf 在這個 Chrome 中每個步驟的圖片"
+          }
+        }
+      }
+    },
+    "chrome.pair_record_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقطة شاشة واحدة قبيل كل خطوة تنفّذ إجراءً، مع إخفاء حقول كلمة المرور والبطاقة والرمز، ولا لقطة على موقع بنك أو دفع أو أي موقع حساس آخر. يحتفظ KIFF بكل لقطة 30 يومًا. تراها أنت ومسؤولو الحساب في «النشاط» الخاص بالـ taf. لا تُلتقط أبدًا من تصفّحك الخاص. يمكنك إيقافها في أي وقت."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hərəkət edən hər addımdan dərhal əvvəl bir ekran görüntüsü; parol, kart və kod sahələri gizlədilir, bank, ödəniş və ya başqa həssas saytlarda isə heç biri çəkilmir. KIFF hər birini 30 gün saxlayır. Siz və hesabın administratorları onu taf-ın Fəaliyyət bölməsində görürsünüz. Heç vaxt öz baxışınızdan deyil. İstənilən vaxt söndürə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Една екранна снимка точно преди всяка стъпка, която действа, със скрити полета за парола, карта и код, и никоя на сайт на банка, плащания или друг чувствителен сайт. KIFF пази всяка 30 дни. Вие и администраторите на акаунта я виждате в Дейност на taf. Никога от собственото ви сърфиране. Можете да го изключите по всяко време."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যে ধাপ কিছু করে তার ঠিক আগে একটি স্ক্রিনশট, পাসওয়ার্ড, কার্ড ও কোডের ঘর লুকানো অবস্থায়, আর ব্যাংক, পেমেন্ট বা অন্য সংবেদনশীল সাইটে কোনোটিই নয়। KIFF প্রতিটি 30 দিন রাখে। আপনি ও অ্যাকাউন্টের অ্যাডমিনরা এটি taf-এর কার্যকলাপে দেখেন। আপনার নিজের ব্রাউজিংয়ের কখনো নয়। আপনি যেকোনো সময় এটি বন্ধ করতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una captura de pantalla just abans de cada pas que actua, amb els camps de contrasenya, targeta i codi ocults, i cap en un lloc de banc, de pagaments o un altre lloc sensible. KIFF en guarda cadascuna 30 dies. Es veu a l'Activitat del taf, per a tu i per als administradors del compte. Mai de la teva pròpia navegació. La pots desactivar en qualsevol moment."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden snímek obrazovky těsně před každým krokem, který něco dělá, se skrytými poli hesla, karty a kódu, a žádný na webu banky, plateb ani jiném citlivém webu. KIFF každý uchovává 30 dní. Vy a správci účtu ho vidíte v Aktivitě tafu. Nikdy z vašeho vlastního prohlížení. Můžete to kdykoli vypnout."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Screenshot kurz vor jedem Schritt, der etwas tut, mit verborgenen Passwort-, Karten- und Codefeldern und keiner auf einer Bank-, Zahlungs- oder anderen sensiblen Seite. KIFF bewahrt jeden 30 Tage auf. Du und die Admins des Kontos seht ihn in der Aktivität des taf. Nie von deinem eigenen Surfen. Du kannst es jederzeit ausschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One screenshot just before each step that acts, with password, card and code fields hidden, and none on a bank, payment or other sensitive site. KIFF keeps each for 30 days. You and the account's admins see it in the taf's Activity. Never of your own browsing. You can turn it off at any time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una captura de pantalla justo antes de cada paso que actúa, con los campos de contraseña, tarjeta y código ocultos, y ninguna en un sitio de banco, de pagos u otro sitio sensible. KIFF guarda cada una 30 días. Tú y los administradores de la cuenta la ven en la Actividad del taf. Nunca de tu propia navegación. Puedes desactivarlo cuando quieras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üks ekraanipilt vahetult enne iga tegutsevat sammu, parooli-, kaardi- ja koodiväljad peidetud, ja mitte ühtegi panga-, makse- ega muul tundlikul saidil. KIFF hoiab igaüht 30 päeva. Sina ja konto administraatorid näete seda tafi tegevuses. Mitte kunagi sinu enda sirvimisest. Saad selle igal ajal välja lülitada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une capture d'écran juste avant chaque étape qui agit, avec les champs de mot de passe, de carte et de code masqués, et aucune sur un site de banque, de paiement ou un autre site sensible. KIFF conserve chacune 30 jours. Vous et les administrateurs du compte la voyez dans l'Activité du taf. Jamais de votre propre navigation. Vous pouvez la désactiver à tout moment."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צילום מסך אחד ממש לפני כל צעד שמבצע פעולה, כששדות הסיסמה, הכרטיס והקוד מוסתרים, ובלי צילום באתר של בנק, תשלומים או אתר רגיש אחר. KIFF שומר כל צילום 30 יום. הוא מוצג לך ולמנהלי המערכת של החשבון ב'פעילות' של ה-taf. אף פעם לא מהגלישה הפרטית שלך. אפשר לכבות את זה בכל עת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर ऐसे कदम से ठीक पहले एक स्क्रीनशॉट जो कुछ करता है, पासवर्ड, कार्ड और कोड वाले फ़ील्ड छिपे हुए, और किसी बैंक, भुगतान या दूसरी संवेदनशील साइट पर कोई नहीं। KIFF हर एक को 30 दिन रखता है। आप और खाते के एडमिन इसे taf की गतिविधि में देखते हैं। आपकी अपनी ब्राउज़िंग का कभी नहीं। आप इसे कभी भी बंद कर सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna snimka zaslona neposredno prije svakog koraka koji djeluje, sa skrivenim poljima za zaporku, karticu i kod, i nijedna na stranici banke, plaćanja ili drugoj osjetljivoj stranici. KIFF svaku čuva 30 dana. Vi i administratori računa vidite je u Aktivnosti tafa. Nikada od vašeg vlastitog pregledavanja. Možete to isključiti u bilo kojem trenutku."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy képernyőkép közvetlenül minden cselekvő lépés előtt, elrejtett jelszó-, kártya- és kódmezőkkel, és egy sem bank-, fizetési vagy más érzékeny oldalon. A KIFF mindegyiket 30 napig őrzi. Te és a fiók adminjai a taf Tevékenységében látjátok. Soha nem a saját böngészésedről. Bármikor kikapcsolhatod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մեկ սքրինշոթ գործողություն կատարող յուրաքանչյուր քայլից անմիջապես առաջ՝ գաղտնաբառի, քարտի և կոդի դաշտերը թաքցված, և ոչ մեկը բանկի, վճարման կամ այլ զգայուն կայքում։ KIFF-ը յուրաքանչյուրը պահում է 30 օր։ Դուք և հաշվի ադմինիստրատորները այն տեսնում եք taf-ի Գործունեությունում։ Երբեք ձեր սեփական զննարկումից։ Կարող եք այն անջատել ցանկացած պահի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satu tangkapan layar tepat sebelum setiap langkah yang bertindak, dengan kolom kata sandi, kartu, dan kode disembunyikan, dan tidak ada di situs bank, pembayaran, atau situs sensitif lainnya. KIFF menyimpan masing-masing selama 30 hari. Anda dan admin akun melihatnya di Aktivitas taf. Tidak pernah dari penjelajahan Anda sendiri. Anda bisa mematikannya kapan saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno screenshot subito prima di ogni passaggio che agisce, con i campi password, carta e codice nascosti, e nessuno su un sito di banca, di pagamenti o un altro sito sensibile. KIFF conserva ciascuno per 30 giorni. Tu e gli amministratori dell'account lo vedete nell'Attività del taf. Mai della tua navigazione. Puoi disattivarlo in qualsiasi momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作を行う各ステップの直前にスクリーンショットを1枚撮ります。パスワード、カード、コードの欄は隠し、銀行、決済などの機密性の高いサイトでは撮りません。KIFFはそれぞれを30日間保存します。あなたとアカウントの管理者は、tafのアクティビティで見られます。あなた自身の閲覧は撮りません。いつでもオフにできます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ერთი ეკრანის სურათი ყოველი მოქმედი ნაბიჯის წინ, პაროლის, ბარათისა და კოდის ველები დამალულია, და არცერთი ბანკის, გადახდის ან სხვა მგრძნობიარე საიტზე. KIFF თითოეულს 30 დღე ინახავს. თქვენ და ანგარიშის ადმინისტრატორები მას taf-ის აქტივობაში ხედავთ. არასოდეს თქვენი საკუთარი დათვალიერებიდან. შეგიძლიათ ნებისმიერ დროს გამორთოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបថតអេក្រង់មួយ មុនជំហាននីមួយៗដែលធ្វើសកម្មភាព ដោយលាក់វាលពាក្យសម្ងាត់ កាត និងកូដ ហើយគ្មានទេនៅលើគេហទំព័រធនាគារ ការទូទាត់ ឬគេហទំព័ររសើបផ្សេងទៀត។ KIFF រក្សាទុកនីមួយៗ 30 ថ្ងៃ។ អ្នក និងអ្នកគ្រប់គ្រងប្រព័ន្ធរបស់គណនីឃើញវានៅក្នុងសកម្មភាពរបស់ taf។ មិនដែលពីការរុករកផ្ទាល់ខ្លួនរបស់អ្នកទេ។ អ្នកអាចបិទវាបានគ្រប់ពេល។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동작하는 각 단계 직전에 스크린샷을 한 장 찍습니다. 비밀번호, 카드, 코드 필드는 가리고, 은행, 결제 등 민감한 사이트에서는 찍지 않습니다. KIFF는 각 이미지를 30일 동안 보관합니다. 본인과 계정의 관리자가 taf의 활동에서 볼 수 있습니다. 본인의 브라우징은 절대 찍지 않습니다. 언제든지 끌 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພາບໜ້າຈໍໜຶ່ງພາບກ່ອນແຕ່ລະຂັ້ນຕອນທີ່ລົງມືເຮັດ, ໂດຍເຊື່ອງຊ່ອງລະຫັດຜ່ານ, ບັດ ແລະ ລະຫັດ, ແລະ ບໍ່ມີເລີຍໃນເວັບທະນາຄານ, ການຈ່າຍເງິນ ຫຼື ເວັບທີ່ອ່ອນໄຫວອື່ນ. KIFF ເກັບແຕ່ລະພາບໄວ້ 30 ມື້. ທ່ານ ແລະ ຜູ້ດູແລລະບົບຂອງບັນຊີເຫັນມັນໃນກິດຈະກຳຂອງ taf. ບໍ່ເຄີຍຈາກການທ່ອງເວັບຂອງທ່ານເອງ. ທ່ານປິດມັນໄດ້ທຸກເວລາ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viena ekrano nuotrauka prieš pat kiekvieną veiksmą atliekantį žingsnį, su paslėptais slaptažodžio, kortelės ir kodo laukais, ir nė vienos banko, mokėjimų ar kitoje jautrioje svetainėje. KIFF kiekvieną saugo 30 dienų. Jūs ir paskyros administratoriai ją matote taf veikloje. Niekada iš jūsų pačių naršymo. Galite tai išjungti bet kada."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viens ekrānuzņēmums tieši pirms katra soļa, kas veic darbību, ar paslēptiem paroles, kartes un koda laukiem, un neviens bankas, maksājumu vai citā sensitīvā vietnē. KIFF katru glabā 30 dienas. Tā redzama taf aktivitātē tev un konta administratoriem. Nekad no tavas pārlūkošanas. To var izslēgt jebkurā brīdī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Една слика од екранот непосредно пред секој чекор што дејствува, со скриени полиња за лозинка, картичка и код, и ниедна на сајт на банка, плаќања или друг чувствителен сајт. KIFF ја чува секоја 30 дена. Ти и администраторите на сметката ја гледате во Активноста на taf. Никогаш од твоето сопствено прелистување. Можеш да го исклучиш во секое време."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үйлдэл хийх алхам бүрийн яг өмнө нэг дэлгэцийн зураг, нууц үг, карт, кодын талбаруудыг нууж, банк, төлбөр болон бусад эмзэг сайт дээр огт авахгүй. KIFF тус бүрийг 30 хоног хадгална. Та болон бүртгэлийн админууд үүнийг taf-ын Үйл ажиллагаа хэсэгт харна. Таны өөрийн хөтчийн үйлдлээс хэзээ ч авахгүй. Та үүнийг хүссэн үедээ унтрааж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "केही गर्ने हरेक कदमभन्दा ठीक अघि एउटा स्क्रिनसट, पासवर्ड, कार्ड र कोडका फिल्ड लुकाएर, र बैंक, भुक्तानी वा अन्य संवेदनशील साइटमा कुनै पनि होइन। KIFF ले हरेकलाई 30 दिन राख्छ। तपाईं र खाताका एडमिनले यसलाई taf को गतिविधिमा देख्नुहुन्छ। तपाईंको आफ्नै ब्राउजिङको कहिल्यै होइन। तपाईं यसलाई जुनसुकै बेला बन्द गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén screenshot vlak voor elke stap die iets doet, met wachtwoord-, kaart- en codevelden verborgen, en geen op een bank-, betaal- of andere gevoelige site. KIFF bewaart elk 30 dagen. Jij en de beheerders van het account zien het in de Activiteit van het taf. Nooit van je eigen surfen. Je kunt het altijd uitzetten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden zrzut ekranu tuż przed każdym krokiem, który działa, z ukrytymi polami hasła, karty i kodu, i żaden na stronie banku, płatności ani innej wrażliwej stronie. KIFF przechowuje każdy przez 30 dni. Widzą go osoba, która to włączyła, i administratorzy konta, w Aktywności tafa. Nigdy z Twojego własnego przeglądania. Możesz to wyłączyć w każdej chwili."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma captura de ecrã mesmo antes de cada passo que age, com os campos de palavra-passe, cartão e código ocultos, e nenhuma num site de banco, de pagamentos ou outro site sensível. A KIFF guarda cada uma durante 30 dias. Quem a ativou e os administradores da conta veem-na na Atividade do taf. Nunca da sua própria navegação. Pode desativá-la a qualquer momento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma captura de tela logo antes de cada etapa que age, com os campos de senha, cartão e código ocultos, e nenhuma em site de banco, de pagamentos ou outro site sensível. O KIFF guarda cada uma por 30 dias. Você e os administradores da conta a veem na Atividade do taf. Nunca da sua própria navegação. Você pode desativar quando quiser."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O captură de ecran chiar înainte de fiecare pas care acționează, cu câmpurile de parolă, card și cod ascunse, și niciuna pe un site de bancă, de plăți sau alt site sensibil. KIFF o păstrează pe fiecare 30 de zile. Dvs. și administratorii contului o vedeți în Activitatea tafului. Niciodată din propria dvs. navigare. O puteți dezactiva oricând."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden snímok obrazovky tesne pred každým krokom, ktorý niečo robí, so skrytými poľami hesla, karty a kódu, a žiadny na webe banky, platieb ani inom citlivom webe. KIFF každý uchováva 30 dní. Vy a správcovia účtu ho vidíte v Aktivite tafu. Nikdy z vášho vlastného prehliadania. Môžete to kedykoľvek vypnúť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En posnetek zaslona tik pred vsakim korakom, ki kaj naredi, s skritimi polji za geslo, kartico in kodo, in nobenega na spletnem mestu banke, plačil ali drugem občutljivem mestu. KIFF vsakega hrani 30 dni. Vi in skrbniki računa ga vidite v Dejavnosti tafa. Nikoli iz vašega lastnega brskanja. To lahko kadar koli izklopite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një pamje ekrani pak para çdo hapi që vepron, me fushat e fjalëkalimit, kartës dhe kodit të fshehura, dhe asnjë në një sajt banke, pagesash ose sajt tjetër të ndjeshëm. KIFF e ruan secilën 30 ditë. Ju dhe administratorët e llogarisë e shihni në Aktivitetin e tafit. Asnjëherë nga shfletimi juaj. Mund ta çaktivizoni në çdo kohë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedan snimak ekrana neposredno pre svakog koraka koji deluje, sa skrivenim poljima za lozinku, karticu i kod, i nijedan na sajtu banke, plaćanja ili drugom osetljivom sajtu. KIFF svaki čuva 30 dana. Vi i administratori naloga vidite ga u Aktivnosti tafa. Nikada od vašeg sopstvenog pregledanja. Možete to isključiti u bilo kom trenutku."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพหน้าจอหนึ่งภาพก่อนทุกขั้นตอนที่ลงมือทำ โดยซ่อนช่องรหัสผ่าน บัตร และรหัส และไม่มีเลยบนเว็บไซต์ธนาคาร การชำระเงิน หรือเว็บไซต์ที่ละเอียดอ่อนอื่น KIFF เก็บแต่ละภาพไว้ 30 วัน คุณและผู้ดูแลระบบของบัญชีเห็นภาพได้ในกิจกรรมของ taf ไม่เคยเป็นภาพจากการท่องเว็บของคุณเอง คุณปิดได้ทุกเมื่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hereket edýän her ädimden göni öň bir ekran suraty; parol, kart we kod meýdançalary gizlenýär, bank, töleg ýa-da başga duýgur saýtlarda hiç biri alynmaýar. KIFF her birini 30 gün saklaýar. Siz we hasabyň adminleri ony taf-yň Işjeňlik bölüminde görýärsiňiz. Hiç haçan öz gözden geçirişiňizden däl. Islän wagtyňyz öçürip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eylemde bulunan her adımdan hemen önce bir ekran görüntüsü; parola, kart ve kod alanları gizlenmiş olarak, banka, ödeme veya başka hassas sitelerde hiçbiri alınmaz. KIFF her birini 30 gün saklar. Siz ve hesabın yöneticileri onu taf'ın Etkinlik bölümünde görürsünüz. Asla kendi gezinmenizden değil. İstediğiniz zaman kapatabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر اس قدم سے ذرا پہلے ایک اسکرین شاٹ جو کچھ کرتا ہے، پاس ورڈ، کارڈ اور کوڈ کے خانے چھپا کر، اور کسی بینک، ادائیگی یا دوسری حساس سائٹ پر کوئی نہیں۔ KIFF ہر ایک کو 30 دن رکھتا ہے۔ آپ اور اکاؤنٹ کے ایڈمنز اسے taf کی سرگرمی میں دیکھتے ہیں۔ آپ کی اپنی براؤزنگ کا کبھی نہیں۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một ảnh chụp màn hình ngay trước mỗi bước hành động, với các ô mật khẩu, thẻ và mã được ẩn, và không có ảnh nào trên trang ngân hàng, thanh toán hay trang nhạy cảm khác. KIFF giữ mỗi ảnh 30 ngày. Bạn và các quản trị viên của tài khoản xem ảnh trong Hoạt động của taf. Không bao giờ từ việc duyệt web của riêng bạn. Bạn có thể tắt bất cứ lúc nào."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在每個執行動作的步驟前一刻拍一張螢幕截圖，隱藏密碼、卡片和代碼欄位；在銀行、付款或其他敏感網站上一律不拍。KIFF 會將每張保存 30 天。您和帳號的管理員可以在 taf 的活動中看到。絕不拍攝您自己的瀏覽。您可以隨時關閉。"
+          }
+        }
+      }
+    },
     "chrome.pair_scan_body": {
       "extractionState": "manual",
       "localizations": {
@@ -188224,6 +189276,532 @@
         }
       }
     },
+    "chrome.panel_record_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ Chrome هذا بصورة لكل خطوة يقوم بها taf. أوقفها من تطبيق tafs."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Chrome taf-ın atdığı hər addımın şəklini saxlayır. Bunu tafs tətbiqində söndürün."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този Chrome пази изображение от всяка стъпка, която прави taf. Изключете го в приложението tafs."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Chrome একটি taf-এর নেওয়া প্রতিটি ধাপের একটি ছবি রাখে। tafs অ্যাপে এটি বন্ধ করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest Chrome guarda una imatge de cada pas que fa un taf. Desactiva-ho a l'app tafs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Chrome uchovává obrázek každého kroku, který taf udělá. Vypněte to v aplikaci tafs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Chrome behält ein Bild von jedem Schritt, den ein taf macht. Schalte es in der tafs-App aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Chrome keeps a picture of each step a taf takes. Turn it off in the tafs app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Chrome guarda una imagen de cada paso que da un taf. Desactívalo en la app tafs."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Chrome hoiab pilti igast sammust, mille taf teeb. Lülita see välja rakenduses tafs."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Chrome garde une image de chaque étape qu'un taf fait. Désactivez-la dans l'app tafs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Chrome הזה שומר תמונה של כל צעד ש-taf עושה. אפשר לכבות את זה באפליקציית tafs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Chrome taf के हर कदम की एक तस्वीर रखता है। इसे tafs ऐप में बंद करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Chrome čuva sliku svakog koraka koji taf napravi. Isključite to u aplikaciji tafs."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a Chrome képet őriz meg minden lépésről, amelyet egy taf tesz. Kapcsold ki a tafs appban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս Chrome-ը պահում է նկար յուրաքանչյուր քայլից, որ անում է taf-ը։ Անջատեք այն tafs հավելվածում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ini menyimpan gambar setiap langkah yang diambil taf. Matikan di aplikasi tafs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Chrome conserva un'immagine di ogni passaggio che un taf fa. Disattivala nell'app tafs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このChromeはtafが行う各ステップの画像を保存しています。tafsアプリでオフにできます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს Chrome ინახავს სურათს თითოეული ნაბიჯისა, რომელსაც taf დგამს. გამორთეთ ის tafs აპში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome នេះរក្សារូបភាពនៃជំហាននីមួយៗដែល taf ធ្វើ។ បិទវានៅក្នុងកម្មវិធី tafs។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Chrome은 taf가 하는 각 단계의 이미지를 보관합니다. tafs 앱에서 끌 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ນີ້ເກັບຮູບຂອງແຕ່ລະຂັ້ນຕອນທີ່ taf ເຮັດ. ປິດມັນໄດ້ໃນແອັບ tafs."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Chrome saugo kiekvieno žingsnio, kurį atlieka taf, vaizdą. Išjunkite tai programėlėje tafs."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Chrome saglabā attēlu no katra soļa, ko veic taf. Izslēdz to lietotnē tafs."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој Chrome чува слика од секој чекор што го прави taf. Исклучи го тоа во апликацијата tafs."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Chrome taf-ын хийсэн алхам бүрийн зургийг хадгалдаг. tafs апп дээр унтраана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Chrome ले taf ले चाल्ने हरेक कदमको एउटा तस्बिर राख्छ। यसलाई tafs एपमा बन्द गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze Chrome bewaart een afbeelding van elke stap die een taf zet. Zet het uit in de tafs-app."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Chrome zachowuje obraz każdego kroku, który wykona taf. Wyłącz to w aplikacji tafs."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Chrome guarda uma imagem de cada passo que um taf dá. Desative-a na app tafs."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Chrome guarda uma imagem de cada etapa que um taf faz. Desative no app tafs."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Chrome păstrează o imagine a fiecărui pas pe care îl face un taf. Dezactivați-o în aplicația tafs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Chrome uchováva obrázok každého kroku, ktorý taf urobí. Vypnite to v aplikácii tafs."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta Chrome hrani sliko vsakega koraka, ki ga naredi taf. Izklopite to v aplikaciji tafs."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky Chrome ruan një imazh të çdo hapi që bën një taf. Çaktivizojeni në aplikacionin tafs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Chrome čuva sliku svakog koraka koji taf napravi. Isključite to u aplikaciji tafs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome นี้เก็บภาพของทุกขั้นตอนที่ taf ทำ ปิดได้ในแอป tafs"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Chrome taf-yň edýän her ädiminiň suratyny saklaýar. Ony tafs programmasynda öçüriň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Chrome, bir taf'ın attığı her adımın görüntüsünü saklıyor. tafs uygulamasından kapat."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ Chrome، taf کے ہر قدم کی ایک تصویر رکھتا ہے۔ اسے tafs ایپ میں بند کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome này giữ hình ảnh của từng bước mà một taf thực hiện. Tắt nó trong ứng dụng tafs."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個 Chrome 會保存 taf 每個步驟的圖片。可在 tafs App 中關閉。"
+          }
+        }
+      }
+    },
+    "chrome.pictures_admin_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقفة لكل Chrome في هذا الحساب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesabdakı hər Chrome üçün söndürülüb"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изключено за всеки Chrome в този акаунт"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই অ্যাকাউন্টের সব Chrome-এ বন্ধ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivades per a tots els Chrome d'aquest compte"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuto pro každý Chrome v tomto účtu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus für jeden Chrome in diesem Konto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off for every Chrome on this account"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivadas en todos los Chrome de esta cuenta"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Väljas iga selle konto Chrome'i jaoks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivées pour tous les Chrome de ce compte"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כבוי בכל Chrome בחשבון הזה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस खाते के हर Chrome के लिए बंद"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključeno za svaki Chrome na ovom računu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolva a fiók minden Chrome-jában"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անջատված է այս հաշվի բոլոր Chrome-ների համար"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mati untuk setiap Chrome di akun ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivate per ogni Chrome di questo account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのすべてのChromeでオフ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამორთულია ამ ანგარიშის ყველა Chrome-ისთვის"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បិទសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 모든 Chrome에서 꺼짐"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປິດສຳລັບທຸກ Chrome ໃນບັນຊີນີ້"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išjungta visiems šios paskyros Chrome"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izslēgts katram šī konta Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исклучено за секој Chrome на оваа сметка"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бүртгэлийн бүх Chrome дээр унтраалттай"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो खाताका सबै Chrome का लागि बन्द"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit voor elke Chrome in dit account"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłączone dla każdego Chrome na tym koncie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativadas em todos os Chrome desta conta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativadas em todos os Chrome desta conta"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivate pentru fiecare Chrome din acest cont"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnuté pre každý Chrome v tomto účte"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izklopljeno za vsak Chrome v tem računu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joaktive për çdo Chrome në këtë llogari"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključeno za svaki Chrome na ovom nalogu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดสำหรับทุก Chrome ในบัญชีนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hasapdaky her Chrome üçin öçük"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesaptaki her Chrome için kapalı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس اکاؤنٹ کے ہر Chrome کے لیے بند"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt cho mọi Chrome trong tài khoản này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此帳號的所有 Chrome 都已關閉"
+          }
+        }
+      }
+    },
     "chrome.pictures_not_yet": {
       "extractionState": "manual",
       "localizations": {
@@ -189798,6 +191376,1058 @@
           "stringUnit": {
             "state": "translated",
             "value": "tafs 在它自己的 Chrome 設定檔中運作。請只在該設定檔中登入您想讓 taf 使用的網站。"
+          }
+        }
+      }
+    },
+    "chrome.record_admin_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقف أحد المسؤولين صور الخطوات لكل Chrome في هذا الحساب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin bu hesabdakı hər Chrome üçün addım şəkillərini söndürüb."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор изключи изображенията от стъпките за всеки Chrome в този акаунт."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "একজন অ্যাডমিন এই অ্যাকাউন্টের সব Chrome-এর জন্য ধাপের ছবি বন্ধ করেছেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador ha desactivat les imatges dels passos per a tots els Chrome d'aquest compte."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správce vypnul obrázky kroků pro každý Chrome v tomto účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Admin hat Schrittbilder für jeden Chrome in diesem Konto ausgeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An admin turned off step pictures for every Chrome on this account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrador desactivó las imágenes de los pasos en todos los Chrome de esta cuenta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administraator lülitas sammude pildid selle konto kõigi Chrome'ide jaoks välja."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrateur a désactivé les images des étapes pour tous les Chrome de ce compte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של צעדים כובו בכל Chrome בחשבון הזה על ידי מנהל מערכת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक एडमिन ने इस खाते के हर Chrome के लिए कदमों की तस्वीरें बंद कर दी हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike koraka za svaki Chrome na ovom računu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy adminisztrátor kikapcsolta a lépésképeket a fiók minden Chrome-jában."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ադմինիստրատորն անջատել է քայլերի նկարները այս հաշվի բոլոր Chrome-ների համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Admin mematikan gambar langkah untuk setiap Chrome di akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un amministratore ha disattivato le immagini dei passaggi per ogni Chrome di questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者がこのアカウントのすべてのChromeでステップの画像をオフにしました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადმინისტრატორმა გამორთო ნაბიჯების სურათები ამ ანგარიშის ყველა Chrome-ისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកគ្រប់គ្រងប្រព័ន្ធបានបិទរូបភាពជំហានសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자가 이 계정의 모든 Chrome에서 단계 이미지를 껐습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຜູ້ດູແລລະບົບໄດ້ປິດຮູບຂັ້ນຕອນສຳລັບທຸກ Chrome ໃນບັນຊີນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administratorius išjungė žingsnių vaizdus visiems šios paskyros Chrome."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrators izslēdza soļu attēlus katram šī konta Chrome."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Администратор ги исклучи сликите од чекорите за секој Chrome на оваа сметка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Админ энэ бүртгэлийн бүх Chrome дээр алхмын зургийг унтраасан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एडमिनले यो खाताका सबै Chrome का लागि कदमका तस्बिर बन्द गरेका छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een beheerder heeft afbeeldingen van stappen uitgezet voor elke Chrome in dit account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator wyłączył obrazy kroków dla każdego Chrome na tym koncie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens dos passos em todos os Chrome desta conta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um administrador desativou as imagens das etapas em todos os Chrome desta conta."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un administrator a dezactivat imaginile pașilor pentru fiecare Chrome din acest cont."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Správca vypol obrázky krokov pre každý Chrome v tomto účte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrbnik je izklopil slike korakov za vsak Chrome v tem računu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një administrator çaktivizoi imazhet e hapave për çdo Chrome në këtë llogari."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator je isključio slike koraka za svaki Chrome na ovom nalogu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผู้ดูแลระบบปิดภาพของขั้นตอนสำหรับทุก Chrome ในบัญชีนี้แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator bu hasapdaky her Chrome üçin ädim suratlaryny öçürdi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir yönetici bu hesaptaki her Chrome için adım görüntülerini kapattı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایک ایڈمن نے اس اکاؤنٹ کے ہر Chrome کے لیے قدموں کی تصاویر بند کر دی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một quản trị viên đã tắt hình ảnh các bước cho mọi Chrome trong tài khoản này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理員已為此帳號的所有 Chrome 關閉步驟圖片。"
+          }
+        }
+      }
+    },
+    "chrome.record_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحفظ 30 يومًا، فقط في Chrome فعّلها فيه الشخص الذي أقرنه. لا يراها إلا ذلك الشخص والمسؤولون."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 gün saxlanılır, yalnız onu cütləşdirən şəxsin aktiv etdiyi Chrome-da. Yalnız həmin şəxs və administratorlar görür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пазят се 30 дни, само в Chrome, в който ги е включил човекът, който го е сдвоил. Виждат ги само този човек и администраторите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 দিন রাখা হয়, শুধু সেই Chrome-এ যেখানে যিনি এটি পেয়ার করেছেন তিনি এগুলো চালু করেছেন। শুধু তিনি ও অ্যাডমিনরা দেখতে পান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es guarden 30 dies, només en un Chrome on la persona que el va aparellar les va activar. Només les veuen aquesta persona i els administradors."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchovávají se 30 dní, jen v Chromu, kde je zapnul ten, kdo ho spároval. Vidí je jen tento člověk a správci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 Tage aufbewahrt, nur in einem Chrome, in dem die Person, die ihn gekoppelt hat, sie eingeschaltet hat. Nur für diese Person und Admins sichtbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept 30 days, only in a Chrome where the person who paired it turned them on. Seen only by that person and admins."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guardan 30 días, solo en un Chrome donde la persona que lo vinculó las activó. Solo las ven esa persona y los administradores."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoitakse 30 päeva, ainult Chrome'is, kus need lülitas sisse inimene, kes selle sidus. Näevad ainult see inimene ja administraatorid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservées 30 jours, seulement dans un Chrome où la personne qui l'a associé les a activées. Visibles uniquement par cette personne et les administrateurs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נשמרות 30 יום, רק ב-Chrome שבו מי שצימד אותו הפעיל אותן. גלויות רק למי שצימד ולמנהלי המערכת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 दिन रखी जाती हैं, सिर्फ़ उस Chrome में जहाँ उसे पेयर करने वाले व्यक्ति ने इन्हें चालू किया। सिर्फ़ वही व्यक्ति और एडमिन देख सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čuvaju se 30 dana, samo u Chromeu u kojem ih je uključila osoba koja ga je uparila. Vide ih samo ta osoba i administratori."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 napig őrizve, csak abban a Chrome-ban, ahol a párosító személy bekapcsolta. Csak ő és az adminok látják."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահվում են 30 օր, միայն այն Chrome-ում, որտեղ այն զուգակցած անձը դրանք միացրել է։ Տեսանելի են միայն այդ անձին և ադմինիստրատորներին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disimpan 30 hari, hanya di Chrome tempat orang yang memasangkannya menyalakannya. Hanya dilihat oleh orang itu dan admin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservate 30 giorni, solo in un Chrome dove chi l'ha associato le ha attivate. Visibili solo a quella persona e agli amministratori."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30日間保存。ペアリングした人がオンにしたChromeだけで撮られ、その人と管理者だけが見られます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ინახება 30 დღე, მხოლოდ იმ Chrome-ში, სადაც მისმა დამწყვილებელმა ისინი ჩართო. ჩანს მხოლოდ იმ ადამიანისთვის და ადმინისტრატორებისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រក្សាទុក 30 ថ្ងៃ តែក្នុង Chrome ដែលអ្នកផ្គូផ្គងវាបានបើកវាប៉ុណ្ណោះ។ មើលឃើញតែដោយអ្នកនោះ និងអ្នកគ្រប់គ្រងប្រព័ន្ធប៉ុណ្ណោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30일 동안 보관되며, 페어링한 사람이 켠 Chrome에서만 찍힙니다. 그 사람과 관리자만 볼 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເກັບໄວ້ 30 ມື້, ສະເພາະໃນ Chrome ທີ່ຄົນທີ່ຈັບຄູ່ມັນໄດ້ເປີດໄວ້. ເຫັນໄດ້ສະເພາະຄົນນັ້ນ ແລະ ຜູ້ດູແລລະບົບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saugomi 30 dienų, tik tame Chrome, kuriame juos įjungė jį susiejęs asmuo. Mato tik tas asmuo ir administratoriai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glabā 30 dienas, tikai Chrome, kurā tos ieslēdza persona, kas to savienoja pārī. Redz tikai šī persona un administratori."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Се чуваат 30 дена, само во Chrome во кој ги вклучило лицето што го спарило. Ги гледаат само тоа лице и администраторите."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 хоног хадгалагдана, зөвхөн хослуулсан хүн нь асаасан Chrome дээр. Зөвхөн тэр хүн болон админууд харна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 दिन राखिन्छ, त्यही Chrome मा मात्र जहाँ त्यसलाई पेयर गर्ने व्यक्तिले यिनलाई चालु गरेका छन्। त्यो व्यक्ति र एडमिनले मात्र देख्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 dagen bewaard, alleen in een Chrome waar de persoon die hem koppelde ze aanzette. Alleen te zien voor die persoon en beheerders."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przechowywane 30 dni, tylko w Chrome, w którym włączyła je osoba, która go powiązała. Widzą je tylko ta osoba i administratorzy."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardadas 30 dias, só num Chrome em que a pessoa que o associou as ativou. Vistas só por essa pessoa e pelos administradores."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardadas por 30 dias, só em um Chrome em que a pessoa que o vinculou as ativou. Vistas só por essa pessoa e pelos administradores."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Păstrate 30 de zile, doar într-un Chrome în care persoana care l-a asociat le-a activat. Le văd doar acea persoană și administratorii."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uchovávajú sa 30 dní, len v Chrome, kde ich zapol ten, kto ho spároval. Vidí ich len tento človek a správcovia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hranijo se 30 dni, samo v Chromu, v katerem jih je vklopila oseba, ki ga je seznanila. Vidijo jih samo ta oseba in skrbniki."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhen 30 ditë, vetëm në një Chrome ku i aktivizoi personi që e çiftoi. I shohin vetëm ai person dhe administratorët."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čuvaju se 30 dana, samo u Chrome-u u kom ih je uključila osoba koja ga je uparila. Vide ih samo ta osoba i administratori."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เก็บไว้ 30 วัน เฉพาะใน Chrome ที่ผู้จับคู่เปิดใช้ไว้ มีเพียงผู้นั้นและผู้ดูแลระบบที่เห็นได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 gün saklanýar, diňe ony goşalan adamyň açan Chrome-ynda. Diňe şol adam we adminler görýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 gün saklanır, yalnızca onu eşleştiren kişinin açtığı bir Chrome'da. Yalnızca o kişi ve yöneticiler görür."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 دن رکھی جاتی ہیں، صرف اس Chrome میں جہاں اسے جوڑنے والے شخص نے انہیں آن کیا ہو۔ صرف وہی شخص اور ایڈمنز دیکھ سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được giữ 30 ngày, chỉ trong Chrome mà người đã ghép đôi nó bật lên. Chỉ người đó và quản trị viên xem được."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存 30 天，只在配對者已開啟的 Chrome 中拍攝。只有該配對者和管理員看得到。"
+          }
+        }
+      }
+    },
+    "chrome.record_off_confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف صور الخطوات لكل Chrome؟ تُحذف الصور المحفوظة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Addım şəkilləri hər Chrome üçün söndürülsün? Saxlanılanlar silinir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да се изключат ли изображенията от стъпките за всеки Chrome? Запазените се изтриват."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সব Chrome-এর জন্য ধাপের ছবি বন্ধ করবেন? রাখা ছবিগুলো মুছে ফেলা হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vols desactivar les imatges dels passos per a tots els Chrome? Les que es guarden s'eliminen."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnout obrázky kroků pro každý Chrome? Uložené se smažou."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrittbilder für jeden Chrome ausschalten? Die aufbewahrten werden gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off step pictures for every Chrome? The ones kept are deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Desactivar las imágenes de los pasos en todos los Chrome? Las guardadas se eliminan."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kas lülitada sammude pildid iga Chrome'i jaoks välja? Hoitud pildid kustutatakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver les images des étapes pour tous les Chrome ? Celles qui sont conservées sont supprimées."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לכבות תמונות של צעדים בכל Chrome? התמונות השמורות יימחקו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर Chrome के लिए कदमों की तस्वीरें बंद करें? रखी गई तस्वीरें मिटा दी जाती हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključiti slike koraka za svaki Chrome? Sačuvane se brišu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikapcsolod a lépésképeket minden Chrome-ban? A megőrzöttek törlődnek."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անջատե՞լ քայլերի նկարները բոլոր Chrome-ների համար։ Պահված նկարները կջնջվեն։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matikan gambar langkah untuk setiap Chrome? Yang tersimpan dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattivare le immagini dei passaggi per ogni Chrome? Quelle conservate vengono eliminate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのChromeでステップの画像をオフにしますか？保存済みの画像は削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოვრთოთ ნაბიჯების სურათები ყველა Chrome-ისთვის? შენახული სურათები წაიშლება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បិទរូបភាពជំហានសម្រាប់ Chrome ទាំងអស់? រូបភាពដែលបានរក្សាទុកនឹងត្រូវលុប។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 Chrome에서 단계 이미지를 끌까요? 보관된 이미지는 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປິດຮູບຂັ້ນຕອນສຳລັບທຸກ Chrome ບໍ? ຮູບທີ່ເກັບໄວ້ຈະຖືກລຶບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išjungti žingsnių vaizdus visiems Chrome? Išsaugoti bus ištrinti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai izslēgt soļu attēlus katram Chrome? Saglabātie tiks dzēsti."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да се исклучат сликите од чекорите за секој Chrome? Зачуваните се бришат."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүх Chrome дээр алхмын зургийг унтраах уу? Хадгалсан зургууд устгагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबै Chrome का लागि कदमका तस्बिर बन्द गर्ने? राखिएका तस्बिर मेटिन्छन्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van stappen uitzetten voor elke Chrome? De bewaarde worden verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyłączyć obrazy kroków dla każdego Chrome? Zachowane zostaną usunięte."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar as imagens dos passos em todos os Chrome? As guardadas são eliminadas."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar as imagens das etapas em todos os Chrome? As guardadas são excluídas."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dezactivați imaginile pașilor pentru fiecare Chrome? Cele păstrate se șterg."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vypnúť obrázky krokov pre každý Chrome? Uložené sa vymažú."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izklopiti slike korakov za vsak Chrome? Shranjene se izbrišejo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Të çaktivizohen imazhet e hapave për çdo Chrome? Ato të ruajtura fshihen."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isključiti slike koraka za svaki Chrome? Sačuvane se brišu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดภาพของขั้นตอนสำหรับทุก Chrome หรือไม่ ภาพที่เก็บไว้จะถูกลบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ädim suratlary her Chrome üçin öçürilsinmi? Saklananlar pozulýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım görüntüleri her Chrome için kapatılsın mı? Saklananlar silinir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہر Chrome کے لیے قدموں کی تصاویر بند کریں؟ رکھی گئی تصاویر حذف ہو جاتی ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt hình ảnh các bước cho mọi Chrome? Những ảnh đã giữ sẽ bị xóa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要為所有 Chrome 關閉步驟圖片嗎？已保存的圖片會被刪除。"
+          }
+        }
+      }
+    },
+    "chrome.record_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صور الخطوات"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Addım şəkilləri"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изображения от стъпките"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ধাপের ছবি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imatges dels passos"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky kroků"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrittbilder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step pictures"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imágenes de los pasos"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sammude pildid"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images des étapes"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תמונות של צעדים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कदमों की तस्वीरें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike koraka"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lépésképek"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Քայլերի նկարներ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gambar langkah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immagini dei passaggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップの画像"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ნაბიჯების სურათები"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រូបភាពជំហាន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단계 이미지"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮູບຂັ້ນຕອນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žingsnių vaizdai"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soļu attēli"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слики од чекорите"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алхмын зураг"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कदमका तस्बिर"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afbeeldingen van stappen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrazy kroków"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens dos passos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagens das etapas"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagini ale pașilor"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrázky krokov"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike korakov"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imazhet e hapave"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slike koraka"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ภาพของขั้นตอน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ädim suratlary"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım görüntüleri"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قدموں کی تصاویر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hình ảnh các bước"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步驟圖片"
           }
         }
       }

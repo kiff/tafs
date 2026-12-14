@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Sebetde</string>
     <string name="chrome_held_in">%1$s içinde</string>
     <string name="chrome_held_page">Sahypada</string>
+    <string name="chrome_look_help">taf-yň işleýän sahypasynyň emeli aňyň görmegi üçin ekran suraty; gizlin meýdançalar gizlenýär. KIFF ony saklamaýar. Hasabyňyzyň emeli aň razylygyna eýerýär.</string>
+    <string name="chrome_look_title">Emeli aň sahypany görýär</string>
     <string name="chrome_name_label">At</string>
     <string name="chrome_none">Hiç bir Chrome goşalanmandyr.</string>
     <string name="chrome_not_loaded">Chrome-laryňyz okalyp bilinmedi: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Goşalamak başlap bilmedi: %1$s</string>
     <string name="chrome_pair_prompt">%1$s-y tafs-laryňyz bilen goşalaň</string>
     <string name="chrome_pair_proof_failed">Bu kody goşalap biljek Chrome-yňyz döretmedi. Hiç zat goşalanmady.</string>
+    <string name="chrome_pair_record">taf-yň bu Chrome-da edýän her ädiminiň suratyny saklaň</string>
+    <string name="chrome_pair_record_help">Hereket edýän her ädimden göni öň bir ekran suraty; parol, kart we kod meýdançalary gizlenýär, bank, töleg ýa-da başga duýgur saýtlarda hiç biri alynmaýar. KIFF her birini 30 gün saklaýar. Siz we hasabyň adminleri ony taf-yň Işjeňlik bölüminde görýärsiňiz. Hiç haçan öz gözden geçirişiňizden däl. Islän wagtyňyz öçürip bilersiňiz.</string>
     <string name="chrome_pair_scan_body">Chrome-yňyzda tafs gapdal panelini açyň, soňra kamerany onuň koduna tutuň.</string>
     <string name="chrome_pair_scan_title">Chrome-daky kody skanirläň</string>
     <string name="chrome_pair_scanner_off">Kod skaneri açylmady. Onuň ýerine kody ýazyň.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Kody ýaz</string>
     <string name="chrome_paired">%1$s goşalandy.</string>
     <string name="chrome_paired_setup">Chrome-yňyz goşaldy. tafs-laryňyz ol ýerde siziň tassyklan sahypalaryňyzda işläp biler. Chrome-da hiç zady üýtgetmegiňiz gerek däl.</string>
+    <string name="chrome_panel_record_on">Bu Chrome taf-yň edýän her ädiminiň suratyny saklaýar. Ony tafs programmasynda öçüriň.</string>
+    <string name="chrome_pictures_admin_off">Bu hasapdaky her Chrome üçin öçük</string>
     <string name="chrome_pictures_not_yet">tafs-laryňyz Chrome-da heniz surat almaýar.</string>
     <string name="chrome_pictures_off">Sahypalaryň suratlary: ýapyk</string>
     <string name="chrome_pictures_on">Sahypalaryň suratlary: açyk</string>
     <string name="chrome_pictures_stop">Olary saklamak üçin %1$s bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar.</string>
     <string name="chrome_pictures_turn_on">Olary açmak üçin %1$s bölümine geçiň.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň.</string>
+    <string name="chrome_record_admin_off">Administrator bu hasapdaky her Chrome üçin ädim suratlaryny öçürdi.</string>
+    <string name="chrome_record_help">30 gün saklanýar, diňe ony goşalan adamyň açan Chrome-ynda. Diňe şol adam we adminler görýär.</string>
+    <string name="chrome_record_off_confirm">Ädim suratlary her Chrome üçin öçürilsinmi? Saklananlar pozulýar.</string>
+    <string name="chrome_record_title">Ädim suratlary</string>
     <string name="chrome_refused">Bu kody başga Chrome ulandy, şonuň üçin hiç zat goşalanmady. Täzeden başlaň.</string>
     <string name="chrome_release_allow">Bu doldurmaga rugsat beriň</string>
     <string name="chrome_release_never_leaves">Ol hiç haçan Chrome-yňyzdan çykmaýar. tafs ony görmeýär.</string>

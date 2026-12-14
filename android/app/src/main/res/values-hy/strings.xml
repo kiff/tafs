@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Զամբյուղում</string>
     <string name="chrome_held_in">%1$s-ում</string>
     <string name="chrome_held_page">Էջում</string>
+    <string name="chrome_look_help">Էջի սքրինշոթ, որի վրա taf-ն աշխատում է, որպեսզի AI-ն տեսնի, գաղտնի դաշտերը թաքցված։ KIFF-ը այն չի պահում։ Այն հետևում է ձեր հաշվի AI համաձայնությանը։</string>
+    <string name="chrome_look_title">AI-ն տեսնում է էջը</string>
     <string name="chrome_name_label">Անուն</string>
     <string name="chrome_none">Ոչ մի Chrome զուգակցված չէ։</string>
     <string name="chrome_not_loaded">Ձեր Chrome-ները չկարողացան կարդացվել․ %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Զուգակցումը չկարողացավ սկսվել․ %1$s</string>
     <string name="chrome_pair_prompt">Զուգակցեք %1$s-ը ձեր tafs-ի հետ</string>
     <string name="chrome_pair_proof_failed">Այս կոդը չի ստեղծել այնպիսի Chrome, որը կարող եք զուգակցել։ Ոչինչ չզուգակցվեց։</string>
+    <string name="chrome_pair_record">Պահել նկար յուրաքանչյուր քայլից, որ taf-ն անում է այս Chrome-ում</string>
+    <string name="chrome_pair_record_help">Մեկ սքրինշոթ գործողություն կատարող յուրաքանչյուր քայլից անմիջապես առաջ՝ գաղտնաբառի, քարտի և կոդի դաշտերը թաքցված, և ոչ մեկը բանկի, վճարման կամ այլ զգայուն կայքում։ KIFF-ը յուրաքանչյուրը պահում է 30 օր։ Դուք և հաշվի ադմինիստրատորները այն տեսնում եք taf-ի Գործունեությունում։ Երբեք ձեր սեփական զննարկումից։ Կարող եք այն անջատել ցանկացած պահի։</string>
     <string name="chrome_pair_scan_body">Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը, ապա տեսախցիկն ուղղեք նրա կոդին։</string>
     <string name="chrome_pair_scan_title">Սկանավորեք կոդը Chrome-ում</string>
     <string name="chrome_pair_scanner_off">Կոդի սկաները չբացվեց։ Փոխարենը մուտքագրեք կոդը։</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Մուտքագրել կոդը</string>
     <string name="chrome_paired">%1$s-ը զուգակցված է։</string>
     <string name="chrome_paired_setup">Ձեր Chrome-ը զուգակցված է։ Ձեր taf-երը կարող են այնտեղ աշխատել ձեր հաստատած կայքերում։ Chrome-ում ոչինչ փոխելու կարիք չկա։</string>
+    <string name="chrome_panel_record_on">Այս Chrome-ը պահում է նկար յուրաքանչյուր քայլից, որ անում է taf-ը։ Անջատեք այն tafs հավելվածում։</string>
+    <string name="chrome_pictures_admin_off">Անջատված է այս հաշվի բոլոր Chrome-ների համար</string>
     <string name="chrome_pictures_not_yet">Ձեր taf-երը Chrome-ում դեռ նկարներ չեն անում։</string>
     <string name="chrome_pictures_off">Էջերի նկարներ՝ անջատված</string>
     <string name="chrome_pictures_on">Էջերի նկարներ՝ միացված</string>
     <string name="chrome_pictures_stop">Դրանք դադարեցնելու համար հետ վերցրեք ձեր համաձայնությունը այստեղ՝ %1$s։ Դա դադարեցնում է նաև AI-ի ամբողջ օգտագործումը։</string>
     <string name="chrome_pictures_turn_on">Դրանք միացնելու համար անցեք այստեղ՝ %1$s։</string>
     <string name="chrome_profile_note">tafs-ը աշխատում է իր սեփական Chrome պրոֆիլում։ Այնտեղ մուտք գործեք միայն այն կայքեր, որոնք ուզում եք, որ ձեր tafs-ը օգտագործի։</string>
+    <string name="chrome_record_admin_off">Ադմինիստրատորն անջատել է քայլերի նկարները այս հաշվի բոլոր Chrome-ների համար։</string>
+    <string name="chrome_record_help">Պահվում են 30 օր, միայն այն Chrome-ում, որտեղ այն զուգակցած անձը դրանք միացրել է։ Տեսանելի են միայն այդ անձին և ադմինիստրատորներին։</string>
+    <string name="chrome_record_off_confirm">Անջատե՞լ քայլերի նկարները բոլոր Chrome-ների համար։ Պահված նկարները կջնջվեն։</string>
+    <string name="chrome_record_title">Քայլերի նկարներ</string>
     <string name="chrome_refused">Մեկ այլ Chrome օգտագործեց այս կոդը, ուստի ոչինչ չզուգակցվեց։ Սկսեք նորից։</string>
     <string name="chrome_release_allow">Թույլատրել այս լրացումը</string>
     <string name="chrome_release_never_leaves">Այն երբեք չի լքում ձեր Chrome-ը։ tafs-ը այն չի տեսնում։</string>

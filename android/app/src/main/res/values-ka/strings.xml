@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">კალათაში</string>
     <string name="chrome_held_in">აქ: %1$s</string>
     <string name="chrome_held_page">გვერდზე</string>
+    <string name="chrome_look_help">იმ გვერდის ეკრანის სურათი, რომელზეც taf მუშაობს, რომ AI-მ დაინახოს, საიდუმლო ველები დამალულია. KIFF მას არ ინახავს. ის თქვენი ანგარიშის AI თანხმობას მიჰყვება.</string>
+    <string name="chrome_look_title">AI ხედავს გვერდს</string>
     <string name="chrome_name_label">სახელი</string>
     <string name="chrome_none">არც ერთი Chrome არ არის დაწყვილებული.</string>
     <string name="chrome_not_loaded">თქვენი Chrome-ები ვერ წაიკითხა: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">დაწყვილება ვერ დაიწყო: %1$s</string>
     <string name="chrome_pair_prompt">დააწყვილეთ %1$s თქვენს tafs-თან</string>
     <string name="chrome_pair_proof_failed">ეს კოდი არ შექმნილა Chrome-ის მიერ, რომლის დაწყვილებაც შეგიძლიათ. არაფერი დაწყვილებულა.</string>
+    <string name="chrome_pair_record">შეინახე სურათი თითოეული ნაბიჯისა, რომელსაც taf ამ Chrome-ში დგამს</string>
+    <string name="chrome_pair_record_help">ერთი ეკრანის სურათი ყოველი მოქმედი ნაბიჯის წინ, პაროლის, ბარათისა და კოდის ველები დამალულია, და არცერთი ბანკის, გადახდის ან სხვა მგრძნობიარე საიტზე. KIFF თითოეულს 30 დღე ინახავს. თქვენ და ანგარიშის ადმინისტრატორები მას taf-ის აქტივობაში ხედავთ. არასოდეს თქვენი საკუთარი დათვალიერებიდან. შეგიძლიათ ნებისმიერ დროს გამორთოთ.</string>
     <string name="chrome_pair_scan_body">თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი და კამერა მის კოდს მიუშვირეთ.</string>
     <string name="chrome_pair_scan_title">დაასკანერეთ კოდი Chrome-ში</string>
     <string name="chrome_pair_scanner_off">კოდის სკანერი არ გაიხსნა. სანაცვლოდ აკრიფეთ კოდი.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">კოდის აკრეფა</string>
     <string name="chrome_paired">%1$s დაწყვილებულია.</string>
     <string name="chrome_paired_setup">თქვენი Chrome დაწყვილებულია. თქვენს taf-ებს შეუძლიათ იქ იმუშაონ თქვენ მიერ დამტკიცებულ საიტებზე. Chrome-ში არაფრის შეცვლა არ გჭირდებათ.</string>
+    <string name="chrome_panel_record_on">ეს Chrome ინახავს სურათს თითოეული ნაბიჯისა, რომელსაც taf დგამს. გამორთეთ ის tafs აპში.</string>
+    <string name="chrome_pictures_admin_off">გამორთულია ამ ანგარიშის ყველა Chrome-ისთვის</string>
     <string name="chrome_pictures_not_yet">თქვენი taf-ები Chrome-ში ჯერ სურათებს არ იღებენ.</string>
     <string name="chrome_pictures_off">გვერდების სურათები: გამორთულია</string>
     <string name="chrome_pictures_on">გვერდების სურათები: ჩართულია</string>
     <string name="chrome_pictures_stop">მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$s. ეს აჩერებს AI-ის ყველა გამოყენებასაც.</string>
     <string name="chrome_pictures_turn_on">მათ ჩასართავად გადადით აქ: %1$s.</string>
     <string name="chrome_profile_note">tafs მუშაობს საკუთარ Chrome პროფილში. შედით იქ მხოლოდ იმ საიტებზე, რომელთა გამოყენებაც გსურთ თქვენს tafs-ს.</string>
+    <string name="chrome_record_admin_off">ადმინისტრატორმა გამორთო ნაბიჯების სურათები ამ ანგარიშის ყველა Chrome-ისთვის.</string>
+    <string name="chrome_record_help">ინახება 30 დღე, მხოლოდ იმ Chrome-ში, სადაც მისმა დამწყვილებელმა ისინი ჩართო. ჩანს მხოლოდ იმ ადამიანისთვის და ადმინისტრატორებისთვის.</string>
+    <string name="chrome_record_off_confirm">გამოვრთოთ ნაბიჯების სურათები ყველა Chrome-ისთვის? შენახული სურათები წაიშლება.</string>
+    <string name="chrome_record_title">ნაბიჯების სურათები</string>
     <string name="chrome_refused">სხვა Chrome-მა გამოიყენა ეს კოდი, ამიტომ არაფერი დაწყვილდა. დაიწყეთ თავიდან.</string>
     <string name="chrome_release_allow">ამ შევსების დაშვება</string>
     <string name="chrome_release_never_leaves">ის არასოდეს ტოვებს თქვენს Chrome-ს. tafs მას ვერ ხედავს.</string>

@@ -713,6 +713,8 @@
     <string name="chrome_held_basket">Trong giỏ hàng</string>
     <string name="chrome_held_in">Trong %1$s</string>
     <string name="chrome_held_page">Trên trang</string>
+    <string name="chrome_look_help">Ảnh chụp màn hình của trang mà một taf đang làm việc, để AI nhìn thấy, với các ô bí mật được ẩn. KIFF không giữ ảnh này. Theo sự đồng ý về AI của tài khoản bạn.</string>
+    <string name="chrome_look_title">AI nhìn thấy trang</string>
     <string name="chrome_name_label">Tên</string>
     <string name="chrome_none">Chưa có Chrome nào được ghép đôi.</string>
     <string name="chrome_not_loaded">Không thể đọc các Chrome của bạn: %1$s</string>
@@ -731,6 +733,8 @@
     <string name="chrome_pair_not_started">Không thể bắt đầu ghép đôi: %1$s</string>
     <string name="chrome_pair_prompt">Ghép đôi %1$s với tafs của bạn</string>
     <string name="chrome_pair_proof_failed">Mã này không phải do một Chrome bạn có thể ghép đôi tạo ra. Không có gì được ghép đôi.</string>
+    <string name="chrome_pair_record">Giữ hình ảnh của từng bước mà một taf thực hiện trong Chrome này</string>
+    <string name="chrome_pair_record_help">Một ảnh chụp màn hình ngay trước mỗi bước hành động, với các ô mật khẩu, thẻ và mã được ẩn, và không có ảnh nào trên trang ngân hàng, thanh toán hay trang nhạy cảm khác. KIFF giữ mỗi ảnh 30 ngày. Bạn và các quản trị viên của tài khoản xem ảnh trong Hoạt động của taf. Không bao giờ từ việc duyệt web của riêng bạn. Bạn có thể tắt bất cứ lúc nào.</string>
     <string name="chrome_pair_scan_body">Mở bảng bên tafs trong Chrome của bạn, rồi hướng camera vào mã của nó.</string>
     <string name="chrome_pair_scan_title">Quét mã trong Chrome</string>
     <string name="chrome_pair_scanner_off">Trình quét mã không mở được. Hãy nhập mã thay thế.</string>
@@ -738,12 +742,18 @@
     <string name="chrome_pair_type_instead">Nhập mã</string>
     <string name="chrome_paired">%1$s đã được ghép đôi.</string>
     <string name="chrome_paired_setup">Chrome của bạn đã được ghép đôi. Các taf của bạn có thể làm việc ở đó trên những trang bạn phê duyệt. Bạn không cần thay đổi gì trong Chrome.</string>
+    <string name="chrome_panel_record_on">Chrome này giữ hình ảnh của từng bước mà một taf thực hiện. Tắt nó trong ứng dụng tafs.</string>
+    <string name="chrome_pictures_admin_off">Tắt cho mọi Chrome trong tài khoản này</string>
     <string name="chrome_pictures_not_yet">Các taf của bạn chưa chụp hình ảnh trong Chrome.</string>
     <string name="chrome_pictures_off">Hình ảnh trang: tắt</string>
     <string name="chrome_pictures_on">Hình ảnh trang: bật</string>
     <string name="chrome_pictures_stop">Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$s. Việc này cũng dừng mọi việc sử dụng AI.</string>
     <string name="chrome_pictures_turn_on">Để bật chúng, hãy vào %1$s.</string>
     <string name="chrome_profile_note">tafs làm việc trong hồ sơ Chrome riêng của nó. Chỉ đăng nhập ở đó vào các trang bạn muốn tafs của mình dùng.</string>
+    <string name="chrome_record_admin_off">Một quản trị viên đã tắt hình ảnh các bước cho mọi Chrome trong tài khoản này.</string>
+    <string name="chrome_record_help">Được giữ 30 ngày, chỉ trong Chrome mà người đã ghép đôi nó bật lên. Chỉ người đó và quản trị viên xem được.</string>
+    <string name="chrome_record_off_confirm">Tắt hình ảnh các bước cho mọi Chrome? Những ảnh đã giữ sẽ bị xóa.</string>
+    <string name="chrome_record_title">Hình ảnh các bước</string>
     <string name="chrome_refused">Một Chrome khác đã dùng mã này nên chưa có gì được ghép đôi. Hãy bắt đầu lại.</string>
     <string name="chrome_release_allow">Cho phép lần điền này</string>
     <string name="chrome_release_never_leaves">Thông tin này không bao giờ rời khỏi Chrome của bạn. tafs không thấy nó.</string>

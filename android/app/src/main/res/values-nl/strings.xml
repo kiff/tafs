@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">In het winkelmandje</string>
     <string name="chrome_held_in">In %1$s</string>
     <string name="chrome_held_page">Op de pagina</string>
+    <string name="chrome_look_help">Een screenshot van de pagina waarop een taf werkt, zodat de AI hem ziet, met geheime velden verborgen. KIFF bewaart het niet. Het volgt de AI-toestemming van je account.</string>
+    <string name="chrome_look_title">De AI ziet de pagina</string>
     <string name="chrome_name_label">Naam</string>
     <string name="chrome_none">Er is geen Chrome gekoppeld.</string>
     <string name="chrome_not_loaded">Je Chromes konden niet worden gelezen: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Koppelen kon niet beginnen: %1$s</string>
     <string name="chrome_pair_prompt">%1$s aan je tafs koppelen</string>
     <string name="chrome_pair_proof_failed">Deze code komt niet van een Chrome die je kunt koppelen. Er is niets gekoppeld.</string>
+    <string name="chrome_pair_record">Een afbeelding bewaren van elke stap die een taf in deze Chrome zet</string>
+    <string name="chrome_pair_record_help">Eén screenshot vlak voor elke stap die iets doet, met wachtwoord-, kaart- en codevelden verborgen, en geen op een bank-, betaal- of andere gevoelige site. KIFF bewaart elk 30 dagen. Jij en de beheerders van het account zien het in de Activiteit van het taf. Nooit van je eigen surfen. Je kunt het altijd uitzetten.</string>
     <string name="chrome_pair_scan_body">Open het tafs-zijpaneel in je Chrome en richt de camera op de code.</string>
     <string name="chrome_pair_scan_title">Scan de code in Chrome</string>
     <string name="chrome_pair_scanner_off">De codescanner ging niet open. Typ de code in plaats daarvan.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Code typen</string>
     <string name="chrome_paired">%1$s is gekoppeld.</string>
     <string name="chrome_paired_setup">Je Chrome is gekoppeld. Je tafs kunnen daar werken op de sites die je goedkeurt. Je hoeft niets te veranderen in Chrome.</string>
+    <string name="chrome_panel_record_on">Deze Chrome bewaart een afbeelding van elke stap die een taf zet. Zet het uit in de tafs-app.</string>
+    <string name="chrome_pictures_admin_off">Uit voor elke Chrome in dit account</string>
     <string name="chrome_pictures_not_yet">Je tafs maken nog geen afbeeldingen in Chrome.</string>
     <string name="chrome_pictures_off">Afbeeldingen van pagina\'s: uit</string>
     <string name="chrome_pictures_on">Afbeeldingen van pagina\'s: aan</string>
     <string name="chrome_pictures_stop">Om ze te stoppen, trek je je toestemming in via %1$s. Dan stopt ook alle gebruik van de AI.</string>
     <string name="chrome_pictures_turn_on">Om ze aan te zetten, ga je naar %1$s.</string>
     <string name="chrome_profile_note">tafs werkt in een eigen Chrome-profiel. Log daar alleen in bij de sites die je tafs mogen gebruiken.</string>
+    <string name="chrome_record_admin_off">Een beheerder heeft afbeeldingen van stappen uitgezet voor elke Chrome in dit account.</string>
+    <string name="chrome_record_help">30 dagen bewaard, alleen in een Chrome waar de persoon die hem koppelde ze aanzette. Alleen te zien voor die persoon en beheerders.</string>
+    <string name="chrome_record_off_confirm">Afbeeldingen van stappen uitzetten voor elke Chrome? De bewaarde worden verwijderd.</string>
+    <string name="chrome_record_title">Afbeeldingen van stappen</string>
     <string name="chrome_refused">Een andere Chrome gebruikte deze code, dus er is niets gekoppeld. Begin opnieuw.</string>
     <string name="chrome_release_allow">Deze invulling toestaan</string>
     <string name="chrome_release_never_leaves">Het verlaat je Chrome nooit. tafs ziet het niet.</string>

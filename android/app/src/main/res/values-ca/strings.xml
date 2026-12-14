@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">A la cistella</string>
     <string name="chrome_held_in">A %1$s</string>
     <string name="chrome_held_page">A la pàgina</string>
+    <string name="chrome_look_help">Una captura de pantalla de la pàgina on treballa un taf, perquè la IA la vegi, amb els camps secrets ocults. KIFF no la guarda. Segueix el consentiment d\'IA del teu compte.</string>
+    <string name="chrome_look_title">La IA veu la pàgina</string>
     <string name="chrome_name_label">Nom</string>
     <string name="chrome_none">No hi ha cap Chrome aparellat.</string>
     <string name="chrome_not_loaded">No s\'han pogut llegir els teus Chrome: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">No s\'ha pogut començar la aparellament: %1$s</string>
     <string name="chrome_pair_prompt">Aparella %1$s amb el teu tafs</string>
     <string name="chrome_pair_proof_failed">Aquest codi no l\'ha creat un Chrome que puguis aparellar. No s\'ha aparellat res.</string>
+    <string name="chrome_pair_record">Guarda una imatge de cada pas que fa un taf en aquest Chrome</string>
+    <string name="chrome_pair_record_help">Una captura de pantalla just abans de cada pas que actua, amb els camps de contrasenya, targeta i codi ocults, i cap en un lloc de banc, de pagaments o un altre lloc sensible. KIFF en guarda cadascuna 30 dies. Es veu a l\'Activitat del taf, per a tu i per als administradors del compte. Mai de la teva pròpia navegació. La pots desactivar en qualsevol moment.</string>
     <string name="chrome_pair_scan_body">Obre el tauler lateral de tafs al teu Chrome i apunta la càmera al seu codi.</string>
     <string name="chrome_pair_scan_title">Escaneja el codi a Chrome</string>
     <string name="chrome_pair_scanner_off">L\'escàner de codis no s\'ha obert. Escriu el codi.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Escriu el codi</string>
     <string name="chrome_paired">%1$s està aparellat.</string>
     <string name="chrome_paired_setup">El teu Chrome està aparellat. Els teus taf hi poden treballar als llocs que aprovis. No cal que canviïs res a Chrome.</string>
+    <string name="chrome_panel_record_on">Aquest Chrome guarda una imatge de cada pas que fa un taf. Desactiva-ho a l\'app tafs.</string>
+    <string name="chrome_pictures_admin_off">Desactivades per a tots els Chrome d\'aquest compte</string>
     <string name="chrome_pictures_not_yet">Els teus taf encara no fan imatges a Chrome.</string>
     <string name="chrome_pictures_off">Imatges de les pàgines: desactivades</string>
     <string name="chrome_pictures_on">Imatges de les pàgines: activades</string>
     <string name="chrome_pictures_stop">Per aturar-les, retira el teu consentiment a %1$s. Això també atura tot l\'ús de la IA.</string>
     <string name="chrome_pictures_turn_on">Per activar-les, aneu a %1$s.</string>
     <string name="chrome_profile_note">tafs treballa en el seu propi perfil de Chrome. Inicia-hi la sessió només als llocs que vulguis que utilitzin els teus taf.</string>
+    <string name="chrome_record_admin_off">Un administrador ha desactivat les imatges dels passos per a tots els Chrome d\'aquest compte.</string>
+    <string name="chrome_record_help">Es guarden 30 dies, només en un Chrome on la persona que el va aparellar les va activar. Només les veuen aquesta persona i els administradors.</string>
+    <string name="chrome_record_off_confirm">Vols desactivar les imatges dels passos per a tots els Chrome? Les que es guarden s\'eliminen.</string>
+    <string name="chrome_record_title">Imatges dels passos</string>
     <string name="chrome_refused">Un altre Chrome ha utilitzat aquest codi, així que no s\'ha aparellat res. Torna a començar.</string>
     <string name="chrome_release_allow">Permet aquest emplenament</string>
     <string name="chrome_release_never_leaves">Mai no surt del teu Chrome. tafs no el veu.</string>

@@ -779,6 +779,8 @@
     <string name="chrome_held_basket">U korpi</string>
     <string name="chrome_held_in">U: %1$s</string>
     <string name="chrome_held_page">Na stranici</string>
+    <string name="chrome_look_help">Snimak ekrana stranice na kojoj taf radi, da bi ga veštačka inteligencija videla, sa skrivenim tajnim poljima. KIFF ga ne čuva. Prati saglasnost za veštačku inteligenciju vašeg naloga.</string>
+    <string name="chrome_look_title">Veštačka inteligencija vidi stranicu</string>
     <string name="chrome_name_label">Ime</string>
     <string name="chrome_none">Nijedan Chrome nije uparen.</string>
     <string name="chrome_not_loaded">Vaši Chrome-ovi nisu mogli da se pročitaju: %1$s</string>
@@ -797,6 +799,8 @@
     <string name="chrome_pair_not_started">Uparivanje nije moglo da počne: %1$s</string>
     <string name="chrome_pair_prompt">Uparite %1$s sa svojim tafsom</string>
     <string name="chrome_pair_proof_failed">Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.</string>
+    <string name="chrome_pair_record">Zadrži sliku svakog koraka koji taf napravi u ovom Chrome-u</string>
+    <string name="chrome_pair_record_help">Jedan snimak ekrana neposredno pre svakog koraka koji deluje, sa skrivenim poljima za lozinku, karticu i kod, i nijedan na sajtu banke, plaćanja ili drugom osetljivom sajtu. KIFF svaki čuva 30 dana. Vi i administratori naloga vidite ga u Aktivnosti tafa. Nikada od vašeg sopstvenog pregledanja. Možete to isključiti u bilo kom trenutku.</string>
     <string name="chrome_pair_scan_body">U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu.</string>
     <string name="chrome_pair_scan_title">Skenirajte kod u Chrome-u</string>
     <string name="chrome_pair_scanner_off">Čitač kodova se nije otvorio. Umesto toga unesite kod.</string>
@@ -804,12 +808,18 @@
     <string name="chrome_pair_type_instead">Unesi kod</string>
     <string name="chrome_paired">%1$s je uparen.</string>
     <string name="chrome_paired_setup">Vaš Chrome je uparen. Vaši tafovi tamo mogu da rade na sajtovima koje odobrite. U Chrome-u ne morate ništa da menjate.</string>
+    <string name="chrome_panel_record_on">Ovaj Chrome čuva sliku svakog koraka koji taf napravi. Isključite to u aplikaciji tafs.</string>
+    <string name="chrome_pictures_admin_off">Isključeno za svaki Chrome na ovom nalogu</string>
     <string name="chrome_pictures_not_yet">Vaši tafovi u Chrome-u još ne prave slike.</string>
     <string name="chrome_pictures_off">Slike stranica: isključeno</string>
     <string name="chrome_pictures_on">Slike stranica: uključeno</string>
     <string name="chrome_pictures_stop">Da biste ih zaustavili, povucite saglasnost u %1$s. Time se zaustavlja i svaka upotreba VI.</string>
     <string name="chrome_pictures_turn_on">Da biste ih uključili, idite na %1$s.</string>
     <string name="chrome_profile_note">tafs radi u svom Chrome profilu. Prijavite se tamo samo na sajtove koje želite da koristi vaš tafs.</string>
+    <string name="chrome_record_admin_off">Administrator je isključio slike koraka za svaki Chrome na ovom nalogu.</string>
+    <string name="chrome_record_help">Čuvaju se 30 dana, samo u Chrome-u u kom ih je uključila osoba koja ga je uparila. Vide ih samo ta osoba i administratori.</string>
+    <string name="chrome_record_off_confirm">Isključiti slike koraka za svaki Chrome? Sačuvane se brišu.</string>
+    <string name="chrome_record_title">Slike koraka</string>
     <string name="chrome_refused">Drugi Chrome je upotrebio ovaj kôd, pa ništa nije upareno. Počnite ponovo.</string>
     <string name="chrome_release_allow">Dozvoli ovo popunjavanje</string>
     <string name="chrome_release_never_leaves">Nikad ne napušta vaš Chrome. tafs je ne vidi.</string>

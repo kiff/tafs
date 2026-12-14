@@ -812,6 +812,8 @@
     <string name="chrome_held_basket">Krepšelyje</string>
     <string name="chrome_held_in">Naršyklėje: %1$s</string>
     <string name="chrome_held_page">Puslapyje</string>
+    <string name="chrome_look_help">Puslapio, kuriame dirba taf, ekrano nuotrauka, kad ją matytų dirbtinis intelektas, su paslėptais slaptais laukais. KIFF jos nesaugo. Taikomas jūsų paskyros sutikimas dėl dirbtinio intelekto.</string>
+    <string name="chrome_look_title">Dirbtinis intelektas mato puslapį</string>
     <string name="chrome_name_label">Pavadinimas</string>
     <string name="chrome_none">Nesusieta jokia Chrome naršyklė.</string>
     <string name="chrome_not_loaded">Nepavyko nuskaityti jūsų Chrome naršyklių: %1$s</string>
@@ -830,6 +832,8 @@
     <string name="chrome_pair_not_started">Nepavyko pradėti susiejimo: %1$s</string>
     <string name="chrome_pair_prompt">Susieti %1$s su jūsų taf</string>
     <string name="chrome_pair_proof_failed">Šio kodo nesukūrė „Chrome“, kurį galite susieti. Niekas nesusieta.</string>
+    <string name="chrome_pair_record">Saugoti kiekvieno žingsnio, kurį taf atlieka šiame Chrome, vaizdą</string>
+    <string name="chrome_pair_record_help">Viena ekrano nuotrauka prieš pat kiekvieną veiksmą atliekantį žingsnį, su paslėptais slaptažodžio, kortelės ir kodo laukais, ir nė vienos banko, mokėjimų ar kitoje jautrioje svetainėje. KIFF kiekvieną saugo 30 dienų. Jūs ir paskyros administratoriai ją matote taf veikloje. Niekada iš jūsų pačių naršymo. Galite tai išjungti bet kada.</string>
     <string name="chrome_pair_scan_body">Savo „Chrome“ atidarykite „tafs“ šoninį skydelį ir nukreipkite kamerą į jo kodą.</string>
     <string name="chrome_pair_scan_title">Nuskaitykite kodą „Chrome“</string>
     <string name="chrome_pair_scanner_off">Kodų skaitytuvas neatsidarė. Įveskite kodą.</string>
@@ -837,12 +841,18 @@
     <string name="chrome_pair_type_instead">Įvesti kodą</string>
     <string name="chrome_paired">%1$s susieta.</string>
     <string name="chrome_paired_setup">Jūsų „Chrome“ susietas. Jūsų tafs gali ten dirbti jūsų patvirtintose svetainėse. „Chrome“ nieko keisti nereikia.</string>
+    <string name="chrome_panel_record_on">Šis Chrome saugo kiekvieno žingsnio, kurį atlieka taf, vaizdą. Išjunkite tai programėlėje tafs.</string>
+    <string name="chrome_pictures_admin_off">Išjungta visiems šios paskyros Chrome</string>
     <string name="chrome_pictures_not_yet">Jūsų tafs dar nedaro vaizdų „Chrome“.</string>
     <string name="chrome_pictures_off">Puslapių vaizdai: išjungti</string>
     <string name="chrome_pictures_on">Puslapių vaizdai: įjungti</string>
     <string name="chrome_pictures_stop">Kad juos sustabdytumėte, atšaukite sutikimą: %1$s. Tai sustabdo ir bet kokį DI naudojimą.</string>
     <string name="chrome_pictures_turn_on">Kad juos įjungtumėte, eikite į %1$s.</string>
     <string name="chrome_profile_note">tafs veikia savo Chrome profilyje. Ten prisijunkite tik prie svetainių, kurias norite, kad naudotų jūsų taf.</string>
+    <string name="chrome_record_admin_off">Administratorius išjungė žingsnių vaizdus visiems šios paskyros Chrome.</string>
+    <string name="chrome_record_help">Saugomi 30 dienų, tik tame Chrome, kuriame juos įjungė jį susiejęs asmuo. Mato tik tas asmuo ir administratoriai.</string>
+    <string name="chrome_record_off_confirm">Išjungti žingsnių vaizdus visiems Chrome? Išsaugoti bus ištrinti.</string>
+    <string name="chrome_record_title">Žingsnių vaizdai</string>
     <string name="chrome_refused">Šį kodą panaudojo kita Chrome naršyklė, todėl niekas nesusieta. Pradėkite iš naujo.</string>
     <string name="chrome_release_allow">Leisti šį įrašymą</string>
     <string name="chrome_release_never_leaves">Jie niekada nepalieka jūsų Chrome. tafs jų nemato.</string>

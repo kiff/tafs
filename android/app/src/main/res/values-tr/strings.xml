@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Sepette</string>
     <string name="chrome_held_in">Şurada: %1$s</string>
     <string name="chrome_held_page">Sayfada</string>
+    <string name="chrome_look_help">Bir taf\'ın çalıştığı sayfanın, yapay zekânın görmesi için alınan ekran görüntüsü; gizli alanlar gizlenir. KIFF bunu saklamaz. Hesabınızın yapay zekâ onayına bağlıdır.</string>
+    <string name="chrome_look_title">Yapay zekâ sayfayı görür</string>
     <string name="chrome_name_label">Ad</string>
     <string name="chrome_none">Eşleştirilmiş bir Chrome yok.</string>
     <string name="chrome_not_loaded">Chrome\'larınız okunamadı: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Eşleştirme başlatılamadı: %1$s</string>
     <string name="chrome_pair_prompt">%1$s adlı tarayıcıyı tafs\'larınızla eşleştirin</string>
     <string name="chrome_pair_proof_failed">Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi.</string>
+    <string name="chrome_pair_record">Bir taf\'ın bu Chrome\'da attığı her adımın görüntüsünü sakla</string>
+    <string name="chrome_pair_record_help">Eylemde bulunan her adımdan hemen önce bir ekran görüntüsü; parola, kart ve kod alanları gizlenmiş olarak, banka, ödeme veya başka hassas sitelerde hiçbiri alınmaz. KIFF her birini 30 gün saklar. Siz ve hesabın yöneticileri onu taf\'ın Etkinlik bölümünde görürsünüz. Asla kendi gezinmenizden değil. İstediğiniz zaman kapatabilirsiniz.</string>
     <string name="chrome_pair_scan_body">Chrome\'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun.</string>
     <string name="chrome_pair_scan_title">Chrome\'daki kodu tarayın</string>
     <string name="chrome_pair_scanner_off">Kod tarayıcı açılmadı. Bunun yerine kodu yazın.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Kodu yaz</string>
     <string name="chrome_paired">%1$s eşleştirildi.</string>
     <string name="chrome_paired_setup">Chrome\'unuz eşleştirildi. tafs\'larınız orada onayladığınız sitelerde çalışabilir. Chrome\'da hiçbir şeyi değiştirmeniz gerekmez.</string>
+    <string name="chrome_panel_record_on">Bu Chrome, bir taf\'ın attığı her adımın görüntüsünü saklıyor. tafs uygulamasından kapat.</string>
+    <string name="chrome_pictures_admin_off">Bu hesaptaki her Chrome için kapalı</string>
     <string name="chrome_pictures_not_yet">tafs\'larınız henüz Chrome\'da görüntü almıyor.</string>
     <string name="chrome_pictures_off">Sayfa görüntüleri: kapalı</string>
     <string name="chrome_pictures_on">Sayfa görüntüleri: açık</string>
     <string name="chrome_pictures_stop">Durdurmak için %1$s bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur.</string>
     <string name="chrome_pictures_turn_on">Açmak için %1$s bölümüne gidin.</string>
     <string name="chrome_profile_note">tafs kendi Chrome profilinde çalışır. Orada yalnızca tafs\'larınızın kullanmasını istediğiniz sitelerde oturum açın.</string>
+    <string name="chrome_record_admin_off">Bir yönetici bu hesaptaki her Chrome için adım görüntülerini kapattı.</string>
+    <string name="chrome_record_help">30 gün saklanır, yalnızca onu eşleştiren kişinin açtığı bir Chrome\'da. Yalnızca o kişi ve yöneticiler görür.</string>
+    <string name="chrome_record_off_confirm">Adım görüntüleri her Chrome için kapatılsın mı? Saklananlar silinir.</string>
+    <string name="chrome_record_title">Adım görüntüleri</string>
     <string name="chrome_refused">Bu kodu başka bir Chrome kullandı, bu yüzden hiçbir şey eşleştirilmedi. Baştan başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya izin ver</string>
     <string name="chrome_release_never_leaves">Chrome\'unuzdan hiç çıkmaz. tafs onu görmez.</string>

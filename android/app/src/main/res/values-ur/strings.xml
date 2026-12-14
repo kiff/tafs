@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">ٹوکری میں</string>
     <string name="chrome_held_in">%1$s میں</string>
     <string name="chrome_held_page">صفحے پر</string>
+    <string name="chrome_look_help">اس صفحے کا اسکرین شاٹ جس پر taf کام کرتا ہے، AI کے دیکھنے کے لیے، خفیہ خانے چھپا کر۔ KIFF اسے نہیں رکھتا۔ یہ آپ کے اکاؤنٹ کی AI رضامندی کے مطابق چلتا ہے۔</string>
+    <string name="chrome_look_title">AI صفحہ دیکھتا ہے</string>
     <string name="chrome_name_label">نام</string>
     <string name="chrome_none">کوئی Chrome جوڑا نہیں گیا۔</string>
     <string name="chrome_not_loaded">آپ کے Chrome پڑھے نہیں جا سکے: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">جوڑنا شروع نہیں ہو سکا: %1$s</string>
     <string name="chrome_pair_prompt">%1$s کو اپنے tafs سے جوڑیں</string>
     <string name="chrome_pair_proof_failed">یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔</string>
+    <string name="chrome_pair_record">اس Chrome میں taf کے ہر قدم کی ایک تصویر رکھیں</string>
+    <string name="chrome_pair_record_help">ہر اس قدم سے ذرا پہلے ایک اسکرین شاٹ جو کچھ کرتا ہے، پاس ورڈ، کارڈ اور کوڈ کے خانے چھپا کر، اور کسی بینک، ادائیگی یا دوسری حساس سائٹ پر کوئی نہیں۔ KIFF ہر ایک کو 30 دن رکھتا ہے۔ آپ اور اکاؤنٹ کے ایڈمنز اسے taf کی سرگرمی میں دیکھتے ہیں۔ آپ کی اپنی براؤزنگ کا کبھی نہیں۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔</string>
     <string name="chrome_pair_scan_body">اپنے Chrome میں tafs کا سائیڈ پینل کھولیں، پھر کیمرا اس کے کوڈ کی طرف کریں۔</string>
     <string name="chrome_pair_scan_title">Chrome میں دکھا کوڈ اسکین کریں</string>
     <string name="chrome_pair_scanner_off">کوڈ اسکینر نہیں کھلا۔ اس کے بجائے کوڈ ٹائپ کریں۔</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">اس کی بجائے کوڈ لکھیں</string>
     <string name="chrome_paired">%1$s جڑ گیا ہے۔</string>
     <string name="chrome_paired_setup">آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جنہیں آپ منظور کریں۔ آپ کو Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔</string>
+    <string name="chrome_panel_record_on">یہ Chrome، taf کے ہر قدم کی ایک تصویر رکھتا ہے۔ اسے tafs ایپ میں بند کریں۔</string>
+    <string name="chrome_pictures_admin_off">اس اکاؤنٹ کے ہر Chrome کے لیے بند</string>
     <string name="chrome_pictures_not_yet">آپ کے tafs ابھی Chrome میں تصاویر نہیں لیتے۔</string>
     <string name="chrome_pictures_off">صفحات کی تصاویر: آف</string>
     <string name="chrome_pictures_on">صفحات کی تصاویر: آن</string>
     <string name="chrome_pictures_stop">انہیں روکنے کے لیے %1$s میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔</string>
     <string name="chrome_pictures_turn_on">انہیں آن کرنے کے لیے %1$s پر جائیں۔</string>
     <string name="chrome_profile_note">tafs اپنے ہی Chrome پروفائل میں کام کرتا ہے۔ وہاں صرف ان سائٹس پر سائن اِن کریں جو آپ چاہتے ہیں کہ آپ کے tafs استعمال کریں۔</string>
+    <string name="chrome_record_admin_off">ایک ایڈمن نے اس اکاؤنٹ کے ہر Chrome کے لیے قدموں کی تصاویر بند کر دی ہیں۔</string>
+    <string name="chrome_record_help">30 دن رکھی جاتی ہیں، صرف اس Chrome میں جہاں اسے جوڑنے والے شخص نے انہیں آن کیا ہو۔ صرف وہی شخص اور ایڈمنز دیکھ سکتے ہیں۔</string>
+    <string name="chrome_record_off_confirm">ہر Chrome کے لیے قدموں کی تصاویر بند کریں؟ رکھی گئی تصاویر حذف ہو جاتی ہیں۔</string>
+    <string name="chrome_record_title">قدموں کی تصاویر</string>
     <string name="chrome_refused">کسی اور Chrome نے یہ کوڈ استعمال کیا، اس لیے کچھ نہیں جوڑا گیا۔ دوبارہ شروع کریں۔</string>
     <string name="chrome_release_allow">اسے بھرنے کی اجازت دیں</string>
     <string name="chrome_release_never_leaves">یہ کبھی آپ کے Chrome سے باہر نہیں جاتا۔ tafs اسے نہیں دیکھتا۔</string>

@@ -878,6 +878,8 @@
     <string name="chrome_held_basket">في السلة</string>
     <string name="chrome_held_in">في %1$s</string>
     <string name="chrome_held_page">في الصفحة</string>
+    <string name="chrome_look_help">لقطة شاشة للصفحة التي يعمل عليها taf، ليراها الذكاء الاصطناعي، مع إخفاء الحقول السرية. لا يحتفظ بها KIFF. تتبع موافقة حسابك على الذكاء الاصطناعي.</string>
+    <string name="chrome_look_title">الذكاء الاصطناعي يرى الصفحة</string>
     <string name="chrome_name_label">الاسم</string>
     <string name="chrome_none">لا يوجد Chrome مقترن.</string>
     <string name="chrome_not_loaded">تعذّرت قراءة متصفحات Chrome لديك: %1$s</string>
@@ -896,6 +898,8 @@
     <string name="chrome_pair_not_started">تعذّر بدء الإقران: %1$s</string>
     <string name="chrome_pair_prompt">إقران %1$s مع tafs لديك</string>
     <string name="chrome_pair_proof_failed">لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء.</string>
+    <string name="chrome_pair_record">احتفظ بصورة لكل خطوة يقوم بها taf في Chrome هذا</string>
+    <string name="chrome_pair_record_help">لقطة شاشة واحدة قبيل كل خطوة تنفّذ إجراءً، مع إخفاء حقول كلمة المرور والبطاقة والرمز، ولا لقطة على موقع بنك أو دفع أو أي موقع حساس آخر. يحتفظ KIFF بكل لقطة 30 يومًا. تراها أنت ومسؤولو الحساب في «النشاط» الخاص بالـ taf. لا تُلتقط أبدًا من تصفّحك الخاص. يمكنك إيقافها في أي وقت.</string>
     <string name="chrome_pair_scan_body">افتح لوحة tafs الجانبية في Chrome، ثم وجّه الكاميرا إلى رمزها.</string>
     <string name="chrome_pair_scan_title">امسح الرمز في Chrome</string>
     <string name="chrome_pair_scanner_off">لم يُفتح ماسح الرموز. اكتب الرمز بدلًا من ذلك.</string>
@@ -903,12 +907,18 @@
     <string name="chrome_pair_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="chrome_paired">تم إقران %1$s.</string>
     <string name="chrome_paired_setup">تم إقران Chrome الخاص بك. تستطيع tafs الخاصة بك العمل هناك على المواقع التي توافق عليها. لا تحتاج إلى تغيير أي شيء في Chrome.</string>
+    <string name="chrome_panel_record_on">يحتفظ Chrome هذا بصورة لكل خطوة يقوم بها taf. أوقفها من تطبيق tafs.</string>
+    <string name="chrome_pictures_admin_off">متوقفة لكل Chrome في هذا الحساب</string>
     <string name="chrome_pictures_not_yet">لا تلتقط tafs الخاصة بك صورًا في Chrome بعد.</string>
     <string name="chrome_pictures_off">صور الصفحات: متوقفة</string>
     <string name="chrome_pictures_on">صور الصفحات: مفعّلة</string>
     <string name="chrome_pictures_stop">لإيقافها، اسحب موافقتك في %1$s. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي.</string>
     <string name="chrome_pictures_turn_on">لتفعيلها، انتقل إلى %1$s.</string>
     <string name="chrome_profile_note">يعمل tafs في ملف Chrome خاص به. سجّل الدخول هناك فقط إلى المواقع التي تريد أن تستخدمها tafs لديك.</string>
+    <string name="chrome_record_admin_off">أوقف أحد المسؤولين صور الخطوات لكل Chrome في هذا الحساب.</string>
+    <string name="chrome_record_help">تُحفظ 30 يومًا، فقط في Chrome فعّلها فيه الشخص الذي أقرنه. لا يراها إلا ذلك الشخص والمسؤولون.</string>
+    <string name="chrome_record_off_confirm">إيقاف صور الخطوات لكل Chrome؟ تُحذف الصور المحفوظة.</string>
+    <string name="chrome_record_title">صور الخطوات</string>
     <string name="chrome_refused">استخدم Chrome آخر هذا الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
     <string name="chrome_release_allow">السماح بهذا الملء</string>
     <string name="chrome_release_never_leaves">لا تغادر Chrome الخاص بك أبدًا. لا يراها tafs.</string>

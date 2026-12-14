@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">In the basket</string>
     <string name="chrome_held_in">In %1$s</string>
     <string name="chrome_held_page">On the page</string>
+    <string name="chrome_look_help">A screenshot of the page a taf works on, for the AI to see, with secret fields hidden. KIFF doesn\'t keep it. It follows your account\'s AI consent.</string>
+    <string name="chrome_look_title">The AI sees the page</string>
     <string name="chrome_name_label">Name</string>
     <string name="chrome_none">No Chrome is paired.</string>
     <string name="chrome_not_loaded">Your Chromes couldn\'t be read: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Pairing couldn\'t start: %1$s</string>
     <string name="chrome_pair_prompt">Pair %1$s with your tafs</string>
     <string name="chrome_pair_proof_failed">This code wasn\'t made by a Chrome you can pair. Nothing was paired.</string>
+    <string name="chrome_pair_record">Keep a picture of each step a taf takes in this Chrome</string>
+    <string name="chrome_pair_record_help">One screenshot just before each step that acts, with password, card and code fields hidden, and none on a bank, payment or other sensitive site. KIFF keeps each for 30 days. You and the account\'s admins see it in the taf\'s Activity. Never of your own browsing. You can turn it off at any time.</string>
     <string name="chrome_pair_scan_body">Open the tafs side panel in your Chrome, then point the camera at its code.</string>
     <string name="chrome_pair_scan_title">Scan the code in Chrome</string>
     <string name="chrome_pair_scanner_off">The code scanner didn\'t open. Type the code instead.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Type the code instead</string>
     <string name="chrome_paired">%1$s is paired.</string>
     <string name="chrome_paired_setup">Your Chrome is paired. Your tafs can work there on the sites you approve. You don\'t need to change anything in Chrome.</string>
+    <string name="chrome_panel_record_on">This Chrome keeps a picture of each step a taf takes. Turn it off in the tafs app.</string>
+    <string name="chrome_pictures_admin_off">Off for every Chrome on this account</string>
     <string name="chrome_pictures_not_yet">Your tafs don\'t take pictures in Chrome yet.</string>
     <string name="chrome_pictures_off">Pictures of pages: off</string>
     <string name="chrome_pictures_on">Pictures of pages: on</string>
     <string name="chrome_pictures_stop">To stop them, withdraw your yes in %1$s. That stops all AI use too.</string>
     <string name="chrome_pictures_turn_on">To turn them on, go to %1$s.</string>
     <string name="chrome_profile_note">tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.</string>
+    <string name="chrome_record_admin_off">An admin turned off step pictures for every Chrome on this account.</string>
+    <string name="chrome_record_help">Kept 30 days, only in a Chrome where the person who paired it turned them on. Seen only by that person and admins.</string>
+    <string name="chrome_record_off_confirm">Turn off step pictures for every Chrome? The ones kept are deleted.</string>
+    <string name="chrome_record_title">Step pictures</string>
     <string name="chrome_refused">Another Chrome used this code, so nothing was paired. Start again.</string>
     <string name="chrome_release_allow">Allow this fill</string>
     <string name="chrome_release_never_leaves">It never leaves your Chrome. tafs doesn\'t see it.</string>

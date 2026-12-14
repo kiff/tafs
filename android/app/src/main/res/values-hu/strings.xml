@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">A kosárban</string>
     <string name="chrome_held_in">Böngésző: %1$s</string>
     <string name="chrome_held_page">Az oldalon</string>
+    <string name="chrome_look_help">Képernyőkép arról az oldalról, amelyen egy taf dolgozik, hogy az MI lássa, elrejtett titkos mezőkkel. A KIFF nem őrzi meg. A fiókod MI-hozzájárulását követi.</string>
+    <string name="chrome_look_title">Az MI látja az oldalt</string>
     <string name="chrome_name_label">Név</string>
     <string name="chrome_none">Nincs párosított Chrome.</string>
     <string name="chrome_not_loaded">A Chrome-jaidat nem sikerült beolvasni: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">A párosítás nem indult el: %1$s</string>
     <string name="chrome_pair_prompt">%1$s párosítása a tafjaiddal</string>
     <string name="chrome_pair_proof_failed">Ezt a kódot nem olyan Chrome készítette, amelyet párosíthatsz. Semmi nem lett párosítva.</string>
+    <string name="chrome_pair_record">Kép megőrzése minden lépésről, amelyet egy taf ebben a Chrome-ban tesz</string>
+    <string name="chrome_pair_record_help">Egy képernyőkép közvetlenül minden cselekvő lépés előtt, elrejtett jelszó-, kártya- és kódmezőkkel, és egy sem bank-, fizetési vagy más érzékeny oldalon. A KIFF mindegyiket 30 napig őrzi. Te és a fiók adminjai a taf Tevékenységében látjátok. Soha nem a saját böngészésedről. Bármikor kikapcsolhatod.</string>
     <string name="chrome_pair_scan_body">Nyisd meg a tafs oldalpanelt a Chrome-odban, majd irányítsd a kamerát a kódjára.</string>
     <string name="chrome_pair_scan_title">Kód beolvasása a Chrome-ban</string>
     <string name="chrome_pair_scanner_off">A kódolvasó nem nyílt meg. Írd be inkább a kódot.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Kód beírása</string>
     <string name="chrome_paired">%1$s párosítva.</string>
     <string name="chrome_paired_setup">A Chrome-od párosítva van. A tafjaid ott dolgozhatnak az általad jóváhagyott webhelyeken. A Chrome-ban semmit sem kell módosítanod.</string>
+    <string name="chrome_panel_record_on">Ez a Chrome képet őriz meg minden lépésről, amelyet egy taf tesz. Kapcsold ki a tafs appban.</string>
+    <string name="chrome_pictures_admin_off">Kikapcsolva a fiók minden Chrome-jában</string>
     <string name="chrome_pictures_not_yet">A tafjaid még nem készítenek képeket a Chrome-ban.</string>
     <string name="chrome_pictures_off">Oldalképek: ki</string>
     <string name="chrome_pictures_on">Oldalképek: be</string>
     <string name="chrome_pictures_stop">A leállításukhoz vond vissza a hozzájárulásodat itt: %1$s. Ez minden MI-használatot is leállít.</string>
     <string name="chrome_pictures_turn_on">A bekapcsolásukhoz menj ide: %1$s.</string>
     <string name="chrome_profile_note">A tafs saját Chrome-profilban dolgozik. Ott csak azokba a webhelyekbe jelentkezz be, amelyeket a tafjaidnak használniuk kell.</string>
+    <string name="chrome_record_admin_off">Egy adminisztrátor kikapcsolta a lépésképeket a fiók minden Chrome-jában.</string>
+    <string name="chrome_record_help">30 napig őrizve, csak abban a Chrome-ban, ahol a párosító személy bekapcsolta. Csak ő és az adminok látják.</string>
+    <string name="chrome_record_off_confirm">Kikapcsolod a lépésképeket minden Chrome-ban? A megőrzöttek törlődnek.</string>
+    <string name="chrome_record_title">Lépésképek</string>
     <string name="chrome_refused">Egy másik Chrome használta ezt a kódot, így semmi sem lett párosítva. Kezdd újra.</string>
     <string name="chrome_release_allow">Kitöltés engedélyezése</string>
     <string name="chrome_release_never_leaves">Sosem hagyja el a Chrome-ot. A tafs nem látja.</string>

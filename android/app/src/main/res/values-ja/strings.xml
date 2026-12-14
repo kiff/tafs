@@ -713,6 +713,8 @@
     <string name="chrome_held_basket">カートの中身</string>
     <string name="chrome_held_in">%1$sで</string>
     <string name="chrome_held_page">ページの内容</string>
+    <string name="chrome_look_help">tafが作業するページのスクリーンショットをAIが見ます。秘密の欄は隠されます。KIFFは保存しません。アカウントのAIへの同意に従います。</string>
+    <string name="chrome_look_title">AIがページを見る</string>
     <string name="chrome_name_label">名前</string>
     <string name="chrome_none">ペアリング済みのChromeはありません。</string>
     <string name="chrome_not_loaded">Chromeの一覧を読み込めませんでした: %1$s</string>
@@ -731,6 +733,8 @@
     <string name="chrome_pair_not_started">ペアリングを開始できませんでした: %1$s</string>
     <string name="chrome_pair_prompt">%1$sをtafsとペアリング</string>
     <string name="chrome_pair_proof_failed">このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。</string>
+    <string name="chrome_pair_record">このChromeでtafが行う各ステップの画像を保存する</string>
+    <string name="chrome_pair_record_help">操作を行う各ステップの直前にスクリーンショットを1枚撮ります。パスワード、カード、コードの欄は隠し、銀行、決済などの機密性の高いサイトでは撮りません。KIFFはそれぞれを30日間保存します。あなたとアカウントの管理者は、tafのアクティビティで見られます。あなた自身の閲覧は撮りません。いつでもオフにできます。</string>
     <string name="chrome_pair_scan_body">Chromeでtafsのサイドパネルを開き、カメラをそのコードに向けてください。</string>
     <string name="chrome_pair_scan_title">Chromeのコードをスキャン</string>
     <string name="chrome_pair_scanner_off">コードスキャナーが開きませんでした。代わりにコードを入力してください。</string>
@@ -738,12 +742,18 @@
     <string name="chrome_pair_type_instead">コードを入力</string>
     <string name="chrome_paired">%1$sをペアリングしました。</string>
     <string name="chrome_paired_setup">Chromeのペアリングが完了しました。tafsは、あなたが承認したサイトでそのChromeを使って作業できます。Chromeで何かを変更する必要はありません。</string>
+    <string name="chrome_panel_record_on">このChromeはtafが行う各ステップの画像を保存しています。tafsアプリでオフにできます。</string>
+    <string name="chrome_pictures_admin_off">このアカウントのすべてのChromeでオフ</string>
     <string name="chrome_pictures_not_yet">tafsはまだChromeで画像を撮りません。</string>
     <string name="chrome_pictures_off">ページの画像：オフ</string>
     <string name="chrome_pictures_on">ページの画像：オン</string>
     <string name="chrome_pictures_stop">止めるには、%1$sで同意を取り消してください。AIの利用もすべて止まります。</string>
     <string name="chrome_pictures_turn_on">オンにするには、%1$sに移動してください。</string>
     <string name="chrome_profile_note">tafsは専用のChromeプロファイルで動作します。そこでは、tafsに使わせたいサイトだけにサインインしてください。</string>
+    <string name="chrome_record_admin_off">管理者がこのアカウントのすべてのChromeでステップの画像をオフにしました。</string>
+    <string name="chrome_record_help">30日間保存。ペアリングした人がオンにしたChromeだけで撮られ、その人と管理者だけが見られます。</string>
+    <string name="chrome_record_off_confirm">すべてのChromeでステップの画像をオフにしますか？保存済みの画像は削除されます。</string>
+    <string name="chrome_record_title">ステップの画像</string>
     <string name="chrome_refused">別のChromeがこのコードを使ったため、何もペアリングされませんでした。もう一度やり直してください。</string>
     <string name="chrome_release_allow">この入力を許可</string>
     <string name="chrome_release_never_leaves">この情報はChromeの外に出ません。tafsにも見えません。</string>

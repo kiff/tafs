@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">No cesto</string>
     <string name="chrome_held_in">No %1$s</string>
     <string name="chrome_held_page">Na página</string>
+    <string name="chrome_look_help">Uma captura de ecrã da página onde um taf trabalha, para a IA a ver, com os campos secretos ocultos. A KIFF não a guarda. Segue o consentimento de IA da sua conta.</string>
+    <string name="chrome_look_title">A IA vê a página</string>
     <string name="chrome_name_label">Nome</string>
     <string name="chrome_none">Nenhum Chrome está associado.</string>
     <string name="chrome_not_loaded">Não foi possível ler os seus Chrome: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Não foi possível começar a associação: %1$s</string>
     <string name="chrome_pair_prompt">Associar %1$s aos seus tafs</string>
     <string name="chrome_pair_proof_failed">Este código não foi criado por um Chrome que possa associar. Nada foi associado.</string>
+    <string name="chrome_pair_record">Guardar uma imagem de cada passo que um taf dá neste Chrome</string>
+    <string name="chrome_pair_record_help">Uma captura de ecrã mesmo antes de cada passo que age, com os campos de palavra-passe, cartão e código ocultos, e nenhuma num site de banco, de pagamentos ou outro site sensível. A KIFF guarda cada uma durante 30 dias. Quem a ativou e os administradores da conta veem-na na Atividade do taf. Nunca da sua própria navegação. Pode desativá-la a qualquer momento.</string>
     <string name="chrome_pair_scan_body">Abra o painel lateral do tafs no seu Chrome e aponte a câmara para o código.</string>
     <string name="chrome_pair_scan_title">Ler o código no Chrome</string>
     <string name="chrome_pair_scanner_off">O leitor de códigos não abriu. Escreva o código.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Escrever o código</string>
     <string name="chrome_paired">%1$s está associado.</string>
     <string name="chrome_paired_setup">O seu Chrome está associado. Os seus tafs podem trabalhar nele nos sites que aprovar. Não precisa de alterar nada no Chrome.</string>
+    <string name="chrome_panel_record_on">Este Chrome guarda uma imagem de cada passo que um taf dá. Desative-a na app tafs.</string>
+    <string name="chrome_pictures_admin_off">Desativadas em todos os Chrome desta conta</string>
     <string name="chrome_pictures_not_yet">Os seus tafs ainda não tiram imagens no Chrome.</string>
     <string name="chrome_pictures_off">Imagens das páginas: desativadas</string>
     <string name="chrome_pictures_on">Imagens das páginas: ativadas</string>
     <string name="chrome_pictures_stop">Para as parar, retire o seu consentimento em %1$s. Isso também para toda a utilização da IA.</string>
     <string name="chrome_pictures_turn_on">Para as ativar, vá a %1$s.</string>
     <string name="chrome_profile_note">O tafs trabalha no seu próprio perfil do Chrome. Inicie sessão aí apenas nos sites que quer que os seus tafs usem.</string>
+    <string name="chrome_record_admin_off">Um administrador desativou as imagens dos passos em todos os Chrome desta conta.</string>
+    <string name="chrome_record_help">Guardadas 30 dias, só num Chrome em que a pessoa que o associou as ativou. Vistas só por essa pessoa e pelos administradores.</string>
+    <string name="chrome_record_off_confirm">Desativar as imagens dos passos em todos os Chrome? As guardadas são eliminadas.</string>
+    <string name="chrome_record_title">Imagens dos passos</string>
     <string name="chrome_refused">Outro Chrome usou este código, por isso nada foi associado. Comece de novo.</string>
     <string name="chrome_release_allow">Permitir este preenchimento</string>
     <string name="chrome_release_never_leaves">Nunca sai do seu Chrome. O tafs não o vê.</string>

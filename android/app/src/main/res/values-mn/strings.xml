@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Сагсан дотор</string>
     <string name="chrome_held_in">%1$s дотор</string>
     <string name="chrome_held_page">Хуудсан дээр</string>
+    <string name="chrome_look_help">taf-ын ажиллаж буй хуудасны дэлгэцийн зураг, AI-д харуулахын тулд, нууц талбаруудыг нууж. KIFF үүнийг хадгалдаггүй. Энэ нь таны бүртгэлийн AI зөвшөөрлийг дагана.</string>
+    <string name="chrome_look_title">AI хуудсыг хардаг</string>
     <string name="chrome_name_label">Нэр</string>
     <string name="chrome_none">Хослуулсан Chrome алга.</string>
     <string name="chrome_not_loaded">Таны Chrome-уудыг уншиж чадсангүй: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Хослуулалтыг эхлүүлж чадсангүй: %1$s</string>
     <string name="chrome_pair_prompt">%1$s-ийг таны taf-уудтай хослуулах</string>
     <string name="chrome_pair_proof_failed">Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй.</string>
+    <string name="chrome_pair_record">Энэ Chrome дээр taf-ын хийсэн алхам бүрийн зургийг хадгалах</string>
+    <string name="chrome_pair_record_help">Үйлдэл хийх алхам бүрийн яг өмнө нэг дэлгэцийн зураг, нууц үг, карт, кодын талбаруудыг нууж, банк, төлбөр болон бусад эмзэг сайт дээр огт авахгүй. KIFF тус бүрийг 30 хоног хадгална. Та болон бүртгэлийн админууд үүнийг taf-ын Үйл ажиллагаа хэсэгт харна. Таны өөрийн хөтчийн үйлдлээс хэзээ ч авахгүй. Та үүнийг хүссэн үедээ унтрааж болно.</string>
     <string name="chrome_pair_scan_body">Chrome-доо tafs-ын хажуугийн самбарыг нээгээд камераа түүний код руу чиглүүлнэ үү.</string>
     <string name="chrome_pair_scan_title">Chrome дахь кодыг уншуулах</string>
     <string name="chrome_pair_scanner_off">Код уншигч нээгдсэнгүй. Оронд нь кодыг бичнэ үү.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Кодыг бичих</string>
     <string name="chrome_paired">%1$s хослогдсон.</string>
     <string name="chrome_paired_setup">Таны Chrome хослогдсон. Таны tafs тэнд таны зөвшөөрсөн сайтууд дээр ажиллаж чадна. Chrome дээр юу ч өөрчлөх шаардлагагүй.</string>
+    <string name="chrome_panel_record_on">Энэ Chrome taf-ын хийсэн алхам бүрийн зургийг хадгалдаг. tafs апп дээр унтраана уу.</string>
+    <string name="chrome_pictures_admin_off">Энэ бүртгэлийн бүх Chrome дээр унтраалттай</string>
     <string name="chrome_pictures_not_yet">Таны tafs Chrome дээр одоогоор зураг авдаггүй.</string>
     <string name="chrome_pictures_off">Хуудасны зураг: унтраалттай</string>
     <string name="chrome_pictures_on">Хуудасны зураг: асаалттай</string>
     <string name="chrome_pictures_stop">Тэдгээрийг зогсоохын тулд %1$s хэсэгт зөвшөөрлөө цуцална уу. Ингэснээр AI-ийн бүх хэрэглээ мөн зогсоно.</string>
     <string name="chrome_pictures_turn_on">Тэдгээрийг асаахын тулд %1$s руу очно уу.</string>
     <string name="chrome_profile_note">tafs өөрийн Chrome профайлд ажилладаг. Таны taf-уудад ашиглуулахыг хүссэн сайтуудад л тэнд нэвтэрнэ үү.</string>
+    <string name="chrome_record_admin_off">Админ энэ бүртгэлийн бүх Chrome дээр алхмын зургийг унтраасан.</string>
+    <string name="chrome_record_help">30 хоног хадгалагдана, зөвхөн хослуулсан хүн нь асаасан Chrome дээр. Зөвхөн тэр хүн болон админууд харна.</string>
+    <string name="chrome_record_off_confirm">Бүх Chrome дээр алхмын зургийг унтраах уу? Хадгалсан зургууд устгагдана.</string>
+    <string name="chrome_record_title">Алхмын зураг</string>
     <string name="chrome_refused">Өөр Chrome энэ кодыг ашигласан тул юу ч хослуулаагүй. Дахин эхлүүлнэ үү.</string>
     <string name="chrome_release_allow">Энэ бөглөлтийг зөвшөөрөх</string>
     <string name="chrome_release_never_leaves">Энэ нь таны Chrome-оос хэзээ ч гардаггүй. tafs үүнийг хардаггүй.</string>

@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Səbətdə</string>
     <string name="chrome_held_in">%1$s daxilində</string>
     <string name="chrome_held_page">Səhifədə</string>
+    <string name="chrome_look_help">taf-ın işlədiyi səhifənin süni intellektin görməsi üçün ekran görüntüsü; gizli sahələr gizlədilir. KIFF onu saxlamır. Hesabınızın süni intellekt razılığına əsaslanır.</string>
+    <string name="chrome_look_title">Süni intellekt səhifəni görür</string>
     <string name="chrome_name_label">Ad</string>
     <string name="chrome_none">Heç bir Chrome cütləşməyib.</string>
     <string name="chrome_not_loaded">Chrome-larınız oxuna bilmədi: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Cütləşmə başlaya bilmədi: %1$s</string>
     <string name="chrome_pair_prompt">%1$s cihazını tafs-ınızla cütləşdirin</string>
     <string name="chrome_pair_proof_failed">Bu kodu cütləşdirə biləcəyiniz Chrome yaratmayıb. Heç nə cütləşdirilmədi.</string>
+    <string name="chrome_pair_record">taf-ın bu Chrome-da atdığı hər addımın şəklini saxlayın</string>
+    <string name="chrome_pair_record_help">Hərəkət edən hər addımdan dərhal əvvəl bir ekran görüntüsü; parol, kart və kod sahələri gizlədilir, bank, ödəniş və ya başqa həssas saytlarda isə heç biri çəkilmir. KIFF hər birini 30 gün saxlayır. Siz və hesabın administratorları onu taf-ın Fəaliyyət bölməsində görürsünüz. Heç vaxt öz baxışınızdan deyil. İstənilən vaxt söndürə bilərsiniz.</string>
     <string name="chrome_pair_scan_body">Chrome-unuzda tafs yan panelini açın, sonra kameranı onun koduna tutun.</string>
     <string name="chrome_pair_scan_title">Chrome-dakı kodu skan edin</string>
     <string name="chrome_pair_scanner_off">Kod skaneri açılmadı. Əvəzində kodu yazın.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Kodu yazın</string>
     <string name="chrome_paired">%1$s cütləşdi.</string>
     <string name="chrome_paired_setup">Chrome-unuz cütləşdi. tafs-larınız orada təsdiq etdiyiniz saytlarda işləyə bilər. Chrome-da heç nəyi dəyişməyiniz lazım deyil.</string>
+    <string name="chrome_panel_record_on">Bu Chrome taf-ın atdığı hər addımın şəklini saxlayır. Bunu tafs tətbiqində söndürün.</string>
+    <string name="chrome_pictures_admin_off">Bu hesabdakı hər Chrome üçün söndürülüb</string>
     <string name="chrome_pictures_not_yet">tafs-larınız hələ Chrome-da şəkil çəkmir.</string>
     <string name="chrome_pictures_off">Səhifə şəkilləri: bağlı</string>
     <string name="chrome_pictures_on">Səhifə şəkilləri: açıq</string>
     <string name="chrome_pictures_stop">Onları dayandırmaq üçün %1$s bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır.</string>
     <string name="chrome_pictures_turn_on">Onları açmaq üçün %1$s bölməsinə keçin.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilində işləyir. Orada yalnız tafs-ınızın istifadə etməsini istədiyiniz saytlara daxil olun.</string>
+    <string name="chrome_record_admin_off">Admin bu hesabdakı hər Chrome üçün addım şəkillərini söndürüb.</string>
+    <string name="chrome_record_help">30 gün saxlanılır, yalnız onu cütləşdirən şəxsin aktiv etdiyi Chrome-da. Yalnız həmin şəxs və administratorlar görür.</string>
+    <string name="chrome_record_off_confirm">Addım şəkilləri hər Chrome üçün söndürülsün? Saxlanılanlar silinir.</string>
+    <string name="chrome_record_title">Addım şəkilləri</string>
     <string name="chrome_refused">Başqa bir Chrome bu kodu istifadə etdi, ona görə heç nə cütləşmədi. Yenidən başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya icazə ver</string>
     <string name="chrome_release_never_leaves">O, heç vaxt Chrome-unuzdan çıxmır. tafs onu görmür.</string>

@@ -1403,6 +1403,10 @@ enum Words {
         static func heldIn(name: String) -> String { Words.line("chrome.held_in", name) }
         /// On the page
         static var heldPage: String { Words.line("chrome.held_page") }
+        /// A screenshot of the page a taf works on, for the AI to see, with secret fields hidden. KIFF doesn't keep it. It follows your account's AI consent.
+        static var lookHelp: String { Words.line("chrome.look_help") }
+        /// The AI sees the page
+        static var lookTitle: String { Words.line("chrome.look_title") }
         /// Name
         static var nameLabel: String { Words.line("chrome.name_label") }
         /// No Chrome is paired.
@@ -1439,6 +1443,10 @@ enum Words {
         static func pairPrompt(name: String) -> String { Words.line("chrome.pair_prompt", name) }
         /// This code wasn't made by a Chrome you can pair. Nothing was paired.
         static var pairProofFailed: String { Words.line("chrome.pair_proof_failed") }
+        /// Keep a picture of each step a taf takes in this Chrome
+        static var pairRecord: String { Words.line("chrome.pair_record") }
+        /// One screenshot just before each step that acts, with password, card and code fields hidden, and none on a bank, payment or other sensitive site. KIFF keeps each for 30 days. You and the account's admins see it in the taf's Activity. Never of your own browsing. You can turn it off at any time.
+        static var pairRecordHelp: String { Words.line("chrome.pair_record_help") }
         /// Open the tafs side panel in your Chrome, then point the camera at its code.
         static var pairScanBody: String { Words.line("chrome.pair_scan_body") }
         /// Scan the code in Chrome
@@ -1453,6 +1461,10 @@ enum Words {
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
         /// Your Chrome is paired. Your tafs can work there on the sites you approve. You don't need to change anything in Chrome.
         static var pairedSetup: String { Words.line("chrome.paired_setup") }
+        /// This Chrome keeps a picture of each step a taf takes. Turn it off in the tafs app.
+        static var panelRecordOn: String { Words.line("chrome.panel_record_on") }
+        /// Off for every Chrome on this account
+        static var picturesAdminOff: String { Words.line("chrome.pictures_admin_off") }
         /// Your tafs don't take pictures in Chrome yet.
         static var picturesNotYet: String { Words.line("chrome.pictures_not_yet") }
         /// Pictures of pages: off
@@ -1465,6 +1477,14 @@ enum Words {
         static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
         static var profileNote: String { Words.line("chrome.profile_note") }
+        /// An admin turned off step pictures for every Chrome on this account.
+        static var recordAdminOff: String { Words.line("chrome.record_admin_off") }
+        /// Kept 30 days, only in a Chrome where the person who paired it turned them on. Seen only by that person and admins.
+        static var recordHelp: String { Words.line("chrome.record_help") }
+        /// Turn off step pictures for every Chrome? The ones kept are deleted.
+        static var recordOffConfirm: String { Words.line("chrome.record_off_confirm") }
+        /// Step pictures
+        static var recordTitle: String { Words.line("chrome.record_title") }
         /// Another Chrome used this code, so nothing was paired. Start again.
         static var refused: String { Words.line("chrome.refused") }
         /// Allow this fill

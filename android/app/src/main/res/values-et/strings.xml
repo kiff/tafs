@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">Ostukorvis</string>
     <string name="chrome_held_in">Brauseris: %1$s</string>
     <string name="chrome_held_page">Lehel</string>
+    <string name="chrome_look_help">Ekraanipilt lehest, millel taf töötab, et tehisintellekt seda näeks, salajased väljad peidetud. KIFF seda ei hoia. See järgib sinu konto tehisintellekti nõusolekut.</string>
+    <string name="chrome_look_title">Tehisintellekt näeb lehte</string>
     <string name="chrome_name_label">Nimi</string>
     <string name="chrome_none">Ühtegi Chrome\'i pole seotud.</string>
     <string name="chrome_not_loaded">Sinu Chrome\'e ei õnnestunud lugeda: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">Sidumist ei õnnestunud alustada: %1$s</string>
     <string name="chrome_pair_prompt">Seo %1$s oma tafidega</string>
     <string name="chrome_pair_proof_failed">Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud.</string>
+    <string name="chrome_pair_record">Hoia pilti igast sammust, mille taf selles Chrome\'is teeb</string>
+    <string name="chrome_pair_record_help">Üks ekraanipilt vahetult enne iga tegutsevat sammu, parooli-, kaardi- ja koodiväljad peidetud, ja mitte ühtegi panga-, makse- ega muul tundlikul saidil. KIFF hoiab igaüht 30 päeva. Sina ja konto administraatorid näete seda tafi tegevuses. Mitte kunagi sinu enda sirvimisest. Saad selle igal ajal välja lülitada.</string>
     <string name="chrome_pair_scan_body">Ava oma Chrome\'is tafsi külgpaneel ja suuna kaamera selle koodile.</string>
     <string name="chrome_pair_scan_title">Skanni Chrome\'i kood</string>
     <string name="chrome_pair_scanner_off">Koodiskanner ei avanenud. Sisesta kood käsitsi.</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">Sisesta kood</string>
     <string name="chrome_paired">%1$s on seotud.</string>
     <string name="chrome_paired_setup">Teie Chrome on seotud. Teie tafid saavad seal töötada saitidel, mille kinnitate. Chrome\'is ei pea te midagi muutma.</string>
+    <string name="chrome_panel_record_on">See Chrome hoiab pilti igast sammust, mille taf teeb. Lülita see välja rakenduses tafs.</string>
+    <string name="chrome_pictures_admin_off">Väljas iga selle konto Chrome\'i jaoks</string>
     <string name="chrome_pictures_not_yet">Teie tafid ei tee Chrome\'is veel pilte.</string>
     <string name="chrome_pictures_off">Lehtede pildid: väljas</string>
     <string name="chrome_pictures_on">Lehtede pildid: sees</string>
     <string name="chrome_pictures_stop">Nende peatamiseks võtke oma nõusolek tagasi: %1$s. See peatab ka kogu tehisintellekti kasutamise.</string>
     <string name="chrome_pictures_turn_on">Nende sisselülitamiseks avage %1$s.</string>
     <string name="chrome_profile_note">tafs töötab oma Chrome\'i profiilis. Logi seal sisse ainult saitidele, mida tahad, et su tafid kasutaksid.</string>
+    <string name="chrome_record_admin_off">Administraator lülitas sammude pildid selle konto kõigi Chrome\'ide jaoks välja.</string>
+    <string name="chrome_record_help">Hoitakse 30 päeva, ainult Chrome\'is, kus need lülitas sisse inimene, kes selle sidus. Näevad ainult see inimene ja administraatorid.</string>
+    <string name="chrome_record_off_confirm">Kas lülitada sammude pildid iga Chrome\'i jaoks välja? Hoitud pildid kustutatakse.</string>
+    <string name="chrome_record_title">Sammude pildid</string>
     <string name="chrome_refused">Seda koodi kasutas teine Chrome, seega midagi ei seotud. Alusta uuesti.</string>
     <string name="chrome_release_allow">Luba see täitmine</string>
     <string name="chrome_release_never_leaves">See ei lahku kunagi sinu Chrome\'ist. tafs ei näe seda.</string>

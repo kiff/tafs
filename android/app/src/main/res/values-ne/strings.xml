@@ -746,6 +746,8 @@
     <string name="chrome_held_basket">बास्केटमा</string>
     <string name="chrome_held_in">%1$s मा</string>
     <string name="chrome_held_page">पेजमा</string>
+    <string name="chrome_look_help">taf ले काम गर्ने पेजको स्क्रिनसट, AI ले देखोस् भनेर, गोप्य फिल्ड लुकाएर। KIFF ले यसलाई राख्दैन। यो तपाईंको खाताको AI सहमति अनुसार चल्छ।</string>
+    <string name="chrome_look_title">AI ले पेज देख्छ</string>
     <string name="chrome_name_label">नाम</string>
     <string name="chrome_none">कुनै Chrome जोडिएको छैन।</string>
     <string name="chrome_not_loaded">तपाईंका Chrome पढ्न सकिएन: %1$s</string>
@@ -764,6 +766,8 @@
     <string name="chrome_pair_not_started">जोड्न सुरु गर्न सकिएन: %1$s</string>
     <string name="chrome_pair_prompt">%1$s लाई तपाईंका taf हरूसँग जोड्नुहोस्</string>
     <string name="chrome_pair_proof_failed">यो कोड तपाईंले जोड्न सक्ने Chrome ले बनाएको होइन। केही जोडिएन।</string>
+    <string name="chrome_pair_record">यो Chrome मा taf ले चाल्ने हरेक कदमको एउटा तस्बिर राख्नुहोस्</string>
+    <string name="chrome_pair_record_help">केही गर्ने हरेक कदमभन्दा ठीक अघि एउटा स्क्रिनसट, पासवर्ड, कार्ड र कोडका फिल्ड लुकाएर, र बैंक, भुक्तानी वा अन्य संवेदनशील साइटमा कुनै पनि होइन। KIFF ले हरेकलाई 30 दिन राख्छ। तपाईं र खाताका एडमिनले यसलाई taf को गतिविधिमा देख्नुहुन्छ। तपाईंको आफ्नै ब्राउजिङको कहिल्यै होइन। तपाईं यसलाई जुनसुकै बेला बन्द गर्न सक्नुहुन्छ।</string>
     <string name="chrome_pair_scan_body">आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्, अनि क्यामेरा यसको कोडतिर फर्काउनुहोस्।</string>
     <string name="chrome_pair_scan_title">Chrome को कोड स्क्यान गर्नुहोस्</string>
     <string name="chrome_pair_scanner_off">कोड स्क्यानर खुलेन। बरु कोड टाइप गर्नुहोस्।</string>
@@ -771,12 +775,18 @@
     <string name="chrome_pair_type_instead">यसको सट्टा कोड लेख्नुहोस्</string>
     <string name="chrome_paired">%1$s जोडिएको छ।</string>
     <string name="chrome_paired_setup">तपाईंको Chrome जोडिएको छ। तपाईंका taf हरूले त्यहाँ तपाईंले स्वीकृत गरेका साइटमा काम गर्न सक्छन्। तपाईंले Chrome मा केही पनि बदल्नु पर्दैन।</string>
+    <string name="chrome_panel_record_on">यो Chrome ले taf ले चाल्ने हरेक कदमको एउटा तस्बिर राख्छ। यसलाई tafs एपमा बन्द गर्नुहोस्।</string>
+    <string name="chrome_pictures_admin_off">यो खाताका सबै Chrome का लागि बन्द</string>
     <string name="chrome_pictures_not_yet">तपाईंका taf ले Chrome मा अझै तस्बिर लिँदैनन्।</string>
     <string name="chrome_pictures_off">पेजका तस्बिर: बन्द</string>
     <string name="chrome_pictures_on">पेजका तस्बिर: चालु</string>
     <string name="chrome_pictures_stop">यिनलाई रोक्न %1$s मा आफ्नो सहमति फिर्ता लिनुहोस्। यसले AI को सबै प्रयोग पनि रोक्छ।</string>
     <string name="chrome_pictures_turn_on">यिनलाई चालु गर्न %1$s मा जानुहोस्।</string>
     <string name="chrome_profile_note">tafs आफ्नै Chrome प्रोफाइलमा काम गर्छ। तपाईंका taf हरूले प्रयोग गरून् भन्ने साइटमा मात्र त्यहाँ साइन इन गर्नुहोस्।</string>
+    <string name="chrome_record_admin_off">एडमिनले यो खाताका सबै Chrome का लागि कदमका तस्बिर बन्द गरेका छन्।</string>
+    <string name="chrome_record_help">30 दिन राखिन्छ, त्यही Chrome मा मात्र जहाँ त्यसलाई पेयर गर्ने व्यक्तिले यिनलाई चालु गरेका छन्। त्यो व्यक्ति र एडमिनले मात्र देख्छन्।</string>
+    <string name="chrome_record_off_confirm">सबै Chrome का लागि कदमका तस्बिर बन्द गर्ने? राखिएका तस्बिर मेटिन्छन्।</string>
+    <string name="chrome_record_title">कदमका तस्बिर</string>
     <string name="chrome_refused">अर्को Chrome ले यो कोड प्रयोग गर्‍यो, त्यसैले केही जोडिएन। फेरि सुरु गर्नुहोस्।</string>
     <string name="chrome_release_allow">यो भराइ अनुमति दिनुहोस्</string>
     <string name="chrome_release_never_leaves">यो कहिल्यै तपाईंको Chrome बाहिर जाँदैन। tafs ले यो देख्दैन।</string>

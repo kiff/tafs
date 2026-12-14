@@ -812,6 +812,8 @@
     <string name="chrome_held_basket">V košíku</string>
     <string name="chrome_held_in">V prohlížeči %1$s</string>
     <string name="chrome_held_page">Na stránce</string>
+    <string name="chrome_look_help">Snímek obrazovky stránky, na které taf pracuje, aby ji AI viděla, se skrytými tajnými poli. KIFF ho neuchovává. Řídí se souhlasem s AI vašeho účtu.</string>
+    <string name="chrome_look_title">AI vidí stránku</string>
     <string name="chrome_name_label">Název</string>
     <string name="chrome_none">Není spárovaný žádný Chrome.</string>
     <string name="chrome_not_loaded">Vaše Chromy se nepodařilo načíst: %1$s</string>
@@ -830,6 +832,8 @@
     <string name="chrome_pair_not_started">Párování se nepodařilo spustit: %1$s</string>
     <string name="chrome_pair_prompt">Spárovat %1$s s vašimi tafy</string>
     <string name="chrome_pair_proof_failed">Tento kód nevytvořil Chrome, který můžete spárovat. Nic se nespárovalo.</string>
+    <string name="chrome_pair_record">Uchovávat obrázek každého kroku, který taf v tomto Chromu udělá</string>
+    <string name="chrome_pair_record_help">Jeden snímek obrazovky těsně před každým krokem, který něco dělá, se skrytými poli hesla, karty a kódu, a žádný na webu banky, plateb ani jiném citlivém webu. KIFF každý uchovává 30 dní. Vy a správci účtu ho vidíte v Aktivitě tafu. Nikdy z vašeho vlastního prohlížení. Můžete to kdykoli vypnout.</string>
     <string name="chrome_pair_scan_body">Ve svém Chromu otevřete boční panel tafs a namiřte fotoaparát na jeho kód.</string>
     <string name="chrome_pair_scan_title">Naskenujte kód v Chromu</string>
     <string name="chrome_pair_scanner_off">Čtečka kódů se neotevřela. Zadejte kód ručně.</string>
@@ -837,12 +841,18 @@
     <string name="chrome_pair_type_instead">Zadat kód</string>
     <string name="chrome_paired">%1$s je spárovaný.</string>
     <string name="chrome_paired_setup">Váš Chrome je spárovaný. Vaše tafy v něm mohou pracovat na webech, které schválíte. V Chromu nemusíte nic měnit.</string>
+    <string name="chrome_panel_record_on">Tento Chrome uchovává obrázek každého kroku, který taf udělá. Vypněte to v aplikaci tafs.</string>
+    <string name="chrome_pictures_admin_off">Vypnuto pro každý Chrome v tomto účtu</string>
     <string name="chrome_pictures_not_yet">Vaše tafy v Chromu zatím obrázky nepořizují.</string>
     <string name="chrome_pictures_off">Obrázky stránek: vypnuto</string>
     <string name="chrome_pictures_on">Obrázky stránek: zapnuto</string>
     <string name="chrome_pictures_stop">Pokud je chcete zastavit, odvolejte souhlas v %1$s. Tím se zastaví i veškeré používání AI.</string>
     <string name="chrome_pictures_turn_on">Zapnete je v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje ve vlastním profilu Chromu. Přihlaste se v něm jen k webům, které mají vaše tafy používat.</string>
+    <string name="chrome_record_admin_off">Správce vypnul obrázky kroků pro každý Chrome v tomto účtu.</string>
+    <string name="chrome_record_help">Uchovávají se 30 dní, jen v Chromu, kde je zapnul ten, kdo ho spároval. Vidí je jen tento člověk a správci.</string>
+    <string name="chrome_record_off_confirm">Vypnout obrázky kroků pro každý Chrome? Uložené se smažou.</string>
+    <string name="chrome_record_title">Obrázky kroků</string>
     <string name="chrome_refused">Tento kód použil jiný Chrome, takže se nic nespárovalo. Začněte znovu.</string>
     <string name="chrome_release_allow">Povolit toto vyplnění</string>
     <string name="chrome_release_never_leaves">Nikdy neopustí váš Chrome. tafs ho nevidí.</string>
