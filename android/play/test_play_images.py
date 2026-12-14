@@ -121,8 +121,29 @@ class PlayImages(unittest.TestCase):
         self.assertEqual([(l, k, len(ps)) for l, k, ps in sets],
                          [("en-US", "phoneScreenshots", 2), ("en-US", "wearScreenshots", 1), ("en-US", "featureGraphic", 1)])
 
+    def test_the_listing_sends_the_wear_screenshots_play_requires(self):
+        # Play refuses a listing with the Wear OS form factor and no Wear screenshots, so none is cleared.
+        self.assertEqual(p.CLEARED, set())
+        self.phone("en-US")
+        png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450)
+        wear = [(l, len(ps)) for l, k, ps in p.checked(self.root) if k == "wearScreenshots"]
+        self.assertEqual(wear, [("en-US", 1)])
+
+    def test_apply_puts_the_repositorys_wear_set_in_place_of_plays(self):
+        # Whatever Play's edit holds for Wear (a set staged in the console, say) is replaced by these files, in order,
+        # so the digest pins the Wear set the commit carries.
+        self.phone("en-US")
+        for i in range(5):
+            png(os.path.join(self.root, "wear-screenshots", "en-US", f"{i + 1}.png"), 450, 450, colour=2)
+        self.play[("en-US", "wearScreenshots")] = ["staged1", "staged2", "staged3", "staged4", "staged5", "staged6"]
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        wear = [ps for l, k, ps in sets if k == "wearScreenshots"][0]
+        self.assertEqual(self.play[("en-US", "wearScreenshots")], [sha(x) for x in wear])
+        self.assertEqual(self.committed, ["e1"])
+
     def test_the_wear_screenshots_are_sent_as_none_in_every_listing_language(self):
-        self.assertEqual(p.CLEARED, {"wearScreenshots"})
+        p.CLEARED = {"wearScreenshots"}
         self.phone("en-US")
         # Kept here for Wear 0.4.16, and neither checked nor sent: even one Play would refuse isn't a problem now.
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 400, colour=6)
@@ -132,6 +153,7 @@ class PlayImages(unittest.TestCase):
         self.assertNotEqual(p.digest(sets), p.digest([s for s in sets if s[1] != "wearScreenshots"]), "the digest names the removal")
 
     def test_plan_says_which_wear_screenshots_would_be_removed(self):
+        p.CLEARED = {"wearScreenshots"}
         self.phone("en-US")
         self.play[("en-US", "wearScreenshots")] = ["w1", "w2"]
         out = io.StringIO()
@@ -144,6 +166,7 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
 
     def test_apply_removes_plays_wear_screenshots_and_uploads_none(self):
+        p.CLEARED = {"wearScreenshots"}
         self.phone("en-US")
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450)
         self.play[("en-US", "wearScreenshots")] = ["w1", "w2"]
