@@ -64,4 +64,13 @@ describe("a link's host as every app shows it (vectors/link-hosts.json)", () => 
     const listed = Object.values(vector.scripts).map((rs) => rs.map(([a, b]) => [point(a), point(b)]));
     expect(listed).toEqual(groups);
   });
+
+  it("holds neutral to ASCII that isn't a letter, the one thing ChatLinks.singleScript skips", () => {
+    const swift = readFileSync(new URL("../../ios/Tafs/Design/ChatLinks.swift", import.meta.url), "utf8");
+    const body = swift.slice(swift.indexOf("static func singleScript("));
+    expect(body.slice(0, body.indexOf("guard let script"))).toMatch(/if s\.isASCII && !s\.properties\.isAlphabetic \{ continue \}/);
+    const asciiNonLetters = Array.from({ length: 0x80 }, (_, c) => c).filter((c) => !/[A-Za-z]/.test(String.fromCodePoint(c)));
+    const neutral = Array.from({ length: 0x110000 }, (_, c) => c).filter((c) => within(c, vector.neutral));
+    expect(neutral).toEqual(asciiNonLetters);
+  });
 });

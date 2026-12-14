@@ -1,5 +1,5 @@
 {
-  "about": "How a link's host shows when an app asks \"Open this link?\", the same on every app. The host is read as a browser reads it (UTS 46, nontransitional: ß and the final sigma ς are kept, never turned into ss and σ, which would name another domain; folded; its punycode the serialized form). An ASCII host shows as it is. A host whose every label is in one script of `scripts` shows as its letters, and its punycode goes in brackets after the whole address: `https://مثال.example/a (xn--mgbh0fb.example)`. A host with any label that mixes scripts, or holds a letter in no script of `scripts`, shows as punycode alone. `scripts` is the table every app's ChatLinks already reads a label by (`singleScript`): Han, kana and Hangul count as one, as Japanese and Korean names mix them; `neutral` (ASCII that isn't a letter: digits, the hyphen) goes with any. The path and the query stay as the serialized address writes them (%-codes). Each app wraps the whole of it in its one isolated run; the isolate is not in `shown`. The site named before a taf's link keeps ChatLinks.host. Each script has a case shown as letters. Ranges are inclusive code points.",
+  "about": "How a link's host shows when an app asks \"Open this link?\", the same on every app. The host is read as a browser reads it (UTS 46, nontransitional: ß and the final sigma ς are kept, never turned into ss and σ, which would name another domain; folded; its punycode the serialized form). An ASCII host shows as it is. A host whose every label is in one script of `scripts` shows as its letters, and its punycode goes in brackets after the whole address: `https://مثال.example/a (xn--mgbh0fb.example)`. A host with any label that mixes scripts, or holds a letter in no script of `scripts`, shows as punycode alone. `scripts` is the table every app's ChatLinks already reads a label by (`singleScript`): Han, kana and Hangul count as one, as Japanese and Korean names mix them; `neutral` (ASCII that isn't a letter: digits, the hyphen) goes with any; nothing else is neutral, so a non-ASCII character that isn't a letter (the middle dot ·) counts as a script not listed. The path and the query stay as the serialized address writes them (%-codes). Each app wraps the whole of it in its one isolated run; the isolate is not in `shown`. The shown string is never cut: a long one wraps, so the punycode in brackets is always on screen. The site named before a taf's link keeps ChatLinks.host. Each script has a case shown as letters. Ranges are inclusive code points.",
   "scripts": {
     "Latin": [
       [
@@ -234,6 +234,11 @@
       "address": "https://உதாரணம்.example/",
       "shown": "https://xn--zkc6cc5bi7f6e.example/",
       "why": "a script that isn't in the table (Tamil) is never shown as letters: punycode alone"
+    },
+    {
+      "address": "https://col·legi.cat/",
+      "shown": "https://xn--collegi-xma.cat/",
+      "why": "a character that is neither ASCII nor a letter (the Catalan middle dot) is in no script and isn't neutral: punycode alone"
     },
     {
       "address": "https://مثال.example/منتج?q=שלום",
