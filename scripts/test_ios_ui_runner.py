@@ -32,15 +32,12 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             " == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') ||"
             " (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload))")
 
-    def test_ui_tests_run_on_a_ui_ax_host_while_cloud_mac_is_on(self):
-        # The UI tests reached the simulator's accessibility only on the cloud Macs' `ui-ax` hosts (9 and 10 Dec).
-        self.assertEqual(runs_on(job(self.text, "ui-tests")),
-                         "runs-on: ${{ " + self.GATE + " && fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]') || 'macos-26' }}")
+    def test_ui_tests_run_on_githubs_macs(self):
+        # 14 Dec: the cloud Mac's per-job CI user timed out waiting for the simulator's accessibility (run 49326312284).
+        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: macos-26")
 
-    def test_only_ui_tests_asks_for_ui_ax(self):
-        for line in self.text.splitlines():
-            if line.strip().startswith("runs-on:") and "ui-ax" in line:
-                self.assertEqual(line.strip(), runs_on(job(self.text, "ui-tests")))
+    def test_no_job_asks_for_ui_ax(self):
+        self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
 
     def test_unit_watch_and_ipad_run_on_the_cloud_mac_only_for_what_its_loop_takes(self):
         # A fork's pull request, a tag, another branch, a release dispatch's own tests and CLOUD_MAC off: macos-26.
@@ -48,11 +45,11 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}", name)
 
     def test_the_screenshot_jobs_run_on_githubs_macs(self):
-        for name in ("screenshots", "watch-store-shots", "sdk-26"):
+        for name in ("screenshots", "watch-store-shots", "sdk-26", "ui-tests"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
     def test_no_other_job_asks_for_a_cloud_mac(self):
-        allowed = {runs_on(job(self.text, name)) for name in ("test", "watch", "ipad", "ui-tests")}
+        allowed = {runs_on(job(self.text, name)) for name in ("test", "watch", "ipad")}
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
                 self.assertIn(line.strip(), allowed)
