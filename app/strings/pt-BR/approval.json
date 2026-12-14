@@ -28,6 +28,7 @@
   "approval.security_key.no_pin_set": "Esta chave de segurança não tem PIN, por isso não pode aprovar. Conecte a que vai com este computador. Se ela foi redefinida, aprove no seu telefone e associe novamente este computador para aprovar com uma chave.",
   "approval.security_key.not_fido2": "Esta chave de segurança não consegue verificar um PIN, por isso não pode aprovar. Conecte a que vai com este computador.",
   "approval.security_key.not_this_key": "Esta não é a chave de segurança que vai com este computador. Conecte essa e tente novamente, ou aprove no seu telefone.",
+  "approval.security_key.on_phone": "Aprovar no celular em vez disso",
   "approval.security_key.pin_paused": "São três PIN errados seguidos. Desconecte a chave, conecte-a novamente e tente novamente.",
   "approval.security_key.pin_too_long": "Esse PIN é longo demais para uma chave de segurança.",
   "approval.security_key.several_keys": "Há mais de uma chave de segurança conectada. Desconecte as outras, mantenha a que vai com este computador e tente novamente.",
