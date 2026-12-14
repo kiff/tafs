@@ -1,0 +1,3 @@
+Fixed:
+• Download my data opens its link only when it is a plain https address with no user name or password in it.
+• In French, Italian, Portuguese and other languages, lines about an approval that didn't go through, being signed out or a cancelled sign-in no longer guess whether you're a man or a woman.
