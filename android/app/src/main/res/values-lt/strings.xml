@@ -1756,7 +1756,7 @@
     <string name="error_needs_confirmation_first">Šiam žingsniui pirmiausia reikia jūsų patvirtinimo.</string>
     <string name="error_no_device_name">Nepavyko pasiekti KIFF, kad būtų pavadintas šis įrenginys. Patikrinkite interneto ryšį ir bandykite dar kartą.</string>
     <string name="error_not_allowed">Jūsų vaidmuo šioje paskyroje to neleidžia.</string>
-    <string name="error_offline">Nepavyko pasiekti serverio. Bandykite dar kartą, kai būsite prisijungę prie interneto.</string>
+    <string name="error_offline">Nepavyko pasiekti serverio. Bandykite dar kartą, kai vėl turėsite interneto ryšį.</string>
     <string name="error_on_our_side">Jums nieko daryti nereikia; mes tai sprendžiame.</string>
     <string name="error_ours">Ši programėlė ir serveris nesusikalbėjo. Mes tai sprendžiame.</string>
     <string name="error_request_mismatch">Ši užklausa neatitinka to, ko ji prašo. Niekas nepatvirtinta.</string>
@@ -1767,7 +1767,7 @@
     <string name="error_sign_in_pending">Laukiama, kol patvirtinsite prisijungimą.</string>
     <string name="error_signed_out">Atsijungta nuo KIFF. Prisijunkite dar kartą.</string>
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
-    <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
+    <string name="error_youre_signed_out">Jūsų sesija baigta. Prisijunkite dar kartą.</string>
     <string name="export_device_not_saved">Šis įrenginys (%1$s) negalėjo išsaugoti failų.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
     <string name="export_download_failed">Nepavyko paruošti jūsų duomenų.</string>
@@ -1862,7 +1862,7 @@
     </plurals>
     <string name="halt_all_halting_all">Stabdomi jūsų taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</string>
     <string name="halt_all_running">tafs nepavyko sustabdyti jūsų taf. Atidarykite tafs ir sustabdykite juos.</string>
-    <string name="halt_all_signed_out">Esate atsijungę nuo tafs. Prisijunkite, kad galėtumėte sustabdyti savo taf.</string>
+    <string name="halt_all_signed_out">Jūsų tafs sesija baigta. Prisijunkite, kad galėtumėte sustabdyti savo taf.</string>
     <string name="halt_all_title">Sustabdyti visus taf</string>
     <string name="help_chrome_lead">Susiekite tafs plėtinį su telefonu ir taf galės dirbti jūsų Chrome, tik jūsų leidžiamose svetainėse. Jis dirba savo skirtukuose, o viskas, kam reikia jūsų pritarimo, laukia jūsų skiltyje %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s rodo jūsų Chrome ir kam kiekvienas naudojamas. Atsiejus Chrome, jo ryšiai baigiasi.</string>
@@ -2343,7 +2343,7 @@
     <string name="protect_wall_payment">%1$s pasiekė mokėjimo žingsnį, ir jis lieka jums.</string>
     <string name="protect_wall_refused">%1$s atmetė užklausą.</string>
     <string name="protect_wall_robot_check">%1$s paprašė patikrinti, ar nesate robotas.</string>
-    <string name="protect_wall_sign_in">%1$s nori, kad būtumėte prisijungę.</string>
+    <string name="protect_wall_sign_in">%1$s prašo prisijungti.</string>
     <string name="protect_wall_sign_in_hint">Prisijunkite svetainėje %1$s, tada bakstelėkite Atlikta.</string>
     <string name="protect_wall_still_waiting">Jūsų Atlikta svetainėje %1$s dar neatėjo, todėl jis vis dar ten jūsų laukia.</string>
     <string name="protect_wall_stopped_waiting">Jis nustojo jūsų laukti svetainėje %1$s.</string>
@@ -3089,7 +3089,7 @@
     <string name="sign_in_again_to_sign_device">Dar kartą prisijunkite su KIFF: šis prisijungimas negali pasirašyti už šį įrenginį (%1$s).</string>
     <string name="sign_in_agree">Prisijungdami sutinkate su KIFF dokumentais: %1$s (jos taikomos ir tafs) ir %2$s.</string>
     <string name="sign_in_check_code">Prieš tvirtindami patikrinkite, ar KIFF rodo tą patį kodą.</string>
-    <string name="sign_in_connected">Esate prisijungę.</string>
+    <string name="sign_in_connected">Prisijungta.</string>
     <string name="sign_in_connected_line">Kurkime puikius dalykus kartu.</string>
     <string name="sign_in_could_not_finish">Nepavyko užbaigti: %1$s. Bandykite dar kartą.</string>
     <string name="sign_in_could_not_start">Nepavyko pradėti: %1$s. Bandykite dar kartą.</string>

@@ -5718,7 +5718,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кога на некој taf му си потребен, овој %1$@ те известува, дури и кога tafs е затворен."
+            "value": "Кога на некој taf му требаш, овој %1$@ те известува, дури и кога tafs е затворен."
           }
         },
         "mn": {
@@ -10452,7 +10452,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добивај известување кога на некој taf му си потребен"
+            "value": "Добивај известување кога на некој taf му требаш"
           }
         },
         "mn": {
@@ -62213,7 +62213,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не си најавен."
+            "value": "Нема активна најава."
           }
         },
         "mn": {
@@ -62255,7 +62255,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nu sunteți conectat."
+            "value": "Nicio sesiune deschisă."
           }
         },
         "sk": {
@@ -405465,7 +405465,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai būsite prisijungę prie interneto."
+            "value": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai vėl turėsite interneto ryšį."
           }
         },
         "lv": {
@@ -408358,7 +408358,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esate atsijungę. Prisijunkite dar kartą."
+            "value": "Jūsų sesija baigta. Prisijunkite dar kartą."
           }
         },
         "lv": {
@@ -408370,7 +408370,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одјавен си. Најави се повторно."
+            "value": "Сесијата е затворена. Најави се повторно."
           }
         },
         "mn": {
@@ -408412,7 +408412,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunteți deconectat. Conectați-vă din nou."
+            "value": "Sesiunea este închisă. Conectați-vă din nou."
           }
         },
         "sk": {
@@ -428423,7 +428423,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esate atsijungę nuo tafs. Prisijunkite, kad galėtumėte sustabdyti savo taf."
+            "value": "Jūsų tafs sesija baigta. Prisijunkite, kad galėtumėte sustabdyti savo taf."
           }
         },
         "lv": {
@@ -428435,7 +428435,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одјавен си од tafs. Најави се за да ги запреш твоите tafови."
+            "value": "Сесијата на tafs е затворена. Најави се за да ги запреш твоите tafови."
           }
         },
         "mn": {
@@ -428477,7 +428477,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunteți deconectat de la tafs. Conectați-vă pentru a opri tafurile."
+            "value": "Sesiunea tafs este închisă. Conectați-vă pentru a opri tafurile."
           }
         },
         "sk": {
@@ -469251,7 +469251,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nu cunoaște %1$@. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, veți fi întrebat din nou."
+            "value": "KIFF nu cunoaște %1$@. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou."
           }
         },
         "sk": {
@@ -499463,7 +499463,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кога на некој taf му си потребен, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со Face ID или Touch ID, или одбиваш."
+            "value": "Кога на некој taf му требаш, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со Face ID или Touch ID, или одбиваш."
           }
         },
         "mn": {
@@ -499726,7 +499726,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кога на некој taf му си потребен, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со отпечаток од прст или лице, или одбиваш."
+            "value": "Кога на некој taf му требаш, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со отпечаток од прст или лице, или одбиваш."
           }
         },
         "mn": {
@@ -499989,7 +499989,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кога на некој taf му си потребен, чека во Те чека. Одобруваш на твојот телефон, или на овој компјутер ако си се најавил на него со клуч за пристап или безбедносен клуч, или одбиваш."
+            "value": "Кога на некој taf му требаш, чека во Те чека. Одобруваш на твојот телефон, или на овој компјутер ако се најавуваш на него со клуч за пристап или безбедносен клуч, или одбиваш."
           }
         },
         "mn": {
@@ -500252,7 +500252,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кога на некој taf му си потребен, чека во Те чека. Одобруваш со Touch ID или на телефонот, или одбиваш."
+            "value": "Кога на некој taf му требаш, чека во Те чека. Одобруваш со Touch ID или на телефонот, или одбиваш."
           }
         },
         "mn": {
@@ -546070,7 +546070,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nori, kad būtumėte prisijungę."
+            "value": "%1$@ prašo prisijungti."
           }
         },
         "lv": {
@@ -546124,7 +546124,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vrea să fii conectat."
+            "value": "%1$@ cere conectarea."
           }
         },
         "sk": {
@@ -732428,7 +732428,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esate prisijungę."
+            "value": "Prisijungta."
           }
         },
         "lv": {
@@ -732440,7 +732440,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поврзан си."
+            "value": "Поврзано."
           }
         },
         "mn": {
@@ -732482,7 +732482,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunteți conectat."
+            "value": "Conectare reușită."
           }
         },
         "sk": {
@@ -735859,7 +735859,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сè уште не си одјавен во KIFF. Обиди се повторно, или одјави го овој телефон од Уреди на друг уред."
+            "value": "Најавата во KIFF сè уште е активна. Обиди се повторно, или одјави го овој телефон од Уреди на друг уред."
           }
         },
         "mn": {
@@ -735901,7 +735901,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Încă nu sunteți deconectat de la KIFF. Încercați din nou sau deconectați acest telefon din secțiunea Dispozitive a altui dispozitiv."
+            "value": "Sesiunea KIFF este încă deschisă. Încercați din nou sau deconectați acest telefon din secțiunea Dispozitive a altui dispozitiv."
           }
         },
         "sk": {
@@ -736122,7 +736122,7 @@
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сè уште не си одјавен во KIFF: %1$@. Обиди се повторно, или одјави го овој %2$@ од Уреди на друг уред."
+            "value": "Најавата во KIFF сè уште е активна: %1$@. Обиди се повторно, или одјави го овој %2$@ од Уреди на друг уред."
           }
         },
         "mn": {
@@ -736164,7 +736164,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Încă nu sunteți deconectat de la KIFF: %1$@. Încercați din nou sau deconectați acest dispozitiv (%2$@) din secțiunea Dispozitive a altui dispozitiv."
+            "value": "Sesiunea KIFF este încă deschisă: %1$@. Încercați din nou sau deconectați acest dispozitiv (%2$@) din secțiunea Dispozitive a altui dispozitiv."
           }
         },
         "sk": {
@@ -880723,7 +880723,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunteți anunțat când un caz așteaptă mai mult."
+            "value": "Primiți o alertă când un caz așteaptă mai mult."
           }
         },
         "sk": {

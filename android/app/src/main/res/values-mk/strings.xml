@@ -19,7 +19,7 @@
     <string name="alert_by_email">По е-пошта</string>
     <string name="alert_example">Пример</string>
     <string name="alert_foot_cant_answer_holds">Известувањата одат до луѓето што смеат да одговараат на задржани барања. Твојата улога на оваа сметка не смее.</string>
-    <string name="alert_foot_tells_you_device">Кога на некој taf му си потребен, овој %1$s те известува, дури и кога tafs е затворен.</string>
+    <string name="alert_foot_tells_you_device">Кога на некој taf му требаш, овој %1$s те известува, дури и кога tafs е затворен.</string>
     <string name="alert_haptics">Вибрации</string>
     <string name="alert_kiff_did_not_take_refusal">KIFF не го прими одбивањето. Отвори tafs за да одговориш.</string>
     <string name="alert_kiff_doesnt_send">KIFF сè уште не испраќа известувања до tafs на оваа сметка.</string>
@@ -37,7 +37,7 @@
     <string name="alert_open_settings">Отвори Поставки</string>
     <string name="alert_open_tafs_answer_kiff_did">Отвори tafs за да одговориш: KIFF не рече која негова верзија си ја видел.</string>
     <string name="alert_open_tafs_answer_phone_can">Отвори tafs за да одговориш: овој телефон не може да го потпише од известувањето.</string>
-    <string name="alert_prompt">Добивај известување кога на некој taf му си потребен</string>
+    <string name="alert_prompt">Добивај известување кога на некој taf му требаш</string>
     <string name="alert_role_cant">Твојата улога на оваа сметка на KIFF не може да вклучува известувања.</string>
     <string name="alert_sign_in_again">Најави се повторно со KIFF за да вклучиш известувања: оваа најава не може да потпишува за телефонот.</string>
     <string name="alert_sign_out_anyway">Сепак одјави се</string>
@@ -246,7 +246,7 @@
     <string name="billing_not_added_play">KIFF го има твоето купување, но сè уште не го додал твојот план. Обиди се повторно за малку. Ако сè уште го нема, пиши до поддршката на support@kiff.dev.</string>
     <string name="billing_not_bought">Купувањето не помина: %1$s</string>
     <string name="billing_not_restored">Купувањата не можеа да се вратат: %1$s</string>
-    <string name="billing_not_signed_in">Не си најавен.</string>
+    <string name="billing_not_signed_in">Нема активна најава.</string>
     <string name="billing_nothing_to_restore">Нема што да се врати.</string>
     <string name="billing_one_person_tafs_kiff_your">За едно лице: 500 кредити секој месец за извршувањата на вашите tafs, а Coach е вклучен за поставување околу 4 нови работи месечно. Кредитите од еден месец не се пренесуваат; пакетите додаваат уште кога ќе се потрошат и никогаш не истекуваат.</string>
     <string name="billing_only_someone_who_manages_account">Само некој што управува со наплатата на сметката купува кредити.</string>
@@ -1651,7 +1651,7 @@
     <string name="error_sign_in_pending">Се чека да ја одобриш најавата.</string>
     <string name="error_signed_out">Одјавен од KIFF. Најави се повторно.</string>
     <string name="error_slow_down">Премногу често го прашав KIFF; успорувам.</string>
-    <string name="error_youre_signed_out">Одјавен си. Најави се повторно.</string>
+    <string name="error_youre_signed_out">Сесијата е затворена. Најави се повторно.</string>
     <string name="export_device_not_saved">Овој %1$s не можеше да ги зачува датотеките.</string>
     <string name="export_download_about">Твоите разговори и белешки, твоите одобрувања и уреди, и она што твојата улога ти дозволува да го гледаш од tafовите, Card и врските на сметката, во едно преземање.</string>
     <string name="export_download_failed">Твоите податоци не можеа да се подготват.</string>
@@ -1736,7 +1736,7 @@
     </plurals>
     <string name="halt_all_halting_all">Се запираат твоите tafови: ниедно извршување не почнува. KIFF сè уште не го потврди секој дел; tafs покажува кога ќе го потврди.</string>
     <string name="halt_all_running">tafs не можеше да ги запре твоите tafови. Отвори tafs за да ги запреш.</string>
-    <string name="halt_all_signed_out">Одјавен си од tafs. Најави се за да ги запреш твоите tafови.</string>
+    <string name="halt_all_signed_out">Сесијата на tafs е затворена. Најави се за да ги запреш твоите tafови.</string>
     <string name="halt_all_title">Запри ги сите tafови</string>
     <string name="help_chrome_lead">Спарете го проширувањето на tafs со телефонот и еден taf може да работи во вашиот Chrome, само на страниците што ќе ги дозволите. Работи во свои јазичиња, а сè што бара вашето одобрение ве чека во %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s ги прикажува вашите Chrome и за што се користи секој. Раздвојувањето на Chrome ги завршува неговите врски.</string>
@@ -2020,10 +2020,10 @@
     <string name="onboarding_card_title">Card е твоја дозвола</string>
     <string name="onboarding_coach_title">Coach го поставува со тебе</string>
     <string name="onboarding_consent_tick">Се согласувам со %1$s и %2$s.</string>
-    <string name="onboarding_control_lead">Кога на некој taf му си потребен, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со Face ID или Touch ID, или одбиваш.</string>
-    <string name="onboarding_control_lead_android">Кога на некој taf му си потребен, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со отпечаток од прст или лице, или одбиваш.</string>
-    <string name="onboarding_control_lead_desktop">Кога на некој taf му си потребен, чека во Те чека. Одобруваш на твојот телефон, или на овој компјутер ако си се најавил на него со клуч за пристап или безбедносен клуч, или одбиваш.</string>
-    <string name="onboarding_control_lead_mac">Кога на некој taf му си потребен, чека во Те чека. Одобруваш со Touch ID или на телефонот, или одбиваш.</string>
+    <string name="onboarding_control_lead">Кога на некој taf му требаш, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со Face ID или Touch ID, или одбиваш.</string>
+    <string name="onboarding_control_lead_android">Кога на некој taf му требаш, чека во Те чека, и на твојот часовник ако имаш. Одобруваш со отпечаток од прст или лице, или одбиваш.</string>
+    <string name="onboarding_control_lead_desktop">Кога на некој taf му требаш, чека во Те чека. Одобруваш на твојот телефон, или на овој компјутер ако се најавуваш на него со клуч за пристап или безбедносен клуч, или одбиваш.</string>
+    <string name="onboarding_control_lead_mac">Кога на некој taf му требаш, чека во Те чека. Одобруваш со Touch ID или на телефонот, или одбиваш.</string>
     <string name="onboarding_control_title">Ти ја држиш контролата</string>
     <string name="onboarding_credits_title">Кредитите ја плаќаат работата</string>
     <string name="onboarding_get_started">Започни</string>
@@ -2925,7 +2925,7 @@
     <string name="sign_in_again_to_sign_device">Најави се повторно со KIFF: оваа најава не може да потпишува за %1$s.</string>
     <string name="sign_in_agree">Со најавувањето се согласуваш со %1$s на KIFF, кои важат за tafs, и со неговата %2$s.</string>
     <string name="sign_in_check_code">Провери дека KIFF го покажува истиот код пред да одобриш.</string>
-    <string name="sign_in_connected">Поврзан си.</string>
+    <string name="sign_in_connected">Поврзано.</string>
     <string name="sign_in_connected_line">Да градиме одлични работи заедно.</string>
     <string name="sign_in_could_not_finish">Не можеше да заврши: %1$s. Обиди се повторно.</string>
     <string name="sign_in_could_not_start">Не можеше да започне: %1$s. Обиди се повторно.</string>
@@ -2938,8 +2938,8 @@
     <string name="sign_in_ios_did_not_open_sign">iOS не ја отвори страницата за најава (грешка %1$s; %2$s). Обиди се повторно со отворен tafs.</string>
     <string name="sign_in_lead">Твоите tafови дејствуваат под KIFF Card. Одобри го овој %1$s во KIFF и Card што си ги издал се појавуваат тука.</string>
     <string name="sign_in_lets_go">Да одиме</string>
-    <string name="sign_in_not_signed_out">Сè уште не си одјавен во KIFF. Обиди се повторно, или одјави го овој телефон од Уреди на друг уред.</string>
-    <string name="sign_in_not_signed_out_device">Сè уште не си одјавен во KIFF: %1$s. Обиди се повторно, или одјави го овој %2$s од Уреди на друг уред.</string>
+    <string name="sign_in_not_signed_out">Најавата во KIFF сè уште е активна. Обиди се повторно, или одјави го овој телефон од Уреди на друг уред.</string>
+    <string name="sign_in_not_signed_out_device">Најавата во KIFF сè уште е активна: %1$s. Обиди се повторно, или одјави го овој %2$s од Уреди на друг уред.</string>
     <string name="sign_in_open_kiff">Отвори го KIFF за да одобриш</string>
     <string name="sign_in_other_browser">Или отвори ја оваа врска во друг прелистувач:</string>
     <string name="sign_in_pair_check">Ќе праша дали овој %1$s го покажува %2$s.</string>

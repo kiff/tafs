@@ -41,7 +41,7 @@
   "protect.wall.payment": "{site} pasiekė mokėjimo žingsnį, ir jis lieka jums.",
   "protect.wall.refused": "{site} atmetė užklausą.",
   "protect.wall.robot_check": "{site} paprašė patikrinti, ar nesate robotas.",
-  "protect.wall.sign_in": "{site} nori, kad būtumėte prisijungę.",
+  "protect.wall.sign_in": "{site} prašo prisijungti.",
   "protect.wall.sign_in_hint": "Prisijunkite svetainėje {site}, tada bakstelėkite Atlikta.",
   "protect.wall.still_waiting": "Jūsų Atlikta svetainėje {site} dar neatėjo, todėl jis vis dar ten jūsų laukia.",
   "protect.wall.stopped_waiting": "Jis nustojo jūsų laukti svetainėje {site}.",
