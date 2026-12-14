@@ -98,12 +98,12 @@
     <string name="approval_check_again">Pārbaudīt vēlreiz</string>
     <string name="approval_check_timed_out">Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.</string>
     <string name="approval_continue_without">Turpināt bez apstiprinājumiem</string>
-    <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā esi pierakstījies savā kontā.</string>
+    <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts.</string>
     <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>
     <string name="approval_first_taf">taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.</string>
-    <string name="approval_has_no_face_id_touch">Šajā ierīcē (%1$s) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā esi pierakstījies savā kontā.</string>
+    <string name="approval_has_no_face_id_touch">Šajā ierīcē (%1$s) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā ir pierakstīts tavs konts.</string>
     <string name="approval_has_no_passcode_needs_one">Šajā ierīcē (%1$s) nav piekļuves koda, bet %2$s to prasa. Iestati piekļuves kodu: %3$s, tad pievieno %4$s un atgriezies.</string>
     <string name="approval_hello_before">Apstiprina: %1$s. Windows Hello pieprasīs tavu PIN, seju vai pirksta nospiedumu.</string>
     <string name="approval_kept">Tas paliek sadaļā “Gaida tevi”.</string>
@@ -253,7 +253,7 @@
     <string name="billing_not_added_play">KIFF ir tavs pirkums, bet tas vēl nav pievienojis tavu plānu. Pēc brīža mēģini vēlreiz. Ja tā joprojām nav, raksti atbalstam uz support@kiff.dev.</string>
     <string name="billing_not_bought">Pirkums neizdevās: %1$s</string>
     <string name="billing_not_restored">Pirkumus nevarēja atjaunot: %1$s</string>
-    <string name="billing_not_signed_in">Neesi pierakstījies.</string>
+    <string name="billing_not_signed_in">Nav aktīvas pierakstīšanās.</string>
     <string name="billing_nothing_to_restore">Nav ko atjaunot.</string>
     <string name="billing_one_person_tafs_kiff_your">Vienai personai: katru mēnesi 500 kredītu tavu taf palaišanām, un Coach ir iekļauts, lai iestatītu aptuveni 4 jaunus darbus mēnesī. Mēneša kredīti netiek pārnesti; paketes pievieno vairāk, kad kredīti beidzas, un tām nav derīguma termiņa.</string>
     <string name="billing_only_someone_who_manages_account">Kredītus pērk tikai tas, kurš pārvalda konta norēķinus.</string>
@@ -433,7 +433,7 @@
     <string name="calendar_weekday_wed">Tr</string>
     <string name="calendar_yesterday_date">Vakar · %1$s</string>
     <string name="car_allow_voice_first">Vispirms tālrunī pieskaries “Atļaut balsi”, tad runā šeit.</string>
-    <string name="car_approve_on_phone">%1$s tevi gaida: %2$s. Apstiprini to tālrunī, kad būsi novietojis auto.</string>
+    <string name="car_approve_on_phone">%1$s tevi gaida: %2$s. Apstiprini to tālrunī, kad auto būs novietots.</string>
     <string name="car_call">Runāt</string>
     <string name="car_cant_take_calls">Šis taf vēl nevar pieņemt zvanus.</string>
     <string name="car_doing">Dara</string>
@@ -1710,7 +1710,7 @@
     <string name="error_sign_in_pending">Gaida, kad tu apstiprināsi pierakstīšanos.</string>
     <string name="error_signed_out">Izrakstīts no KIFF. Pieraksties vēlreiz.</string>
     <string name="error_slow_down">KIFF tika vaicāts pārāk bieži; palēninām.</string>
-    <string name="error_youre_signed_out">Tu esi izrakstījies. Pieraksties vēlreiz.</string>
+    <string name="error_youre_signed_out">Tava sesija ir beigusies. Pieraksties vēlreiz.</string>
     <string name="export_device_not_saved">Šis %1$s nevarēja saglabāt failus.</string>
     <string name="export_download_about">Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.</string>
     <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
@@ -1800,7 +1800,7 @@
     </plurals>
     <string name="halt_all_halting_all">Aptur tavus taf: neviena palaišana nesākas. KIFF vēl nav apstiprinājis visas daļas; tafs parādīs, kad būs.</string>
     <string name="halt_all_running">tafs nevarēja apturēt tavus taf. Atver tafs, lai tos apturētu.</string>
-    <string name="halt_all_signed_out">Tu esi izrakstījies no tafs. Pieraksties, lai apturētu savus taf.</string>
+    <string name="halt_all_signed_out">Tava tafs sesija ir beigusies. Pieraksties, lai apturētu savus taf.</string>
     <string name="halt_all_title">Apturēt visus taf</string>
     <string name="help_chrome_lead">Savieno tafs paplašinājumu pārī ar savu tālruni, un taf varēs strādāt tavā Chrome, tikai tajās vietnēs, ko atļauj. Tas strādā savās cilnēs, un viss, kam vajadzīgs tavs jā, gaida tevi sadaļā %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s parāda tavus Chrome un to, kam katrs tiek izmantots. Atvienojot Chrome, tā savienojumi beidzas.</string>
@@ -3008,7 +3008,7 @@
     <string name="sign_in_again_to_sign_device">Vēlreiz pieraksties ar KIFF: šī pierakstīšanās nevar parakstīt ierīces (%1$s) vārdā.</string>
     <string name="sign_in_agree">Pierakstoties tu piekrīti KIFF dokumentiem: %1$s, kas attiecas arī uz tafs, un %2$s.</string>
     <string name="sign_in_check_code">Pirms apstiprini, pārbaudi, vai KIFF rāda to pašu kodu.</string>
-    <string name="sign_in_connected">Tu esi pievienots.</string>
+    <string name="sign_in_connected">Savienojums izveidots.</string>
     <string name="sign_in_connected_line">Radīsim kopā lieliskas lietas.</string>
     <string name="sign_in_could_not_finish">Neizdevās pabeigt: %1$s. Mēģini vēlreiz.</string>
     <string name="sign_in_could_not_start">Neizdevās sākt: %1$s. Mēģini vēlreiz.</string>

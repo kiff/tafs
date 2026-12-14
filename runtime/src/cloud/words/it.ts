@@ -1156,7 +1156,7 @@ export const it: Words = {
   drive_end_left_app: "L'app è uscita dallo schermo, quindi Coach si è fermato",
   drive_end_stopped: "Hai fermato Coach",
   drive_end_locked: "Il telefono si è bloccato, quindi Coach si è fermato",
-  drive_end_signed_out: "Sei uscito dall'account, quindi Coach si è fermato",
+  drive_end_signed_out: "Hai chiuso la sessione, quindi Coach si è fermato",
   drive_end_halted: "L'account è bloccato, quindi Coach si è fermato",
   drive_end_done: "Coach ha finito",
   drive_end_idle: "Non è stato fatto nulla per 15 minuti, quindi Coach si è fermato",
