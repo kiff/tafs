@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "obert, sense límit al Card",
   "may_do.kind.read": "Llegeix",
   "may_do.kind.read_rule": "sempre permès",
-  "may_do.kind.rule_when": "quan {when}: {rule}; tancat en altres casos",
+  "may_do.kind.rule_when": "{rule} ({when}); tancat en altres casos",
   "may_do.kind.say_reads": "Només llegeix",
   "may_do.kind.tool_says": "Com la descriu {app}",
   "may_do.kind.unknown": "desconegut",

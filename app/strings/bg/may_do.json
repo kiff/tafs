@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "отворено, без лимит в Card",
   "may_do.kind.read": "Чете",
   "may_do.kind.read_rule": "винаги разрешено",
-  "may_do.kind.rule_when": "когато {when}: {rule}; иначе затворено",
+  "may_do.kind.rule_when": "{rule} ({when}); иначе затворено",
   "may_do.kind.say_reads": "Само чете",
   "may_do.kind.tool_says": "Как го описва {app}",
   "may_do.kind.unknown": "неизвестно",

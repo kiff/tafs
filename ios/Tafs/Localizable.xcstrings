@@ -468465,259 +468465,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عندما %1$@: %2$@؛ ومغلق في غير ذلك"
+            "value": "%1$@ (%2$@)؛ ومغلق في غير ذلك"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "şərt %1$@: %2$@; əks halda bağlıdır"
+            "value": "%1$@ (%2$@); əks halda bağlıdır"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "когато %1$@: %2$@; иначе затворено"
+            "value": "%1$@ (%2$@); иначе затворено"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "শর্ত %1$@: %2$@; অন্যথায় বন্ধ"
+            "value": "%1$@ (%2$@); অন্যথায় বন্ধ"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "quan %1$@: %2$@; tancat en altres casos"
+            "value": "%1$@ (%2$@); tancat en altres casos"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "když %1$@: %2$@; jinak zavřeno"
+            "value": "%1$@ (%2$@); jinak zavřeno"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "wenn %1$@: %2$@; sonst geschlossen"
+            "value": "%1$@ (%2$@); sonst geschlossen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "when %1$@: %2$@; otherwise closed"
+            "value": "%1$@ (%2$@); otherwise closed"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "cuando %1$@: %2$@; cerrado en otro caso"
+            "value": "%1$@ (%2$@); cerrado en otro caso"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "kui %1$@: %2$@; muidu suletud"
+            "value": "%1$@ (%2$@); muidu suletud"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "quand %1$@ : %2$@ ; fermé sinon"
+            "value": "%1$@ (%2$@) ; fermé sinon"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כאשר %1$@: %2$@; אחרת סגור"
+            "value": "%1$@ (%2$@); אחרת סגור"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "शर्त %1$@: %2$@; अन्यथा बंद"
+            "value": "%1$@ (%2$@); अन्यथा बंद"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "kada %1$@: %2$@; inače zatvoreno"
+            "value": "%1$@ (%2$@); inače zatvoreno"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "ha %1$@: %2$@; egyébként zárva"
+            "value": "%1$@ (%2$@); egyébként zárva"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "պայման՝ %1$@. %2$@. այլապես փակ"
+            "value": "%1$@ (%2$@). այլապես փակ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "saat %1$@: %2$@; ditutup jika tidak"
+            "value": "%1$@ (%2$@); ditutup jika tidak"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "quando %1$@: %2$@; altrimenti chiuso"
+            "value": "%1$@ (%2$@); altrimenti chiuso"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "条件 %1$@: %2$@。それ以外は閉じています"
+            "value": "%1$@（%2$@）。それ以外は閉じています"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "პირობა %1$@: %2$@; სხვა შემთხვევაში დახურულია"
+            "value": "%1$@ (%2$@); სხვა შემთხვევაში დახურულია"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "លក្ខខណ្ឌ %1$@៖ %2$@ បើមិនដូច្នោះទេ បានបិទ"
+            "value": "%1$@ (%2$@) បើមិនដូច្នោះទេ បានបិទ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "조건 %1$@: %2$@. 그 외에는 닫힘"
+            "value": "%1$@ (%2$@). 그 외에는 닫힘"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເງື່ອນໄຂ %1$@: %2$@; ນອກນັ້ນປິດ"
+            "value": "%1$@ (%2$@); ນອກນັ້ນປິດ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "kai %1$@: %2$@; kitais atvejais uždaryta"
+            "value": "%1$@ (%2$@); kitais atvejais uždaryta"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "kad %1$@: %2$@; citādi slēgts"
+            "value": "%1$@ (%2$@); citādi slēgts"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "кога %1$@: %2$@; инаку затворено"
+            "value": "%1$@ (%2$@); инаку затворено"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "нөхцөл %1$@: %2$@; бусад тохиолдолд хаалттай"
+            "value": "%1$@ (%2$@); бусад тохиолдолд хаалттай"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सर्त %1$@: %2$@; अन्यथा बन्द"
+            "value": "%1$@ (%2$@); अन्यथा बन्द"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "als %1$@: %2$@; anders gesloten"
+            "value": "%1$@ (%2$@); anders gesloten"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "gdy %1$@: %2$@; w innych przypadkach zamknięte"
+            "value": "%1$@ (%2$@); w innych przypadkach zamknięte"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "quando %1$@: %2$@; fechado nos outros casos"
+            "value": "%1$@ (%2$@); fechado nos outros casos"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "quando %1$@: %2$@; fechado nos outros casos"
+            "value": "%1$@ (%2$@); fechado nos outros casos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "când %1$@: %2$@; închis în rest"
+            "value": "%1$@ (%2$@); închis în rest"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "keď %1$@: %2$@; inak zatvorené"
+            "value": "%1$@ (%2$@); inak zatvorené"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "ko %1$@: %2$@; sicer zaprto"
+            "value": "%1$@ (%2$@); sicer zaprto"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "kur %1$@: %2$@; përndryshe e mbyllur"
+            "value": "%1$@ (%2$@); përndryshe e mbyllur"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "kada %1$@: %2$@; inače zatvoreno"
+            "value": "%1$@ (%2$@); inače zatvoreno"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เมื่อ %1$@: %2$@ นอกนั้นปิดอยู่"
+            "value": "%1$@ (%2$@) นอกนั้นปิดอยู่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "şert %1$@: %2$@; beýle bolmasa ýapyk"
+            "value": "%1$@ (%2$@); beýle bolmasa ýapyk"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "koşul %1$@: %2$@; aksi hâlde kapalı"
+            "value": "%1$@ (%2$@); aksi hâlde kapalı"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "شرط %1$@: %2$@؛ ورنہ بند"
+            "value": "%1$@ (%2$@)؛ ورنہ بند"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "khi %1$@: %2$@; nếu không thì đã đóng"
+            "value": "%1$@ (%2$@); nếu không thì đã đóng"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "條件 %1$@：%2$@；其他情況為已關閉"
+            "value": "%1$@（%2$@）；其他情況為已關閉"
           }
         }
       }

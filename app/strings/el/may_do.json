@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "ανοιχτό, χωρίς όριο στην Card",
   "may_do.kind.read": "Διαβάζει",
   "may_do.kind.read_rule": "πάντα επιτρέπεται",
-  "may_do.kind.rule_when": "όταν {when}: {rule}· αλλιώς κλειστό",
+  "may_do.kind.rule_when": "{rule} ({when})· αλλιώς κλειστό",
   "may_do.kind.say_reads": "Μόνο διαβάζει",
   "may_do.kind.tool_says": "Πώς το περιγράφει το {app}",
   "may_do.kind.unknown": "άγνωστο",

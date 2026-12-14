@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "បានបើក គ្មានដែនកំណត់នៅលើ Card",
   "may_do.kind.read": "អាន",
   "may_do.kind.read_rule": "អនុញ្ញាតជានិច្ច",
-  "may_do.kind.rule_when": "លក្ខខណ្ឌ {when}៖ {rule} បើមិនដូច្នោះទេ បានបិទ",
+  "may_do.kind.rule_when": "{rule} ({when}) បើមិនដូច្នោះទេ បានបិទ",
   "may_do.kind.say_reads": "គ្រាន់តែអាន",
   "may_do.kind.tool_says": "របៀបដែល {app} ពិពណ៌នាវា",
   "may_do.kind.unknown": "មិនស្គាល់",

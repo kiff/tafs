@@ -1828,7 +1828,7 @@
     <string name="may_do_kind_opened_no_limit">បានបើក គ្មានដែនកំណត់នៅលើ Card</string>
     <string name="may_do_kind_read">អាន</string>
     <string name="may_do_kind_read_rule">អនុញ្ញាតជានិច្ច</string>
-    <string name="may_do_kind_rule_when">លក្ខខណ្ឌ %1$s៖ %2$s បើមិនដូច្នោះទេ បានបិទ</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s) បើមិនដូច្នោះទេ បានបិទ</string>
     <string name="may_do_kind_say_reads">គ្រាន់តែអាន</string>
     <string name="may_do_kind_tool_says">របៀបដែល %1$s ពិពណ៌នាវា</string>
     <string name="may_do_kind_unknown">មិនស្គាល់</string>

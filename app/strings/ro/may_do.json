@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "deschis, fără limită pe Card",
   "may_do.kind.read": "Citește",
   "may_do.kind.read_rule": "permis mereu",
-  "may_do.kind.rule_when": "când {when}: {rule}; închis în rest",
+  "may_do.kind.rule_when": "{rule} ({when}); închis în rest",
   "may_do.kind.say_reads": "Doar citește",
   "may_do.kind.tool_says": "Cum îl descrie {app}",
   "may_do.kind.unknown": "necunoscut",

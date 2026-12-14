@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "բաց, Card-ում սահմանաչափ չկա",
   "may_do.kind.read": "Կարդում է",
   "may_do.kind.read_rule": "միշտ թույլատրված",
-  "may_do.kind.rule_when": "պայման՝ {when}. {rule}. այլապես փակ",
+  "may_do.kind.rule_when": "{rule} ({when}). այլապես փակ",
   "may_do.kind.say_reads": "Միայն կարդում է",
   "may_do.kind.tool_says": "Ինչպես է այն նկարագրում {app}-ը",
   "may_do.kind.unknown": "անհայտ",

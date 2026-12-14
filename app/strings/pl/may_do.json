@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "otwarte, bez limitu w Card",
   "may_do.kind.read": "Odczytuje",
   "may_do.kind.read_rule": "zawsze dozwolone",
-  "may_do.kind.rule_when": "gdy {when}: {rule}; w innych przypadkach zamknięte",
+  "may_do.kind.rule_when": "{rule} ({when}); w innych przypadkach zamknięte",
   "may_do.kind.say_reads": "Tylko odczytuje",
   "may_do.kind.tool_says": "Jak opisuje je {app}",
   "may_do.kind.unknown": "nieznane",

@@ -1828,7 +1828,7 @@
     <string name="may_do_kind_opened_no_limit">เปิดอยู่ ไม่มีขีดจำกัดใน Card</string>
     <string name="may_do_kind_read">อ่าน</string>
     <string name="may_do_kind_read_rule">อนุญาตเสมอ</string>
-    <string name="may_do_kind_rule_when">เมื่อ %1$s: %2$s นอกนั้นปิดอยู่</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s) นอกนั้นปิดอยู่</string>
     <string name="may_do_kind_say_reads">แค่อ่าน</string>
     <string name="may_do_kind_tool_says">คำอธิบายจาก %1$s</string>
     <string name="may_do_kind_unknown">ไม่ทราบ</string>

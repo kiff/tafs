@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">aperto, senza limiti sulla Card</string>
     <string name="may_do_kind_read">Legge</string>
     <string name="may_do_kind_read_rule">sempre consentito</string>
-    <string name="may_do_kind_rule_when">quando %1$s: %2$s; altrimenti chiuso</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); altrimenti chiuso</string>
     <string name="may_do_kind_say_reads">Legge soltanto</string>
     <string name="may_do_kind_tool_says">Come lo descrive %1$s</string>
     <string name="may_do_kind_unknown">non noto</string>

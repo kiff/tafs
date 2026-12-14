@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "ເປີດ, ບໍ່ມີຂີດຈຳກັດໃນ Card",
   "may_do.kind.read": "ອ່ານ",
   "may_do.kind.read_rule": "ອະນຸຍາດສະເໝີ",
-  "may_do.kind.rule_when": "ເງື່ອນໄຂ {when}: {rule}; ນອກນັ້ນປິດ",
+  "may_do.kind.rule_when": "{rule} ({when}); ນອກນັ້ນປິດ",
   "may_do.kind.say_reads": "ພຽງແຕ່ອ່ານ",
   "may_do.kind.tool_says": "{app} ອະທິບາຍມັນແນວໃດ",
   "may_do.kind.unknown": "ບໍ່ຮູ້ຈັກ",

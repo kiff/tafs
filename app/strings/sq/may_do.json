@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "e hapur, pa kufi në Card",
   "may_do.kind.read": "Lexon",
   "may_do.kind.read_rule": "gjithmonë e lejuar",
-  "may_do.kind.rule_when": "kur {when}: {rule}; përndryshe e mbyllur",
+  "may_do.kind.rule_when": "{rule} ({when}); përndryshe e mbyllur",
   "may_do.kind.say_reads": "Vetëm lexon",
   "may_do.kind.tool_says": "Si e përshkruan {app}",
   "may_do.kind.unknown": "e panjohur",

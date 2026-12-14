@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">нээлттэй, Card дээр хязгааргүй</string>
     <string name="may_do_kind_read">Уншина</string>
     <string name="may_do_kind_read_rule">үргэлж зөвшөөрөгдсөн</string>
-    <string name="may_do_kind_rule_when">нөхцөл %1$s: %2$s; бусад тохиолдолд хаалттай</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); бусад тохиолдолд хаалттай</string>
     <string name="may_do_kind_say_reads">Зөвхөн уншдаг</string>
     <string name="may_do_kind_tool_says">%1$s үүнийг хэрхэн тайлбарладаг</string>
     <string name="may_do_kind_unknown">тодорхойгүй</string>

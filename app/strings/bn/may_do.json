@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "খোলা, Card-এ কোনো সীমা নেই",
   "may_do.kind.read": "পড়ে",
   "may_do.kind.read_rule": "সবসময় অনুমোদিত",
-  "may_do.kind.rule_when": "শর্ত {when}: {rule}; অন্যথায় বন্ধ",
+  "may_do.kind.rule_when": "{rule} ({when}); অন্যথায় বন্ধ",
   "may_do.kind.say_reads": "শুধু পড়ে",
   "may_do.kind.tool_says": "{app} এটিকে যেভাবে বর্ণনা করে",
   "may_do.kind.unknown": "অজানা",

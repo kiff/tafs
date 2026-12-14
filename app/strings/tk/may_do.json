@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "açyk, Card-da çäk ýok",
   "may_do.kind.read": "Okaýar",
   "may_do.kind.read_rule": "elmydama rugsat",
-  "may_do.kind.rule_when": "şert {when}: {rule}; beýle bolmasa ýapyk",
+  "may_do.kind.rule_when": "{rule} ({when}); beýle bolmasa ýapyk",
   "may_do.kind.say_reads": "Diňe okaýar",
   "may_do.kind.tool_says": "{app} ony nähili beýan edýär",
   "may_do.kind.unknown": "näbelli",

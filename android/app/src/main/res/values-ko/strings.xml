@@ -1828,7 +1828,7 @@
     <string name="may_do_kind_opened_no_limit">열림, Card의 한도 없음</string>
     <string name="may_do_kind_read">읽기</string>
     <string name="may_do_kind_read_rule">항상 허용</string>
-    <string name="may_do_kind_rule_when">조건 %1$s: %2$s. 그 외에는 닫힘</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s). 그 외에는 닫힘</string>
     <string name="may_do_kind_say_reads">읽기만 함</string>
     <string name="may_do_kind_tool_says">%1$s의 설명</string>
     <string name="may_do_kind_unknown">알 수 없음</string>

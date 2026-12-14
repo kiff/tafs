@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "dibuka, tanpa batas di Card",
   "may_do.kind.read": "Membaca",
   "may_do.kind.read_rule": "selalu diizinkan",
-  "may_do.kind.rule_when": "saat {when}: {rule}; ditutup jika tidak",
+  "may_do.kind.rule_when": "{rule} ({when}); ditutup jika tidak",
   "may_do.kind.say_reads": "Hanya membaca",
   "may_do.kind.tool_says": "Cara {app} menjelaskannya",
   "may_do.kind.unknown": "tidak diketahui",

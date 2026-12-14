@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">खुला, Card पर कोई सीमा नहीं</string>
     <string name="may_do_kind_read">पढ़ता है</string>
     <string name="may_do_kind_read_rule">हमेशा अनुमति</string>
-    <string name="may_do_kind_rule_when">शर्त %1$s: %2$s; अन्यथा बंद</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); अन्यथा बंद</string>
     <string name="may_do_kind_say_reads">सिर्फ़ पढ़ता है</string>
     <string name="may_do_kind_tool_says">%1$s इसका वर्णन कैसे करता है</string>
     <string name="may_do_kind_unknown">अज्ञात</string>

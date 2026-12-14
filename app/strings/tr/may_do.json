@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "açık, Card'da sınır yok",
   "may_do.kind.read": "Okur",
   "may_do.kind.read_rule": "her zaman izinli",
-  "may_do.kind.rule_when": "koşul {when}: {rule}; aksi hâlde kapalı",
+  "may_do.kind.rule_when": "{rule} ({when}); aksi hâlde kapalı",
   "may_do.kind.say_reads": "Yalnızca okur",
   "may_do.kind.tool_says": "{app} onu nasıl tanımlıyor",
   "may_do.kind.unknown": "bilinmiyor",

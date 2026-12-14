@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "פתוח, ללא מגבלה ב-Card",
   "may_do.kind.read": "קורא",
   "may_do.kind.read_rule": "מותר תמיד",
-  "may_do.kind.rule_when": "כאשר {when}: {rule}; אחרת סגור",
+  "may_do.kind.rule_when": "{rule} ({when}); אחרת סגור",
   "may_do.kind.say_reads": "הוא רק קורא",
   "may_do.kind.tool_says": "איך ‏{app} מתאר אותו",
   "may_do.kind.unknown": "לא ידוע",

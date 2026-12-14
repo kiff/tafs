@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "खुला, Card मा कुनै सीमा छैन",
   "may_do.kind.read": "पढ्छ",
   "may_do.kind.read_rule": "सधैं अनुमति",
-  "may_do.kind.rule_when": "सर्त {when}: {rule}; अन्यथा बन्द",
+  "may_do.kind.rule_when": "{rule} ({when}); अन्यथा बन्द",
   "may_do.kind.say_reads": "पढ्छ मात्र",
   "may_do.kind.tool_says": "{app} ले यसलाई कसरी वर्णन गर्छ",
   "may_do.kind.unknown": "अज्ञात",

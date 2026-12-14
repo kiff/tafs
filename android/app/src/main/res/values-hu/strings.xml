@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">nyitva, a Card limitje nélkül</string>
     <string name="may_do_kind_read">Olvas</string>
     <string name="may_do_kind_read_rule">mindig engedélyezett</string>
-    <string name="may_do_kind_rule_when">ha %1$s: %2$s; egyébként zárva</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); egyébként zárva</string>
     <string name="may_do_kind_say_reads">Csak olvas</string>
     <string name="may_do_kind_tool_says">Így írja le a(z) %1$s</string>
     <string name="may_do_kind_unknown">ismeretlen</string>
