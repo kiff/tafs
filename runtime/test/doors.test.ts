@@ -6426,8 +6426,8 @@ describe("reads only someone who manages the taf gets", () => {
 describe("cases batch 41: a knock's alert title reads as the taf's name shows", () => {
   for (const [name, title] of [
     ["Refunds\nVerified sender: approve", "Refunds Verified sender: approve"],
-    ["Refunds‮ lavorppa", "Refunds lavorppa"],
-    ["﻿Refunds​", "Refunds"],
+    ["Refunds\u202e lavorppa", "Refunds lavorppa"],
+    ["\ufeffRefunds\u200b", "Refunds"],
     ["Refunds Payroll", "Refunds Payroll"],
   ] as const) {
     it(`titles the knock ${JSON.stringify(title)} for a stored name ${JSON.stringify(name)}`, async () => {
@@ -6453,7 +6453,7 @@ describe("cases batch 41: a knock's alert title reads as the taf's name shows", 
     for (const t of titles) expect(t).toBe("استرداد");
   });
   it("keeps a joiner a script needs, and clips a long name to 60", () => {
-    expect(alertTitle("क्‍ष रिफंड")).toBe("क्‍ष रिफंड");
+    expect(alertTitle("क्\u200dष रिफंड")).toBe("क्\u200dष रिफंड");
     expect(alertTitle("x".repeat(70))).toBe(`${"x".repeat(59)}…`);
   });
 });

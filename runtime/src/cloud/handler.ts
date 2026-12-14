@@ -685,6 +685,16 @@ export function oneLine(text: string, max: number): string {
   return (space > max / 2 ? cut.slice(0, space) : cut).trimEnd() + "…";
 }
 
+/**
+ * What a taf does, as it shows on its page and to a watch conversation: one line (oneLine) with what draws nothing or
+ * turns text around (HIDDEN, the joiners a script needs kept) taken out, as a result's title is. Coach's summary is never
+ * a reason to refuse the taf, so it's cleaned, not refused; one left with nothing that shows is no summary ("").
+ */
+export function summaryLine(text: string, max: number): string {
+  const line = oneLine(text.replace(/[\r\n\t\u2028\u2029]/g, " ").replace(new RegExp(HIDDEN.source, "gu"), ""), max);
+  return /[\p{L}\p{N}\p{S}\p{P}]/u.test(line) ? line : "";
+}
+
 /** How many of a taf's latest runs are read for its last run: enough to see past a trial's. */
 const LAST_RUN_LOOK = 10;
 
@@ -2288,7 +2298,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const timed = body.timed === true;
   if (timed && unscheduled) throw new HTTPError(400, "a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
-  const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY);
+  const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
   // or one of the five starter jobs, for the apps and recipes from before.
   let job: Job;
@@ -8180,7 +8190,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const keepBoth = keepBothOf(body.keep_both);
   if (tryWith !== undefined && tryWith.length > VERSION_TRY) throw new HTTPError(400, `what to try is at most ${VERSION_TRY} characters`);
   // What the taf does under it, from Coach's result: one line, never a reason to refuse it.
-  const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY) || undefined;
+  const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // The result's agent, when the app sends it: an improvement of another taf
   // never becomes this one's version, with a draft or without.
   const agent = str(body.agent).trim();

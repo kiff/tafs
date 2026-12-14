@@ -13077,10 +13077,10 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
 describe("cases batch 41: a taf's name reads as it shows", () => {
   // Each is a name a person or Coach could send: blank-looking, reordered by a bidi control, or two lines.
   for (const [what, name] of [
-    ["only a Hangul filler (draws nothing)", "ㅤ"],
-    ["only a braille blank", "⠀"],
-    ["only a zero-width space", "​"],
-    ["a right-to-left override that shows 'Refunds' backwards", "‮spnufeR"],
+    ["only a Hangul filler (draws nothing)", "\u3164"],
+    ["only a braille blank", "\u2800"],
+    ["only a zero-width space", "\u200b"],
+    ["a right-to-left override that shows 'Refunds' backwards", "\u202espnufeR"],
     ["a line break", "Refunds\nPayroll"],
     ["a bell control character", "Refunds\u0007"],
     ["a byte-order mark pasted before it, refused rather than trimmed away", "\ufeffRefunds"],
@@ -13092,9 +13092,50 @@ describe("cases batch 41: a taf's name reads as it shows", () => {
     });
   }
   it("still takes a name in any script, its joiners kept", async () => {
-    for (const name of ["Remboursements", "返金", "استرداد", "क्‍ष"]) {
+    for (const name of ["Remboursements", "返金", "استرداد", "क्\u200dष"]) {
       const r = await call(world(), "POST", "/v1/tafs", { token: "ana", body: { ...START, name } });
       expect(r.status, name).toBe(200);
+    }
+  });
+});
+
+// Cases batch 42: what a taf does, in one line, is shown as its page's "does" line and chosen from by a watch
+// conversation. A summary from Coach is never a reason to refuse the taf, so what draws nothing or turns text around is
+// taken out of it, as a result's title is, and a summary left with nothing that shows is no summary.
+describe("cases batch 42: a taf's summary shows what it says", () => {
+  const own = { name: "Invoices", draft_id: "drf_s1", from_setup: true, kickoff: "Find every overdue invoice and send each customer one reminder.",
+    cron: "0 9 * * 1-5", check: WORK_CHECK, tools: [WORK_TOOL] };
+  for (const [what, summary, shown] of [
+    ["a right-to-left override", "Reminds customers \u202eseciovni fo", "Reminds customers seciovni fo"],
+    ["a zero-width space inside a word", "Rem\u200binds customers of overdue invoices.", "Reminds customers of overdue invoices."],
+    ["a left-to-right isolate left open", "\u2066Reminds customers of overdue invoices.", "Reminds customers of overdue invoices."],
+    ["a tag character", "Reminds customers\u{e0041} of overdue invoices.", "Reminds customers of overdue invoices."],
+  ] as const) {
+    it(`takes ${what} out of the summary`, async () => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } });
+      expect(r.status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary).toBe(shown);
+      const listed = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW);
+      expect(listed.job_summary).toBe(shown);
+    });
+  }
+  for (const [what, summary] of [["only a Hangul filler", "\u3164"], ["only a braille blank", "\u2800\u2800"], ["only joiners and a combining mark", "\u200d\u200c\u0301"]] as const) {
+    it(`keeps no summary of ${what}, so the page says to ask Coach`, async () => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } });
+      expect(r.status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary ?? "").toBe("");
+    });
+  }
+  it("keeps a summary in any script, its joiners kept", async () => {
+    for (const summary of ["Rappelle aux clients leurs factures en retard.", "يذكّر العملاء بالفواتير المتأخرة.", "बकाया चालान की याद दिलाता है क्\u200dष", "未払いの請求書を知らせます。"]) {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } })).status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary).toBe(summary);
     }
   });
 });
