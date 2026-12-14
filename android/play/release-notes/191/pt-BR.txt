@@ -1,0 +1,4 @@
+Correções:
+• “Baixar meus dados” só abre o link quando ele é um endereço https simples, sem nome de usuário nem senha.
+• Em português, francês, italiano e outros idiomas, as frases sobre uma aprovação que não foi concluída, sair da conta ou um login cancelado não supõem mais se você é homem ou mulher.
+• Frases que apareciam em português europeu agora estão em português do Brasil.
