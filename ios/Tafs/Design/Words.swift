@@ -861,6 +861,8 @@ enum Words {
         static var cantTakeCalls: String { Words.line("car.cant_take_calls") }
         /// Doing
         static var doing: String { Words.line("car.doing") }
+        /// In the car · {time}, {length}
+        static func inTheCar(time: String, length: String) -> String { Words.line("car.in_the_car", time, length) }
         /// an access change
         static var kindAccess: String { Words.line("car.kind_access") }
         /// a cancellation
@@ -879,22 +881,36 @@ enum Words {
         static var kindRequest: String { Words.line("car.kind_request") }
         /// a shipment
         static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Music lowered while it speaks
+        static var musicLowered: String { Words.line("car.music_lowered") }
         /// Needs you
         static var needsYou: String { Words.line("car.needs_you") }
         /// Nothing needs you
         static var nothingWaits: String { Words.line("car.nothing_waits") }
         /// Now
         static var now: String { Words.line("car.now") }
+        /// Remind me after the drive
+        static var remindAfterDrive: String { Words.line("car.remind_after_drive") }
         /// Say goodbye to end the call.
         static var sayBye: String { Words.line("car.say_bye") }
         /// Ask it to stop or move on, in your own words.
         static var sayStopSkip: String { Words.line("car.say_stop_skip") }
+        enum Status {
+            /// Reading {app}
+            static func reading(app: String) -> String { Words.line("car.status.reading", app) }
+            /// Speaking
+            static var speaking: String { Words.line("car.status.speaking") }
+            /// Writing in {app}
+            static func writing(app: String) -> String { Words.line("car.status.writing", app) }
+        }
         /// Talk to your tafs is off. Turn it on in Account on your phone.
         static var talkOff: String { Words.line("car.talk_off") }
         /// Talked to lately
         static var talkedLately: String { Words.line("car.talked_lately") }
         /// Unlock your phone once to talk to your tafs.
         static var unlockOnce: String { Words.line("car.unlock_once") }
+        /// Voice: {voice}
+        static func voice(voice: String) -> String { Words.line("car.voice", voice) }
         /// Your tafs
         static var yourTafs: String { Words.line("car.your_tafs") }
     }
