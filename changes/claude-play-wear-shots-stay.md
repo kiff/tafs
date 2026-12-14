@@ -1,0 +1,1 @@
+- **The Wear OS screenshots stay on Play's listing.** Play won't save a listing with the watch and no watch screenshots, so the listing keeps them while a Wear build is live; the phone images and the texts go as planned.

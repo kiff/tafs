@@ -523,8 +523,9 @@ for the watch). A phone showing the sample answers the watch `signed_out`, as 0.
 sees none of the listing's watch screens. On 14 Dec, the listing's two Wear bullets (the tile, and Ask tafs on the
 watch face) come out of every `listing/<locale>/full_description.txt` while the phone's 1.90.0 is sent again without the
 watch, though both are true of the live 0.4.12. They go back with 0.4.16, the build that shows the watch the sample.
-The Wear OS screenshots leave the listing with them, and come back with the same build: the listing workflow sends none
-and its apply removes Play's (`CLEARED` in `play_images.py`; docs/android-app.md, "The listing's images and text").
+The Wear OS screenshots stay: they show the live 0.4.12, and Play won't save a listing with the Wear OS form factor and no
+Wear screenshots (its 403 "Cannot opt-in to Android Wear without screenshots" at the commit, 14 Dec) (docs/android-app.md, "The
+listing's images and text").
 
 **400,000,019 (0.4.14)** hears the wearer at arm's length: the call's microphone gets the phone's automatic gain and a lift
 (`micLift`), as `CallAudioTest` holds. It ships with the phone's Android 188 (1.88.0), to `wear:internal` first. Its notes

@@ -44,11 +44,12 @@ KINDS = {
     "featureGraphic": "feature-graphic",
 }
 
-# Kinds the listing sends none of, for now: an apply deletes Play's images of the kind in every listing language and puts
-# none up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back.
-# The Wear OS screenshots are out until Wear 0.4.16, whose sample a reviewer can reach without signing in
+# Kinds the listing sends none of: an apply deletes Play's images of the kind in every listing language and puts none
+# up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back. None now:
+# Play won't save a listing that has the Wear OS form factor and no Wear OS screenshots ("Cannot opt-in to Android Wear
+# without screenshots", a 403 at the commit, 14 Dec), so while a Wear build is live its screenshots stay
 # (docs/android-app.md, "The listing's images and text").
-CLEARED = {"wearScreenshots"}
+CLEARED = set()
 
 # A listing's text: Play's field, its file here, and Play's limit in characters.
 TEXT = "listing"
