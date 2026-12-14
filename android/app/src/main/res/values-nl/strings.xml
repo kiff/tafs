@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">De logins van je apps verzegeld houden</string>
     <string name="connect_reading_asks">Lezen waar het om vraagt…</string>
     <string name="connect_reading_request">Het verzoek lezen…</string>
+    <string name="connect_reask_not_approved">%1$s is gekoppeld: wat Coach leest tijdens het instellen werd niet opnieuw goedgekeurd. %2$s</string>
     <string name="connect_reconnect_in_coach">Koppel het opnieuw in Coach.</string>
     <string name="connect_replace_key">De sleutel vervangen</string>
     <string name="connect_request_does_not_match_what">Dit verzoek komt niet overeen met wat het toont, dus het kan niet worden goedgekeurd.</string>

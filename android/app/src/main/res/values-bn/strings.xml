@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">আপনার অ্যাপের সাইন-ইন সিলবদ্ধ রাখুন</string>
     <string name="connect_reading_asks">এটি কী চাইছে তা পড়া হচ্ছে…</string>
     <string name="connect_reading_request">অনুরোধ পড়া হচ্ছে…</string>
+    <string name="connect_reask_not_approved">%1$s সংযুক্ত: সেট আপ করার সময় Coach যে পড়াগুলো করে সেগুলো আবার অনুমোদিত হয়নি। %2$s</string>
     <string name="connect_reconnect_in_coach">Coach-এ এটি আবার সংযুক্ত করুন।</string>
     <string name="connect_replace_key">কী বদলান</string>
     <string name="connect_request_does_not_match_what">এই অনুরোধ যা দেখাচ্ছে তার সঙ্গে মেলে না, তাই অনুমোদন করা যায় না।</string>

@@ -326,8 +326,10 @@ export async function unattendedConsent(store: CoachStore | undefined, tenant: s
 export const consentGoneKey = (tenant: string, subject: string) => `${tenant}#ai-consent-gone#${subject}`;
 
 /**
- * The people whose consent the account's tafs take (each taf's, and the account's first yes), so a read of KIFF's
- * people can tell whether each is still on the account.
+ * The people whose consent counts on the account (each taf's, the account's first yes as the tafs with none of their own
+ * take it, and the holder of the account's picture yes, who may consent for no taf), so a read of KIFF's people can tell
+ * whether each is still on the account. The picture yes's holder is read as kept, gone or not, so one back on the account
+ * has the mark cleared.
  */
 export async function consentingPeople(store: CoachStore, tenant: string, tafs: string[]): Promise<string[]> {
   const out = new Set<string>();
@@ -335,6 +337,8 @@ export async function consentingPeople(store: CoachStore, tenant: string, tafs: 
     const whose = await tafConsentOf(store, tenant, id);
     if (whose) out.add(whose.subject);
   }
+  const pictures = await store.get(picturesYesKey(tenant)).catch(() => undefined) as TafConsent | undefined;
+  if (typeof pictures?.subject === "string") out.add(pictures.subject);
   return [...out];
 }
 

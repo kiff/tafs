@@ -1340,6 +1340,7 @@
     <string name="connect_prompt_keep_sealed">Glabā savu lietotņu pierakstīšanās datus aizzīmogotus</string>
     <string name="connect_reading_asks">Lasa, ko tas lūdz…</string>
     <string name="connect_reading_request">Lasa pieprasījumu…</string>
+    <string name="connect_reask_not_approved">%1$s ir pievienots: lasījumi, ko Coach veic iestatīšanas laikā, netika apstiprināti atkārtoti. %2$s</string>
     <string name="connect_reconnect_in_coach">Pievieno to vēlreiz Coach.</string>
     <string name="connect_replace_key">Nomainīt atslēgu</string>
     <string name="connect_request_does_not_match_what">Šis pieprasījums neatbilst tam, ko tas rāda, tāpēc to nevar apstiprināt.</string>

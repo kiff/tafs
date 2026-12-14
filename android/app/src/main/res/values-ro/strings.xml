@@ -1340,6 +1340,7 @@
     <string name="connect_prompt_keep_sealed">Păstrați sigilate conectările aplicațiilor dvs.</string>
     <string name="connect_reading_asks">Se citește ce cere…</string>
     <string name="connect_reading_request">Se citește solicitarea…</string>
+    <string name="connect_reask_not_approved">%1$s este conectat: citirile pe care Coach le face la configurare nu au fost aprobate din nou. %2$s</string>
     <string name="connect_reconnect_in_coach">Reconectați-o în Coach.</string>
     <string name="connect_replace_key">Înlocuiți cheia</string>
     <string name="connect_request_does_not_match_what">Această solicitare nu corespunde cu ce afișează, așa că nu poate fi aprobată.</string>

@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Պահեք ձեր հավելվածների մուտքերը կնքված",
   "connect.reading_asks": "Կարդացվում է՝ ինչ է խնդրում…",
   "connect.reading_request": "Հարցումը կարդացվում է…",
+  "connect.reask_not_approved": "{app}-ը միացված է. Coach-ի կարգավորման ընթացքում կատարվող ընթերցումները կրկին չհաստատվեցին։ {why}",
   "connect.reconnect_in_coach": "Նորից միացրեք այն Coach-ում։",
   "connect.replace_key": "Փոխարինեք բանալին",
   "connect.request_does_not_match_what": "Այս հարցումը չի համապատասխանում նրան, ինչ ցույց է տալիս, ուստի չի կարող հաստատվել։",

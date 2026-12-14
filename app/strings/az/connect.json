@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Tətbiqlərinizin girişlərini möhürlü saxlayın",
   "connect.reading_asks": "İstədiyi şey oxunur…",
   "connect.reading_request": "Sorğu oxunur…",
+  "connect.reask_not_approved": "{app} qoşulub: Coach-un quraşdırma zamanı etdiyi oxumalar yenidən təsdiqlənmədi. {why}",
   "connect.reconnect_in_coach": "Onu Coach-da yenidən qoşun.",
   "connect.replace_key": "Açarı dəyişin",
   "connect.request_does_not_match_what": "Bu sorğu göstərdiyi şeyə uyğun gəlmir, ona görə təsdiqlənə bilməz.",

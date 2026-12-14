@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "រក្សាការចូលកម្មវិធីរបស់អ្នកឱ្យជិត",
   "connect.reading_asks": "កំពុងអានអ្វីដែលវាសុំ…",
   "connect.reading_request": "កំពុងអានសំណើ…",
+  "connect.reask_not_approved": "{app} បានភ្ជាប់ហើយ៖ ការអានដែល Coach ធ្វើពេលរៀបចំ មិនត្រូវបានយល់ព្រមម្ដងទៀតទេ។ {why}",
   "connect.reconnect_in_coach": "ភ្ជាប់វាម្តងទៀតក្នុង Coach។",
   "connect.replace_key": "ជំនួសកូនសោ",
   "connect.request_does_not_match_what": "សំណើនេះមិនត្រូវនឹងអ្វីដែលវាបង្ហាញទេ ដូច្នេះមិនអាចអនុម័តបានទេ។",

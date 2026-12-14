@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Mbajini të vulosura hyrjet e aplikacioneve tuaja",
   "connect.reading_asks": "Po lexohet çfarë kërkon…",
   "connect.reading_request": "Po lexohet kërkesa…",
+  "connect.reask_not_approved": "{app} është i lidhur: leximet që Coach bën gjatë konfigurimit nuk u miratuan sërish. {why}",
   "connect.reconnect_in_coach": "Lidheni sërish te Coach.",
   "connect.replace_key": "Zëvendësoni çelësin",
   "connect.request_does_not_match_what": "Kjo kërkesë nuk përputhet me atë që shfaq, ndaj nuk mund të miratohet.",

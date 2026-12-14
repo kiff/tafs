@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "アプリのサインイン情報を封印して保管",
   "connect.reading_asks": "要求内容を読み込んでいます…",
   "connect.reading_request": "リクエストを読み込んでいます…",
+  "connect.reask_not_approved": "{app}は接続されています：Coachがセットアップ中に行う読み取りは、再承認されませんでした。{why}",
   "connect.reconnect_in_coach": "Coachで再接続してください。",
   "connect.replace_key": "キーを置き換える",
   "connect.request_does_not_match_what": "このリクエストは表示内容と一致しないため、承認できません。",

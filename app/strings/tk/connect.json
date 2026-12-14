@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Programmalaryňyzyň girişlerini möhürlenen saklaň",
   "connect.reading_asks": "Soraýan zady okalýar…",
   "connect.reading_request": "Haýyş okalýar…",
+  "connect.reask_not_approved": "{app} birikdirildi: Coach-yň sazlanyşyk wagtynda edýän okamalary täzeden tassyklanmady. {why}",
   "connect.reconnect_in_coach": "Ony Coach-da täzeden birikdiriň.",
   "connect.replace_key": "Açary çalyşyň",
   "connect.request_does_not_match_what": "Bu haýyş görkezýän zadyna gabat gelmeýär, şonuň üçin tassyklanyp bilinmeýär.",

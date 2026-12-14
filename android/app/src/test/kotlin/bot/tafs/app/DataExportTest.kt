@@ -61,6 +61,12 @@ class DataExportTest {
     assertNull(plain.url)
     assertFalse(plain.ready)
     assertTrue(plain.failed)
+    // A user or a password in the link reads failed too, as tafs cloud, Linux and Windows refuse it; so does a link with no host.
+    for (url in listOf("https://u@files.example/z.zip", "https://u:p@files.example/z.zip", "https://:p@files.example/z.zip", "https://@files.example/z.zip", "https:///z.zip")) {
+      val withUser = DataExportStatus.read("""{"status":"ready","url":"$url"}""".toByteArray())!!
+      assertNull(url, withUser.url)
+      assertTrue(url, withUser.failed)
+    }
     // A status this app doesn't know offers the tap again; an answer without one isn't read.
     assertEquals(DataExportStatus.NONE, DataExportStatus.read("""{"status":"archived"}""".toByteArray())!!.status)
     assertNull(DataExportStatus.read("""{"at":"x"}""".toByteArray()))

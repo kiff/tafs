@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Manter selados os inícios de sessão das suas apps",
   "connect.reading_asks": "A ler o que pede…",
   "connect.reading_request": "A ler o pedido…",
+  "connect.reask_not_approved": "{app} está ligado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. {why}",
   "connect.reconnect_in_coach": "Volte a ligá-lo no Coach.",
   "connect.replace_key": "Substituir a chave",
   "connect.request_does_not_match_what": "Este pedido não corresponde ao que mostra, por isso não pode ser aprovado.",

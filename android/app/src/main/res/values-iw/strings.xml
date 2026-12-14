@@ -1340,6 +1340,7 @@
     <string name="connect_prompt_keep_sealed">שמירת הכניסות של האפליקציות שלך אטומות</string>
     <string name="connect_reading_asks">קורא מה הוא מבקש…</string>
     <string name="connect_reading_request">קורא את הבקשה…</string>
+    <string name="connect_reask_not_approved">%1$s מחובר: הקריאות ש-Coach עושה בזמן ההגדרה לא אושרו שוב. %2$s</string>
     <string name="connect_reconnect_in_coach">יש לחבר אותו מחדש ב-Coach.</string>
     <string name="connect_replace_key">החלפת המפתח</string>
     <string name="connect_request_does_not_match_what">הבקשה הזו לא תואמת למה שהיא מציגה, ולכן אי אפשר לאשר אותה.</string>

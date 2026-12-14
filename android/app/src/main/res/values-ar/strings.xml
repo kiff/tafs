@@ -1478,6 +1478,7 @@
     <string name="connect_prompt_keep_sealed">إبقاء تسجيلات دخول تطبيقاتك مختومة</string>
     <string name="connect_reading_asks">جارٍ قراءة ما يطلبه…</string>
     <string name="connect_reading_request">جارٍ قراءة الطلب…</string>
+    <string name="connect_reask_not_approved">%1$s متصل: لم تتم الموافقة مجددًا على القراءات التي يجريها Coach أثناء الإعداد. %2$s</string>
     <string name="connect_reconnect_in_coach">أعد ربطه في Coach.</string>
     <string name="connect_replace_key">استبدال المفتاح</string>
     <string name="connect_request_does_not_match_what">هذا الطلب لا يطابق ما يعرضه، لذا لا يمكن الموافقة عليه.</string>
