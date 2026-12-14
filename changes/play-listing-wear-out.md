@@ -1,0 +1,1 @@
+- **The Play listing no longer describes the watch, for now.** The two Wear OS bullets, the tafs tile and Ask tafs on the watch face, come out of the full description in all 16 listing languages while the phone app is sent for review without the watch. Wear OS 0.4.12 stays on Play, and the bullets go back with the next Wear build ([docs/watch-wear.md](../docs/watch-wear.md)).
