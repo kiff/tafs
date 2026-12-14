@@ -93,7 +93,7 @@
     <string name="approval_biometry_timed_out">انتهت مهلة %1$s. حاول مرة أخرى.</string>
     <string name="approval_can_not_used_right_try">لا يمكن استخدام %1$s الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="approval_cancelled">أُلغي. لم يتغير شيء.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">أُلغي، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">أُلغي، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_cant_approve_none_enrolled">تتطلب الموافقة بصمة على هذا الهاتف.</string>
     <string name="approval_cant_approve_temporarily_unavailable">لا يمكن استخدام مستشعر البصمة الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="approval_cant_approve_unsupported">لا يستطيع هذا الهاتف الموافقة. وافق من جهاز آخر مدعوم.</string>
@@ -102,7 +102,7 @@
     <string name="approval_check_timed_out">انتهت مهلة التحقق من البصمة. حاول مرة أخرى.</string>
     <string name="approval_continue_without">المتابعة بدون موافقات</string>
     <string name="approval_device_can_not_approve_approve">لا يستطيع هذا الجهاز الموافقة. وافق على جهاز آخر مسجّل الدخول إلى حسابك.</string>
-    <string name="approval_did_not_recognise_you_nothing">لم يتعرف عليك %1$s، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_did_not_recognise_you_nothing">لم يتعرف عليك %1$s، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID أو Touch ID</string>
     <string name="approval_first_taf">يحتاج إعداد taf إلى موافقات: يطلب منك Coach الموافقة على أدواته وعلى Card الخاصة بالـ taf.</string>
@@ -125,7 +125,7 @@
     <string name="approval_not_confirmed">لم يتم التأكيد</string>
     <string name="approval_not_recognized">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّرت بصماتك.</string>
     <string name="approval_not_recognized_biometry">حاول مرة أخرى، أو سجّل الدخول مرة أخرى إذا تغيّر %1$s.</string>
-    <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_open_settings">فتح الإعدادات</string>
     <string name="approval_prompt_approve_on_kiff">الموافقة على KIFF</string>
     <string name="approval_ready_approve">هذا الجهاز (%1$s) جاهز للموافقة بـ %2$s.</string>
@@ -140,14 +140,14 @@
     <string name="approval_security_key_add_what">مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.</string>
     <string name="approval_security_key_before">يتطلب هذا مفتاح الأمان الخاص بك: %1$s. وصّله ثم المسه وأدخل رمز PIN الخاص به.</string>
     <string name="approval_security_key_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
-    <string name="approval_security_key_failed">تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_security_key_failed">تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_security_key_locked">تم قفل مفتاح الأمان هذا بعد إدخال رموز PIN خاطئة كثيرة، فلا يستطيع الموافقة. وافق على هاتفك. إعادة ضبط المفتاح تمسحه، ولتوافق بمفتاح مرة أخرى أعد إقران هذا الكمبيوتر.</string>
     <string name="approval_security_key_no_key">وصّل مفتاح الأمان ثم حاول مرة أخرى.</string>
     <string name="approval_security_key_no_library">لا يمكن لهذا الكمبيوتر استخدام مفتاح أمان حتى يُثبَّت libfido2 1.14 أو أحدث (على Ubuntu، الحزمة libfido2-1)، لذا لم تتم الموافقة على أي شيء. ثبّته ثم وافق مرة أخرى. يبقى الطلب محفوظًا.</string>
     <string name="approval_security_key_no_library_pairing">لا يمكن لهذا الكمبيوتر استخدام مفتاح أمان حتى يُثبَّت libfido2 1.14 أو أحدث (على Ubuntu، الحزمة libfido2-1). لإضافة مفتاحك، ألغِ ثم ثبّته ثم اقرن مرة أخرى. أو اقرن الآن بلا مفتاح.</string>
     <string name="approval_security_key_no_pin_set">ليس لمفتاح الأمان هذا رمز PIN فلا يستطيع الموافقة. وصّل المفتاح الذي يخص هذا الكمبيوتر. وإذا أُعيد ضبطه فوافق على هاتفك وأعد إقران هذا الكمبيوتر لتوافق بمفتاح.</string>
     <string name="approval_security_key_none_paired">ليس لدى هذا الكمبيوتر مفتاح أمان بعد. مفتاح الأمان مفتاح USB صغير تلمسه للموافقة؛ ذاكرة USB العادية لا تعمل.</string>
-    <string name="approval_security_key_not_allowed">لم يسمح مفتاح الأمان بذلك، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_security_key_not_allowed">لم يسمح مفتاح الأمان بذلك، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_security_key_not_fido2">لا يستطيع مفتاح الأمان هذا التحقق من رمز PIN فلا يستطيع الموافقة. وصّل المفتاح الذي يخص هذا الكمبيوتر.</string>
     <string name="approval_security_key_not_this_key">هذا ليس مفتاح الأمان الذي يخص هذا الكمبيوتر. وصّل المفتاح الصحيح وحاول مرة أخرى، أو وافق على هاتفك.</string>
     <string name="approval_security_key_on_phone">وافق على هاتفك بدلًا من ذلك</string>
@@ -157,7 +157,7 @@
     <string name="approval_security_key_pin_too_long">رمز PIN هذا أطول من أن يقبله مفتاح الأمان.</string>
     <string name="approval_security_key_pin_too_short">يتكون رمز PIN لمفتاح الأمان من 4 أحرف على الأقل.</string>
     <string name="approval_security_key_several_keys">هناك أكثر من مفتاح أمان موصّل. افصل الباقي، واترك المفتاح الذي يخص هذا الكمبيوتر، ثم حاول مرة أخرى.</string>
-    <string name="approval_security_key_timed_out">لم يتم لمس مفتاح الأمان في الوقت المناسب، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_security_key_timed_out">لم يتم لمس مفتاح الأمان في الوقت المناسب، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_security_key_title">الموافقة بمفتاح الأمان</string>
     <string name="approval_security_key_touch">المس مفتاح الأمان.</string>
     <plurals name="approval_security_key_tries_left">
@@ -168,7 +168,7 @@
         <item quantity="many">تبقّت %1$s محاولة قبل قفل المفتاح.</item>
         <item quantity="other">تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_security_key_unplugged">تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_security_key_use_phone">استخدام هاتفي</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="zero">رمز PIN خاطئ. لا محاولات متبقية قبل قفل المفتاح.</item>
@@ -1324,7 +1324,7 @@
     <string name="connect_apps_not_read">تعذّرت قراءة التطبيقات. %1$s</string>
     <string name="connect_cancel_request_button">إلغاء الطلب</string>
     <string name="connect_cancel_request_title">إلغاء الطلب الخاص بـ %1$s؟</string>
-    <string name="connect_cancel_sign_in_body">لم يُربط شيء بعد. اربط %1$s مرة أخرى من Coach أو «ربط التطبيقات» عندما تكون مستعدًا.</string>
+    <string name="connect_cancel_sign_in_body">لم يُربط شيء بعد. يمكن ربط %1$s مرة أخرى من Coach أو «ربط التطبيقات» في أي وقت.</string>
     <string name="connect_cancel_sign_in_button">إلغاء تسجيل الدخول</string>
     <string name="connect_cancel_sign_in_keep_waiting">متابعة الانتظار</string>
     <string name="connect_cancel_sign_in_title">إلغاء تسجيل الدخول إلى %1$s؟</string>

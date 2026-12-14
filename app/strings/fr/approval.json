@@ -25,7 +25,7 @@
   "approval.check_timed_out": "La vérification de l'empreinte a expiré. Réessayez.",
   "approval.continue_without": "Continuer sans approbations",
   "approval.device_can_not_approve_approve": "Cet appareil ne peut pas approuver. Approuvez sur un autre appareil connecté à votre compte.",
-  "approval.did_not_recognise_you_nothing": "{either} ne vous a pas reconnu : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.",
+  "approval.did_not_recognise_you_nothing": "{either} n'a pas pu vous reconnaître : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.",
   "approval.face_id": "Face ID",
   "approval.face_id_touch_id": "Face ID ou Touch ID",
   "approval.first_taf": "Configurer un taf nécessite des approbations : Coach vous demande d'approuver ses outils et la Card du taf.",

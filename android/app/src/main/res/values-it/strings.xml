@@ -423,7 +423,7 @@
     <string name="calendar_weekday_wed">mer</string>
     <string name="calendar_yesterday_date">Ieri · %1$s</string>
     <string name="car_allow_voice_first">Prima tocca «Consenti la voce» sul telefono, poi parla qui.</string>
-    <string name="car_approve_on_phone">%1$s ti aspetta: %2$s. Approvalo sul telefono quando sei parcheggiato.</string>
+    <string name="car_approve_on_phone">%1$s ti aspetta: %2$s. Approvalo sul telefono dopo aver parcheggiato.</string>
     <string name="car_call">Parla</string>
     <string name="car_cant_take_calls">Questo taf non può ancora ricevere chiamate.</string>
     <string name="car_doing">In corso</string>
@@ -1136,7 +1136,7 @@
     <string name="common_try_again">Riprova</string>
     <string name="common_whats_next">Prossimi passi:</string>
     <string name="common_you">Tu</string>
-    <string name="common_you_signed_out">Sei uscito dall\'account.</string>
+    <string name="common_you_signed_out">Hai chiuso la sessione.</string>
     <string name="connect_another_approval">Un\'altra approvazione è in corso. Approva questa quando è terminata.</string>
     <string name="connect_app_not_started">Impossibile avviare %1$s. %2$s</string>
     <string name="connect_app_store_does_not_offer">L\'App Store non lo offre in questo momento.</string>
@@ -1595,7 +1595,7 @@
     <string name="drive_ended_other">Coach si è fermato</string>
     <string name="drive_ended_owner_took_over">Hai preso il controllo, quindi Coach ti lascia continuare</string>
     <string name="drive_ended_replaced">È iniziata un\'altra guida</string>
-    <string name="drive_ended_signed_out">Sei uscito dall\'account, quindi Coach si è fermato</string>
+    <string name="drive_ended_signed_out">Hai chiuso la sessione, quindi Coach si è fermato</string>
     <string name="drive_ended_stopped">Hai fermato Coach</string>
     <string name="drive_long_pressed">Premuto a lungo</string>
     <string name="drive_long_pressed_on">Premuto a lungo %1$s</string>
@@ -1651,7 +1651,7 @@
     <string name="error_sign_in_pending">In attesa che tu approvi l\'accesso.</string>
     <string name="error_signed_out">Disconnesso da KIFF. Accedi di nuovo.</string>
     <string name="error_slow_down">Troppe richieste a KIFF; rallento.</string>
-    <string name="error_youre_signed_out">Sei disconnesso. Accedi di nuovo.</string>
+    <string name="error_youre_signed_out">La tua sessione è chiusa. Accedi di nuovo.</string>
     <string name="export_device_not_saved">Questo %1$s non è riuscito a salvare i file.</string>
     <string name="export_download_about">Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell\'account, in un unico download.</string>
     <string name="export_download_failed">Non è stato possibile preparare i tuoi dati.</string>
@@ -1736,7 +1736,7 @@
     </plurals>
     <string name="halt_all_halting_all">Blocco dei tuoi tafs in corso: nessuna esecuzione parte. KIFF non ha ancora confermato ogni parte; tafs lo mostra quando l\'ha fatto.</string>
     <string name="halt_all_running">tafs non è riuscita a bloccare i tuoi tafs. Apri tafs per bloccarli.</string>
-    <string name="halt_all_signed_out">Sei disconnesso da tafs. Accedi per bloccare i tuoi tafs.</string>
+    <string name="halt_all_signed_out">La tua sessione tafs è chiusa. Accedi per bloccare i tuoi tafs.</string>
     <string name="halt_all_title">Blocca tutti i tafs</string>
     <string name="help_chrome_lead">Associa l\'estensione di tafs al tuo telefono e un taf potrà lavorare nel tuo Chrome, solo sui siti che consenti. Lavora in schede proprie, e tutto ciò che richiede il tuo sì ti aspetta in %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s elenca i tuoi Chrome e a cosa serve ciascuno. Dissociare un Chrome ne termina le connessioni.</string>

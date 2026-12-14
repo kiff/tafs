@@ -89,7 +89,7 @@
     <string name="approval_biometry_timed_out">%1$s истече. Обиди се повторно.</string>
     <string name="approval_can_not_used_right_try">%1$s не може да се користи во моментов. Обиди се повторно за малку.</string>
     <string name="approval_cancelled">Откажано. Ништо не се промени.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.</string>
     <string name="approval_cant_approve_unsupported">Овој телефон не може да одобрува. Одобри од друг поддржан уред.</string>
@@ -98,7 +98,7 @@
     <string name="approval_check_timed_out">Проверката на отисокот истече. Обиди се повторно.</string>
     <string name="approval_continue_without">Продолжи без одобрувања</string>
     <string name="approval_device_can_not_approve_approve">Овој уред не може да одобрува. Одобри на друг уред најавен на твојата сметка.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID или Touch ID</string>
     <string name="approval_first_taf">Поставувањето на taf бара одобрувања: Coach те моли да ги одобриш неговите алатки и Card на tafот.</string>
@@ -121,7 +121,7 @@
     <string name="approval_not_confirmed">Не е потврдено</string>
     <string name="approval_not_recognized">Обиди се повторно, или најави се повторно ако твоите отисоци се променија.</string>
     <string name="approval_not_recognized_biometry">Обиди се повторно, или најави се повторно ако твојот %1$s се променил.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_open_settings">Отвори поставки</string>
     <string name="approval_prompt_approve_on_kiff">Одобри на KIFF</string>
     <string name="approval_ready_approve">Овој %1$s е подготвен да одобрува со %2$s.</string>
@@ -136,14 +136,14 @@
     <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
-    <string name="approval_security_key_failed">Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_failed">Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_security_key_locked">Овој безбедносен клуч е заклучен по премногу погрешни PIN, па не може да одобрува. Одобри на твојот телефон. Ресетирањето на клучот го брише, па за повторно да одобруваш со клуч, спари го овој компјутер одново.</string>
     <string name="approval_security_key_no_key">Приклучи го твојот безбедносен клуч, па обиди се повторно.</string>
     <string name="approval_security_key_no_library">Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1), па ништо не е одобрено. Инсталирајте го, па одобрете повторно. Барањето се чува.</string>
     <string name="approval_security_key_no_library_pairing">Овој компјутер не може да користи безбедносен клуч додека не се инсталира libfido2 1.14 или понов (на Ubuntu, пакетот libfido2-1). За да го додадете клучот, откажете, инсталирајте го и спарете повторно. Или спарете сега без клуч.</string>
     <string name="approval_security_key_no_pin_set">Овој безбедносен клуч нема PIN, па не може да одобрува. Приклучи го оној што оди со овој компјутер. Ако бил ресетиран, одобри на твојот телефон и спари го овој компјутер одново за да одобруваш со клуч.</string>
     <string name="approval_security_key_none_paired">Овој компјутер сè уште нема безбедносен клуч. Безбедносниот клуч е мал USB-клуч што го допираш за да одобриш; обична USB-меморија не работи.</string>
-    <string name="approval_security_key_not_allowed">Безбедносниот клуч не дозволи, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_not_allowed">Безбедносниот клуч не дозволи, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_security_key_not_fido2">Овој безбедносен клуч не може да провери PIN, па не може да одобрува. Приклучи го оној што оди со овој компјутер.</string>
     <string name="approval_security_key_not_this_key">Ова не е безбедносниот клуч што оди со овој компјутер. Приклучи го тој и обиди се повторно, или одобри на твојот телефон.</string>
     <string name="approval_security_key_on_phone">Одобри на телефонот</string>
@@ -153,14 +153,14 @@
     <string name="approval_security_key_pin_too_long">Тој PIN е предолг за безбедносен клуч.</string>
     <string name="approval_security_key_pin_too_short">PIN на безбедносен клуч има најмалку 4 знаци.</string>
     <string name="approval_security_key_several_keys">Приклучен е повеќе од еден безбедносен клуч. Извади ги другите, остави го оној што оди со овој компјутер, па обиди се повторно.</string>
-    <string name="approval_security_key_timed_out">Безбедносниот клуч не беше допрен навреме, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_timed_out">Безбедносниот клуч не беше допрен навреме, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_security_key_title">Одобри со твојот безбедносен клуч</string>
     <string name="approval_security_key_touch">Допри го твојот безбедносен клуч.</string>
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Остана %1$s обид пред клучот да се заклучи.</item>
         <item quantity="other">Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_unplugged">Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_security_key_use_phone">Користи го мојот телефон</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Погрешен PIN. Остана %1$s обид пред клучот да се заклучи.</item>
@@ -1168,7 +1168,7 @@
     <string name="connect_apps_not_read">Апликациите не можеа да се прочитаат. %1$s</string>
     <string name="connect_cancel_request_button">Откажи го барањето</string>
     <string name="connect_cancel_request_title">Да се откаже барањето за %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Сè уште ништо не е поврзано. Поврзи го %1$s повторно од Coach или Поврзи апликации кога ќе си подготвен.</string>
+    <string name="connect_cancel_sign_in_body">Сè уште ништо не е поврзано. Поврзи го %1$s повторно од Coach или Поврзи апликации кога ќе сакаш.</string>
     <string name="connect_cancel_sign_in_button">Откажи ја најавата</string>
     <string name="connect_cancel_sign_in_keep_waiting">Продолжи да чекаш</string>
     <string name="connect_cancel_sign_in_title">Да се откаже најавата кај %1$s?</string>

@@ -65,7 +65,7 @@
     <string name="alerts_intro_no_ads">Pas de pub ni de marketing, jamais. Seulement le travail de vos tafs et votre compte.</string>
     <string name="alerts_intro_phone_asks">Votre téléphone vous demandera ensuite. Vous pouvez changer cela à tout moment dans Réglages.</string>
     <string name="alerts_intro_right_away">Vous attend, tout de suite</string>
-    <string name="alerts_intro_right_away_body">Un remboursement, un renvoi de colis, une réponse qui promet de l\'argent : vous êtes prévenu dès qu\'il faut votre accord. Sans réponse, c\'est non, et la tâche attend.</string>
+    <string name="alerts_intro_right_away_body">Un remboursement, un renvoi de colis, une réponse qui promet de l\'argent : vous recevez une alerte dès qu\'il faut votre accord. Sans réponse, c\'est non, et la tâche attend.</string>
     <string name="alerts_intro_stuck">Quand une tâche est bloquée</string>
     <string name="alerts_intro_stuck_body">Une app ne répond plus ou une connexion expire : vous le savez en premier.</string>
     <string name="alerts_intro_title">Activez les alertes, pour que rien ne vous attende</string>
@@ -98,7 +98,7 @@
     <string name="approval_check_timed_out">La vérification de l\'empreinte a expiré. Réessayez.</string>
     <string name="approval_continue_without">Continuer sans approbations</string>
     <string name="approval_device_can_not_approve_approve">Cet appareil ne peut pas approuver. Approuvez sur un autre appareil connecté à votre compte.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s ne vous a pas reconnu : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s n\'a pas pu vous reconnaître : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ou Touch ID</string>
     <string name="approval_first_taf">Configurer un taf nécessite des approbations : Coach vous demande d\'approuver ses outils et la Card du taf.</string>
@@ -1136,7 +1136,7 @@
     <string name="common_try_again">Réessayer</string>
     <string name="common_whats_next">Et ensuite :</string>
     <string name="common_you">Vous</string>
-    <string name="common_you_signed_out">Vous vous êtes déconnecté.</string>
+    <string name="common_you_signed_out">Vous avez fermé votre session.</string>
     <string name="connect_another_approval">Une autre approbation est en cours. Approuvez celle-ci une fois qu\'elle est terminée.</string>
     <string name="connect_app_not_started">%1$s n\'a pas pu être démarré. %2$s</string>
     <string name="connect_app_store_does_not_offer">L\'App Store ne propose pas ceci pour le moment.</string>
@@ -1595,7 +1595,7 @@
     <string name="drive_ended_other">Coach s\'est arrêté</string>
     <string name="drive_ended_owner_took_over">Vous avez pris la main, alors Coach vous laisse continuer</string>
     <string name="drive_ended_replaced">Un autre pilotage a commencé</string>
-    <string name="drive_ended_signed_out">Vous vous êtes déconnecté, Coach s\'est donc arrêté</string>
+    <string name="drive_ended_signed_out">Vous avez fermé votre session, Coach s\'est donc arrêté</string>
     <string name="drive_ended_stopped">Vous avez arrêté Coach</string>
     <string name="drive_long_pressed">Appui long</string>
     <string name="drive_long_pressed_on">Appui long sur %1$s</string>
@@ -1651,7 +1651,7 @@
     <string name="error_sign_in_pending">En attente de votre approbation de la connexion.</string>
     <string name="error_signed_out">Déconnecté de KIFF. Reconnectez-vous.</string>
     <string name="error_slow_down">KIFF a été sollicité trop souvent ; ralentissement.</string>
-    <string name="error_youre_signed_out">Vous êtes déconnecté. Reconnectez-vous.</string>
+    <string name="error_youre_signed_out">Votre session est fermée. Reconnectez-vous.</string>
     <string name="export_device_not_saved">%2$s n\'a pas pu enregistrer les fichiers.</string>
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
@@ -1736,7 +1736,7 @@
     </plurals>
     <string name="halt_all_halting_all">Blocage de vos tafs : aucune exécution ne démarre. KIFF n\'a pas encore tout confirmé ; tafs l\'indique dès que c\'est fait.</string>
     <string name="halt_all_running">tafs n\'a pas pu bloquer vos tafs. Ouvrez tafs pour les bloquer.</string>
-    <string name="halt_all_signed_out">Vous êtes déconnecté de tafs. Connectez-vous pour bloquer vos tafs.</string>
+    <string name="halt_all_signed_out">Votre session tafs est fermée. Connectez-vous pour bloquer vos tafs.</string>
     <string name="halt_all_title">Bloquer tous les tafs</string>
     <string name="help_chrome_lead">Associez l\'extension tafs à votre téléphone et un taf peut travailler dans votre Chrome, uniquement sur les sites que vous autorisez. Il travaille dans ses propres onglets, et tout ce qui demande votre accord vous attend dans %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s liste vos Chrome et à quoi sert chacun. Dissocier un Chrome met fin à ses connexions.</string>
@@ -3520,7 +3520,7 @@
         <item quantity="one">%1$s heure</item>
         <item quantity="other">%1$s heures</item>
     </plurals>
-    <string name="work_answer_within_line">Vous êtes prévenu quand un cas attend plus longtemps.</string>
+    <string name="work_answer_within_line">Vous recevez une alerte quand un cas attend plus longtemps.</string>
     <string name="work_answer_within_none">Non défini</string>
     <string name="work_answer_within_not_set">Impossible de le définir. %1$s</string>
     <string name="work_asking_kiff_run">Demande à KIFF d\'exécuter %1$s…</string>

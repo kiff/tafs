@@ -30,7 +30,7 @@
   "connect.apps_not_read": "تعذّرت قراءة التطبيقات. {why}",
   "connect.cancel_request.button": "إلغاء الطلب",
   "connect.cancel_request.title": "إلغاء الطلب الخاص بـ {vendor}؟",
-  "connect.cancel_sign_in.body": "لم يُربط شيء بعد. اربط {vendor} مرة أخرى من Coach أو «ربط التطبيقات» عندما تكون مستعدًا.",
+  "connect.cancel_sign_in.body": "لم يُربط شيء بعد. يمكن ربط {vendor} مرة أخرى من Coach أو «ربط التطبيقات» في أي وقت.",
   "connect.cancel_sign_in.button": "إلغاء تسجيل الدخول",
   "connect.cancel_sign_in.keep_waiting": "متابعة الانتظار",
   "connect.cancel_sign_in.title": "إلغاء تسجيل الدخول إلى {vendor}؟",
