@@ -2237,9 +2237,8 @@ export class Runner {
 
   /**
    * The picture kept of an act, taken just before it, with the page's secret fields covered (shot.js), only when planque's signed
-   * step says this act may be pictured (`shots: true`): the person who paired this Chrome said yes to its record, no manager turned
-   * it off, and the account's AI consent covers pictures. A step without it takes none and sends nothing, so a planque that
-   * doesn't send it gets no picture. The act waits only for the picture to be taken; the encoding and the upload go on after it.
+   * step says this act may be pictured (`shots: true`). A step without it takes none and sends nothing, so a planque that doesn't
+   * send it gets no picture. The act waits only for the picture to be taken; the encoding and the upload go on after it.
    * Nothing here can stop the act.
    */
   async pictureOf(run, step, page) {
