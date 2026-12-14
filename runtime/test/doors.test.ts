@@ -5573,6 +5573,44 @@ describe("a door's cases", () => {
     expect(a).toMatchObject({ subject: "Invoice fdp.exe", attachmentNames: ["receiptfdp.exe"], thread: { subject: "Invoice fdp.exe" } });
   });
 
+  it("says since when as the day the case started in the person's zone, and never moves it with a later message", async () => {
+    const { noteArrival, listCases, exportedCases } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const app = APPS.find((a) => a.id === "email")!;
+    const ctxAt = (now: Date, zone = "UTC") =>
+      ({ doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now, lang: "en", zone }) as never;
+    const arrival = (id: string) => ({ route: "r", from: "ben@partner.example", name: "Ben", id, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: "root-1", thread: {} }) as never;
+    const owner = { tenant: "t_acme", say: async () => undefined } as never;
+    // Ben writes at 23:30 UTC on 24 Oct: already 25 Oct in Paris (01:30), still 24 Oct in Los Angeles (16:30).
+    const first = new Date("2026-10-24T23:30:00Z");
+    const noted = await noteArrival(ctxAt(first), "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const since = async (zone: string, now = new Date("2026-10-27T10:00:00Z")) => {
+      const t = w.tafs.held.get(`t_acme#${REFUNDS}`)! as never;
+      return (await listCases(ctxAt(now, zone), owner, t)).cases[0]?.since_line;
+    };
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    expect(await since("America/Los_Angeles")).toBe("Since 24 Oct");
+    expect(await since("UTC")).toBe("Since 24 Oct");
+    expect(await since("Not/AZone")).toBe("Since 24 Oct");
+    // He writes again two days later: the case started on the same day it always did.
+    await noteArrival(ctxAt(new Date("2026-10-26T12:00:00Z")), "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m2"), {});
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    // The people who manage the taf get when it opened in their export, as the case keeps it.
+    expect((await exportedCases(ctxAt(NOW), "t_acme", REFUNDS))[0]).toMatchObject({ opened: first.toISOString(), at: "2026-10-26T12:00:00.000Z" });
+    // A case kept before cases knew when they opened: its oldest message, while none was cut; else no date at all.
+    const key = doorKeys.case("t_acme", REFUNDS, noted!.id);
+    const held = w.store.held.get(key)!;
+    const kept = held.value as { opened?: string; cut?: number };
+    // Older messages cut: the case still knows when it opened.
+    kept.cut = 3;
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    delete kept.opened;
+    expect(await since("Europe/Paris")).toBeUndefined();
+    delete kept.cut;
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+  });
+
   it("takes INVISIBLE's characters off a file name and the subject on any door, before the case keeps them", async () => {
     const { noteArrival } = await import("../src/cloud/doors/cases.js");
     const w = casesWorld();

@@ -1,1 +1,0 @@
-- **A door's file names:** an attachment's name and the subject lose the characters that turn text around or hide it (the set plain text already strips) on any door, before a knock, case or prompt takes them ([doors.md](docs/doors.md)).

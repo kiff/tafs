@@ -82,6 +82,8 @@ export interface Case {
   messages: CaseMessage[];
   /** Older messages no longer on the timeline (past CASE_MESSAGES), counted so the case says so. */
   cut?: number;
+  /** When the case opened: its first message's time, set once and never moved, so "Since" is when the thread started. */
+  opened?: string;
   runs: string[];
   /** The runs whose answer tafs cloud settled: their work is over, whatever became of the reply. */
   ended?: string[];
@@ -175,7 +177,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   };
   await writeCase(ctx, tenant, taf, id, (read) => {
     const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), ...(subject && !a.ours ? { subject } : {}),
-      thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
+      thread: a.thread, messages: [], runs: [], knocks: [], at: message.at, opened: message.at };
     // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
     if (!c.messages.some((m) => m.id === messageID)) keptMessages(c, [...c.messages, message]);
     if (link.knock && !c.knocks.includes(link.knock)) c.knocks = [...c.knocks, link.knock];
@@ -496,15 +498,28 @@ function sourceLineOf(s: CaseState, w: Words): string {
 }
 
 /**
- * The case's status line's date, from the case's own `at` (its latest activity, never its oldest kept message's: older
- * ones can be cut), as a day in the person's language and zone, with its year only when it isn't this year's.
+ * When the case started: when it opened, or, for a case kept before that was, its oldest message while none was cut.
+ * None when older messages were cut, so "Since" never names a day after the thread began.
  */
-function sinceLineOf(c: Case, w: Words, lang: string, zone: string, now: Date): string {
+function startedAt(c: Case): string | undefined {
+  if (c.opened) return c.opened;
+  if (c.cut || !c.messages.length) return undefined;
+  return c.messages.map((m) => m.at).reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));
+}
+
+/**
+ * The case's status line's date, from when the case started (never its latest activity, which moves with every message
+ * and reply), as a day in the person's language and zone, with its year only when it isn't this year's. None when the
+ * start isn't known.
+ */
+function sinceLineOf(c: Case, w: Words, lang: string, zone: string, now: Date): string | undefined {
+  const at = startedAt(c);
+  if (!at || Number.isNaN(Date.parse(at))) return undefined;
   const format = (tz: string) => {
     const year = new Intl.DateTimeFormat("en", { timeZone: tz, year: "numeric" });
-    const other = year.format(new Date(c.at)) !== year.format(now);
+    const other = year.format(new Date(at)) !== year.format(now);
     return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: tz, day: "numeric", month: "short", ...(other ? { year: "numeric" as const } : {}) })
-      .format(new Date(c.at));
+      .format(new Date(at));
   };
   let day: string;
   try { day = format(zone); } catch { day = format("UTC"); }
@@ -523,11 +538,12 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date, lang: string, zone: 
   const proposal = proposalOf(s, w, taf);
   const status = statusOf(s);
   const quote = caseQuote(c);
+  const since = sinceLineOf(c, w, lang, zone, now);
   return {
     id: c.id, door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
     // Where the thread came in, as a run's source line says it ("By email", "By WhatsApp"): `label` is the connected
     // app's ("Gmail"), never the door's channel, so the thread draws this line and never words a channel itself.
-    source_line: sourceLineOf(s, w), since_line: sinceLineOf(c, w, lang, zone, now),
+    source_line: sourceLineOf(s, w), ...(since ? { since_line: since } : {}),
     from: c.from, ...(writerName(c.name) ? { name: writerName(c.name) } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status, ...(proposal ? { proposal: proposal.kind } : {}),
     // The card in an item's own shape (design/typed-items-mockup frame 2), so every app reads a case and an item with one
@@ -573,6 +589,8 @@ export interface ExportedCase {
   name?: string;
   subject?: string;
   at: string;
+  /** When the case opened, if it was kept since cases knew. */
+  opened?: string;
   messages: Array<{
     dir: "in" | "out"; from: string; name?: string; to: string; subject?: string; text?: string; attachments: number;
     attachment_names?: string[]; proof?: "pass" | "fail" | "none"; ours?: true; by?: "taf" | "owner"; at: string;
@@ -598,7 +616,7 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
     id: c.id, door: c.door, app: c.app, from: c.from,
     ...(writerName(c.name) ? { name: writerName(c.name) } : {}),
     ...(c.subject ? { subject: c.subject } : {}),
-    at: c.at,
+    at: c.at, ...(c.opened ? { opened: c.opened } : {}),
     ...(c.cut ? { messages_cut: c.cut } : {}),
     messages: c.messages.map((m) => {
       const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;

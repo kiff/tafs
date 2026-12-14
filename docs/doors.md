@@ -710,8 +710,10 @@ reads `{cases: []}`.
     · not sent yet");
   - each sent message's `by_line`: "Sent by Refunds" for the taf's own, "Sent by a person" for one sent from the account
     (`by: owner` doesn't say which person, so never "you");
-  - the case's `source_line` ("By email": `label` is the connected app's, never the channel) and `since_line`, the date of
-    its latest activity in the person's zone.
+  - the case's `source_line` ("By email": `label` is the connected app's, never the channel) and `since_line`, the day
+    the case started in the person's zone (when it opened, kept once and never moved by a later message or reply; for a
+    case kept before that, its oldest message, and no `since_line` once older messages were cut, so it never names a day
+    after the thread began).
 - **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
   - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
   - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
@@ -768,7 +770,7 @@ reads `{cases: []}`.
   gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
   draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
   the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
-- **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
+- **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
