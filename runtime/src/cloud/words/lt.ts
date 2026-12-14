@@ -89,7 +89,7 @@ export const lt: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach skaitymų iš ${vendor} nepavyko nustatyti` : "Coach skaitymų iš programėlės nepavyko nustatyti",
   step_reads_why: (vendor: string) => vendor ? `${vendor} prijungta: neleisti tik skaitymai, kuriuos Coach atlieka nustatydamas.` : "Programėlė prijungta: neleisti tik skaitymai, kuriuos Coach atlieka nustatydamas.",
   step_reads_next: (vendor: string) => vendor ? `Toliau: paprašykite Coach tęsti iš pradžių neskaitant ${vendor}.` : "Toliau: paprašykite Coach tęsti iš pradžių neskaitant programėlės.",
-  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} prijungta` : "Programėlė prijungta"}: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti dar kartą${why ? `: ${why}` : ""}. Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.`,
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} prijungta` : "Programėlė prijungta"}: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti dar kartą${why ? `: ${why}` : ""}. Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "išeina" : "išeina"} kartu.`,
   removal_stays: (app: string, tafs: string[]) => `${app} lieka: ${list(tafs)} jį naudoja.`,
   doing_draft: "Rengiu Card…",
