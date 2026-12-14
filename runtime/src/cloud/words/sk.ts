@@ -89,7 +89,7 @@ export const sk: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Čítania Coach z ${vendor} sa nepodarilo nastaviť` : "Čítania Coach z aplikácie sa nepodarilo nastaviť",
   step_reads_why: (vendor: string) => vendor ? `${vendor} je pripojené: nepovolené boli len čítania, ktoré Coach vykonáva pri nastavovaní.` : "Aplikácia je pripojená: nepovolené boli len čítania, ktoré Coach vykonáva pri nastavovaní.",
   step_reads_next: (vendor: string) => vendor ? `Ďalej: požiadajte Coach, aby pokračoval bez predchádzajúceho čítania ${vendor}.` : "Ďalej: požiadajte Coach, aby pokračoval bez predchádzajúceho čítania aplikácie.",
-  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} je pripojené` : "Aplikácia je pripojená"}: čítania, ktoré Coach vykonáva pri nastavovaní, neboli znova schválené${why ? `: ${why}` : ""}. Nič sa neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.`,
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} je pripojené` : "Aplikácia je pripojená"}: čítania, ktoré Coach vykonáva pri nastavovaní, neboli znova schválené${why ? `: ${why}` : ""}. Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "odídu" : "odíde"} s ním.`,
   removal_stays: (app: string, tafs: string[]) => `${app} ostáva: používa ho ${list(tafs)}.`,
   doing_draft: "Pripravujem Card…",
