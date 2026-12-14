@@ -1802,6 +1802,10 @@
     <string name="may_do_hands_to_you">あなたに任せます</string>
     <string name="may_do_heading">このtafに許可されていること</string>
     <string name="may_do_kind_access">アクセスを渡す</string>
+    <string name="may_do_kind_access_asks">誰かにアクセス権を与える可能性がある呼び出しごとに確認します。</string>
+    <string name="may_do_kind_access_closed">誰かにアクセス権を与える可能性がある呼び出しは閉じています。Cardがそれらを開いていません。</string>
+    <string name="may_do_kind_access_else">その他の呼び出し: %1$s。</string>
+    <string name="may_do_kind_access_every">このツールのすべての呼び出しは、誰かにアクセス権を与える可能性があります。</string>
     <string name="may_do_kind_asks_always">常に確認します</string>
     <string name="may_do_kind_asks_each">毎回確認します</string>
     <string name="may_do_kind_change">変更</string>
@@ -1819,9 +1823,12 @@
     <string name="may_do_kind_known">確認済み</string>
     <string name="may_do_kind_known_why">KIFFが%1$sについて確認済みです。より厳しくできます。</string>
     <string name="may_do_kind_open_on_card">Cardで開く</string>
+    <string name="may_do_kind_opened_guard_limit">開いています（KIFFの日次安全上限のみ）</string>
     <string name="may_do_kind_opened_limits">開いています（Cardの上限の範囲内）</string>
+    <string name="may_do_kind_opened_no_limit">開いています（Cardの上限なし）</string>
     <string name="may_do_kind_read">読み取り</string>
     <string name="may_do_kind_read_rule">常に許可</string>
+    <string name="may_do_kind_rule_when">条件 %1$s: %2$s。それ以外は閉じています</string>
     <string name="may_do_kind_say_reads">読み取りのみ</string>
     <string name="may_do_kind_tool_says">%1$sによる説明</string>
     <string name="may_do_kind_unknown">不明</string>
@@ -1829,6 +1836,9 @@
         <item quantity="other">KIFFが把握していないツール%1$s件</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFFはこのツールの動作を把握していないため、毎回確認します。%1$sでは読み取り専用とされています。読み取りのみなら、そう指定できます。</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFFはこのツールの動作を把握しておらず、Cardもこのツールを開いていないため、tafは使用できません。</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFFはこのツールの動作を把握していません。</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFFはこのツールの動作を把握していますが、呼び出しが誰かにアクセス権を与える可能性があるかはまだ分からないため、確認するかどうかを示せません。</string>
     <string name="may_do_kind_unknown_why_phone">KIFFはこのツールの動作を把握していないため、毎回確認します。%1$sでは読み取り専用とされています。読み取りのみなら、スマートフォンかiPadで承認するときにそう指定できます。</string>
     <string name="may_do_kind_unknown_why_write">KIFFはこのツールの動作を把握していないため、毎回確認します。</string>
     <string name="may_do_kind_you_changed">あなたが変更</string>
