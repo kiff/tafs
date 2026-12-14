@@ -88,14 +88,17 @@ final class LockScreen {
             return
         }
         let taf = tafs.first { $0.id == first.tafID }
+        let name = taf?.name ?? names[first.tafID] ?? Words.NeedsYou.aTaf
         let state = HeldActivityAttributes.ContentState(
-            tafName: taf?.name ?? names[first.tafID] ?? Words.NeedsYou.aTaf,
+            tafName: name,
             tafInitial: taf?.initial ?? "t",
             summary: first.proposed.summary,
             amount: first.proposed.amount?.formatted,
             reason: first.reason,
             expiresAt: first.expiresAt,
-            waiting: held.count
+            waiting: held.count,
+            title: Words.Alert.tafNeedsYou(taf: name),
+            waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil
         )
         if Activity<HeldActivityAttributes>.activities.isEmpty {
             _ = try? Activity.request(attributes: HeldActivityAttributes(), contentState: state)

@@ -1,0 +1,1 @@
+- iPhone and iPad: a held call's Live Activity no longer shows its amount, payee or reason while the phone is locked, only the taf and the time left; they show once you unlock. Its lines are now in your language.
