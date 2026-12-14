@@ -350,6 +350,38 @@ jobs:
           path: ${{ runner.temp }}/test-*.xcresult
           if-no-files-found: ignore
 
+  # The release SDK, while test runs on the cloud Mac: the cloud Mac builds with its Xcode (27.2 on 14 Dec), GitHub's
+  # macos-26 and the release's own test with Xcode 26.6. Code using an API newer than 26.6's SDK (even behind #available)
+  # would pass every job on the cloud Mac and first fail at release time. So, only when test went to the cloud Mac, this
+  # builds the app and the watch app on macos-26: a build, no tests, no simulator boot.
+  sdk-26:
+    needs: changes
+    if: ((github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false') && (vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)))
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build with the release SDK
+        run: |
+          cd ios
+          xcodebuild -version
+          xcodebuild build-for-testing \
+            -project Tafs.xcodeproj -scheme Tafs \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild build \
+            -project Tafs.xcodeproj -scheme TafsWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
   # The iPhone's UI tests (TafsUITests, the route walk among them) when what they test changes (changes.ui); a tag
   # and a manual run always, unless main already passed them with the same screens. Otherwise the route walk alone
   # (RouteWalkUITests, one launch of the app: about two minutes) when what it depends on changes (changes.walk). A
