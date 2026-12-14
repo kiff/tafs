@@ -8137,7 +8137,10 @@ class AppModel(
     val generation = accountGeneration
     // As every read proof: this account's planque, and only where this session holds the device's key.
     val keyed = kiffTenant?.takeIf { _state.value.sessionHasKey }?.also { planque.tenant = it; planque.deviceLoader = { kiff.thisDeviceId() } } != null
-    suspend fun proof(account: Boolean): String? = if (keyed) runCatching { planque.exportReadProof(account) { signer.signConfirmed(it) } }.getOrNull() else null
+    // A proof that can't be made is left out; a cancelled tap stays cancelled.
+    suspend fun proof(account: Boolean): String? = if (!keyed) null else try {
+      planque.exportReadProof(account) { signer.signConfirmed(it) }
+    } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
     val mine = proof(account = false)
     val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
     val account = if (admin) proof(account = true) else null
@@ -8145,9 +8148,9 @@ class AppModel(
     // device key as every read proof is (exporting approves nothing, so no fingerprint), and passed on by tafs cloud as it came.
     // Without it, tafs cloud doesn't ask KIFF for the account's part, and README.txt says it's exported on kiff.dev.
     val tenant = kiffTenant
-    val kiffSignature = if (keyed && admin && tenant != null) runCatching {
+    val kiffSignature = if (!(keyed && admin && tenant != null)) null else try {
       cloud.doorSignature(tenant, "GET", cloud.kiffExportPath, ByteArray(0)) { built -> signer.signConfirmed(built()) }
-    }.getOrNull() else null
+    } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
     // The account changed while the proofs were made: they never go out under the next account's session.
     if (generation != accountGeneration) return ErrorWords.CHANGED
     return try {
