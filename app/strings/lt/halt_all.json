@@ -14,6 +14,6 @@
   },
   "halt_all.halting_all": "Stabdomi jūsų taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.",
   "halt_all.running": "tafs nepavyko sustabdyti jūsų taf. Atidarykite tafs ir sustabdykite juos.",
-  "halt_all.signed_out": "Jūsų tafs sesija baigta. Prisijunkite, kad galėtumėte sustabdyti savo taf.",
+  "halt_all.signed_out": "Esate atsijungę nuo tafs. Prisijunkite, kad galėtumėte sustabdyti savo taf.",
   "halt_all.title": "Sustabdyti visus taf"
 }

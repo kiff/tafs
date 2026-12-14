@@ -96,7 +96,7 @@
   "kiff_error_changed": { "message": "Tuo metu tai pasikeitė. Dabar rodoma tikroji būsena." },
   "kiff_error_down": { "message": "Šiuo metu mūsų pusėje tai neveikia. Bandykite vėliau." },
   "kiff_error_not_allowed": { "message": "Jūsų vaidmuo šioje paskyroje to neleidžia." },
-  "kiff_error_offline": { "message": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai vėl turėsite interneto ryšį." },
+  "kiff_error_offline": { "message": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai būsite prisijungę prie interneto." },
   "kiff_error_ours": { "message": "Ši programėlė ir serveris nesusikalbėjo. Mes tai sprendžiame." },
   "kiff_error_signed_out": { "message": "Atsijungta nuo KIFF. Prisijunkite dar kartą." },
   "menu_label": { "message": "Daugiau" },

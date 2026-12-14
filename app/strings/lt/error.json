@@ -16,7 +16,7 @@
   "error.needs_confirmation_first": "Šiam žingsniui pirmiausia reikia jūsų patvirtinimo.",
   "error.no_device_name": "Nepavyko pasiekti KIFF, kad būtų pavadintas šis įrenginys. Patikrinkite interneto ryšį ir bandykite dar kartą.",
   "error.not_allowed": "Jūsų vaidmuo šioje paskyroje to neleidžia.",
-  "error.offline": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai vėl turėsite interneto ryšį.",
+  "error.offline": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai būsite prisijungę prie interneto.",
   "error.on_our_side": "Jums nieko daryti nereikia; mes tai sprendžiame.",
   "error.ours": "Ši programėlė ir serveris nesusikalbėjo. Mes tai sprendžiame.",
   "error.request_mismatch": "Ši užklausa neatitinka to, ko ji prašo. Niekas nepatvirtinta.",
@@ -27,5 +27,5 @@
   "error.sign_in_pending": "Laukiama, kol patvirtinsite prisijungimą.",
   "error.signed_out": "Atsijungta nuo KIFF. Prisijunkite dar kartą.",
   "error.slow_down": "Per dažnai kreiptasi į KIFF; lėtinama.",
-  "error.youre_signed_out": "Jūsų sesija baigta. Prisijunkite dar kartą."
+  "error.youre_signed_out": "Esate atsijungę. Prisijunkite dar kartą."
 }

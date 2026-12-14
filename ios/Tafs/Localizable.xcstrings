@@ -405465,7 +405465,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai vėl turėsite interneto ryšį."
+            "value": "Nepavyko pasiekti serverio. Bandykite dar kartą, kai būsite prisijungę prie interneto."
           }
         },
         "lv": {
@@ -408358,7 +408358,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų sesija baigta. Prisijunkite dar kartą."
+            "value": "Esate atsijungę. Prisijunkite dar kartą."
           }
         },
         "lv": {
@@ -428423,7 +428423,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų tafs sesija baigta. Prisijunkite, kad galėtumėte sustabdyti savo taf."
+            "value": "Esate atsijungę nuo tafs. Prisijunkite, kad galėtumėte sustabdyti savo taf."
           }
         },
         "lv": {
@@ -546070,7 +546070,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ prašo prisijungti."
+            "value": "%1$@ nori, kad būtumėte prisijungę."
           }
         },
         "lv": {
@@ -732428,7 +732428,7 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prisijungta."
+            "value": "Esate prisijungę."
           }
         },
         "lv": {
