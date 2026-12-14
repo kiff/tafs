@@ -13269,6 +13269,56 @@ describe("cases batch 45: a trial opens and installs only on a draft that holds 
   });
 });
 
+describe("cases batch 45: a trial opens and installs only on a redraft that keeps its version's tools", () => {
+  // Try's first check: version n drafted again on a new connection must keep exactly its tools and limits. The trial's
+  // PUT and Install each run it on the draft they're given; nothing else here (a pay, a second connection) would refuse.
+  const tool = (name: string, vendorTool: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "github",
+    tool: name, vendor_tool: vendorTool, audience: "https://planque.example/mcp/t_acme/grt_one", ...extra });
+  const setUp = (status: string) => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Lists the invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_first" },
+    ]);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, draftBy: { "2": "drf_x" } });
+    w.account.connections = [tool("list_client_invoices_aaa1", "list_client_invoices", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice")];
+    w.account.drafts = {
+      drf_first: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }] }] } as never,
+      // The redraft adds a write version 2 never had.
+      drf_x: { status, agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_aaa1", max_per_day: 10 }] }] } as never,
+    };
+    w.account.trials = { drf_x: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    return w;
+  };
+  const opened = (w: ReturnType<typeof world>) => w.agents.calls.filter((c: string) => c.startsWith("openTrial"));
+
+  it("refuses to open a trial on version 2's redraft that adds a tool it never had, and opens none", async () => {
+    const w = setUp("trying");
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds github create_client_invoice");
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("doesn't install a trial already open on that redraft, once confirmed: the live version stays", async () => {
+    const w = setUp("confirmed");
+    await w.agents.api.openTrial("t_acme", RAE, 2, "drf_x", undefined as never);
+    w.account.trials!.drf_x = { status: "ended", ended_by: "install", calls: 0, held: 0, refused: 0 };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds github create_client_invoice");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+  });
+
+  it("control: a redraft with exactly version 2's tools on the same connection opens", async () => {
+    const w = setUp("trying");
+    (w.account.drafts as Record<string, { cards: unknown[] }>).drf_x!.cards = [{ grants: [{ action: "list_client_invoices_aaa1" }] }];
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 2 } } });
+    expect(opened(w)).toEqual([`openTrial ${RAE} 2 drf_x`]);
+  });
+});
+
 describe("cases batch 46: Setup's own taf takes no promise and no result places, as it has no dial", () => {
   const SETUP = "taf-5e70000000000000000a";
   const withSetup = () => {
