@@ -21,6 +21,27 @@ function step(extra = {}) {
   return { id: "op_1", nonce: "n1", exp: NOW + 10_000, chrome_id: "chr_1", run: "run_1", grant: "g_1", sites: ["shop.example"], op: "read", ...extra };
 }
 
+test("an act's picture mark counts only inside what planque signed: one beside the step, or added after signing, never", async () => {
+  const p = await planque();
+  const nonces = new Nonces(() => NOW);
+  const ctx = { planqueKey: p.key, chromeId: "chr_1", nonces, now: NOW };
+  const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+  // Signed with it: the runner is handed the signed body, mark included.
+  const marked = { ...act, nonce: "n_marked", shots: true };
+  const ok = await checkStep({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) }, ctx);
+  assert.equal(ok.why, null);
+  assert.equal(ok.step.shots, true);
+  // Beside the step, in the message: the runner gets the signed body, which has none.
+  const plain = { ...act, nonce: "n_beside" };
+  const beside = await checkStep({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true }, ctx);
+  assert.equal(beside.why, null);
+  assert.equal(beside.step.shots, undefined, "a mark outside the signed step never reaches the runner");
+  // Added to the step after planque signed it: the signature no longer holds.
+  const later = { ...act, nonce: "n_later" };
+  const sig = await sign(p.keys.privateKey, LABEL.step, later);
+  assert.equal((await checkStep({ type: "step", step: { ...later, shots: true }, sig }, ctx)).why, "not signed by planque");
+});
+
 test("a step runs only when planque signed it for this Chrome, unexpired and new", async () => {
   const p = await planque();
   const nonces = new Nonces(() => NOW);
@@ -511,6 +532,29 @@ test("the relay takes steps only after both ends proved themselves", async () =>
   assert.equal(handled.length, 1, "an unsigned step never reaches the runner");
   assert.equal(ws.sent.length, sent, "and gets no answer: nothing signed over its id and nonce");
   relay.close();
+});
+
+// The relay hands the runner what planque signed, and nothing else: a picture mark beside the step reaches no runner.
+test("the relay hands the runner planque's signed step as it is: a picture mark beside it never gets there", async () => {
+  const p = await planque();
+  const { relay, handled, ws } = await relayWith(p);
+  try {
+    await handshake(p, ws);
+    const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+    // Beside the signed step, in the message: it never reaches the runner.
+    const plain = { ...act, nonce: "n_beside" };
+    await ws.deliver({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true });
+    assert.equal(handled.length, 1, "the signed act still runs");
+    assert.equal(handled[0].shots, undefined, "no mark: the runner takes no picture");
+    assert.deepEqual(handled[0], plain, "the signed body, field for field");
+    // Signed with it: the mark is planque's, and the runner gets it.
+    const marked = { ...act, nonce: "n_marked", shots: true };
+    await ws.deliver({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) });
+    assert.equal(handled.length, 2);
+    assert.equal(handled[1].shots, true);
+  } finally {
+    relay.close(); // a failed assertion still stops its keepalive, so the run ends
+  }
 });
 
 // The security read: a forged step was answered with a signed bad_step over the id and nonce it chose.
