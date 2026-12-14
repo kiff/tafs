@@ -1,6 +1,8 @@
-"""Where ios.yml's jobs run: every job but the release on GitHub's macOS runners (free on this public repository), the
-release on the cloud Mac. The UI tests moved when the `ui-ax` hosts went, 10 Dec, and the iPad's list tests and the watch's
-store shots after them: a job asking for a label no runner carries waits forever, so the move can't drift back silently."""
+"""Where ios.yml's jobs run. With CLOUD_MAC on, test, watch and ipad run on the cloud Mac's `cloud-mac-ci` runner, and
+ui-tests on `cloud-mac-ci` plus `ui-ax`, but only for what the cloud Mac's loop takes (a pull request from this repository's
+own branches, a push to main, a dispatch on main that uploads nothing); everything else, a fork's pull request and every
+job while CLOUD_MAC is off run on GitHub's `macos-26`. The screenshot jobs stay on `macos-26`, and the release keeps its
+one-time label. These tests pin that, so the routing can't drift silently."""
 import os
 import re
 import subprocess
@@ -26,23 +28,36 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         with open(WORKFLOW, encoding="utf-8") as f:
             self.text = f.read()
 
-    def test_ui_tests_run_on_githubs_macs(self):
-        # No cloud Mac carries `ui-ax` any more: asking for it would wait forever.
-        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: macos-26")
+    GATE = ("vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name"
+            " == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') ||"
+            " (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload))")
 
-    def test_no_job_asks_for_ui_ax(self):
-        self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
+    def test_ui_tests_run_on_a_ui_ax_host_while_cloud_mac_is_on(self):
+        # The UI tests reached the simulator's accessibility only on the cloud Macs' `ui-ax` hosts (9 and 10 Dec).
+        self.assertEqual(runs_on(job(self.text, "ui-tests")),
+                         "runs-on: ${{ " + self.GATE + " && fromJSON('[\"cloud-mac-ci\",\"ui-ax\"]') || 'macos-26' }}")
 
-    def test_unit_watch_and_screenshots_run_on_githubs_macs(self):
-        # GitHub's macOS runners: free on this public repository and several at once. None of these needs Xcode 27.
-        for name in ("test", "watch", "screenshots", "ui-tests", "ipad", "watch-store-shots"):
+    def test_only_ui_tests_asks_for_ui_ax(self):
+        for line in self.text.splitlines():
+            if line.strip().startswith("runs-on:") and "ui-ax" in line:
+                self.assertEqual(line.strip(), runs_on(job(self.text, "ui-tests")))
+
+    def test_unit_watch_and_ipad_run_on_the_cloud_mac_only_for_what_its_loop_takes(self):
+        # A fork's pull request, a tag, another branch, a release dispatch's own tests and CLOUD_MAC off: macos-26.
+        for name in ("test", "watch", "ipad"):
+            self.assertEqual(runs_on(job(self.text, name)), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}", name)
+
+    def test_the_screenshot_jobs_run_on_githubs_macs(self):
+        for name in ("screenshots", "watch-store-shots"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
-    def test_no_job_but_the_release_asks_for_a_cloud_mac(self):
-        # No cloud Mac host exists: a job asking for cloud-mac-ci would wait for a runner that never comes.
+    def test_no_other_job_asks_for_a_cloud_mac(self):
+        allowed = {runs_on(job(self.text, name)) for name in ("test", "watch", "ipad", "ui-tests")}
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
-                self.fail(line.strip())
+                self.assertIn(line.strip(), allowed)
+        # The trigger is pull_request only, never pull_request_target (a fork's code with the repository's secrets).
+        self.assertFalse(re.search(r"^\s*pull_request_target\s*:", self.text, re.M))
 
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
