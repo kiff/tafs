@@ -80,6 +80,8 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         self.assertIn("-scheme Tafs \\", steps)
         self.assertIn("-scheme TafsWatch", steps)
         self.assertIn("generic/platform=iOS Simulator", steps)
+        # Its own checkout keeps no token on disk (a per-job check: other jobs carrying the line don't count).
+        self.assertIn("persist-credentials: false", steps)
 
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
