@@ -1,0 +1,1 @@
+- **Play's listing shows the watch's own five screenshots per language.** Play won't save a listing that has the watch and no watch screenshots, so the earlier line saying they come out didn't happen: the listing sends the repository's five frames of the live Wear build, and the phone images and texts go as planned.
