@@ -1,0 +1,3 @@
+Novità:
+• Mentre il telefono mostra l’esempio, l’orologio mostra gli stessi tafs di esempio, segnati «Esempio». Un’azione ti chiede di accedere sul telefono e non viene inviato nulla.
+• Senza telefono vicino, la prima schermata dice «tafs su questo orologio ha bisogno di tafs sul telefono.» Senza tafs sul telefono, «Apri sul telefono» apre la sua pagina Play.

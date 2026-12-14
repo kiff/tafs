@@ -1,0 +1,3 @@
+Nouveau :
+• Sur l’accueil, « Préparer tafs » coche chaque étape dès qu’elle est faite. Quand vous y activez les alertes, vous voyez que c’est en cours, puis « Les alertes sont activées. »
+• Tant que ce téléphone affiche l’exemple, votre montre Wear OS l’affiche aussi, marqué « Exemple ». Rien n’est envoyé depuis la montre.

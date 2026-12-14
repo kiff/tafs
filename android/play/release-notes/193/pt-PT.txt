@@ -1,0 +1,3 @@
+Novidades:
+• No início, “Preparar o tafs” marca cada passo assim que fica concluído. Ao ativar aí os alertas, vê que está em curso e depois “Os alertas estão ativados.”
+• Enquanto este telemóvel mostra o exemplo, o seu relógio Wear OS também o mostra, marcado como “Exemplo”. Nada é enviado a partir do relógio.

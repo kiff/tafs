@@ -1,0 +1,3 @@
+Nowości:
+• Na ekranie głównym „Przygotuj tafs” zaznacza każdy krok, gdy tylko jest gotowy. Gdy włączysz tam alerty, zobaczysz, że to trwa, a potem „Alerty są włączone.”
+• Gdy ten telefon pokazuje przykład, zegarek z Wear OS też go pokazuje, oznaczony jako „Przykład”. Z zegarka nic nie jest wysyłane.
