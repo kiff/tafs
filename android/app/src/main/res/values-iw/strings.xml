@@ -684,6 +684,18 @@
     </plurals>
     <string name="chat_file_unreadable">לא ניתן היה לקרוא את הקובץ הזה.</string>
     <string name="chat_file_uploading">מעלה</string>
+    <string name="chat_handling_case_from">דרך %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">עוד %1$s</item>
+        <item quantity="two">עוד %1$s</item>
+        <item quantity="other">עוד %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">ריצה מתוזמנת</string>
+    <string name="chat_handling_run_scheduled">תזמון: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">ממתין לתשובה</string>
+    <string name="chat_handling_state_waiting_on_you">זקוק לך</string>
+    <string name="chat_handling_state_working">עובד על זה</string>
+    <string name="chat_handling_title">מה שבטיפולי</string>
     <string name="chat_held">ממתין עד שיסיים, ואז יישלח כהודעה הבאה שלך</string>
     <string name="chat_it_fallback">הוא</string>
     <string name="chat_it_lower">הוא</string>

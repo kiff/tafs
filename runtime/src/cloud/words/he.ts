@@ -675,7 +675,7 @@ export const he: Partial<Words> = {
   failing_follow_up: "מעקב שהוא קבע לעצמו לא רץ, ולא ינסה שוב. יש לפתוח כדי לראות למה.",
   failing_once: "ההפעלה המתוזמנת החד-פעמית שלו לא הצליחה להתחיל, ולא תנסה שוב. יש לפתוח כדי לראות למה.",
   waited_follow_up: "מעקב שהוא קבע לעצמו לא רץ: ה-tafs שלך המתינו לקרדיטים. הוא לא ינסה שוב. יש לפתוח כדי לראות עוד.",
-  door_name: (_id, label) => label,
+  door_name: (id, label) => (id === "email" ? "דוא״ל" : label),
   door_a: "דלת",
   door_draft_used: "דלת נוצרה מהטיוטה הזו.",
   door_draft_lapsed: "הטיוטה הזו פגה: יש לבקש שוב מ-Coach.",

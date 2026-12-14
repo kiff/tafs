@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Този файл не можа да бъде прочетен.</string>
     <string name="chat_file_uploading">Качване</string>
+    <string name="chat_handling_case_from">Чрез %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Още %1$s</item>
+        <item quantity="other">Още %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Планирано изпълнение</string>
+    <string name="chat_handling_run_scheduled">График: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Чака отговор</string>
+    <string name="chat_handling_state_waiting_on_you">Чака ви</string>
+    <string name="chat_handling_state_working">Работи по това</string>
+    <string name="chat_handling_title">С какво се занимавам</string>
     <string name="chat_held">Изчаква да приключи, след това заминава като следващото ви съобщение</string>
     <string name="chat_it_fallback">Той</string>
     <string name="chat_it_lower">той</string>

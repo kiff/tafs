@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">वह फ़ाइल पढ़ी नहीं जा सकी।</string>
     <string name="chat_file_uploading">अपलोड हो रही है</string>
+    <string name="chat_handling_case_from">%1$s से</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s और</item>
+        <item quantity="other">%1$s और</item>
+    </plurals>
+    <string name="chat_handling_run">निर्धारित रन</string>
+    <string name="chat_handling_run_scheduled">निर्धारित: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">जवाब का इंतज़ार</string>
+    <string name="chat_handling_state_waiting_on_you">आपका इंतज़ार</string>
+    <string name="chat_handling_state_working">काम चल रहा है</string>
+    <string name="chat_handling_title">मेरे ज़िम्मे के काम</string>
     <string name="chat_held">यह पूरा होने तक इंतज़ार करता है, फिर आपके अगले संदेश के रूप में जाता है</string>
     <string name="chat_it_fallback">यह</string>
     <string name="chat_it_lower">यह</string>

@@ -676,6 +676,16 @@ object Words {
       val unreadable: String get() = Res.s(R.string.chat_file_unreadable)
       val uploading: String get() = Res.s(R.string.chat_file_uploading)
     }
+    object Handling {
+      fun caseFrom(door: String): String = Res.s(R.string.chat_handling_case_from, door)
+      fun more(count: Int): String = Res.p(R.plurals.chat_handling_more, count, Res.number(count))
+      val run: String get() = Res.s(R.string.chat_handling_run)
+      fun runScheduled(job: String): String = Res.s(R.string.chat_handling_run_scheduled, job)
+      val stateWaitingOnThem: String get() = Res.s(R.string.chat_handling_state_waiting_on_them)
+      val stateWaitingOnYou: String get() = Res.s(R.string.chat_handling_state_waiting_on_you)
+      val stateWorking: String get() = Res.s(R.string.chat_handling_state_working)
+      val title: String get() = Res.s(R.string.chat_handling_title)
+    }
     val held: String get() = Res.s(R.string.chat_held)
     val itFallback: String get() = Res.s(R.string.chat_it_fallback)
     val itLower: String get() = Res.s(R.string.chat_it_lower)

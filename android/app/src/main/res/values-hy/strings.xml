@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Այդ ֆայլը չկարողացավ կարդացվել։</string>
     <string name="chat_file_uploading">Վերբեռնվում է</string>
+    <string name="chat_handling_case_from">Աղբյուր՝ %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Եվս %1$s</item>
+        <item quantity="other">Եվս %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Պլանավորված գործարկում</string>
+    <string name="chat_handling_run_scheduled">Ժամանակացույց՝ %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Սպասում է պատասխանի</string>
+    <string name="chat_handling_state_waiting_on_you">Սպասում է ձեզ</string>
+    <string name="chat_handling_state_working">Աշխատանքի մեջ է</string>
+    <string name="chat_handling_title">Ինչով եմ զբաղված</string>
     <string name="chat_held">Սպասում է, մինչև ավարտվի, ապա գնում է որպես ձեր հաջորդ հաղորդագրությունը</string>
     <string name="chat_it_fallback">Այն</string>
     <string name="chat_it_lower">այն</string>

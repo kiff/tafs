@@ -684,6 +684,18 @@
     </plurals>
     <string name="chat_file_unreadable">Tu datoteku nije bilo moguće pročitati.</string>
     <string name="chat_file_uploading">Učitavanje</string>
+    <string name="chat_handling_case_from">Izvor: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Još: %1$s</item>
+        <item quantity="few">Još: %1$s</item>
+        <item quantity="other">Još: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Zakazano izvršavanje</string>
+    <string name="chat_handling_run_scheduled">Raspored: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čeka odgovor</string>
+    <string name="chat_handling_state_waiting_on_you">Čeka vas</string>
+    <string name="chat_handling_state_working">Radi na tome</string>
+    <string name="chat_handling_title">Čime se bavim</string>
     <string name="chat_held">Čeka dok ne završi, zatim ide kao vaša sledeća poruka</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>

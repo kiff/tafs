@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ol faýl okalyp bilinmedi.</string>
     <string name="chat_file_uploading">Ýüklenýär</string>
+    <string name="chat_handling_case_from">Çeşme: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Ýene %1$s</item>
+        <item quantity="other">Ýene %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Meýilleşdirilen işleme</string>
+    <string name="chat_handling_run_scheduled">Tertip: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Jogap garaşylýar</string>
+    <string name="chat_handling_state_waiting_on_you">Size garaşýar</string>
+    <string name="chat_handling_state_working">Işlenýär</string>
+    <string name="chat_handling_title">Meniň işleýän zatlarym</string>
     <string name="chat_held">Ol gutarýança garaşýar, soňra indiki habaryňyz hökmünde gidýär</string>
     <string name="chat_it_fallback">Ol</string>
     <string name="chat_it_lower">ol</string>

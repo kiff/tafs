@@ -768,6 +768,21 @@
     </plurals>
     <string name="chat_file_unreadable">تعذّرت قراءة ذلك الملف.</string>
     <string name="chat_file_uploading">جارٍ الرفع</string>
+    <string name="chat_handling_case_from">عبر %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="zero">المزيد: %1$s</item>
+        <item quantity="one">المزيد: %1$s</item>
+        <item quantity="two">المزيد: %1$s</item>
+        <item quantity="few">المزيد: %1$s</item>
+        <item quantity="many">المزيد: %1$s</item>
+        <item quantity="other">المزيد: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">تشغيل مجدول</string>
+    <string name="chat_handling_run_scheduled">مجدول: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">بانتظار الرد</string>
+    <string name="chat_handling_state_waiting_on_you">بانتظارك</string>
+    <string name="chat_handling_state_working">يعمل عليه</string>
+    <string name="chat_handling_title">ما أتولاه الآن</string>
     <string name="chat_held">ينتظر حتى ينتهي، ثم يُرسل كرسالتك التالية</string>
     <string name="chat_it_fallback">هو</string>
     <string name="chat_it_lower">هو</string>

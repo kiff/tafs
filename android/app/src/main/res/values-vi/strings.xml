@@ -628,6 +628,16 @@
     </plurals>
     <string name="chat_file_unreadable">Không thể đọc tệp đó.</string>
     <string name="chat_file_uploading">Đang tải lên</string>
+    <string name="chat_handling_case_from">Qua %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">Thêm %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Một lượt chạy theo lịch</string>
+    <string name="chat_handling_run_scheduled">Theo lịch: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Đang chờ phản hồi</string>
+    <string name="chat_handling_state_waiting_on_you">Đang chờ bạn</string>
+    <string name="chat_handling_state_working">Đang xử lý</string>
+    <string name="chat_handling_title">Việc tôi đang xử lý</string>
     <string name="chat_held">Chờ đến khi nó xong, rồi gửi như tin nhắn tiếp theo của bạn</string>
     <string name="chat_it_fallback">Nó</string>
     <string name="chat_it_lower">nó</string>

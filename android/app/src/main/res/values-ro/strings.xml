@@ -684,6 +684,18 @@
     </plurals>
     <string name="chat_file_unreadable">Fișierul nu a putut fi citit.</string>
     <string name="chat_file_uploading">Se încarcă</string>
+    <string name="chat_handling_case_from">Prin %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Încă %1$s</item>
+        <item quantity="few">Încă %1$s</item>
+        <item quantity="other">Încă %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">O rulare programată</string>
+    <string name="chat_handling_run_scheduled">Program: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Așteaptă răspuns</string>
+    <string name="chat_handling_state_waiting_on_you">Vă așteaptă</string>
+    <string name="chat_handling_state_working">Lucrează la asta</string>
+    <string name="chat_handling_title">De ce mă ocup</string>
     <string name="chat_held">Așteaptă să termine, apoi pleacă drept următorul dvs. mesaj</string>
     <string name="chat_it_fallback">El</string>
     <string name="chat_it_lower">el</string>

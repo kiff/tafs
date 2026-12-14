@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ezt a fájlt nem sikerült beolvasni.</string>
     <string name="chat_file_uploading">Feltöltés</string>
+    <string name="chat_handling_case_from">Forrás: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Még %1$s</item>
+        <item quantity="other">Még %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ütemezett futás</string>
+    <string name="chat_handling_run_scheduled">Ütemezés: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Válaszra vár</string>
+    <string name="chat_handling_state_waiting_on_you">Rád vár</string>
+    <string name="chat_handling_state_working">Dolgozik rajta</string>
+    <string name="chat_handling_title">Amin dolgozom</string>
     <string name="chat_held">Megvárja, amíg végez, aztán a következő üzeneteként megy el</string>
     <string name="chat_it_fallback">Ez</string>
     <string name="chat_it_lower">ez</string>

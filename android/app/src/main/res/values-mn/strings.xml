@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Тэр файлыг уншиж чадсангүй.</string>
     <string name="chat_file_uploading">Байршуулж байна</string>
+    <string name="chat_handling_case_from">Эх сурвалж: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Дахиад %1$s</item>
+        <item quantity="other">Дахиад %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Товлосон ажиллалт</string>
+    <string name="chat_handling_run_scheduled">Хуваарь: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Хариу хүлээж байна</string>
+    <string name="chat_handling_state_waiting_on_you">Таныг хүлээж байна</string>
+    <string name="chat_handling_state_working">Ажиллаж байна</string>
+    <string name="chat_handling_title">Миний хийж буй ажил</string>
     <string name="chat_held">Дуустал хүлээгээд, дараагийн мессеж болж явна</string>
     <string name="chat_it_fallback">Тэр</string>
     <string name="chat_it_lower">тэр</string>

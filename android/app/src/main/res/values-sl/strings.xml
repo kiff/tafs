@@ -712,6 +712,19 @@
     </plurals>
     <string name="chat_file_unreadable">Te datoteke ni bilo mogoče prebrati.</string>
     <string name="chat_file_uploading">Nalagam</string>
+    <string name="chat_handling_case_from">Vir: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Še: %1$s</item>
+        <item quantity="two">Še: %1$s</item>
+        <item quantity="few">Še: %1$s</item>
+        <item quantity="other">Še: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Načrtovan zagon</string>
+    <string name="chat_handling_run_scheduled">Urnik: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čaka na odgovor</string>
+    <string name="chat_handling_state_waiting_on_you">Čaka na vas</string>
+    <string name="chat_handling_state_working">V teku</string>
+    <string name="chat_handling_title">S čim se ukvarjam</string>
     <string name="chat_held">Počaka, da konča, nato gre kot vaše naslednje sporočilo</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>

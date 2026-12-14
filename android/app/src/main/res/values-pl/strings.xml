@@ -712,6 +712,19 @@
     </plurals>
     <string name="chat_file_unreadable">Nie udało się odczytać tego pliku.</string>
     <string name="chat_file_uploading">Przesyłanie</string>
+    <string name="chat_handling_case_from">Źródło: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Więcej: %1$s</item>
+        <item quantity="few">Więcej: %1$s</item>
+        <item quantity="many">Więcej: %1$s</item>
+        <item quantity="other">Więcej: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Zaplanowane uruchomienie</string>
+    <string name="chat_handling_run_scheduled">Harmonogram: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Czeka na odpowiedź</string>
+    <string name="chat_handling_state_waiting_on_you">Czeka na Ciebie</string>
+    <string name="chat_handling_state_working">W toku</string>
+    <string name="chat_handling_title">Czym się zajmuję</string>
     <string name="chat_held">Poczeka, aż skończy, i pójdzie jako Twoja następna wiadomość</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>

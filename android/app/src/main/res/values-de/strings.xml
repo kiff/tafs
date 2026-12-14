@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Diese Datei konnte nicht gelesen werden.</string>
     <string name="chat_file_uploading">Wird hochgeladen</string>
+    <string name="chat_handling_case_from">Über %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s weitere</item>
+        <item quantity="other">%1$s weitere</item>
+    </plurals>
+    <string name="chat_handling_run">Ein geplanter Lauf</string>
+    <string name="chat_handling_run_scheduled">Geplant: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Wartet auf Antwort</string>
+    <string name="chat_handling_state_waiting_on_you">Braucht dich</string>
+    <string name="chat_handling_state_working">Wird bearbeitet</string>
+    <string name="chat_handling_title">Woran ich arbeite</string>
     <string name="chat_held">Wartet, bis er fertig ist, und geht dann als deine nächste Nachricht raus</string>
     <string name="chat_it_fallback">Er</string>
     <string name="chat_it_lower">ihn</string>

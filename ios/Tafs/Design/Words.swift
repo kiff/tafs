@@ -1243,6 +1243,24 @@ enum Words {
             /// Uploading
             static var uploading: String { Words.line("chat.file.uploading") }
         }
+        enum Handling {
+            /// From {door}
+            static func caseFrom(door: String) -> String { Words.line("chat.handling.case_from", door) }
+            /// {count} more
+            static func more(count: Int) -> String { Words.count("chat.handling.more", count) }
+            /// A scheduled run
+            static var run: String { Words.line("chat.handling.run") }
+            /// Scheduled: {job}
+            static func runScheduled(job: String) -> String { Words.line("chat.handling.run_scheduled", job) }
+            /// Waiting for them
+            static var stateWaitingOnThem: String { Words.line("chat.handling.state_waiting_on_them") }
+            /// Needs you
+            static var stateWaitingOnYou: String { Words.line("chat.handling.state_waiting_on_you") }
+            /// Working on it
+            static var stateWorking: String { Words.line("chat.handling.state_working") }
+            /// What I'm handling
+            static var title: String { Words.line("chat.handling.title") }
+        }
         /// Waits until it's done, then goes as your next message
         static var held: String { Words.line("chat.held") }
         /// It

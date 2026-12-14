@@ -628,6 +628,16 @@
     </plurals>
     <string name="chat_file_unreadable">File itu tidak dapat dibaca.</string>
     <string name="chat_file_uploading">Mengunggah</string>
+    <string name="chat_handling_case_from">Melalui %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">%1$s lagi</item>
+    </plurals>
+    <string name="chat_handling_run">Eksekusi terjadwal</string>
+    <string name="chat_handling_run_scheduled">Terjadwal: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Menunggu balasan</string>
+    <string name="chat_handling_state_waiting_on_you">Menunggu Anda</string>
+    <string name="chat_handling_state_working">Sedang dikerjakan</string>
+    <string name="chat_handling_title">Yang sedang saya tangani</string>
     <string name="chat_held">Menunggu sampai selesai, lalu dikirim sebagai pesan Anda berikutnya</string>
     <string name="chat_it_fallback">Ia</string>
     <string name="chat_it_lower">ia</string>

@@ -712,6 +712,19 @@
     </plurals>
     <string name="chat_file_unreadable">Ten soubor nešlo načíst.</string>
     <string name="chat_file_uploading">Nahrávám</string>
+    <string name="chat_handling_case_from">Zdroj: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Další: %1$s</item>
+        <item quantity="few">Další: %1$s</item>
+        <item quantity="many">Další: %1$s</item>
+        <item quantity="other">Další: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Plánovaný běh</string>
+    <string name="chat_handling_run_scheduled">Plán: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čeká na odpověď</string>
+    <string name="chat_handling_state_waiting_on_you">Čeká na vás</string>
+    <string name="chat_handling_state_working">Pracuje na tom</string>
+    <string name="chat_handling_title">Čemu se věnuji</string>
     <string name="chat_held">Počká, až skončí, a pak odejde jako vaše další zpráva</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>

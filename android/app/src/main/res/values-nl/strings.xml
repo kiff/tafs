@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Dat bestand kon niet worden gelezen.</string>
     <string name="chat_file_uploading">Uploaden</string>
+    <string name="chat_handling_case_from">Via %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Nog %1$s</item>
+        <item quantity="other">Nog %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Een geplande run</string>
+    <string name="chat_handling_run_scheduled">Gepland: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Wacht op antwoord</string>
+    <string name="chat_handling_state_waiting_on_you">Wacht op jou</string>
+    <string name="chat_handling_state_working">Bezig</string>
+    <string name="chat_handling_title">Waar ik mee bezig ben</string>
     <string name="chat_held">Wacht tot het klaar is en gaat dan als je volgende bericht</string>
     <string name="chat_it_fallback">Het</string>
     <string name="chat_it_lower">het</string>

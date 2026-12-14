@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">O dosya okunamadı.</string>
     <string name="chat_file_uploading">Yükleniyor</string>
+    <string name="chat_handling_case_from">Kaynak: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s tane daha</item>
+        <item quantity="other">%1$s tane daha</item>
+    </plurals>
+    <string name="chat_handling_run">Zamanlanmış bir çalıştırma</string>
+    <string name="chat_handling_run_scheduled">Zamanlama: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Yanıt bekleniyor</string>
+    <string name="chat_handling_state_waiting_on_you">Sizi bekliyor</string>
+    <string name="chat_handling_state_working">Üzerinde çalışıyor</string>
+    <string name="chat_handling_title">Üzerinde çalıştıklarım</string>
     <string name="chat_held">Bitene kadar bekler, sonra bir sonraki mesajınız olarak gider</string>
     <string name="chat_it_fallback">O</string>
     <string name="chat_it_lower">o</string>

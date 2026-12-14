@@ -712,6 +712,19 @@
     </plurals>
     <string name="chat_file_unreadable">Nepavyko nuskaityti šio failo.</string>
     <string name="chat_file_uploading">Įkeliama</string>
+    <string name="chat_handling_case_from">Šaltinis: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Dar: %1$s</item>
+        <item quantity="few">Dar: %1$s</item>
+        <item quantity="many">Dar: %1$s</item>
+        <item quantity="other">Dar: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Suplanuotas paleidimas</string>
+    <string name="chat_handling_run_scheduled">Tvarkaraštis: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Laukia atsakymo</string>
+    <string name="chat_handling_state_waiting_on_you">Laukia jūsų</string>
+    <string name="chat_handling_state_working">Vykdoma</string>
+    <string name="chat_handling_title">Kuo užsiimu</string>
     <string name="chat_held">Palauks, kol bus baigta, tada bus išsiųsta kaip kita jūsų žinutė</string>
     <string name="chat_it_fallback">Jis</string>
     <string name="chat_it_lower">jis</string>

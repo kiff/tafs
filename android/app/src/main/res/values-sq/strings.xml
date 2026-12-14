@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ai skedar nuk u lexua dot.</string>
     <string name="chat_file_uploading">Po ngarkohet</string>
+    <string name="chat_handling_case_from">Burimi: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Edhe %1$s</item>
+        <item quantity="other">Edhe %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ekzekutim i planifikuar</string>
+    <string name="chat_handling_run_scheduled">Orari: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Në pritje të përgjigjes</string>
+    <string name="chat_handling_state_waiting_on_you">Ju pret</string>
+    <string name="chat_handling_state_working">Në punë</string>
+    <string name="chat_handling_title">Me çfarë po merrem</string>
     <string name="chat_held">Pret derisa të mbarojë, pastaj shkon si mesazhi juaj tjetër</string>
     <string name="chat_it_fallback">Ai</string>
     <string name="chat_it_lower">ai</string>

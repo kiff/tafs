@@ -628,6 +628,16 @@
     </plurals>
     <string name="chat_file_unreadable">無法讀取該檔案。</string>
     <string name="chat_file_uploading">上傳中</string>
+    <string name="chat_handling_case_from">來自 %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">還有 %1$s 項</item>
+    </plurals>
+    <string name="chat_handling_run">排程執行</string>
+    <string name="chat_handling_run_scheduled">排程：%1$s</string>
+    <string name="chat_handling_state_waiting_on_them">等待回覆</string>
+    <string name="chat_handling_state_waiting_on_you">等您處理</string>
+    <string name="chat_handling_state_working">處理中</string>
+    <string name="chat_handling_title">我正在處理的事</string>
     <string name="chat_held">等它完成後，會作為您的下一則訊息送出</string>
     <string name="chat_it_fallback">它</string>
     <string name="chat_it_lower">它</string>

@@ -628,6 +628,16 @@
     </plurals>
     <string name="chat_file_unreadable">อ่านไฟล์นั้นไม่ได้</string>
     <string name="chat_file_uploading">กำลังอัปโหลด</string>
+    <string name="chat_handling_case_from">ผ่าน %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">อีก %1$s รายการ</item>
+    </plurals>
+    <string name="chat_handling_run">การทำงานตามกำหนดการ</string>
+    <string name="chat_handling_run_scheduled">ตามกำหนดการ: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">รอการตอบกลับ</string>
+    <string name="chat_handling_state_waiting_on_you">รอคุณอยู่</string>
+    <string name="chat_handling_state_working">กำลังทำอยู่</string>
+    <string name="chat_handling_title">สิ่งที่กำลังดูแลอยู่</string>
     <string name="chat_held">รอจนกว่ามันจะเสร็จ แล้วส่งเป็นข้อความถัดไปของคุณ</string>
     <string name="chat_it_fallback">มัน</string>
     <string name="chat_it_lower">มัน</string>

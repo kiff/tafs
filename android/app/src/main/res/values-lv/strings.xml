@@ -684,6 +684,18 @@
     </plurals>
     <string name="chat_file_unreadable">Šo failu nevarēja nolasīt.</string>
     <string name="chat_file_uploading">Augšupielādē</string>
+    <string name="chat_handling_case_from">Avots: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="zero">Vēl: %1$s</item>
+        <item quantity="one">Vēl: %1$s</item>
+        <item quantity="other">Vēl: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ieplānota palaišana</string>
+    <string name="chat_handling_run_scheduled">Grafiks: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Gaida atbildi</string>
+    <string name="chat_handling_state_waiting_on_you">Gaida tevi</string>
+    <string name="chat_handling_state_working">Darbojas</string>
+    <string name="chat_handling_title">Ar ko nodarbojos</string>
     <string name="chat_held">Gaida, līdz darbs ir pabeigts, tad tiek nosūtīts kā tava nākamā ziņa</string>
     <string name="chat_it_fallback">Tas</string>
     <string name="chat_it_lower">tas</string>

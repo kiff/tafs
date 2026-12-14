@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">No s\'ha pogut llegir aquest fitxer.</string>
     <string name="chat_file_uploading">Pujant</string>
+    <string name="chat_handling_case_from">Per %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s més</item>
+        <item quantity="other">%1$s més</item>
+    </plurals>
+    <string name="chat_handling_run">Una execució programada</string>
+    <string name="chat_handling_run_scheduled">Programació: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Esperant resposta</string>
+    <string name="chat_handling_state_waiting_on_you">Et necessita</string>
+    <string name="chat_handling_state_working">S\'hi està treballant</string>
+    <string name="chat_handling_title">De què m\'ocupo</string>
     <string name="chat_held">Espera fins que acabi i després surt com el teu missatge següent</string>
     <string name="chat_it_fallback">Ell</string>
     <string name="chat_it_lower">ell</string>

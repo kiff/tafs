@@ -656,6 +656,17 @@
     </plurals>
     <string name="chat_file_unreadable">Seda faili ei õnnestunud lugeda.</string>
     <string name="chat_file_uploading">Üleslaadimine</string>
+    <string name="chat_handling_case_from">Allikas: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Veel %1$s</item>
+        <item quantity="other">Veel %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ajastatud käivitus</string>
+    <string name="chat_handling_run_scheduled">Ajakava: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Ootab vastust</string>
+    <string name="chat_handling_state_waiting_on_you">Vajab sind</string>
+    <string name="chat_handling_state_working">Töös</string>
+    <string name="chat_handling_title">Millega tegelen</string>
     <string name="chat_held">Ootab, kuni see on valmis, siis läheb sinu järgmise sõnumina</string>
     <string name="chat_it_fallback">See</string>
     <string name="chat_it_lower">see</string>

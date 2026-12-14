@@ -628,6 +628,16 @@
     </plurals>
     <string name="chat_file_unreadable">そのファイルを読み込めませんでした。</string>
     <string name="chat_file_uploading">アップロード中</string>
+    <string name="chat_handling_case_from">%1$sから</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">ほか %1$s 件</item>
+    </plurals>
+    <string name="chat_handling_run">予定された実行</string>
+    <string name="chat_handling_run_scheduled">スケジュール: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">返信待ち</string>
+    <string name="chat_handling_state_waiting_on_you">要確認</string>
+    <string name="chat_handling_state_working">作業中</string>
+    <string name="chat_handling_title">対応中の件</string>
     <string name="chat_held">完了を待って、次のメッセージとして送信します</string>
     <string name="chat_it_fallback">このtaf</string>
     <string name="chat_it_lower">このtaf</string>
