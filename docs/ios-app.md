@@ -1027,6 +1027,19 @@ its class, never under "Reads · always allowed", since the person's read runs o
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
 description and a mark for which rows they fit.
 
+**A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
+never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from
+KIFF's preview, `GET /v1/me/setup-reads/preview?grant=…&tool=…` (every tool asked, sorted), read as a one-Card draft keyed
+`reask:<grant>` at the re-ask's digest (`KIFFClient.setupReadsPreview`, `AppModel.loadReask`). So a new re-ask is a new key and
+asks again. Its kinds section offers "It only reads" where KIFF does, and a pick reads the preview again with `kind=<tool>:read`.
+Approve sends tafs cloud the re-ask's digest as the shown digest, with no draft. tafs cloud answers with a `connect` step over that
+digest (`tafs.connect.v1|<tenant>|<grant>|<digest>`, key `critical`), checked as any connect step. The phone then sends planque's
+approve itself (`PlanqueClient.approveReask`): `{digest}`, plus `kinds` and `kinds_said` from KIFF's preview for exactly those
+picks, in sorted keys. It's signed by the approval key behind that Face ID as a `planque.request.v1`, with or without picks. A tap in a window
+doesn't count for a re-ask, nor does the device's signing key, so a re-ask never takes the window tafs cloud may hint.
+Nothing is signed for a re-ask whose Card wasn't read at that digest, a pick whose preview hasn't come, a session with no
+approval key, or kinds with no `kinds_said`. A failed approve with picks reads the preview again.
+
 **The pick, signed** (kiff/cloud k4 › the setup's one approval): a pick reads KIFF's preview of the draft with it
 (`GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>`, `KIFFClient.draft(id:kinds:)`), and the approval draws that preview's
 lines, "You said…" included. Every setup confirm of that version (`connect`, `approveKeyAndCard`, `approveToolsAndCard`,
