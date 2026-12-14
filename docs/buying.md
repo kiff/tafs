@@ -43,7 +43,8 @@ person.
   ([data.md](data.md), Backups).
 - **Every text field is one plain line:** no control or invisible character (a bidi override, a zero-width space, a line
   separator), in the profile and in any Card address (`addressOf`), so the address the owner reads is the one a shop is
-  held to.
+  held to. The tax ID too (`taxIdOf`): one that draws nothing (a Hangul filler or braille blank alone) or holds a
+  byte-order mark at either end is refused before the trim, never kept blank or trimmed into another id.
 - **Each change is drafted on the version it read**, kept by one conditional write on that version (`putAt`): a change
   drafted on an older one is 409 `stale`, with the profile as it stands, so two people can't overwrite each other unseen. A
   write that fails keeps nothing, so the next change on the same version goes through.

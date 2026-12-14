@@ -441,6 +441,40 @@
       "ok": true
     },
     {
+      "name": "A company in the Cayman Islands whose tax id is only a Hangul filler (U+3164), which draws nothing: refused",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Harbour Trading Ltd",
+          "address": {
+            "line1": "94 Fort Street",
+            "postal_code": "KY1-1102",
+            "city": "George Town",
+            "country": "KY"
+          },
+          "vat_number": "\u3164"
+        }
+      },
+      "code": "vat_number"
+    },
+    {
       "name": "A company in Kuwait, where there's no business tax id either, that types one anyway: kept as typed",
       "company": true,
       "body": {

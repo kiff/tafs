@@ -4,6 +4,7 @@ import { TAX_ID_FREE_MAX, TAX_ID_SEPARATORS, TAX_IDS, taxIdOf, taxIdShaped } fro
 
 /** The one table tafs cloud, KIFF and the apps read (contracts/tax-ids.json). */
 const doc = JSON.parse(readFileSync(new URL("../../contracts/tax-ids.json", import.meta.url), "utf8")) as {
+  about: string[];
   separators: string;
   countries: { country: string; name: string | null; pattern: string | null; fits?: string; doesnt?: string }[];
 };
@@ -28,6 +29,16 @@ describe("a company's tax id, by its invoice's country (taxids.ts)", () => {
     expect(taxIdOf("NL 123456789B01", "NL")).toBe("NL 123456789B01");
     expect(taxIdOf("  T1234567890123  ", "JP")).toBe("T1234567890123");
     expect(taxIdOf("ee101234567", "ee")).toBe("ee101234567");
+  });
+
+  it("refuses an id that draws nothing or holds what can't be seen, before the trim, a byte-order mark at either end too", () => {
+    for (const [id, country] of [["\u3164", "KY"], ["\u2800", "SG"], ["\u3164\u3164", "MC"], ["\uffa0", "KW"], ["\ufeffDE123456789", "DE"],
+      ["DE123456789\ufeff", "DE"], ["\ufeff201912345K", "SG"], ["KW-REF\u2800042", "KW"], ["201912345K\u200d", "SG"], ["\u00a0", "KY"], ["\u3000", "KY"]] as const) {
+      expect(taxIdOf(id, country), JSON.stringify(id)).toBeUndefined();
+    }
+    // A space the eye sees, at an end, is still trimmed away.
+    expect(taxIdOf("DE123456789\u3000", "DE")).toBe("DE123456789");
+    expect(doc.about.join(" ")).toContain("before the trim");
   });
 
   it("refuses an id that doesn't fit its country's pattern", () => {

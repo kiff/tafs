@@ -7,6 +7,8 @@
  * shop and its tax office check it. Never a check digit: whether the id exists is the tax office's to say.
  */
 
+import { HIDDEN } from "./brand.js";
+
 /** Each listed country's id: its name there (null: no business tax id to ask for) and its pattern (null: no shape). */
 export const TAX_IDS: Readonly<Record<string, { name: string | null; pattern: string | null }>> = {
   AT: { name: "VAT", pattern: "ATU[0-9]{8}" },
@@ -164,11 +166,15 @@ export function taxIdShaped(country: string): string | undefined {
 }
 
 /**
- * The tax id as kept (as typed, trimmed), or undefined when it isn't one: empty, longer than TAX_ID_FREE_MAX, not one
- * line of printable characters, or, in a country with a pattern, not fitting it.
+ * The tax id as kept (as typed, trimmed), or undefined when it isn't one: holding a character HIDDEN names (checked
+ * before the trim, a byte-order mark included), empty, longer than TAX_ID_FREE_MAX, not one line of printable characters,
+ * or, in a country with a pattern, not fitting it.
  */
 export function taxIdOf(id: unknown, country: string): string | undefined {
   if (typeof id !== "string") return undefined;
+  // What draws nothing or can't be seen (HIDDEN, as every other buying field) is refused before the trim, so an id never
+  // prints blank (U+3164 or U+2800 alone) and a byte-order mark pasted at either end is refused, not trimmed away.
+  if (HIDDEN.test(id)) return undefined;
   const kept = id.trim();
   if (!kept || [...kept].length > TAX_ID_FREE_MAX || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(kept)) return undefined;
   const shape = SHAPES.get(country.toUpperCase());
