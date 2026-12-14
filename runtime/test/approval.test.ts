@@ -1072,12 +1072,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("list_payments", "shared");
     // Version 1: nothing opened. An opening of another class, one narrowed to a value, or a per-call cap isn't it either.
     for (const g of [{ opens: undefined }, { opens: [{ class: "irreversible" }] }, { opens: [{ class: "money" }, { class: "delete" }] },
-      { opens: [{ class: "money", argument: "livemode", value: false }] }, { per_action_max: [{ quantity: "sum(amount)", max: 20400 }] }]) {
+      { opens: [{ class: "money", argument: "livemode", value: false }] }, { opens: [{ class: "money", value: false }] },
+      { per_action_max: [{ quantity: "sum(amount)", max: 20400 }] }]) {
       draw([reads, refund, lookups({}, [lookup("list_payments"), lookup("get_charge", g)])]);
       await refused("get_charge", "opens");
     }
     // 2. Each call asks: a count of 0 is its only total. A count above 0, an amount, a count per item, or none: refused.
-    for (const aggregates of [[day(20)], [day(0), day(20)], [day(0), { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }], [day(0, { per: "charge" })], []]) {
+    // An amount of 0 alone isn't a count of 0: KIFF counts no amount on a lookup that names none, so it would run unasked.
+    for (const aggregates of [[day(20)], [day(0), day(20)], [day(0), { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }], [day(0, { per: "charge" })], [],
+      [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
       draw([reads, refund, lookups({ aggregates })]);
       await refused("list_payments", "asks");
     }
