@@ -14,7 +14,6 @@ struct TafsWidgets: WidgetBundle {
 // it), so there the text is light and the countdown takes the mascot's orange.
 private let cream = Color(red: 0xFB / 255.0, green: 0xF7 / 255.0, blue: 0xEE / 255.0)
 private let ink = Color(red: 0x1B / 255.0, green: 0x17 / 255.0, blue: 0x26 / 255.0)
-private let dim = Color(red: 0x8A / 255.0, green: 0x84 / 255.0, blue: 0x96 / 255.0)
 private let orange = Color(red: 1.0, green: 0x8A / 255.0, blue: 0x1F / 255.0)
 private let islandText = Color(red: 0xF4 / 255.0, green: 0xEF / 255.0, blue: 0xE6 / 255.0)
 private let islandDim = Color(white: 0.65)
@@ -31,7 +30,7 @@ private let openURL = URL(string: "tafs://needs-you")!
 struct HeldActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HeldActivityAttributes.self) { context in
-            LockScreenView(state: context.state)
+            HeldLockScreenView(state: context.state)
                 .activityBackgroundTint(cream)
                 .activitySystemActionForegroundColor(ink)
                 .widgetURL(openURL)
@@ -40,7 +39,7 @@ struct HeldActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 6) {
                         mascot(26)
-                        Text(context.state.tafName).font(.headline).foregroundColor(islandText).lineLimit(1)
+                        Text(context.state.title).font(.headline).foregroundColor(islandText).lineLimit(1)
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
@@ -51,12 +50,10 @@ struct HeldActivityWidget: Widget {
                         .frame(maxWidth: 70)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text([context.state.amount, context.state.summary].compactMap { $0 }.joined(separator: " · "))
-                            .font(.subheadline.weight(.semibold)).foregroundColor(islandText)
-                        Text(context.state.reason).font(.caption).foregroundColor(islandDim)
+                    if let waiting = context.state.waitingLine {
+                        Text(waiting).font(.caption).foregroundColor(islandDim)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
                 mascot(22)
@@ -72,43 +69,6 @@ struct HeldActivityWidget: Widget {
         }
     }
 }
-
-private struct LockScreenView: View {
-    let state: HeldActivityAttributes.ContentState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                mascot(28)
-                Text("\(state.tafName) is waiting on you").font(.subheadline.weight(.semibold)).foregroundColor(ink)
-                Spacer()
-                Text(state.waiting > 1 ? "\(state.waiting) waiting" : "tafs").font(.caption).foregroundColor(dim)
-            }
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let amount = state.amount {
-                        Text(amount).font(.system(size: 30, weight: .bold, design: .rounded)).foregroundColor(ink)
-                    }
-                    Text(state.summary).font(.footnote).foregroundColor(ink).lineLimit(1)
-                    Text(state.reason).font(.caption).foregroundColor(dim).lineLimit(1)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(timerInterval: Date()...max(Date(), state.expiresAt), countsDown: true)
-                        .font(.system(size: 26, weight: .semibold, design: .monospaced))
-                        // A plain colour: under a gradient the lock screen drew the timer once
-                        // and it stood still (kiff/tafs#236, item 8). The island's moves; it's plain too.
-                        .foregroundColor(orange)
-                        .multilineTextAlignment(.trailing)
-                    Text("then refused").font(.caption2).foregroundColor(dim)
-                }
-            }
-            Text("Tap to answer").font(.caption2).foregroundColor(dim)
-        }
-        .padding(16)
-    }
-}
-
 
 // A call that's open (`design/call-stays-alive-mockup`): the calling mascot, the taf, the time since it began counting up in
 // the call's green, what it's doing, and Mute and End. A tap anywhere else opens the app, where the call is.
