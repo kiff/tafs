@@ -113,7 +113,7 @@
   "onboard_step": { "message": "שלב $STEP$ מתוך $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },
   "onboard_whats_next": { "message": "מה הלאה:" },
   "page_consent_allow": { "message": "לאפשר" },
-  "page_consent_change": { "message": "אפשר לשלוח הודעה בלי הדף בכל עת, ולהפסיק את זה כאן מתי שתרצה." },
+  "page_consent_change": { "message": "אפשר לשלוח הודעה בלי הדף בכל עת, ולהפסיק את זה כאן מתי שרוצים." },
   "page_consent_never": { "message": "הוא עובר אל tafs, ששולחת אותו למודל הבינה המלאכותית Claude כדי לענות לך, כמו ההודעה שלך. tafs שומרת רק את שם האתר, אף פעם לא את הדף; התשובה של Coach או של ה-taf עשויה לצטט ממנו." },
   "page_consent_not_now": { "message": "לא עכשיו" },
   "page_consent_off": { "message": "הדף הפתוח לא נשלח עם ההודעות שלך." },
