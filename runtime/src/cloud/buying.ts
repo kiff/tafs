@@ -107,10 +107,10 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
     }
     invoice = { name: i.name as string, address, ...(vat ? { vat_number: vat } : {}) };
   }
-  if (company && !invoice) refuse("invoice_needed", "a company's orders need what its invoices say: its legal name, address and VAT number");
+  if (company && !invoice) refuse("invoice_needed", "a company's orders need what its invoices say: its legal name, its address, and its tax ID where its country gives one");
   // A country with no business tax id to ask for (contracts/tax-ids.json, `name: null`) asks a company for none.
   if (company && !invoice!.vat_number && TAX_IDS[invoice!.address.country.toUpperCase()]?.name !== null) {
-    refuse("vat_number", "a company's invoices carry its VAT number, so it can deduct the VAT");
+    refuse("vat_number", "a company's invoices carry the tax ID its country gives it");
   }
 
   const d = b.documents_to as Record<string, unknown> | undefined;
