@@ -1189,6 +1189,9 @@ class TafsCloud(
   suspend fun approveDoorDraft(id: String, draft: DoorDraft, signature: String): AddedApiDoor =
     KiffClient.json.decodeFromString(AddedApiDoor.serializer(), String(send("POST", doorsPath(id), draft.body, mapOf("KIFF-Device-Signature" to signature))))
   fun doorKeysPath(id: String, door: String) = doorPath(id, door) + "/keys"
+
+  /** KIFF's whole-account export, as this device signs it for the tap on Download my data: `GET`, no body. */
+  val kiffExportPath = "/v1/me/export"
   fun doorKeyPath(id: String, door: String, key: String) = doorKeysPath(id, door) + "/" + escaped(key)
 
   /**
@@ -1427,11 +1430,16 @@ class TafsCloud(
 
   /**
    * `POST /v1/me/data-export`, the person's tap: with planque's read proofs ([mine], and [account] for an admin), which tafs
-   * cloud passes to planque once each and never keeps. One already preparing is answered as it is. Null when it's not offered.
+   * cloud passes to planque once each and never keeps, and for an admin [kiff], this device's signature over KIFF's
+   * `GET /v1/me/export`, which tafs cloud passes to KIFF as it came (KIFF checks it and uses it once). One already preparing is
+   * answered as it is. Null when it's not offered.
    */
-  suspend fun startDataExport(mine: String?, account: String?): DataExportStatus? {
+  suspend fun startDataExport(mine: String?, account: String?, kiff: String? = null): DataExportStatus? {
     val signatures = buildMap { mine?.let { put("mine", JsonPrimitive(it)) }; account?.let { put("account", JsonPrimitive(it)) } }
-    val body = JsonObject(if (signatures.isEmpty()) emptyMap() else mapOf("planque_signatures" to JsonObject(signatures)))
+    val body = JsonObject(buildMap {
+      if (signatures.isNotEmpty()) put("planque_signatures", JsonObject(signatures))
+      kiff?.let { put("kiff_signature", JsonPrimitive(it)) }
+    })
     return try {
       DataExportStatus.read(sendJson("POST", "/v1/me/data-export", body))
     } catch (e: CloudError) {

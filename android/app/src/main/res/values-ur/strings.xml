@@ -63,17 +63,17 @@
     <string name="alert_with_sound">آواز کے ساتھ</string>
     <string name="alerts_intro_lead">آپ کے tafs کسی بھی بڑے کام سے پہلے پوچھتے ہیں۔ الرٹس ہی ان کا آپ تک پہنچنے کا طریقہ ہیں۔</string>
     <string name="alerts_intro_no_ads">نہ اشتہار، نہ مارکیٹنگ، کبھی نہیں۔ صرف آپ کے tafs کا کام اور آپ کا اکاؤنٹ۔</string>
-    <string name="alerts_intro_phone_asks">اب آپ کا فون پوچھے گا۔ آپ اسے کسی بھی وقت سیٹنگز میں بدل سکتے ہیں۔</string>
+    <string name="alerts_intro_phone_asks">اب آپ کا فون پوچھے گا۔ اسے کسی بھی وقت سیٹنگز میں بدلا جا سکتا ہے۔</string>
     <string name="alerts_intro_right_away">آپ کی ضرورت، ابھی</string>
     <string name="alerts_intro_right_away_body">رقم کی واپسی، دوبارہ بھیجنا، پیسے کا وعدہ کرنے والا جواب: جس لمحے آپ کی منظوری چاہیے، آپ کو پتا چل جاتا ہے۔ جواب نہ دینے کا مطلب نہیں ہے، اس لیے کام رکا رہتا ہے۔</string>
     <string name="alerts_intro_stuck">جب کوئی کام اٹک جائے</string>
     <string name="alerts_intro_stuck_body">کوئی ایپ جواب دینا بند کر دے یا سائن اِن کی میعاد ختم ہو جائے: آپ کو سب سے پہلے پتا چلتا ہے۔</string>
     <string name="alerts_intro_title">الرٹس چالو کریں، تاکہ کوئی چیز آپ کا انتظار نہ کرے</string>
     <string name="alerts_intro_watch">گھڑی پر دیکھیں</string>
-    <string name="alerts_intro_watch_body">گھڑی دکھاتی ہے کہ کیا آپ کا منتظر ہے؛ منظوری آپ فون پر دیتے ہیں۔ الرٹس بند ہونے پر بھی گھڑی اپ ڈیٹ ہوتی رہتی ہے، مگر آپ کو الرٹ نہیں کر سکتی۔</string>
+    <string name="alerts_intro_watch_body">گھڑی دکھاتی ہے کہ کیا آپ کا منتظر ہے؛ منظوری فون پر دی جاتی ہے۔ الرٹس بند ہونے پر بھی گھڑی اپ ڈیٹ ہوتی رہتی ہے، مگر آپ کو الرٹ نہیں کر سکتی۔</string>
     <string name="app_name">tafs</string>
     <string name="approval_add_face_id_first">پہلے سیٹنگز میں Face ID یا فنگر پرنٹ شامل کریں: یہ %1$s ان میں سے کسی ایک سے منظور کرتا ہے۔</string>
-    <string name="approval_adding_face_fingerprint_later_ends">بعد میں چہرہ یا فنگر پرنٹ شامل کرنے سے اس آلے کی منظوری کی کلید ختم ہو جاتی ہے، اس لیے تب آپ اس آلے کو دوبارہ منظور کرتے ہیں۔</string>
+    <string name="approval_adding_face_fingerprint_later_ends">بعد میں چہرہ یا فنگر پرنٹ شامل کرنے سے اس آلے کی منظوری کی کلید ختم ہو جاتی ہے، اس لیے تب اس آلے کو دوبارہ منظور کرنا ہوگا۔</string>
     <string name="approval_approve">منظور کریں</string>
     <string name="approval_approve_again_on_device">اس %1$s سے دوبارہ منظور کریں</string>
     <string name="approval_approve_with">%1$s سے منظور کریں</string>
@@ -81,7 +81,7 @@
     <string name="approval_approving_asks_none_set_up">منظور کرنے کے لیے %1$s چاہیے، اور اس %2$s پر ابھی کوئی سیٹ نہیں ہے۔ اسے %3$s میں سیٹ کریں، پھر لوٹ آئیں۔</string>
     <string name="approval_approving_needs_none_set_up">منظور کرنے کے لیے %1$s چاہیے، اور کوئی سیٹ نہیں ہے۔ اسے %2$s میں سیٹ کریں۔</string>
     <string name="approval_approving_needs_passcode_set_passcode">منظور کرنے کے لیے پاس کوڈ اور %1$s چاہییں۔ %2$s میں پاس کوڈ سیٹ کریں، پھر %3$s شامل کریں۔</string>
-    <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ آپ اسے مسترد کر سکتے ہیں۔</string>
+    <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
     <string name="approval_biometry_fingerprint">آپ کا فنگر پرنٹ</string>
@@ -115,7 +115,7 @@
     <string name="approval_key_not_accepted_support">اب بھی کام نہیں کر رہا؟ support@kiff.dev کو لکھیں۔</string>
     <string name="approval_locked_after_too_many_tries">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس %2$s کو لاک کریں، اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ جانچیں۔</string>
     <string name="approval_locked_unlock_device">بہت زیادہ کوششوں کے بعد %1$s لاک ہو گیا۔ اس آلے کو اس کے پاس کوڈ سے ان لاک کریں، پھر دوبارہ کوشش کریں۔</string>
-    <string name="approval_new_fingerprint">اگر آپ بعد میں دوسرا فنگر پرنٹ شامل کرتے ہیں، تو اس فون پر منظوری تب تک رک جاتی ہے جب تک آپ اسے دوبارہ منظور نہ کریں۔</string>
+    <string name="approval_new_fingerprint">بعد میں دوسرا فنگر پرنٹ شامل کرنے پر اس فون پر منظوری تب تک رک جاتی ہے جب تک اسے دوبارہ منظور نہ کیا جائے۔</string>
     <string name="approval_no_fingerprint">اس سے منظور کرنے کے لیے اس فون میں فنگر پرنٹ شامل کریں۔ مسترد کرنا پھر بھی کام کرتا ہے۔</string>
     <string name="approval_no_key">دستخط کرنے کے لیے کوئی کلید نہیں</string>
     <string name="approval_not_confirmed">تصدیق نہیں ہوئی</string>
@@ -128,12 +128,12 @@
     <string name="approval_request_kept">" درخواست رکھی ہے۔"</string>
     <string name="approval_security_key_add">کلید شامل کریں</string>
     <string name="approval_security_key_add_enter_pin">اسے شامل کرنے کے لیے اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
-    <string name="approval_security_key_add_later">کلید آپ بعد میں شامل کر سکتے ہیں: اپنے فون سے اکاؤنٹ › آلات میں جا کر اس کمپیوٹر کی دوبارہ جوڑی بنائیں۔</string>
+    <string name="approval_security_key_add_later">کلید بعد میں بھی شامل کی جا سکتی ہے: اپنے فون سے اکاؤنٹ › آلات میں جا کر اس کمپیوٹر کی دوبارہ جوڑی بنائیں۔</string>
     <string name="approval_security_key_add_not_password">یہ کلید کا اپنا PIN ہے، tafs کا پاس ورڈ نہیں۔</string>
     <string name="approval_security_key_add_plug_in">شامل کرنے کے لیے اپنی کلید لگائیں۔</string>
     <string name="approval_security_key_add_skip">کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔</string>
     <string name="approval_security_key_add_title">اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں</string>
-    <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔</string>
+    <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے اس کمپیوٹر پر منظوری دی جاتی ہے۔ یہ اختیاری ہے۔</string>
     <string name="approval_security_key_before">اس کے لیے آپ کی سیکیورٹی کلید چاہیے: %1$s۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔</string>
     <string name="approval_security_key_enter_pin">اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
     <string name="approval_security_key_failed">سیکیورٹی کلید دستخط نہیں کر سکی، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
@@ -177,7 +177,7 @@
     <string name="approval_state_ready">منظوریاں اس فون پر سیٹ ہیں۔</string>
     <string name="approval_state_temporarily_unavailable">فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑا رکیں، یا فون کو ایک بار ان لاک کریں، پھر دوبارہ جانچیں۔</string>
     <string name="approval_state_unsupported">اس فون میں tafs کے استعمال کے قابل فنگر پرنٹ سینسر نہیں ہے۔ کسی اور فون یا معاون آلے سے منظور کریں۔</string>
-    <string name="approval_taf_asks_before_does_anything">taf اپنے Card کے باہر کچھ کرنے سے پہلے پوچھتا ہے، اور Coach کسی ایپ کو جوڑنے یا Card جاری کرنے سے پہلے پوچھتا ہے۔ آپ اس آلے پر منظور کرتے ہیں، اور اس کے لیے Face ID یا Touch ID چاہیے۔</string>
+    <string name="approval_taf_asks_before_does_anything">taf اپنے Card کے باہر کچھ کرنے سے پہلے پوچھتا ہے، اور Coach کسی ایپ کو جوڑنے یا Card جاری کرنے سے پہلے پوچھتا ہے۔ منظوری اسی آلے پر دی جاتی ہے، اور اس کے لیے Face ID یا Touch ID چاہیے۔</string>
     <string name="approval_title">اس آلے پر منظوریاں سیٹ کریں</string>
     <string name="approval_touch_id">Touch ID</string>
     <string name="approval_turned_off_tafs_open_settings">tafs کے لیے %1$s بند ہے۔ سیٹنگز کھولیں اور tafs کے لیے %2$s آن کریں۔</string>
@@ -336,7 +336,7 @@
     <string name="buying_error_not_a_profile">محفوظ نہیں ہو سکا۔ ہر خانہ دیکھیں اور دوبارہ کوشش کریں۔</string>
     <string name="buying_error_stale">آپ کے ترمیم کرتے وقت کسی نے اسے بدل دیا۔ اب یہ ایسا ہے: اپنی تبدیلی دوبارہ کریں۔</string>
     <string name="buying_error_vat_number">یہ انوائس کے پتے والے ملک کا ٹیکس نمبر نہیں لگتا۔</string>
-    <string name="buying_intro">کسی taf کے آرڈرز کو ادائیگی کے علاوہ کیا چاہیے۔ Coach اسی سے خریدنے والے ہر taf کا Card تیار کرتا ہے، اور آپ اس پر دستخط کرتے ہیں۔ taf اسے بدل نہیں سکتا۔</string>
+    <string name="buying_intro">کسی taf کے آرڈرز کو ادائیگی کے علاوہ کیا چاہیے۔ Coach اسی سے خریدنے والے ہر taf کا Card تیار کرتا ہے، اور اس پر دستخط آپ کے ہوتے ہیں۔ taf اسے بدل نہیں سکتا۔</string>
     <string name="buying_invoice_address">انوائس کا پتا</string>
     <string name="buying_invoice_help_company">اس کمپنی کے لیے لازمی جس کا ملک ٹیکس نمبر دیتا ہے، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔</string>
     <string name="buying_invoice_help_person">اختیاری۔ اس کے بغیر دکان کی اپنی رسید رہتی ہے۔</string>
@@ -623,7 +623,7 @@
     <string name="chat_delete">حذف کریں</string>
     <string name="chat_edit">ایڈٹ کریں</string>
     <string name="chat_edit_and_send">ایڈٹ کر کے بھیجیں</string>
-    <string name="chat_empty_cardless">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔</string>
+    <string name="chat_empty_cardless">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ آزمائش کے دوران KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔</string>
     <string name="chat_empty_named">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_empty_trial">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزماتے ہیں تو اس کے Card کی اجازت والے قدم واقعی ہوتے ہیں۔ جس قدم کے لیے یہ پہلے آپ سے پوچھتا، وہ نہیں کیا جاتا، اور اس کی جگہ یہاں یہ بتایا جاتا ہے۔</string>
     <string name="chat_empty_unnamed">اس سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
@@ -777,13 +777,13 @@
     <string name="chrome_pair_type_body">سائیڈ پینل میں دکھے 25 حروف لکھیں۔</string>
     <string name="chrome_pair_type_instead">اس کی بجائے کوڈ لکھیں</string>
     <string name="chrome_paired">%1$s جڑ گیا ہے۔</string>
-    <string name="chrome_paired_setup">آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جنہیں آپ منظور کریں۔ آپ کو Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔</string>
+    <string name="chrome_paired_setup">آپ کا Chrome جڑ گیا ہے۔ آپ کے tafs وہاں ان سائٹس پر کام کر سکتے ہیں جن کی منظوری آپ دیں۔ Chrome میں کچھ بھی بدلنے کی ضرورت نہیں۔</string>
     <string name="chrome_pictures_not_yet">آپ کے tafs ابھی Chrome میں تصاویر نہیں لیتے۔</string>
     <string name="chrome_pictures_off">صفحات کی تصاویر: آف</string>
     <string name="chrome_pictures_on">صفحات کی تصاویر: آن</string>
     <string name="chrome_pictures_stop">انہیں روکنے کے لیے %1$s میں اپنی رضامندی واپس لیں۔ اس سے AI کا سارا استعمال بھی رک جاتا ہے۔</string>
     <string name="chrome_pictures_turn_on">انہیں آن کرنے کے لیے %1$s پر جائیں۔</string>
-    <string name="chrome_profile_note">tafs اپنے ہی Chrome پروفائل میں کام کرتا ہے۔ وہاں صرف ان سائٹس پر سائن اِن کریں جو آپ چاہتے ہیں کہ آپ کے tafs استعمال کریں۔</string>
+    <string name="chrome_profile_note">tafs اپنے ہی Chrome پروفائل میں کام کرتا ہے۔ وہاں صرف ان سائٹس پر سائن اِن کریں جنہیں آپ کے tafs کو استعمال کرنا ہے۔</string>
     <string name="chrome_refused">کسی اور Chrome نے یہ کوڈ استعمال کیا، اس لیے کچھ نہیں جوڑا گیا۔ دوبارہ شروع کریں۔</string>
     <string name="chrome_release_allow">اسے بھرنے کی اجازت دیں</string>
     <string name="chrome_release_never_leaves">یہ کبھی آپ کے Chrome سے باہر نہیں جاتا۔ tafs اسے نہیں دیکھتا۔</string>
@@ -796,7 +796,7 @@
     <string name="chrome_release_prompt_username">%1$s کے لیے صارف نام دیں</string>
     <string name="chrome_release_sensitive">یہ ایک حساس سائٹ ہے جس کی آپ نے اس Chrome کے لیے اجازت نہیں دی، اس لیے اس کی اجازت نہیں دی جا سکتی۔</string>
     <string name="chrome_release_title">محفوظ کردہ سائن اِن بھریں؟</string>
-    <string name="chrome_release_unreadable">بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔</string>
+    <string name="chrome_release_unreadable">بھرنے کی یہ درخواست پڑھی نہیں جا سکتی، اس لیے اس کی اجازت نہیں دی جا سکتی۔ اسے اب بھی مسترد کیا جا سکتا ہے۔</string>
     <string name="chrome_release_username">صارف نام یا ای میل</string>
     <string name="chrome_remove">جوڑ ختم کریں</string>
     <string name="chrome_remove_named">%1$s کا جوڑ ختم کریں</string>
@@ -813,13 +813,13 @@
     <string name="chrome_switch">دوسرا Chrome استعمال کریں</string>
     <string name="chrome_switch_prompt">اس کنکشن کو %1$s پر منتقل کریں</string>
     <string name="chrome_title">Chrome</string>
-    <string name="chrome_unpair_ends">جوڑ ختم کرنے سے وہ کنکشن ختم ہو جاتے ہیں جو اسے استعمال کرتے ہیں: %1$s۔ وہ تبھی واپس آتے ہیں جب آپ انہیں دوبارہ جوڑیں۔</string>
+    <string name="chrome_unpair_ends">جوڑ ختم کرنے سے وہ کنکشن ختم ہو جاتے ہیں جو اسے استعمال کرتے ہیں: %1$s۔ وہ تبھی واپس آتے ہیں جب انہیں دوبارہ جوڑا جائے۔</string>
     <string name="chrome_used_for">%1$s کے لیے استعمال ہوتا ہے</string>
     <string name="chrome_waiting">Chrome کا انتظار ہے…</string>
     <string name="chrome_full_added_at_hold">%1$s شامل کیا گیا، ایک رکاوٹ پر</string>
     <string name="chrome_full_any_other">کوئی اور سائٹ</string>
     <string name="chrome_full_any_other_body">یہ پڑھ اور دیکھ سکتا ہے۔ وہاں سائن ان، فارم بھیجنا یا فائل اپ لوڈ کرنا آپ کا انتظار کرتا ہے۔</string>
-    <string name="chrome_full_ask_body">یہ اس Chrome کے اپنے ٹیبز میں، اپنے Card کے اندر کام کرتا ہے۔ آپ اسے اس کے Card پر واپس لے سکتے ہیں۔</string>
+    <string name="chrome_full_ask_body">یہ اس Chrome کے اپنے ٹیبز میں، اپنے Card کے اندر کام کرتا ہے۔ یہ اجازت اس کے Card پر واپس لی جا سکتی ہے۔</string>
     <string name="chrome_full_ask_title">کیا %1$s کو اس Chrome میں کوئی بھی سائٹ استعمال کرنے دیں؟</string>
     <string name="chrome_full_from_start">شروع سے Card پر</string>
     <string name="chrome_full_hold_form">%1$s پر فارم بھریں</string>
@@ -837,7 +837,7 @@
     <string name="chrome_full_named_heading">اس کے Card پر نامزد</string>
     <string name="chrome_full_named_only">صرف وہاں جہاں اس کا Card کسی کا نام لے: میل، فائلیں اور پیغامات؛ صحت اور سرکاری سائٹیں؛ بینک، ادائیگیاں، کرپٹو، سرمایہ کاری اور پاس ورڈ مینیجر</string>
     <string name="chrome_full_never_heading">کبھی نہیں کھولتا</string>
-    <string name="chrome_full_never_list">ہماری اپنی سائٹیں، Chrome کے اپنے صفحات، اور وہ صفحات جہاں آپ کسی اکاؤنٹ میں سائن ان کرتے ہیں یا کسی کلاؤڈ کا کنسول چلاتے ہیں</string>
+    <string name="chrome_full_never_list">ہماری اپنی سائٹیں، Chrome کے اپنے صفحات، اور کسی اکاؤنٹ میں سائن ان یا کسی کلاؤڈ کے کنسول کے صفحات</string>
     <string name="chrome_full_not_this_time">اس بار نہیں</string>
     <string name="chrome_full_old_body">اس Chrome میں tafs کا پرانا ورژن ہے جو ابھی کوئی بھی سائٹ استعمال نہیں کر سکتا۔ اپ ڈیٹ کرنے تک اس کا Card ویسا ہی رہے گا۔</string>
     <string name="chrome_full_old_how">اپ ڈیٹ کیسے کریں</string>
@@ -898,7 +898,7 @@
     <string name="coach_card_draft_not_read">اس Card کا KIFF کا مسودہ پڑھا نہیں جا سکا۔ %1$s</string>
     <string name="coach_card_of">%1$s کا Card</string>
     <string name="coach_chats_archive">آرکائیو کریں</string>
-    <string name="coach_chats_archive_body">یہ آپ کی تمام ڈیوائسز پر اس فہرست سے ہٹ جاتی ہے۔ یہ آرکائیو شدہ میں ملے گی، جہاں سے آپ اسے کھول سکتے ہیں یا واپس رکھ سکتے ہیں۔</string>
+    <string name="coach_chats_archive_body">یہ آپ کی تمام ڈیوائسز پر اس فہرست سے ہٹ جاتی ہے۔ یہ آرکائیو شدہ میں ملے گی، جہاں سے اسے کھولا یا واپس رکھا جا سکتا ہے۔</string>
     <string name="coach_chats_archive_title">اس گفتگو کو آرکائیو کریں؟</string>
     <string name="coach_chats_archived">آرکائیو شدہ</string>
     <string name="coach_chats_back">‹ واپس</string>
@@ -946,7 +946,7 @@
     <string name="coach_intro">اپنے taf کے لیے کسی ایپ کا نام لیں، جیسے آپ کا ادائیگی فراہم کنندہ۔</string>
     <string name="coach_kiff_counts_way">KIFF اسے اس طرح گنتا ہے</string>
     <string name="coach_making_live">اسے لائیو کیا جا رہا ہے…</string>
-    <string name="coach_name_tool_taf_should_work">اپنے taf کے لیے کسی ایپ کا نام لیں، جیسے آپ کا ادائیگی فراہم کنندہ۔ آپ %1$s سے منظور کرتے ہیں۔</string>
+    <string name="coach_name_tool_taf_should_work">اپنے taf کے لیے کسی ایپ کا نام لیں، جیسے آپ کا ادائیگی فراہم کنندہ۔ منظوری %1$s سے دی جاتی ہے۔</string>
     <string name="coach_needs_you_approve">آپ کی ضرورت · منظور کریں</string>
     <string name="coach_needs_you_question">آپ کی ضرورت · ایک سوال</string>
     <string name="coach_new_conversation">نئی گفتگو</string>
@@ -989,7 +989,7 @@
     <string name="coach_questions_send">جوابات بھیجیں</string>
     <string name="coach_questions_show_again">دوبارہ دکھائیں</string>
     <string name="coach_questions_something_else">کچھ اور…</string>
-    <string name="coach_questions_talking">آپ Coach کے ساتھ ان سوالوں پر بات کر رہے ہیں۔</string>
+    <string name="coach_questions_talking">ان سوالوں پر Coach کے ساتھ بات ہو رہی ہے۔</string>
     <string name="coach_questions_the_question">سوال</string>
     <string name="coach_questions_your_answers">"آپ کے جوابات · "</string>
     <string name="coach_reading_kiff_words">اس کنکشن کے لیے KIFF کے الفاظ پڑھے جا رہے ہیں…</string>
@@ -1039,7 +1039,7 @@
     <string name="coach_tools_give_elsewhere">اپنے فون سے دیں</string>
     <string name="coach_tools_giving">دیا جا رہا ہے…</string>
     <string name="coach_tools_title">Coach کے ٹولز</string>
-    <string name="coach_tools_write_after">پہلے Coach کے ٹولز منظور کریں، پھر آپ لکھ سکتے ہیں۔</string>
+    <string name="coach_tools_write_after">پہلے Coach کے ٹولز منظور کریں، پھر لکھا جا سکتا ہے۔</string>
     <string name="coach_tools_eyebrow">ٹولز</string>
     <string name="coach_tools_not_given">Coach کے ٹولز نہیں دیے گئے۔ %1$s</string>
     <string name="coach_tools_not_read">Coach کے ٹولز پڑھے نہیں جا سکے۔ %1$s</string>
@@ -1078,7 +1078,7 @@
     <string name="commerce_lowest_found">سب سے سستا ملا</string>
     <string name="commerce_no_answer">وقت پر جواب نہیں دیا</string>
     <string name="commerce_not_stated">دکان نے نہیں بتایا</string>
-    <string name="commerce_pay_in_chrome_body">ادائیگی کا صفحہ آپ کے Chrome میں کھلا اور بھرا ہوا ہے۔ وہاں آپ دکان کی شرائط دیکھیں گے اور اپنے کارڈ سے ادائیگی کریں گے۔ آپ کے ادائیگی کرتے ہی taf آگے بڑھتا ہے۔</string>
+    <string name="commerce_pay_in_chrome_body">ادائیگی کا صفحہ آپ کے Chrome میں کھلا اور بھرا ہوا ہے۔ وہاں دکان کی شرائط نظر آئیں گی اور ادائیگی آپ کے اپنے کارڈ سے ہوگی۔ ادائیگی ہوتے ہی taf آگے بڑھتا ہے۔</string>
     <string name="commerce_pay_in_chrome_go">Chrome پر جائیں</string>
     <string name="commerce_pay_in_chrome_title">Chrome میں %1$s پر ادائیگی کریں</string>
     <string name="commerce_photo_choose">تصویر منتخب کریں…</string>
@@ -1143,7 +1143,7 @@
     <string name="common_try_again">دوبارہ کوشش کریں</string>
     <string name="common_whats_next">آگے کیا:</string>
     <string name="common_you">آپ</string>
-    <string name="common_you_signed_out">آپ سائن آؤٹ ہو گئے۔</string>
+    <string name="common_you_signed_out">سائن آؤٹ ہو گیا۔</string>
     <string name="connect_another_approval">ایک اور منظوری چل رہی ہے۔ اس کے مکمل ہونے پر اسے منظور کریں۔</string>
     <string name="connect_app_not_started">%1$s شروع نہیں ہو سکی۔ %2$s</string>
     <string name="connect_app_store_does_not_offer">App Store ابھی یہ نہیں دیتا۔</string>
@@ -1223,7 +1223,7 @@
         <item quantity="one">%2$s بھی رکتا ہے۔</item>
         <item quantity="other">%2$s بھی رکتا ہے۔</item>
     </plurals>
-    <string name="connect_disconnect_key_not_revoked">جب تک آپ اسے %1$s میں حذف نہیں کرتے، کلید وہاں کام کرتی رہتی ہے۔</string>
+    <string name="connect_disconnect_key_not_revoked">جب تک کلید %1$s میں حذف نہ کی جائے، وہ وہاں کام کرتی رہتی ہے۔</string>
     <string name="connect_disconnect_no_taf_uses">ابھی کوئی taf %1$s استعمال نہیں کرتا۔</string>
     <string name="connect_disconnect_not_revoked">%1$s ہمیں سائن اِن منسوخ کرنے کا کوئی طریقہ نہیں دیتا، اس لیے وہاں بھی ختم کرنے کے لیے %1$s میں tafs کی رسائی ہٹا دیں۔</string>
     <string name="connect_disconnect_rest">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %1$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور دوبارہ سائن اِن کرنے کو کہا جاتا ہے۔</string>
@@ -1265,7 +1265,7 @@
     <string name="connect_login_invalid">بغیر اسپیس کے ایک ای میل پتہ درج کریں۔</string>
     <string name="connect_login_placeholder">name@company.com</string>
     <string name="connect_login_title">آپ کا %1$s لاگ اِن</string>
-    <string name="connect_login_what">وہ ای میل پتہ جس سے آپ %1$s میں سائن اِن کرتے ہیں۔ کلید %1$s میں اسی شخص کے طور پر کام کرتی ہے، اس لیے اپنا ہی استعمال کریں۔</string>
+    <string name="connect_login_what">وہ ای میل پتہ جس سے %1$s میں سائن اِن کیا جاتا ہے۔ کلید %1$s میں اسی شخص کے طور پر کام کرتی ہے، اس لیے اپنا ہی استعمال کریں۔</string>
     <string name="connect_misplaced">%1$s کے لیے بنا، جو %2$s استعمال نہیں کرتا۔</string>
     <string name="connect_more_apps">مزید ایپس</string>
     <string name="connect_more_apps_could_not_listed">مزید ایپس کی فہرست نہیں بن سکی: %1$s</string>
@@ -1313,8 +1313,8 @@
     <string name="connect_sign_in_view_not_opened">سائن اِن منظر نہیں کھلا۔ %1$s</string>
     <string name="connect_sign_in_view_wrong_address">سائن اِن منظر نہیں کھلا: وہ کنکشن کے اپنے پتے پر نہیں تھا۔</string>
     <string name="connect_sign_ins_kept_sealed_no">کوئی taf آپ کے سائن اِن نہیں دیکھتا۔</string>
-    <string name="connect_signed_in">%1$s میں سائن اِن ہو گیا۔ اس کے بعد Coach اس کے اعمال چنتا ہے اور آپ انہیں منظور کرتے ہیں۔</string>
-    <string name="connect_signed_in_for">%1$s میں %2$s کے لیے سائن اِن ہو گیا۔ اس کے بعد Coach اس کے اعمال چنتا ہے اور آپ انہیں منظور کرتے ہیں۔</string>
+    <string name="connect_signed_in">%1$s میں سائن اِن ہو گیا۔ اس کے بعد Coach اس کے اعمال چنتا ہے اور ان کی منظوری آپ دیتے ہیں۔</string>
+    <string name="connect_signed_in_for">%1$s میں %2$s کے لیے سائن اِن ہو گیا۔ اس کے بعد Coach اس کے اعمال چنتا ہے اور ان کی منظوری آپ دیتے ہیں۔</string>
     <string name="connect_signed_in_row">سائن اِن · اس کے اعمال چنیں</string>
     <string name="connect_start_connected_tools_first">پہلے اس %1$s پر جڑی ہوئی ایپس سے شروع کریں۔</string>
     <string name="connect_start_connected_tools_iphone_first">پہلے اس iPhone پر جڑی ہوئی ایپس سے شروع کریں۔</string>
@@ -1603,7 +1603,7 @@
     <string name="drive_ended_other">Coach رک گیا</string>
     <string name="drive_ended_owner_took_over">آپ نے کنٹرول سنبھال لیا، اس لیے Coach نے آپ کو جاری رکھنے دیا</string>
     <string name="drive_ended_replaced">ایک اور ڈرائیو شروع ہو گئی</string>
-    <string name="drive_ended_signed_out">آپ سائن آؤٹ ہو گئے، اس لیے Coach رک گیا</string>
+    <string name="drive_ended_signed_out">سائن آؤٹ ہو گیا، اس لیے Coach رک گیا</string>
     <string name="drive_ended_stopped">آپ نے Coach کو روک دیا</string>
     <string name="drive_long_pressed">دیر تک دبایا</string>
     <string name="drive_long_pressed_on">%1$s کو دیر تک دبایا</string>
@@ -1665,7 +1665,7 @@
     <string name="export_download_failed">آپ کا ڈیٹا تیار نہیں کیا جا سکا۔</string>
     <string name="export_download_gone">یہ ڈاؤن لوڈ اب نہیں رکھا گیا۔ میرا ڈیٹا ڈاؤن لوڈ کریں سے نیا شروع کریں۔</string>
     <string name="export_download_kept">ڈاؤن لوڈ 24 گھنٹے تک رکھا جاتا ہے۔ نیا ڈاؤن لوڈ اس کی جگہ لے لیتا ہے۔</string>
-    <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر یہ یہیں ملے گا۔</string>
+    <string name="export_download_leave">یہ اسکرین چھوڑی جا سکتی ہے۔ تیار ہونے پر یہ یہیں ملے گا۔</string>
     <string name="export_download_not_saved">آپ کا ڈیٹا محفوظ نہیں ہوا: یہ %1$s فائل محفوظ نہیں کر سکا۔ کچھ جگہ خالی کریں یا کوئی اور جگہ منتخب کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="export_download_preparing">آپ کا ڈیٹا تیار ہو رہا ہے…</string>
     <string name="export_download_ready">تیار · %1$s</string>
@@ -1674,7 +1674,7 @@
     <string name="export_kiff_export">Cards، فیصلے اور ریکارڈز KIFF کے ایکسپورٹ میں ہیں۔ کوئی ایڈمن اسے %1$s سے ڈاؤن لوڈ کرتا ہے۔</string>
     <string name="export_not_exported">آپ کی چیٹس ایکسپورٹ نہیں ہوئیں۔ %1$s</string>
     <string name="export_not_offered">فائلیں اس فون میں محفوظ نہیں ہو سکیں۔ کچھ جگہ خالی کریں، پھر دوبارہ کوشش کریں۔</string>
-    <string name="export_own_chats_each_taf_coach">ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس۔ ان کے ساتھ وہ جو taf تازہ رکھتے ہیں اور آپ دیکھ سکتے ہیں، جیسے کوئی بکنگ یا کوٹیشن، اور ہر اس taf کے لیے جس کا انتظام آپ کرتے ہیں، وہ معاملات جو اس کے دروازوں نے رکھے۔ سب کچھ پڑھنے کے قابل فائل اور JSON کی شکل میں۔ اپنی چیٹس صرف آپ ایکسپورٹ کر سکتے ہیں۔</string>
+    <string name="export_own_chats_each_taf_coach">ہر taf کے ساتھ، Coach سمیت، آپ کی اپنی چیٹس، آپ کی منسلک فائلوں کے نام اور آپ کے نوٹس۔ ان کے ساتھ وہ جو taf تازہ رکھتے ہیں اور آپ کو نظر آتا ہے، جیسے کوئی بکنگ یا کوٹیشن، اور آپ کے زیرِ انتظام ہر taf کے لیے، وہ معاملات جو اس کے دروازوں نے رکھے۔ سب کچھ پڑھنے کے قابل فائل اور JSON کی شکل میں۔ آپ کی چیٹس صرف آپ ہی کے ذریعے ایکسپورٹ ہو سکتی ہیں۔</string>
     <string name="export_preparing">آپ کی چیٹس تیار ہو رہی ہیں…</string>
     <string name="export_ready_share_again">تیار: %1$s۔ دوبارہ شیئر کریں</string>
     <string name="export_row">میری چیٹس ایکسپورٹ کریں</string>
@@ -1752,7 +1752,7 @@
     <string name="help_code_lead">اسے %1$s › %2$s میں چالو کریں۔ پھر، جب آپ مانگیں، KIFF ای میل سے ایک کوڈ بھیجتا ہے جو ایک بار، 10 منٹ تک، اسی براؤزر میں کام کرتا ہے جس نے مانگا۔</string>
     <string name="help_code_safe">یہ کوڈ کبھی کسی کو نہ دیں۔ KIFF آپ سے یہ کبھی نہیں مانگے گا۔</string>
     <string name="help_code_title">ای میل پر بھیجے گئے کوڈ سے سائن اِن کریں</string>
-    <string name="help_security_key_lead">Linux پر، یا macOS 12 والے Mac پر، اس کمپیوٹر پر منظوری کے لیے FIDO2 سیکیورٹی کلید چاہیے: ایک چھوٹی USB کلید جسے آپ چھوتے ہیں، اور جس کا اپنا PIN ہوتا ہے۔ عام USB اسٹک کام نہیں کرے گی۔ اس کے بغیر یہ کمپیوٹر صرف دکھاتا ہے، اور آپ اپنے فون پر منظور کرتے ہیں۔</string>
+    <string name="help_security_key_lead">Linux پر، یا macOS 12 والے Mac پر، اس کمپیوٹر پر منظوری کے لیے FIDO2 سیکیورٹی کلید چاہیے: ایک چھوٹی USB کلید جسے چھوا جاتا ہے، اور جس کا اپنا PIN ہوتا ہے۔ عام USB اسٹک کام نہیں کرے گی۔ اس کے بغیر یہ کمپیوٹر صرف دکھاتا ہے، اور منظوری فون پر دی جاتی ہے۔</string>
     <string name="help_security_key_title">اس کمپیوٹر پر سیکیورٹی کلید سے منظور کریں</string>
     <string name="help_security_key_use">اس کمپیوٹر کی جوڑی بناتے وقت اسے شامل کریں۔ پھر ہر منظوری دکھاتی ہے کہ آپ کیا منظور کر رہے ہیں، اور آپ سے کلید لگانے، اسے چھونے اور اس کا PIN درج کرنے کو کہتی ہے؛ tafs کبھی PIN محفوظ نہیں کرتا۔ macOS 12 والے Mac پر Touch ID سے منظوری نہیں ہو سکتی۔</string>
     <string name="home_calendar_not_read">کیلنڈر پڑھا نہیں جا سکا۔ %1$s</string>
@@ -1796,7 +1796,7 @@
     <string name="home_status">حالت</string>
     <string name="home_status_retrying">%1$s · دوبارہ کوشش</string>
     <string name="home_tafs_shared_you_show">آپ کے ساتھ شیئر کیے گئے tafs یہاں دکھائے جاتے ہیں۔</string>
-    <string name="home_tagline">وہ taf کرتے ہیں۔ آپ kiff کرتے ہیں۔</string>
+    <string name="home_tagline">وہ taf کرتے ہیں۔ kiff آپ کا۔</string>
     <string name="home_title">Tafs</string>
     <string name="home_try_with_coach">Coach کے ساتھ آزمائیں</string>
     <plurals name="home_working">
@@ -1890,7 +1890,7 @@
     <string name="may_do_kind_irreversible_line">ہر بار آپ سے پوچھتا ہے، جب تک آپ اسے Card پر نہ کھولیں۔</string>
     <string name="may_do_kind_kept">KIFF جانتا ہے کہ یہ ٹول کیا کرتا ہے، اس لیے اس کی قسم ویسی ہی رہتی ہے۔</string>
     <string name="may_do_kind_known">معلوم</string>
-    <string name="may_do_kind_known_why">KIFF نے %1$s کے لیے جانچا ہے۔ آپ اسے مزید سخت کر سکتے ہیں۔</string>
+    <string name="may_do_kind_known_why">KIFF نے %1$s کے لیے جانچا ہے۔ اسے مزید سخت کیا جا سکتا ہے۔</string>
     <string name="may_do_kind_open_on_card">Card پر کھولیں</string>
     <string name="may_do_kind_read">پڑھتا ہے</string>
     <string name="may_do_kind_read_rule">ہمیشہ اجازت</string>
@@ -1901,12 +1901,12 @@
         <item quantity="one">%1$s ٹول جسے KIFF نہیں جانتا</item>
         <item quantity="other">%1$s ٹول جنہیں KIFF نہیں جانتا</item>
     </plurals>
-    <string name="may_do_kind_unknown_why">KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$s اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو آپ یہ بتا سکتے ہیں۔</string>
-    <string name="may_do_kind_unknown_why_phone">KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$s اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو اپنے فون یا iPad پر منظور کرتے وقت آپ یہ بتا سکتے ہیں۔</string>
+    <string name="may_do_kind_unknown_why">KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$s اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو یہ بتایا جا سکتا ہے۔</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$s اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو اپنے فون یا iPad پر منظوری دیتے وقت یہ بتایا جا سکتا ہے۔</string>
     <string name="may_do_kind_unknown_why_write">KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔</string>
     <string name="may_do_kind_you_changed">آپ نے بدلا</string>
     <string name="may_do_kind_you_said_reads">آپ نے کہا کہ یہ صرف پڑھتا ہے</string>
-    <string name="may_do_kind_you_say_reads">KIFF ‏%1$s کو نہیں جانتا۔ آپ کہہ رہے ہیں کہ یہ صرف پڑھتا ہے، اس لیے یہ اس Card کی حدوں کے اندر آپ سے پوچھے بغیر چلے گا۔ جو کال کوئی رقم بتائے، وہ پھر بھی آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔</string>
+    <string name="may_do_kind_you_say_reads">KIFF ‏%1$s کو نہیں جانتا۔ آپ کے مطابق یہ صرف پڑھتا ہے، اس لیے یہ اس Card کی حدوں کے اندر آپ سے پوچھے بغیر چلے گا۔ جو کال کوئی رقم بتائے، وہ پھر بھی آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔</string>
     <string name="may_do_one_approval">ایک ہی منظوری۔ یہ کیا کر سکتا ہے، اسے بدلنے کے لیے کسی بھی وقت Coach کو اپنے الفاظ میں بتائیں۔</string>
     <string name="may_do_unclear_step">اگر وہ یہ نہ سمجھ سکے کہ کوئی قدم کیا کرے گا، تو وہ اسے آپ کے بغیر نہیں کرتا۔</string>
     <string name="mission_log">لاگ</string>
@@ -1961,7 +1961,7 @@
         <item quantity="one">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
         <item quantity="other">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
     </plurals>
-    <string name="needs_you_held_unreadable">یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔</string>
+    <string name="needs_you_held_unreadable">یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ اسے اب بھی مسترد کیا جا سکتا ہے۔</string>
     <string name="needs_you_install_from_card">اسے اس کے کارڈ سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS اگلے مرحلے میں پوچھتا ہے، پھر %1$s۔</string>
     <plurals name="needs_you_knocks">
@@ -1988,8 +1988,8 @@
     <string name="needs_you_nothing">کسی چیز کو آپ کی ضرورت نہیں۔</string>
     <string name="needs_you_nothing_sent">جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔</string>
     <string name="needs_you_nothing_waiting">کچھ منتظر نہیں۔</string>
-    <string name="needs_you_opens_where_you_answer">%1$s کھولتا ہے، جہاں آپ جواب دیتے ہیں</string>
-    <string name="needs_you_over_total">یہ Card کے کل سے زیادہ ہے، جیسے دن کا کل۔ Card منظم کرنے والا کوئی فرد اسے اضافی گنجائش دے سکتا ہے، یا آپ اسے مسترد کر سکتے ہیں۔</string>
+    <string name="needs_you_opens_where_you_answer">%1$s کھولتا ہے، جہاں جواب دیا جاتا ہے</string>
+    <string name="needs_you_over_total">یہ Card کے کل سے زیادہ ہے، جیسے دن کا کل۔ Card منظم کرنے والا کوئی فرد اسے اضافی گنجائش دے سکتا ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="needs_you_over_total_manager">یہ Card کے کل سے زیادہ ہے، جیسے دن کا کل۔ اضافی گنجائش صرف اس ایک کال کو جانے دیتی ہے۔</string>
     <string name="needs_you_prompt_answer">%1$s کا جواب دیں</string>
     <string name="needs_you_prompt_answer_mac">%1$s کا جواب دیں</string>
@@ -2001,7 +2001,7 @@
     <string name="needs_you_refused_check_unavailable">KIFF ابھی جانچ نہیں سکا کہ کون جواب دے سکتا ہے۔ دوبارہ کوشش کریں۔</string>
     <string name="needs_you_refused_other">KIFF نے جواب قبول نہیں کیا: %1$s</string>
     <string name="needs_you_refused_role">اس اکاؤنٹ پر آپ کا کردار روکی گئی کالوں کا جواب نہیں دیتا۔ اس پر منظور کرنے والا کوئی فرد دیتا ہے۔</string>
-    <string name="needs_you_refused_self_review">یہ آپ نے مانگا تھا، اس لیے اکاؤنٹ پر کوئی اور اسے منظور کرتا ہے۔ آپ اسے پھر بھی مسترد کر سکتے ہیں۔</string>
+    <string name="needs_you_refused_self_review">یہ آپ نے مانگا تھا، اس لیے اکاؤنٹ پر کوئی اور اسے منظور کرتا ہے۔ اسے پھر بھی مسترد کیا جا سکتا ہے۔</string>
     <string name="needs_you_refused_signed_in_approver">روکی گئی کالوں کا جواب سائن اِن شدہ منظور کنندہ دیتا ہے، کلید نہیں۔</string>
     <string name="needs_you_request_not_read">وہ درخواست پڑھی نہیں جا سکی۔ %1$s</string>
     <string name="needs_you_request_taf_missing">وہ درخواست پڑھی نہیں جا سکی: اس کا taf اس فون پر نہیں ہے۔</string>
@@ -2028,10 +2028,10 @@
     <string name="onboarding_card_title">Card آپ کی اجازت ہے</string>
     <string name="onboarding_coach_title">Coach آپ کے ساتھ اسے سیٹ اپ کرتا ہے</string>
     <string name="onboarding_consent_tick">میں %1$s اور %2$s سے اتفاق کرتا ہوں۔</string>
-    <string name="onboarding_control_lead">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ آپ Face ID یا Touch ID سے منظور کرتے ہیں، یا مسترد کرتے ہیں۔</string>
-    <string name="onboarding_control_lead_android">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ آپ اپنے فنگر پرنٹ یا چہرے سے منظور کرتے ہیں، یا مسترد کرتے ہیں۔</string>
-    <string name="onboarding_control_lead_desktop">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے۔ آپ اپنے فون پر منظور کرتے ہیں، یا اس کمپیوٹر پر اگر آپ نے اس میں پاس کی یا سیکیورٹی کی سے سائن اِن کیا ہے، یا مسترد کرتے ہیں۔</string>
-    <string name="onboarding_control_lead_mac">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے۔ آپ Touch ID سے یا اپنے فون پر منظور کرتے ہیں، یا مسترد کرتے ہیں۔</string>
+    <string name="onboarding_control_lead">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ منظوری Face ID یا Touch ID سے دی جاتی ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
+    <string name="onboarding_control_lead_android">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ منظوری آپ کے فنگر پرنٹ یا چہرے سے دی جاتی ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
+    <string name="onboarding_control_lead_desktop">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے۔ منظوری آپ کے فون پر دی جاتی ہے، یا اس کمپیوٹر پر اگر آپ نے اس میں پاس کی یا سیکیورٹی کی سے سائن اِن کیا ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
+    <string name="onboarding_control_lead_mac">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے۔ منظوری Touch ID سے یا آپ کے فون پر دی جاتی ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="onboarding_control_title">کنٹرول آپ کے پاس رہتا ہے</string>
     <string name="onboarding_credits_title">کام کی ادائیگی کریڈٹس سے ہوتی ہے</string>
     <string name="onboarding_get_started">شروع کریں</string>
@@ -2059,13 +2059,13 @@
     <string name="pair_code_expired">اس کوڈ کی مدت ختم ہو گئی۔</string>
     <string name="pair_device_name">اس %1$s پر tafs</string>
     <string name="pair_failed">یہ %1$s شامل نہیں ہوا: %2$s۔ نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔</string>
-    <string name="pair_from_sign_in">کیا آپ اپنے فون پر پہلے ہی tafs استعمال کرتے ہیں؟ اس کے ذریعے یہ %1$s شامل کریں۔</string>
+    <string name="pair_from_sign_in">کیا آپ کے فون پر پہلے ہی tafs ہے؟ اس کے ذریعے یہ %1$s شامل کریں۔</string>
     <string name="pair_keychain_refused">یہ Mac اپنا سائن اِن Keychain میں محفوظ نہیں کر سکا (خرابی %1$s)، اس لیے یہ شامل نہیں ہوا۔ نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔</string>
     <string name="pair_keyring_refused">یہ کمپیوٹر اپنا سائن اِن محفوظ نہیں کر سکا، اس لیے یہ شامل نہیں ہوا: اسے چلتا ہوا اور کھلا ہوا کی رنگ چاہیے، جیسے GNOME Keyring، KWallet یا KeePassXC۔ ایک سیٹ اپ کریں یا کھولیں، پھر نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔</string>
     <string name="pair_new_code">نیا کوڈ دکھائیں</string>
     <string name="pair_passkey_why_body">یہ اس %1$s پر رہتی ہے، %2$s کے پیچھے۔ اس کے ساتھ یہ %1$s آپ کے tafs کے اعمال منظور کرتا ہے، اور آپ کے بغیر کچھ منظور نہیں ہوتا۔ Windows اگلے مرحلے میں آپ کا چہرہ، انگلی کا نشان یا PIN مانگتا ہے۔</string>
     <string name="pair_passkey_why_go">پاس کی بنائیں</string>
-    <string name="pair_passkey_why_optional">یہ اختیاری ہے۔ اس کے بغیر بھی یہ %1$s آپ کے tafs دکھاتا ہے، اور آپ فون پر منظور کرتے ہیں۔</string>
+    <string name="pair_passkey_why_optional">یہ اختیاری ہے۔ اس کے بغیر بھی یہ %1$s آپ کے tafs دکھاتا ہے، اور منظوری فون پر دی جاتی ہے۔</string>
     <string name="pair_passkey_why_title">اس %1$s کے لیے پاس کی بنائیں</string>
     <string name="pair_refused_key_registered">آپ کا فون کہتا ہے کہ یہ %1$s پہلے ہی آپ کے اکاؤنٹ سے جڑا ہے۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔</string>
     <string name="pair_refused_other">آپ کا فون یہ %1$s شامل نہیں کر سکا۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔</string>
@@ -2171,7 +2171,7 @@
     <string name="protect_action_search">تلاش کرنا</string>
     <string name="protect_action_send">کچھ بھیجنا</string>
     <string name="protect_ask_always">ہمیشہ</string>
-    <string name="protect_ask_always_hint">%1$s پر اس قسم کا قدم، ہر کام میں۔ آپ اسے کسی بھی وقت بند کر سکتے ہیں۔</string>
+    <string name="protect_ask_always_hint">%1$s پر اس قسم کا قدم، ہر کام میں۔ اسے کسی بھی وقت بند کیا جا سکتا ہے۔</string>
     <string name="protect_ask_carry_on">جاری رکھیں</string>
     <string name="protect_ask_for_this_job">اس کام کے لیے</string>
     <string name="protect_ask_for_this_job_hint">اس کام کی سائٹس پر اس قسم کا قدم، جب تک کام ختم نہ ہو یا اس کی سائٹس نہ بدلیں۔ آپ کی میل یا فائلوں سے تفصیلات بھیجنا، یا کسی نئے کو بھیجنا، اب بھی پوچھتا ہے۔</string>
@@ -2444,7 +2444,7 @@
     <string name="record_waiting_for_you">آپ کا منتظر</string>
     <string name="record_within_card">%1$s، Card کے اندر</string>
     <string name="record_within_card_alone">Card کے اندر</string>
-    <string name="report_already">آپ اس جواب کی پہلے ہی رپورٹ کر چکے ہیں۔</string>
+    <string name="report_already">اس جواب کی رپورٹ پہلے ہی ہو چکی ہے۔</string>
     <string name="report_cant_from_here">اس جواب کی رپورٹ یہاں سے نہیں کی جا سکتی۔</string>
     <string name="report_menu">اس جواب کی رپورٹ کریں</string>
     <string name="report_not_sent">آپ کی رپورٹ نہیں بھیجی گئی۔ %1$s</string>
@@ -2622,7 +2622,7 @@
     <string name="sample_log_s5_line">دیر سے آنے والے پارسل 07:00 پر نہیں چلا: اس کے کیریئر کے سائن اِن کو آپ کی ضرورت ہے۔</string>
     <string name="sample_look_up_charge">ایک چارج تلاش کریں</string>
     <string name="sample_memory_ask_first">کسی بھی غیر معمولی چیز سے پہلے پوچھیں، چاہے وہ Card میں فٹ ہو۔</string>
-    <string name="sample_memory_explain">آپ چاہتے ہیں کہ میں فیصلے کی وضاحت پیراگراف کے بجائے ایک سطر میں کروں۔</string>
+    <string name="sample_memory_explain">آپ کو پسند ہے کہ میں فیصلے کی وضاحت پیراگراف کے بجائے ایک سطر میں کروں۔</string>
     <string name="sample_memory_regulars">جو گاہک ہر ہفتے لکھتے ہیں انہیں اسی صبح جواب ملتا ہے۔</string>
     <string name="sample_not_in_sample">یہ نمونے میں نہیں ہے۔ اسے کرنے کے لیے KIFF سے سائن اِن کریں۔</string>
     <string name="sample_parcels_change_address">آرڈر #5141 کا ترسیل کا پتہ بدلیں</string>
@@ -2660,7 +2660,7 @@
     <string name="sample_reply_gone">میں اب یہاں نہیں ہوں۔</string>
     <string name="sample_reply_lately">حال ہی میں:\n%1$s</string>
     <string name="sample_reply_looking_lately">"حال ہی میں میں نے جو کیا اسے دیکھ کر، "</string>
-    <string name="sample_reply_more_room">میں خود کو مزید گنجائش نہیں دے سکتا: صرف آپ دے سکتے ہیں، میرا Card بدل کر۔ اس سے زیادہ کچھ بھی آپ کی ضرورت میں آپ کا انتظار کرتا ہے۔</string>
+    <string name="sample_reply_more_room">میں خود کو مزید گنجائش نہیں دے سکتا: یہ صرف آپ کے ہاتھ میں ہے، میرا Card بدل کر۔ اس سے زیادہ کچھ بھی آپ کی ضرورت میں آپ کا انتظار کرتا ہے۔</string>
     <string name="sample_reply_note">(نمونہ جواب۔ KIFF سے سائن اِن ہونے پر آپ کا taf واقعی جواب دیتا ہے۔)</string>
     <string name="sample_reply_nothing_done">آج ابھی تک کچھ نہیں کیا۔</string>
     <string name="sample_reply_paused">رکا ہوا ہوں۔ جب تک آپ جاری رکھنے کو نہ کہیں کچھ اور نہیں جاتا۔</string>
@@ -2705,12 +2705,12 @@
     <string name="settings_chargebacks_needs_you">دیر سے آنے والے پارسل کو آپ کی ضرورت ہے</string>
     <string name="settings_choose_time_zone">ٹائم زون چنیں…</string>
     <string name="settings_clear_sample">نمونہ صاف کریں</string>
-    <string name="settings_delete_account_confirm_with">آپ %1$s سے تصدیق کرتے ہیں۔ دوسری ڈیوائسز بھی سائن آؤٹ ہو جاتی ہیں۔</string>
+    <string name="settings_delete_account_confirm_with">تصدیق %1$s سے ہوتی ہے۔ دوسری ڈیوائسز بھی سائن آؤٹ ہو جاتی ہیں۔</string>
     <string name="settings_delete_account_connections_left">آپ کے tafs مٹا دیے گئے، مگر آپ کے کنکشنز ابھی نہیں۔ %1$s</string>
     <string name="settings_delete_account_deleting">حذف ہو رہا ہے…</string>
     <string name="settings_delete_account_download_first">اکاؤنٹ حذف ہونے کے بعد آپ کا ڈیٹا ڈاؤن لوڈ نہیں کیا جا سکتا۔ جو کچھ اس ڈاؤن لوڈ میں نہیں ہے، اس کے لیے kiff.dev/privacy پر دیے گئے پرائیویسی رابطے کو لکھیں۔</string>
-    <string name="settings_delete_account_elsewhere">یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔</string>
-    <string name="settings_delete_account_elsewhere_computer">یہ کمپیوٹر اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں آپ پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کر سکتے ہیں۔</string>
+    <string name="settings_delete_account_elsewhere">یہ Mac اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کی جا سکتی ہے۔</string>
+    <string name="settings_delete_account_elsewhere_computer">یہ کمپیوٹر اکاؤنٹ حذف نہیں کرتا۔ اپنا اکاؤنٹ حذف کرنے کے لیے اپنے فون، iPad یا Windows کمپیوٹر پر tafs کھولیں، پھر اکاؤنٹ › اکاؤنٹ حذف کریں۔ وہاں پہلے اپنے ڈیٹا کی ایک کاپی محفوظ کی جا سکتی ہے۔</string>
     <string name="settings_delete_account_export_first">اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔</string>
     <string name="settings_delete_account_goes_cards">Cards اور کلیدیں</string>
     <string name="settings_delete_account_goes_records">KIFF ریکارڈز، 30 دن بعد</string>
@@ -2748,7 +2748,7 @@
     <string name="settings_devices_pair_key_registered">وہ کمپیوٹر پہلے ہی جڑا ہوا ہے۔</string>
     <string name="settings_devices_pair_named">%1$s کو جوڑیں؟</string>
     <string name="settings_devices_pair_not_a_pairing">وہ QR کوڈ کسی ایسے کمپیوٹر کا نہیں جو جڑنے کو کہہ رہا ہو۔</string>
-    <string name="settings_devices_pair_only_now">صرف وہ کمپیوٹر جوڑیں جو آپ ابھی استعمال کر رہے ہیں۔</string>
+    <string name="settings_devices_pair_only_now">صرف وہ کمپیوٹر جوڑیں جو اس وقت آپ کے استعمال میں ہے۔</string>
     <string name="settings_devices_pair_only_now_phone">صرف وہ فون یا ٹیبلیٹ شامل کریں جو آپ نے ابھی ہاتھ میں پکڑا ہو۔</string>
     <string name="settings_devices_pair_prompt">%1$s کو جوڑیں: یہ اعمال منظور کر سکتا ہے</string>
     <string name="settings_devices_pair_scanner_failed">اسکینر کھل نہیں سکا۔ %1$s</string>
@@ -2760,8 +2760,8 @@
     <string name="settings_devices_passkey_admins_only">پاس کی صرف اکاؤنٹ کے مالکان اور ایڈمنز شامل کر سکتے ہیں۔</string>
     <string name="settings_devices_passkey_needs_approver">پاس کی شامل کرنے کے لیے ایسی ڈیوائس استعمال کریں جو منظور کر سکتی ہو۔</string>
     <string name="settings_devices_passkey_not_made">یہ فون پاس کی نہیں بنا سکا۔ %1$s</string>
-    <string name="settings_devices_passkey_not_registered">پاس کی اس فون پر بنی مگر آپ کے اکاؤنٹ میں شامل نہیں ہوئی۔ آپ اسے اس فون کے محفوظ پاس ورڈز اور پاس کیز سے ہٹا سکتے ہیں۔</string>
-    <string name="settings_devices_passkey_note">اس فون پر پاس کی کے ساتھ، کمپیوٹر اس کے ذریعے منظور کر سکتا ہے: کمپیوٹر QR کوڈ دکھاتا ہے، اور آپ اسے اس فون سے اسکین کرتے ہیں۔</string>
+    <string name="settings_devices_passkey_not_registered">پاس کی اس فون پر بنی مگر آپ کے اکاؤنٹ میں شامل نہیں ہوئی۔ اسے اس فون کے محفوظ پاس ورڈز اور پاس کیز سے ہٹایا جا سکتا ہے۔</string>
+    <string name="settings_devices_passkey_note">اس فون پر پاس کی کے ساتھ، کمپیوٹر اس کے ذریعے منظور کر سکتا ہے: کمپیوٹر QR کوڈ دکھاتا ہے، اور اسے اس فون سے اسکین کیا جاتا ہے۔</string>
     <string name="settings_devices_passkey_prompt">اس فون کی پاس کی اپنے اکاؤنٹ میں شامل کریں</string>
     <string name="settings_devices_passkey_remove">ہٹائیں</string>
     <string name="settings_devices_passkey_remove_last">یہ آپ کی واحد پاس کی ہے جو منظور کر سکتی ہے۔ اس کے بغیر آپ کو منظور کرنے والی کوئی اور ڈیوائس چاہیے۔</string>
@@ -2810,7 +2810,7 @@
         <item quantity="other">اس فون پر محفوظ: %1$s</item>
     </plurals>
     <string name="settings_saved_signins_lead">یہاں محفوظ کیا گیا سائن اِن اسی فون پر رہتا ہے۔ اسے کبھی کسی سرور پر نہیں بھیجا جاتا اور کبھی کسی بیک اپ میں نہیں رکھا جاتا۔</string>
-    <string name="settings_saved_signins_lead_fill">جب کوئی taf آپ کے Chrome میں عین اسی سائٹ کے سائن اِن تک پہنچتا ہے تو آپ اسے اپنے فنگر پرنٹ یا چہرے سے فون سے بھر سکتے ہیں۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔</string>
+    <string name="settings_saved_signins_lead_fill">جب کوئی taf آپ کے Chrome میں عین اسی سائٹ کے سائن اِن تک پہنچتا ہے تو اسے فون سے آپ کے فنگر پرنٹ یا چہرے کے ذریعے بھرا جا سکتا ہے۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔</string>
     <string name="settings_saved_signins_lead_short">صرف اسی فون پر۔ کوئی taf یہ فہرست کبھی نہیں دیکھتا۔</string>
     <string name="settings_saved_signins_none">ابھی کوئی محفوظ کردہ سائن اِن نہیں ہے۔</string>
     <string name="settings_saved_signins_password">پاس ورڈ</string>
@@ -2818,7 +2818,7 @@
     <string name="settings_saved_signins_prompt">یہ سائن اِن محفوظ کریں</string>
     <string name="settings_saved_signins_prompt_sub">%1$s کے لیے، صرف اسی فون پر</string>
     <string name="settings_saved_signins_remove">ہٹائیں</string>
-    <string name="settings_saved_signins_remove_body">کوئی taf اب اسے اس فون سے نہیں بھر سکتا۔ آپ اسے دوبارہ محفوظ کر سکتے ہیں۔</string>
+    <string name="settings_saved_signins_remove_body">کوئی taf اب اسے اس فون سے نہیں بھر سکتا۔ اسے دوبارہ محفوظ کیا جا سکتا ہے۔</string>
     <string name="settings_saved_signins_remove_title">%1$s کا سائن اِن ہٹائیں؟</string>
     <string name="settings_saved_signins_save">محفوظ کریں</string>
     <plurals name="settings_saved_signins_saved_count">
@@ -2829,12 +2829,12 @@
     <string name="settings_saved_signins_site">سائٹ</string>
     <string name="settings_saved_signins_site_hint">صرف %1$s۔ %2$s یا اس کے دوسرے پتے نہیں۔</string>
     <string name="settings_saved_signins_site_invalid">یہ ایسی سائٹ نہیں جسے یہ فون بھر سکے۔ پتہ ویسے ہی لکھیں جیسے Chrome میں دکھتا ہے۔</string>
-    <string name="settings_saved_signins_site_replaces">آپ %1$s کے لیے پہلے ہی ایک سائن اِن محفوظ کر چکے ہیں۔ اسے محفوظ کرنے سے وہ بدل جائے گا۔</string>
+    <string name="settings_saved_signins_site_replaces">%1$s کے لیے پہلے ہی ایک سائن اِن محفوظ ہے۔ اسے محفوظ کرنے سے وہ بدل جائے گا۔</string>
     <string name="settings_saved_signins_title">محفوظ کردہ سائن اِن</string>
     <string name="settings_saved_signins_username">صارف نام یا ای میل</string>
     <string name="settings_search_time_zones">ٹائم زون تلاش کریں</string>
     <string name="settings_show_suggestions">تجاویز دکھائیں</string>
-    <string name="settings_sign_in_again_confirm_body_device">یہ %1$s پہلے KIFF سے سائن آؤٹ ہوتا ہے، پھر آپ اپنے براؤزر میں دوبارہ سائن اِن کرتے ہیں۔</string>
+    <string name="settings_sign_in_again_confirm_body_device">یہ %1$s پہلے KIFF سے سائن آؤٹ ہوتا ہے، پھر آپ کے براؤزر میں دوبارہ سائن اِن کرنا ہوتا ہے۔</string>
     <string name="settings_sign_in_again_confirm_confirm">سائن آؤٹ اور سائن اِن کریں</string>
     <string name="settings_sign_in_again_confirm_title">دوبارہ سائن اِن کریں؟</string>
     <string name="settings_sign_in_again_why">اس فون کی منظوری کی کلید رجسٹر کرنے کے لیے دوبارہ سائن اِن کریں۔</string>
@@ -2849,7 +2849,7 @@
     <string name="settings_sign_in_code_title">سائن اِن</string>
     <string name="settings_sign_in_code_turn_off">بند کریں</string>
     <string name="settings_sign_in_code_turn_on">چالو کریں</string>
-    <string name="settings_sign_in_code_turn_on_in_browser">چالو کرنے سے KIFF کا سائن اِن صفحہ کھلتا ہے، جہاں آپ تصدیق کرتے ہیں کہ یہ آپ ہیں۔</string>
+    <string name="settings_sign_in_code_turn_on_in_browser">چالو کرنے سے KIFF کا سائن اِن صفحہ کھلتا ہے، جہاں آپ کی شناخت کی تصدیق ہوتی ہے۔</string>
     <string name="settings_sign_out">سائن آؤٹ</string>
     <string name="settings_sign_out_of_kiff_body_device">جب تک آپ دوبارہ سائن اِن نہ کریں یہ %1$s آپ کے اکاؤنٹ کے لیے کام کرنا بند کر دیتا ہے۔ آپ کے tafs کام کرتے رہتے ہیں۔</string>
     <string name="settings_sign_out_of_kiff_title">KIFF سے سائن آؤٹ کریں؟</string>
@@ -2933,7 +2933,7 @@
     <string name="sign_in_again_to_sign_device">KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن %1$s کے لیے دستخط نہیں کر سکتا۔</string>
     <string name="sign_in_agree">سائن اِن کر کے آپ KIFF کی %1$s، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$s سے اتفاق کرتے ہیں۔</string>
     <string name="sign_in_check_code">منظور کرنے سے پہلے دیکھ لیں کہ KIFF وہی کوڈ دکھاتا ہے۔</string>
-    <string name="sign_in_connected">آپ جڑ گئے ہیں۔</string>
+    <string name="sign_in_connected">رابطہ ہو گیا۔</string>
     <string name="sign_in_connected_line">آئیے مل کر بہترین چیزیں بنائیں۔</string>
     <string name="sign_in_could_not_finish">مکمل نہیں ہو سکا: %1$s۔ دوبارہ کوشش کریں۔</string>
     <string name="sign_in_could_not_start">شروع نہیں ہو سکا: %1$s۔ دوبارہ کوشش کریں۔</string>
@@ -2951,7 +2951,7 @@
     <string name="sign_in_open_kiff">منظوری کے لیے KIFF کھولیں</string>
     <string name="sign_in_other_browser">یا یہ لنک کسی اور براؤزر میں کھولیں:</string>
     <string name="sign_in_pair_check">یہ پوچھے گا کہ کیا یہ %1$s %2$s دکھاتا ہے۔</string>
-    <string name="sign_in_pair_how">جس فون کو آپ پہلے سے tafs کے ساتھ استعمال کرتے ہیں اس پر %1$s ← %2$s ← %3$s کھولیں، اور یہ کوڈ اسکین کریں۔</string>
+    <string name="sign_in_pair_how">جس فون پر پہلے سے tafs استعمال ہو رہا ہے اس پر %1$s ← %2$s ← %3$s کھولیں، اور یہ کوڈ اسکین کریں۔</string>
     <string name="sign_in_pair_new_code">اس کوڈ کی مدت ختم ہو گئی، اس لیے یہ نیا ہے۔</string>
     <string name="sign_in_pair_no_key">یہ %1$s کلید نہیں رکھ سکتا، اس لیے جوڑا نہیں جا سکتا۔ اس کے بجائے KIFF سے سائن اِن کریں۔</string>
     <string name="sign_in_pair_prompt">اس %1$s کو اپنے دوسرے فون سے جوڑیں</string>
@@ -3208,7 +3208,7 @@
     <string name="version_coach_unknown_taf">Coach نے ایسے taf کا ورژن انسٹال کرنے کو کہا جو یہاں نہیں ہے۔</string>
     <string name="version_doesnt_run_until">جب تک یہ انسٹال نہ ہو یا آپ منسوخ نہ کریں آپ کا taf نہیں چلتا۔</string>
     <string name="version_finish">مکمل کریں</string>
-    <string name="version_first_only">ابھی تک ایک ورژن۔ جب آپ اسے بہتر بنائیں گے تو ہر تبدیلی یہاں رکھی جائے گی۔</string>
+    <string name="version_first_only">ابھی تک ایک ورژن۔ اسے بہتر بنانے پر ہر تبدیلی یہاں رکھی جائے گی۔</string>
     <string name="version_go_back">واپس جائیں</string>
     <string name="version_go_back_body">ورژن %1$s کا آزمائشی Card فوراً رک جاتا ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
     <string name="version_go_back_body_cardless">ورژن %1$s کی آزمائش فوراً رک جاتی ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
@@ -3296,7 +3296,7 @@
     <string name="version_trying">آزما رہے ہیں</string>
     <string name="version_trying_number">ورژن %1$s آزمایا جا رہا ہے</string>
     <string name="version_unchanged">بغیر تبدیلی</string>
-    <string name="version_while_trying">جب آپ آزما رہے ہوں</string>
+    <string name="version_while_trying">آزمائش کے دوران</string>
     <string name="version_while_you_try_chat">ورژن %1$s کے اعمال حقیقی ہیں، اس کے اپنے Card کے تحت۔</string>
     <string name="version_while_you_try_counts_from_zero">اس کا Card صفر سے گنتا ہے۔</string>
     <string name="version_while_you_try_ends">تب ختم ہوتا ہے جب آپ اسے انسٹال کریں، واپس جائیں، یا 7 دن بغیر استعمال کے گزر جائیں۔</string>
@@ -3345,7 +3345,7 @@
     <string name="voice_call_unmute">مائیک کھولیں</string>
     <string name="voice_call_uses_credits">یہ کال کریڈٹس استعمال کرتی ہے: فی منٹ %1$s۔</string>
     <string name="voice_cancel_dictating">بول کر لکھنا منسوخ کریں</string>
-    <string name="voice_cannot">یہ فون خود فون پر %1$s کو پہچان نہیں سکتا، اس لیے یہاں مائیک کام نہیں کرتا۔ آپ اس کے بجائے ٹائپ کر سکتے ہیں۔</string>
+    <string name="voice_cannot">یہ فون خود فون پر %1$s کو پہچان نہیں سکتا، اس لیے یہاں مائیک کام نہیں کرتا۔ اس کے بجائے ٹائپ کیا جا سکتا ہے۔</string>
     <string name="voice_dictate">پیغام بول کر لکھیں</string>
     <string name="voice_dictation_could_not_start">بول کر لکھنا شروع نہیں ہو سکا: %1$s</string>
     <string name="voice_dictation_in">%1$s میں بول کر لکھنا۔ زبان بدلیں</string>
@@ -3359,7 +3359,7 @@
     <string name="voice_microphone_off_tafs_turn_settings_mac">ایپ tafs کے لیے مائیکروفون بند ہے۔ اسے سسٹم سیٹنگز › پرائیویسی اور سیکیورٹی › مائیکروفون میں چالو کریں (macOS 12 پر: سسٹم پریفرنسز › سیکیورٹی اور پرائیویسی › پرائیویسی › مائیکروفون)۔</string>
     <string name="voice_minutes_out">آج کوئی وائس منٹ باقی نہیں۔</string>
     <string name="voice_no_microphone">بول کر لکھنے کے لیے tafs کو مائیکروفون استعمال کرنے کی اجازت دیں۔ آپ کی آواز اس فون پر متن بن جاتی ہے اور کہیں نہیں بھیجی جاتی۔</string>
-    <string name="voice_not_on_device">یہ فون خود فون پر تقریر کو پہچان نہیں سکتا، اس لیے یہاں مائیک کام نہیں کرتا: آپ کی آواز کو اس سے باہر جانا پڑے گا۔ آپ اس کے بجائے ٹائپ کر سکتے ہیں۔</string>
+    <string name="voice_not_on_device">یہ فون خود فون پر تقریر کو پہچان نہیں سکتا، اس لیے یہاں مائیک کام نہیں کرتا: آپ کی آواز کو اس سے باہر جانا پڑے گا۔ اس کے بجائے ٹائپ کیا جا سکتا ہے۔</string>
     <string name="voice_open_settings">ترتیبات کھولیں</string>
     <string name="voice_puts_message_box_back">پیغام کے خانے کو جیسا تھا ویسا کر دیتا ہے۔</string>
     <string name="voice_speech_recognition_not_available_language">اس زبان کے لیے تقریر کی شناخت دستیاب نہیں۔</string>
@@ -3444,7 +3444,7 @@
     <string name="watch_phone_link_failed">آپ کے فون سے بات نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_no_answer">آپ کے فون نے وقت پر جواب نہیں دیا۔ دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_no_app">tafs آپ کے فون پر نہیں ہے۔ اسے وہاں انسٹال کریں، پھر دوبارہ کوشش کریں۔</string>
-    <string name="watch_phone_not_near_call">آپ کا فون قریب نہیں ہے، اس لیے آپ ابھی %1$s سے بات نہیں کر سکتے۔</string>
+    <string name="watch_phone_not_near_call">آپ کا فون قریب نہیں ہے، اس لیے ابھی %1$s سے بات نہیں ہو سکتی۔</string>
     <string name="watch_phone_not_reachable">آپ کا فون پہنچ میں نہیں۔ اسے قریب لائیں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_phone_update_app">اپنے فون پر tafs اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_pin_hint">کسی taf کو یہاں رکھنے کے لیے اس کے صفحے پر “پن کریں” پر ٹیپ کریں۔</string>
@@ -3503,7 +3503,7 @@
     <string name="watch_unpin_hint">ان پن کرنے کے لیے اس کا صفحہ کھولیں۔</string>
     <string name="watch_update_phone">اپنے فون پر tafs اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="watch_view_on_phone">فون پر دیکھیں</string>
-    <string name="watch_view_only_phone">یہ فون صرف دیکھ سکتا ہے، اس لیے آپ گھڑی سے پوچھ نہیں سکتے۔ ایسے فون پر سائن اِن کریں جو منظور کر سکتا ہو۔</string>
+    <string name="watch_view_only_phone">یہ فون صرف دیکھ سکتا ہے، اس لیے گھڑی سے پوچھا نہیں جا سکتا۔ ایسے فون پر سائن اِن کریں جو منظور کر سکتا ہو۔</string>
     <string name="watch_voice_text_only">Coach کو آپ کے الفاظ متن کے طور پر ملتے ہیں، آپ کی آواز کبھی نہیں۔</string>
     <string name="watch_waiting_for_phone">آپ کے فون کا انتظار…</string>
     <string name="watch_what_it_does">یہ کیا کرتا ہے</string>

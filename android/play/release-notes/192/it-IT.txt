@@ -1,0 +1,4 @@
+Novità:
+• Quando un taf ferma un passaggio per la tua risposta, la notifica fa il conto alla rovescia fino all'ora limite, anche sulla schermata di blocco, dove mostra sempre solo «Un taf ti aspetta».
+• Nell'approvazione di configurazione di Coach, uno strumento sconosciuto a KIFF che la sua app segna in sola lettura mostra le scelte, tra cui «Legge soltanto», senza toccarlo.
+• Per un amministratore, «Scarica i miei dati» ora include i dati dell'account su KIFF, senza passare da kiff.dev.

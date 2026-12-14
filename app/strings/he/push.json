@@ -2,7 +2,7 @@
   "push.add_pack": "הוספת חבילה",
   "push.channel.briefs": "סיכומים",
   "push.channel.briefs_description": "הסיכום שלך בשעות שנקבעו.",
-  "push.channel.holds_description": "קריאה מוחזקת עד שתשיב. שום דבר לא נשלח עד שתאשר.",
+  "push.channel.holds_description": "קריאה מוחזקת עד לתשובה שלך. שום דבר לא נשלח עד לאישור שלך.",
   "push.channel.other": "התראות אחרות",
   "push.channel.other_description": "בקשות למשימות והתשובות להן, בלי צליל.",
   "push.channel.urgent_description": "מה שלא יכול לחכות לסיכום הבא שלך, עם צליל.",
