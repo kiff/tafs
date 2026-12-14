@@ -1542,14 +1542,71 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s3.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: false };
     expect((await w.report({ result: "connected" }, windowSig)).body).toMatchObject({ code: "window_required" });
 
-    const s2 = services();
-    s2.grants = [asking()];
-    w = await asked(s2, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
-    const r = await w.report({ result: "failed", why: "the approval window had closed" });
-    expect(r.body).toMatchObject({ outcome: "answered" });
-    const answer = (r.body as { answer: string }).answer;
-    expect(answer).toMatch(/^failed: Stripe's Setup reads weren't approved again \(the approval window had closed\); not refused/);
-    expect(answer).not.toMatch(/approved"|refused by|declined/);
+    // The failures, each in the words that stay true for it; none says "Not connected", which is false.
+    const failing = async (now: ReturnType<typeof grant>[], report: Record<string, unknown>, headers: Record<string, string> = {}) => {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.grants = now;
+      const r = await wx.report(report, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig", ...headers });
+      expect(r.body).toMatchObject({ outcome: "answered" });
+      const b = r.body as { answer: string; note: string };
+      expect(b.answer).toMatch(/^failed: /);
+      expect(b.note).not.toMatch(/Not connected/);
+      return b;
+    };
+    // planque still waits on this re-ask (KIFF refused it, and the re-ask waits): the request is kept, approve again.
+    const kiffSaid = "KIFF didn't set Setup's reads up again: the Card isn't ready.";
+    let b = await failing([asking()], { result: "failed", why: kiffSaid });
+    expect(b.note).toBe("Stripe is connected: the reads Coach makes while it sets up weren't approved again: KIFF didn't set Setup's reads up again: the Card isn't ready. Nothing was approved. The request is kept: approve again when you're ready.");
+    expect(b.answer).toMatch(/the request is kept: show the approval again$/);
+    b = await failing([asking()], { result: "connected" });
+    expect(b.note).toBe("Stripe is connected: the reads Coach makes while it sets up weren't approved again. Nothing was approved. The request is kept: approve again when you're ready.");
+    b = await failing([asking()], { result: "failed", why: "  " });
+    expect(b.note).toBe(approvalWords("en").reaskNotApproved("Stripe"));
+    // In the approving phone's language.
+    b = await failing([asking()], { result: "failed", why: "KIFF a refusé." }, { "accept-language": "fr-FR" });
+    expect(b.note).toBe("Stripe est connecté\u00a0: les lectures que Coach fait pendant la configuration n'ont pas été approuvées à nouveau\u00a0: KIFF a refusé. Rien n'a été approuvé. La demande est conservée\u00a0: approuvez à nouveau quand vous êtes prêt.");
+    // planque waits on a newer re-ask: what was approved changed since it was shown, so read it again, never "approve again".
+    const newer = grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-2" } });
+    b = await failing([newer], { result: "failed", why: kiffSaid });
+    expect(b.note).toBe(WORDS.outOfDate);
+    expect(b.answer).toMatch(/asked again since this was shown/);
+    // The connection isn't connected any more, or is gone: the re-ask ended with it, and nothing says the request is kept.
+    for (const now of [[grant({ status: "needs_reconnect" })], []]) {
+      b = await failing(now, { result: "failed", why: kiffSaid });
+      expect(b.note).toBe("Coach's reads of Stripe couldn't be set up");
+      expect(b.note + b.answer).not.toMatch(/kept|approve again/i);
+    }
+  });
+
+  // Built from words each language already says: step_reads_why's subject, then the apps' own
+  // approval.nothing_approved_request_kept_approve (pt-BR's apps read pt's); only "weren't approved again" is new.
+  it("Setup's reads not approved again: each language's line opens as its step_reads_why and ends as its apps' kept line", () => {
+    const keptOf = (lang: string) => {
+      const file = (l: string) => new URL(`../../app/strings/${l}/approval.json`, import.meta.url);
+      const own = JSON.parse(readFileSync(file(lang), "utf8")) as Record<string, string>;
+      return own["approval.nothing_approved_request_kept_approve"] ?? (JSON.parse(readFileSync(file("pt"), "utf8")) as Record<string, string>)["approval.nothing_approved_request_kept_approve"];
+    };
+    const langs = ["en", "ar", "bg", "cs", "de", "es", "et", "fr", "he", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "pt-BR", "ro", "sk", "sl", "th", "tr", "ur", "vi", "zh-Hant"] as const;
+    for (const lang of langs) {
+      const w = wordsIn(lang);
+      for (const vendor of ["Stripe", ""]) {
+        // The subject and the mark after it: step_reads_why up to its first separator (a colon, or Korean's full stop).
+        // French takes the apps' no-break space before its colon, as their kept line does.
+        const plain = (x: string) => x.replace(/\u00a0/g, " ");
+        const subject = w.step_reads_why(vendor).match(/^.*?(?: ?[:：]|\. )/u)![0];
+        for (const said of [w.reask_not_approved(vendor, "XYZ"), w.reask_not_approved(vendor)]) {
+          expect(plain(said).startsWith(subject), `${lang} "${vendor}": ${said}`).toBe(true);
+          expect(said.endsWith(keptOf(lang)), `${lang} "${vendor}": ${said}`).toBe(true);
+          expect(said, lang).not.toMatch(/undefined|\$\{/);
+        }
+        expect(w.reask_not_approved(vendor, "XYZ")).toContain("XYZ");
+        expect(w.reask_not_approved(vendor)).not.toContain("XYZ");
+      }
+    }
+    // A partial language reads it in English, as it reads step_reads_why.
+    expect(wordsIn("az").reask_not_approved("Stripe")).toBe(en.reask_not_approved("Stripe"));
   });
 
   // A taf moved to a new connection of an app (the phone's retest, 18 Nov): its kept tools held only the old

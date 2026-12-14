@@ -971,6 +971,10 @@ export function approvalWords(lang: Lang = "en") {
     confirmFirst: w.approval_confirm_first,
     notConnected: (vendor: string) => w.approval_not_connected(vendor),
     failed: (why?: string) => w.approval_failed(why ?? w.approval_failed_default),
+    // Setup's reads asked again and not approved while planque still waits on that re-ask: never
+    // "Not connected", which is false here. The phone's why goes in without its own end mark, which the line gives.
+    reaskNotApproved: (vendor: string, why?: string) => w.reask_not_approved(vendor, why?.replace(/[\s.。!?！？۔]+$/u, "") || undefined),
+    readsNotSetUp: (vendor: string) => w.step_reads_not_set_up(vendor),
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
     // The fingerprint prompt says what the card said: the taf's name, never a door it may not have (a chat-only taf).
@@ -2103,15 +2107,30 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     await ctx.store.remove(`${key}#taken`);
     throw new ApprovalError(409, W.confirmFirst, "sign_in_not_confirmed");
   }
-  // Setup's reads asked again: approved only once planque no longer waits on that re-ask (it clears it when KIFF has
-  // re-issued Setup's read Card). Still waiting, nothing was approved and nothing refused: the person approves it again.
+  // Setup's reads asked again: approved only once planque no longer waits on any re-ask (it clears it when KIFF has
+  // re-issued Setup's read Card). The person reads which, in their words:
+  //   - planque still waits on this very re-ask (KIFF refused, 502, and the re-ask waits): nothing was approved and the
+  //     request is kept, so they approve it again (reask_not_approved);
+  //   - planque waits on a newer re-ask (a new one replaces it): what they approved changed since it was shown, so they
+  //     read it again (approval_out_of_date), never "approve again", which would fail the same way;
+  //   - the connection isn't connected any more, or is gone: the re-ask ended with it, so Coach's reads of the app
+  //     couldn't be set up (step_reads_not_set_up), never "the request is kept".
+  // A window closed by then never reaches here: checkSigned refuses it first with KIFF's closed-window words.
   if (pending.reask) {
-    if (grant?.status === "connected" && grant.setup_reads_ask?.digest !== pending.reask) {
+    const asked = grant?.status === "connected" ? grant.setup_reads_ask : undefined;
+    if (grant?.status === "connected" && !asked) {
       await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
       return { answer: "approved", ...connectionOf(grant) };
     }
-    const why = report.result === "failed" && report.why ? report.why : "Setup's reads asked again still wait for the owner's approval";
-    return { answer: `failed: ${pending.vendor}'s Setup reads weren't approved again (${why}); not refused: show the approval again`, note: W.failed(report.why) };
+    const vendor = pending.vendor;
+    if (asked && asked.digest !== pending.reask) {
+      return { answer: `failed: ${vendor}'s Setup reads were asked again since this was shown; nothing was approved: show the new approval, read again`, note: W.outOfDate };
+    }
+    if (asked) {
+      const why = report.result === "failed" && report.why ? report.why : undefined;
+      return { answer: `failed: ${vendor} is connected; its Setup reads asked again weren't approved again${why ? ` (${why})` : ""}; the request is kept: show the approval again`, note: W.reaskNotApproved(vendor, why) };
+    }
+    return { answer: `failed: ${vendor}'s Setup reads asked again ended: the connection is ${grant ? grant.status : "gone"}; nothing was approved`, note: W.readsNotSetUp(vendor) };
   }
   if (grant && (grant.status === "connected" || grant.status === "listed")) {
     await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);

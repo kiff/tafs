@@ -89,6 +89,7 @@ export const lv: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach lasījumus no ${vendor} nevarēja iestatīt` : "Coach lasījumus no lietotnes nevarēja iestatīt",
   step_reads_why: (vendor: string) => vendor ? `${vendor} ir pievienots: neatļauti bija tikai lasījumi, ko Coach veic iestatīšanas laikā.` : "Lietotne ir pievienota: neatļauti bija tikai lasījumi, ko Coach veic iestatīšanas laikā.",
   step_reads_next: (vendor: string) => vendor ? `Tālāk: palūdz Coach turpināt, vispirms nelasot ${vendor}.` : "Tālāk: palūdz Coach turpināt, vispirms nelasot lietotni.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} ir pievienots` : "Lietotne ir pievienota"}: lasījumi, ko Coach veic iestatīšanas laikā, netika apstiprināti atkārtoti${why ? `: ${why}` : ""}. Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "iet" : "iet"} līdzi.`,
   removal_stays: (app: string, tafs: string[]) => `${app} paliek: ${list(tafs)} to izmanto.`,
   doing_draft: "Sagatavoju Card…",

@@ -89,6 +89,7 @@ export const id: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Pembacaan Coach dari ${vendor} tidak bisa diatur` : "Pembacaan Coach dari aplikasi tidak bisa diatur",
   step_reads_why: (vendor: string) => vendor ? `${vendor} terhubung: hanya pembacaan yang dilakukan Coach saat mengatur yang tidak diizinkan.` : "Aplikasi terhubung: hanya pembacaan yang dilakukan Coach saat mengatur yang tidak diizinkan.",
   step_reads_next: (vendor: string) => vendor ? `Berikutnya: minta Coach melanjutkan tanpa membaca ${vendor} dulu.` : "Berikutnya: minta Coach melanjutkan tanpa membaca aplikasi dulu.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} terhubung` : "Aplikasi terhubung"}: pembacaan yang dilakukan Coach saat mengatur tidak disetujui lagi${why ? `: ${why}` : ""}. Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.`,
   removal_goes: (apps: string[]) => `${list(apps)} ikut pergi bersamanya.`,
   removal_stays: (app: string, tafs: string[]) => `${app} tetap ada: ${list(tafs)} menggunakannya.`,
   doing_draft: "Menyusun Card…",
