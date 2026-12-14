@@ -4338,6 +4338,10 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     // The first firing goes through kiff/agents' schedule trigger, so the check reads first; nothing starts a run directly.
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
     expect(r.body.session).toEqual(expect.any(String));
+    // The run its start fired is kept by kiff/agents' id, the one KIFF's credits record names, so its pace leaves it out.
+    const first = w.agents.runs.find((x) => x.agent === NEW)!;
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(first.id);
+    expect(first.id).not.toBe(first.session);
     // Coach's "new" is kept: the first check only takes the cursor.
     w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
     const fresh = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Leads", draft_id: "drf_s2", check: { ...WORK_CHECK, first: "new" } } });
@@ -4355,6 +4359,8 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(r.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
     expect(w.agents.calls.at(-1)).toBe(`trigger ${NEW}`);
     expect(w.agents.runs.filter((x) => x.agent === NEW)).toEqual([]);
+    // A quiet start fired no run: none is kept, so its pace takes no timetable run for it.
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe("");
     // Its kept tools are what Coach's taf_dial may check against.
     expect(w.tafs.held.get(`t_acme#${NEW}`)?.tools).toEqual([WORK_TOOL]);
   });
@@ -12015,10 +12021,12 @@ describe("the first run", () => {
     w.agents.fail.set("trigger", new AgentsError(409, "the account has no plan", undefined, "no_plan"));
     expect((await k.send("GET", "/v1/home")).status).toBe(200);
     expect(triggers()).toHaveLength(1);
-    // The plan bought: the next Home read starts it.
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBeUndefined();
+    // The plan bought: the next Home read starts it, and the run it started is the one its pace leaves out.
     expect((await k.send("GET", "/v1/home")).status).toBe(200);
     expect(triggers()).toHaveLength(2);
     expect(w.agents.runs.some((run) => run.agent === NEW)).toBe(true);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(w.agents.runs.find((run) => run.agent === NEW)!.id);
     // Started once: neither Home nor the sweep starts it again.
     await k.send("GET", "/v1/home");
     expect(await sweepFirstRuns({ ...depsOf(w), coach: store })).toEqual([]);

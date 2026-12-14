@@ -343,9 +343,12 @@ since a schedule reads its work list without the model.
 1. `own`: the taf's own counted runs over the last 30 days, from KIFF's record. Credits per run are the
    median and the 90th percentile of the runs that used credits. Runs a month are the count over the
    days the record covers × 30 / those days, once at least 7 days of history cover it: the pace. A
-   taf's first run is its schedule fired once at its start, on top of its timetable, so the pace leaves
-   out the earliest run when it ended within 15 minutes of the taf's start (or is the oldest run a read
-   reached), never one at the edge of the 30 days; it would make a weekly taf read as running twice a week.
+   taf's first run is its schedule fired once at its start (or once the account has a plan, when it was
+   owed), on top of its timetable, so the pace leaves it out; counted, a weekly taf would read as running
+   twice a week. The taf keeps that run's id (`firstRun`: kiff/agents' run id, the one KIFF's record names,
+   or empty when that firing started no run), and exactly that run is left out, whenever it ended. A taf
+   from before it was kept has its earliest run left out when it ended within 15 minutes of its start (or
+   is the oldest run a read reached), never one at the edge of the 30 days.
 2. `trial`: a new version's trial runs, which KIFF doesn't count. KIFF's record gives each the credits
    it would have used. Credits per run only: runs a month still come from the taf's own runs. KIFF's
    record doesn't name the version a trial ran, so every trial run in the 30 days counts.

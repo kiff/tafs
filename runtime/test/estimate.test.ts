@@ -495,6 +495,17 @@ describe("the week-one note, on the taf's conversation read", () => {
     return { status: r.status, notes: (r.body.messages as Array<{ text: string; note?: boolean }>).filter((m) => m.note).map((m) => m.text) };
   };
 
+  // Cases batch 39: the run its start fired is on top of its timetable. Kept by id (POST /v1/tafs), it's left out of the
+  // month at this pace, however long after the start it ended, and still counted in the first week's credits.
+  it("leaves the run its start fired, by its kept id, out of the month, and counts its credits", async () => {
+    const w = world(kiff({ runs: firstWeek(), manage: true }), START);
+    const key = `t_acme#${REFUNDS}`;
+    w.tafs.held.set(key, { ...w.tafs.held.get(key)!, firstRun: "r1" });
+    w.deps.now = () => new Date("2026-11-19T10:00:00Z");
+    expect(await read(w.deps)).toEqual({ status: 200, notes: ["Refunds used 120 credits in its first week, so about 340 a month at this pace."] });
+    expect(w.tafs.held.get(key)!.weekOne).toMatchObject({ credits: 120, month: 340 });
+  });
+
   it("is posted once, on the first read 7 days after the taf started, from its first week's counted credits in KIFF", async () => {
     const seen: KIFFOpts["seen"] = [];
     const w = world(kiff({ runs: firstWeek(), manage: true, seen }), START);

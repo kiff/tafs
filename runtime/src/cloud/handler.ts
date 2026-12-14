@@ -661,6 +661,12 @@ export interface Taf {
   respondWithin?: number;
   /** What its first week used, once its week-one note is posted in its chat (estimate.ts): posted once, so kept here. */
   weekOne?: WeekOne;
+  /**
+   * The run its start fired (its first run, or the one owed until the account had a plan), by kiff/agents' id, which is
+   * the run KIFF's credits record names: its pace leaves it out (estimate.ts afterOpening). Empty when that firing started
+   * no run. Absent on a taf from before it was kept, whose pace goes by the time its first run ended.
+   */
+  firstRun?: string;
   /** Its labels, by id (labels.ts): chips to filter the list by, set by Coach. They change nothing it may do. */
   labels?: string[];
   /** The mission it works in, by id (missions.ts): one at most, set by Coach. It changes nothing it may do. */
@@ -2496,6 +2502,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     }
     throw new HTTPError(502, `${name} is started, but its first ${workCheck ? "check" : "run"} didn't start (${(err as Error).message}). Run it now from the app`);
   }
+  // A firing held back (no run, its key not stored yet, a check that couldn't read) leaves the pace's fallback: a later
+  // firing isn't its start's. A quiet one keeps none, so no timetable run is taken for it.
+  if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(me.tenantID, tafID, fired, deps);
   // A first check that couldn't read the app (not a key still being stored) never leaves the taf waiting for its
   // owner to write: its schedule stays, as plain timing without the check, and the answer says so in plain words.
   // 14 Nov: a Gmail taf's check named a list its read doesn't have, and it would never have run on its own.
@@ -2590,6 +2599,7 @@ export async function settleFirstRuns(tenant: string, deps: Deps): Promise<strin
     try {
       await requireUnattended(deps, tenant, id);
       const fired = await fireNow(tenant, id, deps);
+      if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(tenant, id, fired, deps);
       if ("session" in fired) started.push(id);
       // Done only when a run started, its check ran and found nothing, or a run is already going. kiff/agents answers a
       // firing it held back as an outcome, not an error: skipped for credits, while halted or switching versions. Owed.
@@ -2622,7 +2632,7 @@ export async function sweepFirstRuns(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /** What firing a schedule by hand came to: the run it started, or kiff/agents' outcome, with the read's reason when it failed. */
-type Fired_ = { session: string } | { outcome: string; reason?: string; keyNotStored?: boolean };
+type Fired_ = { session: string; run?: string } | { outcome: string; reason?: string; keyNotStored?: boolean };
 
 /**
  * A check that couldn't read because the taf's key isn't in the secrets store yet: the hand-over has just claimed it.
@@ -2665,8 +2675,18 @@ async function fireNow(tenant: string, id: string, deps: Deps): Promise<Fired_> 
     if (err instanceof AgentsError && err.status === 409 && err.code === "failed_check") return { outcome: "failed_check", reason: oneLine(err.message, 500), ...(KEY_NOT_STORED.test(err.message) ? { keyNotStored: true } : {}) };
     throw err;
   }
-  if (r?.session) return { session: r.session };
+  if (r?.session) return { session: r.session, ...(typeof r.id === "string" && r.id ? { run: r.id } : {}) };
   return { outcome: typeof r?.outcome === "string" && r.outcome ? r.outcome : "quiet" };
+}
+
+/**
+ * Keeps on the taf the run its start fired (`firstRun`), or none when that firing started no run, so its pace leaves
+ * out exactly that run. Best effort: a taf that can't be written keeps the pace's fallback, by time.
+ */
+async function keepFirstRun(tenant: string, id: string, fired: Fired_, deps: Deps): Promise<void> {
+  const run = "session" in fired ? fired.run ?? "" : "";
+  await changeTaf(tenant, id, (cur) => ({ ...cur, firstRun: run }), deps)
+    .catch((err) => console.error(`first run kept ${id}: ${errorKind(err)}`));
 }
 
 /**
@@ -13275,7 +13295,8 @@ type KIFFRunLike = Awaited<ReturnType<typeof readCreditRuns>>["items"][number];
 function ownOf(items: CreditRun[], taf: Taf, now: Date, from?: number): Own {
   const cutoff = now.getTime() - WINDOW_DAYS * 86_400_000;
   const start = from ?? Math.max(cutoff, Date.parse(taf.created) || cutoff);
-  return { runs: samplesFromKIFF(items.filter((r) => Date.parse(r.ended) >= cutoff)), from: new Date(start).toISOString() };
+  return { runs: samplesFromKIFF(items.filter((r) => Date.parse(r.ended) >= cutoff)), from: new Date(start).toISOString(),
+    ...(taf.firstRun !== undefined ? { opening: taf.firstRun } : {}) };
 }
 
 /** The account's plan as its last balance read gave it, kept for Coach's tool. A store that can't keep it keeps nothing. */
@@ -15670,7 +15691,7 @@ async function weekOneOnRead(token: string, tenant: string, taf: Taf, deps: Deps
   const week = own.runs.filter((r) => { const t = Date.parse(r.at); return t >= start && t < start + WEEK_MS; });
   const read = await deps.tafs.get(tenant, taf.id);
   if (!read || read.removing || read.weekOne) return read?.weekOne;
-  const weekOne = weekOneOf(week, now, start);
+  const weekOne = weekOneOf(week, now, start, own.opening);
   if (!(await deps.tafs.putIf(tenant, { ...read, weekOne }, read))) return undefined;
   await tellChange(tenant, "taf", taf.id, deps);
   return weekOne;

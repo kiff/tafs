@@ -38,3 +38,31 @@ describe("a taf's pace leaves out the run fired at its start", () => {
     expect(w1.month).toBe(170);
   });
 });
+
+describe("a taf that keeps the run its start fired leaves out exactly that one", () => {
+  const now = new Date(START + 7 * DAY + H);
+
+  it("leaves it out by id, however long it ran", () => {
+    // Its first run handed the whole open queue and ended two hours after its start: past the time rule's 15 minutes.
+    const runs = [{ at: at(2 * H), credits: 40, run: "run-first" }, { at: at(4 * DAY + 10 * 60_000), credits: 40, run: "run-sun" }];
+    expect(estimate({ own: { runs, from: at(0), opening: "run-first" }, now }).runs_a_month).toEqual({ low: 4, high: 4 });
+    expect(estimate({ own: { runs, from: at(0) }, now }).runs_a_month).toEqual({ low: 9, high: 9 });
+    expect(weekOneOf(runs, now, START, "run-first")).toMatchObject({ credits: 80, month: 170 });
+  });
+
+  // qa-review's case: a quiet start (its check found nothing), then the 09:00 timetable ten minutes later. The time rule
+  // alone would take that run for the start's; a taf that kept "none" counts it.
+  it("counts every run when its start fired none, a timetable run ten minutes after it too", () => {
+    const runs = Array.from({ length: 7 }, (_, d) => ({ at: at(d * DAY + 10 * 60_000), credits: 10, run: `run-${d}` }));
+    const later = new Date(START + 7 * DAY + 5 * 60_000);
+    expect(estimate({ own: { runs, from: at(0), opening: "" }, now: later }).runs_a_month).toEqual({ low: 30, high: 30 });
+    expect(estimate({ own: { runs, from: at(0) }, now: later }).runs_a_month).toEqual({ low: 26, high: 26 });
+    expect(weekOneOf(runs, later, START, "")).toMatchObject({ credits: 70, month: 300 });
+  });
+
+  it("leaves out the start's run on a taf old enough that its window is the last 30 days, if it's still in it", () => {
+    const old = new Date(START + 29 * DAY);
+    const runs = [{ at: at(5 * 60_000), credits: 40, run: "run-first" }, ...[4, 11, 18, 25].map((d) => ({ at: at(d * DAY), credits: 40, run: `run-${d}` }))];
+    expect(estimate({ own: { runs, from: at(0), opening: "run-first" }, now: old }).runs_a_month).toEqual({ low: 4, high: 4 });
+  });
+});
