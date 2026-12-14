@@ -65,7 +65,8 @@ fun ToolKindsSection(
           val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
-              .then(if (opens) Modifier.tapping { open = ArrayList(if (row.action in open) open - row.action else open + row.action) } else Modifier)
+              // A tap opens this row alone, as before; a row that started open closes when another opens.
+              .then(if (opens) Modifier.tapping { open = ArrayList(if (row.action in open) open - row.action else listOf(row.action)) } else Modifier)
               .testTag("kinds.row." + row.action),
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
