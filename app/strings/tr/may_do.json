@@ -44,7 +44,7 @@
   "may_do.kind.unknown_why_write": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar.",
   "may_do.kind.you_changed": "siz değiştirdiniz",
   "may_do.kind.you_said_reads": "yalnızca okuduğunu belirttiniz",
-  "may_do.kind.you_say_reads": "KIFF {tool} aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz, bu yüzden bu Card'ın sınırları içinde size sormadan çalışır. Bir tutar belirten çağrı yine size sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.",
+  "may_do.kind.you_say_reads": "KIFF {tool} aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz. KIFF bunu doğrulayamaz, bu yüzden çağrıları yine geri alınamaz çağrılar sayılır: bu Card {tool} aracını açıp çağrılarını saymadıkça, her çağrı önce size sorar ya da reddedilir. Açıp sayıyorsa, çağrılar o sayı içinde çalışır. Bir tutar belirten çağrı size her zaman sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.",
   "may_do.one_approval": "Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach'a kendi sözlerinizle söyleyin.",
   "may_do.unclear_step": "Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz."
 }

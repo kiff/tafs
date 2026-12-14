@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF не знае што прави оваа алатка, па секој пат те прашува.</string>
     <string name="may_do_kind_you_changed">ти го промени</string>
     <string name="may_do_kind_you_said_reads">рече дека само чита</string>
-    <string name="may_do_kind_you_say_reads">KIFF не ја познава %1$s. Велиш дека само чита, па ќе работи без да те праша, во рамките на лимитите на овој Card. Барање што наведува износ и понатаму те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша.</string>
+    <string name="may_do_kind_you_say_reads">KIFF не ја познава %1$s. Велиш дека само чита. KIFF не може да го провери тоа, па нејзините барања и понатаму се сметаат за такви што не може да се вратат: секое прво те прашува или се одбива, освен ако овој Card ја отвора %1$s и ги брои нејзините барања; тогаш работат во рамките на тој број. Барање што наведува износ секогаш те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша.</string>
     <string name="may_do_one_approval">Едно одобрување. За да смениш што смее да прави, кажи му на Coach со свои зборови, во секое време.</string>
     <string name="may_do_unclear_step">Ако не може да утврди што би направил некој чекор, не го прави без тебе.</string>
     <string name="mission_log">Дневник</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">За да прашуваш со глас, дозволи му на tafs микрофон на овој часовник.</string>
     <string name="watch_more_on_phone">Остатокот е на твојот телефон.</string>
     <string name="watch_needs_lock">За да испраќаш, одбиеш или запреш од овој часовник, постави заклучување на екранот на него и отклучи го.</string>
+    <string name="watch_needs_phone_tafs">tafs на овој часовник има потреба од tafs на твојот телефон.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s те чека</item>
         <item quantity="other">%1$s те чекаат</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Продолжи на твојот телефон</string>
     <string name="watch_retry">Обиди се повторно</string>
     <string name="watch_review">Провери пред испраќање</string>
+    <string name="watch_sample_tag">Пример</string>
     <string name="watch_seconds_left">Уште %1$s с</string>
     <string name="watch_sending">Се испраќа…</string>
     <string name="watch_sent">Испратено</string>

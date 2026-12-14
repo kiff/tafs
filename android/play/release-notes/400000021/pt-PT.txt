@@ -1,0 +1,3 @@
+Novidades:
+• Enquanto o telemóvel mostra o exemplo, o relógio mostra os mesmos tafs de exemplo, marcados como “Exemplo”. Uma ação pede-lhe que inicie sessão no telemóvel, e nada é enviado.
+• Sem telemóvel por perto, o primeiro ecrã diz “O tafs neste relógio precisa da app tafs no telemóvel.” Sem tafs no telemóvel, “Abrir no telemóvel” abre a página do Play.

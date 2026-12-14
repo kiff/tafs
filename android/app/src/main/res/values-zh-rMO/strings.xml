@@ -1833,7 +1833,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。</string>
     <string name="may_do_kind_you_changed">由您變更</string>
     <string name="may_do_kind_you_said_reads">您表示只會讀取</string>
-    <string name="may_do_kind_you_say_reads">KIFF 不認識 %1$s。您表示它只會讀取，所以它會在這張 Card 的上限內執行，不再詢問您。指明金額的呼叫仍會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。</string>
+    <string name="may_do_kind_you_say_reads">KIFF 不認識 %1$s。您表示它只會讀取。KIFF 無法確認這一點，所以它的呼叫仍算作無法復原的呼叫：除非這張 Card 開啟 %1$s 並計算其呼叫次數，否則每次呼叫都會先詢問您，或遭到拒絕；開啟並計數時，則在該次數內執行。指明金額的呼叫一律會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。</string>
     <string name="may_do_one_approval">只需核准一次。想更改它能做的事，隨時用您自己的話告訴 Coach。</string>
     <string name="may_do_unclear_step">如果無法判斷某個步驟會做什麼，沒有您就不會進行。</string>
     <string name="mission_log">日誌</string>
@@ -3326,6 +3326,7 @@
     <string name="watch_mic_needed">若要用語音詢問，請在這支手錶上允許 tafs 使用麥克風。</string>
     <string name="watch_more_on_phone">其餘內容在您的手機上。</string>
     <string name="watch_needs_lock">若要從這支手錶傳送、拒絕或凍結，請先設定螢幕鎖定並解鎖。</string>
+    <string name="watch_needs_phone_tafs">這支手錶上的 tafs 需要您手機上的 tafs。</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s 項需要您</item>
     </plurals>
@@ -3371,6 +3372,7 @@
     <string name="watch_resume_on_phone">在手機上繼續</string>
     <string name="watch_retry">重試</string>
     <string name="watch_review">傳送前請先檢查</string>
+    <string name="watch_sample_tag">範例</string>
     <string name="watch_seconds_left">剩下 %1$s 秒</string>
     <string name="watch_sending">傳送中…</string>
     <string name="watch_sent">已傳送</string>

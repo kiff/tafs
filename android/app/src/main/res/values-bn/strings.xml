@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে।</string>
     <string name="may_do_kind_you_changed">আপনি বদলেছেন</string>
     <string name="may_do_kind_you_said_reads">আপনি বলেছেন শুধু পড়ে</string>
-    <string name="may_do_kind_you_say_reads">KIFF %1$s চেনে না। আপনি বলছেন এটি শুধু পড়ে, তাই এটি এই Card-এর সীমার মধ্যে আপনাকে জিজ্ঞেস না করেই চলবে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি তবুও আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।</string>
+    <string name="may_do_kind_you_say_reads">KIFF %1$s চেনে না। আপনি বলছেন এটি শুধু পড়ে। KIFF এটি যাচাই করতে পারে না, তাই এর কলগুলো এখনও এমন কল হিসেবে গণ্য হয় যা ফেরানো যায় না: এই Card যদি %1$s না খোলে বা এর কলগুলো না গোনে, তাহলে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে বা প্রত্যাখ্যাত হয়। খুললে ও গুনলে, কলগুলো সেই সংখ্যার মধ্যে চলে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি সবসময় আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।</string>
     <string name="may_do_one_approval">একবারের অনুমোদন। এটি কী করতে পারে তা বদলাতে, যেকোনো সময় নিজের ভাষায় Coach-কে বলুন।</string>
     <string name="may_do_unclear_step">কোনো ধাপ কী করবে তা বুঝতে না পারলে, আপনাকে ছাড়া সেটি করে না।</string>
     <string name="mission_log">লগ</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">কণ্ঠ দিয়ে জিজ্ঞেস করতে এই ঘড়িতে tafs-কে মাইক্রোফোনের অনুমতি দিন।</string>
     <string name="watch_more_on_phone">বাকিটা আপনার ফোনে।</string>
     <string name="watch_needs_lock">এই ঘড়ি থেকে পাঠাতে, প্রত্যাখ্যান করতে বা থামাতে এতে একটি স্ক্রিন লক সেট করুন এবং আনলক করুন।</string>
+    <string name="watch_needs_phone_tafs">এই ঘড়ির tafs-এর জন্য আপনার ফোনে tafs লাগবে।</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$sটির আপনাকে দরকার</item>
         <item quantity="other">%1$sটির আপনাকে দরকার</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">আপনার ফোনে আবার চালু করুন</string>
     <string name="watch_retry">আবার চেষ্টা করুন</string>
     <string name="watch_review">পাঠানোর আগে দেখে নিন</string>
+    <string name="watch_sample_tag">নমুনা</string>
     <string name="watch_seconds_left">%1$s সে বাকি</string>
     <string name="watch_sending">পাঠানো হচ্ছে…</string>
     <string name="watch_sent">পাঠানো হয়েছে</string>

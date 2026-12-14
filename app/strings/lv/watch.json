@@ -55,6 +55,7 @@
   "watch.mic_needed": "Lai jautātu balsī, atļauj tafs izmantot mikrofonu šajā pulkstenī.",
   "watch.more_on_phone": "Pārējais ir tavā tālrunī.",
   "watch.needs_lock": "Lai sūtītu, atteiktu vai apturētu no šī pulksteņa, iestati tam ekrāna bloķēšanu un atbloķē to.",
+  "watch.needs_phone_tafs": "Lai tafs darbotos šajā pulkstenī, tavā tālrunī ir vajadzīga tafs.",
   "watch.needs_you_count": {
     "zero": "{count} gaida tevi",
     "one": "{count} gaida tevi",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "Turpini tālrunī",
   "watch.retry": "Mēģināt vēlreiz",
   "watch.review": "Pārbaudīt pirms sūtīšanas",
+  "watch.sample_tag": "Paraugs",
   "watch.seconds_left": "Atlikušas {seconds} s",
   "watch.sending": "Sūta…",
   "watch.sent": "Nosūtīts",

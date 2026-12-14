@@ -182,6 +182,7 @@ class WatchActivity : ComponentActivity() {
       WatchTheme {
         val shown by model.shown.collectAsState()
         val outcome by model.outcome.collectAsState()
+        val sampleNow by model.sample.collectAsState()
         val confirmingHaltAll by model.confirmingHaltAll.collectAsState()
         val voice by model.voice.collectAsState()
         val result by model.result.collectAsState()
@@ -236,6 +237,8 @@ class WatchActivity : ComponentActivity() {
         }
         val actions = Actions(
           openOnPhone = ::openOnPhone,
+          openStoreOnPhone = ::openStoreOnPhone,
+          sample = sampleNow,
           tryAgain = { lifecycleScope.launch { model.refresh() } },
           refuse = { hold -> lifecycleScope.launch { model.refuse(hold) } },
           halt = { taf -> lifecycleScope.launch { model.halt(taf) } },
@@ -466,6 +469,17 @@ class WatchActivity : ComponentActivity() {
    */
   private val opened = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
 
+  /** tafs's Play page, opened on the phone: for a phone without tafs (docs/watch-wear.md). Fixed here, never from a reply. */
+  private fun openStoreOnPhone() {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_PAGE)).addCategory(Intent.CATEGORY_BROWSABLE)
+    val started = runCatching { RemoteActivityHelper(this).startRemoteActivity(intent) }.getOrNull()
+    if (started == null) {
+      opened.value = false
+      return
+    }
+    started.addListener({ opened.value = runCatching { started.get() }.isSuccess }, mainExecutor)
+  }
+
   private fun openOnPhone(where: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(WatchLink.OPEN_ON_PHONE + where)).addCategory(Intent.CATEGORY_BROWSABLE)
     val started = runCatching { RemoteActivityHelper(this).startRemoteActivity(intent) }.getOrNull()
@@ -477,6 +491,9 @@ class WatchActivity : ComponentActivity() {
   }
 
   companion object {
+    /** tafs's page on Play, opened on the phone when it has no tafs. */
+    const val PLAY_PAGE = "market://details?id=dev.kiff.tafs"
+
     /** The tile's "Ask tafs": open listening. */
     const val EXTRA_LISTEN = "bot.tafs.wear.LISTEN"
 
@@ -633,6 +650,10 @@ internal class Actions(
   val keepTrying: suspend () -> Unit = {},
   /** While a taf's page can't be read: read again by itself, behind its calm linking line. */
   val rereadTaf: suspend () -> Unit = {},
+  /** tafs's Play page on the phone, for a phone without tafs: a target fixed on the watch. */
+  val openStoreOnPhone: () -> Unit = {},
+  /** The phone answers from its sample: every page says so ([WatchModel.sample]). */
+  val sample: Boolean = false,
 ) {
   companion object {
     /** Nothing happens: for a screen drawn on its own (the store screenshots). */
@@ -672,7 +693,11 @@ internal fun WatchScreen(
       WatchModel.Shown.Asking -> line(Words.Watch.askingPhone)
       WatchModel.Shown.SignedOut -> line(Words.Watch.signInOnPhone)
       is WatchModel.Shown.PhoneUnreachable -> {
+        line(Words.Watch.needsPhoneTafs)
         line(shown.why.line)
+        if (shown.why == LinkFailure.NoApp) item {
+          Button(onClick = act.openStoreOnPhone, modifier = Modifier.fillMaxWidth().testTag(OPEN_STORE_ON_PHONE), colors = neutralButton()) { Text(Words.Watch.openOnPhone) }
+        }
         item { Button(onClick = act.tryAgain, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Common.tryAgain) } }
       }
       WatchModel.Shown.OpenOnPhone -> item {

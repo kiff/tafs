@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez.</string>
     <string name="may_do_kind_you_changed">lo cambiaste tú</string>
     <string name="may_do_kind_you_said_reads">dijiste que solo lee</string>
-    <string name="may_do_kind_you_say_reads">KIFF no conoce %1$s. Indicas que solo lee, así que se ejecutará sin preguntarte, dentro de los límites de esta Card. Una llamada que indique un importe te sigue preguntando. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar.</string>
+    <string name="may_do_kind_you_say_reads">KIFF no conoce %1$s. Indicas que solo lee. KIFF no puede comprobarlo, así que sus llamadas siguen contando como llamadas que no se pueden deshacer: cada una te pregunta antes o se rechaza, salvo que esta Card abra %1$s y cuente sus llamadas; entonces se ejecutan dentro de ese recuento. Una llamada que indique un importe siempre te pregunta. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar.</string>
     <string name="may_do_one_approval">Una sola aprobación. Para cambiar lo que puede hacer, díselo a Coach con tus palabras, cuando quieras.</string>
     <string name="may_do_unclear_step">Si no sabe qué haría un paso, no lo hace sin ti.</string>
     <string name="mission_log">Historial</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Para pedir con la voz, permite el micrófono a tafs en este reloj.</string>
     <string name="watch_more_on_phone">El resto está en tu teléfono.</string>
     <string name="watch_needs_lock">Para enviar, rechazar o bloquear desde este reloj, pon un bloqueo de pantalla y desbloquéalo.</string>
+    <string name="watch_needs_phone_tafs">tafs en este reloj necesita tafs en tu teléfono.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s te necesita</item>
         <item quantity="other">%1$s te necesitan</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Reanudar en tu teléfono</string>
     <string name="watch_retry">Reintentar</string>
     <string name="watch_review">Revisa antes de enviar</string>
+    <string name="watch_sample_tag">Ejemplo</string>
     <string name="watch_seconds_left">Quedan %1$s s</string>
     <string name="watch_sending">Enviando…</string>
     <string name="watch_sent">Enviado</string>

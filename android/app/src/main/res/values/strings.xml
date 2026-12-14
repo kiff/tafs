@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF doesn\'t know what this tool does, so it asks you each time.</string>
     <string name="may_do_kind_you_changed">you changed it</string>
     <string name="may_do_kind_you_said_reads">you said it only reads</string>
-    <string name="may_do_kind_you_say_reads">KIFF doesn\'t know %1$s. You\'re saying it only reads, so it will run without asking you, within this Card\'s limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you\'ll be asked again.</string>
+    <string name="may_do_kind_you_say_reads">KIFF doesn\'t know %1$s. You\'re saying it only reads. KIFF can\'t check that, so its calls still count as ones that can\'t be undone: each one asks you first, or is refused, unless this Card opens %1$s and counts its calls; then they run within that count. A call that names an amount always asks you. This is for this Card only: if the Card changes, you\'ll be asked again.</string>
     <string name="may_do_one_approval">One approval. To change what it may do, tell Coach in your own words, any time.</string>
     <string name="may_do_unclear_step">If it can\'t tell what a step would do, it doesn\'t do it without you.</string>
     <string name="mission_log">Log</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">To ask by voice, allow the microphone for tafs on this watch.</string>
     <string name="watch_more_on_phone">The rest is on your phone.</string>
     <string name="watch_needs_lock">To send, refuse or halt from this watch, set a screen lock on it and unlock it.</string>
+    <string name="watch_needs_phone_tafs">tafs on this watch needs tafs on your phone.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s needs you</item>
         <item quantity="other">%1$s need you</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Resume on your phone</string>
     <string name="watch_retry">Retry</string>
     <string name="watch_review">Check before sending</string>
+    <string name="watch_sample_tag">Sample</string>
     <string name="watch_seconds_left">%1$s s left</string>
     <string name="watch_sending">Sending…</string>
     <string name="watch_sent">Sent</string>

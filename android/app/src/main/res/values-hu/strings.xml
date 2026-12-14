@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez.</string>
     <string name="may_do_kind_you_changed">te módosítottad</string>
     <string name="may_do_kind_you_said_reads">szerinted csak olvas</string>
-    <string name="may_do_kind_you_say_reads">A KIFF nem ismeri ezt: %1$s. Azt adod meg, hogy csak olvas, így kérdezés nélkül fut, ennek a Cardnak a limitjein belül. Az összeget megnevező hívás továbbra is megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.</string>
+    <string name="may_do_kind_you_say_reads">A KIFF nem ismeri ezt: %1$s. Azt adod meg, hogy csak olvas. A KIFF ezt nem tudja ellenőrizni, ezért a hívásai továbbra is vissza nem vonhatónak számítanak: mindegyik előbb megkérdez, vagy elutasításra kerül, kivéve, ha ez a Card megnyitja, és számolja a hívásait; ekkor ezen a számon belül futnak. Az összeget megnevező hívás mindig megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez.</string>
     <string name="may_do_one_approval">Egyetlen jóváhagyás. Ha módosítanád, mit tehet, mondd el Coachnak a saját szavaiddal, bármikor.</string>
     <string name="may_do_unclear_step">Ha nem tudja megállapítani, mit tenne egy lépés, nem teszi meg nélküled.</string>
     <string name="mission_log">Napló</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">A hangalapú kérdezéshez engedélyezd a mikrofont a tafs számára ezen az órán.</string>
     <string name="watch_more_on_phone">A többi a telefonodon van.</string>
     <string name="watch_needs_lock">Ahhoz, hogy erről az óráról küldhess, elutasíthass vagy leállíthass, állíts be rajta képernyőzárat, és oldd fel.</string>
+    <string name="watch_needs_phone_tafs">Ezen az órán a tafshez tafs kell a telefonodon.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s rád vár</item>
         <item quantity="other">%1$s rád vár</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Folytatás a telefonodon</string>
     <string name="watch_retry">Újra</string>
     <string name="watch_review">Ellenőrzés küldés előtt</string>
+    <string name="watch_sample_tag">Minta</string>
     <string name="watch_seconds_left">Még %1$s mp</string>
     <string name="watch_sending">Küldés…</string>
     <string name="watch_sent">Elküldve</string>

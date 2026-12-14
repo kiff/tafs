@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй тул тухай бүр танаас асууна.</string>
     <string name="may_do_kind_you_changed">та өөрчилсөн</string>
     <string name="may_do_kind_you_said_reads">та зөвхөн уншдаг гэсэн</string>
-    <string name="may_do_kind_you_say_reads">KIFF %1$s-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байгаа тул энэ Card-ын хязгаар дотор танаас асуулгүй ажиллана. Мөнгөн дүн заасан дуудлага танаас асуусаар байна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна.</string>
+    <string name="may_do_kind_you_say_reads">KIFF %1$s-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байна. KIFF үүнийг шалгаж чадахгүй тул түүний дуудлагууд буцаах боломжгүй дуудлагад тооцогдсоор байна: энэ Card %1$s-г нээгээгүй эсвэл дуудлагыг нь тоолоогүй бол дуудлага бүр эхлээд танаас асууна эсвэл татгалзагдана. Нээж, тоолсон бол дуудлагууд тэр тоон дотор ажиллана. Мөнгөн дүн заасан дуудлага танаас үргэлж асууна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна.</string>
     <string name="may_do_one_approval">Нэг удаагийн зөвшөөрөл. Юу хийж болохыг өөрчлөхийн тулд хүссэн үедээ Coach-д өөрийн үгээр хэлээрэй.</string>
     <string name="may_do_unclear_step">Алхам юу хийхийг тодорхойлж чадахгүй бол таныг оролцуулахгүйгээр хийхгүй.</string>
     <string name="mission_log">Бүртгэл</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Дуу хоолойгоор асуухын тулд энэ цагт tafs-д микрофоныг зөвшөөрнө үү.</string>
     <string name="watch_more_on_phone">Үлдсэн нь таны утсан дээр байна.</string>
     <string name="watch_needs_lock">Энэ цагнаас илгээх, татгалзах эсвэл зогсоохын тулд түүн дээр дэлгэцийн түгжээ тохируулж, түгжээг нь тайлна уу.</string>
+    <string name="watch_needs_phone_tafs">Энэ цаган дээрх tafs-д таны утсан дээрх tafs хэрэгтэй.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s таныг хүлээж байна</item>
         <item quantity="other">%1$s таныг хүлээж байна</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Утсан дээрээ үргэлжлүүлэх</string>
     <string name="watch_retry">Дахин оролдох</string>
     <string name="watch_review">Илгээхээс өмнө шалгах</string>
+    <string name="watch_sample_tag">Жишээ</string>
     <string name="watch_seconds_left">%1$s сек үлдсэн</string>
     <string name="watch_sending">Илгээж байна…</string>
     <string name="watch_sent">Илгээсэн</string>

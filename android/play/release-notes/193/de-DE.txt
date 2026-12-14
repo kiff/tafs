@@ -1,0 +1,3 @@
+Neu:
+• Auf der Startseite hakt „tafs startklar machen“ jeden Schritt ab, sobald er erledigt ist. Wenn du dort Benachrichtigungen einschaltest, siehst du, dass es läuft, und dann „Benachrichtigungen sind an.“
+• Solange dieses Handy das Beispiel zeigt, zeigt deine Wear-OS-Uhr es auch, sobald sie ihr Update 0.4.16 hat, markiert als „Beispiel“. Von der Uhr wird nichts gesendet.

@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar.</string>
     <string name="may_do_kind_you_changed">siz değiştirdiniz</string>
     <string name="may_do_kind_you_said_reads">yalnızca okuduğunu belirttiniz</string>
-    <string name="may_do_kind_you_say_reads">KIFF %1$s aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz, bu yüzden bu Card\'ın sınırları içinde size sormadan çalışır. Bir tutar belirten çağrı yine size sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.</string>
+    <string name="may_do_kind_you_say_reads">KIFF %1$s aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz. KIFF bunu doğrulayamaz, bu yüzden çağrıları yine geri alınamaz çağrılar sayılır: bu Card %1$s aracını açıp çağrılarını saymadıkça, her çağrı önce size sorar ya da reddedilir. Açıp sayıyorsa, çağrılar o sayı içinde çalışır. Bir tutar belirten çağrı size her zaman sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur.</string>
     <string name="may_do_one_approval">Tek bir onay. Neler yapabileceğini değiştirmek için istediğiniz zaman Coach\'a kendi sözlerinizle söyleyin.</string>
     <string name="may_do_unclear_step">Bir adımın ne yapacağını anlayamazsa, onu sizsiz yapmaz.</string>
     <string name="mission_log">Geçmiş</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Sesle sormak için bu saatte tafs\'a mikrofon izni verin.</string>
     <string name="watch_more_on_phone">Gerisi telefonunuzda.</string>
     <string name="watch_needs_lock">Bu saatten göndermek, reddetmek veya dondurmak için saatte bir ekran kilidi ayarlayın ve kilidini açın.</string>
+    <string name="watch_needs_phone_tafs">Bu saatteki tafs için telefonunuzda tafs olmalı.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s tane sizi bekliyor</item>
         <item quantity="other">%1$s tane sizi bekliyor</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Telefonunuzda sürdürün</string>
     <string name="watch_retry">Tekrar dene</string>
     <string name="watch_review">Göndermeden önce kontrol edin</string>
+    <string name="watch_sample_tag">Örnek</string>
     <string name="watch_seconds_left">%1$s sn kaldı</string>
     <string name="watch_sending">Gönderiliyor…</string>
     <string name="watch_sent">Gönderildi</string>

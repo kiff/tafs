@@ -1,0 +1,3 @@
+Novidades:
+• Enquanto o celular mostra o exemplo, o relógio mostra os mesmos tafs de exemplo, marcados como “Exemplo”. Uma ação pede que você entre no celular, e nada é enviado.
+• Sem celular por perto, a primeira tela diz “O tafs neste relógio precisa do app tafs no celular.” Sem tafs no celular, “Abrir no celular” abre a página do Play.

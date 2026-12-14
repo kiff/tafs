@@ -55,6 +55,7 @@
   "watch.mic_needed": "Kad galėtumėte klausti balsu, šiame laikrodyje leiskite tafs naudoti mikrofoną.",
   "watch.more_on_phone": "Visa kita – telefone.",
   "watch.needs_lock": "Kad galėtumėte siųsti, atmesti ar sustabdyti iš šio laikrodžio, nustatykite jo ekrano užraktą ir jį atrakinkite.",
+  "watch.needs_phone_tafs": "Kad tafs veiktų šiame laikrodyje, jūsų telefone reikia tafs.",
   "watch.needs_you_count": {
     "one": "{count} laukia jūsų",
     "few": "{count} laukia jūsų",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "Tęskite telefone",
   "watch.retry": "Bandyti dar kartą",
   "watch.review": "Patikrinti prieš siunčiant",
+  "watch.sample_tag": "Pavyzdys",
   "watch.seconds_left": "Liko {seconds} s",
   "watch.sending": "Siunčiama…",
   "watch.sent": "Išsiųsta",

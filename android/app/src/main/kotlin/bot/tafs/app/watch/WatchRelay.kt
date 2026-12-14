@@ -72,6 +72,33 @@ class WatchRelay(
    * as another sign-in's. Signed out, refused, or the sign-in changed while it was read: no mark, and for a change, Open on phone
    * rather than one account's reply under another's mark.
    */
+  /**
+   * What the watch is sent: [answerMarked], or, while this phone shows the sample (docs/watch-wear.md, the sample on the watch),
+   * its five reads (Needs you, the tafs, the brief, a taf's page, Account) from the sample, each id `sample:`-prefixed
+   * ([WatchLink.SAMPLE_PREFIX]) and the answer marked as the sample with no account mark. Every other request in the sample, each
+   * act among them, is answered as signed out and nothing is done ([answer]).
+   */
+  suspend fun answerForWatch(path: String, data: ByteArray): WatchLink.Marked {
+    sampleAnswer(path, data)?.let { return it }
+    val (reply, mark) = answerMarked(path, data)
+    return WatchLink.Marked(reply, mark)
+  }
+
+  private suspend fun sampleAnswer(path: String, data: ByteArray): WatchLink.Marked? {
+    val state = model()?.state?.value?.takeIf { it.mode == Mode.sample } ?: return null
+    val request = (WatchLink.accept(path, data, now()) as? WatchLink.Accepted.Yes)?.request ?: return null
+    val reply = when (request) {
+      is WatchRequest.NeedsYou -> sampled(needsYou(state))
+      is WatchRequest.Tafs -> sampled(tafs(state))
+      is WatchRequest.Brief -> sampled(brief(state))
+      is WatchRequest.Taf -> request.tafId.takeIf(WatchLink::isSampleId)?.removePrefix(WatchLink.SAMPLE_PREFIX)
+        ?.let { tafPage(state, it) }?.let { sampled(it) } ?: WatchReply.Failed(Words.Watch.openOnPhone)
+      is WatchRequest.Account -> account(state)
+      else -> return null
+    }
+    return WatchLink.Marked(reply, null, sample = true)
+  }
+
   suspend fun answerMarked(path: String, data: ByteArray): Pair<WatchReply, String?> {
     val before = signedIn()?.watchMark()
     val reply = answer(path, data)
@@ -89,6 +116,9 @@ class WatchRelay(
       is WatchLink.Accepted.No -> return WatchReply.Refused(accepted.reason)
       is WatchLink.Accepted.Yes -> accepted.request to accepted.mark
     }
+    // A request naming the sample's ids (WatchLink.namesSample): nothing is done with it, whatever this phone shows, signed in
+    // included. A watch still drawing the sample after the phone signed in sends one with no mark; no account ever has such an id.
+    if (WatchLink.namesSample(request)) return WatchReply.SignedOut
     // Sent under a sign-in's mark (the person's words or acts, WatchLink.carriesMark): only to that same sign-in. Another's, or no
     // session at all, is answered as signed out, which makes the watch forget what it kept, and nothing is done with it.
     if (mark != null && signedIn()?.watchMark() != mark) return WatchReply.SignedOut
@@ -402,6 +432,23 @@ class WatchRelay(
   }
 
   companion object {
+    private fun sample(id: String): String = WatchLink.SAMPLE_PREFIX + id
+
+    /** The sample's answers, every id `sample:`-prefixed, so none of them names anything an account has ([WatchLink.namesSample]). */
+    internal fun sampled(reply: WatchReply.NeedsYou) = reply.copy(calls = reply.calls.map { it.copy(holdId = sample(it.holdId)) })
+
+    internal fun sampled(reply: WatchReply.Tafs) = reply.copy(tafs = reply.tafs.map { it.copy(tafId = sample(it.tafId)) })
+
+    internal fun sampled(reply: WatchReply): WatchReply = when (reply) {
+      is WatchReply.NeedsYou -> sampled(reply)
+      is WatchReply.Tafs -> sampled(reply)
+      is WatchReply.Brief -> reply.copy(decisions = reply.decisions.map { d ->
+        d.copy(id = sample(d.id), refId = d.refId.takeIf { it.isNotEmpty() }?.let(::sample) ?: "", holdId = d.holdId?.let(::sample))
+      })
+      is WatchReply.TafPage -> reply.copy(tafId = sample(reply.tafId))
+      else -> reply
+    }
+
     /** tafs cloud's code for a call refused because consent A isn't given (runtime/src/cloud/voice.ts, VoiceRefusal). */
     const val CONSENT_A = "consent_a"
 

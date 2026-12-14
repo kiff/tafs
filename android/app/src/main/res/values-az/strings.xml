@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur.</string>
     <string name="may_do_kind_you_changed">siz dəyişdiniz</string>
     <string name="may_do_kind_you_said_reads">yalnız oxuduğunu bildirdiniz</string>
-    <string name="may_do_kind_you_say_reads">KIFF %1$s alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz, buna görə o, bu Card-ın limitləri daxilində sizdən soruşmadan işləyəcək. Məbləğ göstərən çağırış yenə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq.</string>
+    <string name="may_do_kind_you_say_reads">KIFF %1$s alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz. KIFF bunu yoxlaya bilmir, ona görə də onun çağırışları yenə geri qaytarmaq olmayan çağırışlar sayılır: bu Card %1$s alətini açmırsa və ya çağırışlarını saymırsa, hər çağırış əvvəlcə sizdən soruşur və ya rədd edilir. Açıb sayırsa, çağırışlar o say daxilində işləyir. Məbləğ göstərən çağırış həmişə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq.</string>
     <string name="may_do_one_approval">Bir təsdiq. Onun nə edə biləcəyini dəyişmək üçün istənilən vaxt Coach-a öz sözlərinizlə deyin.</string>
     <string name="may_do_unclear_step">Bir addımın nə edəcəyini müəyyən edə bilmirsə, onu sizsiz etmir.</string>
     <string name="mission_log">Qeydlər</string>
@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Səslə soruşmaq üçün bu saatda tafs-a mikrofon icazəsi verin.</string>
     <string name="watch_more_on_phone">Qalanı telefonunuzdadır.</string>
     <string name="watch_needs_lock">Bu saatdan göndərmək, rədd etmək və ya dondurmaq üçün onda ekran kilidi qurun və kilidini açın.</string>
+    <string name="watch_needs_phone_tafs">Bu saatdakı tafs üçün telefonunuzda tafs olmalıdır.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s sizi gözləyir</item>
         <item quantity="other">%1$s sizi gözləyir</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Telefonunuzda davam etdirin</string>
     <string name="watch_retry">Yenidən cəhd edin</string>
     <string name="watch_review">Göndərməzdən əvvəl yoxlayın</string>
+    <string name="watch_sample_tag">Nümunə</string>
     <string name="watch_seconds_left">%1$s san qaldı</string>
     <string name="watch_sending">Göndərilir…</string>
     <string name="watch_sent">Göndərildi</string>
