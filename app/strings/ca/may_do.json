@@ -44,7 +44,7 @@
   "may_do.kind.unknown_why_write": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada.",
   "may_do.kind.you_changed": "canviat per tu",
   "may_do.kind.you_said_reads": "has dit que només llegeix",
-  "may_do.kind.you_say_reads": "KIFF no coneix {tool}. Indiques que només llegeix, així que funcionarà sense preguntar-te, dins dels límits d'aquest Card. Una crida que indiqui un import et continua preguntant. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar.",
+  "may_do.kind.you_say_reads": "KIFF no coneix {tool}. Indiques que només llegeix. KIFF no ho pot comprovar, així que les seves crides compten igualment com a crides que no es poden desfer: cadascuna et pregunta primer, o es rebutja, tret que aquest Card obri {tool} i en compti les crides; llavors funcionen dins d'aquest compte. Una crida que indiqui un import sempre et pregunta. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar.",
   "may_do.one_approval": "Una sola aprovació. Per canviar què pot fer, digues-ho a Coach amb les teves paraules, quan vulguis.",
   "may_do.unclear_step": "Si no pot saber què faria un pas, no el fa sense tu."
 }

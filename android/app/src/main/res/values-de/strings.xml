@@ -1900,7 +1900,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal.</string>
     <string name="may_do_kind_you_changed">von dir geändert</string>
     <string name="may_do_kind_you_said_reads">laut dir nur lesend</string>
-    <string name="may_do_kind_you_say_reads">KIFF kennt %1$s nicht. Du gibst an, dass es nur liest, also läuft es ohne Rückfrage, innerhalb der Limits dieser Card. Ein Aufruf, der einen Betrag nennt, fragt dich weiterhin. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt.</string>
+    <string name="may_do_kind_you_say_reads">KIFF kennt %1$s nicht. Du gibst an, dass es nur liest. KIFF kann das nicht prüfen, also gelten seine Aufrufe weiter als nicht rückgängig zu machen: Jeder fragt dich zuerst oder wird abgelehnt, außer diese Card öffnet %1$s und zählt seine Aufrufe; dann laufen sie innerhalb dieser Zahl. Ein Aufruf, der einen Betrag nennt, fragt dich immer. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt.</string>
     <string name="may_do_one_approval">Eine Zustimmung. Um zu ändern, was er tun darf, sag es Coach jederzeit in deinen eigenen Worten.</string>
     <string name="may_do_unclear_step">Wenn er nicht erkennen kann, was ein Schritt bewirken würde, tut er ihn nicht ohne dich.</string>
     <string name="mission_log">Verlauf</string>

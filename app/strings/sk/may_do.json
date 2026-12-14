@@ -45,7 +45,7 @@
   "may_do.kind.unknown_why_write": "KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta.",
   "may_do.kind.you_changed": "zmenené vami",
   "may_do.kind.you_said_reads": "podľa vás len číta",
-  "may_do.kind.you_say_reads": "KIFF nepozná {tool}. Uvádzate, že len číta, takže pobeží bez otázky na vás, v limitoch tejto Card. Volanie, ktoré uvádza sumu, sa vás stále opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova.",
+  "may_do.kind.you_say_reads": "KIFF nepozná {tool}. Uvádzate, že len číta. KIFF to nevie overiť, takže jeho volania sa naďalej počítajú medzi tie, ktoré sa nedajú vrátiť: každé sa vás najprv opýta alebo je odmietnuté, ak táto Card {tool} neotvorí alebo nepočíta jeho volania. Ak ho otvorí a počíta, bežia v rámci tohto počtu. Volanie, ktoré uvádza sumu, sa vás vždy opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova.",
   "may_do.one_approval": "Jedno schválenie. Ak chcete zmeniť, čo smie robiť, povedzte to kedykoľvek Coachovi vlastnými slovami.",
   "may_do.unclear_step": "Keď nevie rozpoznať, čo by krok urobil, neurobí ho bez vás."
 }

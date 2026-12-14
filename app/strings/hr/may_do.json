@@ -45,7 +45,7 @@
   "may_do.kind.unknown_why_write": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita.",
   "may_do.kind.you_changed": "promijenili ste vi",
   "may_do.kind.you_said_reads": "prema vama samo čita",
-  "may_do.kind.you_say_reads": "KIFF ne poznaje {tool}. Navodite da samo čita, pa će raditi bez pitanja, unutar ograničenja ovog Carda. Poziv koji navodi iznos i dalje vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati.",
+  "may_do.kind.you_say_reads": "KIFF ne poznaje {tool}. Navodite da samo čita. KIFF to ne može provjeriti, pa se njegovi pozivi i dalje računaju kao oni koji se ne mogu poništiti: svaki vas najprije pita ili se odbija, osim ako ovaj Card otvara {tool} i broji njegove pozive; tada rade unutar tog broja. Poziv koji navodi iznos uvijek vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati.",
   "may_do.one_approval": "Jedno odobrenje. Da biste promijenili što smije raditi, recite to Coachu svojim riječima, bilo kada.",
   "may_do.unclear_step": "Ako ne može utvrditi što bi neki korak učinio, ne čini ga bez vas."
 }
