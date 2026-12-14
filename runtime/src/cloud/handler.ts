@@ -13113,10 +13113,13 @@ async function creditsExport(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
 /**
  * GET /v1/usage/credits/tafs/{id}: one taf's runs in the period, newest first, a page at a time
  * (?after= with the page before's next), each in words and whether it opens its request. KIFF
- * gives the person's own runs, and everyone's on a taf they manage. 404 for a taf they can't see.
+ * gives the person's own runs, and everyone's on a taf they manage. 404 for a taf they can't see, and for
+ * Setup's own taf, whose runs are Coach's.
  */
 async function tafCredits(event: HTTPEvent, me: KIFFIdentity, id: string, deps: Deps): Promise<TafCreditsView> {
   const taf = await owned(me, id, deps);
+  // Setup's own taf has no credits page: its runs are Coach's, on Coach's line of the screen and the export.
+  if (taf.job === SETUP_JOB) throw new HTTPError(404, "no such taf");
   const token = bearer(event), q = new URLSearchParams(event.rawQueryString ?? "");
   if (!listable(await creditsRead(() => readAccess(token, deps.fetch, deps.kiffBase), langOf(event)), taf.kiffAgent)) throw new HTTPError(404, "no such taf");
   const previous = q.get("period") === "previous", after = q.get("after") ?? "";
