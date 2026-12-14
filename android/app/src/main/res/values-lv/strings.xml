@@ -1207,7 +1207,7 @@
     <string name="connect_apps_not_read">Lietotnes nevarēja nolasīt. %1$s</string>
     <string name="connect_cancel_request_button">Atcelt pieprasījumu</string>
     <string name="connect_cancel_request_title">Atcelt pieprasījumu: %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Vēl nekas nav pievienots. Kad būsi gatavs, vēlreiz pievieno %1$s no Coach vai sadaļā “Pievienot lietotnes”.</string>
+    <string name="connect_cancel_sign_in_body">Vēl nekas nav pievienots. Kad vēlies, vēlreiz pievieno %1$s no Coach vai sadaļā “Pievienot lietotnes”.</string>
     <string name="connect_cancel_sign_in_button">Atcelt pierakstīšanos</string>
     <string name="connect_cancel_sign_in_keep_waiting">Turpināt gaidīt</string>
     <string name="connect_cancel_sign_in_title">Atcelt pierakstīšanos: %1$s?</string>

@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Lietotnes nevarēja nolasīt. {why}",
   "connect.cancel_request.button": "Atcelt pieprasījumu",
   "connect.cancel_request.title": "Atcelt pieprasījumu: {vendor}?",
-  "connect.cancel_sign_in.body": "Vēl nekas nav pievienots. Kad būsi gatavs, vēlreiz pievieno {vendor} no Coach vai sadaļā “Pievienot lietotnes”.",
+  "connect.cancel_sign_in.body": "Vēl nekas nav pievienots. Kad vēlies, vēlreiz pievieno {vendor} no Coach vai sadaļā “Pievienot lietotnes”.",
   "connect.cancel_sign_in.button": "Atcelt pierakstīšanos",
   "connect.cancel_sign_in.keep_waiting": "Turpināt gaidīt",
   "connect.cancel_sign_in.title": "Atcelt pierakstīšanos: {vendor}?",
