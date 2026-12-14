@@ -1,0 +1,3 @@
+Poprawki:
+• „Pobierz moje dane” otwiera link tylko wtedy, gdy to zwykły adres https bez nazwy użytkownika i hasła.
+• W języku francuskim, włoskim, portugalskim i innych zdania o niedokończonej akceptacji, wylogowaniu lub anulowanym logowaniu nie zakładają już płci osoby, która je czyta.
