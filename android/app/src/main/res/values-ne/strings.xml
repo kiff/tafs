@@ -1868,6 +1868,10 @@
     <string name="may_do_hands_to_you">तपाईंलाई सुम्पिन्छ</string>
     <string name="may_do_heading">यो taf ले के गर्न पाउँछ</string>
     <string name="may_do_kind_access">पहुँच दिन्छ</string>
+    <string name="may_do_kind_access_asks">कसैलाई पहुँच दिन सक्ने हरेक कलमा यसले तपाईंलाई सोध्छ।</string>
+    <string name="may_do_kind_access_closed">कसैलाई पहुँच दिन सक्ने कलहरू बन्द छन्: Card ले तिनलाई खोल्दैन।</string>
+    <string name="may_do_kind_access_else">अन्य कलहरू: %1$s।</string>
+    <string name="may_do_kind_access_every">यो उपकरणको हरेक कलले कसैलाई पहुँच दिन सक्छ।</string>
     <string name="may_do_kind_asks_always">सधैं तपाईंलाई सोध्छ</string>
     <string name="may_do_kind_asks_each">हरेक पटक तपाईंलाई सोध्छ</string>
     <string name="may_do_kind_change">बदल्छ</string>
@@ -1885,9 +1889,12 @@
     <string name="may_do_kind_known">थाहा भएको</string>
     <string name="may_do_kind_known_why">KIFF ले %1$s का लागि जाँच गरेको छ। तपाईं यसलाई अझ कडा बनाउन सक्नुहुन्छ।</string>
     <string name="may_do_kind_open_on_card">Card मा खोल्नुहोस्</string>
+    <string name="may_do_kind_opened_guard_limit">खुला, KIFF को दैनिक सुरक्षा सीमा मात्र</string>
     <string name="may_do_kind_opened_limits">खुला, Card को सीमाभित्र</string>
+    <string name="may_do_kind_opened_no_limit">खुला, Card मा कुनै सीमा छैन</string>
     <string name="may_do_kind_read">पढ्छ</string>
     <string name="may_do_kind_read_rule">सधैं अनुमति</string>
+    <string name="may_do_kind_rule_when">सर्त %1$s: %2$s; अन्यथा बन्द</string>
     <string name="may_do_kind_say_reads">पढ्छ मात्र</string>
     <string name="may_do_kind_tool_says">%1$s ले यसलाई कसरी वर्णन गर्छ</string>
     <string name="may_do_kind_unknown">अज्ञात</string>
@@ -1896,6 +1903,9 @@
         <item quantity="other">KIFF ले नचिन्ने %1$s उपकरण</item>
     </plurals>
     <string name="may_do_kind_unknown_why">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ। %1$s ले यसलाई पढ्ने मात्र भनी चिन्ह लगाउँछ: यसले पढ्छ मात्र भने, तपाईं त्यो भन्न सक्नुहुन्छ।</string>
+    <string name="may_do_kind_unknown_why_closed_write">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, र Card ले यसलाई खोल्दैन, त्यसैले taf ले यसलाई प्रयोग गर्न सक्दैन।</string>
+    <string name="may_do_kind_unknown_why_gate_missing">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन।</string>
+    <string name="may_do_kind_unknown_why_hands_out">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छ, तर कुनै कलले कसैलाई पहुँच दिन सक्छ कि सक्दैन भनेर अझै थाहा छैन, त्यसैले यसले तपाईंलाई सोध्छ कि सोध्दैन भन्न सक्दैन।</string>
     <string name="may_do_kind_unknown_why_phone">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ। %1$s ले यसलाई पढ्ने मात्र भनी चिन्ह लगाउँछ: यसले पढ्छ मात्र भने, फोन वा iPad मा स्वीकृत गर्दा तपाईं त्यो भन्न सक्नुहुन्छ।</string>
     <string name="may_do_kind_unknown_why_write">यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ।</string>
     <string name="may_do_kind_you_changed">तपाईंले बदल्नुभयो</string>

@@ -1802,6 +1802,10 @@
     <string name="may_do_hands_to_you">交給您</string>
     <string name="may_do_heading">這個 taf 可以做的事</string>
     <string name="may_do_kind_access">提供存取權</string>
+    <string name="may_do_kind_access_asks">每次可能讓他人取得存取權的呼叫，都會詢問您。</string>
+    <string name="may_do_kind_access_closed">可能讓他人取得存取權的呼叫已關閉：Card 未開啟這些呼叫。</string>
+    <string name="may_do_kind_access_else">其他呼叫：%1$s。</string>
+    <string name="may_do_kind_access_every">這項工具的每次呼叫都可能讓他人取得存取權。</string>
     <string name="may_do_kind_asks_always">一律詢問您</string>
     <string name="may_do_kind_asks_each">每次都會詢問您</string>
     <string name="may_do_kind_change">變更</string>
@@ -1819,9 +1823,12 @@
     <string name="may_do_kind_known">已確認</string>
     <string name="may_do_kind_known_why">KIFF 已為 %1$s 確認。您可以設得更嚴格。</string>
     <string name="may_do_kind_open_on_card">在 Card 上開啟</string>
+    <string name="may_do_kind_opened_guard_limit">已開啟，僅有 KIFF 的每日安全上限</string>
     <string name="may_do_kind_opened_limits">已開啟，在 Card 的上限內</string>
+    <string name="may_do_kind_opened_no_limit">已開啟，Card 上沒有上限</string>
     <string name="may_do_kind_read">讀取</string>
     <string name="may_do_kind_read_rule">一律允許</string>
+    <string name="may_do_kind_rule_when">條件 %1$s：%2$s；其他情況為已關閉</string>
     <string name="may_do_kind_say_reads">只會讀取</string>
     <string name="may_do_kind_tool_says">%1$s 的說明</string>
     <string name="may_do_kind_unknown">不明</string>
@@ -1829,6 +1836,9 @@
         <item quantity="other">%1$s 項 KIFF 不認識的工具</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$s 將它標為唯讀：如果它只會讀取，您可以這樣表示。</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF 不知道這項工具會做什麼，且 Card 未開啟它，所以 taf 無法使用。</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF 不知道這項工具會做什麼。</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF 知道這項工具會做什麼，但還不知道某次呼叫是否可能讓他人取得存取權，所以無法說明是否會詢問您。</string>
     <string name="may_do_kind_unknown_why_phone">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$s 將它標為唯讀：如果它只會讀取，您可以在手機或 iPad 上核准時這樣表示。</string>
     <string name="may_do_kind_unknown_why_write">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。</string>
     <string name="may_do_kind_you_changed">由您變更</string>
