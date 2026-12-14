@@ -1,4 +1,3 @@
-Novedades:
-• Cuando la configuración de Coach vuelve a pedir sus lecturas, la aprobación muestra por tipo lo que pueden hacer, y puedes decir que una herramienta solo lee si su app la marca como de solo lectura. Se aprueba con tu huella.
-• Descargar mis datos abre su enlace solo si es una dirección web simple, nunca una con usuario o contraseña.
-• En varios idiomas, las líneas de aprobación y de cierre de sesión ya no suponen tu género, y el portugués de Brasil tiene sus propias líneas.
+Corregido:
+• «Descargar mis datos» abre el enlace solo si es una dirección https sencilla, sin nombre de usuario ni contraseña.
+• En francés, italiano, portugués y otros idiomas, las líneas sobre una aprobación que no se completó, el cierre de sesión o un inicio de sesión cancelado ya no suponen si eres hombre o mujer.

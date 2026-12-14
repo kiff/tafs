@@ -1,4 +1,3 @@
-Nowości:
-• Gdy konfiguracja w Coachu ponownie prosi o swoje odczyty, zatwierdzenie pokazuje według rodzaju, co mogą robić, i możesz powiedzieć, że narzędzie tylko odczytuje, jeśli jego aplikacja oznacza je jako tylko do odczytu. Zatwierdzasz odciskiem palca.
-• Pobieranie moich danych otwiera tylko zwykłe adresy internetowe, nigdy z nazwą użytkownika lub hasłem.
-• W kilku językach wiersze zatwierdzania i wylogowania nie zakładają już twojej płci, a portugalski brazylijski ma własne wiersze.
+Poprawki:
+• „Pobierz moje dane” otwiera link tylko wtedy, gdy to zwykły adres https bez nazwy użytkownika i hasła.
+• W języku francuskim, włoskim, portugalskim i innych zdania o niedokończonej akceptacji, wylogowaniu lub anulowanym logowaniu nie zakładają już płci osoby, która je czyta.

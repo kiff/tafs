@@ -1,4 +1,4 @@
-Novidades:
-• Quando a configuração do Coach pede de novo as leituras dela, a aprovação mostra por tipo o que elas podem fazer, e você pode dizer que uma ferramenta só lê, se o app dela a marca como somente leitura. A aprovação é feita com sua digital.
-• Baixar meus dados abre o link só quando é um endereço da web simples, nunca um com nome de usuário ou senha.
-• Em vários idiomas, as linhas de aprovação e de saída não supõem mais o seu gênero, e o português do Brasil tem linhas próprias.
+Correções:
+• “Baixar meus dados” só abre o link quando ele é um endereço https simples, sem nome de usuário nem senha.
+• Em português, francês, italiano e outros idiomas, as frases sobre uma aprovação que não foi concluída, sair da conta ou um login cancelado não supõem mais se você é homem ou mulher.
+• Frases que apareciam em português europeu agora estão em português do Brasil.

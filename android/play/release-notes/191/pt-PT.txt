@@ -1,4 +1,3 @@
-Novidades:
-• Quando a configuração do Coach volta a pedir as suas leituras, a aprovação mostra por tipo o que podem fazer, e pode dizer que uma ferramenta só lê, se a app dela a marcar como só de leitura. Aprova com a sua impressão digital.
-• Transferir os meus dados só abre endereços web simples, nunca com nome de utilizador ou palavra-passe.
-• Em várias línguas, as linhas de aprovação e de terminar sessão já não presumem o seu género, e o português do Brasil tem linhas próprias.
+Correções:
+• «Transferir os meus dados» só abre a ligação quando é um endereço https simples, sem nome de utilizador nem palavra-passe.
+• Em português, francês, italiano e outras línguas, as frases sobre uma aprovação que não foi concluída, o fim de sessão ou um início de sessão cancelado já não presumem se é homem ou mulher.

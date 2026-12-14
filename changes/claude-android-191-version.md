@@ -1,1 +1,1 @@
-- Android 1.91.0 (191): when Setup asks again for its reads, the approval shows them by kind and can say a tool only reads, approved with your fingerprint; Download my data opens only a plain web link; approval and sign-out lines that never guess a gender.
+- Android 1.91.0 (191): Download my data opens its link only when it is a plain https address with no user name or password; approval, sign-out and sign-in lines that never guess a gender, and Brazilian Portuguese lines that read as Brazilian.
