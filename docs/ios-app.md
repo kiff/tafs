@@ -2169,7 +2169,8 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   car. Remind me keeps the hold, and when CarPlay disconnects the phone shows a reminder for each one still held, titled
   `alert.needs_you` (no taf): to approve it on the phone, or, past `expires_at`, `needs_you.expired_line`.
 - **Needs you on the car's dashboard, iOS 18 and later** (frame 5): the held Live Activity's small family
-  (`HeldActivityCarWidget`, `supplementalActivityFamilies([.small])`), drawn from the same fail-closed state as the lock
+  (`onCarDashboard()`: `supplementalActivityFamilies([.small])` on iOS 18, as an opaque result that differs by
+  `#available`, since `WidgetBundleBuilder` takes no `if`), drawn from the same fail-closed state as the lock
   screen: "Needs you" and the countdown to `expires_at`, never a taf, a kind or an app. The car isn't a private screen
   (passengers, a parked or shared car), and the car starts no activity of its own (`CarDashboardTests`).
 - **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
