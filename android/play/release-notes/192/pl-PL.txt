@@ -1,0 +1,3 @@
+Nowości:
+• Gdy taf wstrzymuje krok do Twojej odpowiedzi, jego powiadomienie odlicza czas do chwili, do której trzeba odpowiedzieć, także na ekranie blokady, gdzie nadal pokazuje tylko „Taf czeka na Ciebie”.
+• W zatwierdzeniu konfiguracji w Coachu narzędzie, którego KIFF nie zna, a które jego aplikacja oznacza jako tylko do odczytu, pokazuje swoje opcje, w tym „Tylko odczytuje”, bez wcześniejszego dotykania.
