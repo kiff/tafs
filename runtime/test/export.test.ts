@@ -270,6 +270,13 @@ describe("Download my data: the routes", () => {
     expect(kept).toMatchObject({ leftOut: ["kiff_account_unread"] });
     expect(kept.account).toBeUndefined();
 
+    // A web session's tap never sends it on: KIFF branches on the header being there, so only a device's read carries it.
+    store = memoryCoach(() => NOW);
+    seen.length = 0;
+    accountAnswer = 200;
+    expect((await call(world(), "cara", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
+    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined }, { path: "/v1/me/export", sig: undefined }]);
+
     // A malformed one is dropped: the account's isn't asked for, as with none.
     store = memoryCoach(() => NOW);
     seen.length = 0;
