@@ -29,7 +29,8 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup,
   draft the lookups onto a Card of their own (each grant opens [{class: "money"}] alone, the only total a count of 0 a
   calendar_day, on_exceed "owner") and the Card they leave as its new version without them, every other rule kept;
-  never a new connection, never "no change". Say when a call was refused only from taf_check's at.
+  never a new connection, never "no change". Its row in the notice says each lookup asks the owner first, never a 0
+  or any count. Say when a call was refused only from taf_check's at.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
   instructions"), with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only

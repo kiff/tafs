@@ -124,8 +124,8 @@ describe("Coach's skills, as files", () => {
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
-      // draft-the-card at 4,225 (@88), 14 Dec: a money lookup kiff_card says its Card refuses goes on a Card of its own,
-      // drafted unasked (the Refunds desk's lookups were refused at the refund's Card, and Coach kept it), and no call counts,
+      // draft-the-card at 4,240 (@88), 14 Dec: a money lookup kiff_card says its Card refuses goes on a Card of its own,
+      // drafted unasked, its notice row saying each lookup asks first, never a count (the Refunds desk's lookups were refused at the refund's Card, and Coach kept it), and no call counts,
       // KIFF's ceiling included (Coach told the owner "10,000 lookups left").
       // draft-the-card still at 3,050 (@66): after a refused draft, Coach does what the refusal says, and the owner's Agree
       // holds, so no notice or confirm again unless the answer asks (rules_missing, pay_address_unwritten) or a rule changed; told another app goes first, it shows that app's approval, then the last one's
@@ -188,7 +188,7 @@ describe("Coach's skills, as files", () => {
       // a-browser-taf 31 names browse_product, a product read planque offers only when asked for by name: 60 tokens more.
       // draft-the-card: 4100 from @87, for the one rule a tool KIFF doesn't know but its app marks read-only needs (its
       // opening, its count, and its rule's line in the words the approval agrees with); @86 was at about 3995.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4225, "name-the-tools": 2160, "a-browser-taf": 3210, "the-dial": 2300 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4240, "name-the-tools": 2160, "a-browser-taf": 3210, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -501,6 +501,8 @@ describe("Coach's core", () => {
     expect(body).toContain("One change is always made, unasked: where kiff_card's line for a tool says its Card refuses it as a money lookup, draft the lookups onto a Card of their own (each grant opens [{class: \"money\"}] alone, the only total a count of 0 a calendar_day, on_exceed \"owner\") and the Card they leave as its new version without them, every other rule kept; never a new connection, never \"no change\".");
     // It comes after the rule that starts a changed Card from its signed lines, so the Card it leaves keeps them.
     expect(body.indexOf("One change is always made")).toBeGreaterThan(body.indexOf("To change a Card in force, start from kiff_card's"));
+    // A count of 0 is how the Card holds "asks each time": the notice says that, never "0 lookups a day" (read as never).
+    expect(body).toContain("Its row in the notice says each lookup asks the owner first, never a 0 or any count.");
     expect(body).toContain("Say when a call was refused only from taf_check's at.");
     expect(body).toContain("Never say how many calls a Card has used or has left.");
     expect(body).not.toMatch(/lookups left|calls left|\d[\d,]* left/);
