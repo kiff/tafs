@@ -184,5 +184,6 @@ struct CallActivityWidget: Widget {
             }
             .widgetURL(URL(string: "tafs://call"))
         }
+        .onCarDashboard()
     }
 }
