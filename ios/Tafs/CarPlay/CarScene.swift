@@ -48,7 +48,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         interfaceController.setRootTemplate(tabs(), animated: false, completion: nil)
         seenHolds = Set(Self.model?.held.map(\.id) ?? [])
         remind = []
-        _ = Activity<HeldActivityAttributes>.activities.count
+        if #available(iOS 16.1, *) { _ = Activity<HeldActivityAttributes>.activities.count }
         watch()
         modelWatch = NotificationCenter.default.addObserver(forName: Self.modelSet, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
