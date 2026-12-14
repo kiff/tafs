@@ -48,7 +48,7 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}", name)
 
     def test_the_screenshot_jobs_run_on_githubs_macs(self):
-        for name in ("screenshots", "watch-store-shots"):
+        for name in ("screenshots", "watch-store-shots", "sdk-26"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
     def test_no_other_job_asks_for_a_cloud_mac(self):
@@ -67,6 +67,19 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
                 " == github.repository) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&"
                 " github.ref == 'refs/heads/main'))")
         self.assertEqual(runs_on(job(k5, "k5")), "runs-on: ${{ " + gate + " && 'cloud-mac-ci' || 'macos-26' }}")
+
+    def test_the_release_sdk_builds_whenever_test_is_on_the_cloud_mac(self):
+        # The cloud Mac's Xcode is newer than macos-26's, which the release's own test uses: an API newer than that SDK
+        # would pass on the cloud Mac and first fail at release time. sdk-26 builds on macos-26 exactly when test doesn't.
+        lines = job(self.text, "sdk-26")
+        self.assertEqual(runs_on(lines), "runs-on: macos-26")
+        cond = next(line.strip() for line in lines if line.strip().startswith("if:"))
+        test_if = next(line.strip() for line in job(self.text, "test") if line.strip().startswith("if:"))[len("if: "):]
+        self.assertEqual(cond, "if: (" + test_if + ") && (" + self.GATE + ")")
+        steps = "\n".join(lines)
+        self.assertIn("-scheme Tafs \\", steps)
+        self.assertIn("-scheme TafsWatch", steps)
+        self.assertIn("generic/platform=iOS Simulator", steps)
 
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
