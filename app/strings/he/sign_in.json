@@ -1,7 +1,7 @@
 {
   "sign_in.again_to_sign": "יש להיכנס שוב עם KIFF: הכניסה הזו לא יכולה לחתום עבור הטלפון.",
   "sign_in.again_to_sign_device": "יש להיכנס שוב עם KIFF: הכניסה הזו לא יכולה לחתום עבור ההתקן הזה ({device}).",
-  "sign_in.agree": "בכניסה אתה מסכים ל{terms} של KIFF, שחלים על tafs, ול{privacy} שלו.",
+  "sign_in.agree": "הכניסה מהווה הסכמה ל{terms} של KIFF, שחלים על tafs, ול{privacy} שלו.",
   "sign_in.check_code": "יש לוודא ש-KIFF מציג את אותו קוד לפני האישור.",
   "sign_in.connected": "החיבור הצליח.",
   "sign_in.connected_line": "בוא נבנה יחד דברים מצוינים.",
