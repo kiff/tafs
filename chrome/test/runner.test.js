@@ -5361,6 +5361,21 @@ test("a sealed fill opens each seal here and hands the page its values once, und
   assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid");
 });
 
+test("a sealed fill is pictured first only when planque's step marks shots, and the fill goes ahead either way", async () => {
+  for (const shotsField of [true, undefined, false]) {
+    const events = [];
+    const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => (events.push("send"), "sent") };
+    const { c, r, key } = await sealedRun({ more: { shots } });
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const s = step({ id: release.op, op: "act", read_id: "rd_sign", act: { kind: "fill", fields: SIGNIN_FIELDS }, release });
+    if (shotsField !== undefined) s.shots = shotsField;
+    const out = await r.handle(s);
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    assert.ok(c.sealGiven, "the fill happened");
+    assert.deepEqual(events, shotsField === true ? ["capture", "send"] : [], `shots ${JSON.stringify(shotsField)}`);
+  }
+});
+
 test("a sealed fill is refused when the tab, the release, the fields or the seals aren't what the phone signed", async () => {
   const cases = [
     ["released for another origin of the run's sites", { origin: "https://www.shop.example" }, "seal_origin"],

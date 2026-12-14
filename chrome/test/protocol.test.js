@@ -21,6 +21,27 @@ function step(extra = {}) {
   return { id: "op_1", nonce: "n1", exp: NOW + 10_000, chrome_id: "chr_1", run: "run_1", grant: "g_1", sites: ["shop.example"], op: "read", ...extra };
 }
 
+test("an act's picture mark counts only inside what planque signed: one beside the step, or added after signing, never", async () => {
+  const p = await planque();
+  const nonces = new Nonces(() => NOW);
+  const ctx = { planqueKey: p.key, chromeId: "chr_1", nonces, now: NOW };
+  const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+  // Signed with it: the runner is handed the signed body, mark included.
+  const marked = { ...act, nonce: "n_marked", shots: true };
+  const ok = await checkStep({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) }, ctx);
+  assert.equal(ok.why, null);
+  assert.equal(ok.step.shots, true);
+  // Beside the step, in the message: the runner gets the signed body, which has none.
+  const plain = { ...act, nonce: "n_beside" };
+  const beside = await checkStep({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true }, ctx);
+  assert.equal(beside.why, null);
+  assert.equal(beside.step.shots, undefined, "a mark outside the signed step never reaches the runner");
+  // Added to the step after planque signed it: the signature no longer holds.
+  const later = { ...act, nonce: "n_later" };
+  const sig = await sign(p.keys.privateKey, LABEL.step, later);
+  assert.equal((await checkStep({ type: "step", step: { ...later, shots: true }, sig }, ctx)).why, "not signed by planque");
+});
+
 test("a step runs only when planque signed it for this Chrome, unexpired and new", async () => {
   const p = await planque();
   const nonces = new Nonces(() => NOW);
