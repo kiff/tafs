@@ -505,7 +505,7 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
   of it is written down or logged.
 - **The watch's own connection:** the Wear app now has `INTERNET`, for the relay alone. Everything else still goes through the
   phone.
-- **Not built yet:** the watch's own sign-in for calls with the phone away, the pinned tafs on a tile and the watch face, a Pinned page to reorder them, the
+- **Not built yet:** the watch's own sign-in for calls with the phone away, a pinned taf on the watch face (the complication is still Ask), a Pinned page to reorder them, the
   route line ("On the watch's Wi-Fi") and "Tell me when I can call".
 
 ## Versions
