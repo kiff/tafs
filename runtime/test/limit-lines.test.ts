@@ -272,3 +272,31 @@ describe("a limit line's names, written plain", () => {
     expect(limitLine({ quantity: "count", window: "calendar_day", limit: 1, per: "order_id" }, "ask", { title: "Invoices", perLabel: "\u2066\u0000" }, "en")).toBeUndefined();
   });
 });
+
+// Cases 36: limit lines as an owner reads them on the rules notice Coach shows before a Card is signed.
+describe("a limit line, as the owner reads it before signing", () => {
+  it("says the item a zero figure counts for, so a per-order limit of 0 never reads as one for every call", () => {
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 0, per: "order_id" }, "ask", { title: "Refunds", perLabel: "order" }, "en"))
+      .toBe("Refunds: every one asks you first for each order");
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 0, per: "order_id" }, "refuse", { title: "Remboursements", perLabel: "commande" }, "fr"))
+      .toBe("Remboursements : jamais (par commande)");
+  });
+  it("capitalises the title in the owner's own language: a Turkish title starting with i reads İ", () => {
+    expect(limitLine({ quantity: "count", window: "calendar_day", limit: 3 }, "ask", { title: "iade talepleri" }, "tr"))
+      .toBe("İade talepleri: günde en fazla 3; bunun üstünde size sorar");
+  });
+  it("writes no line for a window a line doesn't name, rather than a figure with no window", () => {
+    expect(limitLine({ quantity: "count", window: "rolling_30d", limit: 10 }, "ask", { title: "Refunds" }, "en")).toBeUndefined();
+    expect(limitLine({ quantity: "count", window: "", limit: 10 }, "ask", { title: "Refunds" }, "en")).toBeUndefined();
+  });
+  it("names each per-item figure by its own item, when one rule counts for two", () => {
+    const notice = { type: "notice", id: "rules-1", text: "Your rules", rules: [{ tool: "invoice_draft", over: "refuse", title: "Draft invoices", limits: [
+      { quantity: "count", window: "calendar_day", limit: 1, per: "order_id", per_label: "order" },
+      { quantity: "count", window: "rolling_7d", limit: 3, per: "customer_id", per_label: "customer" },
+    ] }] };
+    expect(noticeLimitLines(notice, "en")?.map((l) => l.line)).toEqual([
+      "Draft invoices: up to 1 a day for each order; past that, it's refused",
+      "Draft invoices: up to 3 in 7 days for each customer; past that, it's refused",
+    ]);
+  });
+});
