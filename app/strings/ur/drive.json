@@ -20,7 +20,7 @@
   "drive.ended.other": "Coach رک گیا",
   "drive.ended.owner_took_over": "آپ نے کنٹرول سنبھال لیا، اس لیے Coach نے آپ کو جاری رکھنے دیا",
   "drive.ended.replaced": "ایک اور ڈرائیو شروع ہو گئی",
-  "drive.ended.signed_out": "آپ سائن آؤٹ ہو گئے، اس لیے Coach رک گیا",
+  "drive.ended.signed_out": "سائن آؤٹ ہو گیا، اس لیے Coach رک گیا",
   "drive.ended.stopped": "آپ نے Coach کو روک دیا",
   "drive.long_pressed": "دیر تک دبایا",
   "drive.long_pressed_on": "{what} کو دیر تک دبایا",

@@ -41,7 +41,7 @@
   "protect.wall.payment": "{site} הגיע לשלב תשלום, והשלב הזה נשאר אצלך.",
   "protect.wall.refused": "{site} דחה את הבקשה.",
   "protect.wall.robot_check": "{site} ביקש בדיקת רובוט.",
-  "protect.wall.sign_in": "{site} רוצה שתהיה מחובר.",
+  "protect.wall.sign_in": "{site} דורש כניסה לחשבון.",
   "protect.wall.sign_in_hint": "יש להתחבר ב-{site} ואז להקיש על בוצע.",
   "protect.wall.still_waiting": "הלחיצה שלך על בוצע ב-{site} עוד לא הגיעה, ולכן הוא עדיין ממתין לך שם.",
   "protect.wall.stopped_waiting": "הוא הפסיק לחכות לך ב-{site}.",
