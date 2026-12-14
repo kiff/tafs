@@ -54,6 +54,13 @@ internal fun readyStepWords(id: String): ReadyStepWords? = when (id) {
 internal fun showsReady(ready: Ready?, hidden: Boolean): Boolean = ready != null && !hidden && ready.required.isNotEmpty() && !ready.complete
 
 /**
+ * Whether Home, shown again after a step's own screen, reads tafs cloud's steps again: only after Home was left, and only while
+ * the checklist isn't hidden on this phone and isn't complete. Steps not read yet (`null`: the first read failed, or tafs cloud
+ * sent none) are read again too, so a failed read is tried again on the way back.
+ */
+internal fun readsReadyOnReturn(left: Boolean, ready: Ready?, hidden: Boolean): Boolean = left && !hidden && (ready == null || !ready.complete)
+
+/**
  * "Get tafs ready", at the top of Home (app 1.2, the owner's approved mockup): "N of 5 done" with a bar, then each required step
  * with why and one button, and the optional ones (Chrome, the computer, the watch) behind Show. Every tick is tafs cloud's state
  * (`GET /v1/ready`): a step is done only when tafs cloud says `done`, so it agrees on every device, and one it couldn't read is to

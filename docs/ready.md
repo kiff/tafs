@@ -12,7 +12,8 @@ not every one is done. `steps` that isn't a list shows no checklist.
 
 **When it's read again.** The tick is always tafs cloud's, read again, never ticked by the app itself:
 - **Android:** on each refresh; when Home is shown again after a step's own screen (the plan, an app, Coach, Needs you, Chrome,
-  the computer, the watch) while some step is still to do (`AppModel.reloadReady`); and once alerts turn on, from any screen
+  the computer, the watch) while some step is still to do, or none could be read yet, so a failed read is tried again
+  (`readsReadyOnReturn`, `AppModel.reloadReady`); and once alerts turn on, from any screen
   (`turnOnAlerts`).
 - **Android's Turn on, beside "Turn on alerts", with notifications already allowed:** no screen comes first, so the step shows
   a spinner in place of its button while alerts turn on and the steps are read again, then "Alerts are on." (`alert.now_on`)

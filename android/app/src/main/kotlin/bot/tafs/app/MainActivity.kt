@@ -987,9 +987,10 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   LaunchedEffect(homeShown) {
     if (!homeShown) {
       homeWasLeft = true
-    } else if (homeWasLeft) {
+    } else {
+      val read = bot.tafs.app.views.readsReadyOnReturn(homeWasLeft, planAndReady.readySteps, planAndReady.readyHidden)
       homeWasLeft = false
-      if (planAndReady.readySteps?.complete == false) model.reloadReady()
+      if (read) model.reloadReady()
     }
   }
   LaunchedEffect(state.coachRequested) {
