@@ -1715,7 +1715,8 @@ and no draft; tafs cloud answers its `connect` step at that digest (`tafs.connec
 `{digest}`), which the phone checks as it checks every step (`AppModel.approveCoach`). Before anything is signed, the phone refuses
 when Setup's read Card isn't read at that digest or a pick has no preview read for exactly it. It then sends planque's
 `POST …/grants/{grant}/approve` itself, with `{"digest", "kinds"?, "kinds_said"?}` and nothing else (`PlanqueClient.approveReask`),
-signed as a `planque.request.v1` by the approval key behind its own fingerprint (`signApproval`, the message built inside it),
+signed as a `planque.request.v1` by the approval key behind its own fingerprint (`signCritical`, the message built inside it: no
+demo signature on a debug phone with no lock),
 with or without picks, whatever key tafs cloud's hint names: never the device's signing key, never a tap inside a window.
 Connect apps reaches the same through `AppModel.connect`. planque sends the body on to KIFF, which alone judges the kinds; a
 refusal reads "{app} is connected: the reads Coach makes while it sets up weren't approved again." `SetupReadsReaskTest`,

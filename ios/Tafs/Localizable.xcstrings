@@ -319885,7 +319885,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ est connecté : les lectures que Coach fait pendant la configuration n'ont pas été approuvées à nouveau. %2$@"
+            "value": "%1$@ est connecté : les lectures que Coach fait pendant la configuration n'ont pas été approuvées à nouveau. %2$@"
           }
         },
         "he": {

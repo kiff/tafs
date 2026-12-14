@@ -62,7 +62,17 @@ class SetupReadsReaskModelTest {
   private fun windowOpened(id: String = window) =
     """{"window":{"id":"$id","expires":"2026-11-16T21:05:00Z","open":true,"words":"No fingerprint for the next 4 minutes"}}"""
 
-  private suspend fun model(): AppModel {
+  /** A debug phone's one key, with no approval key: as SigningTest's. */
+  private class OneKey(private val keys: bot.tafs.app.signing.SoftwareKeys = bot.tafs.app.signing.SoftwareKeys()) : bot.tafs.app.signing.SigningKeys {
+    override val publicKeyDER get() = keys.publicKeyDER
+    override val approvalPublicKeyDER get() = ByteArray(0)
+    override fun sign(message: ByteArray) = keys.sign(message)
+    override fun approvalSignature(): java.security.Signature = throw bot.tafs.app.signing.SignerException(bot.tafs.app.signing.DeviceSigner.NO_FINGERPRINT)
+  }
+
+  private suspend fun model(): AppModel = model(signer)
+
+  private suspend fun model(signer: bot.tafs.app.signing.ApprovalSigning): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["holds.answer","members.manage"]}""")
     transport.answer(
       "GET /v1/home", 200,
@@ -77,7 +87,7 @@ class SetupReadsReaskModelTest {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
-    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    if (signer.approvalPublicKeyDER.isNotEmpty()) secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
     val signIn = FakeSignIn("tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de")
     return AppModel(
       null, signer, kiff, TafsCloud(transport), secrets, clock = { t0 }, sampleReplyDelayMs = 0,
@@ -127,6 +137,16 @@ class SetupReadsReaskModelTest {
     val words = (done as AppModel.Connected.Failed).why
     assertTrue(words, words.startsWith("Gmail is connected: the reads Coach makes while it sets up weren't approved again."))
     assertTrue(words, !words.contains("taf's Cards"))
+  }
+
+  /** A debug phone with no lock has no approval key: a re-ask is never signed with its one key, as a demo would be. */
+  @Test fun aDebugPhoneWithNoApprovalKeySignsNoReask() = runTest {
+    val m = model(bot.tafs.app.signing.DeviceSigner(OneKey(), FakeAuthenticator(available = false), demoWithoutLock = true))
+    transport.answer(preview, 200, card)
+    m.readReask(connectedGrant())
+    transport.answer(approve, 200, """{"grant":{"id":"g1","status":"connected"}}""")
+    m.connect("cr", "g1", digestOf(request), shownDraft = askDigest)
+    assertEquals(0, transport.requestsTo(approve).size)
   }
 
   @Test fun aReaskThatChangedSinceItWasShownSignsNothing() = runTest {

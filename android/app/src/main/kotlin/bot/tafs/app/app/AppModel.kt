@@ -1420,7 +1420,8 @@ class AppModel(
       if (generation != accountGeneration) return Connected.Stopped
       val picked = kinds as? KindsToConfirm.Picked
       // The approval key behind its own fingerprint signs it, with or without picks: a re-ask grants Setup's reads again.
-      planque.approveReask(grant, picked?.kinds, picked?.said) { built -> signer.signApproval(prompt, built) }
+      // signCritical, never signApproval: a debug phone with no lock and no approval key gets no demo signature here.
+      planque.approveReask(grant, picked?.kinds, picked?.said) { built -> signer.signCritical(prompt, built) }
     } catch (e: SignerException) {
       note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
       return Connected.Stopped
@@ -7304,7 +7305,7 @@ class AppModel(
             }
             val picked = kinds as? KindsToConfirm.Picked
             came = try {
-              planque.approveReask(reaskGrant, picked?.kinds, picked?.said) { built -> signer.signApproval(asked.reason, built) }
+              planque.approveReask(reaskGrant, picked?.kinds, picked?.said) { built -> signer.signCritical(asked.reason, built) }
               Came.Of("connected")
             } catch (e: SignerException) {
               note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
