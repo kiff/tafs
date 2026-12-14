@@ -961,14 +961,18 @@ connection failing: planque issues that Card when the owner approves, and a slow
 connection works. Its lines say so and never ask for a sign-in: "Coach's reads of Stripe couldn't be set up", "Stripe
 is connected: only the reads Coach makes while it sets up weren't allowed.", "Next: ask Coach to go on without reading
 Stripe first." (`step_reads_*`). When planque asks for those reads again on the connection (its grant's `setup_reads_ask`), the
-connection's approval signs that re-ask's digest alone, with the approval key behind the fingerprint (it has KIFF
-issue a Card): any other signature, a tap in a window included, is refused with "Approving the reads Coach makes while
-it sets up again takes your fingerprint. …" (`approval_reask_key`), and a computer approves it only with its passkey; and it's approved only once planque no longer waits on a re-ask.
+connection's approval signs that re-ask's digest alone, and planque's approve of it takes the approval key behind the
+fingerprint: KIFF refuses any other signature, a tap in a window included, and only then issues Setup's read Card again.
+tafs cloud says it was approved only on KIFF's own record of that Card, read with the owner's session (a revision of
+`setup-reads-<grant>` made at or after the ask, holding exactly the re-ask's reads), and once planque no longer waits on
+a re-ask. The phone's report is device-signed and only says what happened; nothing in it counts as that record. KIFF's
+record unread says "This taf's Cards couldn't be read just now. Try again in a moment." (`cards_unread`), and the ask
+waits for the phone's next report.
 Not approved, the person reads what stays true: while planque still waits on that same re-ask, "Stripe is connected: the
 reads Coach makes while it sets up weren't approved again: <why>. Nothing was approved. The request is kept: approve again
 when you're ready." (`reask_not_approved`, never "Not connected"); a newer re-ask, the out-of-date line, to read it again;
-a connection no longer connected, "Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without
-reading Stripe first." (`approval.ts`, the report). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
+a connection no longer connected, or a re-ask that ended with no Card issued for it (planque drops one after a day),
+"Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without reading Stripe first." (`approval.ts`, the report). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
 a later read that went through (the catalog, say) doesn't hide it; a later request for the same server, description, catalog entry or reused grant (or the same app by a known name), or tools set on the same grant (even while they wait for the owner's approval),
 that went through does, and so does any later connection call whose answer shows it `signed_in`, `listed` or
 `connected`, so "couldn't connect" never stands under "signed in" (`Steps.connectedBy`); one showing it failed

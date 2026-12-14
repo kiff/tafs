@@ -1,6 +1,7 @@
 {
   "about": "A Coach chat's tool calls as tafs cloud answered them, replayed with no model by runtime/test/coach-replay.test.ts. Hand-written, a real ask from a first taf: in Vietnamese, while Refunds runs, the owner asks whether it's still running and how many credits it has used so far. tafs_state lists the run going this minute in open_runs, and taf_run reads that run by the id it gives, never one Coach made up. Coach says it's still running, and names no figure for its credits: no answer it reads holds a run's credits, so it points to Plan & usage («Gói & mức sử dụng», the app's own Vietnamese) for the account's usage. Each call's result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
+  "lang": "vi",
   "state": {
     "tafs": [],
     "runs": [

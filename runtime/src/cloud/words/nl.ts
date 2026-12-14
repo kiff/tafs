@@ -254,7 +254,6 @@ export const nl: Words = {
   each_item_total_day: "in totaal per dag",
   each_item_name: (key) => ({ payment_intent: "betaling", payment: "betaling", charge: "afschrijving", invoice: "factuur", customer: "klant", order: "bestelling", subscription: "abonnement", refund: "terugbetaling" } as Record<string, string>)[key] ?? "onderdeel",
   approval_critical_key: "Dit verruimt wat het taf mag, dus het vraagt je vingerafdruk. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
-  approval_reask_key: "Opnieuw goedkeuren wat Coach leest tijdens het instellen vraagt je vingerafdruk. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
   approval_drive_key: "Coach de app laten bedienen vraagt je vingerafdruk. Er is niets gestart; keur het opnieuw goed met je vingerafdruk.",
   remove_signed: "Verwijder het op je apparaat: een taf verwijderen vraagt elke keer om je schermvergrendeling. Er is niets verwijderd.",
   version_signed: "Deze versie wordt pas geïnstalleerd als je hem bevestigt met je schermvergrendeling. Er is niets geïnstalleerd.",

@@ -254,7 +254,6 @@ export const pl: Words = {
   each_item_total_day: "łącznie dziennie",
   each_item_name: (key) => ({ payment_intent: "każdą płatność", payment: "każdą płatność", charge: "każde obciążenie", invoice: "każdą fakturę", customer: "każdego klienta", order: "każde zamówienie", subscription: "każdą subskrypcję", refund: "każdy zwrot" } as Record<string, string>)[key] ?? "każdy element",
   approval_critical_key: "To poszerza, co taf może robić, więc potrzebny jest odcisk palca. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
-  approval_reask_key: "Ponowne zatwierdzenie odczytów, które Coach wykonuje podczas konfiguracji, wymaga odcisku palca. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
   approval_drive_key: "Pozwolenie Coachowi na obsługę aplikacji wymaga odcisku palca. Nic się nie rozpoczęło; zatwierdź ponownie odciskiem palca.",
   remove_signed: "Usuń go na urządzeniu: usunięcie tafa za każdym razem wymaga blokady ekranu. Nic nie zostało usunięte.",
   version_signed: "Ta wersja instaluje się dopiero po potwierdzeniu blokadą ekranu. Nic nie zostało zainstalowane.",

@@ -248,7 +248,6 @@ export const vi: Words = {
   each_item_total_day: "tổng mỗi ngày",
   each_item_name: (key: string) => ({ payment_intent: "thanh toán", payment: "thanh toán", charge: "khoản thu", invoice: "hóa đơn", customer: "khách hàng", order: "đơn hàng", subscription: "gói đăng ký", refund: "hoàn tiền" } as Record<string, string>)[key] ?? "mục",
   approval_critical_key: "Việc này mở rộng những gì taf được phép làm, nên cần vân tay của bạn. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
-  approval_reask_key: "Phê duyệt lại các lượt đọc mà Coach thực hiện khi thiết lập cần vân tay của bạn. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_drive_key: "Cho phép Coach điều khiển ứng dụng cần vân tay của bạn. Chưa có gì bắt đầu; hãy phê duyệt lại bằng vân tay.",
   remove_signed: "Hãy gỡ nó khỏi thiết bị của bạn: gỡ một taf luôn cần khóa màn hình của bạn. Chưa có gì bị gỡ.",
   version_signed: "Phiên bản này chỉ được cài đặt khi bạn xác nhận bằng khóa màn hình. Chưa có gì được cài đặt.",

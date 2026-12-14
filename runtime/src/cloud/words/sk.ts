@@ -248,7 +248,6 @@ export const sk: Words = {
   each_item_total_day: "celkom za deň",
   each_item_name: (key: string) => ({ payment_intent: "platba", payment: "platba", charge: "poplatok", invoice: "faktúra", customer: "zákazník", order: "objednávka", subscription: "predplatné", refund: "vrátenie peňazí" } as Record<string, string>)[key] ?? "položka",
   approval_critical_key: "Toto rozširuje, čo taf smie robiť, preto je potrebný váš odtlačok prsta. Nič nebolo schválené; schváľte znova odtlačkom prsta.",
-  approval_reask_key: "Opätovné schválenie čítaní, ktoré Coach vykonáva pri nastavovaní, vyžaduje váš odtlačok prsta. Nič nebolo schválené; schváľte znova odtlačkom prsta.",
   approval_drive_key: "Aby Coach mohol ovládať aplikáciu, je potrebný váš odtlačok prsta. Nič nezačalo; schváľte znova odtlačkom prsta.",
   remove_signed: "Odstráňte ho zo svojho zariadenia: odstránenie tafu vždy vyžaduje zámku obrazovky. Nič nebolo odstránené.",
   version_signed: "Táto verzia sa nainštaluje, až keď ju potvrdíte zámkou obrazovky. Nič nebolo nainštalované.",

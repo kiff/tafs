@@ -248,7 +248,6 @@ export const id: Words = {
   each_item_total_day: "total per hari",
   each_item_name: (key: string) => ({ payment_intent: "pembayaran", payment: "pembayaran", charge: "tagihan", invoice: "faktur", customer: "pelanggan", order: "pesanan", subscription: "langganan", refund: "pengembalian dana" } as Record<string, string>)[key] ?? "butir",
   approval_critical_key: "Ini memperluas apa yang boleh dilakukan taf, jadi memerlukan sidik jari Anda. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
-  approval_reask_key: "Menyetujui lagi pembacaan yang dilakukan Coach saat mengatur memerlukan sidik jari Anda. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
   approval_drive_key: "Mengizinkan Coach mengendalikan aplikasi memerlukan sidik jari Anda. Belum ada yang dimulai; setujui lagi dengan sidik jari Anda.",
   remove_signed: "Hapus dari perangkat Anda: menghapus taf selalu meminta kunci layar Anda. Tidak ada yang dihapus.",
   version_signed: "Versi ini baru dipasang setelah Anda mengonfirmasinya dengan kunci layar. Tidak ada yang dipasang.",

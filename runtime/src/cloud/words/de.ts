@@ -254,7 +254,6 @@ export const de: Words = {
   each_item_total_day: "insgesamt pro Tag",
   each_item_name: (key) => ({ payment_intent: "Zahlung", payment: "Zahlung", charge: "Belastung", invoice: "Rechnung", customer: "Kunde", order: "Bestellung", subscription: "Abonnement", refund: "Erstattung" } as Record<string, string>)[key] ?? "Element",
   approval_critical_key: "Das erweitert, was der taf darf, also braucht es deinen Fingerabdruck. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
-  approval_reask_key: "Die Lesezugriffe, die Coach beim Einrichten macht, erneut zu genehmigen, braucht deinen Fingerabdruck. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
   approval_drive_key: "Damit Coach die App bedienen darf, braucht es deinen Fingerabdruck. Nichts wurde gestartet; genehmige es erneut mit deinem Fingerabdruck.",
   remove_signed: "Entferne ihn auf deinem Gerät: Das Entfernen eines taf fragt jedes Mal nach deiner Displaysperre. Nichts wurde entfernt.",
   version_signed: "Diese Version wird erst installiert, wenn du sie mit deiner Displaysperre bestätigst. Nichts wurde installiert.",

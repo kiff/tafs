@@ -248,7 +248,6 @@ export const et: Words = {
   each_item_total_day: "kokku päevas",
   each_item_name: (key: string) => ({ payment_intent: "makse", payment: "makse", charge: "tasu", invoice: "arve", customer: "kliendi", order: "tellimuse", subscription: "tellimuse", refund: "tagasimakse" } as Record<string, string>)[key] ?? "kirje",
   approval_critical_key: "See laiendab seda, mida taf tohib teha, seega vajab see sinu sõrmejälge. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
-  approval_reask_key: "Lugemiste, mida Coach seadistamise ajal teeb, uuesti kinnitamiseks on vaja sinu sõrmejälge. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_drive_key: "Coachi lubamine rakendust juhtida vajab sinu sõrmejälge. Midagi ei alanud; kinnita see uuesti oma sõrmejäljega.",
   remove_signed: "Eemalda see oma seadmest: tafi eemaldamine küsib iga kord sinu ekraanilukku. Midagi ei eemaldatud.",
   version_signed: "See versioon paigaldatakse alles siis, kui kinnitad selle oma ekraanilukuga. Midagi ei paigaldatud.",

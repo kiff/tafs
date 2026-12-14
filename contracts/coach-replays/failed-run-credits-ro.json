@@ -1,6 +1,7 @@
 {
   "about": "A Coach chat's tool calls as tafs cloud answered them, replayed with no model by runtime/test/coach-replay.test.ts. Hand-written: in Romanian, the owner asks whether last night's failed run of Refunds used credits. The run failed on our side (the AI provider didn't answer) before any call: tafs_state gives it as last_run, and taf_run reads it. Coach says a run that failed on our side isn't counted, and names no figure: no answer it reads holds a run's credits. Each call's result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
+  "lang": "ro",
   "state": {
     "tafs": [],
     "runs": [

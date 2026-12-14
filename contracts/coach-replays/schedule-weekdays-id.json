@@ -1,6 +1,7 @@
 {
   "about": "Cases batch 31, a real ask from a first taf in Indonesian: Refunds runs every 30 minutes, and the owner wants it only on weekdays at 8 in the morning. Coach reads the taf's schedule first, then drafts the change on the dial with the one trigger the owner named, and keeps the steps as they are. Putting it live waits for the owner's yes in tafs: Coach says it's waiting and never that it's done. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
+  "lang": "id",
   "state": {
     "tafs": []
   },
