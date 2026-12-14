@@ -2998,8 +2998,12 @@ is left as Play has it. It never touches a track or a release.
 listing language and puts none up, **plan** says per language how many would go ("would be removed"), the folder stays
 here, neither checked nor sent, and the removal is in the digest. **Nothing is cleared now.** On 14 Dec the Wear OS
 screenshots were cleared after Play rejected Wear 0.4.15, and Play refused the commit: "Cannot opt-in to Android Wear
-without screenshots" (403). A listing with the Wear OS form factor must keep at least one Wear screenshot, so while a Wear
-build is live (0.4.12) the Wear screenshots are sent as they are.
+without screenshots" (403). A listing with the Wear OS form factor must keep at least one Wear screenshot.
+
+**A kind can be kept as Play has it** (`KEPT`): **apply** neither deletes nor uploads it, so Play keeps its own images, and
+**plan** says per language how many Play keeps ("kept as Play has them"). The Wear OS screenshots are kept while Wear 0.4.16
+isn't out: the live 0.4.12's stay on Play, and `wear-screenshots/` is neither checked nor sent. The kept kind is in the
+digest too.
 
 **The listing's text**, for a language that has it here: `listing/<locale>/title.txt` (at most 30 characters),
 `short_description.txt` (80) and `full_description.txt` (4,000), UTF-8, one final newline not counted. It's how a listing
