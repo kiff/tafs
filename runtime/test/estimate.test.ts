@@ -18,8 +18,12 @@ const UNKNOWN = "I can't tell yet how many credits it will use.";
 
 /** n runs, one a day back from now, each with these credits. */
 const daily = (credits: number[]): Own["runs"] => credits.map((c, i) => ({ at: new Date(NOW.getTime() - (i + 1) * DAY).toISOString(), credits: c }));
-/** Twenty days of history: enough for a pace. */
-const own = (credits: number[], days = 20): Own => ({ runs: daily(credits), from: new Date(NOW.getTime() - days * DAY).toISOString() });
+/**
+ * Twenty days of history: enough for a pace. A run a day for every one of them puts the oldest on the taf's start, where
+ * it would be the run its start fired (estimate.ts OPENING_RUN_MS): that taf started an hour before, so it's the timetable's.
+ */
+const own = (credits: number[], days = 20): Own =>
+  ({ runs: daily(credits), from: new Date(NOW.getTime() - days * DAY - (credits.length >= days ? 3_600_000 : 0)).toISOString() });
 const solo = { kind: "solo" as const, included: 500, limit_cents: 0 };
 const company = { kind: "company" as const, included: 500, limit_cents: 5000 };
 

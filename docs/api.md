@@ -342,7 +342,10 @@ since a schedule reads its work list without the model.
 **Where the figures come from,** best first; `source` names the one used:
 1. `own`: the taf's own counted runs over the last 30 days, from KIFF's record. Credits per run are the
    median and the 90th percentile of the runs that used credits. Runs a month are the count over the
-   days the record covers × 30 / those days, once at least 7 days of history cover it: the pace.
+   days the record covers × 30 / those days, once at least 7 days of history cover it: the pace. A
+   taf's first run is its schedule fired once at its start, on top of its timetable, so the pace leaves
+   out the earliest run when it ended within 15 minutes of the taf's start (or is the oldest run a read
+   reached), never one at the edge of the 30 days; it would make a weekly taf read as running twice a week.
 2. `trial`: a new version's trial runs, which KIFF doesn't count. KIFF's record gives each the credits
    it would have used. Credits per run only: runs a month still come from the taf's own runs. KIFF's
    record doesn't name the version a trial ran, so every trial run in the 30 days counts.
@@ -405,7 +408,8 @@ read below reads one.
 about 510 a month at this pace." It's posted on the first read of the taf's conversation (`GET
 /v1/tafs/{id}/conversation`) between 7 and 14 days after the taf started, by someone who manages it:
 KIFF lists everyone's runs on a taf only to them. The read takes the taf's counted runs of its first 7
-days from KIFF with that person's session, as the route does. Its figures are kept on the taf
+days from KIFF with that person's session, as the route does. The credits used count every one of
+them; the month at this pace leaves out the run its start fired, as the pace does. Its figures are kept on the taf
 (`weekOne`), so it's posted once; the thread shows it as a message with `note: true`, in the reader's
 language. It's read beside the rest of the thread, at most a second and a half, and never fails it:
 when it can't be read, the thread shows without it and a later read tries again. A first week the read

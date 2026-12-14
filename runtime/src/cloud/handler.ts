@@ -15670,7 +15670,7 @@ async function weekOneOnRead(token: string, tenant: string, taf: Taf, deps: Deps
   const week = own.runs.filter((r) => { const t = Date.parse(r.at); return t >= start && t < start + WEEK_MS; });
   const read = await deps.tafs.get(tenant, taf.id);
   if (!read || read.removing || read.weekOne) return read?.weekOne;
-  const weekOne = weekOneOf(week, now);
+  const weekOne = weekOneOf(week, now, start);
   if (!(await deps.tafs.putIf(tenant, { ...read, weekOne }, read))) return undefined;
   await tellChange(tenant, "taf", taf.id, deps);
   return weekOne;

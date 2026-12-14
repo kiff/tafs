@@ -24,6 +24,12 @@ const DAY_MS = 86_400_000;
 export const WINDOW_DAYS = 30;
 /** How much history a pace needs. */
 export const PACE_DAYS = 7;
+/**
+ * How soon after a taf's start its first run ends, at most, to be the one its start fired: `POST /v1/tafs` fires its
+ * schedule once then, a run on top of its timetable, so a pace or a month that counted it would say a weekly taf
+ * runs twice as often as it does. A record a read stopped short of opens on its oldest run, left out the same way.
+ */
+export const OPENING_RUN_MS = 15 * 60_000;
 /** Company's price past the plan's credits, a credit, in euro cents. */
 export const COMPANY_CENTS_PER_CREDIT = 1;
 
@@ -98,13 +104,26 @@ function percentile(xs: number[], p: number): number {
   return s[Math.max(0, Math.ceil(p * s.length) - 1)]!;
 }
 
-/** The pace of the taf's own runs: runs and credits a month, once PACE_DAYS cover it and it ran at all. */
+/**
+ * The runs from `from` on, without the one that opens them: the earliest, when it ended within OPENING_RUN_MS of `from`.
+ * Only where `from` is the taf's start (or the oldest run a read reached), never the edge of a 30-day window.
+ */
+export function afterOpening(runs: Sample[], from: number): Sample[] {
+  const kept = runs.filter((r) => Date.parse(r.at) >= from).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return kept.length && Date.parse(kept[0]!.at) - from <= OPENING_RUN_MS ? kept.slice(1) : kept;
+}
+
+/**
+ * The pace of the taf's own runs: runs and credits a month, once PACE_DAYS cover it and it ran at all, the run its
+ * start fired left out (afterOpening).
+ */
 export function paceOf(own: Own | undefined, now: Date): { runs: number; credits: number; days: number } | undefined {
   if (!own || !own.runs.length) return undefined;
-  const from = Math.max(Date.parse(own.from), now.getTime() - WINDOW_DAYS * DAY_MS);
+  const cutoff = now.getTime() - WINDOW_DAYS * DAY_MS;
+  const from = Math.max(Date.parse(own.from), cutoff);
   const days = (now.getTime() - from) / DAY_MS;
   if (!(days >= PACE_DAYS)) return undefined;
-  const runs = own.runs.filter((r) => Date.parse(r.at) >= from);
+  const runs = from > cutoff ? afterOpening(own.runs, from) : own.runs.filter((r) => Date.parse(r.at) >= from);
   if (!runs.length) return undefined;
   const sum = runs.reduce((n, r) => n + r.credits, 0);
   return { runs: (runs.length * 30) / days, credits: (sum * 30) / days, days };
@@ -245,10 +264,14 @@ export function paceLine(own: Own | undefined, now: Date, lang: Lang = "en"): st
 /** What a taf's first week used, as kept on the taf for its note: credits, and a month at that pace. */
 export interface WeekOne { at: string; credits: number; month: number }
 
-/** The week-one note's figures from the runs of its first seven days. */
-export function weekOneOf(runs: Sample[], at: Date): WeekOne {
+/**
+ * The week-one note's figures from the runs of its first seven days, from `start`: every run's credits, and a month at
+ * the pace of its timetable, the run its start fired left out (afterOpening).
+ */
+export function weekOneOf(runs: Sample[], at: Date, start: number): WeekOne {
   const credits = runs.reduce((n, r) => n + r.credits, 0);
-  return { at: at.toISOString(), credits, month: roundCredits((credits * 30) / PACE_DAYS) };
+  const paced = afterOpening(runs, start).reduce((n, r) => n + r.credits, 0);
+  return { at: at.toISOString(), credits, month: roundCredits((paced * 30) / PACE_DAYS) };
 }
 
 /** The week-one note, in the language. */
