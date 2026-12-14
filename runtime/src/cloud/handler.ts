@@ -3965,7 +3965,6 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
   return out;
 }
 
-/** The taf's job runs, newest first: what its schedule started, by the clock or by hand. */
 /**
  * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on, and only for someone who
  * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
@@ -3991,6 +3990,7 @@ async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manage
   }
 }
 
+/** The taf's job runs, newest first: what its schedule started, by the clock or by hand. */
 async function jobRuns(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Run[]> {
   return agentsCall(() => deps.agents.scheduleRuns(me.tenantID, taf.id, 20));
 }
