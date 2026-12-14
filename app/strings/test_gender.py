@@ -21,7 +21,7 @@ GUESSES = {
     "ar": [r"أنت متصل", r"تكون مسجّل", r"^مسجّل الدخول", r"تكون متصلًا"],
     "ca": [r"\b([Ee]stàs|[Ee]staràs|[Ss]iguis) \w+(at|it|ut|ada|ida|uda)\b", r"\b[Bb]envingut\b"],
     # Polish: the past and conditional "you" forms end in -łeś/-łaś (and -łbyś/-łabyś) by gender.
-    "pl": [r"\w+(łeś|łaś|łbyś|łabyś)\b", r"\bżebyś (był|była)\b", r"\bjesteś (zalogowan[ya]|połączon[ya]|gotow[ya]|pewien|pewna|pewny)\b"],
+    "pl": [r"\w+(łeś|łaś|łbyś|łabyś)\b", r"\bżebyś (był|była)\b", r"\b[Jj]esteś (zalogowan[ya]|połączon[ya]|gotow[ya]|pewien|pewna|pewny)\b"],
 }
 
 
