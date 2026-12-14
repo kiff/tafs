@@ -11718,8 +11718,11 @@ final class AppModel: ObservableObject {
                 guard reaskCards[grant.id]?.version == reask.digest, !kindsWaiting(key, version: reask.digest) else {
                     return Came(result: "failed", why: Words.Version.outOfDateCard)
                 }
+                // Only the approval key signs a re-ask: with none in this session nothing is sent, the card says why, and planque
+                // keeps the request for a phone that can.
+                guard sessionHasApprovalKey else { return Came(result: "failed", why: approvalKeyLostWords) }
                 let signer = self.signer
-                let approvalKey: (@MainActor (Data) throws -> String)? = sessionHasApprovalKey ? { try signer.signApprovalConfirmed($0) } : nil
+                let approvalKey: @MainActor (Data) throws -> String = { try signer.signApprovalConfirmed($0) }
                 let kinds = kindsToSign(key, version: reask.digest)
                 do {
                     let approved = try await planque.approveReask(grantID: grant.id, digest: reask.digest, kinds: kinds, approvalKey: approvalKey)
