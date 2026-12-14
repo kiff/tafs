@@ -38,6 +38,7 @@
     "other": "{count} alat yang tidak dikenal KIFF"
   },
   "may_do.kind.unknown_why": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali. {app} menandainya sebagai hanya-baca: jika ia hanya membaca, Anda bisa menyatakannya.",
+  "may_do.kind.unknown_why_phone": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali. {app} menandainya sebagai hanya-baca: jika ia hanya membaca, Anda bisa menyatakannya saat menyetujui di ponsel atau iPad Anda.",
   "may_do.kind.unknown_why_write": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali.",
   "may_do.kind.you_changed": "Anda mengubahnya",
   "may_do.kind.you_said_reads": "Anda menyatakan hanya membaca",

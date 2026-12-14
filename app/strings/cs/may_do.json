@@ -40,6 +40,7 @@
     "other": "{count} nástrojů, které KIFF nezná"
   },
   "may_do.kind.unknown_why": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá. {app} ho označuje jako pouze ke čtení: pokud jen čte, můžete to uvést.",
+  "may_do.kind.unknown_why_phone": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá. {app} ho označuje jako pouze ke čtení: pokud jen čte, můžete to uvést při schvalování v telefonu nebo na iPadu.",
   "may_do.kind.unknown_why_write": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá.",
   "may_do.kind.you_changed": "změněno vámi",
   "may_do.kind.you_said_reads": "podle vás jen čte",

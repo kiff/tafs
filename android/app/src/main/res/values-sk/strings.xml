@@ -2029,6 +2029,7 @@
         <item quantity="other">%1$s nástrojov, ktoré KIFF nepozná</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$s ho označuje ako len na čítanie: ak len číta, môžete to uviesť.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$s ho označuje ako len na čítanie: ak len číta, môžete to uviesť pri schvaľovaní v telefóne alebo na iPade.</string>
     <string name="may_do_kind_unknown_why_write">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta.</string>
     <string name="may_do_kind_you_changed">zmenené vami</string>
     <string name="may_do_kind_you_said_reads">podľa vás len číta</string>

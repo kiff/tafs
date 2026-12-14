@@ -1828,6 +1828,7 @@
         <item quantity="other">%1$s 項 KIFF 不認識的工具</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$s 將它標為唯讀：如果它只會讀取，您可以這樣表示。</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$s 將它標為唯讀：如果它只會讀取，您可以在手機或 iPad 上核准時這樣表示。</string>
     <string name="may_do_kind_unknown_why_write">KIFF 不知道這項工具會做什麼，所以每次都會詢問您。</string>
     <string name="may_do_kind_you_changed">由您變更</string>
     <string name="may_do_kind_you_said_reads">您表示只會讀取</string>

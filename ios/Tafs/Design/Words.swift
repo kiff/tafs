@@ -3634,6 +3634,8 @@ enum Words {
             static func unknownCount(count: Int) -> String { Words.count("may_do.kind.unknown_count", count) }
             /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.
             static func unknownWhy(app: String) -> String { Words.line("may_do.kind.unknown_why", app) }
+            /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so when you approve on your phone or iPad.
+            static func unknownWhyPhone(app: String) -> String { Words.line("may_do.kind.unknown_why_phone", app) }
             /// KIFF doesn't know what this tool does, so it asks you each time.
             static var unknownWhyWrite: String { Words.line("may_do.kind.unknown_why_write") }
             /// you changed it

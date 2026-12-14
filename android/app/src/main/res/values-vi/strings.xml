@@ -1828,6 +1828,7 @@
         <item quantity="other">%1$s công cụ KIFF chưa biết</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$s đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$s đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy khi phê duyệt trên điện thoại hoặc iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần.</string>
     <string name="may_do_kind_you_changed">bạn đã đổi</string>
     <string name="may_do_kind_you_said_reads">bạn nói nó chỉ đọc</string>

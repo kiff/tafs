@@ -2029,6 +2029,7 @@
         <item quantity="other">%1$s įrankių, kurių KIFF nežino</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$s jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$s jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti, kai tvirtinate telefone ar iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.</string>
     <string name="may_do_kind_you_changed">pakeitėte jūs</string>
     <string name="may_do_kind_you_said_reads">nurodėte, kad tik skaito</string>

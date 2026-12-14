@@ -468264,6 +468264,269 @@
         }
       }
     },
+    "may_do.kind.unknown_why_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$@ بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك عند الموافقة على هاتفك أو iPad."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilmir, buna görə hər dəfə sizdən soruşur. %1$@ onu yalnız oxunan kimi işarələyir: yalnız oxuyursa, telefonunuzda və ya iPad-də təsdiq edərkən bunu bildirə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае какво прави този инструмент, затова ви пита всеки път. %1$@ го отбелязва само за четене: ако само чете, можете да го посочите, когато одобрявате на телефона си или на iPad."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে না এই টুলটি কী করে, তাই এটি প্রতিবার আপনাকে জিজ্ঞেস করে। %1$@ এটিকে শুধু-পড়ার হিসেবে চিহ্নিত করে: এটি শুধু পড়লে, আপনার ফোনে বা iPad-এ অনুমোদন করার সময় আপনি তা বলতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sap què fa aquesta eina, així que et pregunta cada vegada. %1$@ la marca com a només de lectura: si només llegeix, pots indicar-ho quan ho aprovis al telèfon o a l'iPad."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF neví, co tento nástroj dělá, a proto se vás pokaždé zeptá. %1$@ ho označuje jako pouze ke čtení: pokud jen čte, můžete to uvést při schvalování v telefonu nebo na iPadu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß nicht, was dieses Tool tut, deshalb fragt es dich jedes Mal. %1$@ kennzeichnet es als schreibgeschützt: Wenn es nur liest, kannst du das beim Genehmigen auf deinem Handy oder iPad angeben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know what this tool does, so it asks you each time. %1$@ marks it as read-only: if it only reads, you can say so when you approve on your phone or iPad."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. %1$@ la marca como de solo lectura: si solo lee, puedes indicarlo al aprobar en tu teléfono o iPad."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. %1$@ märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda, kui kinnitad telefonis või iPadis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois. %1$@ le marque en lecture seule : s'il ne fait que lire, vous pouvez l'indiquer en approuvant sur votre téléphone ou votre iPad."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא יודע מה הכלי הזה עושה, ולכן הוא שואל אותך בכל פעם. ‏%1$@ מסמן אותו לקריאה בלבד: אם הוא רק קורא, אפשר לומר זאת כשמאשרים בטלפון או ב-iPad."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है। %1$@ इसे सिर्फ़ पढ़ने वाला बताता है: अगर यह सिर्फ़ पढ़ता है, तो अपने फ़ोन या iPad पर मंज़ूर करते समय आप यह बता सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna što ovaj alat radi, pa vas svaki put pita. %1$@ ga označava kao samo za čitanje: ako samo čita, to možete navesti kad odobravate na telefonu ili iPadu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem tudja, mit csinál ez az eszköz, ezért minden alkalommal megkérdez. A(z) %1$@ csak olvashatóként jelöli: ha csak olvas, ezt megadhatod, amikor a telefonodon vagy iPadeden jóváhagyod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չգիտի, թե ինչ է անում այս գործիքը, ուստի ամեն անգամ հարցնում է ձեզ։ %1$@-ը այն նշում է որպես միայն ընթերցման՝ եթե այն միայն կարդում է, կարող եք նշել դա, երբ հաստատում եք ձեր հեռախոսով կամ iPad-ով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali. %1$@ menandainya sebagai hanya-baca: jika ia hanya membaca, Anda bisa menyatakannya saat menyetujui di ponsel atau iPad Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non sa cosa fa questo strumento, quindi ti chiede ogni volta. %1$@ lo indica come di sola lettura: se legge soltanto, puoi dirlo quando approvi sul telefono o sull'iPad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握していないため、毎回確認します。%1$@では読み取り専用とされています。読み取りのみなら、スマートフォンかiPadで承認するときにそう指定できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ. %1$@ მას მხოლოდ წასაკითხად აღნიშნავს: თუ მხოლოდ კითხულობს, შეგიძლიათ ეს მიუთითოთ ტელეფონზე ან iPad-ზე დამტკიცებისას."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។ %1$@ សម្គាល់វាថាសម្រាប់តែអាន៖ ប្រសិនបើវាគ្រាន់តែអាន អ្នកអាចប្រាប់បាន ពេលអនុម័តលើទូរសព្ទ ឬ iPad។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알지 못해 매번 묻습니다. %1$@에서는 읽기 전용으로 표시합니다. 읽기만 한다면 휴대폰이나 iPad에서 승인할 때 그렇게 지정할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ຈຶ່ງຖາມທ່ານທຸກຄັ້ງ. %1$@ ໝາຍມັນວ່າອ່ານໄດ້ຢ່າງດຽວ: ຖ້າມັນພຽງແຕ່ອ່ານ, ທ່ານບອກໄດ້ ເມື່ອອະນຸມັດໃນໂທລະສັບ ຫຼື iPad."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$@ jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti, kai tvirtinate telefone ar iPad."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev. %1$@ to atzīmē kā tikai lasāmu: ja tas tikai lasa, vari to norādīt, kad apstiprini tālrunī vai iPad."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае што прави оваа алатка, па секој пат те прашува. %1$@ ја означува само за читање: ако само чита, можеш да го кажеш тоа кога одобруваш на телефонот или на iPad."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй тул тухай бүр танаас асууна. %1$@ үүнийг зөвхөн уншдаг гэж тэмдэглэдэг: зөвхөн уншдаг бол утас эсвэл iPad дээрээ батлахдаа та үүнийгээ хэлж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, त्यसैले यसले हरेक पटक तपाईंलाई सोध्छ। %1$@ ले यसलाई पढ्ने मात्र भनी चिन्ह लगाउँछ: यसले पढ्छ मात्र भने, फोन वा iPad मा स्वीकृत गर्दा तपाईं त्यो भन्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. %1$@ markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven wanneer je goedkeurt op je telefoon of iPad."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie wie, co robi to narzędzie, więc pyta Cię za każdym razem. %1$@ oznacza je jako tylko do odczytu: jeśli tylko odczytuje, możesz to wskazać, gdy zatwierdzasz na telefonie lub iPadzie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, por isso pergunta-lhe de cada vez. %1$@ marca-a como só de leitura: se ela só lê, pode dizê-lo quando aprovar no telemóvel ou no iPad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz, então pergunta a você toda vez. %1$@ a marca como somente leitura: se ela só lê, você pode dizer isso ao aprovar no celular ou no iPad."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată. %1$@ îl marchează ca doar pentru citire: dacă doar citește, puteți spune asta când aprobați pe telefon sau pe iPad."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$@ ho označuje ako len na čítanie: ak len číta, môžete to uviesť pri schvaľovaní v telefóne alebo na iPade."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne ve, kaj to orodje počne, zato vas vsakič vpraša. %1$@ ga označuje kot samo za branje: če samo bere, lahko to navedete, ko odobrite v telefonu ali iPadu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e di çfarë bën ky mjet, prandaj ju pyet çdo herë. %1$@ e shënon si vetëm për lexim: nëse vetëm lexon, mund ta thoni kur miratoni në telefonin ose iPad-in tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna šta ova alatka radi, pa vas svaki put pita. %1$@ je označava kao samo za čitanje: ako samo čita, to možete navesti kada odobravate na telefonu ili iPadu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร จึงถามคุณทุกครั้ง %1$@ ระบุว่าเป็นแบบอ่านอย่างเดียว หากแค่อ่าน คุณบอกได้เมื่ออนุมัติบนโทรศัพท์หรือ iPad ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. %1$@ ony diňe okalýan diýip belleýär: diňe okaýan bolsa, telefonyňyzda ýa-da iPad-da tassyklanyňyzda muny görkezip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını bilmiyor, bu yüzden her seferinde size sorar. %1$@ onu salt okunur olarak işaretliyor: yalnızca okuyorsa, telefonunuzda veya iPad'inizde onaylarken bunu belirtebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اس لیے یہ ہر بار آپ سے پوچھتا ہے۔ %1$@ اسے صرف پڑھنے والا بتاتا ہے: اگر یہ صرف پڑھتا ہے، تو اپنے فون یا iPad پر منظور کرتے وقت آپ یہ بتا سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$@ đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy khi phê duyệt trên điện thoại hoặc iPad."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$@ 將它標為唯讀：如果它只會讀取，您可以在手機或 iPad 上核准時這樣表示。"
+          }
+        }
+      }
+    },
     "may_do.kind.unknown_why_write": {
       "extractionState": "manual",
       "localizations": {

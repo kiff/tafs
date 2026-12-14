@@ -39,6 +39,7 @@
     "other": "{count} tools KIFF doesn't know"
   },
   "may_do.kind.unknown_why": "KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.",
+  "may_do.kind.unknown_why_phone": "KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so when you approve on your phone or iPad.",
   "may_do.kind.unknown_why_write": "KIFF doesn't know what this tool does, so it asks you each time.",
   "may_do.kind.you_changed": "you changed it",
   "may_do.kind.you_said_reads": "you said it only reads",

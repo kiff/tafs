@@ -1828,6 +1828,7 @@
         <item quantity="other">ឧបករណ៍ %1$s ដែល KIFF មិនស្គាល់</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។ %1$s សម្គាល់វាថាសម្រាប់តែអាន៖ ប្រសិនបើវាគ្រាន់តែអាន អ្នកអាចប្រាប់បាន។</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។ %1$s សម្គាល់វាថាសម្រាប់តែអាន៖ ប្រសិនបើវាគ្រាន់តែអាន អ្នកអាចប្រាប់បាន ពេលអនុម័តលើទូរសព្ទ ឬ iPad។</string>
     <string name="may_do_kind_unknown_why_write">KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ដូច្នេះវាសួរអ្នករាល់ដង។</string>
     <string name="may_do_kind_you_changed">អ្នកបានប្ដូរ</string>
     <string name="may_do_kind_you_said_reads">អ្នកបាននិយាយថាគ្រាន់តែអាន</string>

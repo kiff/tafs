@@ -40,6 +40,7 @@
     "other": "{count} de instrumente pe care KIFF nu le cunoaște"
   },
   "may_do.kind.unknown_why": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată. {app} îl marchează ca doar pentru citire: dacă doar citește, puteți spune asta.",
+  "may_do.kind.unknown_why_phone": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată. {app} îl marchează ca doar pentru citire: dacă doar citește, puteți spune asta când aprobați pe telefon sau pe iPad.",
   "may_do.kind.unknown_why_write": "KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată.",
   "may_do.kind.you_changed": "schimbat de dvs.",
   "may_do.kind.you_said_reads": "ați spus că doar citește",

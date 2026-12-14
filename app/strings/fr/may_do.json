@@ -39,6 +39,7 @@
     "other": "{count} outils que KIFF ne connaît pas"
   },
   "may_do.kind.unknown_why": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois. {app} le marque en lecture seule : s'il ne fait que lire, vous pouvez l'indiquer.",
+  "may_do.kind.unknown_why_phone": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois. {app} le marque en lecture seule : s'il ne fait que lire, vous pouvez l'indiquer en approuvant sur votre téléphone ou votre iPad.",
   "may_do.kind.unknown_why_write": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois.",
   "may_do.kind.you_changed": "changé par vous",
   "may_do.kind.you_said_reads": "vous avez dit qu'il ne fait que lire",

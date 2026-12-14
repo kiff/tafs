@@ -1013,6 +1013,7 @@ A tool KIFF doesn't know (`kind_known: false`, its class irreversible only becau
 
 - **The mark:** "not known" (`may_do.kind.unknown`); the section's summary counts them (`may_do.kind.unknown_count`).
 - **A tap on the mark:** where KIFF serves `kind_floor: read` (its app marks it read-only, the grant opens it and the Card counts its calls), `may_do.kind.unknown_why` ends "if it only reads, you can say so", and the sheet offers "It only reads" (`may_do.kind.say_reads`). Anywhere else, `may_do.kind.unknown_why_write` says only that it asks each time, and nothing is offered.
+- **Where the pick can't be signed** (the Windows and Linux apps, from their own repos; never the phones or the iPad, which sign the pick): on a re-ask of Setup's reads, whose pick only the phone's approval key signs, that row's tap says `may_do.kind.unknown_why_phone`, which ends "you can say so when you approve on your phone or iPad", and nothing is offered there. The gate is the same: a row that wouldn't offer the pick anywhere says `unknown_why_write`.
 - **The app's own description** sits under "How {app} describes it" (`may_do.kind.tool_says`), drawn apart as the app's words.
 - **Picking "It only reads"** shows `may_do.kind.you_say_reads` before signing: it runs without asking within this Card's limits, a call that names an amount still asks, and a changed Card asks again. The row is then marked "you said it only reads" (`may_do.kind.you_said_reads`).
 - **If KIFF refuses the pick** because it knows the tool, the row says `may_do.kind.kept`.

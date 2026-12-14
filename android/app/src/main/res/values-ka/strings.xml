@@ -1895,6 +1895,7 @@
         <item quantity="other">%1$s ხელსაწყო, რომელიც KIFF-მა არ იცის</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ. %1$s მას მხოლოდ წასაკითხად აღნიშნავს: თუ მხოლოდ კითხულობს, შეგიძლიათ ეს მიუთითოთ.</string>
+    <string name="may_do_kind_unknown_why_phone">KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ. %1$s მას მხოლოდ წასაკითხად აღნიშნავს: თუ მხოლოდ კითხულობს, შეგიძლიათ ეს მიუთითოთ ტელეფონზე ან iPad-ზე დამტკიცებისას.</string>
     <string name="may_do_kind_unknown_why_write">KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, ამიტომ ყოველ ჯერზე გეკითხებათ.</string>
     <string name="may_do_kind_you_changed">თქვენ შეცვალეთ</string>
     <string name="may_do_kind_you_said_reads">თქვენ თქვით, რომ მხოლოდ კითხულობს</string>

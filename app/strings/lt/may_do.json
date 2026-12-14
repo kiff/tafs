@@ -40,6 +40,7 @@
     "other": "{count} įrankių, kurių KIFF nežino"
   },
   "may_do.kind.unknown_why": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. {app} jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti.",
+  "may_do.kind.unknown_why_phone": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. {app} jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti, kai tvirtinate telefone ar iPad.",
   "may_do.kind.unknown_why_write": "KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.",
   "may_do.kind.you_changed": "pakeitėte jūs",
   "may_do.kind.you_said_reads": "nurodėte, kad tik skaito",
