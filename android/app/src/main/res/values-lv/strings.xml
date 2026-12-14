@@ -454,9 +454,9 @@
     <string name="car_remind_after_drive">Atgādināt pēc brauciena</string>
     <string name="car_say_bye">Lai beigtu sarunu, atvadies.</string>
     <string name="car_say_stop_skip">Saviem vārdiem palūdz apstāties vai turpināt.</string>
-    <string name="car_status_reading">Lasa: %1$s</string>
+    <string name="car_status_reading">Lasa</string>
     <string name="car_status_speaking">Runā</string>
-    <string name="car_status_writing">Raksta: %1$s</string>
+    <string name="car_status_working">Strādā</string>
     <string name="car_talk_off">“Runā ar saviem taf” ir izslēgts. Ieslēdz to tālrunī sadaļā “Konts”.</string>
     <string name="car_talked_lately">Nesen runāts</string>
     <string name="car_unlock_once">Atbloķē tālruni vienreiz, lai runātu ar saviem taf.</string>

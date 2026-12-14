@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Tuleta meelde pärast sõitu</string>
     <string name="car_say_bye">Kõne lõpetamiseks ütle head aega.</string>
     <string name="car_say_stop_skip">Palu tal oma sõnadega peatuda või edasi minna.</string>
-    <string name="car_status_reading">Loeb: %1$s</string>
+    <string name="car_status_reading">Loeb</string>
     <string name="car_status_speaking">Räägib</string>
-    <string name="car_status_writing">Kirjutab: %1$s</string>
+    <string name="car_status_working">Töötab</string>
     <string name="car_talk_off">„Räägi oma tafidega“ on välja lülitatud. Lülita see telefonis jaotises „Konto“ sisse.</string>
     <string name="car_talked_lately">Hiljuti räägitud</string>
     <string name="car_unlock_once">Oma tafsidega rääkimiseks ava telefon üks kord lukust.</string>

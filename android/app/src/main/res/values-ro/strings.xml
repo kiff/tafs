@@ -454,9 +454,9 @@
     <string name="car_remind_after_drive">Amintește-mi după drum</string>
     <string name="car_say_bye">Spuneți la revedere pentru a încheia apelul.</string>
     <string name="car_say_stop_skip">Cereți-i, cu propriile cuvinte, să se oprească sau să treacă mai departe.</string>
-    <string name="car_status_reading">Citește: %1$s</string>
+    <string name="car_status_reading">Citește</string>
     <string name="car_status_speaking">Vorbește</string>
-    <string name="car_status_writing">Scrie în: %1$s</string>
+    <string name="car_status_working">Lucrează</string>
     <string name="car_talk_off">„Vorbiți cu tafurile dvs.” este dezactivat. Activați-l în „Cont” pe telefon.</string>
     <string name="car_talked_lately">Recent</string>
     <string name="car_unlock_once">Deblocați telefonul o dată pentru a vorbi cu tafs-urile dvs.</string>

@@ -487,9 +487,9 @@ object Words {
     val sayBye: String get() = Res.s(R.string.car_say_bye)
     val sayStopSkip: String get() = Res.s(R.string.car_say_stop_skip)
     object Status {
-      fun reading(app: String): String = Res.s(R.string.car_status_reading, app)
+      val reading: String get() = Res.s(R.string.car_status_reading)
       val speaking: String get() = Res.s(R.string.car_status_speaking)
-      fun writing(app: String): String = Res.s(R.string.car_status_writing, app)
+      val working: String get() = Res.s(R.string.car_status_working)
     }
     val talkOff: String get() = Res.s(R.string.car_talk_off)
     val talkedLately: String get() = Res.s(R.string.car_talked_lately)

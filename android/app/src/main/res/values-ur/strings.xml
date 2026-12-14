@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">ڈرائیو کے بعد یاد دلائیں</string>
     <string name="car_say_bye">کال ختم کرنے کے لیے خدا حافظ کہیں۔</string>
     <string name="car_say_stop_skip">اپنے الفاظ میں رکنے یا آگے بڑھنے کو کہیں۔</string>
-    <string name="car_status_reading">پڑھ رہا ہے: %1$s</string>
+    <string name="car_status_reading">پڑھ رہا ہے</string>
     <string name="car_status_speaking">بول رہا ہے</string>
-    <string name="car_status_writing">لکھ رہا ہے: %1$s</string>
+    <string name="car_status_working">کام کر رہا ہے</string>
     <string name="car_talk_off">“اپنے tafs سے بات کریں” بند ہے۔ اسے اپنے فون پر “اکاؤنٹ” میں آن کریں۔</string>
     <string name="car_talked_lately">حال ہی میں بات کی</string>
     <string name="car_unlock_once">اپنے tafs سے بات کرنے کے لیے فون کو ایک بار ان لاک کریں۔</string>

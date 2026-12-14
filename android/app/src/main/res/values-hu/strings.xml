@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Emlékeztess az út után</string>
     <string name="car_say_bye">A hívás befejezéséhez köszönj el.</string>
     <string name="car_say_stop_skip">Kérd meg a saját szavaiddal, hogy álljon le vagy lépjen tovább.</string>
-    <string name="car_status_reading">Olvassa: %1$s</string>
+    <string name="car_status_reading">Olvas</string>
     <string name="car_status_speaking">Beszél</string>
-    <string name="car_status_writing">Ír: %1$s</string>
+    <string name="car_status_working">Dolgozik</string>
     <string name="car_talk_off">A „Beszélj a tafjaiddal” ki van kapcsolva. Kapcsold be a telefonodon a „Fiók” részben.</string>
     <string name="car_talked_lately">Legutóbbi beszélgetések</string>
     <string name="car_unlock_once">Oldd fel egyszer a telefonod, hogy beszélhess a tafjaiddal.</string>

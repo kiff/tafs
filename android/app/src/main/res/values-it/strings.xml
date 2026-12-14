@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Ricordamelo dopo il viaggio</string>
     <string name="car_say_bye">Di’ ciao per chiudere la chiamata.</string>
     <string name="car_say_stop_skip">Chiedigli di fermarsi o di andare avanti, con parole tue.</string>
-    <string name="car_status_reading">Legge %1$s</string>
+    <string name="car_status_reading">Legge</string>
     <string name="car_status_speaking">Parla</string>
-    <string name="car_status_writing">Scrive in %1$s</string>
+    <string name="car_status_working">Lavora</string>
     <string name="car_talk_off">«Parla con i tuoi tafs» è disattivato. Attivalo in «Account» sul telefono.</string>
     <string name="car_talked_lately">Parlato di recente</string>
     <string name="car_unlock_once">Sblocca il telefono una volta per parlare con i tuoi taf.</string>

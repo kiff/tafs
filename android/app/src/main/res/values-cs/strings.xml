@@ -464,9 +464,9 @@
     <string name="car_remind_after_drive">Připomenout po jízdě</string>
     <string name="car_say_bye">Hovor ukončíte rozloučením.</string>
     <string name="car_say_stop_skip">Vlastními slovy ho požádejte, ať přestane, nebo pokračuje dál.</string>
-    <string name="car_status_reading">Čte: %1$s</string>
+    <string name="car_status_reading">Čte</string>
     <string name="car_status_speaking">Mluví</string>
-    <string name="car_status_writing">Píše: %1$s</string>
+    <string name="car_status_working">Pracuje</string>
     <string name="car_talk_off">„Mluvte se svými tafy“ je vypnuto. Zapněte to v telefonu v části „Účet“.</string>
     <string name="car_talked_lately">Nedávno</string>
     <string name="car_unlock_once">Odemkněte telefon jednou, abyste mohli mluvit se svými tafy.</string>

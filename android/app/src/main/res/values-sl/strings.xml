@@ -464,9 +464,9 @@
     <string name="car_remind_after_drive">Opomni me po vožnji</string>
     <string name="car_say_bye">Za konec klica se poslovite.</string>
     <string name="car_say_stop_skip">S svojimi besedami ga prosite, naj se ustavi ali nadaljuje.</string>
-    <string name="car_status_reading">Bere: %1$s</string>
+    <string name="car_status_reading">Bere</string>
     <string name="car_status_speaking">Govori</string>
-    <string name="car_status_writing">Piše: %1$s</string>
+    <string name="car_status_working">Dela</string>
     <string name="car_talk_off">»Govorite s svojimi tafi« je izklopljeno. Vklopite to na telefonu v razdelku »Račun«.</string>
     <string name="car_talked_lately">Nedavni pogovori</string>
     <string name="car_unlock_once">Enkrat odklenite telefon, da se boste lahko pogovarjali s svojimi tafi.</string>

@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Sürüşden soň ýatlat</string>
     <string name="car_say_bye">Jaňy tamamlamak üçin hoşlaşyň.</string>
     <string name="car_say_stop_skip">Öz sözleriňiz bilen durmagyny ýa-da dowam etmegini haýyş ediň.</string>
-    <string name="car_status_reading">Okaýar: %1$s</string>
+    <string name="car_status_reading">Okaýar</string>
     <string name="car_status_speaking">Gürleýär</string>
-    <string name="car_status_writing">Ýazýar: %1$s</string>
+    <string name="car_status_working">Işleýär</string>
     <string name="car_talk_off">“Tafs-laryňyz bilen gürleşiň” öçük. Ony telefonyňyzda “Hasap” bölüminde açyň.</string>
     <string name="car_talked_lately">Soňky gürleşilenler</string>
     <string name="car_unlock_once">Taf-laryňyz bilen gürleşmek üçin telefonyňyzyň gulpuny bir gezek açyň.</string>

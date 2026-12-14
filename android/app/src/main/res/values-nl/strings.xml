@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Herinner me na de rit</string>
     <string name="car_say_bye">Zeg doei om het gesprek te beëindigen.</string>
     <string name="car_say_stop_skip">Vraag het te stoppen of verder te gaan, in je eigen woorden.</string>
-    <string name="car_status_reading">Leest %1$s</string>
+    <string name="car_status_reading">Leest</string>
     <string name="car_status_speaking">Spreekt</string>
-    <string name="car_status_writing">Schrijft in %1$s</string>
+    <string name="car_status_working">Werkt</string>
     <string name="car_talk_off">‘Praat met je tafs’ staat uit. Zet het aan bij ‘Account’ op je telefoon.</string>
     <string name="car_talked_lately">Onlangs gesproken</string>
     <string name="car_unlock_once">Ontgrendel je telefoon één keer om met je tafs te praten.</string>

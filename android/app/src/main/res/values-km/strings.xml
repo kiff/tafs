@@ -434,9 +434,9 @@
     <string name="car_remind_after_drive">រំលឹកខ្ញុំក្រោយបើកបររួច</string>
     <string name="car_say_bye">និយាយលាដើម្បីបញ្ចប់ការហៅ។</string>
     <string name="car_say_stop_skip">សុំឱ្យវាឈប់ ឬបន្តទៅមុខ ដោយពាក្យរបស់អ្នកផ្ទាល់។</string>
-    <string name="car_status_reading">កំពុងអាន %1$s</string>
+    <string name="car_status_reading">កំពុងអាន</string>
     <string name="car_status_speaking">កំពុងនិយាយ</string>
-    <string name="car_status_writing">កំពុងសរសេរក្នុង %1$s</string>
+    <string name="car_status_working">កំពុងធ្វើការ</string>
     <string name="car_talk_off">«និយាយជាមួយ taf របស់អ្នក» ត្រូវបានបិទ។ សូមបើកវានៅក្នុង «គណនី» លើទូរសព្ទរបស់អ្នក។</string>
     <string name="car_talked_lately">បាននិយាយថ្មីៗ</string>
     <string name="car_unlock_once">ដោះសោទូរសព្ទរបស់អ្នកម្ដង ដើម្បីនិយាយជាមួយ tafs របស់អ្នក។</string>

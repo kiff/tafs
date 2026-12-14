@@ -896,12 +896,12 @@ enum Words {
         /// Ask it to stop or move on, in your own words.
         static var sayStopSkip: String { Words.line("car.say_stop_skip") }
         enum Status {
-            /// Reading {app}
-            static func reading(app: String) -> String { Words.line("car.status.reading", app) }
+            /// Reading
+            static var reading: String { Words.line("car.status.reading") }
             /// Speaking
             static var speaking: String { Words.line("car.status.speaking") }
-            /// Writing in {app}
-            static func writing(app: String) -> String { Words.line("car.status.writing", app) }
+            /// Working
+            static var working: String { Words.line("car.status.working") }
         }
         /// Talk to your tafs is off. Turn it on in Account on your phone.
         static var talkOff: String { Words.line("car.talk_off") }

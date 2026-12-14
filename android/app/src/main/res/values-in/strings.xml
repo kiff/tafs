@@ -434,9 +434,9 @@
     <string name="car_remind_after_drive">Ingatkan setelah berkendara</string>
     <string name="car_say_bye">Ucapkan selamat tinggal untuk mengakhiri panggilan.</string>
     <string name="car_say_stop_skip">Minta ia berhenti atau lanjut, dengan kata-kata Anda sendiri.</string>
-    <string name="car_status_reading">Membaca %1$s</string>
+    <string name="car_status_reading">Membaca</string>
     <string name="car_status_speaking">Berbicara</string>
-    <string name="car_status_writing">Menulis di %1$s</string>
+    <string name="car_status_working">Bekerja</string>
     <string name="car_talk_off">“Bicara dengan tafs Anda” nonaktif. Aktifkan di “Akun” pada ponsel Anda.</string>
     <string name="car_talked_lately">Baru diajak bicara</string>
     <string name="car_unlock_once">Buka kunci ponsel Anda sekali untuk bicara dengan tafs Anda.</string>

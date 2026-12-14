@@ -464,9 +464,9 @@
     <string name="car_remind_after_drive">Przypomnij po jeździe</string>
     <string name="car_say_bye">Powiedz „do widzenia”, aby zakończyć rozmowę.</string>
     <string name="car_say_stop_skip">Poproś go własnymi słowami, żeby przestał albo przeszedł dalej.</string>
-    <string name="car_status_reading">Czyta: %1$s</string>
+    <string name="car_status_reading">Czyta</string>
     <string name="car_status_speaking">Mówi</string>
-    <string name="car_status_writing">Pisze w: %1$s</string>
+    <string name="car_status_working">Pracuje</string>
     <string name="car_talk_off">„Mów do swoich tafs” jest wyłączone. Włącz to w „Konto” na telefonie.</string>
     <string name="car_talked_lately">Ostatnie rozmowy</string>
     <string name="car_unlock_once">Odblokuj telefon raz, aby rozmawiać ze swoimi tafami.</string>

@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">ड्राइव के बाद याद दिलाएँ</string>
     <string name="car_say_bye">कॉल खत्म करने के लिए अलविदा कहें।</string>
     <string name="car_say_stop_skip">अपने शब्दों में रुकने या आगे बढ़ने को कहें।</string>
-    <string name="car_status_reading">पढ़ रहा है: %1$s</string>
+    <string name="car_status_reading">पढ़ रहा है</string>
     <string name="car_status_speaking">बोल रहा है</string>
-    <string name="car_status_writing">लिख रहा है: %1$s</string>
+    <string name="car_status_working">काम कर रहा है</string>
     <string name="car_talk_off">“अपने tafs से बात करें” बंद है। इसे अपने फ़ोन पर “खाता” में चालू करें।</string>
     <string name="car_talked_lately">हाल में बात की</string>
     <string name="car_unlock_once">अपने tafs से बात करने के लिए फ़ोन को एक बार अनलॉक करें।</string>
