@@ -1,0 +1,4 @@
+New:
+• When Coach's setup asks again for its reads, the approval shows what they may do by kind, and you can say a tool only reads where its app marks it read-only. It takes your fingerprint.
+• Download my data opens its link only when it's a plain web address, never one with a user name or password in it.
+• In several languages, approval and sign-out lines no longer guess your gender, and Brazilian Portuguese has its own lines.

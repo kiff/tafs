@@ -1,0 +1,1 @@
+- Android 1.91.0 (191): when Setup asks again for its reads, the approval shows them by kind and can say a tool only reads, approved with your fingerprint; Download my data opens only a plain web link; approval and sign-out lines that never guess a gender.

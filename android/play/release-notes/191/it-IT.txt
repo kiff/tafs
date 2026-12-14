@@ -1,0 +1,4 @@
+Novità:
+• Quando la configurazione di Coach chiede di nuovo le sue letture, l'approvazione mostra per tipo cosa possono fare, e puoi dire che uno strumento legge soltanto, se la sua app lo segna in sola lettura. Si approva con la tua impronta.
+• Scarica i miei dati apre il suo link solo se è un semplice indirizzo web, mai uno con un nome utente o una password.
+• In diverse lingue, le righe di approvazione e di uscita non presumono più il tuo genere, e il portoghese brasiliano ha righe proprie.

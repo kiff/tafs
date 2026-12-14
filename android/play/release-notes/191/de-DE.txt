@@ -1,0 +1,4 @@
+Neu:
+• Fragt die Einrichtung von Coach erneut nach ihren Lesevorgängen, zeigt die Zustimmung nach Art, was sie dürfen, und du kannst sagen, dass ein Tool nur liest, wenn seine App es als schreibgeschützt markiert. Mit deinem Fingerabdruck.
+• „Meine Daten herunterladen“ öffnet nur einfache Webadressen, nie eine mit Benutzername oder Passwort.
+• Zeilen zum Zustimmen und Abmelden raten in mehreren Sprachen dein Geschlecht nicht mehr; brasilianisches Portugiesisch hat eigene Zeilen.

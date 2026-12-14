@@ -1,0 +1,4 @@
+Nouveau :
+• Quand la configuration de Coach redemande ses lectures, l'approbation montre par type ce qu'elles peuvent faire, et vous pouvez dire qu'un outil ne fait que lire si son app le marque en lecture seule. Avec votre empreinte.
+• Télécharger mes données n'ouvre qu'une simple adresse web, jamais une adresse avec identifiant ou mot de passe.
+• Dans plusieurs langues, les lignes d'approbation et de déconnexion ne supposent plus votre genre, et le portugais du Brésil a ses propres lignes.

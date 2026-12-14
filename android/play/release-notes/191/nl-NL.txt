@@ -1,0 +1,4 @@
+Nieuw:
+• Als de instelling van Coach opnieuw om haar leesacties vraagt, toont de goedkeuring per soort wat ze mogen doen, en kun je zeggen dat een tool alleen leest als zijn app hem als alleen-lezen markeert. Je keurt goed met je vingerafdruk.
+• Mijn gegevens downloaden opent de link alleen als het een gewoon webadres is, nooit een met een gebruikersnaam of wachtwoord erin.
+• In meerdere talen raden goedkeurings- en afmeldregels je gender niet meer, en Braziliaans Portugees heeft eigen regels.
