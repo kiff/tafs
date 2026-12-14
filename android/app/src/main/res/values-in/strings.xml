@@ -1248,6 +1248,7 @@
     <string name="connect_prompt_keep_sealed">Jaga proses masuk aplikasi Anda tetap tersegel</string>
     <string name="connect_reading_asks">Membaca apa yang diminta…</string>
     <string name="connect_reading_request">Membaca permintaan…</string>
+    <string name="connect_reask_not_approved">%1$s terhubung: pembacaan yang dilakukan Coach saat mengatur tidak disetujui lagi. %2$s</string>
     <string name="connect_reconnect_in_coach">Hubungkan lagi di Coach.</string>
     <string name="connect_replace_key">Ganti kunci</string>
     <string name="connect_request_does_not_match_what">Permintaan ini tidak cocok dengan yang ditampilkan, jadi tidak dapat disetujui.</string>

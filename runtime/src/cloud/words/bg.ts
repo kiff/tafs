@@ -89,6 +89,7 @@ export const bg: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Четенията на Coach от ${vendor} не можаха да бъдат настроени` : "Четенията на Coach от приложението не можаха да бъдат настроени",
   step_reads_why: (vendor: string) => vendor ? `${vendor} е свързан: не бяха позволени само четенията, които Coach прави при настройването.` : "Приложението е свързано: не бяха позволени само четенията, които Coach прави при настройването.",
   step_reads_next: (vendor: string) => vendor ? `Следва: помолете Coach да продължи, без първо да чете ${vendor}.` : "Следва: помолете Coach да продължи, без първо да чете приложението.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} е свързан` : "Приложението е свързано"}: четенията, които Coach прави при настройването, не бяха одобрени отново${why ? `: ${why}` : ""}. Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "си отиват" : "си отива"} с него.`,
   removal_stays: (app: string, tafs: string[]) => `${app} остава: използва го ${list(tafs)}.`,
   doing_draft: "Съставям Card…",

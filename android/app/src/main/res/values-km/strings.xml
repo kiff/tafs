@@ -1248,6 +1248,7 @@
     <string name="connect_prompt_keep_sealed">រក្សាការចូលកម្មវិធីរបស់អ្នកឱ្យជិត</string>
     <string name="connect_reading_asks">កំពុងអានអ្វីដែលវាសុំ…</string>
     <string name="connect_reading_request">កំពុងអានសំណើ…</string>
+    <string name="connect_reask_not_approved">%1$s បានភ្ជាប់ហើយ៖ ការអានដែល Coach ធ្វើពេលរៀបចំ មិនត្រូវបានយល់ព្រមម្ដងទៀតទេ។ %2$s</string>
     <string name="connect_reconnect_in_coach">ភ្ជាប់វាម្តងទៀតក្នុង Coach។</string>
     <string name="connect_replace_key">ជំនួសកូនសោ</string>
     <string name="connect_request_does_not_match_what">សំណើនេះមិនត្រូវនឹងអ្វីដែលវាបង្ហាញទេ ដូច្នេះមិនអាចអនុម័តបានទេ។</string>

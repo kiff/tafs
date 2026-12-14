@@ -1,6 +1,6 @@
 {
   "car.allow_voice_first": "Prima tocca «Consenti la voce» sul telefono, poi parla qui.",
-  "car.approve_on_phone": "{taf} ti aspetta: {kind}. Approvalo sul telefono quando sei parcheggiato.",
+  "car.approve_on_phone": "{taf} ti aspetta: {kind}. Approvalo sul telefono dopo aver parcheggiato.",
   "car.call": "Parla",
   "car.cant_take_calls": "Questo taf non può ancora ricevere chiamate.",
   "car.doing": "In corso",

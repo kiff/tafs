@@ -94,6 +94,7 @@ export const nl: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coachs leesrechten voor ${vendor} konden niet worden ingesteld` : "Coachs leesrechten voor de app konden niet worden ingesteld",
   step_reads_why: (vendor: string) => vendor ? `${vendor} is gekoppeld: alleen wat Coach leest tijdens het instellen werd niet toegestaan.` : "De app is gekoppeld: alleen wat Coach leest tijdens het instellen werd niet toegestaan.",
   step_reads_next: (vendor: string) => vendor ? `Volgende stap: vraag Coach om verder te gaan zonder eerst ${vendor} te lezen.` : "Volgende stap: vraag Coach om verder te gaan zonder eerst de app te lezen.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} is gekoppeld` : "De app is gekoppeld"}: wat Coach leest tijdens het instellen werd niet opnieuw goedgekeurd${why ? `: ${why}` : ""}. Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "gaan" : "gaat"} mee.`,
   removal_stays: (app: string, tafs: string[]) => `${app} blijft: ${list(tafs)} ${tafs.length > 1 ? "gebruiken" : "gebruikt"} het.`,
   doing_draft: "Ik stel de Card op…",

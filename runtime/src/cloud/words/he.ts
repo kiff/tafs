@@ -254,6 +254,7 @@ export const he: Partial<Words> = {
   step_reads_not_set_up: (vendor) => (vendor ? `לא ניתן היה להגדיר את הקריאות של Coach מ-${vendor}` : "לא ניתן היה להגדיר את הקריאות של Coach מהאפליקציה"),
   step_reads_why: (vendor) => (vendor ? `${vendor} מחובר: רק הקריאות ש-Coach עושה בזמן ההגדרה לא הותרו.` : "האפליקציה מחוברת: רק הקריאות ש-Coach עושה בזמן ההגדרה לא הותרו."),
   step_reads_next: (vendor) => (vendor ? `הבא: לבקש מ-Coach להמשיך בלי לקרוא קודם מ-${vendor}.` : "הבא: לבקש מ-Coach להמשיך בלי לקרוא קודם מהאפליקציה."),
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} מחובר` : "האפליקציה מחוברת"}: הקריאות ש-Coach עושה בזמן ההגדרה לא אושרו שוב${why ? `: ${why}` : ""}. שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.`,
   removal_goes: (apps) => `${list(apps)} ${apps.length > 1 ? "יוסרו" : "יוסר"} יחד איתו.`,
   removal_stays: (app, tafs) => `${app} נשאר: ${list(tafs)} ${tafs.length > 1 ? "משתמשים" : "משתמש"} בו.`,
   doing_draft: "מנסח את ה-Card…",

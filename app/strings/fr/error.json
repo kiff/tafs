@@ -27,5 +27,5 @@
   "error.sign_in_pending": "En attente de votre approbation de la connexion.",
   "error.signed_out": "Déconnecté de KIFF. Reconnectez-vous.",
   "error.slow_down": "KIFF a été sollicité trop souvent ; ralentissement.",
-  "error.youre_signed_out": "Vous êtes déconnecté. Reconnectez-vous."
+  "error.youre_signed_out": "Votre session est fermée. Reconnectez-vous."
 }

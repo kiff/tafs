@@ -89,7 +89,7 @@
     <string name="approval_biometry_timed_out">%1$s: o tempo esgotou. Tente novamente.</string>
     <string name="approval_can_not_used_right_try">Não é possível usar %1$s neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cancelled">Cancelado. Nada mudou.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
@@ -98,7 +98,7 @@
     <string name="approval_check_timed_out">A verificação da impressão digital esgotou o tempo. Tente novamente.</string>
     <string name="approval_continue_without">Continuar sem aprovações</string>
     <string name="approval_device_can_not_approve_approve">Este dispositivo não pode aprovar. Aprove em outro dispositivo conectado à sua conta.</string>
-    <string name="approval_did_not_recognise_you_nothing">O reconhecimento por %1$s falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_did_not_recognise_you_nothing">O reconhecimento por %1$s falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ou Touch ID</string>
     <string name="approval_first_taf">Configurar um taf requer aprovações: o Coach pede que você aprove as ferramentas dele e o Card do taf.</string>
@@ -121,7 +121,7 @@
     <string name="approval_not_confirmed">Não confirmado</string>
     <string name="approval_not_recognized">Tente novamente, ou entre novamente se as suas impressões digitais mudaram.</string>
     <string name="approval_not_recognized_biometry">Tente novamente, ou entre novamente se o seu %1$s mudou.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_open_settings">Abrir configurações</string>
     <string name="approval_prompt_approve_on_kiff">Aprovar no KIFF</string>
     <string name="approval_ready_approve">Este %1$s está pronto para aprovar com %2$s.</string>
@@ -136,31 +136,31 @@
     <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Digite o PIN da sua chave de segurança. O tafs pede o PIN sempre e nunca o guarda.</string>
-    <string name="approval_security_key_failed">A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_failed">A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_security_key_locked">Esta chave de segurança está bloqueada após muitos PINs errados, por isso não pode aprovar. Aprove no seu telefone. Redefinir a chave a apaga; então, para voltar a aprovar com uma chave, associe novamente este computador.</string>
     <string name="approval_security_key_no_key">Conecte a sua chave de segurança e tente novamente.</string>
     <string name="approval_security_key_no_library">Este computador não pode usar uma chave de segurança até que o libfido2 1.14 ou posterior esteja instalado (no Ubuntu, o pacote libfido2-1), então nada foi aprovado. Instale-o e aprove de novo. A solicitação é mantida.</string>
     <string name="approval_security_key_no_library_pairing">Este computador não pode usar uma chave de segurança até que o libfido2 1.14 ou posterior esteja instalado (no Ubuntu, o pacote libfido2-1). Para adicionar sua chave, cancele, instale-o e associe de novo. Ou associe agora sem chave.</string>
     <string name="approval_security_key_no_pin_set">Esta chave de segurança não tem PIN, por isso não pode aprovar. Conecte a que vai com este computador. Se ela foi redefinida, aprove no seu telefone e associe novamente este computador para aprovar com uma chave.</string>
     <string name="approval_security_key_none_paired">Este computador ainda não tem nenhuma chave de segurança. Uma chave de segurança é uma pequena chave USB em que toca para aprovar; uma pen USB normal não funciona.</string>
-    <string name="approval_security_key_not_allowed">A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_not_allowed">A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_security_key_not_fido2">Esta chave de segurança não consegue verificar um PIN, por isso não pode aprovar. Conecte a que vai com este computador.</string>
     <string name="approval_security_key_not_this_key">Esta não é a chave de segurança que vai com este computador. Conecte essa e tente novamente, ou aprove no seu telefone.</string>
-    <string name="approval_security_key_on_phone">Aprovar antes no telemóvel</string>
+    <string name="approval_security_key_on_phone">Aprovar no celular em vez disso</string>
     <string name="approval_security_key_pair_without">Associar sem chave</string>
     <string name="approval_security_key_pin">PIN</string>
     <string name="approval_security_key_pin_paused">São três PIN errados seguidos. Desconecte a chave, conecte-a novamente e tente novamente.</string>
     <string name="approval_security_key_pin_too_long">Esse PIN é longo demais para uma chave de segurança.</string>
     <string name="approval_security_key_pin_too_short">O PIN de uma chave de segurança tem pelo menos 4 caracteres.</string>
     <string name="approval_security_key_several_keys">Há mais de uma chave de segurança conectada. Desconecte as outras, mantenha a que vai com este computador e tente novamente.</string>
-    <string name="approval_security_key_timed_out">A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_timed_out">A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_security_key_title">Aprovar com a sua chave de segurança</string>
     <string name="approval_security_key_touch">Toque na sua chave de segurança.</string>
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Resta %1$s tentativa antes de a chave bloquear.</item>
         <item quantity="other">Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_unplugged">A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_security_key_use_phone">Usar meu celular</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN errado. Resta %1$s tentativa antes de a chave bloquear.</item>
@@ -655,11 +655,11 @@
     <string name="chat_jump_latest_something_new">Ir para o mais recente, há algo novo</string>
     <string name="chat_jump_to_latest">Ir para o mais recente</string>
     <string name="chat_link_blocked_body">A partir de um chat, o tafs só abre páginas web seguras. Este link leva a: %1$s</string>
-    <string name="chat_link_blocked_self_body">Uma ligação de um chat nunca abre o próprio tafs. Esta ligação leva a: %1$s</string>
+    <string name="chat_link_blocked_self_body">Um link em um chat nunca abre o próprio tafs. Este link leva a: %1$s</string>
     <string name="chat_link_blocked_title">Este link não vai abrir</string>
     <string name="chat_link_confirm_body">Veio de uma página que o Coach leu. Leva a: %1$s</string>
     <string name="chat_link_confirm_body_live">Esta resposta ainda está sendo escrita. Este link leva a: %1$s</string>
-    <string name="chat_link_confirm_body_plain">Esta ligação abre no seu navegador. Leva a: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Este link abre no seu navegador. Ele leva a: %1$s</string>
     <string name="chat_link_confirm_body_taf">Veio de uma página que este taf leu. Leva a: %1$s</string>
     <string name="chat_link_confirm_open">Abrir</string>
     <string name="chat_link_confirm_title">Abrir este link?</string>
@@ -1168,7 +1168,7 @@
     <string name="connect_apps_not_read">Não foi possível ler os apps. %1$s</string>
     <string name="connect_cancel_request_button">Cancelar o pedido</string>
     <string name="connect_cancel_request_title">Cancelar o pedido para %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Ainda nada está conectado. Conecte %1$s novamente a partir do Coach ou de Conectar apps quando estiver pronto.</string>
+    <string name="connect_cancel_sign_in_body">Ainda nada está conectado. Conecte %1$s novamente a partir do Coach ou de Conectar apps quando quiser.</string>
     <string name="connect_cancel_sign_in_button">Cancelar o login</string>
     <string name="connect_cancel_sign_in_keep_waiting">Continuar aguardando</string>
     <string name="connect_cancel_sign_in_title">Cancelar o login em %1$s?</string>
@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Manter selados os logins dos seus apps</string>
     <string name="connect_reading_asks">Lendo o que pede…</string>
     <string name="connect_reading_request">Lendo o pedido…</string>
+    <string name="connect_reask_not_approved">%1$s está conectado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. %2$s</string>
     <string name="connect_reconnect_in_coach">Volte a ligá-lo no Coach.</string>
     <string name="connect_replace_key">Substituir a chave</string>
     <string name="connect_request_does_not_match_what">Este pedido não corresponde ao que mostra, por isso não pode ser aprovado.</string>
@@ -1683,7 +1684,7 @@
     <string name="files_delete_now">Excluir agora</string>
     <string name="files_delete_question">Excluir «%1$s» agora?</string>
     <string name="files_deleted">Eliminado para todos</string>
-    <string name="files_download">Transferir</string>
+    <string name="files_download">Baixar</string>
     <string name="files_empty">Ainda nada. Quando um taf cria um relatório, uma planilha ou um documento em uma execução, fica aqui guardado 30 dias, para todos nesta conta o abrir, salvar ou compartilhar.</string>
     <string name="files_everyone">Toda a gente nesta conta</string>
     <string name="files_goes_away">Desaparece</string>
@@ -2175,7 +2176,7 @@
     <string name="protect_ask_not_this">Isto não</string>
     <string name="protect_ask_past_the_job">Esta execução foi mais longe do que a tarefa fazia prever. Deve continuar?</string>
     <string name="protect_ask_see_sent">Ver o que envia</string>
-    <string name="protect_ask_sent_as_shown">Enviado exatamente como mostrado. Um campo de palavra-passe, código ou cartão aparece como ••••.</string>
+    <string name="protect_ask_sent_as_shown">Enviado exatamente como mostrado. Um campo de senha, código ou cartão aparece como ••••.</string>
     <string name="protect_ask_stop">Parar</string>
     <string name="protect_ask_what">%1$s em %2$s, enviando %3$s.</string>
     <string name="protect_ask_what_no_fields">%1$s em %2$s.</string>
@@ -2305,7 +2306,7 @@
     <string name="record_allowed_by_card">Permitido pelo seu Card</string>
     <string name="record_answer_lost">%1$s, e enviado, mas a resposta do app se perdeu: verifique os registros do próprio app</string>
     <string name="record_answerer_someone_else">outra pessoa</string>
-    <string name="record_answerer_you">si</string>
+    <string name="record_answerer_you">você</string>
     <string name="record_approved_by_you">Aprovado por você</string>
     <string name="record_approved_once">Aprovado uma vez por você · %1$s · %2$s</string>
     <string name="record_approved_once_by">%1$s, aprovado uma vez por %2$s</string>
@@ -2805,7 +2806,7 @@
     <string name="settings_saved_signins_lead_fill">Quando um taf chega a um login nesse site exato no seu Chrome, você pode preenchê-lo pelo seu telefone com a sua digital ou o seu rosto. Nenhum taf jamais vê esta lista.</string>
     <string name="settings_saved_signins_lead_short">Só neste telefone. Nenhum taf jamais vê esta lista.</string>
     <string name="settings_saved_signins_none">Nenhum login salvo ainda.</string>
-    <string name="settings_saved_signins_password">Palavra-passe</string>
+    <string name="settings_saved_signins_password">Senha</string>
     <string name="settings_saved_signins_password_hint">Depois de salva, ela nunca mais é mostrada: só preenchida.</string>
     <string name="settings_saved_signins_prompt">Salvar este login</string>
     <string name="settings_saved_signins_prompt_sub">Para %1$s, só neste telefone</string>
@@ -2823,7 +2824,7 @@
     <string name="settings_saved_signins_site_invalid">Esse não é um site que este telefone possa preencher. Digite o endereço como ele aparece no Chrome.</string>
     <string name="settings_saved_signins_site_replaces">Você já salvou um login para %1$s. Salvar este substitui o anterior.</string>
     <string name="settings_saved_signins_title">Logins salvos</string>
-    <string name="settings_saved_signins_username">Nome de utilizador ou email</string>
+    <string name="settings_saved_signins_username">Nome de usuário ou email</string>
     <string name="settings_search_time_zones">Pesquisar fusos horários</string>
     <string name="settings_show_suggestions">Mostrar sugestões</string>
     <string name="settings_sign_in_again_confirm_body_device">Este %1$s encerra primeiro a sessão no KIFF, e depois faz login novamente no seu navegador.</string>
@@ -3226,7 +3227,7 @@
     <string name="version_live_number">Versão %1$s · em produção</string>
     <string name="version_new_card">Um novo Card</string>
     <string name="version_no_such">%1$s não tem versão %2$s.</string>
-    <string name="version_not_a_trial_confirmed">O KIFF não iniciou uma experiência: emitiu estes Cards como sendo do próprio taf. Verifique o separador Card, ou instale a versão que tinha.</string>
+    <string name="version_not_a_trial_confirmed">O KIFF não iniciou uma experiência: emitiu estes Cards como sendo do próprio taf. Verifique a aba Card, ou instale a versão que você tinha.</string>
     <string name="version_not_a_trial_other">O KIFF não iniciou uma experiência para esta versão (respondeu %1$s). Nada é executado ao abrigo dela.</string>
     <string name="version_not_live">A versão %1$s não está em produção. %2$s</string>
     <string name="version_not_live_tag">não está em produção</string>
@@ -3312,8 +3313,8 @@
     <string name="voice_call_line">Enquanto você fala, sua voz e as respostas do seu taf vão, pelo relay do tafs cloud, para a Microsoft Azure na União Europeia; a voz não pode aprovar, recusar nem pagar, e você pode desativá-la em Conta.</string>
     <string name="voice_call_listening">Ouvindo…</string>
     <plurals name="voice_call_low_credit">
-        <item quantity="one">Os seus créditos estão a acabar: restam cerca de %1$s min, a %2$s por minuto. A chamada continua.</item>
-        <item quantity="other">Os seus créditos estão a acabar: restam cerca de %1$s min, a %2$s por minuto. A chamada continua.</item>
+        <item quantity="one">Seus créditos estão acabando: restam cerca de %1$s min, a %2$s por minuto. A chamada continua.</item>
+        <item quantity="other">Seus créditos estão acabando: restam cerca de %1$s min, a %2$s por minuto. A chamada continua.</item>
     </plurals>
     <plurals name="voice_call_low_credit_bar">
         <item quantity="one">Créditos baixos · restam cerca de %1$s min</item>
@@ -3364,7 +3365,7 @@
     <string name="voice_title">Ditado</string>
     <string name="voice_turn_said_in_call">Dito em uma chamada</string>
     <string name="voice_turn_voice">A voz</string>
-    <string name="voice_voice_becomes_text_device_not">A sua voz torna-se texto neste dispositivo. Não é enviada até a enviar.</string>
+    <string name="voice_voice_becomes_text_device_not">Sua voz vira texto neste dispositivo. Ela só é enviada quando você a enviar.</string>
     <string name="voice_what_you_said_stays_message">O que disse fica na caixa de mensagem, por enviar.</string>
     <string name="watch_all_chats">Todos os chats</string>
     <string name="watch_all_your_tafs">Todos os seus tafs</string>
@@ -3494,7 +3495,7 @@
     <string name="watch_unpin">Desafixar</string>
     <string name="watch_unpin_hint">Para desafixar um, abra a página dele.</string>
     <string name="watch_update_phone">Atualize o tafs no celular e tente novamente.</string>
-    <string name="watch_view_on_phone">Ver no telemóvel</string>
+    <string name="watch_view_on_phone">Ver no celular</string>
     <string name="watch_view_only_phone">Este celular só pode ver, por isso não pode pedir a partir do relógio. Entre em um celular que possa aprovar.</string>
     <string name="watch_voice_text_only">O Coach recebe as suas palavras como texto, nunca a sua voz.</string>
     <string name="watch_waiting_for_phone">Aguardando seu celular…</string>

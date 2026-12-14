@@ -1248,6 +1248,7 @@
     <string name="connect_prompt_keep_sealed">เก็บการเข้าสู่ระบบของแอปไว้เป็นความลับ</string>
     <string name="connect_reading_asks">กำลังอ่านสิ่งที่มันขอ…</string>
     <string name="connect_reading_request">กำลังอ่านคำขอ…</string>
+    <string name="connect_reask_not_approved">%1$s เชื่อมต่อแล้ว: การอ่านที่ Coach ทำระหว่างตั้งค่าไม่ได้รับการอนุมัติอีกครั้ง %2$s</string>
     <string name="connect_reconnect_in_coach">เชื่อมต่อใหม่ใน Coach</string>
     <string name="connect_replace_key">เปลี่ยนกุญแจ</string>
     <string name="connect_request_does_not_match_what">คำขอนี้ไม่ตรงกับสิ่งที่มันแสดง จึงอนุมัติไม่ได้</string>

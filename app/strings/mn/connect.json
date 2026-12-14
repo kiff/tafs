@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Аппуудынхаа нэвтрэлтийг битүү байлгах",
   "connect.reading_asks": "Юу хүсч байгааг уншиж байна…",
   "connect.reading_request": "Хүсэлтийг уншиж байна…",
+  "connect.reask_not_approved": "{app} холбогдсон: Coach тохируулах явцад хийдэг уншилтууд дахин зөвшөөрөгдсөнгүй. {why}",
   "connect.reconnect_in_coach": "Үүнийг Coach дээр дахин холбоно уу.",
   "connect.replace_key": "Түлхүүрийг солих",
   "connect.request_does_not_match_what": "Энэ хүсэлт өөрийн харуулсантай таарахгүй тул зөвшөөрч болохгүй.",

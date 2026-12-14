@@ -89,6 +89,7 @@ export const th: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `ตั้งค่าการอ่านของ Coach จาก ${vendor} ไม่ได้` : "ตั้งค่าการอ่านของ Coach จากแอปไม่ได้",
   step_reads_why: (vendor: string) => vendor ? `${vendor} เชื่อมต่อแล้ว: มีเพียงการอ่านที่ Coach ทำระหว่างตั้งค่าเท่านั้นที่ไม่ได้รับอนุญาต` : "แอปเชื่อมต่อแล้ว: มีเพียงการอ่านที่ Coach ทำระหว่างตั้งค่าเท่านั้นที่ไม่ได้รับอนุญาต",
   step_reads_next: (vendor: string) => vendor ? `ขั้นถัดไป: ขอให้ Coach ทำต่อโดยไม่อ่าน ${vendor} ก่อน` : "ขั้นถัดไป: ขอให้ Coach ทำต่อโดยไม่อ่านแอปก่อน",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} เชื่อมต่อแล้ว` : "แอปเชื่อมต่อแล้ว"}: การอ่านที่ Coach ทำระหว่างตั้งค่าไม่ได้รับการอนุมัติอีกครั้ง${why ? `: ${why}` : ""} ไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม`,
   removal_goes: (apps: string[]) => `${list(apps)} จะไปพร้อมกับมัน`,
   removal_stays: (app: string, tafs: string[]) => `${app} ยังอยู่: ${list(tafs)} ใช้มันอยู่`,
   doing_draft: "กำลังร่าง Card…",

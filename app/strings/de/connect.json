@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Die Anmeldungen deiner Apps versiegelt halten",
   "connect.reading_asks": "Liest, worum es bittet…",
   "connect.reading_request": "Anfrage wird gelesen…",
+  "connect.reask_not_approved": "{app} ist verbunden: Die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erneut genehmigt. {why}",
   "connect.reconnect_in_coach": "Verbinde es in Coach erneut.",
   "connect.replace_key": "Schlüssel ersetzen",
   "connect.request_does_not_match_what": "Diese Anfrage stimmt nicht mit dem überein, was sie zeigt, daher kann sie nicht genehmigt werden.",

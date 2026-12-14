@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Mantén segellats els inicis de sessió de les teves aplicacions",
   "connect.reading_asks": "Llegint què demana…",
   "connect.reading_request": "Llegint la sol·licitud…",
+  "connect.reask_not_approved": "{app} està connectat: les lectures que Coach fa mentre el configura no s'han tornat a aprovar. {why}",
   "connect.reconnect_in_coach": "Torna a connectar-lo a Coach.",
   "connect.replace_key": "Substitueix la clau",
   "connect.request_does_not_match_what": "Aquesta sol·licitud no coincideix amb el que mostra, així que no es pot aprovar.",

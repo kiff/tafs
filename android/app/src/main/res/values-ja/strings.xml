@@ -1248,6 +1248,7 @@
     <string name="connect_prompt_keep_sealed">アプリのサインイン情報を封印して保管</string>
     <string name="connect_reading_asks">要求内容を読み込んでいます…</string>
     <string name="connect_reading_request">リクエストを読み込んでいます…</string>
+    <string name="connect_reask_not_approved">%1$sは接続されています：Coachがセットアップ中に行う読み取りは、再承認されませんでした。%2$s</string>
     <string name="connect_reconnect_in_coach">Coachで再接続してください。</string>
     <string name="connect_replace_key">キーを置き換える</string>
     <string name="connect_request_does_not_match_what">このリクエストは表示内容と一致しないため、承認できません。</string>
