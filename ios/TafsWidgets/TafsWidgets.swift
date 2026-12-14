@@ -39,8 +39,7 @@ struct HeldActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 6) {
                         mascot(26)
-                        // The taf's name is private while locked, as the lock screen's title is.
-                        HeldPrivateText(text: context.state.tafName, font: .headline, color: islandText)
+                        Text(context.state.title).font(.headline).foregroundColor(islandText).lineLimit(1)
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
@@ -51,13 +50,10 @@ struct HeldActivityWidget: Widget {
                         .frame(maxWidth: 70)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        // Private, as on the lock screen: redacted while the phone is locked.
-                        HeldPrivateText(text: [context.state.amount, context.state.summary].compactMap { $0 }.joined(separator: " · "),
-                                        font: .subheadline.weight(.semibold), color: islandText)
-                        HeldPrivateText(text: context.state.reason, font: .caption, color: islandDim)
+                    if let waiting = context.state.waitingLine {
+                        Text(waiting).font(.caption).foregroundColor(islandDim)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } compactLeading: {
                 mascot(22)

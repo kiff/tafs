@@ -12,7 +12,7 @@ The same project builds the Mac app, with Mac Catalyst: [mac-app.md](mac-app.md)
 | Target | Sources | What it is |
 |---|---|---|
 | `Tafs` | `ios/Tafs`, `ios/Shared` | The app |
-| `TafsWidgets` | `ios/TafsWidgets`, `ios/Shared` | The Live Activity for the first held call, on the lock screen and in the Dynamic Island (iOS 16.1). Locked, it shows "A taf needs you" and the countdown only (`HeldTitleText`): the taf's name, amount, summary and reason are private, redacted until the phone is unlocked (`HeldPrivateText`, `HeldLockScreenView`), and its words are the app's |
+| `TafsWidgets` | `ios/TafsWidgets`, `ios/Shared` | The Live Activity for the first held call, on the lock screen and in the Dynamic Island (iOS 16.1). It carries nothing private, since it shows on a locked phone: "A taf needs you", how many more wait and the countdown (`HeldLockScreenView`). The taf, the amount, the payee and the reason stay in Needs you, and its words are the app's |
 | `TafsNotify` | `ios/Notify` | The notification service extension: fills in a hold's alert from KIFF ([approvals.md](approvals.md#alerts-while-tafs-is-closed)) |
 | `TafsTests` | `ios/TafsTests` | Unit tests |
 | `TafsUITests` | `ios/TafsUITests` | UI tests |
