@@ -153,6 +153,7 @@ export const bg: Words = {
   approval_items_not_ready: "Тази Card би позволила на taf да пази елементи, но инструментите за елементи на акаунта ви още не са готови. Нищо не беше одобрено.",
   approval_item_cards: "Card за елементите в тази чернова не са такива, каквито ги дава tafs cloud. Нищо не беше одобрено. Coach я изготвя отново.",
   approval_stray: (tool: string) => `Тази Card би позволила на taf да използва и инструмента „${tool}“, който никоя негова връзка не дава. Нищо не беше одобрено. Coach я изготвя отново.`,
+  approval_money_lookups: (tool: string) => `This Card wouldn't let "${tool}" look up payments asking you each time, on a Card of its own, so KIFF would refuse every lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `Тази Card би позволила на „${tool}“ да ви пита по-рядко, отколкото определя KIFF. Нищо не беше одобрено. Coach я изготвя отново.`,
   approval_browse_act_opens: (tool: string) => `Тази Card не би казала, че „${tool}“ ви пита на телефона преди всяко попълване или щракване, както прави KIFF. Нищо не беше одобрено. Coach я изготвя отново.`,
   approval_no_card: "Тази чернова на Card няма Card, затова не покрива нито един инструмент на taf. Нищо не беше одобрено. Coach я изготвя отново.",

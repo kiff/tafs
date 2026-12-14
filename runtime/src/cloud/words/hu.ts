@@ -153,6 +153,7 @@ export const hu: Words = {
   approval_items_not_ready: "Ez a Card megengedné a tafnak, hogy elemeket tároljon, de a fiókod elemeszközei még nem állnak készen. Semmi sem lett jóváhagyva.",
   approval_item_cards: "A tervezet elem-Cardjai nem olyanok, amilyennek a tafs cloud adja őket. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_stray: (tool: string) => `Ez a Card a(z) „${tool}” eszközt is engedné a tafnak, amelyet egyik kapcsolata sem ad. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  approval_money_lookups: (tool: string) => `This Card wouldn't let "${tool}" look up payments asking you each time, on a Card of its own, so KIFF would refuse every lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `Ez a Card megengedné, hogy a(z) „${tool}” ritkábban kérdezzen meg, mint ahogy a KIFF előírja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_no_card: "Ebben a Card-piszkozatban nincs Card, így a taf egyik eszközét sem fedi le. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",

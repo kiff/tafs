@@ -159,6 +159,7 @@ export const pt: Words = {
   approval_items_not_ready: "Este Card deixaria o taf guardar elementos, mas as ferramentas de elementos da sua conta ainda não estão prontas. Nada foi aprovado.",
   approval_item_cards: "Os Cards de elementos deste rascunho não são como a tafs cloud os dá. Nada foi aprovado. O Coach volta a redigi-lo.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma ligação sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_money_lookups: (tool: string) => `This Card wouldn't let "${tool}" look up payments asking you each time, on a Card of its own, so KIFF would refuse every lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `Este Card deixaria «${tool}» perguntar-lhe menos do que o KIFF indica. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» lhe pergunta no telemóvel antes de cada preenchimento ou clique, como faz o KIFF. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_no_card: `Este rascunho não tem nenhum Card, por isso não cobre nenhuma ferramenta do taf. Nada foi aprovado. O Coach volta a redigi-lo.`,

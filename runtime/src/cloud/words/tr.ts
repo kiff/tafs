@@ -153,6 +153,7 @@ export const tr: Words = {
   approval_items_not_ready: "Bu Card taf'ın öğe saklamasına izin verirdi, ancak hesabınızın öğe araçları henüz hazır değil. Hiçbir şey onaylanmadı.",
   approval_item_cards: "Bu taslaktaki öğe Card'ları tafs cloud'un verdiği gibi değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_stray: (tool: string) => `Bu Card, taf'ın hiçbir bağlantısının vermediği "${tool}" aracını da kullanmasına izin verirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
+  approval_money_lookups: (tool: string) => `This Card wouldn't let "${tool}" look up payments asking you each time, on a Card of its own, so KIFF would refuse every lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `Bu Card, "${tool}" aracının size KIFF'in belirlediğinden daha az sormasına izin verirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_browse_act_opens: (tool: string) => `Bu Card, KIFF'in yaptığı gibi "${tool}" aracının her doldurma veya tıklamadan önce telefonunuzda size sorduğunu söylemezdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_no_card: "Bu Card taslağında Card yok, bu yüzden taf'ın hiçbir aracını kapsamıyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",

@@ -153,6 +153,7 @@ export const hr: Words = {
   approval_items_not_ready: "Ovaj Card bi tafu dopustio da čuva stavke, ali alati za stavke vašeg računa još nisu spremni. Ništa nije odobreno.",
   approval_item_cards: "Cardovi za stavke u ovom nacrtu nisu onakvi kakve ih daje tafs cloud. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_stray: (tool: string) => `Ovaj Card bi tafu dopustio i alat „${tool}“, koji ne daje nijedna njegova veza. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
+  approval_money_lookups: (tool: string) => `This Card wouldn't let "${tool}" look up payments asking you each time, on a Card of its own, so KIFF would refuse every lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `Ovaj Card bi dopustio da vas „${tool}“ pita manje nego što određuje KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_no_card: "Ovaj nacrt Carda nema Card, pa ne pokriva nijedan alat tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
