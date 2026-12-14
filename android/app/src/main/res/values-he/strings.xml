@@ -3523,6 +3523,7 @@
     <string name="watch_mic_needed">כדי לשאול בקול, יש לאפשר ל-tafs להשתמש במיקרופון בשעון הזה.</string>
     <string name="watch_more_on_phone">השאר בטלפון שלך.</string>
     <string name="watch_needs_lock">כדי לשלוח, לדחות או לעצור מהשעון הזה, יש להגדיר בו נעילת מסך ולפתוח אותו.</string>
+    <string name="watch_needs_phone_tafs">tafs בשעון הזה צריך את tafs בטלפון שלך.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">אחד זקוק לך</item>
         <item quantity="two">שניים זקוקים לך</item>
@@ -3572,6 +3573,7 @@
     <string name="watch_resume_on_phone">חידוש בטלפון</string>
     <string name="watch_retry">ניסיון חוזר</string>
     <string name="watch_review">בדיקה לפני שליחה</string>
+    <string name="watch_sample_tag">דוגמה</string>
     <string name="watch_seconds_left">נותרו %1$s שנ׳</string>
     <string name="watch_sending">שולח…</string>
     <string name="watch_sent">נשלח</string>

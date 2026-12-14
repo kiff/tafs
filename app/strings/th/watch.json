@@ -49,6 +49,7 @@
   "watch.mic_needed": "หากต้องการถามด้วยเสียง ให้อนุญาตไมโครโฟนสำหรับ tafs บนนาฬิกาเรือนนี้",
   "watch.more_on_phone": "ที่เหลืออยู่บนโทรศัพท์ของคุณ",
   "watch.needs_lock": "หากต้องการส่ง ปฏิเสธ หรือระงับจากนาฬิกาเรือนนี้ ให้ตั้งการล็อกหน้าจอและปลดล็อก",
+  "watch.needs_phone_tafs": "tafs บนนาฬิกานี้ต้องใช้ tafs บนโทรศัพท์ของคุณ",
   "watch.needs_you_count": {
     "other": "{count} เรื่องต้องการคุณ"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "ทำต่อบนโทรศัพท์ของคุณ",
   "watch.retry": "ลองอีกครั้ง",
   "watch.review": "ตรวจสอบก่อนส่ง",
+  "watch.sample_tag": "ตัวอย่าง",
   "watch.seconds_left": "เหลือ {seconds} วิ",
   "watch.sending": "กำลังส่ง…",
   "watch.sent": "ส่งแล้ว",

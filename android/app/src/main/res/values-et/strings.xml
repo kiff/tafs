@@ -3428,6 +3428,7 @@
     <string name="watch_mic_needed">Häälega küsimiseks luba selles kellas tafsile mikrofon.</string>
     <string name="watch_more_on_phone">Ülejäänu on telefonis.</string>
     <string name="watch_needs_lock">Sellest kellast saatmiseks, keeldumiseks või peatamiseks sea sellele ekraanilukk ja ava see.</string>
+    <string name="watch_needs_phone_tafs">Selle kella tafs vajab telefonis tafsi.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s vajab sind</item>
         <item quantity="other">%1$s vajab sind</item>
@@ -3475,6 +3476,7 @@
     <string name="watch_resume_on_phone">Jätka telefonis</string>
     <string name="watch_retry">Proovi uuesti</string>
     <string name="watch_review">Kontrolli enne saatmist</string>
+    <string name="watch_sample_tag">Näidis</string>
     <string name="watch_seconds_left">Jäänud %1$s s</string>
     <string name="watch_sending">Saatmine…</string>
     <string name="watch_sent">Saadetud</string>

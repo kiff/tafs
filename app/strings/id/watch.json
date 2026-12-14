@@ -49,6 +49,7 @@
   "watch.mic_needed": "Untuk bertanya dengan suara, izinkan mikrofon untuk tafs di jam tangan ini.",
   "watch.more_on_phone": "Selebihnya ada di ponsel Anda.",
   "watch.needs_lock": "Untuk mengirim, menolak, atau membekukan dari jam tangan ini, atur kunci layar di jam tangan dan buka kuncinya.",
+  "watch.needs_phone_tafs": "tafs di jam ini memerlukan tafs di ponsel Anda.",
   "watch.needs_you_count": {
     "other": "{count} menunggu Anda"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "Lanjutkan di ponsel Anda",
   "watch.retry": "Coba lagi",
   "watch.review": "Periksa sebelum mengirim",
+  "watch.sample_tag": "Contoh",
   "watch.seconds_left": "Tersisa {seconds} dtk",
   "watch.sending": "Mengirim…",
   "watch.sent": "Terkirim",

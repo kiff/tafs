@@ -49,6 +49,7 @@
   "watch.mic_needed": "若要用語音詢問，請在這支手錶上允許 tafs 使用麥克風。",
   "watch.more_on_phone": "其餘內容在您的手機上。",
   "watch.needs_lock": "若要從這支手錶傳送、拒絕或凍結，請先設定螢幕鎖定並解鎖。",
+  "watch.needs_phone_tafs": "這支手錶上的 tafs 需要您手機上的 tafs。",
   "watch.needs_you_count": {
     "other": "{count} 項需要您"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "在手機上繼續",
   "watch.retry": "重試",
   "watch.review": "傳送前請先檢查",
+  "watch.sample_tag": "範例",
   "watch.seconds_left": "剩下 {seconds} 秒",
   "watch.sending": "傳送中…",
   "watch.sent": "已傳送",

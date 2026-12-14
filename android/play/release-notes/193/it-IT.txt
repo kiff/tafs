@@ -1,0 +1,3 @@
+Novità:
+• Nella Home, «Prepara tafs» spunta ogni passo appena è fatto. Quando lì attivi gli avvisi, vedi che è in corso e poi «Gli avvisi sono attivi.»
+• Mentre questo telefono mostra l’esempio, anche il tuo orologio Wear OS lo mostra, una volta installato il suo aggiornamento 0.4.16, segnato «Esempio». Dall’orologio non viene inviato nulla.

@@ -3428,6 +3428,7 @@
     <string name="watch_mic_needed">आवाज़ से पूछने के लिए, इस घड़ी पर tafs के लिए माइक्रोफ़ोन की अनुमति दें।</string>
     <string name="watch_more_on_phone">बाकी आपके फ़ोन पर है।</string>
     <string name="watch_needs_lock">इस घड़ी से भेजने, अस्वीकार करने या रोकने के लिए, उस पर स्क्रीन लॉक सेट करें और उसे अनलॉक करें।</string>
+    <string name="watch_needs_phone_tafs">इस घड़ी पर tafs के लिए आपके फ़ोन पर tafs होना ज़रूरी है।</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s को आपकी ज़रूरत है</item>
         <item quantity="other">%1$s को आपकी ज़रूरत है</item>
@@ -3475,6 +3476,7 @@
     <string name="watch_resume_on_phone">अपने फ़ोन पर फिर शुरू करें</string>
     <string name="watch_retry">फिर कोशिश करें</string>
     <string name="watch_review">भेजने से पहले जाँचें</string>
+    <string name="watch_sample_tag">नमूना</string>
     <string name="watch_seconds_left">%1$s से. बाकी</string>
     <string name="watch_sending">भेजा जा रहा है…</string>
     <string name="watch_sent">भेजा गया</string>

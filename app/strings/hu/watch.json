@@ -52,6 +52,7 @@
   "watch.mic_needed": "A hangalapú kérdezéshez engedélyezd a mikrofont a tafs számára ezen az órán.",
   "watch.more_on_phone": "A többi a telefonodon van.",
   "watch.needs_lock": "Ahhoz, hogy erről az óráról küldhess, elutasíthass vagy leállíthass, állíts be rajta képernyőzárat, és oldd fel.",
+  "watch.needs_phone_tafs": "Ezen az órán a tafshez tafs kell a telefonodon.",
   "watch.needs_you_count": {
     "one": "{count} rád vár",
     "other": "{count} rád vár"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Folytatás a telefonodon",
   "watch.retry": "Újra",
   "watch.review": "Ellenőrzés küldés előtt",
+  "watch.sample_tag": "Minta",
   "watch.seconds_left": "Még {seconds} mp",
   "watch.sending": "Küldés…",
   "watch.sent": "Elküldve",

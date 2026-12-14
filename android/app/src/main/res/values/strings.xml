@@ -3428,6 +3428,7 @@
     <string name="watch_mic_needed">To ask by voice, allow the microphone for tafs on this watch.</string>
     <string name="watch_more_on_phone">The rest is on your phone.</string>
     <string name="watch_needs_lock">To send, refuse or halt from this watch, set a screen lock on it and unlock it.</string>
+    <string name="watch_needs_phone_tafs">tafs on this watch needs tafs on your phone.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s needs you</item>
         <item quantity="other">%1$s need you</item>
@@ -3475,6 +3476,7 @@
     <string name="watch_resume_on_phone">Resume on your phone</string>
     <string name="watch_retry">Retry</string>
     <string name="watch_review">Check before sending</string>
+    <string name="watch_sample_tag">Sample</string>
     <string name="watch_seconds_left">%1$s s left</string>
     <string name="watch_sending">Sending…</string>
     <string name="watch_sent">Sent</string>

@@ -508,6 +508,38 @@ off, the watch draws no Talk and the phone starts no call for a watch, whatever 
 - **Not built yet:** the watch's own sign-in for calls with the phone away, a pinned taf on the watch face (the complication is still Ask), a Pinned page to reorder them, the
   route line ("On the watch's Wi-Fi") and "Tell me when I can call".
 
+## The sample on the watch (0.4.16)
+
+While the phone shows the sample (signed out, browsing the sample tafs), the watch shows it too, so a reviewer who doesn't sign
+in can reach what the listing shows for the watch. Built from the validated frames (`design/wear-review-ready-mockup` in the
+team's design repository), with three rules so the sample never acts on an account and never stays after a sign-in:
+
+- **The phone answers five reads from the sample, and nothing else** (`WatchRelay.answerForWatch`): Needs you, the tafs, the
+  brief, a taf's page and Account, each read from the sample's own state. Every id in them is `sample:`-prefixed
+  (`WatchLink.SAMPLE_PREFIX`), and the answer carries `sample: true` (`WatchLink.SAMPLE_KEY`) and never an account mark. Every
+  other request in the sample, each act among them, is answered signed out and nothing is done.
+- **A request naming a sample id is never acted on, whatever the phone shows** (`WatchLink.namesSample`, checked first in
+  `WatchRelay.answer`): signed in included, with or without a mark, it's answered signed out (or refused by the link itself,
+  for an id a field doesn't take), and nothing reaches tafs cloud or KIFF. A watch still drawing the sample after the phone
+  signed in holds no mark, so this is what stops an act from it.
+- **On the watch, a sample answer is a sign-out first** (`WatchModel.heard`): everything of an account goes and the mark with
+  it, then the sample is drawn. Nothing of it is kept: no cache, Inbox, kept message, thread or tile (`WatchModel.keeps`).
+  The first answer of an account afterwards is a first mark, which wipes again, so nothing of the sample stands after
+  sign-in, and a restart in the sample draws nothing from storage.
+- **In the sample, only its reads leave the watch** (`WatchModel.ask`): every act (Refuse, Halt, Ask, Coach, Talk), a chat, the
+  calendar and an Inbox mark stays on the watch and says "Sign in to tafs on your phone first." (`watch.sign_in_on_phone`), with
+  Open on phone opening tafs there.
+- **Every page says "Sample"** (`watch.sample_tag`, `sampleTag()`) while the phone answers from it.
+- **The first screens with no tafs to answer:** with no phone near, the watch first says "tafs on this watch needs tafs on your
+  phone." (`watch.needs_phone_tafs`), then why, then Try again. With a phone that has no tafs, Open on phone opens tafs's Play
+  page there (`WatchActivity.PLAY_PAGE`, a target fixed on the watch, never one from a reply).
+- **An older watch** (0.4.15 or before) paired with a phone in the sample doesn't know `sample` and draws it untagged. It can't act on
+  it: any act naming a sample id is refused on the phone.
+
+Tests: `WatchLinkTest` (the key and the prefix), `WatchSampleTest` on the phone (the five reads, every act signed out in the sample,
+a signed-in phone refusing any request naming a sample id), and `WatchSampleTest` and `WatchSampleScreensTest` on the watch (the wipe,
+nothing kept, sample then sign-in, a restart, acts staying on the watch, the tag, both first screens).
+
 ## Versions
 
 The watch shares the phone's package, and Play needs every `versionCode` on the listing to be unique across the phone's and
@@ -523,6 +555,9 @@ for the watch). A phone showing the sample answers the watch `signed_out`, as 0.
 sees none of the listing's watch screens. On 14 Dec, the listing's two Wear bullets (the tile, and Ask tafs on the
 watch face) come out of every `listing/<locale>/full_description.txt` while the phone's 1.90.0 is sent again without the
 watch, though both are true of the live 0.4.12. They go back with 0.4.16, the build that shows the watch the sample.
+
+**400,000,021 (0.4.16)** shows the watch the phone's sample, tagged "Sample", read only, and says what tafs on the watch needs
+on its first screens (The sample on the watch, above). It ships with the phone's Android 193 (1.93.0).
 The Wear OS screenshots stay on the listing, since Play won't save one with the Wear OS form factor and no Wear
 screenshots (its 403 "Cannot opt-in to Android Wear without screenshots" at the commit, 14 Dec). The send carries the
 repository's five frames per language (`android/play/wear-screenshots/`), 0.4.12's own screens, in place of the eight

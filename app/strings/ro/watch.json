@@ -55,6 +55,7 @@
   "watch.mic_needed": "Pentru a întreba cu vocea, permiteți microfonul pentru tafs pe acest ceas.",
   "watch.more_on_phone": "Restul este pe telefon.",
   "watch.needs_lock": "Pentru a trimite, a refuza sau a opri de pe acest ceas, setați-i o blocare a ecranului și deblocați-l.",
+  "watch.needs_phone_tafs": "tafs de pe acest ceas are nevoie de tafs pe telefon.",
   "watch.needs_you_count": {
     "one": "{count} vă așteaptă",
     "few": "{count} vă așteaptă",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "Reluați pe telefon",
   "watch.retry": "Reîncercați",
   "watch.review": "Verificați înainte de trimitere",
+  "watch.sample_tag": "Exemplu",
   "watch.seconds_left": "Mai sunt {seconds} s",
   "watch.sending": "Se trimite…",
   "watch.sent": "Trimis",

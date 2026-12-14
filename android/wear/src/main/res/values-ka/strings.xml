@@ -114,6 +114,7 @@
     <string name="watch_mic_needed">ხმით სათხოვნელად ამ საათზე tafs-ს მიეცით მიკროფონის უფლება.</string>
     <string name="watch_more_on_phone">დანარჩენი თქვენს ტელეფონზეა.</string>
     <string name="watch_needs_lock">ამ საათიდან გასაგზავნად, უარის სათქმელად ან გასაჩერებლად დააყენეთ მასზე ეკრანის ჩაკეტვა და განბლოკეთ.</string>
+    <string name="watch_needs_phone_tafs">ამ საათზე tafs-ს თქვენს ტელეფონზე tafs სჭირდება.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s გელოდებათ</item>
         <item quantity="other">%1$s გელოდებათ</item>
@@ -161,6 +162,7 @@
     <string name="watch_resume_on_phone">განაახლეთ თქვენს ტელეფონზე</string>
     <string name="watch_retry">სცადეთ ხელახლა</string>
     <string name="watch_review">შეამოწმეთ გაგზავნამდე</string>
+    <string name="watch_sample_tag">ნიმუში</string>
     <string name="watch_seconds_left">დარჩა %1$s წმ</string>
     <string name="watch_sending">იგზავნება…</string>
     <string name="watch_sent">გაიგზავნა</string>

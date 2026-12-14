@@ -114,6 +114,7 @@
     <string name="watch_mic_needed">A hangalapú kérdezéshez engedélyezd a mikrofont a tafs számára ezen az órán.</string>
     <string name="watch_more_on_phone">A többi a telefonodon van.</string>
     <string name="watch_needs_lock">Ahhoz, hogy erről az óráról küldhess, elutasíthass vagy leállíthass, állíts be rajta képernyőzárat, és oldd fel.</string>
+    <string name="watch_needs_phone_tafs">Ezen az órán a tafshez tafs kell a telefonodon.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s rád vár</item>
         <item quantity="other">%1$s rád vár</item>
@@ -161,6 +162,7 @@
     <string name="watch_resume_on_phone">Folytatás a telefonodon</string>
     <string name="watch_retry">Újra</string>
     <string name="watch_review">Ellenőrzés küldés előtt</string>
+    <string name="watch_sample_tag">Minta</string>
     <string name="watch_seconds_left">Még %1$s mp</string>
     <string name="watch_sending">Küldés…</string>
     <string name="watch_sent">Elküldve</string>
