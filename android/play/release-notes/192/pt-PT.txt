@@ -1,3 +1,4 @@
 Novidades:
-• Quando um taf retém um passo à espera da sua resposta, a notificação faz a contagem decrescente até à hora limite para responder, também no ecrã de bloqueio, onde continua a mostrar apenas «Um taf precisa de si».
-• Na aprovação de configuração do Coach, uma ferramenta que o KIFF não conhece e que a app dela marca como só de leitura mostra as opções, incluindo «Só lê», sem ser preciso tocar primeiro.
+• Quando um taf retém um passo até à sua resposta, a notificação faz a contagem decrescente até à hora limite, também no ecrã de bloqueio, onde continua a mostrar apenas «Um taf precisa de si».
+• Na aprovação de configuração do Coach, uma ferramenta desconhecida do KIFF que a app dela marca como só de leitura mostra as opções, incluindo «Só lê», sem tocar antes.
+• Para um administrador, «Transferir os meus dados» inclui agora os dados da conta no KIFF, sem ter de ir a kiff.dev.
