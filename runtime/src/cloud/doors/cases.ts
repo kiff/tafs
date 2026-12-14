@@ -9,6 +9,7 @@ import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type Prop
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut, writerName } from "./text.js";
 import { concernWords } from "./guard.js";
+import { DOOR as DOOR_CHANNELS } from "../request.js";
 import { INVISIBLE, line } from "../plain.js";
 
 /**
@@ -289,8 +290,16 @@ export interface Proposal {
   /** `archive`: the taf found nothing to answer, and nothing was sent; Archive or Keep. */
   kind: "draft" | "needs_you" | "archive";
   /** The taf's own reason, labelled as its words: never the app's or KIFF's voice. */
-  reason?: { by: "taf"; label: string; text: string };
-  draft?: { to: string; name?: string; subject: string; text: string; text_sha256: string };
+  /**
+   * `at`: when the taf wrote it (the held reply's time, or its proposal's), so the thread can draw the note's time.
+   * `line` and `short_line`: the note's line, wide and narrow, saying it went to nobody ("not sent to Ben").
+   */
+  reason?: { by: "taf"; label: string; text: string; at: string; line: string; short_line: string };
+  /**
+   * `at`: when the taf drafted it, the held reply's time: a draft waits unsent, so it is never a sent message's time.
+   * `line` and `short_line`: who it's to, by which channel, and that it isn't sent yet, wide and narrow.
+   */
+  draft?: { to: string; name?: string; subject: string; text: string; text_sha256: string; at: string; line: string; short_line: string };
   cant_do?: NonNullable<HeldReply["cant_do"]>;
   needs?: HeldReply["needs"];
 }
@@ -418,30 +427,32 @@ function labelOf(w: Words, id: CaseActionID): string {
 
 function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
   // The taf's own reason, from the reply it held or from its proposal: always through reasonText, labelled as its words.
-  const said = (raw: string | undefined) => {
+  const said = (raw: string | undefined, at: string) => {
     const text = raw ? reasonText(raw) : "";
-    return text ? { reason: { by: "taf" as const, label: w.case_says(taf.name), text } } : {};
+    return text ? { reason: { by: "taf" as const, label: w.case_says(taf.name), text, at,
+      line: w.case_note_line(taf.name, whoOf(s.c.name, s.c.from)), short_line: w.case_note_short(taf.name) } } : {};
   };
   // The draft as the owner will send it: their own mail, with no AI line, to the thread's sender only (no Cc, and no
   // address the mail names).
   const draftOf = (h: HeldReply) => {
     const r = h.reply;
     const text = heldDraft(h, taf.writesFor);
-    return { to: r.to, ...(writerName(r.name) ? { name: writerName(r.name) } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text) };
+    return { to: r.to, ...(writerName(r.name) ? { name: writerName(r.name) } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text), at: h.at,
+      line: w.case_draft_line(whoOf(r.name, r.to), channelOf(s, w)), short_line: w.case_draft_short };
   };
   // Why the reply was held (guard.ts: a link off the door's list, another address, an app named), in the person's
   // language, exactly as the doors read serves a held reply's: the thread draws them above Send, as its card does.
   const concerns = (h: HeldReply) =>
     h.concern_codes?.length ? { concerns: h.concern_codes.map((c) => concernWords(w, c)) } : h.concerns?.length ? { concerns: h.concerns } : {};
   const { held } = s;
-  if (held && !held.cant_do) return { kind: "draft", ...said(held.reason), draft: draftOf(held), ...concerns(held) };
+  if (held && !held.cant_do) return { kind: "draft", ...said(held.reason, held.at), draft: draftOf(held), ...concerns(held) };
   if (held?.cant_do) {
     const why = { cant_do: held.cant_do, ...(held.needs?.length ? { needs: held.needs } : {}), ...concerns(held) };
     // A writer the taf couldn't answer, with the reply it drafted for the owner to send as their own, or none.
-    return held.text ? { kind: "draft", ...said(held.reason), draft: draftOf(held), ...why } : { kind: "needs_you", ...said(held.reason), ...why };
+    return held.text ? { kind: "draft", ...said(held.reason, held.at), draft: draftOf(held), ...why } : { kind: "needs_you", ...said(held.reason, held.at), ...why };
   }
   if (s.knock || s.knockGone) return { kind: "needs_you" };
-  if (!s.working && !s.c.closed && s.c.proposed?.kind === "archive") return { kind: "archive", ...said(s.c.proposed.reason) };
+  if (!s.working && !s.c.closed && s.c.proposed?.kind === "archive") return { kind: "archive", ...said(s.c.proposed.reason, s.c.proposed.at) };
   return undefined;
 }
 
@@ -471,14 +482,50 @@ export function caseQuote(c: Pick<Case, "messages">): string | undefined {
   return chars.length <= QUOTE_CHARS ? words : `${chars.slice(0, QUOTE_CHARS - 1).join("").trimEnd()}…`;
 }
 
+/** The case's channel as a word, from its door's kind (the case's own door id once the door is gone): none for one it can't name. */
+function channelOf(s: CaseState, w: Words): string | undefined {
+  const kind = s.door?.kind ?? s.c.door;
+  return kind === "email" ? w.door_name("email", "email") : DOOR_CHANNELS[kind];
+}
+
+/** The case's channel in words, as fromWords says a run's ("By email"). */
+function sourceLineOf(s: CaseState, w: Words): string {
+  return w.from_door(channelOf(s, w));
+}
+
+/**
+ * The case's status line's date, from the case's own `at` (its latest activity, never its oldest kept message's: older
+ * ones can be cut), as a day in the person's language and zone, with its year only when it isn't this year's.
+ */
+function sinceLineOf(c: Case, w: Words, lang: string, zone: string, now: Date): string {
+  const format = (tz: string) => {
+    const year = new Intl.DateTimeFormat("en", { timeZone: tz, year: "numeric" });
+    const other = year.format(new Date(c.at)) !== year.format(now);
+    return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: tz, day: "numeric", month: "short", ...(other ? { year: "numeric" as const } : {}) })
+      .format(new Date(c.at));
+  };
+  let day: string;
+  try { day = format(zone); } catch { day = format("UTC"); }
+  return w.case_since(day);
+}
+
+/** A sent message's line, by whose mail it is: a person's on the account ("Sent by a person"), or the taf's on its own ("Sent by Refunds"). */
+function byLineOf(w: Words, taf: Taf, m: CaseMessage): string | undefined {
+  if (m.dir !== "out" || !m.by) return undefined;
+  return m.by === "owner" ? w.case_sent_by_person : w.case_sent_by_taf(taf.name);
+}
+
 /** A case as the list shows it: one row of Activity. */
-function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
+function rowOf(s: CaseState, w: Words, taf: Taf, now: Date, lang: string, zone: string) {
   const { c } = s;
   const proposal = proposalOf(s, w, taf);
   const status = statusOf(s);
   const quote = caseQuote(c);
   return {
     id: c.id, door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
+    // Where the thread came in, as a run's source line says it ("By email", "By WhatsApp"): `label` is the connected
+    // app's ("Gmail"), never the door's channel, so the thread draws this line and never words a channel itself.
+    source_line: sourceLineOf(s, w), since_line: sinceLineOf(c, w, lang, zone, now),
     from: c.from, ...(writerName(c.name) ? { name: writerName(c.name) } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status, ...(proposal ? { proposal: proposal.kind } : {}),
     // The card in an item's own shape (design/typed-items-mockup frame 2), so every app reads a case and an item with one
@@ -509,7 +556,7 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const all = await casesOf(ctx, owner.tenant, taf.id);
   const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
   const states = all.map((c) => stateOf(d, c));
-  const rows = states.map((s) => rowOf(s, w, taf, ctx.now));
+  const rows = states.map((s) => rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"));
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
   rows.sort((a, b) => order[a.status] - order[b.status] || b.at.localeCompare(a.at));
   return { cases: rows };
@@ -578,11 +625,12 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
   // Each message names its writer as tafs keeps a name (writerName), as every line does.
   const messages = c.messages.map(({ name, ...m }) => {
     const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
-    const shown = { ...m, ...(writerName(name) ? { name: writerName(name) } : {}) };
+    const by = byLineOf(w, taf, m);
+    const shown = { ...m, ...(writerName(name) ? { name: writerName(name) } : {}), ...(by ? { by_line: by } : {}) };
     return k?.text && !k.ours ? { ...shown, text: k.text } : shown;
   });
   const proposal = proposalOf(s, w, taf);
-  return { ...rowOf(s, w, taf, ctx.now), messages, ...(proposal ? { proposal } : {}) };
+  return { ...rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), messages, ...(proposal ? { proposal } : {}) };
 }
 
 /**

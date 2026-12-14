@@ -767,6 +767,16 @@ export const en = {
   case_pair: "Pair",
   case_do_it: "Do it",
   case_says: (taf: string) => `Note from ${taf}`,
+  // A sent message on a case's thread, by whose mail it is (cases.ts byLineOf): the taf's on its own, or a person's on the
+  // account. Never "you": `by: owner` doesn't say which person, and a manager opening the case didn't send it.
+  case_sent_by_person: "Sent by a person",
+  case_sent_by_taf: (taf: string) => `Sent by ${taf}`,
+  // The thread's lines (work#1036), one key each, never joined in an app: the note went to no one, the draft isn't sent yet.
+  case_note_line: (taf: string, who: string) => `Note from ${taf} · not sent to ${who}`,
+  case_note_short: (taf: string) => `Note from ${taf} · not sent`,
+  case_draft_line: (who: string, channel?: string) => (channel ? `To ${who} · by ${channel} · not sent yet` : `To ${who} · not sent yet`),
+  case_draft_short: "Not sent yet",
+  case_since: (date: string) => `Since ${date}`,
   // A case's state, drawn as a pill as item_state_* is (cases.ts CaseStatus): a short label, not a sentence.
   case_state_waiting_on_you: "Needs you",
   case_state_working: "Working on it",

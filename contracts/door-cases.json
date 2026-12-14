@@ -8,6 +8,8 @@
           "door": "email",
           "app": "email",
           "label": "Email",
+          "source_line": "By email",
+          "since_line": "Since 24 Oct",
           "from": "cara@shop.example",
           "name": "Cara",
           "subject": "Order 88",
@@ -57,6 +59,8 @@
           "door": "email",
           "app": "email",
           "label": "Email",
+          "source_line": "By email",
+          "since_line": "Since 24 Oct",
           "from": "ben@partner.example",
           "name": "Ben",
           "subject": "Order 4471",
@@ -93,6 +97,8 @@
         "door": "email",
         "app": "email",
         "label": "Email",
+        "source_line": "By email",
+        "since_line": "Since 24 Oct",
         "from": "ben@partner.example",
         "name": "Ben",
         "subject": "Order 4471",
@@ -136,7 +142,8 @@
             "attachments": 0,
             "by": "owner",
             "run": "run2",
-            "at": "2026-10-24T09:00:00.000Z"
+            "at": "2026-10-24T09:00:00.000Z",
+            "by_line": "Sent by a person"
           }
         ],
         "actions": [
@@ -151,6 +158,8 @@
         "door": "email",
         "app": "email",
         "label": "Email",
+        "source_line": "By email",
+        "since_line": "Since 24 Oct",
         "from": "cara@shop.example",
         "name": "Cara",
         "subject": "Order 88",
@@ -160,14 +169,20 @@
           "reason": {
             "by": "taf",
             "label": "Note from Refunds",
-            "text": "the shop app isn't connected."
+            "text": "the shop app isn't connected.",
+            "at": "2026-10-24T09:00:00.000Z",
+            "line": "Note from Refunds · not sent to Cara",
+            "short_line": "Note from Refunds · not sent"
           },
           "draft": {
             "to": "cara@shop.example",
             "name": "Cara",
             "subject": "Re: Order 88",
             "text": "Hi Cara, we can't look that up right now. We'll come back to you.",
-            "text_sha256": "7135e9028de5f0649a868dc44278d745bf7adb776b40a426f9f94f294d37c131"
+            "text_sha256": "7135e9028de5f0649a868dc44278d745bf7adb776b40a426f9f94f294d37c131",
+            "at": "2026-10-24T09:00:00.000Z",
+            "line": "To Cara · by email · not sent yet",
+            "short_line": "Not sent yet"
           },
           "cant_do": "no_app"
         },

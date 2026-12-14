@@ -701,6 +701,17 @@ reads `{cases: []}`.
   comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
   zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
   decides an action.
+- **The thread's lines**, each served whole in the person's language, so an app draws them and never joins or words them:
+  - the note and the draft each carry `at`, when the taf wrote them (the held reply's time, or its proposal's), never a
+    sent message's;
+  - the note's `line` and `short_line` say it went to no one ("Note from Refunds · not sent to Ben"), never "only you":
+    anyone who can open the case sees it;
+  - the draft's `line` and `short_line` say whom it's to, by which channel, and that it isn't sent yet ("To Ben · by email
+    · not sent yet");
+  - each sent message's `by_line`: "Sent by Refunds" for the taf's own, "Sent by a person" for one sent from the account
+    (`by: owner` doesn't say which person, so never "you");
+  - the case's `source_line` ("By email": `label` is the connected app's, never the channel) and `since_line`, the date of
+    its latest activity in the person's zone.
 - **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
   - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
   - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
