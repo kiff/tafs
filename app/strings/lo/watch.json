@@ -49,6 +49,7 @@
   "watch.mic_needed": "ເພື່ອຖາມດ້ວຍສຽງ ໃຫ້ອະນຸຍາດໄມໂຄຣໂຟນສຳລັບ tafs ໃນໂມງນີ້.",
   "watch.more_on_phone": "ສ່ວນທີ່ເຫຼືອຢູ່ໃນໂທລະສັບຂອງທ່ານ.",
   "watch.needs_lock": "ເພື່ອສົ່ງ, ປະຕິເສດ ຫຼື ຢຸດຈາກໂມງນີ້ ໃຫ້ຕັ້ງການລັອກໜ້າຈໍໃນມັນ ແລ້ວປົດລັອກ.",
+  "watch.needs_phone_tafs": "tafs ໃນໂມງນີ້ຕ້ອງການ tafs ໃນໂທລະສັບຂອງທ່ານ.",
   "watch.needs_you_count": {
     "other": "{count} ຕ້ອງການທ່ານ"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "ສືບຕໍ່ໃນໂທລະສັບຂອງທ່ານ",
   "watch.retry": "ລອງໃໝ່",
   "watch.review": "ກວດກ່ອນສົ່ງ",
+  "watch.sample_tag": "ຕົວຢ່າງ",
   "watch.seconds_left": "ເຫຼືອ {seconds} ວິ",
   "watch.sending": "ກຳລັງສົ່ງ…",
   "watch.sent": "ສົ່ງແລ້ວ",

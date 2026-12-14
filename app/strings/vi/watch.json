@@ -49,6 +49,7 @@
   "watch.mic_needed": "Để hỏi bằng giọng nói, hãy cho phép micrô cho tafs trên đồng hồ này.",
   "watch.more_on_phone": "Phần còn lại ở trên điện thoại của bạn.",
   "watch.needs_lock": "Để gửi, từ chối hoặc đóng băng từ đồng hồ này, hãy đặt khóa màn hình cho nó và mở khóa.",
+  "watch.needs_phone_tafs": "tafs trên đồng hồ này cần có tafs trên điện thoại của bạn.",
   "watch.needs_you_count": {
     "other": "{count} việc cần bạn"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "Tiếp tục trên điện thoại",
   "watch.retry": "Thử lại",
   "watch.review": "Kiểm tra trước khi gửi",
+  "watch.sample_tag": "Mẫu",
   "watch.seconds_left": "Còn {seconds} giây",
   "watch.sending": "Đang gửi…",
   "watch.sent": "Đã gửi",

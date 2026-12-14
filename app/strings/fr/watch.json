@@ -52,6 +52,7 @@
   "watch.mic_needed": "Pour demander à la voix, autorisez le micro pour tafs sur cette montre.",
   "watch.more_on_phone": "La suite est sur votre téléphone.",
   "watch.needs_lock": "Pour envoyer, refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la.",
+  "watch.needs_phone_tafs": "tafs sur cette montre a besoin de tafs sur votre téléphone.",
   "watch.needs_you_count": {
     "one": "{count} vous attend",
     "other": "{count} vous attendent"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Reprendre sur votre téléphone",
   "watch.retry": "Réessayer",
   "watch.review": "Vérifiez avant d'envoyer",
+  "watch.sample_tag": "Exemple",
   "watch.seconds_left": "Encore {seconds} s",
   "watch.sending": "Envoi…",
   "watch.sent": "Envoyé",

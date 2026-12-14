@@ -52,6 +52,7 @@
   "watch.mic_needed": "Häälega küsimiseks luba selles kellas tafsile mikrofon.",
   "watch.more_on_phone": "Ülejäänu on telefonis.",
   "watch.needs_lock": "Sellest kellast saatmiseks, keeldumiseks või peatamiseks sea sellele ekraanilukk ja ava see.",
+  "watch.needs_phone_tafs": "Selle kella tafs vajab telefonis tafsi.",
   "watch.needs_you_count": {
     "one": "{count} vajab sind",
     "other": "{count} vajab sind"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Jätka telefonis",
   "watch.retry": "Proovi uuesti",
   "watch.review": "Kontrolli enne saatmist",
+  "watch.sample_tag": "Näidis",
   "watch.seconds_left": "Jäänud {seconds} s",
   "watch.sending": "Saatmine…",
   "watch.sent": "Saadetud",

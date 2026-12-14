@@ -58,6 +58,7 @@
   "watch.mic_needed": "Aby pytać głosem, zezwól tafs na mikrofon na tym zegarku.",
   "watch.more_on_phone": "Reszta jest na telefonie.",
   "watch.needs_lock": "Aby wysyłać, odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.",
+  "watch.needs_phone_tafs": "tafs na tym zegarku potrzebuje aplikacji tafs na telefonie.",
   "watch.needs_you_count": {
     "few": "{count} czekają na Ciebie",
     "many": "{count} czeka na Ciebie",
@@ -109,6 +110,7 @@
   "watch.resume_on_phone": "Wznów na telefonie",
   "watch.retry": "Ponów",
   "watch.review": "Sprawdź przed wysłaniem",
+  "watch.sample_tag": "Przykład",
   "watch.seconds_left": "Zostało {seconds} s",
   "watch.sending": "Wysyłanie…",
   "watch.sent": "Wysłano",

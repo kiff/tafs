@@ -3420,6 +3420,7 @@
     <string name="watch_mic_needed">Për të pyetur me zë, lejoni mikrofonin për tafs në këtë orë.</string>
     <string name="watch_more_on_phone">Pjesa tjetër është në telefonin tuaj.</string>
     <string name="watch_needs_lock">Për të dërguar, refuzuar ose bllokuar nga kjo orë, vendosni një kyçje ekrani në të dhe zhbllokojeni.</string>
+    <string name="watch_needs_phone_tafs">tafs në këtë orë ka nevojë për tafs në telefonin tuaj.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s ju pret</item>
         <item quantity="other">%1$s ju presin</item>
@@ -3467,6 +3468,7 @@
     <string name="watch_resume_on_phone">Vazhdoni në telefonin tuaj</string>
     <string name="watch_retry">Provoni sërish</string>
     <string name="watch_review">Kontrolloni para dërgimit</string>
+    <string name="watch_sample_tag">Shembull</string>
     <string name="watch_seconds_left">Edhe %1$s s</string>
     <string name="watch_sending">Po dërgohet…</string>
     <string name="watch_sent">U dërgua</string>

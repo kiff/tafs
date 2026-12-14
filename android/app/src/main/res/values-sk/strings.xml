@@ -3610,6 +3610,7 @@
     <string name="watch_mic_needed">Ak sa chcete pýtať hlasom, povoľte tafs na týchto hodinkách mikrofón.</string>
     <string name="watch_more_on_phone">Zvyšok je v telefóne.</string>
     <string name="watch_needs_lock">Ak chcete z týchto hodiniek odosielať, odmietať alebo zastavovať, nastavte na nich zámku obrazovky a odomknite ich.</string>
+    <string name="watch_needs_phone_tafs">tafs v týchto hodinkách potrebuje tafs v telefóne.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s čaká na vás</item>
         <item quantity="few">%1$s čakajú na vás</item>
@@ -3661,6 +3662,7 @@
     <string name="watch_resume_on_phone">Obnovte v telefóne</string>
     <string name="watch_retry">Skúsiť znova</string>
     <string name="watch_review">Skontrolovať pred odoslaním</string>
+    <string name="watch_sample_tag">Ukážka</string>
     <string name="watch_seconds_left">Zostáva %1$s s</string>
     <string name="watch_sending">Odosielam…</string>
     <string name="watch_sent">Odoslané</string>

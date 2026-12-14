@@ -3515,6 +3515,7 @@
     <string name="watch_mic_needed">Lai jautātu balsī, atļauj tafs izmantot mikrofonu šajā pulkstenī.</string>
     <string name="watch_more_on_phone">Pārējais ir tavā tālrunī.</string>
     <string name="watch_needs_lock">Lai sūtītu, atteiktu vai apturētu no šī pulksteņa, iestati tam ekrāna bloķēšanu un atbloķē to.</string>
+    <string name="watch_needs_phone_tafs">Lai tafs darbotos šajā pulkstenī, tavā tālrunī ir vajadzīga tafs.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="zero">%1$s gaida tevi</item>
         <item quantity="one">%1$s gaida tevi</item>
@@ -3564,6 +3565,7 @@
     <string name="watch_resume_on_phone">Turpini tālrunī</string>
     <string name="watch_retry">Mēģināt vēlreiz</string>
     <string name="watch_review">Pārbaudīt pirms sūtīšanas</string>
+    <string name="watch_sample_tag">Paraugs</string>
     <string name="watch_seconds_left">Atlikušas %1$s s</string>
     <string name="watch_sending">Sūta…</string>
     <string name="watch_sent">Nosūtīts</string>
