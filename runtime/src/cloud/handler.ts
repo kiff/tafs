@@ -2370,8 +2370,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
     throw new HTTPError(400, `keep the notes to ${MEMORY.maxNotes} characters`);
   }
-  const budget = body.budget_cents === undefined ? undefined : Number(body.budget_cents);
-  if (budget !== undefined && (!Number.isInteger(budget) || budget <= 0 || budget > MAX_BUDGET_CENTS)) {
+  // A JSON number as sent: Number() would read true as 1 cent, and [300] or "0x12c" as 300.
+  const budget = body.budget_cents === undefined ? undefined : body.budget_cents;
+  if (budget !== undefined && (typeof budget !== "number" || !Number.isInteger(budget) || budget <= 0 || budget > MAX_BUDGET_CENTS)) {
     throw new HTTPError(400, `a run's budget is 1 to ${MAX_BUDGET_CENTS} cents`);
   }
   // The recipe it was built from, kept for its estimate: one of the recipes, never a reason to refuse the taf.
@@ -10364,7 +10365,8 @@ async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: D
  */
 async function attachFile(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   const body = parseBody(event);
-  const size = Number(body.size);
+  // A JSON number as sent, never true read as 1 byte or [2048] read as 2048.
+  const size = typeof body.size === "number" ? body.size : NaN;
   const file = { media_type: str(body.media_type), name: str(body.name).slice(0, 200), size, sha256: str(body.sha256) };
   if (!file.media_type || !Number.isInteger(size) || size < 1 || !/^[0-9a-f]{64}$/.test(file.sha256)) {
     throw new HTTPError(400, "send the file's media_type, name, size in bytes and sha256 (64 lowercase hex digits)");

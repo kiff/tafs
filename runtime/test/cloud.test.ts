@@ -13139,3 +13139,39 @@ describe("cases batch 42: a taf's summary shows what it says", () => {
     }
   });
 });
+
+describe("cases batch 43: a run's budget and a file's size are numbers as sent", () => {
+  for (const [what, budget_cents] of [
+    ["true, which reads as 1", true],
+    ["a list of one number", [300]],
+    ["a hex string", "0x12c"],
+    ["a number as a string", "300"],
+    ["null", null],
+    ["an empty string", ""],
+  ] as const) {
+    it(`refuses a budget of ${what}, and starts nothing`, async () => {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, budget_cents } });
+      expect(r.status, JSON.stringify(budget_cents)).toBe(400);
+      expect(r.body.error).toContain("a run's budget is 1 to 1000 cents");
+      expect(w.agents.calls).toEqual([]);
+      expect(w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
+    });
+  }
+  it("keeps a budget sent as a whole number of cents", async () => {
+    const w = world();
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, budget_cents: 300 } });
+    expect(r.status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)!.budgetCents).toBe(300);
+  });
+  it("refuses a file declared with a size that isn't a number, before kiff/agents is asked", async () => {
+    const w = world();
+    const PNG = { media_type: "image/png", name: "receipt.png", sha256: "a".repeat(64) };
+    for (const size of [true, [2048], "2048", "0x800", null]) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/attachments`, { token: "ana", body: { ...PNG, size } });
+      expect(r.status, JSON.stringify(size)).toBe(400);
+    }
+    expect(w.agents.calls.filter((c) => c.startsWith("createAttachment"))).toEqual([]);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/attachments`, { token: "ana", body: { ...PNG, size: 2048 } })).status).toBe(200);
+  });
+});
