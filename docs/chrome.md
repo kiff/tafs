@@ -1101,7 +1101,9 @@ late form post the fence stopped among them) lifts the fence at once, and a send
 next step the same way, before anything else is said of the tab. A send stopped from the moment of the person's own touch
 (Chrome's time for both) is theirs, never counted as the act's. **The person's own submit** right after an act would meet the
 fence before their touch reaches the worker: page.js holds a submit that comes within a second of their own key or press,
-tells no page listener of it, waits for the worker to lift the fence, and submits the form again with their button. A submit
+tells no page listener of it, waits for the worker to lift the fence (sw.js answers it only once runner.js `lifted` has
+come, however late: `ownerInputMessage`), and submits the form again with their button. Under a held fence each key of
+theirs is told at once, a second one in the same field too, never left behind the 2 s throttle (page.js `ownerInput`). A submit
 with no key or press of theirs just before it (the page's own script, a taf's act) is left to the fence: Chrome marks every
 submit trusted, whoever started it. A run that ends another way (planque's `stop`, the person's
 Stop, the idle sweep) lifts it too, and a send it stopped is in the run's step log and its `sent_data` tally, by the act's

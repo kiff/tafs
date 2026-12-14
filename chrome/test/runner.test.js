@@ -3,7 +3,7 @@ import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { NAMED_ONLY_LABELS_URLS } from "../src/sites.js";
-import { Runner, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, ownerInputMessage, lateLoad, RUN_IDLE_MS, PAUSED_IDLE_MS, WAITING_MAX_MS, WAITING_CHECK_MS, WAITING_ASK_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains, ADDRESS_URLS } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u, fromB64u, signingBytes } from "../src/crypto.js";
 import { SEAL, aadFor, keptSealKey } from "../src/seal.js";
@@ -5893,4 +5893,39 @@ test("under the full scope the phone's sealed fill signs in only on a site the C
       assert.equal(c.sealGiven, undefined, "no seal was opened");
     }
   }
+});
+
+test("the person's own submit held under the fence is answered only once the fence lifts, however late, never at once", async () => {
+  let lift;
+  const told = [];
+  const runner = {
+    ownerInput: (tab, info) => told.push([tab, info]),
+    lifted: (tab) => (told.push(["lifted", tab]), new Promise((r) => (lift = r))),
+  };
+  const replies = [];
+  const tab = { tab: { id: 7 } };
+  const at = 1765670400000.5;
+  assert.equal(ownerInputMessage(runner, { type: "owner_input", held: true, at }, tab, (ok) => replies.push(ok)), true, "the reply comes later");
+  assert.deepEqual(told, [[7, { secret: false, personal: false, field: null, at }], ["lifted", 7]], "the touch is told first, with its time");
+  // The fence is still held: several turns of the loop later, page.js has had no answer, so the submit isn't sent into it.
+  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(replies, [], "no answer while the fence is held");
+  lift();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(replies, [true], "answered once it lifts");
+
+  // A lift that fails still answers, so the person's submit isn't lost; a plain touch, or one from no tab, waits on nothing.
+  const failing = { ownerInput: () => {}, lifted: () => Promise.reject(new Error("gone")) };
+  const after = [];
+  assert.equal(ownerInputMessage(failing, { type: "owner_input", held: true }, tab, (ok) => after.push(ok)), true);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(after, [false]);
+  let asked = 0;
+  const plain = { ownerInput: () => {}, lifted: () => (asked++, Promise.resolve()) };
+  assert.equal(ownerInputMessage(plain, { type: "owner_input", secret: true }, tab, () => assert.fail("no answer")), undefined);
+  assert.equal(ownerInputMessage(plain, { type: "owner_input", held: true }, {}, () => assert.fail("no answer")), undefined);
+  assert.equal(asked, 0);
+  // sw.js hands every owner_input to it.
+  const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
+  assert.ok(sw.includes('if (m.type === "owner_input") return ownerInputMessage(runner, m, sender, reply);'));
 });

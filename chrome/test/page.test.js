@@ -2467,3 +2467,25 @@ test("a filled value where the page's text is cut into windows is masked before 
   assert.ok(both.includes("[sealed] and the rest"));
   await page.close();
 });
+
+test("under a held fence, each key in the same field is told at once; with none held, a second key there within 2 s is not", { skip: !playwright }, async () => {
+  const keys = async (held) => {
+    const page = await open();
+    await page.evaluate((h) => {
+      globalThis.__owner = [];
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      TafsPage.setHeld(h);
+    }, held);
+    await page.focus("#email");
+    await page.keyboard.press("End");
+    await page.keyboard.press("a");
+    const owner = await page.evaluate(() => globalThis.__owner);
+    await page.close();
+    return owner;
+  };
+  // Each key lifts the fence (runner.js `dropHeld`), so none waits behind the 2 s throttle while one is held.
+  const held = await keys(true);
+  assert.equal(held.length, 2, "both keys told");
+  assert.ok(held.every((m) => typeof m.at === "number" && !m.held), "each with its time, neither a held submit");
+  assert.equal((await keys(false)).length, 1, "the second key in the same field waits for the throttle");
+});
