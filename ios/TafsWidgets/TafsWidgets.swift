@@ -39,7 +39,8 @@ struct HeldActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 6) {
                         mascot(26)
-                        Text(context.state.tafName).font(.headline).foregroundColor(islandText).lineLimit(1)
+                        // The taf's name is private while locked, as the lock screen's title is.
+                        HeldPrivateText(text: context.state.tafName, font: .headline, color: islandText)
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {

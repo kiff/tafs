@@ -18,8 +18,10 @@ struct HeldActivityAttributes: ActivityAttributes {
         var expiresAt: Date
         /// How many calls are waiting in all.
         var waiting: Int
-        /// `alert.taf_needs_you` for the taf, the lock screen's title.
+        /// `alert.taf_needs_you` for the taf, the title once unlocked.
         var title: String
+        /// `alert.needs_you`, the title while locked: it names no taf.
+        var lockedTitle: String
         /// `needs_you.more_need_you` for the others waiting besides this one, else nil.
         var waitingLine: String?
     }
@@ -51,6 +53,27 @@ struct HeldPrivateText: View {
     static let mask = "••••"
 }
 
+/// The title: the taf's name once unlocked, `alert.needs_you` under the privacy reason (a locked phone), so it names no taf.
+struct HeldTitleText: View {
+    let title: String
+    let lockedTitle: String
+    let font: Font
+    let color: Color
+    @Environment(\.redactionReasons) private var reasons
+
+    // Written out: the private environment value would make the memberwise one private to this file.
+    init(title: String, lockedTitle: String, font: Font, color: Color) {
+        self.title = title
+        self.lockedTitle = lockedTitle
+        self.font = font
+        self.color = color
+    }
+
+    var body: some View {
+        Text(reasons.contains(.privacy) ? lockedTitle : title).font(font).foregroundColor(color).lineLimit(1)
+    }
+}
+
 /// The held call on the lock screen: the title and the countdown to KIFF's `expires_at` always; the amount, summary and
 /// reason only once unlocked (`design/hold-you-cant-miss-mockup`, the iPhone pair). A tap opens Needs you.
 struct HeldLockScreenView: View {
@@ -65,7 +88,7 @@ struct HeldLockScreenView: View {
             HStack(spacing: 8) {
                 // The mascot, from the widget's WidgetAssets: 28 pt at most, so the Live Activity can draw it.
                 Image("IslandMascot").resizable().scaledToFit().frame(width: 28, height: 28)
-                Text(state.title).font(.subheadline.weight(.semibold)).foregroundColor(Self.ink).lineLimit(1)
+                HeldTitleText(title: state.title, lockedTitle: state.lockedTitle, font: .subheadline.weight(.semibold), color: Self.ink)
                 Spacer()
                 if let waiting = state.waitingLine {
                     Text(waiting).font(.caption).foregroundColor(Self.dim).lineLimit(1)

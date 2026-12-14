@@ -98,6 +98,7 @@ final class LockScreen {
             expiresAt: first.expiresAt,
             waiting: held.count,
             title: Words.Alert.tafNeedsYou(taf: name),
+            lockedTitle: Words.Alert.needsYou,
             waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil
         )
         if Activity<HeldActivityAttributes>.activities.isEmpty {

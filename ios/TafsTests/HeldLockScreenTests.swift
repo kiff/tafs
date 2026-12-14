@@ -10,10 +10,11 @@ import XCTest
 final class HeldLockScreenTests: XCTestCase {
     private static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-    private func state(amount: String, summary: String, reason: String) -> HeldActivityAttributes.ContentState {
+    private func state(taf: String, amount: String, summary: String, reason: String) -> HeldActivityAttributes.ContentState {
         // `expiresAt` in the past: the countdown stands at zero, so two drawings differ only by what's asked of them.
-        HeldActivityAttributes.ContentState(tafName: "Front desk", tafInitial: "F", summary: summary, amount: amount, reason: reason,
-                                            expiresAt: .distantPast, waiting: 1, title: "Front desk needs you", waitingLine: nil)
+        HeldActivityAttributes.ContentState(tafName: taf, tafInitial: String(taf.prefix(1)), summary: summary, amount: amount, reason: reason,
+                                            expiresAt: .distantPast, waiting: 1, title: "\(taf) needs you", lockedTitle: "A taf needs you",
+                                            waitingLine: nil)
     }
 
     private func drawn(_ state: HeldActivityAttributes.ContentState, locked: Bool) throws -> Data {
@@ -23,11 +24,12 @@ final class HeldLockScreenTests: XCTestCase {
         return try XCTUnwrap(renderer.uiImage?.pngData())
     }
 
-    /// Two holds with different amounts, payees and reasons draw differently once unlocked, and the same while locked: none of
-    /// the three shows, nor its length. Drawing any of them as plain `Text` fails this.
-    func testLockedTheAmountSummaryAndReasonNeverShow() throws {
-        let rent = state(amount: "€1,240.00", summary: "Studio Rent, December", reason: "Over your €500 limit")
-        let coffee = state(amount: "€9.99", summary: "Coffee", reason: "A new payee")
+    /// Two holds from different tafs, with different amounts, payees and reasons, draw differently once unlocked, and the same
+    /// while locked: no taf is named and none of the three shows, nor its length. Drawing any of them as plain `Text`, or the
+    /// title without its locked form, fails this.
+    func testLockedTheTafAmountSummaryAndReasonNeverShow() throws {
+        let rent = state(taf: "Front desk", amount: "€1,240.00", summary: "Studio Rent, December", reason: "Over your €500 limit")
+        let coffee = state(taf: "Errands", amount: "€9.99", summary: "Coffee", reason: "A new payee")
         XCTAssertNotEqual(try drawn(rent, locked: false), try drawn(coffee, locked: false), "unlocked, the details show")
         XCTAssertEqual(try drawn(rent, locked: true), try drawn(coffee, locked: true), "locked, none of the three shows")
     }
@@ -44,16 +46,21 @@ final class HeldLockScreenTests: XCTestCase {
         XCTAssertFalse(shared.contains("Text(amount)"))
         XCTAssertFalse(shared.contains("Text(state.summary)"))
         XCTAssertFalse(shared.contains("Text(state.reason)"))
+        XCTAssertTrue(shared.contains("Text(reasons.contains(.privacy) ? lockedTitle : title)"))
+        XCTAssertFalse(shared.contains("Text(state.title)"))
         let widget = try String(contentsOf: Self.repo.appendingPathComponent("ios/TafsWidgets/TafsWidgets.swift"), encoding: .utf8)
         XCTAssertTrue(widget.contains("HeldLockScreenView(state: context.state)"))
         XCTAssertTrue(widget.contains("HeldPrivateText(text: context.state.reason, font: .caption, color: islandDim)"))
         XCTAssertFalse(widget.contains("Text(context.state.reason)"))
+        XCTAssertTrue(widget.contains("HeldPrivateText(text: context.state.tafName, font: .headline, color: islandText)"))
+        XCTAssertFalse(widget.contains("Text(context.state.tafName)"))
         for english in ["is waiting on you", " waiting\"", "then refused", "Tap to answer"] {
             XCTAssertFalse(widget.contains(english), english)
             XCTAssertFalse(shared.contains(english), english)
         }
         let lock = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/LockScreen.swift"), encoding: .utf8)
         XCTAssertTrue(lock.contains("title: Words.Alert.tafNeedsYou(taf: name),"))
+        XCTAssertTrue(lock.contains("lockedTitle: Words.Alert.needsYou,"))
         XCTAssertTrue(lock.contains("waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil"))
     }
 }
