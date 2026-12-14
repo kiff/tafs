@@ -168,7 +168,7 @@
   "settings.sign_out": "تسجيل الخروج",
   "settings.sign_out_of_kiff.body_device": "يتوقف هذا الجهاز ({device}) عن العمل لحسابك حتى تسجّل الدخول مرة أخرى. وتواصل tafs لديك عملها.",
   "settings.sign_out_of_kiff.title": "تسجيل الخروج من KIFF؟",
-  "settings.signed_in_as": "مسجّل الدخول باسم",
+  "settings.signed_in_as": "تم تسجيل الدخول باسم",
   "settings.suggestions_not_changed": "لم يتغير. {why}",
   "settings.terms": "الشروط",
   "settings.theme.dark": "داكن",
