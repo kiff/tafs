@@ -687,7 +687,7 @@ export const sk: Words = {
   case_do_it: "Urobiť",
   case_says: (taf: string) => `Poznámka: ${taf}`,
   case_sent_by_person: "Odoslal človek",
-  case_sent_by_taf: (taf: string) => `Odoslal(a): ${taf}`,
+  case_sent_by_taf: (taf: string) => `Odosielateľ: ${taf}`,
   case_note_line: (taf: string, who: string) => `Poznámka: ${taf} · neodoslaná príjemcovi ${who}`,
   case_note_short: (taf: string) => `Poznámka: ${taf} · neodoslaná`,
   case_draft_line: (who: string, channel?: string) => (channel ? `Komu: ${who} · cez ${channel} · zatiaľ neodoslané` : `Komu: ${who} · zatiaľ neodoslané`),

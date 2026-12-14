@@ -690,7 +690,7 @@ export const vi: Words = {
   case_sent_by_taf: (taf: string) => `${taf} đã gửi`,
   case_note_line: (taf: string, who: string) => `Ghi chú của ${taf} · không gửi cho ${who}`,
   case_note_short: (taf: string) => `Ghi chú của ${taf} · không gửi`,
-  case_draft_line: (who: string, channel?: string) => (channel ? `Gửi ${who} · qua ${channel} · chưa gửi` : `Gửi ${who} · chưa gửi`),
+  case_draft_line: (who: string, channel?: string) => (channel ? `Tới ${who} · qua ${channel} · chưa gửi` : `Tới ${who} · chưa gửi`),
   case_draft_short: "Chưa gửi",
   case_since: (date: string) => `Từ ${date}`,
   case_state_waiting_on_you: "Đang chờ bạn",

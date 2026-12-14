@@ -687,7 +687,7 @@ export const hr: Words = {
   case_do_it: "Učinite",
   case_says: (taf: string) => `Bilješka: ${taf}`,
   case_sent_by_person: "Poslala osoba",
-  case_sent_by_taf: (taf: string) => `Poslao: ${taf}`,
+  case_sent_by_taf: (taf: string) => `Pošiljatelj: ${taf}`,
   case_note_line: (taf: string, who: string) => `Bilješka: ${taf} · nije poslana primatelju ${who}`,
   case_note_short: (taf: string) => `Bilješka: ${taf} · nije poslana`,
   case_draft_line: (who: string, channel?: string) => (channel ? `Za: ${who} · putem ${channel} · još nije poslano` : `Za: ${who} · još nije poslano`),

@@ -688,7 +688,7 @@ export const tr: Words = {
   case_says: (taf: string) => `${taf} notu`,
   case_sent_by_person: "Bir kişi tarafından gönderildi",
   case_sent_by_taf: (taf: string) => `${taf} tarafından gönderildi`,
-  case_note_line: (taf: string, who: string) => `${taf} notu · ${who} kişisine gönderilmedi`,
+  case_note_line: (taf: string, who: string) => `${taf} notu · gönderilmedi: ${who}`,
   case_note_short: (taf: string) => `${taf} notu · gönderilmedi`,
   case_draft_line: (who: string, channel?: string) => (channel ? `Alıcı: ${who} · ${channel} ile · henüz gönderilmedi` : `Alıcı: ${who} · henüz gönderilmedi`),
   case_draft_short: "Henüz gönderilmedi",
