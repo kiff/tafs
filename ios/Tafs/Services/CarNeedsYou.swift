@@ -9,6 +9,14 @@ enum CarNeedsYou {
         held.filter { !seen.contains($0.id) }.sorted { $0.expiresAt < $1.expiresAt }
     }
 
+    /// What the car says now, and what's then said: the soonest hold not yet said, only when the car is free (no call, no
+    /// other alert), and only that one is marked said. The rest wait for the next turn (a dismissed alert, a call that
+    /// ended, a refresh), so each hold that comes while the car is connected is said, one at a time.
+    static func step(_ held: [HeldCall], seen: Set<UUID>, free: Bool) -> (say: HeldCall?, seen: Set<UUID>) {
+        guard free, let hold = new(held, seen: seen).first else { return (nil, seen) }
+        return (hold, seen.union([hold.id]))
+    }
+
     /// A reminder the phone shows once the drive is over, for a hold the person asked to be reminded of.
     struct Reminder: Equatable {
         let hold: UUID

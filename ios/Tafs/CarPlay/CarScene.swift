@@ -92,23 +92,30 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     /// "Not now". Neither answers it: nothing is approved in the car. Not over a call, nor over another alert.
     private func sayNewHold() {
         guard let model = Self.model, let interface else { return }
-        let fresh = CarNeedsYou.new(model.held, seen: seenHolds)
-        seenHolds.formUnion(model.held.map(\.id))
-        guard let hold = fresh.first, model.voice.call == nil, interface.presentedTemplate == nil else { return }
+        let step = CarNeedsYou.step(model.held, seen: seenHolds, free: model.voice.call == nil && interface.presentedTemplate == nil)
+        seenHolds = step.seen
+        guard let hold = step.say else { return }
         let taf = model.taf(hold.tafID)?.name ?? Words.Chat.yourTaf
         let line = Words.Car.approveOnPhone(taf: taf, kind: CarLines.kind(of: hold.proposed.action).words)
         let later = CPAlertAction(title: Words.Car.remindAfterDrive, style: .default) { [weak self] _ in
             Task { @MainActor in
                 self?.remind.insert(hold.id)
-                self?.interface?.dismissTemplate(animated: true, completion: nil)
+                self?.dismissThenSayNext()
             }
         }
         let notNow = CPAlertAction(title: Words.Common.notNow, style: .cancel) { [weak self] _ in
-            Task { @MainActor in self?.interface?.dismissTemplate(animated: true, completion: nil) }
+            Task { @MainActor in self?.dismissThenSayNext() }
         }
         interface.presentTemplate(CPAlertTemplate(titleVariants: [line, Words.Alert.tafNeedsYou(taf: taf)], actions: [later, notNow]),
                                   animated: true, completion: nil)
         speech.speak(AVSpeechUtterance(string: line))
+    }
+
+    /// The alert goes, and the next hold waiting to be said, if any, is said.
+    private func dismissThenSayNext() {
+        interface?.dismissTemplate(animated: true) { [weak self] _, _ in
+            Task { @MainActor in self?.sayNewHold() }
+        }
     }
 
     /// At disconnect, a reminder on the phone for each hold the person asked about that is still held: to approve it on the
@@ -234,6 +241,8 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             if callScreen != nil { interface.popToRootTemplate(animated: true, completion: nil) }
             callScreen = nil
             shownCall = nil
+            // A hold that came during the call is said now that the car is free.
+            sayNewHold()
             return
         }
         if #available(iOS 26.4, *) { return followVoice(call, voice: voice, interface: interface) }
