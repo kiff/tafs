@@ -1575,7 +1575,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     // The connection isn't connected any more, or is gone: the re-ask ended with it, and nothing says the request is kept.
     for (const now of [[grant({ status: "needs_reconnect" })], []]) {
       b = await failing(now, { result: "failed", why: kiffSaid });
-      expect(b.note).toBe("Coach's reads of Stripe couldn't be set up");
+      expect(b.note).toBe("Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without reading Stripe first.");
       expect(b.note + b.answer).not.toMatch(/kept|approve again/i);
     }
   });
@@ -1604,6 +1604,15 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
         expect(w.reask_not_approved(vendor, "XYZ")).toContain("XYZ");
         expect(w.reask_not_approved(vendor)).not.toContain("XYZ");
       }
+    }
+    // The ended re-ask's line: the title, its language's end mark, then its next step, with nothing doubled or missing.
+    for (const lang of langs) {
+      const w = wordsIn(lang);
+      const said = approvalWords(lang).readsNotSetUp("Stripe");
+      expect(said.startsWith(w.step_reads_not_set_up("Stripe")) && said.endsWith(w.step_reads_next("Stripe")), `${lang}: ${said}`).toBe(true);
+      const mid = said.slice(w.step_reads_not_set_up("Stripe").length, said.length - w.step_reads_next("Stripe").length);
+      expect(mid, lang).toBe({ ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " }[lang as string] ?? ". ");
+      expect(w.step_reads_not_set_up("Stripe"), lang).not.toMatch(/[.。۔!?]$/u);
     }
     // A partial language reads it in English, as it reads step_reads_why.
     expect(wordsIn("az").reask_not_approved("Stripe")).toBe(en.reask_not_approved("Stripe"));

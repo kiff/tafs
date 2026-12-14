@@ -911,6 +911,9 @@ export const ASK_KEPT_MS = 20 * 60_000;
  */
 export const CARD_NEXT = "its Card is next: show the approval again for its Card alone";
 
+/** How a title line ends where a sentence follows it on the same line, in a language whose mark isn't ". ". */
+const TITLE_END: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " };
+
 export function approvalWords(lang: Lang = "en") {
   const w = wordsIn(lang);
   return {
@@ -974,7 +977,8 @@ export function approvalWords(lang: Lang = "en") {
     // Setup's reads asked again and not approved while planque still waits on that re-ask: never
     // "Not connected", which is false here. The phone's why goes in without its own end mark, which the line gives.
     reaskNotApproved: (vendor: string, why?: string) => w.reask_not_approved(vendor, why?.replace(/[\s.。!?！？۔]+$/u, "") || undefined),
-    readsNotSetUp: (vendor: string) => w.step_reads_not_set_up(vendor),
+    // A title line: on the one line the apps show, it goes with its own next step, as the step card shows them.
+    readsNotSetUp: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}${w.step_reads_next(vendor)}`,
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
     // The fingerprint prompt says what the card said: the taf's name, never a door it may not have (a chat-only taf).
