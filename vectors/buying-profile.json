@@ -375,6 +375,39 @@
       "code": "vat_number"
     },
     {
+      "name": "A company in a country the tax id table doesn't list (Monaco), with no tax id: refused, since only a country the table says has none asks for none",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Riviera Conseil SAM",
+          "address": {
+            "line1": "7 avenue de la Costa",
+            "postal_code": "98000",
+            "city": "Monaco",
+            "country": "MC"
+          }
+        }
+      },
+      "code": "vat_number"
+    },
+    {
       "name": "A company in a country with no business tax id to ask for (Cayman Islands): no VAT number needed",
       "company": true,
       "body": {
