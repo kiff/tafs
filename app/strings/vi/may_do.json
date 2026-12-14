@@ -43,7 +43,7 @@
   "may_do.kind.unknown_why_write": "KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần.",
   "may_do.kind.you_changed": "bạn đã đổi",
   "may_do.kind.you_said_reads": "bạn nói nó chỉ đọc",
-  "may_do.kind.you_say_reads": "KIFF không biết {tool}. Bạn nói nó chỉ đọc, nên nó sẽ chạy mà không hỏi bạn, trong giới hạn của Card này. Lượt gọi nào nêu một số tiền vẫn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại.",
+  "may_do.kind.you_say_reads": "KIFF không biết {tool}. Bạn nói nó chỉ đọc. KIFF không kiểm tra được điều đó, nên các lượt gọi của nó vẫn được tính là lượt gọi không thể hoàn tác: mỗi lượt gọi sẽ hỏi bạn trước, hoặc bị từ chối, trừ khi Card này mở {tool} và đếm các lượt gọi của nó; khi đó chúng chạy trong số lượt đó. Lượt gọi nào nêu một số tiền luôn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại.",
   "may_do.one_approval": "Chỉ một lần phê duyệt. Để thay đổi những gì nó được làm, hãy nói với Coach bằng lời của bạn, bất cứ lúc nào.",
   "may_do.unclear_step": "Nếu không biết một bước sẽ làm gì, nó không làm bước đó khi chưa có bạn."
 }

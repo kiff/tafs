@@ -44,7 +44,7 @@
   "may_do.kind.unknown_why_write": "KIFF ne sait pas ce que fait cet outil, il vous demande donc à chaque fois.",
   "may_do.kind.you_changed": "changé par vous",
   "may_do.kind.you_said_reads": "vous avez dit qu'il ne fait que lire",
-  "may_do.kind.you_say_reads": "KIFF ne connaît pas {tool}. Vous indiquez qu'il ne fait que lire, il s'exécutera donc sans vous demander, dans les limites de cette Card. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera.",
+  "may_do.kind.you_say_reads": "KIFF ne connaît pas {tool}. Vous indiquez qu'il ne fait que lire. KIFF ne peut pas le vérifier, donc ses appels comptent toujours comme irréversibles : chacun vous demande d'abord, ou est refusé, sauf si cette Card ouvre {tool} et compte ses appels ; ils s'exécutent alors dans la limite de ce compte. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera.",
   "may_do.one_approval": "Une seule approbation. Pour changer ce qu'il peut faire, dites-le à Coach avec vos mots, à tout moment.",
   "may_do.unclear_step": "S'il ne peut pas savoir ce que ferait une étape, il ne la fait pas sans vous."
 }

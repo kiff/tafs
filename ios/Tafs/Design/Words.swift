@@ -3644,7 +3644,7 @@ enum Words {
             static var youChanged: String { Words.line("may_do.kind.you_changed") }
             /// you said it only reads
             static var youSaidReads: String { Words.line("may_do.kind.you_said_reads") }
-            /// KIFF doesn't know {tool}. You're saying it only reads, so it will run without asking you, within this Card's limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you'll be asked again.
+            /// KIFF doesn't know {tool}. You're saying it only reads. KIFF can't check that, so its calls still count as ones that can't be undone: each one asks you first, or is refused, unless this Card opens {tool} and counts its calls; then they run within that count. A call that names an amount always asks you. This is for this Card only: if the Card changes, you'll be asked again.
             static func youSayReads(tool: String) -> String { Words.line("may_do.kind.you_say_reads", tool) }
         }
         /// One approval. To change what it may do, tell Coach in your own words, any time.

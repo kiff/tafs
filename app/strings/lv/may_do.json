@@ -45,7 +45,7 @@
   "may_do.kind.unknown_why_write": "KIFF nezina, ko šis rīks dara, tāpēc tas katru reizi jautā tev.",
   "may_do.kind.you_changed": "mainīji tu",
   "may_do.kind.you_said_reads": "tu norādīji, ka tikai lasa",
-  "may_do.kind.you_say_reads": "KIFF nezina rīku {tool}. Tu norādi, ka tas tikai lasa, tāpēc tas darbosies, tev nejautājot, šīs Card limitos. Izsaukums, kurā minēta summa, joprojām jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz.",
+  "may_do.kind.you_say_reads": "KIFF nezina rīku {tool}. Tu norādi, ka tas tikai lasa. KIFF to nevar pārbaudīt, tāpēc tā izsaukumi joprojām skaitās tādi, kurus nevar atsaukt: katrs vispirms jautā tev vai tiek noraidīts, izņemot gadījumu, kad šī Card atver {tool} un skaita tā izsaukumus; tad tie darbojas šī skaita robežās. Izsaukums, kurā minēta summa, vienmēr jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz.",
   "may_do.one_approval": "Viens apstiprinājums. Lai mainītu, ko tas drīkst darīt, jebkurā laikā pasaki to Coach saviem vārdiem.",
   "may_do.unclear_step": "Ja tas nevar noteikt, ko darītu kāds solis, tas to nedara bez tevis."
 }
