@@ -3,6 +3,7 @@
 import ActivityKit
 import Foundation
 import SwiftUI
+import WidgetKit
 
 /// The Live Activity for the held call that needs the owner first: on the lock
 /// screen and in the Dynamic Island, with its countdown. Shared by the app and
@@ -31,7 +32,15 @@ struct HeldLockScreenView: View {
     static let dim = Color(red: 0x8A / 255.0, green: 0x84 / 255.0, blue: 0x96 / 255.0)
     static let orange = Color(red: 1.0, green: 0x8A / 255.0, blue: 0x1F / 255.0)
 
+    /// On iOS 18 and later, the car's dashboard draws the activity's small family (design/carplay-redesign-mockup, frame 5):
+    /// the same content, no more. The car isn't a private screen (passengers, a parked or shared car), so it shows what the
+    /// lock screen does: "Needs you" and the countdown, never a taf, a kind or an app.
     var body: some View {
+        if #available(iOS 18.0, *) { HeldByFamily(view: self) } else { full }
+    }
+
+    /// The lock screen's own: the mascot, the title, how many more wait, and the countdown.
+    var full: some View {
         HStack(alignment: .center, spacing: 10) {
             // The mascot, from the widget's WidgetAssets: 28 pt at most, so the Live Activity can draw it.
             Image("IslandMascot").resizable().scaledToFit().frame(width: 28, height: 28)
@@ -50,6 +59,30 @@ struct HeldLockScreenView: View {
                 .multilineTextAlignment(.trailing)
         }
         .padding(16)
+    }
+
+    /// The car's dashboard (the small family): the mascot, the title and the countdown, from the same fail-closed state.
+    var small: some View {
+        HStack(alignment: .center, spacing: 6) {
+            Image("IslandMascot").resizable().scaledToFit().frame(width: 20, height: 20)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(state.title).font(.caption.weight(.semibold)).lineLimit(1)
+                Text(timerInterval: Date()...max(Date(), state.expiresAt), countsDown: true)
+                    .font(.system(.body, design: .monospaced).weight(.semibold))
+                    .foregroundColor(Self.orange)
+            }
+        }
+        .padding(8)
+    }
+}
+
+/// The held activity by the family drawing it: the car's dashboard draws `small`, the rest `full`.
+@available(iOS 18.0, *)
+private struct HeldByFamily: View {
+    @Environment(\.activityFamily) private var family
+    let view: HeldLockScreenView
+    var body: some View {
+        if family == .small { view.small } else { view.full }
     }
 }
 #endif

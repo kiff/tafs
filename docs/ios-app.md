@@ -2161,6 +2161,10 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   End is always on the right. The car switches to the call's state as it changes (`CarCallScreen.shown`). Frame 2's status
   line ("Reading", "Working") waits on tafs cloud's `status` message, so until then the screen says the call's own state,
   never a guessed one. Before iOS 26.4, the information screen below.
+- **Needs you on the car's dashboard, iOS 18 and later** (frame 5): the held Live Activity's small family
+  (`HeldActivityCarWidget`, `supplementalActivityFamilies([.small])`), drawn from the same fail-closed state as the lock
+  screen: "Needs you" and the countdown to `expires_at`, never a taf, a kind or an app. The car isn't a private screen
+  (passengers, a parked or shared car), and the car starts no activity of its own (`CarDashboardTests`).
 - **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
   state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
   Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way
