@@ -61,6 +61,7 @@ class AlertNotifier(private val context: Context) {
       .setCategory(if (interrupts(alert.channel)) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
       .setPriority(if (interrupts(alert.channel)) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW)
       .apply { alert.expiresAt?.let { setTimeoutAfter(maxOf(1L, it.toEpochMilli() - System.currentTimeMillis())) } }
+      .apply { countDown(this, alert.countsDownTo) }
       // Locked, the phone and any watch it bridges to show only the public version: tafs cloud's words can name an amount, a
       // merchant or a person, so they wait for the unlock. Every channel, as iOS's hidden previews.
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -104,7 +105,17 @@ class AlertNotifier(private val context: Context) {
       .setSmallIcon(R.drawable.ic_bell)
       .setContentTitle(directed(locked.title))
       .setCategory(if (interrupts(locked.channel)) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
+      .apply { countDown(this, locked.countsDownTo) }
       .build()
+
+  /**
+   * A held call's time left (B10): the notification counts down to KIFF's answer-by time with Android's own chronometer, the
+   * same on the locked version, which still names nothing else. The phone sets no time of its own: none sent, no countdown.
+   */
+  private fun countDown(builder: NotificationCompat.Builder, until: java.time.Instant?) {
+    until ?: return
+    builder.setWhen(until.toEpochMilli()).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+  }
 
   fun clear(tag: String) {
     NotificationManagerCompat.from(context).cancel(tag, 0)
