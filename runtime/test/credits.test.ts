@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
+import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runCredits, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { paySource } from "../src/cloud/payoutcome.js";
 import { handoffSource, retrySource } from "../src/cloud/runsource.js";
@@ -162,6 +162,30 @@ describe("a run, in words", () => {
     });
     expect(tafCreditsView(kiffCredits({ current: false, by_agent: [] }), { items: [] }, tafs[0]!, NOW))
       .toMatchObject({ credits: 0, runs: 0, words: "Refunds · 0 credits · 0 runs last period", items: [] });
+  });
+});
+
+describe("a run's credits, as a person asks about them", () => {
+  it("never counts a run a trial started, even when KIFF's record counts it", () => {
+    const r = run({ trigger: "trial", counted: true, credits: 6 });
+    expect(runWords(r)).toBe("A trial of a new version · not counted");
+    expect(runCredits(r)).toEqual({ credits: 0, counted: false, words: "A trial of a new version · not counted" });
+    expect(opens(r, NOW)).toBe(false);
+  });
+
+  it("shows no credits on a run that wasn't counted, whatever KIFF says it would have used", () => {
+    const v = tafCreditsView(kiffCredits(), { items: [run({ run: "f1", counted: false, free: "failed", credits: 5 })] }, tafs[0]!, NOW);
+    expect(v.items[0]).toMatchObject({ credits: 0, counted: false, why: "failed", words: "Its schedule · failed on our side, not counted" });
+    expect(runCredits(run({ counted: false, free: "failed", credits: 5 }))).toMatchObject({ credits: 0, counted: false });
+  });
+
+  it("says a run Coach made while setting up wasn't counted because it was Coach's", () => {
+    const v = tafCreditsView(kiffCredits(), { items: [run({ run: "s1", counted: false, free: "setup", credits: 0 })] }, tafs[0]!, NOW);
+    expect(v.items[0]).toMatchObject({ credits: 0, counted: false, why: "coach" });
+  });
+
+  it("keeps a run's request open when KIFF's keep date can't be read", () => {
+    expect(opens(run({ kept_until: "soon" }), NOW)).toBe(true);
   });
 });
 

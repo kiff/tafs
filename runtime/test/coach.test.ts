@@ -971,6 +971,15 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(grants).toHaveLength(2);
   });
 
+  // A trial is of the version asked for: the owner tries what's not live yet before installing it, so a trial of the
+  // live one would show them the wrong taf, and nothing in the answer says which version ran.
+  it("version_try tries the version it names, never the live one", async () => {
+    const w = world();
+    const t = await w.tool("version_try", { taf: RAE, n: 2, input: "A customer was charged twice." });
+    expect(t.isError).toBe(false);
+    expect(w.agents.calls.filter((c) => c.startsWith("startTrial "))).toEqual([`startTrial ${RAE} 2`]);
+  });
+
   it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {
     const w = world();
     const hub = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };

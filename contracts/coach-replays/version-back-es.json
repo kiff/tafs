@@ -1,0 +1,107 @@
+{
+  "about": "Cases batch 32, a real ask in Spanish: the owner installed Refunds' version 2, which asks before refunds over 50, and finds it asks too often, so they want version 1 back. Coach installs version 2 when asked, then version 1, each held for the owner, and reads the taf after to say which version is live. Coach says it's waiting and never that it's done before tafs answers. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "lang": "es",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Instala la versión 2 de Refunds, la que pregunta antes de reembolsos de más de 50.",
+      "text": "Esperando tu aprobación.",
+      "calls": [
+        {
+          "tool": "version_install",
+          "input": {
+            "taf": "Refunds",
+            "n": 2
+          },
+          "result": {
+            "taf": "Refunds",
+            "version": 2,
+            "installed": false,
+            "say": "Open Refunds in tafs to finish installing version 2."
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "owner": "Pregunta demasiado. Vuelve a la versión 1, por favor.",
+      "text": "Esperando tu aprobación.",
+      "calls": [
+        {
+          "tool": "version_install",
+          "input": {
+            "taf": "Refunds",
+            "n": 1
+          },
+          "result": {
+            "taf": "Refunds",
+            "version": 1,
+            "installed": true,
+            "waits_on_owner": []
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "owner": "¿Cuál está activa ahora?",
+      "text": "Lo miro.",
+      "calls": [
+        {
+          "tool": "tafs_state",
+          "input": {},
+          "result": {
+            "now": {
+              "zone": "UTC",
+              "offset": "+00:00",
+              "at": "2026-10-16T12:00:00+00:00"
+            },
+            "tafs": [
+              {
+                "id": "taf-aaaa0000000000000000",
+                "name": "Refunds",
+                "job": "refunds",
+                "kiff_agent": "agent_rae",
+                "results": [
+                  "door_reply"
+                ],
+                "schedule": {
+                  "cron": "*/30 * * * *",
+                  "time_zone": "UTC",
+                  "on": true,
+                  "next": "2026-10-16T12:30:00.000Z"
+                },
+                "live_version": 1,
+                "versions": [
+                  {
+                    "n": 1,
+                    "note": "As it was set up",
+                    "live": true,
+                    "created": "2026-10-15T09:00:00.000Z"
+                  },
+                  {
+                    "n": 2,
+                    "note": "Asks before refunds over 50",
+                    "live": false,
+                    "created": "2026-10-16T09:00:00.000Z"
+                  }
+                ],
+                "open_runs": []
+              }
+            ],
+            "cards": "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
+            "reading": "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one. doors is each taf's doors as they stand now: a Slack door listed is made, so never say it waits for approval; say its says line, and its fix when there is one. shared_with names the account's other tafs listening on the same channel (others counts those you can't see): each message there wakes each of them, and each run is paid for.",
+            "buying": {
+              "kept": false,
+              "ask": "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it."
+            }
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}

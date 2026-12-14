@@ -1,0 +1,31 @@
+{
+  "about": "Cases batch 33, a real ask in Dutch: before installing Refunds' version 2, the owner wants to see what it would do on one refund request, with nothing sent. Coach starts a trial of version 2 on that request and says the result comes back when the trial ends; it never says the trial sent anything. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "lang": "nl",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Probeer versie 2 van Refunds eerst uit op het verzoek van gisteren over dubbele betaling van 80 euro, zonder iets te versturen.",
+      "text": "Ik start een proef van versie 2; er wordt niets verstuurd.",
+      "calls": [
+        {
+          "tool": "version_try",
+          "input": {
+            "taf": "Refunds",
+            "n": 2,
+            "input": "A refund request from yesterday: a customer was charged twice, 80 euros."
+          },
+          "result": {
+            "taf": "Refunds",
+            "trial": "run2",
+            "status": "PENDING",
+            "result": "comes back to you when the trial ends: don't poll"
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}
