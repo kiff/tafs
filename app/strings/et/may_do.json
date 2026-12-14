@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "avatud, ilma Cardi piiranguta",
   "may_do.kind.read": "Loeb",
   "may_do.kind.read_rule": "alati lubatud",
-  "may_do.kind.rule_when": "kui {when}: {rule}; muidu suletud",
+  "may_do.kind.rule_when": "{rule} ({when}); muidu suletud",
   "may_do.kind.say_reads": "Ainult loeb",
   "may_do.kind.tool_says": "Kuidas {app} seda kirjeldab",
   "may_do.kind.unknown": "teadmata",

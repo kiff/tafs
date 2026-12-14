@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "مفتوح، دون حدّ في Card",
   "may_do.kind.read": "يقرأ",
   "may_do.kind.read_rule": "مسموح دائمًا",
-  "may_do.kind.rule_when": "عندما {when}: {rule}؛ ومغلق في غير ذلك",
+  "may_do.kind.rule_when": "{rule} ({when})؛ ومغلق في غير ذلك",
   "may_do.kind.say_reads": "تقرأ فقط",
   "may_do.kind.tool_says": "كيف يصفها {app}",
   "may_do.kind.unknown": "غير معروف",

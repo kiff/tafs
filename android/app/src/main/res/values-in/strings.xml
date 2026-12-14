@@ -1828,7 +1828,7 @@
     <string name="may_do_kind_opened_no_limit">dibuka, tanpa batas di Card</string>
     <string name="may_do_kind_read">Membaca</string>
     <string name="may_do_kind_read_rule">selalu diizinkan</string>
-    <string name="may_do_kind_rule_when">saat %1$s: %2$s; ditutup jika tidak</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); ditutup jika tidak</string>
     <string name="may_do_kind_say_reads">Hanya membaca</string>
     <string name="may_do_kind_tool_says">Cara %1$s menjelaskannya</string>
     <string name="may_do_kind_unknown">tidak diketahui</string>

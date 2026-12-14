@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "ღიაა, Card-ზე ლიმიტის გარეშე",
   "may_do.kind.read": "კითხულობს",
   "may_do.kind.read_rule": "ყოველთვის დაშვებულია",
-  "may_do.kind.rule_when": "პირობა {when}: {rule}; სხვა შემთხვევაში დახურულია",
+  "may_do.kind.rule_when": "{rule} ({when}); სხვა შემთხვევაში დახურულია",
   "may_do.kind.say_reads": "მხოლოდ კითხულობს",
   "may_do.kind.tool_says": "როგორ აღწერს მას {app}",
   "may_do.kind.unknown": "უცნობი",

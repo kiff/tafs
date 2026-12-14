@@ -2026,7 +2026,7 @@
     <string name="may_do_kind_opened_no_limit">otevřeno, bez limitu na Cardu</string>
     <string name="may_do_kind_read">Čte</string>
     <string name="may_do_kind_read_rule">vždy povoleno</string>
-    <string name="may_do_kind_rule_when">když %1$s: %2$s; jinak zavřeno</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); jinak zavřeno</string>
     <string name="may_do_kind_say_reads">Jen čte</string>
     <string name="may_do_kind_tool_says">Jak ho popisuje %1$s</string>
     <string name="may_do_kind_unknown">neznámé</string>

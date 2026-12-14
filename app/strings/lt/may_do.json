@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "atidaryta, be Card ribos",
   "may_do.kind.read": "Skaito",
   "may_do.kind.read_rule": "visada leidžiama",
-  "may_do.kind.rule_when": "kai {when}: {rule}; kitais atvejais uždaryta",
+  "may_do.kind.rule_when": "{rule} ({when}); kitais atvejais uždaryta",
   "may_do.kind.say_reads": "Tik skaito",
   "may_do.kind.tool_says": "Kaip jį apibūdina {app}",
   "may_do.kind.unknown": "nežinoma",

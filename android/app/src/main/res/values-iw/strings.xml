@@ -1960,7 +1960,7 @@
     <string name="may_do_kind_opened_no_limit">פתוח, ללא מגבלה ב-Card</string>
     <string name="may_do_kind_read">קורא</string>
     <string name="may_do_kind_read_rule">מותר תמיד</string>
-    <string name="may_do_kind_rule_when">כאשר %1$s: %2$s; אחרת סגור</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); אחרת סגור</string>
     <string name="may_do_kind_say_reads">הוא רק קורא</string>
     <string name="may_do_kind_tool_says">איך ‏%1$s מתאר אותו</string>
     <string name="may_do_kind_unknown">לא ידוע</string>

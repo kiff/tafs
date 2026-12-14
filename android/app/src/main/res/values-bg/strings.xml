@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">отворено, без лимит в Card</string>
     <string name="may_do_kind_read">Чете</string>
     <string name="may_do_kind_read_rule">винаги разрешено</string>
-    <string name="may_do_kind_rule_when">когато %1$s: %2$s; иначе затворено</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); иначе затворено</string>
     <string name="may_do_kind_say_reads">Само чете</string>
     <string name="may_do_kind_tool_says">Как го описва %1$s</string>
     <string name="may_do_kind_unknown">неизвестно</string>

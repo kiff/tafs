@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "nyitva, a Card limitje nélkül",
   "may_do.kind.read": "Olvas",
   "may_do.kind.read_rule": "mindig engedélyezett",
-  "may_do.kind.rule_when": "ha {when}: {rule}; egyébként zárva",
+  "may_do.kind.rule_when": "{rule} ({when}); egyébként zárva",
   "may_do.kind.say_reads": "Csak olvas",
   "may_do.kind.tool_says": "Így írja le a(z) {app}",
   "may_do.kind.unknown": "ismeretlen",

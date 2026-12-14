@@ -3638,8 +3638,8 @@ enum Words {
             static var read: String { Words.line("may_do.kind.read") }
             /// always allowed
             static var readRule: String { Words.line("may_do.kind.read_rule") }
-            /// when {when}: {rule}; otherwise closed
-            static func ruleWhen(when: String, rule: String) -> String { Words.line("may_do.kind.rule_when", when, rule) }
+            /// {rule} ({when}); otherwise closed
+            static func ruleWhen(rule: String, when: String) -> String { Words.line("may_do.kind.rule_when", rule, when) }
             /// It only reads
             static var sayReads: String { Words.line("may_do.kind.say_reads") }
             /// How {app} describes it

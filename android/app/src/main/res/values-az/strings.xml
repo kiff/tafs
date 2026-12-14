@@ -1894,7 +1894,7 @@
     <string name="may_do_kind_opened_no_limit">açıqdır, Card-da limit yoxdur</string>
     <string name="may_do_kind_read">Oxuyur</string>
     <string name="may_do_kind_read_rule">həmişə icazəlidir</string>
-    <string name="may_do_kind_rule_when">şərt %1$s: %2$s; əks halda bağlıdır</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); əks halda bağlıdır</string>
     <string name="may_do_kind_say_reads">Yalnız oxuyur</string>
     <string name="may_do_kind_tool_says">%1$s onu necə təsvir edir</string>
     <string name="may_do_kind_unknown">bilinmir</string>

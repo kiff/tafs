@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "đã mở, không có giới hạn trên Card",
   "may_do.kind.read": "Đọc",
   "may_do.kind.read_rule": "luôn được phép",
-  "may_do.kind.rule_when": "khi {when}: {rule}; nếu không thì đã đóng",
+  "may_do.kind.rule_when": "{rule} ({when}); nếu không thì đã đóng",
   "may_do.kind.say_reads": "Chỉ đọc",
   "may_do.kind.tool_says": "Cách {app} mô tả nó",
   "may_do.kind.unknown": "chưa biết",

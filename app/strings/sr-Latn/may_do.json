@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "otvoreno, bez ograničenja na Card-u",
   "may_do.kind.read": "Čita",
   "may_do.kind.read_rule": "uvek dozvoljeno",
-  "may_do.kind.rule_when": "kada {when}: {rule}; inače zatvoreno",
+  "may_do.kind.rule_when": "{rule} ({when}); inače zatvoreno",
   "may_do.kind.say_reads": "Samo čita",
   "may_do.kind.tool_says": "Kako je opisuje {app}",
   "may_do.kind.unknown": "nepoznato",

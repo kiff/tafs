@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "нээлттэй, Card дээр хязгааргүй",
   "may_do.kind.read": "Уншина",
   "may_do.kind.read_rule": "үргэлж зөвшөөрөгдсөн",
-  "may_do.kind.rule_when": "нөхцөл {when}: {rule}; бусад тохиолдолд хаалттай",
+  "may_do.kind.rule_when": "{rule} ({when}); бусад тохиолдолд хаалттай",
   "may_do.kind.say_reads": "Зөвхөн уншдаг",
   "may_do.kind.tool_says": "{app} үүнийг хэрхэн тайлбарладаг",
   "may_do.kind.unknown": "тодорхойгүй",

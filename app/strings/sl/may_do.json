@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "odprto, brez omejitve na Card",
   "may_do.kind.read": "Bere",
   "may_do.kind.read_rule": "vedno dovoljeno",
-  "may_do.kind.rule_when": "ko {when}: {rule}; sicer zaprto",
+  "may_do.kind.rule_when": "{rule} ({when}); sicer zaprto",
   "may_do.kind.say_reads": "Samo bere",
   "may_do.kind.tool_says": "Kako ga opisuje {app}",
   "may_do.kind.unknown": "neznano",

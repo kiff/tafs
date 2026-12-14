@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "کھلا، Card پر کوئی حد نہیں",
   "may_do.kind.read": "پڑھتا ہے",
   "may_do.kind.read_rule": "ہمیشہ اجازت",
-  "may_do.kind.rule_when": "شرط {when}: {rule}؛ ورنہ بند",
+  "may_do.kind.rule_when": "{rule} ({when})؛ ورنہ بند",
   "may_do.kind.say_reads": "یہ صرف پڑھتا ہے",
   "may_do.kind.tool_says": "{app} اسے کیسے بیان کرتا ہے",
   "may_do.kind.unknown": "نامعلوم",

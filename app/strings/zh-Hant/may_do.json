@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "已開啟，Card 上沒有上限",
   "may_do.kind.read": "讀取",
   "may_do.kind.read_rule": "一律允許",
-  "may_do.kind.rule_when": "條件 {when}：{rule}；其他情況為已關閉",
+  "may_do.kind.rule_when": "{rule}（{when}）；其他情況為已關閉",
   "may_do.kind.say_reads": "只會讀取",
   "may_do.kind.tool_says": "{app} 的說明",
   "may_do.kind.unknown": "不明",

@@ -38,7 +38,7 @@
   "may_do.kind.opened_no_limit": "เปิดอยู่ ไม่มีขีดจำกัดใน Card",
   "may_do.kind.read": "อ่าน",
   "may_do.kind.read_rule": "อนุญาตเสมอ",
-  "may_do.kind.rule_when": "เมื่อ {when}: {rule} นอกนั้นปิดอยู่",
+  "may_do.kind.rule_when": "{rule} ({when}) นอกนั้นปิดอยู่",
   "may_do.kind.say_reads": "แค่อ่าน",
   "may_do.kind.tool_says": "คำอธิบายจาก {app}",
   "may_do.kind.unknown": "ไม่ทราบ",
