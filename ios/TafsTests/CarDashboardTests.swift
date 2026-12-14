@@ -34,8 +34,13 @@ final class CarDashboardTests: XCTestCase {
     /// The car's dashboard takes the same activity, with the small family added; the car starts none of its own.
     func testTheCarStartsNoActivityOfItsOwn() throws {
         let widget = try read("ios/TafsWidgets/TafsWidgets.swift")
-        XCTAssertTrue(widget.contains("HeldActivityWidget().body.supplementalActivityFamilies([.small])"))
-        XCTAssertTrue(widget.contains("if #available(iOS 18.0, *) { HeldActivityCarWidget() } else { HeldActivityWidget() }"))
+        XCTAssertTrue(widget.contains("        if #available(iOS 18.0, *) {\n            return supplementalActivityFamilies([.small])\n        } else {\n            return self\n        }"))
+        // On the held activity's own configuration, once: the call's activity gets no car family.
+        XCTAssertEqual(widget.components(separatedBy: ".onCarDashboard()").count - 1, 1)
+        let held = try XCTUnwrap(widget.range(of: "struct HeldActivityWidget: Widget {"))
+        let call = try XCTUnwrap(widget.range(of: "struct CallActivityWidget: Widget {"))
+        let mark = try XCTUnwrap(widget.range(of: ".onCarDashboard()"))
+        XCTAssertTrue(held.upperBound < mark.lowerBound && mark.upperBound < call.lowerBound, "on the held activity")
         let car = try read("ios/Tafs/CarPlay/CarScene.swift")
         XCTAssertFalse(car.contains("Activity"), "no Live Activity is started or updated from the car")
         // One activity type for a hold, started in one place: a second one (a car-only activity) would show on the lock
