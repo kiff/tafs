@@ -11668,7 +11668,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened. Nor is a refused
     // lookup (isLookup: a search, a guide, a describe, the grants, a withdraw of declined tools), which signs in or connects nothing: unless it's the person's
     // paired Chrome that's off, whose own line follows.
-    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
+    // A setup read KIFF holds closed until the owner approves it again (closedRead) isn't one either: Coach asks for it again
+    // and shows that approval, so the step ends not made, never red under its own card.
+    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || steps.closedRead(callID, r.text) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }

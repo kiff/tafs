@@ -167,6 +167,18 @@ export class Steps {
   }
 
   /**
+   * Whether a read Coach makes as itself while it sets up was refused because KIFF holds it closed on Coach's reader Card
+   * until the owner approves it again (KIFF's mandate_category_closed). The connection works: Coach asks for the read again
+   * and shows that approval, which is the person's way forward, so the read is never "Coach couldn't connect" or "sign in
+   * again" under its own card (the Refunds desk, 14 Dec: a Stripe field read on a new sign-in).
+   */
+  closedRead(callID: unknown, text: unknown): boolean {
+    if (typeof callID !== "string" || !this.reads.has(callID)) return false;
+    const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
+    return /\bmandate_category_closed\b/.test(said);
+  }
+
+  /**
    * A refused connection call's two lines for the person, in tafs cloud's words: the server's reason, scrubbed
    * for the person (`shownWhy`), and what to do next. With what it connects (`key`: the request's server or
    * description, or the grant), so two apps whose names aren't known stay apart. Undefined for a call that isn't
