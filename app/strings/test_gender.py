@@ -19,9 +19,9 @@ GUESSES = {
     "ro": [r"\b(sunteți|Sunteți|ești|Ești|fiți|veți fi|să fii) \w+(at|it|ut)\b"],
     "mk": [r"\bси (потребен|најавен|одјавен|поврзан|подготвен)\b", r"\b(Одјавен|Поврзан|Најавен) си\b"],
     "ar": [r"أنت متصل", r"تكون مسجّل", r"^مسجّل الدخول", r"تكون متصلًا"],
-    "ca": [r"\b([Ee]stàs|[Ee]staràs|[Ss]iguis) \w+(at|it|ut)\b", r"\b[Bb]envingut\b"],
+    "ca": [r"\b([Ee]stàs|[Ee]staràs|[Ss]iguis) \w+(at|it|ut|ada|ida|uda)\b", r"\b[Bb]envingut\b"],
     # Polish: the past and conditional "you" forms end in -łeś/-łaś (and -łbyś/-łabyś) by gender.
-    "pl": [r"\w+(łeś|łaś|łbyś|łabyś)\b", r"\bżebyś (był|była)\b", r"\bjesteś (zalogowany|zalogowana|połączony|gotowy|pewien)\b"],
+    "pl": [r"\w+(łeś|łaś|łbyś|łabyś)\b", r"\bżebyś (był|była)\b", r"\bjesteś (zalogowan[ya]|połączon[ya]|gotow[ya]|pewien|pewna|pewny)\b"],
 }
 
 
@@ -75,6 +75,11 @@ class GenderGuessTest(unittest.TestCase):
             "ca": "Estàs connectat.",
             "pl": "Zasady, które zaakceptowałeś, nie mówią.",
         }
+        more = {"ca": ["Estàs connectada.", "Estàs desconnectat."], "pl": ["Jesteś pewna?", "Gdzie jesteś zalogowana.", "Zalogowałaś się."]}
+        for lang, texts in more.items():
+            for text in texts:
+                with self.subTest(lang=lang, text=text):
+                    self.assertEqual(guesses(lang, {"planted": text}), [("planted", text)])
         for lang, text in planted.items():
             with self.subTest(lang=lang):
                 self.assertEqual(guesses(lang, {"planted": text}), [("planted", text)])
