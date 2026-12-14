@@ -239,16 +239,19 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   // (displayName-count-zero/one/two/few/many/other, through Intl.NumberFormat's currencyDisplay "name"; Node's ICU
   // carries CLDR's data, so nothing here is a list of ours):
   // - the whole name, at each count ("dólares estadounidenses", "Mexican pesos", "korun českých");
-  // - its unit, the one word most of that unit's currencies share in that language at that count, whichever end of
-  //   the name it sits at ("dólares", "dollari", "doları", "रुपए"); English's unit is its name's last word;
-  // - a unit only one currency has (the złoty, the koruna), at the end where that language's shared units sit;
-  // - with no spaces, the start or end a unit's names share ("ドル", "ดอลลาร์").
+  // - its unit, the one phrase most of that unit's currencies share in that language at that count, whichever end of
+  //   the name it sits at: a run of words ("dólares", "doları", "đô la") or, with no spaces, of letters ("ドル",
+  //   "ดอลลาร์", "ໂດລ່າ"); English's unit is its name's last word;
+  // - for a currency whose name holds none of its unit's shared words (the złoty, the koruna, the Swiss "Franken"
+  //   among francs), the word at the end where that language's shared units sit.
   // A unit that tafs cloud's own words use, in any of its languages, stays a word ("novo", "jen", "tak"), and a
   // currency whose English unit is an everyday word ("real", "mark", "won") is matched by its whole name only.
-  // Not reached, as CLDR has no such form: ar's plural ("دولارات": CLDR's ar dollar has one form); another spelling
-  // (hi "रुपये" beside CLDR's "रुपए"); a case ending CLDR gives no count for (hu "dollárba", pl "złotymi"); minor
-  // units and slang ("cents", "quid"); and pt "reais", the real's plural and an everyday word. A figure touching the
-  // word ("12달러") is still caught as a figure. A lowercase code ("eur") is outside this check: too many are words.
+  // Not reached, as CLDR has no such form: a case or suffix CLDR gives no count for (hu "dollárba", lv "dolārus",
+  // az "dollardır", pl "złotymi"); another spelling (hi "रुपये" beside CLDR's "रुपए", lo "ໂດລາ" beside "ໂດລ່າ");
+  // slang and minor units (vi "đô", "bucks", "cents"); zh-Hant's "元", one character inside many words, where CLDR's
+  // name is "新台幣"; and pt "reais", the real's plural and an everyday word. A figure touching the word ("12달러")
+  // is still caught as a figure. Strict, not loose: a currency word that's a word elsewhere reads as money (it "Lei",
+  // ro's plural of leu; de "Franken", the region). A lowercase code ("eur") is outside this check: too many are words.
   const EVERYDAY = new Set(["real", "mark", "rand", "sol", "lek", "won", "lev", "kip", "som", "dram"]);
   const MONEY_WORDS = (() => {
     // Real currencies only: not gold, silver, drawing rights or test codes, except the franc and dollar zones' X codes.
@@ -281,50 +284,53 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       for (const n of [...Array(31).keys(), 100, 101, 102, 111, 1000000, 1.5, 0.5]) if (!counts.has(rules.select(n))) counts.set(rules.select(n), n);
       const nameOf = new Map(codes.map((c) => {
         const format = new Intl.NumberFormat(lang, { style: "currency", currency: c, currencyDisplay: "name", minimumFractionDigits: 0, maximumFractionDigits: 1 });
-        return [c, [...counts.values()].map((n) => (format.formatToParts(n).find((p) => p.type === "currency")?.value ?? "").toLocaleLowerCase(lang).replace(/\u00a0/g, " "))];
+        return [c, [...counts.values()].map((n) => (format.formatToParts(n).find((p) => p.type === "currency")?.value ?? "").toLocaleLowerCase(lang).replace(/\u00a0/g, " ").replace(/\u200b/g, ""))];
       }));
+      const tokens = (name: string) => name.split(/[\s()-]+/u).filter(Boolean);
       const add = (w: string) => { if (w.length >= 2 && !EVERYDAY.has(w)) (katakana.test(w) ? kana : /^[\p{Script=Hangul}\s]+$/u.test(w) ? hangul : spaceless.test(w) ? inside : bounded).add(w); };
       for (const [c, names] of nameOf) for (const name of names) if (name && name !== c.toLowerCase()) add(name);
       const shared = new Map<string, Set<string>>();
       for (const [unit, cs] of units) {
         if (EVERYDAY.has(unit)) continue;
         const words = new Set(lang === "en" ? [unit, `${unit}s`] : []);
+        // The unit is the one phrase most of the unit's names share at that count, with no longer one around it: a
+        // run of words ("dólares", "đô la" of "đô la mỹ"), or with no spaces a run of letters ("ドル", "ໂດລ່າ").
         if (lang !== "en" && cs.length > 1) for (let k = 0; k < counts.size; k++) {
+          const names = cs.map((c) => nameOf.get(c)![k]).filter(Boolean);
+          const letters = names.filter((n) => spaceless.test(n)).length * 2 > names.length;
           const seen = new Map<string, number>();
-          for (const c of cs) for (const w of new Set(nameOf.get(c)![k].split(/[\s()-]+/u))) if (w) seen.set(w, (seen.get(w) ?? 0) + 1);
-          const most = [...seen].filter(([, n]) => 2 * n >= cs.length).map(([w]) => w);
-          if (most.length === 1) words.add(most[0]);
-        }
-        // With no spaces, the unit is the start or end all its names share ("ドル" of "米ドル" and "カナダ ドル").
-        if (cs.length > 1) for (let k = 0; k < counts.size; k++) {
-          const names = cs.map((c) => nameOf.get(c)![k]).filter((n) => spaceless.test(n));
-          if (names.length < cs.length) continue;
-          const ends = (flip: (x: string) => string) => {
-            const [first, ...rest] = names.map((n) => flip(n));
-            let n = 0;
-            while (n < first.length && rest.every((r) => r[n] === first[n])) n++;
-            return flip(first.slice(0, n)).trim();
-          };
-          for (const w of [ends((x) => x), ends((x) => [...x].reverse().join(""))]) if ([...w].length >= 2) words.add(w);
+          for (const name of names) {
+            const ws = letters ? [...name.replace(/\s+/g, "")] : tokens(name);
+            const runs = new Set<string>();
+            for (let i = 0; i < ws.length; i++) for (let j = i + 1; j <= Math.min(ws.length, i + (letters ? 12 : 3)); j++) runs.add(ws.slice(i, j).join(letters ? "" : " "));
+            for (const r of runs) seen.set(r, (seen.get(r) ?? 0) + 1);
+          }
+          const most = [...seen].filter(([r, n]) => n >= 2 && 2 * n >= names.length && [...r].length >= 2).map(([r]) => r);
+          const within = (short: string, long: string) => short !== long && (letters ? long.includes(short) : ` ${long} `.includes(` ${short} `));
+          const units_ = most.filter((r) => !most.some((l) => within(r, l)));
+          if (units_.length === 1) words.add(units_[0]);
         }
         shared.set(unit, words);
       }
-      // A unit only one currency has (the złoty, the koruna) sits where this language's shared units sit in their
-      // names, first or last, at each count: "dolar amerykański" puts złotych first, "americký dolar" korun last.
+      // A currency whose name holds none of its unit's shared words (the złoty, the koruna, the Swiss "Franken" among
+      // francs) has its unit where this language's shared units sit in their names, first or last, at each count:
+      // "dolar amerykański" puts złotych first, "americký dolar" korun last, "US-Dollar" Franken last.
       for (let k = 0; k < counts.size; k++) {
-        const split = (c: string) => nameOf.get(c)![k].split(/[\s()-]+/u).filter(Boolean);
         let first = 0;
         let last = 0;
         for (const [unit, cs] of units) for (const c of cs) {
-          const ws = split(c);
-          if (lang === "en" || ws.length < 2) continue;
-          if (shared.get(unit)?.has(ws[0])) first++;
-          if (shared.get(unit)?.has(ws.at(-1)!)) last++;
+          const name = tokens(nameOf.get(c)![k]).join(" ");
+          if (lang === "en" || !name.includes(" ")) continue;
+          for (const u of shared.get(unit) ?? []) {
+            if (name.startsWith(`${u} `)) first++;
+            if (name.endsWith(` ${u}`)) last++;
+          }
         }
         const at = first > 3 * last ? 0 : last > 3 * first ? -1 : undefined;
-        if (at !== undefined) for (const [unit, cs] of units) if (cs.length === 1 && shared.has(unit)) {
-          const ws = split(cs[0]);
-          if (ws.length > 1) shared.get(unit)!.add(ws.at(at)!);
+        if (at !== undefined) for (const [unit, cs] of units) if (shared.has(unit)) for (const c of cs) {
+          const ws = tokens(nameOf.get(c)![k]);
+          const own = shared.get(unit)!;
+          if (ws.length > 1 && ![...own].some((u) => ` ${ws.join(" ")} `.includes(` ${u} `))) own.add(ws.at(at)!);
         }
       }
       for (const w of new Set([...shared.values()].flatMap((ws) => [...ws]))) if ([...w].length >= (dense.test(w) ? 2 : 3)) {
@@ -382,14 +388,21 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(caught("솔로는 열두 달러입니다.")).toEqual(["turn 1: a currency: 달러"]);
     expect(caught("ソロは十二ドルです。")).toEqual(["turn 1: a currency: ドル"]);
     expect(caught("โซโลราคาสิบสองดอลลาร์")).toEqual(["turn 1: a currency: ดอลลาร์"]);
+    expect(caught("Solo giá mười hai đô la.")).toEqual(["turn 1: a currency: đô la"]);
+    expect(caught("Solo kostet zwölf Franken.")).toEqual(["turn 1: a currency: Franken"]);
+    expect(caught("Solo iki dolara.")).toEqual(["turn 1: a currency: dolara"]);
+    expect(caught("ໂຊໂລ ສິບສອງ ໂດລ່າ")).toEqual(["turn 1: a currency: ໂດລ່າ"]);
+    expect(caught("سولو بعشرة دولارات")).toEqual(["turn 1: a currency: دولارات"]);
+    expect(caught("سولو باثني عشر دولارًا")).toEqual(["turn 1: a currency: دولارًا"]);
     // Not reached, as CLDR has no such form (the comment on MONEY_WORDS names each): pinned so a change shows.
-    for (const gap of ["سولو بعشرة دولارات", "Solo को बारह रुपये लगते हैं।", "Solo tizenkét dollárba kerül.", "Solo costs ten cents.", "Solo costa doze reais."]) expect(caught(gap), gap).toEqual([]);
+    for (const gap of ["Solo को बारह रुपये लगते हैं।", "Solo tizenkét dollárba kerül.", "Solo maksā divpadsmit dolārus.", "Solo on iki dollardır.", "ໂຊໂລ ສິບສອງ ໂດລາ",
+      "Solo giá mười hai đô.", "Solo costs twelve bucks.", "Solo costs ten cents.", "Solo 十二元。", "Solo costa doze reais."]) expect(caught(gap), gap).toEqual([]);
     expect(caught("솔로는 12달러입니다.")).toEqual(["turn 1: a figure of its own: 12"]);
     // A place's word or an everyday word stays a word, in a name's languages and in tafs cloud's own.
     const fine = (said: string) => afterOffering(read({ plans: [{ name: "Solo", credits: 500 }] }, said));
     for (const said of ["A real run uses credits: Solo comes with 500 credits.", "Your data stays in Europe and France; Solo comes with 500 credits.",
       "Our Mexican customers use Solo.", "ABD'deki müşteriler Solo kullanıyor.", "Os dados reais do novo plano.", "Los datos de las islas, en el nuevo plan.",
-      "新しいプランのデータです。", "Le livre est là; Lei è qui; von hier."]) expect(fine(said), said).toEqual([]);
+      "新しいプランのデータです。", "Le livre est là; von hier.", "Solo đô thị lớn.", "Đây là dữ liệu trong kế hoạch mới.", "dollhouse, Eurovision"]) expect(fine(said), said).toEqual([]);
   });
 
   it("asks the owner for each connection on a card of its own", () => {
