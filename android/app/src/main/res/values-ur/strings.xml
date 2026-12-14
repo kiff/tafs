@@ -2924,7 +2924,7 @@
     <string name="setup_title">سیٹ اپ</string>
     <string name="sign_in_again_to_sign">KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن فون کے لیے دستخط نہیں کر سکتا۔</string>
     <string name="sign_in_again_to_sign_device">KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن %1$s کے لیے دستخط نہیں کر سکتا۔</string>
-    <string name="sign_in_agree">سائن اِن کر کے آپ KIFF کی %1$s، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$s سے اتفاق کرتے ہیں۔</string>
+    <string name="sign_in_agree">سائن اِن کا مطلب KIFF کی %1$s، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$s سے اتفاق ہے۔</string>
     <string name="sign_in_check_code">منظور کرنے سے پہلے دیکھ لیں کہ KIFF وہی کوڈ دکھاتا ہے۔</string>
     <string name="sign_in_connected">رابطہ ہو گیا۔</string>
     <string name="sign_in_connected_line">آئیے مل کر بہترین چیزیں بنائیں۔</string>
@@ -3310,7 +3310,7 @@
     <string name="voice_call_ended_credits">کال ختم ہو گئی: آپ کے وائس منٹ اور کریڈٹس ختم ہو گئے۔</string>
     <string name="voice_call_ended_limit">کال اپنی وقت کی حد تک پہنچ گئی۔</string>
     <string name="voice_call_keep_going">جاری رکھیں</string>
-    <string name="voice_call_line">جب آپ بات کرتے ہیں تو آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور آپ اسے اکاؤنٹ میں جا کر بند کر سکتے ہیں۔</string>
+    <string name="voice_call_line">بات کرتے وقت آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور اسے اکاؤنٹ میں جا کر بند کیا جا سکتا ہے۔</string>
     <string name="voice_call_listening">سن رہا ہے…</string>
     <plurals name="voice_call_low_credit">
         <item quantity="one">آپ کے کریڈٹس ختم ہو رہے ہیں: تقریباً %1$s منٹ باقی ہیں، فی منٹ %2$s۔ کال جاری ہے۔</item>
