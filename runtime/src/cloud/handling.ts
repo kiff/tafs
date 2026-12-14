@@ -4,7 +4,7 @@ import type { Words } from "./words/index.js";
 
 /**
  * "What I'm handling": the taf's open work, served beside its chat (`handling` on GET /v1/tafs/{id}/conversation), so the
- * person reads what the taf is on without opening Activity (the owner, 14 Dec: a running list, no to-do screen). It's one
+ * person reads what the taf is on without opening Activity: a running list, never a to-do screen. It's one
  * block of the chat: behind its own switch (TAFS_CHAT_HANDLING, off by default), computed from the cases and the paused
  * runs on each read, never stored, so it can't drift, and it reads no other block's output.
  *
