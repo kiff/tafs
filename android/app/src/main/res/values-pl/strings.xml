@@ -2344,7 +2344,7 @@
     <string name="protect_wall_payment">%1$s doszła do kroku płatności, a ten zostaje przy Tobie.</string>
     <string name="protect_wall_refused">%1$s odrzuciła prośbę.</string>
     <string name="protect_wall_robot_check">%1$s poprosiła o sprawdzenie, czy nie jesteś robotem.</string>
-    <string name="protect_wall_sign_in">%1$s chce, żebyś był zalogowany.</string>
+    <string name="protect_wall_sign_in">%1$s wymaga zalogowania.</string>
     <string name="protect_wall_sign_in_hint">Zaloguj się na %1$s, a potem stuknij Gotowe.</string>
     <string name="protect_wall_still_waiting">Twoje Gotowe na %1$s jeszcze nie dotarło, więc nadal tam na ciebie czeka.</string>
     <string name="protect_wall_stopped_waiting">Przestał czekać na ciebie na %1$s.</string>
