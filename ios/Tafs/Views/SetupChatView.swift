@@ -1871,7 +1871,11 @@ struct SetupApproval: View {
 
     private func card(_ state: AppModel.CardState, _ grant: PlanqueClient.Grant?) -> some View {
         // A taf with no app draws tafs cloud's checked words, never KIFF's draft as a Card (it has none).
-        let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] }
+        // planque asks again for Setup's reads on a connection already signed in (a re-ask): its read Card as KIFF previews it
+        // stands where a draft's would, with "It only reads" where KIFF offers it. As Android's.
+        let reask = model.reask(for: component)
+        let reaskCard = reask.flatMap { r in grant.flatMap { model.reaskCards[$0.id] }.flatMap { $0.version == r.digest ? $0 : nil } }
+        let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] } ?? reaskCard
         let connected = grant?.connected ?? false
         // Connected first (contract 5): signed in, and Setup reads what the vendor offers.
         let listed = grant?.listed ?? false
@@ -2025,6 +2029,10 @@ struct SetupApproval: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.raised)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            } else if let reask, let grant, draft == nil, !replaced, !answered {
+                // The re-ask's Card isn't read yet, so Approve waits; it's read from KIFF's preview.
+                Text(Words.Coach.readingKiffWords).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                    .task(id: reask.digest) { await model.loadReask(grant) }
             } else if !component.isNoApp, let id = component.draft, draft == nil, !replaced, !answered {
                 // The Card isn't read yet, so Approve waits. Said, never a blank: KIFF's reason with
                 // Try again when it wouldn't give it, as on Android. It's read again while the card waits.
@@ -2078,7 +2086,8 @@ struct SetupApproval: View {
                             if byKey {
                                 givingKey = true
                             } else {
-                                Task { await model.approve(component, shown: grant?.digest, shownDraft: draft?.version) }
+                                // A re-ask shows its own digest: tafs cloud's connect step signs that, never the grant's.
+                                Task { await model.approve(component, shown: reask?.digest ?? grant?.digest, shownDraft: reask == nil ? draft?.version : nil) }
                             }
                         }
                         .buttonStyle(PrimaryButtonStyle())
