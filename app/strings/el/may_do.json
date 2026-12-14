@@ -29,6 +29,7 @@
   "may_do.kind.known": "γνωστό",
   "may_do.kind.known_why": "Ελέγχθηκε από το KIFF για το {app}. Μπορείς να το κάνεις αυστηρότερο.",
   "may_do.kind.open_on_card": "Άνοιγμα στην Card",
+  "may_do.kind.opened_limits": "ανοιχτό, μέσα στα όρια της Card",
   "may_do.kind.read": "Διαβάζει",
   "may_do.kind.read_rule": "πάντα επιτρέπεται",
   "may_do.kind.say_reads": "Μόνο διαβάζει",

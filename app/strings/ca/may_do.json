@@ -29,6 +29,7 @@
   "may_do.kind.known": "conegut",
   "may_do.kind.known_why": "Revisat per KIFF per a {app}. Pots fer-ho més estricte.",
   "may_do.kind.open_on_card": "Obre al Card",
+  "may_do.kind.opened_limits": "obert, dins dels límits del Card",
   "may_do.kind.read": "Llegeix",
   "may_do.kind.read_rule": "sempre permès",
   "may_do.kind.say_reads": "Només llegeix",

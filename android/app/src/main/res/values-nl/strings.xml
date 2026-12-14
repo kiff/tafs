@@ -1885,6 +1885,7 @@
     <string name="may_do_kind_known">bekend</string>
     <string name="may_do_kind_known_why">Door KIFF gecontroleerd voor %1$s. Je kunt het strenger maken.</string>
     <string name="may_do_kind_open_on_card">Openen op de Card</string>
+    <string name="may_do_kind_opened_limits">open, binnen de limieten van de Card</string>
     <string name="may_do_kind_read">Leest</string>
     <string name="may_do_kind_read_rule">altijd toegestaan</string>
     <string name="may_do_kind_say_reads">Hij leest alleen</string>

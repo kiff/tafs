@@ -29,6 +29,7 @@
   "may_do.kind.known": "teada",
   "may_do.kind.known_why": "KIFF on kontrollinud {app} jaoks. Saad selle rangemaks teha.",
   "may_do.kind.open_on_card": "Ava Cardil",
+  "may_do.kind.opened_limits": "avatud, Cardi piirides",
   "may_do.kind.read": "Loeb",
   "may_do.kind.read_rule": "alati lubatud",
   "may_do.kind.say_reads": "Ainult loeb",

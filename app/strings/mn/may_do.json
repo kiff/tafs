@@ -29,6 +29,7 @@
   "may_do.kind.known": "мэдэгдэж буй",
   "may_do.kind.known_why": "KIFF {app}-д шалгасан. Та илүү хатуу болгож болно.",
   "may_do.kind.open_on_card": "Card дээр нээх",
+  "may_do.kind.opened_limits": "нээлттэй, Card-ын хязгаар дотор",
   "may_do.kind.read": "Уншина",
   "may_do.kind.read_rule": "үргэлж зөвшөөрөгдсөн",
   "may_do.kind.say_reads": "Зөвхөн уншдаг",

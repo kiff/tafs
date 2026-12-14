@@ -29,6 +29,7 @@
   "may_do.kind.known": "e njohur",
   "may_do.kind.known_why": "Kontrolluar nga KIFF për {app}. Mund ta bëni më të rreptë.",
   "may_do.kind.open_on_card": "Hape në Card",
+  "may_do.kind.opened_limits": "e hapur, brenda kufijve të Card",
   "may_do.kind.read": "Lexon",
   "may_do.kind.read_rule": "gjithmonë e lejuar",
   "may_do.kind.say_reads": "Vetëm lexon",

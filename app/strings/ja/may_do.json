@@ -29,6 +29,7 @@
   "may_do.kind.known": "確認済み",
   "may_do.kind.known_why": "KIFFが{app}について確認済みです。より厳しくできます。",
   "may_do.kind.open_on_card": "Cardで開く",
+  "may_do.kind.opened_limits": "開いています（Cardの上限の範囲内）",
   "may_do.kind.read": "読み取り",
   "may_do.kind.read_rule": "常に許可",
   "may_do.kind.say_reads": "読み取りのみ",

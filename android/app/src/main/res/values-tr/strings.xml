@@ -1885,6 +1885,7 @@
     <string name="may_do_kind_known">bilinen</string>
     <string name="may_do_kind_known_why">KIFF tarafından %1$s için kontrol edildi. Daha sıkı yapabilirsiniz.</string>
     <string name="may_do_kind_open_on_card">Card\'da aç</string>
+    <string name="may_do_kind_opened_limits">açık, Card\'ın sınırları içinde</string>
     <string name="may_do_kind_read">Okur</string>
     <string name="may_do_kind_read_rule">her zaman izinli</string>
     <string name="may_do_kind_say_reads">Yalnızca okur</string>

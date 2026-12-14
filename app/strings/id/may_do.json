@@ -29,6 +29,7 @@
   "may_do.kind.known": "diketahui",
   "may_do.kind.known_why": "Diperiksa oleh KIFF untuk {app}. Anda bisa membuatnya lebih ketat.",
   "may_do.kind.open_on_card": "Buka di Card",
+  "may_do.kind.opened_limits": "dibuka, dalam batas Card",
   "may_do.kind.read": "Membaca",
   "may_do.kind.read_rule": "selalu diizinkan",
   "may_do.kind.say_reads": "Hanya membaca",
