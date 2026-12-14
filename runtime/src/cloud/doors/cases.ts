@@ -159,11 +159,13 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   if (!(await casesOn(ctx))) return undefined;
   const id = caseID(door.id, a.from, a.threadKey);
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
-  const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean);
+  // On every door, a file's name and the subject lose INVISIBLE's characters, which can turn a name around or hide part of it.
+  const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n.replace(INVISIBLE, ""), ATTACHMENT_NAMES.chars)).filter(Boolean);
+  const subject = a.subject?.replace(INVISIBLE, "");
   const message: CaseMessage = {
     id: messageID, dir: "in", from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).
-    ...(a.subject && !a.ours ? { subject: a.subject } : {}),
+    ...(subject && !a.ours ? { subject } : {}),
     ...(!a.ours && a.text ? { text: cut(a.text).text } : {}),
     attachments: a.attachments, ...(names.length ? { attachment_names: names } : {}),
     proof: a.spoofed ? "fail" : app.proof === "proven" && a.proven ? "pass" : "none",
@@ -172,7 +174,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     at: ctx.now.toISOString(),
   };
   await writeCase(ctx, tenant, taf, id, (read) => {
-    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
+    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), ...(subject && !a.ours ? { subject } : {}),
       thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
     // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
     if (!c.messages.some((m) => m.id === messageID)) keptMessages(c, [...c.messages, message]);

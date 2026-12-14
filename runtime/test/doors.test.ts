@@ -227,7 +227,7 @@ function emailHook(w: World, emailID: string, opts: { secret?: string; at?: Date
 
 let n = 0;
 /** An email in the provider's inbox, to the taf's address; returns its id. */
-function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; headers?: Record<string, string>; replyTo?: string }) {
+function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; files?: string[]; headers?: Record<string, string>; replyTo?: string }) {
   const id = `em-${++n}`;
   w.inbox.set(id, parseReceived({
     id, from: opts.from ?? "Ana <ana@acme.example>", to: [opts.to ?? "refunds@tafs.example"], subject: opts.subject ?? "Order 4471",
@@ -235,7 +235,7 @@ function mail(w: World, opts: { from?: string; to?: string; text?: string | null
     ...(opts.replyTo ? { reply_to: [opts.replyTo] } : {}),
     message_id: opts.messageID ?? `<${id}@mail.acme.example>`, text: opts.text === undefined ? "Please refund order 4471, charged twice." : opts.text,
     html: opts.html ?? null, headers: { ...(opts.references ? { references: opts.references } : {}), ...opts.headers },
-    attachments: Array.from({ length: opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: `f${i}.pdf`, content_disposition: "attachment" })),
+    attachments: Array.from({ length: opts.files?.length ?? opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: opts.files?.[i] ?? `f${i}.pdf`, content_disposition: "attachment" })),
     authentication: { spf: "pass", dkim: opts.dkim ?? "pass", dmarc: opts.dmarc ?? "pass" },
     created_at: w.now().toISOString(),
   }));
@@ -5540,6 +5540,51 @@ describe("a door's cases", () => {
     await send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status: "PAUSED", ref: notify.ref } });
     expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
     expect(await w.store.get(doorKeys.holding("t_acme", REFUNDS, run.id))).toBeUndefined();
+  });
+
+  it("keeps a stranger's file names and subject without the characters that turn text around or hide it", async () => {
+    // Each of INVISIBLE's characters, alone, inside a file name and the subject: "Invoice <U+202E>fdp.exe" is drawn as
+    // "Invoice exe.pdf" by an app that draws the name as it came.
+    const marks = ["\u00ad", "\u061c", "\u180e", "\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
+      "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u2066", "\u2067", "\u2068", "\u2069", "\ufeff"];
+    // A world for every few, so no door's limit on new writers stands in the way.
+    for (let at = 0; at < marks.length; at += 5) {
+      const w = casesWorld();
+      await emailDoor(w, "ask");
+      const some = marks.slice(at, at + 5);
+      for (const [i, m] of some.entries()) {
+        await emailHook(w, mail(w, { from: `Ana Ruiz <ana${i}@acme.example>`, subject: `Invoice ${m}fdp.exe`, files: [`receipt${m}fdp.exe`, `${m}`] }));
+      }
+      const rows = (await cases(w)).cases;
+      expect(rows).toHaveLength(some.length);
+      for (const row of rows) {
+        const c = (await one(w, row.id)).body;
+        expect(c.subject).toBe("Invoice fdp.exe");
+        expect(c.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"], attachments: 2 });
+        // The sender's name is as it was: already shown without them.
+        expect(c.name).toBe("Ana Ruiz");
+        expect(JSON.stringify(c)).not.toMatch(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/);
+      }
+    }
+    // At the email door itself, before any case: the subject a reply's "Re:" is made from, too.
+    const a = emailArrival(parseReceived({ id: "em-x", from: "Ana <ana@acme.example>", to: ["refunds@tafs.example"], subject: "Invoice \u202efdp.exe",
+      message_id: "<em-x@mail.acme.example>", text: "Hello", html: null, headers: {}, authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
+      attachments: [{ id: "a0", filename: "receipt\u2067fdp.exe", content_disposition: "attachment" }], created_at: NOW.toISOString() }), "tafs.example")!;
+    expect(a).toMatchObject({ subject: "Invoice fdp.exe", attachmentNames: ["receiptfdp.exe"], thread: { subject: "Invoice fdp.exe" } });
+  });
+
+  it("takes INVISIBLE's characters off a file name and the subject on any door, before the case keeps them", async () => {
+    const { noteArrival } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    const noted = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app,
+      { route: "r", from: "ben@partner.example", name: "Ben", id: "m1", at: NOW.toISOString(), text: "hi", attachments: 1, threadKey: "root-1", thread: {},
+        subject: "Invoice \u202efdp.exe", attachmentNames: ["receipt\u2066fdp\ufeff.exe", "\u200b\u200f"] } as never, {});
+    const kept = w.store.held.get(doorKeys.case("t_acme", REFUNDS, noted!.id))!.value as { subject?: string; messages: Array<{ subject?: string; attachment_names?: string[] }> };
+    expect(kept.subject).toBe("Invoice fdp.exe");
+    expect(kept.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"] });
   });
 });
 
