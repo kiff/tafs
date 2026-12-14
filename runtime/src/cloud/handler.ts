@@ -7884,7 +7884,8 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   const token = bearer(event);
   if (sub === "" && method === "PUT") {
     const body = parseBody(event);
-    const n = Number(body.n);
+    // A JSON number as sent: Number() would read true as version 1, and [2] or "0x2" as 2.
+    const n = typeof body.n === "number" ? body.n : NaN;
     const draft = str(body.draft);
     if (!Number.isInteger(n) || n < 1) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
     const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === n);

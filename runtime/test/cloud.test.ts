@@ -13175,3 +13175,36 @@ describe("cases batch 43: a run's budget and a file's size are numbers as sent",
     expect((await call(w, "POST", `/v1/tafs/${RAE}/attachments`, { token: "ana", body: { ...PNG, size: 2048 } })).status).toBe(200);
   });
 });
+
+describe("cases batch 44: a trial's version is a number as sent", () => {
+  // A door-only taf: no live Card, so PUT /trial {n} opens a trial with no Card of its own (the cardless path).
+  const versions = (liveN: number) => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: liveN === 1 },
+      { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: liveN === 2 },
+    ]);
+    return w;
+  };
+  for (const [what, n] of [
+    ["true, which reads as version 1", true],
+    ["a list of one number", [1]],
+    ["a number as a string", "1"],
+    ["a hex string", "0x1"],
+    ["an exponent string", "1e0"],
+  ] as const) {
+    it(`refuses a trial of ${what}, and opens none`, async () => {
+      const w = versions(2);
+      const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n } });
+      expect(r.status, JSON.stringify(n)).toBe(400);
+      expect(r.body.error).toContain("a trial needs its version (n)");
+      expect(w.agents.calls.filter((c: string) => c.startsWith("openTrial"))).toEqual([]);
+    });
+  }
+  it("opens the trial of the version sent as a whole number", async () => {
+    const w = versions(2);
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 1 } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 1, cardless: true } } });
+    expect(w.agents.calls).toContain(`openTrial ${RAE} 1 `);
+  });
+});
