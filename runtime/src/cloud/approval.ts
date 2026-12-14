@@ -28,7 +28,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
-import { actionsInForce, draftInfo, type Fetch, issued, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, draftInfo, type Fetch, issued, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -899,6 +899,8 @@ interface Pending {
   key?: "window" | "critical";
   /** Setup's reads asked again: the re-ask's digest the approve names; approved once planque no longer waits on it. */
   reask?: string;
+  /** The re-ask's reads, as planque named them: the read Card KIFF issues for an approve of it holds exactly these. */
+  reaskTools?: string[];
 }
 
 /** An ask waits this long for the phone's report. */
@@ -955,7 +957,6 @@ export function approvalWords(lang: Lang = "en") {
     rulesRequired: w.approval_rules_required,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
-    reaskKey: w.approval_reask_key,
     windowClosed: w.approval_window_closed,
     signMissing: w.approval_sign_missing,
     signBoth: w.approval_sign_both,
@@ -978,6 +979,8 @@ export function approvalWords(lang: Lang = "en") {
     // Setup's reads asked again and not approved while planque still waits on that re-ask: never
     // "Not connected", which is false here. The phone's why goes in without its own end mark, which the line gives.
     reaskNotApproved: (vendor: string, why?: string) => w.reask_not_approved(vendor, why?.replace(/[\s.。!?！？۔]+$/u, "") || undefined),
+    // KIFF's record of a Card unread just now: nothing is said either way, and the person tries again.
+    tafCardsUnread: w.cards_unread,
     // A title line: on the one line the apps show, it goes with its own next step, as the step card shows them.
     readsNotSetUp: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}${w.step_reads_next(vendor)}`,
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
@@ -1767,7 +1770,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if (reask && !ask.draft && ask.shown_digest === reask) {
     await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
     const id = ctx.newID();
-    const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "critical", reask };
+    const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "critical", reask, reaskTools: grant.setup_reads_ask?.tools ?? [] };
     await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     return {
       outcome: "sign",
@@ -1963,7 +1966,7 @@ export function signRefusal(status: number, code: string, W: ReturnType<typeof a
  * inside a window for a critical ask, since that phone took the window path for
  * a critical call, and a window that has ended.
  */
-export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" | "approval_card" = "window"): Promise<void> {
+export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<void> {
   const W = approvalWords(ctx.lang);
   const { signed } = ctx;
   // A computer approves with its passkey (docs/computer-passkeys.md), sent as KIFF took it from the gateway: KIFF
@@ -1993,11 +1996,7 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown } };
   if (out.signed !== true) throw new ApprovalError(403, W.signInvalid, "signature_invalid");
   // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544).
-  // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544), and a step new enough that no
-  // phone signs it with its signing key alone (approval_card: Setup's reads asked again, which has KIFF issue a Card).
-  if ((key === "approval" || key === "approval_card") && (out.key !== "critical" || out.window)) {
-    throw new ApprovalError(403, key === "approval" ? W.driveKey : W.reaskKey, "critical_key_required");
-  }
+  if (key === "approval" && (out.key !== "critical" || out.window)) throw new ApprovalError(403, W.driveKey, "critical_key_required");
   if (!out.window) return; // signed outside a window: as every report before (the device key's, v1)
   if (key === "critical") throw new ApprovalError(403, W.criticalKey, "critical_key_required");
   if (out.key === "device" && out.window.open !== true) throw new ApprovalError(403, W.windowClosed, "window_required");
@@ -2049,15 +2048,44 @@ export async function settle(askID: string, report: Report, ctx: ReportContext):
 /** How long a conversation's approved Card is remembered: past any set-up's end. */
 export const APPROVED_DRAFT_KEPT_MS = 7 * 24 * 3600_000;
 
+/** KIFF's id of Setup's read Card on a connection (kiff/cloud SetupReadsCardID): one Card per grant, issued again whole. */
+export const setupReadsCardID = (grant: string) => `setup-reads-${grant}`;
+
+/**
+ * Whether KIFF issued Setup's read Card again for this re-ask: read from KIFF with the owner's session, never from what
+ * the phone sends. KIFF writes a re-ask's digest (`reask`) on the revision it issues for an approve of that re-ask, which
+ * only the approval key signs (kiff/cloud#638), and no other route writes Setup's read Card. So: a revision of this
+ * grant's Setup read Card naming this re-ask's digest, made at or after the ask, holding exactly the re-ask's reads. A
+ * revision naming no re-ask never counts. No Card is false; any other failure throws, for the caller to keep the ask.
+ */
+async function setupReadsProof(ctx: Pick<ReportContext, "token" | "fetch" | "kiffBase">, grant: string, pending: Pending): Promise<boolean> {
+  let statement: { revisions?: Array<{ changed_at?: unknown; reask?: unknown; grants?: Array<{ action?: unknown }> | null }> };
+  try {
+    statement = await askKIFF(ctx.token, "GET", `/v1/me/mandates/${encodeURIComponent(setupReadsCardID(grant))}/statement`, undefined, ctx.fetch, ctx.kiffBase ?? KIFF_API);
+  } catch (err) {
+    if (err instanceof KIFFError && err.status === 404) return false;
+    throw err;
+  }
+  const made = Date.parse(pending.made);
+  const want = [...(pending.reaskTools ?? [])].sort().join("\n");
+  if (!want) return false;
+  return (statement.revisions ?? []).some((r) => {
+    const at = typeof r.changed_at === "string" ? Date.parse(r.changed_at) : NaN;
+    const tools = (r.grants ?? []).map((g) => g.action).filter((a): a is string => typeof a === "string").sort().join("\n");
+    return r.reask === pending.reask && at >= made && tools === want;
+  });
+}
+
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);
   if (!ID.test(askID)) throw new ApprovalError(404, "no approval waits for that answer");
   const key = keyOf(ctx.tenant, ctx.taf, ctx.component, askID);
   const pending = (await ctx.store.get(key)) as Pending | undefined;
   if (!pending || !pending.step) throw new ApprovalError(404, "no approval waits for that answer");
-  // Setup's reads asked again takes the approval key itself: never the phone's signing key outside a window, which an
-  // older phone's v1 report of another step still may be.
-  await checkSigned(ctx, pending.reask ? "approval_card" : pending.key ?? "window");
+  // Setup's reads asked again: the approval key signs planque's approve, which KIFF checks before it issues the read Card
+  // again, and that Card is the proof below. The report only says what happened, so it's checked as a connect step's
+  // report is: a device signature KIFF takes, outside a window or in an open one.
+  await checkSigned(ctx, pending.reask ? "window" : pending.key ?? "window");
   // Taken once, atomically, before Coach hears anything: two signed reports of one ask that
   // arrive together settle it once; the other finds nothing waiting. A report KIFF refused
   // above spends nothing, so the phone can report again.
@@ -2120,22 +2148,39 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     await ctx.store.remove(`${key}#taken`);
     throw new ApprovalError(409, W.confirmFirst, "sign_in_not_confirmed");
   }
-  // Setup's reads asked again: approved only once planque no longer waits on any re-ask (it clears it when KIFF has
-  // re-issued Setup's read Card). The person reads which, in their words:
+  // Setup's reads asked again: approved only on KIFF's own record that it issued Setup's read Card again for this re-ask
+  // (setupReadsProof), and once planque no longer waits on any re-ask (it clears it when KIFF has re-issued the Card).
+  // Nothing the phone sends is that proof. The person reads which, in their words:
   //   - planque still waits on this very re-ask (KIFF refused, 502, and the re-ask waits): nothing was approved and the
   //     request is kept, so they approve it again (reask_not_approved);
   //   - planque waits on a newer re-ask (a new one replaces it): what they approved changed since it was shown, so they
   //     read it again (approval_out_of_date), never "approve again", which would fail the same way;
-  //   - the connection isn't connected any more, or is gone: the re-ask ended with it, so Coach's reads of the app
-  //     couldn't be set up (step_reads_not_set_up), never "the request is kept".
-  // Anything but the approval key never reaches here: checkSigned refuses it first (critical_key_required).
+  //   - the connection isn't connected any more, or is gone, or planque waits on none and KIFF issued no Card for this
+  //     re-ask, or the phone says planque didn't take its approve (it ended unapproved: planque drops a re-ask after a
+  //     day): Coach's reads of the app couldn't be set up (step_reads_not_set_up), never "the request is kept".
+  // KIFF's record unread (an error, a time-out) is never "approved": the ask waits again for the phone's next report.
   if (pending.reask) {
     const asked = grant?.status === "connected" ? grant.setup_reads_ask : undefined;
-    if (grant?.status === "connected" && !asked) {
-      await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
-      return { answer: "approved", ...connectionOf(grant) };
-    }
     const vendor = pending.vendor;
+    // A report that planque didn't take the approve settles it unapproved: it never makes "approved", it only stops it.
+    if (grant?.status === "connected" && !asked && report.result !== "connected") {
+      return { answer: `failed: ${vendor}'s Setup reads asked again ended before an approve was taken; nothing was approved`, note: W.readsNotSetUp(vendor) };
+    }
+    if (grant?.status === "connected" && !asked) {
+      let issued: boolean;
+      try {
+        issued = await setupReadsProof(ctx, grant.id, pending);
+      } catch {
+        await ctx.store.put(key, pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+        await ctx.store.remove(`${key}#taken`);
+        throw new ApprovalError(502, W.tafCardsUnread, "cards_unread");
+      }
+      if (issued) {
+        await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
+        return { answer: "approved", ...connectionOf(grant) };
+      }
+      return { answer: `failed: ${vendor}'s Setup reads asked again ended with no read Card issued for them; nothing was approved`, note: W.readsNotSetUp(vendor) };
+    }
     if (asked && asked.digest !== pending.reask) {
       return { answer: `failed: ${vendor}'s Setup reads were asked again since this was shown; nothing was approved: show the new approval, read again`, note: W.outOfDate };
     }
