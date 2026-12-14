@@ -138,6 +138,9 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   over KIFF's `GET /v1/me/export` with no body, as `t=…,v1=…` (`TafsCloud.doorSignature`, `AppModel.startDataExport`;
   `DataExportTapTest`). A member's tap, or one from a session with no device key, sends none. The phone itself never
   calls KIFF's export.
+  For an admin, the iPhone and iPad sign `kiff_signature` too (`AppModel.kiffExportSignature`): the device key over exactly
+  `kiff.request.v1` for `GET /v1/me/export` with an empty body, as `t=…,v1=…`, with no Face ID, as Android does. A member's tap,
+  or one with no account, sends none, and the body leaves the key out.
 - **KIFF's part is read at the tap,** by tafs cloud with the person's own session, which the job never keeps: their own
   (`GET /v1/me/export/mine`, the held calls they answered and their approval devices, with no key or signature) as
   `kiff/my-answers.json`, and, only when their session holds KIFF's `account.export`, the account's (`GET /v1/me/export`) as
