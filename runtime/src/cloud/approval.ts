@@ -1962,7 +1962,7 @@ export function signRefusal(status: number, code: string, W: ReturnType<typeof a
  * inside a window for a critical ask, since that phone took the window path for
  * a critical call, and a window that has ended.
  */
-export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<void> {
+export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" | "approval_card" = "window"): Promise<void> {
   const W = approvalWords(ctx.lang);
   const { signed } = ctx;
   // A computer approves with its passkey (docs/computer-passkeys.md), sent as KIFF took it from the gateway: KIFF
@@ -1992,7 +1992,11 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown } };
   if (out.signed !== true) throw new ApprovalError(403, W.signInvalid, "signature_invalid");
   // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544).
-  if (key === "approval" && (out.key !== "critical" || out.window)) throw new ApprovalError(403, W.driveKey, "critical_key_required");
+  // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544), and a step new enough that no
+  // phone signs it with its signing key alone (approval_card: Setup's reads asked again, which has KIFF issue a Card).
+  if ((key === "approval" || key === "approval_card") && (out.key !== "critical" || out.window)) {
+    throw new ApprovalError(403, key === "approval" ? W.driveKey : W.criticalKey, "critical_key_required");
+  }
   if (!out.window) return; // signed outside a window: as every report before (the device key's, v1)
   if (key === "critical") throw new ApprovalError(403, W.criticalKey, "critical_key_required");
   if (out.key === "device" && out.window.open !== true) throw new ApprovalError(403, W.windowClosed, "window_required");
@@ -2050,7 +2054,9 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   const key = keyOf(ctx.tenant, ctx.taf, ctx.component, askID);
   const pending = (await ctx.store.get(key)) as Pending | undefined;
   if (!pending || !pending.step) throw new ApprovalError(404, "no approval waits for that answer");
-  await checkSigned(ctx, pending.key ?? "window");
+  // Setup's reads asked again takes the approval key itself: never the phone's signing key outside a window, which an
+  // older phone's v1 report of another step still may be.
+  await checkSigned(ctx, pending.reask ? "approval_card" : pending.key ?? "window");
   // Taken once, atomically, before Coach hears anything: two signed reports of one ask that
   // arrive together settle it once; the other finds nothing waiting. A report KIFF refused
   // above spends nothing, so the phone can report again.
@@ -2121,7 +2127,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   //     read it again (approval_out_of_date), never "approve again", which would fail the same way;
   //   - the connection isn't connected any more, or is gone: the re-ask ended with it, so Coach's reads of the app
   //     couldn't be set up (step_reads_not_set_up), never "the request is kept".
-  // A tap inside a window never reaches here: checkSigned refuses it first (critical_key_required), as the ask said.
+  // Anything but the approval key never reaches here: checkSigned refuses it first (critical_key_required).
   if (pending.reask) {
     const asked = grant?.status === "connected" ? grant.setup_reads_ask : undefined;
     if (grant?.status === "connected" && !asked) {

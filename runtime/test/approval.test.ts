@@ -1532,6 +1532,15 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.grants = [grant({ status: "connected" })];
     expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
 
+    // The phone's signing key outside a window (a v1 with no fingerprint), or KIFF naming no key, isn't that key either.
+    for (const key of ["device", undefined]) {
+      const s4 = services();
+      s4.grants = [asking()];
+      w = await asked(s4, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      s4.signedKey = key;
+      s4.grants = [grant({ status: "connected" })];
+      expect((await w.report({ result: "connected" })).body, `key ${key}`).toEqual({ error: WORDS.criticalKey, code: "critical_key_required" });
+    }
     // A tap inside a window, open or closed, isn't that key: refused before planque's answer is read, and the ask waits.
     const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
     for (const open of [true, false]) {
@@ -1550,6 +1559,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       sx.grants = [asking()];
       const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
       sx.grants = now;
+      sx.signedKey = "critical";
       const r = await wx.report(report, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig", ...headers });
       expect(r.body).toMatchObject({ outcome: "answered" });
       const b = r.body as { answer: string; note: string };
