@@ -1,0 +1,320 @@
+{
+  "about": "How a link's host shows in \"Open this link?\" and in the site named before a taf's link, the same on every app. The host is read as a browser reads it (UTS 46: folded, its punycode the serialized form). An ASCII host shows as it is. A host whose every label is in one script of `scripts` shows as its letters, and its punycode goes in brackets after the whole address: `https://مثال.example/a (xn--mgbh0fb.example)`. A host with any label that mixes scripts, or holds a letter of a script not in `scripts`, shows as punycode alone. `neutral` belongs to no script: ASCII digits, the hyphen and the combining diacritical marks. The path and the query stay as the serialized address writes them (%-codes). Each app wraps the whole of it in its one isolated run; the isolate is not in `shown`. `scripts` holds only scripts with a case here: a script added to it comes with a case. Ranges are inclusive code points.",
+  "scripts": {
+    "Latin": [
+      [
+        "U+0041",
+        "U+005A"
+      ],
+      [
+        "U+0061",
+        "U+007A"
+      ],
+      [
+        "U+00C0",
+        "U+00D6"
+      ],
+      [
+        "U+00D8",
+        "U+00F6"
+      ],
+      [
+        "U+00F8",
+        "U+024F"
+      ],
+      [
+        "U+1E00",
+        "U+1EFF"
+      ]
+    ],
+    "Greek": [
+      [
+        "U+0370",
+        "U+03FF"
+      ],
+      [
+        "U+1F00",
+        "U+1FFF"
+      ]
+    ],
+    "Cyrillic": [
+      [
+        "U+0400",
+        "U+052F"
+      ]
+    ],
+    "Hebrew": [
+      [
+        "U+0591",
+        "U+05F4"
+      ]
+    ],
+    "Arabic": [
+      [
+        "U+0600",
+        "U+06FF"
+      ],
+      [
+        "U+0750",
+        "U+077F"
+      ],
+      [
+        "U+08A0",
+        "U+08FF"
+      ]
+    ],
+    "Devanagari": [
+      [
+        "U+0900",
+        "U+097F"
+      ]
+    ],
+    "Thai": [
+      [
+        "U+0E01",
+        "U+0E5B"
+      ]
+    ],
+    "Hangul": [
+      [
+        "U+1100",
+        "U+11FF"
+      ],
+      [
+        "U+AC00",
+        "U+D7A3"
+      ]
+    ],
+    "Hiragana": [
+      [
+        "U+3041",
+        "U+309F"
+      ]
+    ],
+    "Katakana": [
+      [
+        "U+30A0",
+        "U+30FF"
+      ]
+    ],
+    "Han": [
+      [
+        "U+3400",
+        "U+4DBF"
+      ],
+      [
+        "U+4E00",
+        "U+9FFF"
+      ]
+    ]
+  },
+  "neutral": [
+    [
+      "U+0030",
+      "U+0039"
+    ],
+    [
+      "U+002D",
+      "U+002D"
+    ],
+    [
+      "U+0300",
+      "U+036F"
+    ]
+  ],
+  "cases": [
+    {
+      "address": "https://shop.example/a",
+      "shown": "https://shop.example/a",
+      "why": "an ASCII host shows as it is"
+    },
+    {
+      "address": "https://مثال.example/a",
+      "shown": "https://مثال.example/a (xn--mgbh0fb.example)",
+      "why": "one script (Arabic) in each label: its letters, its punycode beside them"
+    },
+    {
+      "address": "https://xn--mgbh0fb.example/a",
+      "shown": "https://مثال.example/a (xn--mgbh0fb.example)",
+      "why": "written as punycode, it is the same host: shown the same"
+    },
+    {
+      "address": "https://pаypal.com/",
+      "shown": "https://xn--pypal-4ve.com/",
+      "why": "a Cyrillic а among Latin letters: the label mixes scripts, punycode alone"
+    },
+    {
+      "address": "https://xn--pypal-4ve.com/",
+      "shown": "https://xn--pypal-4ve.com/",
+      "why": "the same mixed host written as punycode: punycode alone"
+    },
+    {
+      "address": "https://аррӏе.com/",
+      "shown": "https://аррӏе.com/ (xn--80ak6aa92e.com)",
+      "why": "all-Cyrillic letters copying a Latin name: one script, so the pair, and the xn-- form gives it away"
+    },
+    {
+      "address": "https://аррlе.com/",
+      "shown": "https://xn--l-7sbq6ba.com/",
+      "why": "Cyrillic with a Latin l: mixed, punycode alone"
+    },
+    {
+      "address": "https://МОЙ.example/",
+      "shown": "https://мой.example/ (xn--i1afg.example)",
+      "why": "capitals are folded as the host is: the letters in lower case"
+    },
+    {
+      "address": "https://café.example/",
+      "shown": "https://café.example/ (xn--caf-dma.example)",
+      "why": "Latin with a diacritic: one script"
+    },
+    {
+      "address": "https://παράδειγμα.δοκιμή/",
+      "shown": "https://παράδειγμα.δοκιμή/ (xn--hxajbheg2az3al.xn--jxalpdlp)",
+      "why": "every label Greek, the TLD too: one punycode for the whole host"
+    },
+    {
+      "address": "https://דוגמה.example/",
+      "shown": "https://דוגמה.example/ (xn--6dbbec0c.example)",
+      "why": "Hebrew"
+    },
+    {
+      "address": "https://مثال-1.example/",
+      "shown": "https://مثال-1.example/ (xn---1-btdp0kd.example)",
+      "why": "digits and hyphens belong to no script"
+    },
+    {
+      "address": "https://例え.テスト/",
+      "shown": "https://xn--r8jz45g.xn--zckzah/",
+      "why": "Han with Hiragana in one label is a mix too: punycode alone, for the whole host"
+    },
+    {
+      "address": "https://例子.example/",
+      "shown": "https://例子.example/ (xn--fsqu00a.example)",
+      "why": "Han"
+    },
+    {
+      "address": "https://한국.example/",
+      "shown": "https://한국.example/ (xn--3e0b707e.example)",
+      "why": "Hangul"
+    },
+    {
+      "address": "https://ตัวอย่าง.example/",
+      "shown": "https://ตัวอย่าง.example/ (xn--72c1a1bt4awk9o.example)",
+      "why": "Thai, its marks inside the Thai range"
+    },
+    {
+      "address": "https://उदाहरण.example/",
+      "shown": "https://उदाहरण.example/ (xn--p1b6ci4b4b3a.example)",
+      "why": "Devanagari, its signs inside the Devanagari range"
+    },
+    {
+      "address": "https://テスト.example/",
+      "shown": "https://テスト.example/ (xn--zckzah.example)",
+      "why": "Katakana"
+    },
+    {
+      "address": "https://れい.example/",
+      "shown": "https://れい.example/ (xn--n8jyh.example)",
+      "why": "Hiragana"
+    },
+    {
+      "address": "https://مثال.example/منتج?q=שלום",
+      "shown": "https://مثال.example/%D9%85%D9%86%D8%AA%D8%AC?q=%D7%A9%D7%9C%D7%95%D7%9D (xn--mgbh0fb.example)",
+      "why": "the path and the query stay as their %-codes; the punycode goes after the whole address"
+    },
+    {
+      "address": "https://مثال.example:8443/a",
+      "shown": "https://مثال.example:8443/a (xn--mgbh0fb.example)",
+      "why": "a port stays where it is"
+    },
+    {
+      "address": "https://օրինակ.example/",
+      "shown": "https://xn--y9atn0a2c3a.example/",
+      "why": "a script that isn't in the table (Armenian) is never shown as letters: punycode alone"
+    },
+    {
+      "address": "https://192.168.1.10/x",
+      "shown": "https://192.168.1.10/x",
+      "why": "an address by number shows as it is"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "shop.example",
+      "shown": "shop.example"
+    },
+    {
+      "host": "xn--mgbh0fb.example",
+      "shown": "مثال.example (xn--mgbh0fb.example)"
+    },
+    {
+      "host": "xn--pypal-4ve.com",
+      "shown": "xn--pypal-4ve.com"
+    },
+    {
+      "host": "xn--80ak6aa92e.com",
+      "shown": "аррӏе.com (xn--80ak6aa92e.com)"
+    },
+    {
+      "host": "xn--l-7sbq6ba.com",
+      "shown": "xn--l-7sbq6ba.com"
+    },
+    {
+      "host": "xn--i1afg.example",
+      "shown": "мой.example (xn--i1afg.example)"
+    },
+    {
+      "host": "xn--caf-dma.example",
+      "shown": "café.example (xn--caf-dma.example)"
+    },
+    {
+      "host": "xn--hxajbheg2az3al.xn--jxalpdlp",
+      "shown": "παράδειγμα.δοκιμή (xn--hxajbheg2az3al.xn--jxalpdlp)"
+    },
+    {
+      "host": "xn--6dbbec0c.example",
+      "shown": "דוגמה.example (xn--6dbbec0c.example)"
+    },
+    {
+      "host": "xn---1-btdp0kd.example",
+      "shown": "مثال-1.example (xn---1-btdp0kd.example)"
+    },
+    {
+      "host": "xn--r8jz45g.xn--zckzah",
+      "shown": "xn--r8jz45g.xn--zckzah"
+    },
+    {
+      "host": "xn--fsqu00a.example",
+      "shown": "例子.example (xn--fsqu00a.example)"
+    },
+    {
+      "host": "xn--3e0b707e.example",
+      "shown": "한국.example (xn--3e0b707e.example)"
+    },
+    {
+      "host": "xn--72c1a1bt4awk9o.example",
+      "shown": "ตัวอย่าง.example (xn--72c1a1bt4awk9o.example)"
+    },
+    {
+      "host": "xn--p1b6ci4b4b3a.example",
+      "shown": "उदाहरण.example (xn--p1b6ci4b4b3a.example)"
+    },
+    {
+      "host": "xn--zckzah.example",
+      "shown": "テスト.example (xn--zckzah.example)"
+    },
+    {
+      "host": "xn--n8jyh.example",
+      "shown": "れい.example (xn--n8jyh.example)"
+    },
+    {
+      "host": "xn--y9atn0a2c3a.example",
+      "shown": "xn--y9atn0a2c3a.example"
+    },
+    {
+      "host": "192.168.1.10",
+      "shown": "192.168.1.10"
+    }
+  ]
+}
