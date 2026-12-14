@@ -69,7 +69,7 @@ class DataLayerPhone(context: Context, private val timeoutMs: Long = 10_000) : P
             outcome = (if (decoded != null) LinkTrace.OK else LinkTrace.UNREADABLE)
             if (decoded != null && tried.retried) outcome = LinkTrace.OK_RETRIED
             // With the phone's account mark: the model checks it before anything of the reply is used.
-            decoded?.let { Asked.Answered(it.reply, it.mark) } ?: Asked.NotUnderstood
+            decoded?.let { Asked.Answered(it.reply, it.mark, it.sample) } ?: Asked.NotUnderstood
           }
         }
       } ?: Asked.Unreachable(LinkFailure.NoAnswer)
