@@ -2155,6 +2155,24 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
 - **Needs you:** each held call as its taf and the kind of what it asks (`CarLines.kind`, `car.kind_*`), never its words,
   an amount or a name. A tap says to approve it on the phone once parked (`car.approve_on_phone`): nothing is approved in
   the car or by voice.
+- **The call's screen, iOS 26.4 and later** (design/carplay-redesign-mockup, frames 1 and 2): Apple's voice control screen
+  (`CPVoiceControlTemplate`), made once per call with one state for each moment (`CarCallScreen.all`): connecting, listening,
+  thinking, speaking and muted, each with the mascot, the call's own state words and at most the template's two buttons
+  (`CPVoiceControlState.actionButtons`). Listening has Mute and End, speaking has Stop and End, muted has Unmute and End, and
+  End is always on the right. The car switches to the call's state as it changes (`CarCallScreen.shown`). Frame 2's status
+  line ("Reading", "Working") waits on tafs cloud's `status` message, so until then the screen says the call's own state,
+  never a guessed one. Before iOS 26.4, the information screen below.
+- **A taf needs you, while driving** (frame 3, `CarNeedsYou`): a hold that comes while the car is connected is said once,
+  on the car's screen and aloud (`car.approve_on_phone`: the taf and the kind, never an amount or payee), with "Remind me
+  after the drive" and "Not now". Not over a call or another alert: one at a time, soonest first, and only the hold said is marked
+  said (`CarNeedsYou.step`), so a second one, or one that came during a call, is said when the alert closes or the call ends. Neither button answers it: nothing is approved in the
+  car. Remind me keeps the hold, and when CarPlay disconnects the phone shows a reminder for each one still held, titled
+  `alert.needs_you` (no taf): to approve it on the phone, or, past `expires_at`, `needs_you.expired_line`.
+- **Needs you on the car's dashboard, iOS 18 and later** (frame 5): the held Live Activity's small family
+  (`onCarDashboard()`: `supplementalActivityFamilies([.small])` on iOS 18, as an opaque result that differs by
+  `#available`, since `WidgetBundleBuilder` takes no `if`), drawn from the same fail-closed state as the lock
+  screen: "Needs you" and the countdown to `expires_at`, never a taf, a kind or an app. The car isn't a private screen
+  (passengers, a parked or shared car), and the car starts no activity of its own (`CarDashboardTests`).
 - **The call** is today's call (`VoiceCalls.talk` with `VoiceCar`), on tafs's own information screen: Now (the call's
   state, or Muted), Doing (the taf's state), that it can be asked to stop or move on and that goodbye ends the call, and
   Stop, Mute and End, End on the right. Speech doesn't cut the voice off in the car (docs/voice.md), so Stop is the sure way
