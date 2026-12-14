@@ -396,10 +396,11 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # With CLOUD_MAC on, a cloud Mac `ui-ax` host (cloud-mac-ci + ui-ax, the labels its loop gives each runner): the UI
-    # tests reached the simulator's accessibility there on 9 and 10 Dec. Else, and for a fork's pull request, GitHub's
-    # macos-26 (#3183), which ran the unit and UI tests in 20 to 29 minutes together.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && fromJSON('["cloud-mac-ci","ui-ax"]') || 'macos-26' }}
+    # On GitHub's macOS runners (macos-26), as screenshots: on 14 Dec the cloud Mac's per-job CI user (on a `ui-ax` host)
+    # couldn't start a UI
+    # test ("Failed to initialize for UI testing: Timed out waiting for AX loaded notification", run 49326312284), so the
+    # cloud Mac takes test, ipad and watch only, until its job users reach the simulator's accessibility.
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
