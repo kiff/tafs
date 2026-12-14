@@ -1,0 +1,1 @@
+- Coach's replays now hold what Coach says after reading the plans: a plan's credits as the answer gives them, and never a price, a currency, a figure of its own or a place to buy. A new Greek case asks how to cancel a plan bought on an iPhone (cases batch 28).
