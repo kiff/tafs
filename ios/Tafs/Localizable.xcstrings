@@ -112763,259 +112763,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقرأ: %1$@"
+            "value": "يقرأ"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oxuyur: %1$@"
+            "value": "Oxuyur"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чете: %1$@"
+            "value": "Чете"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "পড়ছে: %1$@"
+            "value": "পড়ছে"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llegint %1$@"
+            "value": "Llegint"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čte: %1$@"
+            "value": "Čte"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liest %1$@"
+            "value": "Liest"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reading %1$@"
+            "value": "Reading"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leyendo %1$@"
+            "value": "Leyendo"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loeb: %1$@"
+            "value": "Loeb"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lit %1$@"
+            "value": "Lit"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "קורא: %1$@"
+            "value": "קורא"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पढ़ रहा है: %1$@"
+            "value": "पढ़ रहा है"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čita: %1$@"
+            "value": "Čita"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olvassa: %1$@"
+            "value": "Olvas"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Կարդում է՝ %1$@"
+            "value": "Կարդում է"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Membaca %1$@"
+            "value": "Membaca"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legge %1$@"
+            "value": "Legge"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@を読んでいます"
+            "value": "読んでいます"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კითხულობს: %1$@"
+            "value": "კითხულობს"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កំពុងអាន %1$@"
+            "value": "កំពុងអាន"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ 읽는 중"
+            "value": "읽는 중"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ກຳລັງອ່ານ %1$@"
+            "value": "ກຳລັງອ່ານ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skaito: %1$@"
+            "value": "Skaito"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lasa: %1$@"
+            "value": "Lasa"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чита: %1$@"
+            "value": "Чита"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уншиж байна: %1$@"
+            "value": "Уншиж байна"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "पढ्दै: %1$@"
+            "value": "पढ्दै"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leest %1$@"
+            "value": "Leest"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyta: %1$@"
+            "value": "Czyta"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A ler %1$@"
+            "value": "A ler"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lendo %1$@"
+            "value": "Lendo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Citește: %1$@"
+            "value": "Citește"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číta: %1$@"
+            "value": "Číta"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bere: %1$@"
+            "value": "Bere"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lexon: %1$@"
+            "value": "Lexon"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čita: %1$@"
+            "value": "Čita"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังอ่าน %1$@"
+            "value": "กำลังอ่าน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Okaýar: %1$@"
+            "value": "Okaýar"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Okuyor: %1$@"
+            "value": "Okuyor"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "پڑھ رہا ہے: %1$@"
+            "value": "پڑھ رہا ہے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang đọc %1$@"
+            "value": "Đang đọc"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在讀取 %1$@"
+            "value": "正在讀取"
           }
         }
       }
@@ -113283,265 +113283,265 @@
         }
       }
     },
-    "car.status.writing": {
+    "car.status.working": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يكتب في: %1$@"
+            "value": "يعمل"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yazır: %1$@"
+            "value": "İşləyir"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пише в: %1$@"
+            "value": "Работи"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "লিখছে: %1$@"
+            "value": "কাজ করছে"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escrivint a %1$@"
+            "value": "Treballant"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Píše: %1$@"
+            "value": "Pracuje"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schreibt in %1$@"
+            "value": "Arbeitet"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Writing in %1$@"
+            "value": "Working"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribiendo en %1$@"
+            "value": "Trabajando"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kirjutab: %1$@"
+            "value": "Töötab"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écrit dans %1$@"
+            "value": "Travaille"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "כותב ב-%1$@"
+            "value": "עובד"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "लिख रहा है: %1$@"
+            "value": "काम कर रहा है"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piše u: %1$@"
+            "value": "Radi"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ír: %1$@"
+            "value": "Dolgozik"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Գրում է՝ %1$@"
+            "value": "Աշխատում է"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menulis di %1$@"
+            "value": "Bekerja"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrive in %1$@"
+            "value": "Lavora"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@に書いています"
+            "value": "作業しています"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "წერს: %1$@"
+            "value": "მუშაობს"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កំពុងសរសេរក្នុង %1$@"
+            "value": "កំពុងធ្វើការ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@에 쓰는 중"
+            "value": "작업 중"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ກຳລັງຂຽນໃນ %1$@"
+            "value": "ກຳລັງເຮັດວຽກ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rašo: %1$@"
+            "value": "Dirba"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raksta: %1$@"
+            "value": "Strādā"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пишува во: %1$@"
+            "value": "Работи"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бичиж байна: %1$@"
+            "value": "Ажиллаж байна"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "लेख्दै: %1$@"
+            "value": "काम गर्दै"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schrijft in %1$@"
+            "value": "Werkt"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pisze w: %1$@"
+            "value": "Pracuje"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A escrever em %1$@"
+            "value": "A trabalhar"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escrevendo no %1$@"
+            "value": "Trabalhando"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrie în: %1$@"
+            "value": "Lucrează"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Píše: %1$@"
+            "value": "Pracuje"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piše: %1$@"
+            "value": "Dela"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shkruan në: %1$@"
+            "value": "Punon"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piše u: %1$@"
+            "value": "Radi"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังเขียนใน %1$@"
+            "value": "กำลังทำงาน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ýazýar: %1$@"
+            "value": "Işleýär"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yazıyor: %1$@"
+            "value": "Çalışıyor"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "لکھ رہا ہے: %1$@"
+            "value": "کام کر رہا ہے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang viết trong %1$@"
+            "value": "Đang làm việc"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在 %1$@ 中撰寫"
+            "value": "正在處理"
           }
         }
       }

@@ -434,9 +434,9 @@
     <string name="car_remind_after_drive">운전 후 알림</string>
     <string name="car_say_bye">통화를 끝내려면 작별 인사를 하세요.</string>
     <string name="car_say_stop_skip">멈추거나 넘어가 달라고 편하게 말씀하세요.</string>
-    <string name="car_status_reading">%1$s 읽는 중</string>
+    <string name="car_status_reading">읽는 중</string>
     <string name="car_status_speaking">말하는 중</string>
-    <string name="car_status_writing">%1$s에 쓰는 중</string>
+    <string name="car_status_working">작업 중</string>
     <string name="car_talk_off">‘tafs와 대화하기’가 꺼져 있습니다. 휴대폰의 ‘계정’에서 켜세요.</string>
     <string name="car_talked_lately">최근 대화</string>
     <string name="car_unlock_once">tafs와 말하려면 휴대폰 잠금을 한 번 해제하세요.</string>

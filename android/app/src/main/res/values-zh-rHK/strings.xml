@@ -434,9 +434,9 @@
     <string name="car_remind_after_drive">開完車後提醒我</string>
     <string name="car_say_bye">說再見即可結束通話。</string>
     <string name="car_say_stop_skip">用您自己的話請它停下或繼續。</string>
-    <string name="car_status_reading">正在讀取 %1$s</string>
+    <string name="car_status_reading">正在讀取</string>
     <string name="car_status_speaking">正在說話</string>
-    <string name="car_status_writing">正在 %1$s 中撰寫</string>
+    <string name="car_status_working">正在處理</string>
     <string name="car_talk_off">「和您的 taf 說話」已關閉。請在手機的「帳號」中開啟。</string>
     <string name="car_talked_lately">最近說過話</string>
     <string name="car_unlock_once">請將手機解鎖一次，即可與您的 tafs 說話。</string>

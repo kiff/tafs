@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Recorda-m\'ho després del trajecte</string>
     <string name="car_say_bye">Digues adeu per acabar la trucada.</string>
     <string name="car_say_stop_skip">Demana-li amb les teves paraules que s\'aturi o que passi al següent.</string>
-    <string name="car_status_reading">Llegint %1$s</string>
+    <string name="car_status_reading">Llegint</string>
     <string name="car_status_speaking">Parlant</string>
-    <string name="car_status_writing">Escrivint a %1$s</string>
+    <string name="car_status_working">Treballant</string>
     <string name="car_talk_off">«Parla amb els teus taf» està desactivat. Activa-ho a «Compte» al telèfon.</string>
     <string name="car_talked_lately">Parlats fa poc</string>
     <string name="car_unlock_once">Desbloqueja el telèfon una vegada per parlar amb els teus taf.</string>

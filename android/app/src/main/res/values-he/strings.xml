@@ -454,9 +454,9 @@
     <string name="car_remind_after_drive">להזכיר אחרי הנסיעה</string>
     <string name="car_say_bye">כדי לסיים את השיחה, אפשר לומר להתראות.</string>
     <string name="car_say_stop_skip">אפשר לבקש במילים שלך שיפסיק או שימשיך הלאה.</string>
-    <string name="car_status_reading">קורא: %1$s</string>
+    <string name="car_status_reading">קורא</string>
     <string name="car_status_speaking">מדבר</string>
-    <string name="car_status_writing">כותב ב-%1$s</string>
+    <string name="car_status_working">עובד</string>
     <string name="car_talk_off">„לדבר עם ה-tafs שלך” כבוי. אפשר להפעיל אותו ב„חשבון” בטלפון.</string>
     <string name="car_talked_lately">דיברת לאחרונה</string>
     <string name="car_unlock_once">כדי לדבר עם ה-tafs שלך, יש לבטל את נעילת הטלפון פעם אחת.</string>

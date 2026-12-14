@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Sürüşten sonra hatırlat</string>
     <string name="car_say_bye">Aramayı bitirmek için hoşça kal deyin.</string>
     <string name="car_say_stop_skip">Kendi sözlerinizle durmasını ya da devam etmesini isteyin.</string>
-    <string name="car_status_reading">Okuyor: %1$s</string>
+    <string name="car_status_reading">Okuyor</string>
     <string name="car_status_speaking">Konuşuyor</string>
-    <string name="car_status_writing">Yazıyor: %1$s</string>
+    <string name="car_status_working">Çalışıyor</string>
     <string name="car_talk_off">“Tafs\'larınızla konuşun” kapalı. Telefonunuzda “Hesap” bölümünden açın.</string>
     <string name="car_talked_lately">Son konuşulanlar</string>
     <string name="car_unlock_once">Taf\'larınızla konuşmak için telefonunuzun kilidini bir kez açın.</string>

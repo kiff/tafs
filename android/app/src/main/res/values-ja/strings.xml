@@ -434,9 +434,9 @@
     <string name="car_remind_after_drive">運転後に知らせる</string>
     <string name="car_say_bye">通話を終えるには、さよならと言ってください。</string>
     <string name="car_say_stop_skip">止めるか先に進むよう、自分の言葉で伝えてください。</string>
-    <string name="car_status_reading">%1$sを読んでいます</string>
+    <string name="car_status_reading">読んでいます</string>
     <string name="car_status_speaking">話しています</string>
-    <string name="car_status_writing">%1$sに書いています</string>
+    <string name="car_status_working">作業しています</string>
     <string name="car_talk_off">「tafsと話す」がオフです。スマートフォンの「アカウント」でオンにしてください。</string>
     <string name="car_talked_lately">最近話した</string>
     <string name="car_unlock_once">tafsと話すには、スマートフォンのロックを一度解除してください。</string>

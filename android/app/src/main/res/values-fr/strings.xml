@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Me le rappeler après le trajet</string>
     <string name="car_say_bye">Dites au revoir pour terminer l\'appel.</string>
     <string name="car_say_stop_skip">Demandez-lui de s\'arrêter ou de passer à la suite, avec vos propres mots.</string>
-    <string name="car_status_reading">Lit %1$s</string>
+    <string name="car_status_reading">Lit</string>
     <string name="car_status_speaking">Parle</string>
-    <string name="car_status_writing">Écrit dans %1$s</string>
+    <string name="car_status_working">Travaille</string>
     <string name="car_talk_off">« Parlez à vos tafs » est désactivé. Activez-le dans « Compte » sur votre téléphone.</string>
     <string name="car_talked_lately">Récemment</string>
     <string name="car_unlock_once">Déverrouillez votre téléphone une fois pour parler à vos tafs.</string>

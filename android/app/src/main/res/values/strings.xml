@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Remind me after the drive</string>
     <string name="car_say_bye">Say goodbye to end the call.</string>
     <string name="car_say_stop_skip">Ask it to stop or move on, in your own words.</string>
-    <string name="car_status_reading">Reading %1$s</string>
+    <string name="car_status_reading">Reading</string>
     <string name="car_status_speaking">Speaking</string>
-    <string name="car_status_writing">Writing in %1$s</string>
+    <string name="car_status_working">Working</string>
     <string name="car_talk_off">Talk to your tafs is off. Turn it on in Account on your phone.</string>
     <string name="car_talked_lately">Talked to lately</string>
     <string name="car_unlock_once">Unlock your phone once to talk to your tafs.</string>

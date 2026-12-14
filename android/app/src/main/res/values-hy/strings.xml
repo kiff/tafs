@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Հիշեցնել երթից հետո</string>
     <string name="car_say_bye">Զանգն ավարտելու համար հրաժեշտ տվեք։</string>
     <string name="car_say_stop_skip">Ձեր բառերով խնդրեք, որ կանգ առնի կամ անցնի առաջ։</string>
-    <string name="car_status_reading">Կարդում է՝ %1$s</string>
+    <string name="car_status_reading">Կարդում է</string>
     <string name="car_status_speaking">Խոսում է</string>
-    <string name="car_status_writing">Գրում է՝ %1$s</string>
+    <string name="car_status_working">Աշխատում է</string>
     <string name="car_talk_off">«Խոսեք ձեր taf-երի հետ»-ն անջատված է։ Միացրեք այն հեռախոսի «Հաշիվ» բաժնում։</string>
     <string name="car_talked_lately">Վերջերս խոսած</string>
     <string name="car_unlock_once">Ձեր tafs-երի հետ խոսելու համար մեկ անգամ ապակողպեք հեռախոսը։</string>

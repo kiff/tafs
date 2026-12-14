@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Më kujto pas udhëtimit</string>
     <string name="car_say_bye">Thoni mirupafshim për ta mbyllur thirrjen.</string>
     <string name="car_say_stop_skip">Kërkojini me fjalët tuaja të ndalojë ose të vazhdojë më tej.</string>
-    <string name="car_status_reading">Lexon: %1$s</string>
+    <string name="car_status_reading">Lexon</string>
     <string name="car_status_speaking">Flet</string>
-    <string name="car_status_writing">Shkruan në: %1$s</string>
+    <string name="car_status_working">Punon</string>
     <string name="car_talk_off">“Flisni me tafs-et tuaja” është i çaktivizuar. Aktivizojeni te “Llogaria” në telefon.</string>
     <string name="car_talked_lately">Folur së fundmi</string>
     <string name="car_unlock_once">Shkyçni telefonin një herë për të folur me tafs-at tuaj.</string>

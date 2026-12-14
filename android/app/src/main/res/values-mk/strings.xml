@@ -444,9 +444,9 @@
     <string name="car_remind_after_drive">Потсети ме по возењето</string>
     <string name="car_say_bye">Кажи збогум за да го завршиш повикот.</string>
     <string name="car_say_stop_skip">Со свои зборови замоли го да запре или да продолжи понатаму.</string>
-    <string name="car_status_reading">Чита: %1$s</string>
+    <string name="car_status_reading">Чита</string>
     <string name="car_status_speaking">Зборува</string>
-    <string name="car_status_writing">Пишува во: %1$s</string>
+    <string name="car_status_working">Работи</string>
     <string name="car_talk_off">„Зборувај со твоите tafови“ е исклучено. Вклучи го на телефонот во „Сметка“.</string>
     <string name="car_talked_lately">Неодамнешни разговори</string>
     <string name="car_unlock_once">Отклучи го телефонот еднаш за да зборуваш со твоите tafs.</string>
