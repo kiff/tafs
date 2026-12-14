@@ -7,6 +7,8 @@ import re
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# tafs cloud's served words, one TypeScript file per language: the same rule holds there.
+RUNTIME = os.path.join(HERE, "..", "..", "runtime", "src", "cloud", "words")
 
 # Each pattern is a singular form about "you" that marks one gender. The polite plural (Czech, Slovak, Lithuanian and
 # the South Slavic languages) and Arabic's imperative address anyone, so they aren't here.
@@ -34,6 +36,12 @@ def lines(lang):
     return out
 
 
+def runtime_lines(lang):
+    """tafs cloud's served words for a language, by line number: each source line, which holds one key's words."""
+    with open(os.path.join(RUNTIME, f"{lang}.ts"), encoding="utf-8") as f:
+        return {f"{lang}.ts:{n}": line.strip() for n, line in enumerate(f, 1)}
+
+
 def guesses(lang, found):
     return [(key, text) for key, text in found.items()
             if isinstance(text, str) and any(re.search(p, text) for p in GUESSES[lang])]
@@ -44,6 +52,14 @@ class GenderGuessTest(unittest.TestCase):
         for lang in GUESSES:
             with self.subTest(lang=lang):
                 self.assertEqual(guesses(lang, lines(lang)), [])
+
+    def test_no_served_word_puts_you_in_one_gender(self):
+        for lang in GUESSES:
+            with self.subTest(lang=lang):
+                self.assertEqual(guesses(lang, runtime_lines(lang)), [])
+
+    def test_every_language_with_a_guess_is_scanned(self):
+        self.assertEqual(sorted(GUESSES), ["ar", "fr", "it", "lv", "mk", "ro"])
 
     def test_each_pattern_catches_the_form_it_names(self):
         planted = {
