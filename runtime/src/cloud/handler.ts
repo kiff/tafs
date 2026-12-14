@@ -7905,6 +7905,11 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const d = await draftInfo(token, draft, deps.fetch, deps.kiffBase);
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(404, "no such draft for this taf");
     if (d.status !== "trying") throw new HTTPError(409, "start trying this version's Card in KIFF first");
+    // Try's checks, on this pair: the draft sent may not be the one Try made for version n (Try's for another version, or
+    // one confirmed trying elsewhere), and nothing after this checks it again before Install.
+    await keepsVersionTools(event, taf, version, draft, deps);
+    await payShapeHolds(event, n, draft, deps, d.cards);
+    await oneNewConnectionPerApp(event, taf, n, draft, deps);
     return { trial: await trialFor(me, taf, await agentsCall(() => deps.agents.openTrial(me.tenantID, taf.id, n, draft, member(me))), deps, langOf(event)) };
   }
   if (sub === "messages" && method === "POST") {
@@ -7940,7 +7945,14 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
         if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
       }
       await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
-    } else if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+    } else {
+      if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+      // Held as /live holds a confirmed draft before it goes live: a trial opened before its open checked it is too.
+      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      if (!version) throw new HTTPError(404, "no such version");
+      await keepsVersionTools(event, taf, version, open.draft, deps);
+      await payShapeHolds(event, open.n, open.draft, deps);
+    }
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
     let went: { notMoved?: { tool: string; grant: string } } = {};

@@ -13208,3 +13208,63 @@ describe("cases batch 44: a trial's version is a number as sent", () => {
     expect(w.agents.calls).toContain(`openTrial ${RAE} 1 `);
   });
 });
+
+describe("cases batch 45: a trial opens and installs only on a draft that holds Try's checks for its version", () => {
+  // Try checks the draft it makes for version n (its tools, a pay's shape, one new connection per app), but the trial's
+  // PUT took any draft of this taf that KIFF had trying, and Install went live on it with none of those checks: a draft
+  // confirmed trying elsewhere, or Try's own draft for another version, reached the owner's live taf unchecked.
+  const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 6, categories: ["stationery_stores_office_and_school_supply_stores"] };
+  const payCard = (limit: number) => [
+    { grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] },
+    { grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] },
+  ];
+  const setUp = (cards: unknown[], status = "trying") => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Buys the office's paper", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    w.account.drafts = { drf_x: { status, agent_id: "rae", cards } as never };
+    w.account.trials = { drf_x: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    return w;
+  };
+  const opened = (w: ReturnType<typeof world>) => w.agents.calls.filter((c: string) => c.startsWith("openTrial"));
+
+  it("refuses to open a trial on a draft whose pay Card counts the checkout's calls, and opens none", async () => {
+    const w = setUp(payCard(6));
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("pay_total");
+    expect(String(r.body.error)).toContain(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day.`);
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("refuses to open a trial on a draft that brings a second connection to an app beside the one in use", async () => {
+    const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "github", audience: `https://planque.example/mcp/t_acme/${grant}` });
+    const w = setUp([{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }]);
+    w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds a new Github connection beside the one this taf uses");
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("doesn't install a trial already open on such a draft: the live version stays", async () => {
+    // Opened before the check (or by a client that skipped it), then confirmed live in KIFF.
+    const w = setUp(payCard(6), "confirmed");
+    await w.agents.api.openTrial("t_acme", RAE, 2, "drf_x", undefined as never);
+    w.account.trials!.drf_x = { status: "ended", ended_by: "install", calls: 0, held: 0, refused: 0 };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("pay_total");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+  });
+
+  it("opens the trial on a draft held to the purchase rule, its only total KIFF's count", async () => {
+    const w = setUp(payCard(10000));
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 2 } } });
+    expect(opened(w)).toEqual([`openTrial ${RAE} 2 drf_x`]);
+  });
+});
