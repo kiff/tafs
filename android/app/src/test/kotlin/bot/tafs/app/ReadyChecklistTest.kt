@@ -17,6 +17,7 @@ import bot.tafs.app.views.READY_OPTIONAL_TOGGLE
 import bot.tafs.app.views.ReadyChecklist
 import bot.tafs.app.views.readyGoTag
 import bot.tafs.app.views.readyStepTag
+import bot.tafs.app.views.readyWorkingTag
 import bot.tafs.app.views.showsReady
 import java.io.File
 import kotlinx.serialization.json.jsonObject
@@ -65,6 +66,19 @@ class ReadyChecklistTest {
     // app is unknown: its button stays; plan is done: no button.
     compose.onNodeWithTag(readyGoTag("app")).assertIsDisplayed()
     compose.onAllNodesWithTag(readyGoTag("plan")).assertCountEquals(0)
+  }
+
+  @Test fun aStepThatsRunningShowsItsSpinnerInPlaceOfItsButton() {
+    val r = ready("tafs-ready")
+    val tapped = mutableListOf<String>()
+    compose.setContent { TafsTheme { ReadyChecklist(r, onStep = { tapped += it }, onHide = {}, working = "alerts") } }
+    compose.onNodeWithTag(readyWorkingTag("alerts")).assertIsDisplayed()
+    compose.onAllNodesWithTag(readyGoTag("alerts")).assertCountEquals(0)
+    // The other steps keep their buttons.
+    compose.onNodeWithTag(readyGoTag("card")).assertIsDisplayed()
+    compose.onAllNodesWithTag(readyWorkingTag("card")).assertCountEquals(0)
+    compose.onNodeWithTag(readyStepTag("alerts")).performClick()
+    assertTrue(tapped.isEmpty())
   }
 
   @Test fun aStepsButtonSaysWhichStepAndHideHidesIt() {

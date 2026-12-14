@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ const val READY_HIDE = "ready.hide"
 const val READY_OPTIONAL_TOGGLE = "ready.optional-toggle"
 fun readyStepTag(id: String) = "ready.step.$id"
 fun readyGoTag(id: String) = "ready.go.$id"
+fun readyWorkingTag(id: String) = "ready.working.$id"
 
 /** A step's words: its title, why it matters (the five required only) and its one button's label, all from the catalog. */
 internal data class ReadyStepWords(val title: String, val why: String?, val go: String?)
@@ -54,10 +57,11 @@ internal fun showsReady(ready: Ready?, hidden: Boolean): Boolean = ready != null
  * "Get tafs ready", at the top of Home (app 1.2, the owner's approved mockup): "N of 5 done" with a bar, then each required step
  * with why and one button, and the optional ones (Chrome, the computer, the watch) behind Show. Every tick is tafs cloud's state
  * (`GET /v1/ready`): a step is done only when tafs cloud says `done`, so it agrees on every device, and one it couldn't read is to
- * do. Hide puts it away on this phone; it also leaves once every required step is done.
+ * do. Hide puts it away on this phone; it also leaves once every required step is done. [working] is the step whose button is
+ * running now (alerts turning on, then its steps read again): a spinner in place of its button, so the tap shows at once.
  */
 @Composable
-internal fun ReadyChecklist(ready: Ready, onStep: (String) -> Unit, onHide: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ReadyChecklist(ready: Ready, onStep: (String) -> Unit, onHide: () -> Unit, modifier: Modifier = Modifier, working: String? = null) {
   var optionalOpen by rememberSaveable { mutableStateOf(false) }
   val required = ready.required
   val optional = ready.shown.filter { it.optional }
@@ -70,7 +74,7 @@ internal fun ReadyChecklist(ready: Ready, onStep: (String) -> Unit, onHide: () -
     Text(Words.Ready.progress(ready.done.toString(), required.size.toString()), style = scaled(13, color = Theme.soft))
     Meter(if (required.isEmpty()) 0.0 else ready.done.toDouble() / required.size, Theme.amber)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
-      required.forEach { step -> ReadyRow(step, onStep) }
+      required.forEach { step -> ReadyRow(step, onStep, working == step.id) }
     }
     if (optional.isNotEmpty()) {
       Row(
@@ -80,7 +84,7 @@ internal fun ReadyChecklist(ready: Ready, onStep: (String) -> Unit, onHide: () -
         Text(Words.Ready.optional, style = scaled(13, color = Theme.soft), modifier = Modifier.weight(1f))
         Text(if (optionalOpen) Words.Record.hide else Words.Record.show, style = scaled(13, FontWeight.SemiBold, Theme.amberText))
       }
-      if (optionalOpen) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { optional.forEach { step -> ReadyRow(step, onStep) } }
+      if (optionalOpen) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { optional.forEach { step -> ReadyRow(step, onStep, working == step.id) } }
     }
     Text(Words.Ready.leaves, style = scaled(12, color = Theme.dim))
   }
@@ -88,11 +92,11 @@ internal fun ReadyChecklist(ready: Ready, onStep: (String) -> Unit, onHide: () -
 
 /** One step: a tick once tafs cloud says it's done, else its title, why and its button (an optional step's whole row is its button). */
 @Composable
-private fun ReadyRow(step: ReadyStep, onStep: (String) -> Unit) {
+private fun ReadyRow(step: ReadyStep, onStep: (String) -> Unit, working: Boolean = false) {
   val words = readyStepWords(step.id) ?: return
   Row(
     Modifier.fillMaxWidth().testTag(readyStepTag(step.id))
-      .then(if (!step.done && words.go == null) Modifier.heightIn(min = 40.dp).tapping { onStep(step.id) } else Modifier),
+      .then(if (!step.done && !working && words.go == null) Modifier.heightIn(min = 40.dp).tapping { onStep(step.id) } else Modifier),
     verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     Text(if (step.done) "✓" else "○", style = scaled(15, FontWeight.SemiBold, if (step.done) Theme.ok else Theme.dim))
@@ -100,7 +104,11 @@ private fun ReadyRow(step: ReadyStep, onStep: (String) -> Unit) {
       Text(words.title, style = scaled(15, if (step.done) FontWeight.Normal else FontWeight.SemiBold, if (step.done) Theme.soft else Theme.ink))
       if (!step.done) words.why?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     }
-    if (!step.done) words.go?.let {
+    if (!step.done && working) {
+      CircularProgressIndicator(
+        Modifier.padding(vertical = 10.dp).size(20.dp).testTag(readyWorkingTag(step.id)), color = Theme.amber, strokeWidth = 2.dp,
+      )
+    } else if (!step.done) words.go?.let {
       Text(it, style = scaled(14, FontWeight.SemiBold, Theme.amberText),
         modifier = Modifier.heightIn(min = 40.dp).tapping { onStep(step.id) }.padding(vertical = 8.dp).testTag(readyGoTag(step.id)))
     }

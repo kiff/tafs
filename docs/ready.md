@@ -10,6 +10,15 @@ the steps that aren't optional (tafs cloud's `left` is a hint); it's complete on
 every one is done (an empty list is never complete); and the checklist shows only while some counted step is drawn and
 not every one is done. `steps` that isn't a list shows no checklist.
 
+**When it's read again.** The tick is always tafs cloud's, read again, never ticked by the app itself:
+- **Android:** on each refresh; when Home is shown again after a step's own screen (the plan, an app, Coach, Needs you, Chrome,
+  the computer, the watch) while some step is still to do (`AppModel.reloadReady`); and once alerts turn on, from any screen
+  (`turnOnAlerts`).
+- **Android's Turn on, beside "Turn on alerts", with notifications already allowed:** no screen comes first, so the step shows
+  a spinner in place of its button while alerts turn on and the steps are read again, then "Alerts are on." (`alert.now_on`)
+  (`turnOnAlertsFromReady`).
+- **Windows and Linux:** each time Home is shown.
+
 | Step | Done when | Read from |
 |---|---|---|
 | `plan` | the account has a plan; a trial isn't one | KIFF `GET /v1/me/usage/credits`, `balance.kind` |
