@@ -19,7 +19,7 @@
   "work.duration.seconds": "{seconds} s",
   "work.its_runs": "Njegova izvršavanja",
   "work.not_read": "Njegov rad nije bilo moguće pročitati. {why}",
-  "work.not_sent_again": "Nije ponovo poslano. {why}",
+  "work.not_sent_again": "Nije ponovo poslato. {why}",
   "work.request.try_reply_now": "Isprobajte odgovor sada",
   "work.requests_need_you": {
     "one": "{count} zahtev čeka vas",
@@ -29,5 +29,5 @@
   "work.send_again": "Pošaljite ponovo",
   "work.sending_again": "Ponovo slanje…",
   "work.stop_run": "Zaustavite izvršavanje",
-  "work.stopped_part_way_before_finished": "Taf {taf} zaustavio se usred posla, pre nego šta je završio."
+  "work.stopped_part_way_before_finished": "Taf {taf} zaustavio se usred posla, pre nego što je završio."
 }

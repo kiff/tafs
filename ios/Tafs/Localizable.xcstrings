@@ -81215,7 +81215,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Još nema tafa kome bi se slali dokumenti. Prvo ga izradite, pa ga izaberite ovde."
+            "value": "Još nema tafa kome bi se slali dokumenti. Prvo ga napravite, pa ga izaberite ovde."
           }
         },
         "th": {
@@ -150624,7 +150624,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taf %1$@ se zaustavio: ovaj bi zadatak koštao više od svog ograničenja za jedan zadatak. Zatražite nešto uže ili netko ko upravlja tafom %1$@ može podići ograničenje."
+            "value": "Taf %1$@ se zaustavio: ovaj bi zadatak koštao više od svog ograničenja za jedan zadatak. Zatražite nešto uže ili neko ko upravlja tafom %1$@ može podići ograničenje."
           }
         },
         "th": {
@@ -152991,7 +152991,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje."
+            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovde."
           }
         },
         "th": {
@@ -153254,7 +153254,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, koraci koje njegov Card dozvoljava zaista se izvršavaju. Korak za koji bi vas prvo pitao ne izvršava se, već to piše ovdje."
+            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, koraci koje njegov Card dozvoljava zaista se izvršavaju. Korak za koji bi vas prvo pitao ne izvršava se, već to piše ovde."
           }
         },
         "th": {
@@ -153517,7 +153517,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pitajte ga šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje."
+            "value": "Pitajte ga šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovde."
           }
         },
         "th": {
@@ -153780,7 +153780,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izvoz nije ono šta šalje tafs cloud."
+            "value": "Izvoz nije ono što šalje tafs cloud."
           }
         },
         "th": {
@@ -154043,7 +154043,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taf %1$@ zaustavio se usred posla, nakon šta je ovo prošlo: %2$@."
+            "value": "Taf %1$@ zaustavio se usred posla, nakon što je ovo prošlo: %2$@."
           }
         },
         "th": {
@@ -154306,7 +154306,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taf %1$@ zaustavio se usred posla, nakon šta je ovo prošlo: %2$@."
+            "value": "Taf %1$@ zaustavio se usred posla, nakon što je ovo prošlo: %2$@."
           }
         },
         "th": {
@@ -156215,7 +156215,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite datoteku"
+            "value": "Izaberite datoteku"
           }
         },
         "th": {
@@ -156478,7 +156478,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite fotografije"
+            "value": "Izaberite fotografije"
           }
         },
         "th": {
@@ -166014,7 +166014,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poruka nije poslana. %1$@"
+            "value": "Poruka nije poslata. %1$@"
           }
         },
         "th": {
@@ -166277,7 +166277,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano"
+            "value": "Nije poslato"
           }
         },
         "th": {
@@ -166803,7 +166803,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: odobrili ste, učinjeno"
+            "value": "%1$@: odobrili ste, urađeno"
           }
         },
         "th": {
@@ -167066,7 +167066,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: odobreno, učinjeno"
+            "value": "%1$@: odobreno, urađeno"
           }
         },
         "th": {
@@ -167592,7 +167592,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: odbijeno, nije poslano"
+            "value": "%1$@: odbijeno, nije poslato"
           }
         },
         "th": {
@@ -167855,7 +167855,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: poslano, čeka aplikaciju"
+            "value": "%1$@: poslato, čeka aplikaciju"
           }
         },
         "th": {
@@ -172063,7 +172063,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije pročitano pre nego šta je rad završio."
+            "value": "Nije pročitano pre nego što je rad završio."
           }
         },
         "th": {
@@ -172326,7 +172326,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaustavili ste ga pre nego šta je to pročitao."
+            "value": "Zaustavili ste ga pre nego što je to pročitao."
           }
         },
         "th": {
@@ -216587,7 +216587,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odgovorili ste vlastitim rečima."
+            "value": "Odgovorili ste sopstvenim rečima."
           }
         },
         "th": {
@@ -220006,7 +220006,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je tražio da ovaj telefon potpiše nešto šta nije od ove kartice. Ništa nije potpisano."
+            "value": "Setup je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano."
           }
         },
         "th": {
@@ -220795,7 +220795,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor nije poslan. %1$@"
+            "value": "Vaš odgovor nije poslat. %1$@"
           }
         },
         "th": {
@@ -224214,7 +224214,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌚ Poslano s vašeg sata"
+            "value": "⌚ Poslato s vašeg sata"
           }
         },
         "th": {
@@ -225792,7 +225792,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Način rada Coach mora promeniti ovaj zahtev pre nego šta ga možete odobriti."
+            "value": "Način rada Coach mora promeniti ovaj zahtev pre nego što ga možete odobriti."
           }
         },
         "th": {
@@ -230000,7 +230000,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj zahtev ne odgovara onome šta traži pa se ne može odobriti. Zamolite Coacha da ga ponovo predloži."
+            "value": "Ovaj zahtev ne odgovara onome što traži pa se ne može odobriti. Zamolite Coacha da ga ponovo predloži."
           }
         },
         "th": {
@@ -232893,7 +232893,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recite šta treba promeniti ili pitajte kako ide. Način rada Coach kreće od onoga šta je napravio %1$@ i šta dopušta njegov Card."
+            "value": "Recite šta treba promeniti ili pitajte kako ide. Način rada Coach kreće od onoga što je napravio %1$@ i što dopušta njegov Card."
           }
         },
         "th": {
@@ -236049,7 +236049,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach je za ljude kojima ga KIFF dopušta, prema zadanim podešavanjima za administratore naloga."
+            "value": "Coach je za ljude kojima ga KIFF dopušta, prema podrazumevanim podešavanjima za administratore naloga."
           }
         },
         "th": {
@@ -237101,7 +237101,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nova verzija nije izrađena (%1$@): %2$@."
+            "value": "Nova verzija nije napravljena (%1$@): %2$@."
           }
         },
         "th": {
@@ -238942,7 +238942,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš vlastiti odgovor"
+            "value": "Vaš sopstveni odgovor"
           }
         },
         "th": {
@@ -241046,7 +241046,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Za učiniti"
+            "value": "Treba uraditi"
           }
         },
         "th": {
@@ -244728,7 +244728,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš vlastiti odgovor na: %1$@"
+            "value": "Vaš sopstveni odgovor na: %1$@"
           }
         },
         "th": {
@@ -248673,7 +248673,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verzija %1$@ je izrađena."
+            "value": "Verzija %1$@ je napravljena."
           }
         },
         "th": {
@@ -255248,7 +255248,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otvara se davaočeva vlastita stranica. Nijedan taf ne vidi vašu prijavu."
+            "value": "Otvara se davaočeva sopstvena stranica. Nijedan taf ne vidi vašu prijavu."
           }
         },
         "th": {
@@ -256300,7 +256300,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo se zaustavilo usred posla, pre nego šta je završilo."
+            "value": "Ovo se zaustavilo usred posla, pre nego što je završilo."
           }
         },
         "th": {
@@ -260245,7 +260245,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je odgovorio nešto šta ova aplikacija ne čita. Ažurirajte aplikaciju."
+            "value": "Setup je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju."
           }
         },
         "th": {
@@ -289320,7 +289320,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach može povezati aplikaciju koje nema ovdje, prema njenoj vlastitoj dokumentaciji."
+            "value": "Coach može povezati aplikaciju koje nema ovde, prema njenoj sopstvenoj dokumentaciji."
           }
         },
         "th": {
@@ -290898,7 +290898,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikacije se povezuju za taf. Prvo ga izradite, pa ovdje povežite njegove aplikacije."
+            "value": "Aplikacije se povezuju za taf. Prvo ga napravite, pa ovde povežite njegove aplikacije."
           }
         },
         "th": {
@@ -293528,7 +293528,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite njegove radnje"
+            "value": "Izaberite njegove radnje"
           }
         },
         "th": {
@@ -310310,7 +310310,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privremenu memoriju se briše nakon šta nalepite."
+            "value": "Privremena memorija se briše nakon što nalepite."
           }
         },
         "th": {
@@ -314255,7 +314255,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prvo izradite taf: aplikacija se povezuje da je taf koristi."
+            "value": "Prvo napravite taf: aplikacija se povezuje da je taf koristi."
           }
         },
         "th": {
@@ -315570,7 +315570,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nitko se nije prijavio. Pokušajte ponovo."
+            "value": "Niko se nije prijavio. Pokušajte ponovo."
           }
         },
         "th": {
@@ -316096,7 +316096,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponovo otvorite preglednik"
+            "value": "Ponovo otvorite pregledač"
           }
         },
         "th": {
@@ -322671,7 +322671,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj zahtev ne odgovara onome šta prikazuje pa se ne može odobriti."
+            "value": "Ovaj zahtev ne odgovara onome što prikazuje pa se ne može odobriti."
           }
         },
         "th": {
@@ -324512,7 +324512,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prikaz prijave nije se otvorio: nije bio na vlastitoj adresi veze."
+            "value": "Prikaz prijave nije se otvorio: nije bio na sopstvenoj adresi veze."
           }
         },
         "th": {
@@ -325564,7 +325564,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prijavljeno · odaberite njegove radnje"
+            "value": "Prijavljeno · izaberite njegove radnje"
           }
         },
         "th": {
@@ -347860,7 +347860,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "I vlastite reči tafa %1$@"
+            "value": "I sopstvene reči tafa %1$@"
           }
         },
         "th": {
@@ -348123,7 +348123,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kad je uključeno, taf %1$@ može odgovarati vlastitim rečima. One mogu u aplikaciju %2$@ vratiti ono šta je pročitao, uključujući podatke drugih ljudi."
+            "value": "Kad je uključeno, taf %1$@ može odgovarati sopstvenim rečima. One mogu u aplikaciju %2$@ vratiti ono što je pročitao, uključujući podatke drugih ljudi."
           }
         },
         "th": {
@@ -351016,7 +351016,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ključa nema ovdje. Upotrebite onaj koji ste kopirali kad ste ga izradili ili izradite novi ključ."
+            "value": "Ključa nema ovde. Upotrebite onaj koji ste kopirali kad ste ga napravili ili napravite novi ključ."
           }
         },
         "th": {
@@ -352331,7 +352331,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradite novi ključ za aplikaciju %1$@"
+            "value": "Napravite novi ključ za aplikaciju %1$@"
           }
         },
         "th": {
@@ -353451,7 +353451,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zahtevi se odbijaju dok ih ne otvorite. Ništa šta je već učinjeno ne poništava se."
+            "value": "Zahtevi se odbijaju dok ih ne otvorite. Ništa što je već urađeno ne poništava se."
           }
         },
         "th": {
@@ -354240,7 +354240,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Njegovi ključevi prestaju raditi, a aplikacija %1$@ više ne može predavati posao tafu %2$@. Zahtevi koji nisu počeli otkazuju se; onaj koji se izvodi završava. Ništa šta je već učinjeno ne poništava se."
+            "value": "Njegovi ključevi prestaju raditi, a aplikacija %1$@ više ne može predavati posao tafu %2$@. Zahtevi koji nisu počeli otkazuju se; onaj koji se izvodi završava. Ništa što je već urađeno ne poništava se."
           }
         },
         "th": {
@@ -355886,7 +355886,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odabrano: kopirajte tipkovnicom."
+            "value": "Izabrano: kopirajte tastaturom."
           }
         },
         "th": {
@@ -362470,7 +362470,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinite šta traži, unutar vašeg Carda."
+            "value": "Uradite ono što traži, unutar vašeg Carda."
           }
         },
         "th": {
@@ -362733,7 +362733,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poruka: %1$@ ide uz vaše reči, kao informacija. Taf %2$@ deluje prema onome šta kažete, unutar svog Carda, i ne odgovara im osim ako to ne zatražite."
+            "value": "Poruka: %1$@ ide uz vaše reči, kao informacija. Taf %2$@ deluje prema onome što kažete, unutar svog Carda, i ne odgovara im osim ako to ne zatražite."
           }
         },
         "th": {
@@ -362996,7 +362996,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poruka: %1$@ ide uz vaše reči, kao informacija. Deluje prema onome šta kažete, unutar svog Carda, i ne odgovara im osim ako to ne zatražite."
+            "value": "Poruka: %1$@ ide uz vaše reči, kao informacija. Deluje prema onome što kažete, unutar svog Carda, i ne odgovara im osim ako to ne zatražite."
           }
         },
         "th": {
@@ -363785,7 +363785,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinite"
+            "value": "Uradite"
           }
         },
         "th": {
@@ -364574,7 +364574,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vrata · okrenite za odabir, pritisnite za otvaranje"
+            "value": "Vrata · okrenite za izbor, pritisnite za otvaranje"
           }
         },
         "th": {
@@ -364837,7 +364837,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na vrata može pisati svatko. Samo ljudi koje uparite mogu tafu %1$@ davati posao, a ostalo odlučuje njegov Card."
+            "value": "Na vrata može pisati svako. Samo ljudi koje uparite mogu tafu %1$@ davati posao, a ostalo odlučuje njegov Card."
           }
         },
         "th": {
@@ -366152,7 +366152,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovdje nitko nije uparen"
+            "value": "Ovde niko nije uparen"
           }
         },
         "th": {
@@ -366415,7 +366415,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, pa nitko ovdje ne može davati posao tafu %2$@. Sve šta stigne kuca."
+            "value": "%1$@, pa niko ovde ne može davati posao tafu %2$@. Sve što stigne kuca."
           }
         },
         "th": {
@@ -368324,7 +368324,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa nije poslano. %1$@"
+            "value": "Ništa nije poslato. %1$@"
           }
         },
         "th": {
@@ -369376,7 +369376,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Upareno · Učinite ili zanemarite ovu poruku"
+            "value": "Upareno · Uradite ili zanemarite ovu poruku"
           }
         },
         "th": {
@@ -371353,7 +371353,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "To je puno poruka u nekoliko minuta. Pričekajte malo, pa pošaljite ponovo: ništa nije poslano."
+            "value": "To je puno poruka u nekoliko minuta. Sačekajte malo, pa pošaljite ponovo: ništa nije poslato."
           }
         },
         "th": {
@@ -371616,7 +371616,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pisanje: %1$@. Ništa nije učinjeno."
+            "value": "Pisanje: %1$@. Ništa nije urađeno."
           }
         },
         "th": {
@@ -371879,7 +371879,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: poruka o temi „%2$@“. Ništa nije učinjeno."
+            "value": "%1$@: poruka o temi „%2$@“. Ništa nije urađeno."
           }
         },
         "th": {
@@ -373194,7 +373194,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taf %1$@ još nema vrata. Netko ko njime upravlja može ih dodati."
+            "value": "Taf %1$@ još nema vrata. Neko ko njime upravlja može ih dodati."
           }
         },
         "th": {
@@ -373457,7 +373457,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovdje se više ne mogu dodati vrata."
+            "value": "Ovde se više ne mogu dodati vrata."
           }
         },
         "th": {
@@ -373720,7 +373720,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije dodano: nije potvrđeno."
+            "value": "Nije dodato: nije potvrđeno."
           }
         },
         "th": {
@@ -380032,7 +380032,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odgovori idu samo onome ko je pisao. Sve ostalo šta taf radi i dalje ide preko KIFF-a."
+            "value": "Odgovori idu samo onome ko je pisao. Sve ostalo što taf radi i dalje ide preko KIFF-a."
           }
         },
         "th": {
@@ -380821,7 +380821,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prvo povežite Slack bota za ovaj taf, u Podešavanja › Poveži aplikacije. Zatim ovdje dodajte njegov kanal."
+            "value": "Prvo povežite Slack bota za ovaj taf, u Podešavanja › Poveži aplikacije. Zatim ovde dodajte njegov kanal."
           }
         },
         "th": {
@@ -381084,7 +381084,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prvo povežite Slack bota za taf %1$@, u Poveži aplikacije. Zatim ovdje dodajte njegova vrata."
+            "value": "Prvo povežite Slack bota za taf %1$@, u Poveži aplikacije. Zatim ovde dodajte njegova vrata."
           }
         },
         "th": {
@@ -384766,7 +384766,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slack vrata nisu dodana. %1$@"
+            "value": "Slack vrata nisu dodata. %1$@"
           }
         },
         "th": {
@@ -387922,7 +387922,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prevucite gore ili dole da odaberete vrata. Dvaput dodirnite za otvaranje ili zatvaranje."
+            "value": "Prevucite gore ili dole da izaberete vrata. Dvaput dodirnite za otvaranje ili zatvaranje."
           }
         },
         "th": {
@@ -388974,7 +388974,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šta učiniti"
+            "value": "Šta uraditi"
           }
         },
         "th": {
@@ -389237,7 +389237,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šta treba učiniti?"
+            "value": "Šta treba uraditi?"
           }
         },
         "th": {
@@ -389763,7 +389763,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "WhatsApp vrata za sada se dodaju iz tafsa na iPhoneu; kad su dodana, prikazuju se ovdje."
+            "value": "WhatsApp vrata za sada se dodaju iz tafsa na iPhoneu; kad su dodata, prikazuju se ovde."
           }
         },
         "th": {
@@ -391867,7 +391867,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach dodiruje i tipka u ovoj aplikaciji dok vi gledate, samo za ovaj zahtev. Nikad ništa ne potvrđuje. Dodirnite aplikaciju da je pauzirate ili dodirnite Zaustavite da završite."
+            "value": "Coach dodiruje i kuca u ovoj aplikaciji dok vi gledate, samo za ovaj zahtev. Nikad ništa ne potvrđuje. Dodirnite aplikaciju da je pauzirate ili dodirnite Zaustavite da završite."
           }
         },
         "th": {
@@ -392130,7 +392130,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach dodiruje, tipka i pomiče sadržaj u ovoj aplikaciji dok vi gledate. Nikad ništa ne potvrđuje. Dodirnite aplikaciju da je pauzirate ili dodirnite Zaustavite da završite."
+            "value": "Coach dodiruje, kuca i pomera sadržaj u ovoj aplikaciji dok vi gledate. Nikad ništa ne potvrđuje. Dodirnite aplikaciju da je pauzirate ili dodirnite Zaustavite da završite."
           }
         },
         "th": {
@@ -394234,7 +394234,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa nije učinjeno 15 minuta pa se Coach zaustavio"
+            "value": "Ništa nije urađeno 15 minuta pa se Coach zaustavio"
           }
         },
         "th": {
@@ -397390,7 +397390,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pogledano nakon šta je stiglo: %1$@"
+            "value": "Pogledano nakon što je stiglo: %1$@"
           }
         },
         "th": {
@@ -398179,7 +398179,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nijedan korak nije učinjen."
+            "value": "Nijedan korak nije urađen."
           }
         },
         "th": {
@@ -398442,7 +398442,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa nije učinjeno."
+            "value": "Ništa nije urađeno."
           }
         },
         "th": {
@@ -399231,7 +399231,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tamo nema ničega šta Coach može upotrebiti"
+            "value": "Tamo nema ničega što Coach može upotrebiti"
           }
         },
         "th": {
@@ -399757,7 +399757,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomaknuto: %1$@"
+            "value": "Pomereno: %1$@"
           }
         },
         "th": {
@@ -401598,7 +401598,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utipkano"
+            "value": "Ukucano"
           }
         },
         "th": {
@@ -401861,7 +401861,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utipkano u: %1$@"
+            "value": "Ukucano u: %1$@"
           }
         },
         "th": {
@@ -404228,7 +404228,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "U međuvremenu se promenilo. Ono šta se sada prikazuje stvarno je stanje."
+            "value": "U međuvremenu se promenilo. Ono što se sada prikazuje stvarno je stanje."
           }
         },
         "th": {
@@ -407910,7 +407910,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na vašoj strani nema se šta učiniti; radimo na tome."
+            "value": "Sa vaše strane nema šta da se uradi; radimo na tome."
           }
         },
         "th": {
@@ -408436,7 +408436,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj zahtev ne odgovara onome šta traži. Ništa nije odobreno."
+            "value": "Ovaj zahtev ne odgovara onome što traži. Ništa nije odobreno."
           }
         },
         "th": {
@@ -408699,7 +408699,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova je poruka već poslana s drugim tekstom. Pošaljite je ponovo kao novu poruku."
+            "value": "Ova je poruka već poslata s drugim tekstom. Pošaljite je ponovo kao novu poruku."
           }
         },
         "th": {
@@ -418761,7 +418761,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Još ništa. Kad taf u izvršavanju napravi izveštaj, tablicu ili dokument, čuva se ovdje 30 dana da ga svi na ovom nalogu mogu otvoriti, sačuvati ili podeliti."
+            "value": "Još ništa. Kad taf u izvršavanju napravi izveštaj, tabelu ili dokument, čuva se ovde 30 dana da ga svi na ovom nalogu mogu otvoriti, sačuvati ili podeliti."
           }
         },
         "th": {
@@ -421196,7 +421196,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svaka se datoteka čuva 30 dana od svog izvršavanja, a zatim sama nestaje. Sve ove datoteke vide svi na ovom nalogu. Vaši vlastiti privici razgovora ostaju uz njihove poruke."
+            "value": "Svaka se datoteka čuva 30 dana od svog izvršavanja, a zatim sama nestaje. Sve ove datoteke vide svi na ovom nalogu. Vaši sopstveni privici razgovora ostaju uz njihove poruke."
           }
         },
         "th": {
@@ -421722,7 +421722,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradio"
+            "value": "Napravio"
           }
         },
         "th": {
@@ -422248,7 +422248,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite datoteku da je vidite ovdje."
+            "value": "Izaberite datoteku da je vidite ovde."
           }
         },
         "th": {
@@ -426524,7 +426524,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blokiranje zaustavlja vaše tafove dok ne nastavite. Već poslan poziv još može stići."
+            "value": "Blokiranje zaustavlja vaše tafove dok ne nastavite. Već poslat poziv još može stići."
           }
         },
         "th": {
@@ -426787,7 +426787,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blokiranje ga zaustavlja dok ne nastavite. Već poslan poziv još može stići."
+            "value": "Blokiranje ga zaustavlja dok ne nastavite. Već poslat poziv još može stići."
           }
         },
         "th": {
@@ -427050,7 +427050,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blokiranje zaustavlja %1$@ dok ne nastavite. Već poslan poziv još može stići."
+            "value": "Blokiranje zaustavlja %1$@ dok ne nastavite. Već poslat poziv još može stići."
           }
         },
         "th": {
@@ -434024,7 +434024,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite taf."
+            "value": "Izaberite taf."
           }
         },
         "th": {
@@ -435602,7 +435602,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovdje se prikazuju tafovi podeljeni s vama."
+            "value": "Ovde se prikazuju tafovi podeljeni s vama."
           }
         },
         "th": {
@@ -444018,7 +444018,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovdje se prikazuju tafovi podeljeni s vama."
+            "value": "Ovde se prikazuju tafovi podeljeni s vama."
           }
         },
         "th": {
@@ -450135,7 +450135,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danas učinjeno: %1$@"
+            "value": "Danas urađeno: %1$@"
           }
         },
         "th": {
@@ -451713,7 +451713,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podsjetnik nije uklonjen: %1$@"
+            "value": "Podsetnik nije uklonjen: %1$@"
           }
         },
         "th": {
@@ -454411,7 +454411,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veza osluškuje, ali je brojčanik još nije zabilježio. Odobrite ponovo da je zabilježite."
+            "value": "Veza osluškuje, ali je brojčanik još nije zabeležio. Odobrite ponovo da je zabeležite."
           }
         },
         "th": {
@@ -458356,7 +458356,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pretplata je napravljena, ali je brojčanik još nije zabilježio. Pokušajte ponovo."
+            "value": "Pretplata je napravljena, ali je brojčanik još nije zabeležio. Pokušajte ponovo."
           }
         },
         "th": {
@@ -473483,7 +473483,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova promena nije ono šta je ponuđeno."
+            "value": "Ova promena nije ono što je ponuđeno."
           }
         },
         "th": {
@@ -476902,7 +476902,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponovo odobrite u pregledniku"
+            "value": "Ponovo odobrite u pregledaču"
           }
         },
         "th": {
@@ -482756,7 +482756,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovdje i na vašem zaključanom ekranu."
+            "value": "Kad taf traži nešto izvan svog Carda, to se pojavi ovde i na vašem zaključanom ekranu."
           }
         },
         "th": {
@@ -483282,7 +483282,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Isteklo. Nitko nije odgovorio na vreme pa je KIFF to odbio i ništa nije poslano."
+            "value": "Isteklo. Niko nije odgovorio na vreme pa je KIFF to odbio i ništa nije poslato."
           }
         },
         "th": {
@@ -485549,7 +485549,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ kucanja na njegovim vratima. Ništa nije učinjeno."
+            "value": "%1$@ kucanja na njegovim vratima. Ništa nije urađeno."
           }
         }
       }
@@ -485763,7 +485763,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netko je pokucao na njegova vrata. Ništa nije učinjeno."
+            "value": "Neko je pokucao na njegova vrata. Ništa nije urađeno."
           }
         },
         "tk": {
@@ -486008,7 +486008,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ kucanja na njegovim vratima. Ništa nije učinjeno."
+            "value": "%1$@ kucanja na njegovim vratima. Ništa nije urađeno."
           }
         },
         "th": {
@@ -491376,7 +491376,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premašuje ukupni iznos Carda, na primer dnevni. Netko ko upravlja Cardovima može mu dati dodatni prostor ili ga možete odbiti."
+            "value": "Premašuje ukupni iznos Carda, na primer dnevni. Neko ko upravlja Cardovima može mu dati dodatni prostor ili ga možete odbiti."
           }
         },
         "th": {
@@ -494269,7 +494269,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaša uloga na ovom nalogu ne odgovara na zadržane pozive. Odgovara netko ko na njemu odobrava."
+            "value": "Vaša uloga na ovom nalogu ne odgovara na zadržane pozive. Odgovara neko ko na njemu odobrava."
           }
         },
         "th": {
@@ -494532,7 +494532,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vi ste to tražili pa to odobrava netko drugi na nalogu. I dalje to možete odbiti."
+            "value": "Vi ste to tražili pa to odobrava neko drugi na nalogu. I dalje to možete odbiti."
           }
         },
         "th": {
@@ -495584,7 +495584,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodatni prostor je prošao. Ovaj je poziv ponovo zadržan zbog vlastitog ograničenja: %1$@. Odobrite ga jednom da ode ili ga odbijte."
+            "value": "Dodatni prostor je prošao. Ovaj je poziv ponovo zadržan zbog sopstvenog ograničenja: %1$@. Odobrite ga jednom da ode ili ga odbijte."
           }
         },
         "th": {
@@ -496373,7 +496373,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na ovo odgovara netko ko odobrava na ovom nalogu. Njegov se odgovor prikazuje ovdje."
+            "value": "Na ovo odgovara neko ko odobrava na ovom nalogu. Njegov se odgovor prikazuje ovde."
           }
         },
         "th": {
@@ -498477,7 +498477,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čekanje vašeg preglednika…"
+            "value": "Čekanje vašeg pregledača…"
           }
         },
         "th": {
@@ -499792,7 +499792,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podesite Windows Hello (dovoljan je PIN) da biste odgovarali ovdje ili odgovorite na telefonu."
+            "value": "Podesite Windows Hello (dovoljan je PIN) da biste odgovarali ovde ili odgovorite na telefonu."
           }
         },
         "th": {
@@ -508208,7 +508208,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj %1$@ je dodan."
+            "value": "Ovaj %1$@ je dodat."
           }
         },
         "th": {
@@ -509523,7 +509523,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj %1$@ nije dodan: %2$@. Prikažite novi kôd i pokušajte ponovo."
+            "value": "Ovaj %1$@ nije dodat: %2$@. Prikažite novi kôd i pokušajte ponovo."
           }
         },
         "th": {
@@ -510049,7 +510049,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj Mac nije mogao sačuvati svoju prijavu u Privjesak ključeva (greška %1$@) pa nije dodan. Prikažite novi kôd i pokušajte ponovo."
+            "value": "Ovaj Mac nije mogao sačuvati svoju prijavu u Privjesak ključeva (greška %1$@) pa nije dodat. Prikažite novi kôd i pokušajte ponovo."
           }
         },
         "th": {
@@ -510312,7 +510312,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovo računar nije moglo sačuvati svoju prijavu pa nije dodano: treba mu pokrenut i otključan spremnik ključeva, kao šta su GNOME Keyring, KWallet ili KeePassXC. Podesite ga ili ga otključajte, zatim prikažite novi kôd i pokušajte ponovo."
+            "value": "Ovaj računar nije mogao da sačuva svoju prijavu pa nije dodat: treba mu pokrenuto i otključano skladište ključeva, kao što su GNOME Keyring, KWallet ili KeePassXC. Podesite ga ili ga otključajte, zatim prikažite novi kôd i pokušajte ponovo."
           }
         },
         "th": {
@@ -511101,7 +511101,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradite pristupni ključ"
+            "value": "Napravite pristupni ključ"
           }
         },
         "th": {
@@ -511627,7 +511627,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradite pristupni ključ za ovaj %1$@"
+            "value": "Napravite pristupni ključ za ovaj %1$@"
           }
         },
         "th": {
@@ -516955,7 +516955,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradite"
+            "value": "Napravite"
           }
         },
         "th": {
@@ -517218,7 +517218,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izradite grupu: %1$@"
+            "value": "Napravite grupu: %1$@"
           }
         },
         "th": {
@@ -518007,7 +518007,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Njeni ljudi gube tafove koje su koristili preko nje, osim ako im te tafove ne daje druga grupa ili vlastito deljenje. Njihovi razgovori ostaju njihovi."
+            "value": "Njeni ljudi gube tafove koje su koristili preko nje, osim ako im te tafove ne daje druga grupa ili sopstveno deljenje. Njihovi razgovori ostaju njihovi."
           }
         },
         "th": {
@@ -519322,7 +519322,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svi s naloga su ovdje. Pozovite ljude s KIFF nadzorne ploče."
+            "value": "Svi s naloga su ovde. Pozovite ljude s KIFF nadzorne ploče."
           }
         },
         "th": {
@@ -525634,7 +525634,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svaka osoba ima vlastite razgovore i beleške. Nitko drugi ih ne vidi u aplikaciji."
+            "value": "Svaka osoba ima sopstvene razgovore i beleške. Niko drugi ih ne vidi u aplikaciji."
           }
         },
         "th": {
@@ -529053,7 +529053,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "netko s ulogom %1$@"
+            "value": "neko s ulogom %1$@"
           }
         },
         "th": {
@@ -530105,7 +530105,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite nekoga s naloga."
+            "value": "Izaberite nekoga s naloga."
           }
         },
         "th": {
@@ -551145,7 +551145,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš sažetak u zadano vreme."
+            "value": "Vaš sažetak u podrazumevano vreme."
           }
         },
         "th": {
@@ -552197,7 +552197,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono šta ne može čekati vaš sledeći sažetak, sa zvukom."
+            "value": "Ono što ne može čekati vaš sledeći sažetak, sa zvukom."
           }
         },
         "th": {
@@ -557983,7 +557983,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova je potvrda promenjena nakon šta ju je KIFF potpisao ili je nije potpisao KIFF. Ne oslanjajte se na ovaj red."
+            "value": "Ova je potvrda promenjena nakon što ju je KIFF potpisao ili je nije potpisao KIFF. Ne oslanjajte se na ovaj red."
           }
         },
         "th": {
@@ -568766,7 +568766,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinjeno unutar Carda"
+            "value": "Urađeno unutar Carda"
           }
         },
         "th": {
@@ -569555,7 +569555,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije učinjeno"
+            "value": "Nije urađeno"
           }
         },
         "th": {
@@ -571396,7 +571396,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano. Njegov Card to je odbio."
+            "value": "Nije poslato. Njegov Card to je odbio."
           }
         },
         "th": {
@@ -571659,7 +571659,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinjeno."
+            "value": "Urađeno."
           }
         },
         "th": {
@@ -571922,7 +571922,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinjeno. Premešteno: %1$@."
+            "value": "Urađeno. Premešteno: %1$@."
           }
         },
         "th": {
@@ -572185,7 +572185,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano. Odbio: %1$@."
+            "value": "Nije poslato. Odbio: %1$@."
           }
         },
         "th": {
@@ -575604,7 +575604,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, i poslano, ali odgovor aplikacije je izgubljen: proverite vlastite zapise aplikacije"
+            "value": "%1$@, i poslato, ali odgovor aplikacije je izgubljen: proverite sopstvene zapise aplikacije"
           }
         },
         "th": {
@@ -575867,7 +575867,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "netko drugi"
+            "value": "neko drugi"
           }
         },
         "th": {
@@ -577445,7 +577445,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobrili ste, zatim učinjeno"
+            "value": "Odobrili ste, zatim urađeno"
           }
         },
         "th": {
@@ -577971,7 +577971,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veza je to odbila pre slanja. Ništa nije poslano."
+            "value": "Veza je to odbila pre slanja. Ništa nije poslato."
           }
         },
         "th": {
@@ -580075,7 +580075,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "unutar njegova Carda"
+            "value": "unutar njegovog Carda"
           }
         },
         "th": {
@@ -583231,7 +583231,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Učinjeno, unutar njegova Carda"
+            "value": "Urađeno, unutar njegovog Carda"
           }
         },
         "th": {
@@ -585861,7 +585861,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Putem: %1$@: ništa nije učinjeno"
+            "value": "Putem: %1$@: ništa nije urađeno"
           }
         },
         "th": {
@@ -586387,7 +586387,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije upareno pa ništa nije učinjeno"
+            "value": "Nije upareno pa ništa nije urađeno"
           }
         },
         "th": {
@@ -587965,7 +587965,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netko"
+            "value": "Neko"
           }
         },
         "th": {
@@ -588491,7 +588491,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nitko nije odgovorio na vreme"
+            "value": "Niko nije odgovorio na vreme"
           }
         },
         "th": {
@@ -593887,7 +593887,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sve šta su vaši tafovi učinili, šta im je odbijeno ili šta su pitali vas. Najnovije prvo."
+            "value": "Sve što su vaši tafovi uradili, što im je odbijeno ili što su pitali vas. Najnovije prvo."
           }
         },
         "th": {
@@ -594413,7 +594413,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, ali nije zabilježeno je li to aplikacija učinila: proverite vlastite zapise aplikacije"
+            "value": "%1$@, ali nije zabeleženo da li je to aplikacija uradila: proverite sopstvene zapise aplikacije"
           }
         },
         "th": {
@@ -594676,7 +594676,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano"
+            "value": "Nije poslato"
           }
         },
         "th": {
@@ -594939,7 +594939,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano · %1$@"
+            "value": "Nije poslato · %1$@"
           }
         },
         "th": {
@@ -595728,7 +595728,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovdje nema ničega."
+            "value": "Ovde nema ničega."
           }
         },
         "th": {
@@ -595991,7 +595991,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ništa nije poslano"
+            "value": "ništa nije poslato"
           }
         },
         "th": {
@@ -597138,7 +597138,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ čitanja podataka, unutar njegova Carda"
+            "value": "%1$@ čitanja podataka, unutar njegovog Carda"
           }
         }
       }
@@ -597352,7 +597352,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ čitanje podataka, unutar njegova Carda"
+            "value": "%1$@ čitanje podataka, unutar njegovog Carda"
           }
         },
         "tk": {
@@ -597597,7 +597597,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ čitanja podataka, unutar njegova Carda"
+            "value": "%1$@ čitanja podataka, unutar njegovog Carda"
           }
         },
         "th": {
@@ -601319,7 +601319,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "učinjeno"
+            "value": "urađeno"
           }
         },
         "th": {
@@ -601582,7 +601582,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "poslano, još nema odgovora"
+            "value": "poslato, još nema odgovora"
           }
         },
         "th": {
@@ -601845,7 +601845,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "nije učinjeno"
+            "value": "nije urađeno"
           }
         },
         "th": {
@@ -602108,7 +602108,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "još ništa nije poslano"
+            "value": "još ništa nije poslato"
           }
         },
         "th": {
@@ -604280,7 +604280,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, i poslano: čeka odgovor aplikacije"
+            "value": "%1$@, i poslato: čeka odgovor aplikacije"
           }
         },
         "th": {
@@ -606384,7 +606384,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ je to odbila. Ništa nije učinjeno, ali se i dalje naloga u današnji ukupni iznos."
+            "value": "%1$@ je to odbila. Ništa nije urađeno, ali se i dalje računa u današnji ukupni iznos."
           }
         },
         "th": {
@@ -607173,7 +607173,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ je to odbila. Novac nije premešten, ali se i dalje naloga u današnji ukupni iznos."
+            "value": "%1$@ je to odbila. Novac nije premešten, ali se i dalje računa u današnji ukupni iznos."
           }
         },
         "th": {
@@ -607436,7 +607436,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ je to odbila. Ništa nije učinjeno i ne naloga se u današnja ograničenja"
+            "value": "%1$@ je to odbila. Ništa nije urađeno i ne računa se u današnja ograničenja"
           }
         },
         "th": {
@@ -607699,7 +607699,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ je to odbila. Ništa nije učinjeno i ne naloga se u današnja ograničenja%2$@"
+            "value": "%1$@ je to odbila. Ništa nije urađeno i ne računa se u današnja ograničenja%2$@"
           }
         },
         "th": {
@@ -609540,7 +609540,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaša prijava nije poslana. %1$@"
+            "value": "Vaša prijava nije poslata. %1$@"
           }
         },
         "th": {
@@ -609803,7 +609803,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano: %1$@"
+            "value": "Nije poslato: %1$@"
           }
         },
         "th": {
@@ -612170,7 +612170,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hvala. Netko iz KIFF-a pročitat će vašu prijavu."
+            "value": "Hvala. Neko iz KIFF-a pročitaće vašu prijavu."
           }
         },
         "th": {
@@ -627560,7 +627560,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslati novu pošiljku za porudžbinu #5098 pre nego šta se u 12:00 zatvori rok za reklamaciju kod prevoznika?"
+            "value": "Poslati novu pošiljku za porudžbinu #5098 pre nego što se u 12:00 zatvori rok za reklamaciju kod prevoznika?"
           }
         },
         "th": {
@@ -647879,7 +647879,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zakazano za četvrtak, potvrda još nije poslana"
+            "value": "Zakazano za četvrtak, potvrda još nije poslata"
           }
         },
         "th": {
@@ -651298,7 +651298,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano praćenje: Studio Kaya."
+            "value": "Poslato praćenje: Studio Kaya."
           }
         },
         "th": {
@@ -655506,7 +655506,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obavestite kupce kad pošiljka kasni, pre nego šta pitaju. Ponovna slanja čekaju vas. Nikad ne menjajte adresu dostave na temelju e-pošte."
+            "value": "Obavestite kupce kad pošiljka kasni, pre nego što pitaju. Ponovna slanja čekaju vas. Nikad ne menjajte adresu dostave na osnovu e-pošte."
           }
         },
         "th": {
@@ -656032,7 +656032,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pričekajte još jedan dan"
+            "value": "Sačekajte još jedan dan"
           }
         },
         "th": {
@@ -658662,7 +658662,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "U skladištu od ponedjeljka"
+            "value": "U skladištu od ponedeljka"
           }
         },
         "th": {
@@ -663396,7 +663396,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Više me nema ovdje."
+            "value": "Više me nema ovde."
           }
         },
         "th": {
@@ -664711,7 +664711,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danas još ništa nije učinjeno."
+            "value": "Danas još ništa nije urađeno."
           }
         },
         "th": {
@@ -675036,7 +675036,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite vremensku zonu…"
+            "value": "Izaberite vremensku zonu…"
           }
         },
         "th": {
@@ -682926,7 +682926,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prikazuje li vaše računar %1$@?"
+            "value": "Prikazuje li vaš računar %1$@?"
           }
         },
         "th": {
@@ -683715,7 +683715,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF je upario uređaj %1$@ s kôdom %2$@, a ne %3$@ kako je provereno. Ako to nije vaše računar, odjavite ga ovdje."
+            "value": "KIFF je upario uređaj %1$@ s kôdom %2$@, a ne %3$@ kako je provereno. Ako to nije vaš računar, odjavite ga ovde."
           }
         },
         "th": {
@@ -686608,7 +686608,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taj QR kôd nije računar koje traži uparivanje."
+            "value": "Taj QR kôd nije računar koji traži uparivanje."
           }
         },
         "th": {
@@ -688975,7 +688975,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pristupni ključ ovog telefona je dodan."
+            "value": "Pristupni ključ ovog telefona je dodat."
           }
         },
         "th": {
@@ -689764,7 +689764,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj telefon nije mogao izraditi pristupni ključ. %1$@"
+            "value": "Ovaj telefon nije mogao napraviti pristupni ključ. %1$@"
           }
         },
         "th": {
@@ -690027,7 +690027,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pristupni je ključ izrađen na ovom telefonu, ali nije dodan vašem nalogu. Možete ga ukloniti iz sačuvanih lozinki i pristupnih ključeva ovog telefona."
+            "value": "Pristupni je ključ napravljen na ovom telefonu, ali nije dodat vašem nalogu. Možete ga ukloniti iz sačuvanih lozinki i pristupnih ključeva ovog telefona."
           }
         },
         "th": {
@@ -700810,7 +700810,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pročitajte odabir obaveštenja"
+            "value": "Pročitajte izbor obaveštenja"
           }
         },
         "th": {
@@ -708573,7 +708573,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj uređaj (%1$@) prvo se odjavljuje iz KIFF-a, a zatim se ponovo prijavljujete u pregledniku."
+            "value": "Ovaj uređaj (%1$@) prvo se odjavljuje iz KIFF-a, a zatim se ponovo prijavljujete u pregledaču."
           }
         },
         "th": {
@@ -709625,7 +709625,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kad je uključeno, možete se prijaviti kodom poslanim na vašu e-poštu umesto preko Apple, Google ili GitHub. Isključeno je dok ga ne uključite, a za uključivanje je potrebna nedavna prijava."
+            "value": "Kad je uključeno, možete se prijaviti kodom poslatim na vašu e-poštu umesto preko Apple, Google ili GitHub. Isključeno je dok ga ne uključite, a za uključivanje je potrebna nedavna prijava."
           }
         },
         "th": {
@@ -709888,7 +709888,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prijava kodom poslanim e-poštom"
+            "value": "Prijava kodom poslatim e-poštom"
           }
         },
         "th": {
@@ -715937,7 +715937,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rokovi zadržavanja, Aktivnost, Zapisnik i ono šta vaši tafovi pišu koriste ovu vremensku zonu."
+            "value": "Rokovi zadržavanja, Aktivnost, Zapisnik i ono što vaši tafovi pišu koriste ovu vremensku zonu."
           }
         },
         "th": {
@@ -716200,7 +716200,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rokovi zadržavanja, Aktivnost, Zapisnik i ono šta vaši tafovi pišu koristili bi vremensku zonu ovog uređaja (%1$@). Vaš nalog sada koristi %2$@."
+            "value": "Rokovi zadržavanja, Aktivnost, Zapisnik i ono što vaši tafovi pišu koristili bi vremensku zonu ovog uređaja (%1$@). Vaš nalog sada koristi %2$@."
           }
         },
         "th": {
@@ -720671,7 +720671,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite radnje"
+            "value": "Izaberite radnje"
           }
         },
         "th": {
@@ -722249,7 +722249,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podsjetnici koje je sam podesio"
+            "value": "Podsetnici koje je sam podesio"
           }
         },
         "th": {
@@ -726983,7 +726983,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije poslano"
+            "value": "Nije poslato"
           }
         },
         "th": {
@@ -734347,7 +734347,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proverite prikazuje li KIFF isti kôd pre nego šta odobrite."
+            "value": "Proverite prikazuje li KIFF isti kôd pre nego što odobrite."
           }
         },
         "th": {
@@ -737503,7 +737503,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši tafovi deluju pod KIFF Cardovima. Odobrite ovaj uređaj (%1$@) u KIFF-u i Cardovi koje ste izdali pojavit će se ovdje."
+            "value": "Vaši tafovi deluju pod KIFF Cardovima. Odobrite ovaj uređaj (%1$@) u KIFF-u i Cardovi koje ste izdali pojaviće se ovde."
           }
         },
         "th": {
@@ -738818,7 +738818,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ili otvorite ovu vezu u drugom pregledniku:"
+            "value": "Ili otvorite ovu vezu u drugom pregledaču:"
           }
         },
         "th": {
@@ -739081,7 +739081,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pitat će prikazuje li ovaj uređaj (%1$@) kôd %2$@."
+            "value": "Pitaće prikazuje li ovaj uređaj (%1$@) kôd %2$@."
           }
         },
         "th": {
@@ -740659,7 +740659,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kôd je istekao pre nego šta je odobren u pregledniku. Pokušajte ponovo."
+            "value": "Kôd je istekao pre nego što je odobren u pregledaču. Pokušajte ponovo."
           }
         },
         "th": {
@@ -742237,7 +742237,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije odobreno u pregledniku."
+            "value": "Nije odobreno u pregledaču."
           }
         },
         "th": {
@@ -744078,7 +744078,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čekanje vašeg preglednika… Proverite prikazuje li %1$@ i odobrite samo ako imate ovaj uređaj (%2$@) u rukama."
+            "value": "Čekanje vašeg pregledača… Proverite prikazuje li %1$@ i odobrite samo ako imate ovaj uređaj (%2$@) u rukama."
           }
         },
         "th": {
@@ -745393,7 +745393,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "čeka vas, upravo ovdje."
+            "value": "čeka vas, upravo ovde."
           }
         },
         "th": {
@@ -771303,7 +771303,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Njegovo se izveštaj prikazuje ovdje kad izvršavanje završi."
+            "value": "Njegov izveštaj se prikazuje ovde kad izvršavanje završi."
           }
         },
         "th": {
@@ -772355,7 +772355,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nijedna nova radnja ne prolazi. Sve šta je već učinjeno ostaje učinjeno."
+            "value": "Nijedna nova radnja ne prolazi. Sve što je već urađeno ostaje urađeno."
           }
         },
         "th": {
@@ -778667,7 +778667,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prvo isprobajte verziju, pod njenim vlastitim Cardom. Verzija u radu i dalje radi. Instaliranje jedne pušta je u rad."
+            "value": "Prvo isprobajte verziju, pod njenim sopstvenim Cardom. Verzija u radu i dalje radi. Instaliranje jedne pušta je u rad."
           }
         },
         "th": {
@@ -784258,7 +784258,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite plan"
+            "value": "Izaberite plan"
           }
         },
         "th": {
@@ -786099,7 +786099,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kredite prošlog razdoblja nije bilo moguće pročitati. Odaberite ga ponovo da pokušate opet."
+            "value": "Kredite prošlog perioda nije bilo moguće pročitati. Izaberite ga ponovo da pokušate opet."
           }
         },
         "th": {
@@ -790570,7 +790570,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaši tafovi mogu nastaviti. Krediti ovog razdoblja od tada nisu mogli biti pročitani."
+            "value": "Vaši tafovi mogu nastaviti. Krediti ovog perioda od tada nisu mogli biti pročitani."
           }
         },
         "th": {
@@ -796619,7 +796619,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ / %2$@. Obnavlja se na kraju svakog razdoblja (%2$@) dok se ne otkaže. Otkažite bilo kada u pretplatama Google Playa, najmanje dan pre obnove."
+            "value": "%1$@ / %2$@. Obnavlja se na kraju svakog perioda (%2$@) dok se ne otkaže. Otkažite bilo kada u pretplatama Google Playa, najmanje dan pre obnove."
           }
         },
         "th": {
@@ -796882,7 +796882,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Besplatno: %1$@, zatim %2$@ / %3$@. Obnavlja se na kraju svakog razdoblja (%3$@) dok se ne otkaže. Otkažite bilo kada u pretplatama Google Playa, najmanje dan pre obnove."
+            "value": "Besplatno: %1$@, zatim %2$@ / %3$@. Obnavlja se na kraju svakog perioda (%3$@) dok se ne otkaže. Otkažite bilo kada u pretplatama Google Playa, najmanje dan pre obnove."
           }
         },
         "th": {
@@ -803856,7 +803856,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach je tražio instalaciju verzije tafa kog nema ovdje."
+            "value": "Coach je tražio instalaciju verzije tafa kog nema ovde."
           }
         },
         "th": {
@@ -804645,7 +804645,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zasad jedna verzija. Kad je poboljšate, svaka se promena čuva ovdje."
+            "value": "Zasad jedna verzija. Kad je poboljšate, svaka se promena čuva ovde."
           }
         },
         "th": {
@@ -806486,7 +806486,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nastavlja raditi kakav jeste. Ono šta ova verzija radi je stvarno, pod njenim vlastitim Cardom."
+            "value": "%1$@ nastavlja raditi kakav jeste. Ono što ova verzija radi je stvarno, pod njenim sopstvenim Cardom."
           }
         },
         "th": {
@@ -811483,7 +811483,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nije pokrenuo probu: izdao je ove Cardove kao vlastite Cardove tafa. Proverite njegovu karticu Card ili instalirajte verziju koju ste imali."
+            "value": "KIFF nije pokrenuo probu: izdao je ove Cardove kao sopstvene Cardove tafa. Proverite njegovu karticu Card ili instalirajte verziju koju ste imali."
           }
         },
         "th": {
@@ -813587,7 +813587,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono šta se traži da odobrite promenilo se otkako je prikazano. Pročitajte ponovo, pa odobrite."
+            "value": "Ono što se traži da odobrite promenilo se otkako je prikazano. Pročitajte ponovo, pa odobrite."
           }
         },
         "th": {
@@ -818584,7 +818584,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono šta se traži da odobrite promenilo se otkako je prikazano. Pročitajte ponovo, pa počnite."
+            "value": "Ono što se traži da odobrite promenilo se otkako je prikazano. Pročitajte ponovo, pa počnite."
           }
         },
         "th": {
@@ -820425,7 +820425,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Isprobajte verziju %1$@ tafa %2$@, s njenim vlastitim Cardom"
+            "value": "Isprobajte verziju %1$@ tafa %2$@, s njenim sopstvenim Cardom"
           }
         },
         "th": {
@@ -824574,7 +824574,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prvo isprobajte verziju, pod njenim vlastitim Cardom. Verzija u radu i dalje radi."
+            "value": "Prvo isprobajte verziju, pod njenim sopstvenim Cardom. Verzija u radu i dalje radi."
           }
         },
         "th": {
@@ -826678,7 +826678,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Radnje verzije %1$@ su stvarne, pod njenim vlastitim Cardom."
+            "value": "Radnje verzije %1$@ su stvarne, pod njenim sopstvenim Cardom."
           }
         },
         "th": {
@@ -835493,7 +835493,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glasovni pozivi dolaze uz plan. Odaberite ga da biste razgovarali sa svojim tafovima."
+            "value": "Glasovni pozivi dolaze uz plan. Izaberite ga da biste razgovarali sa svojim tafovima."
           }
         },
         "th": {
@@ -838386,7 +838386,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj telefon ne može prepoznavati jezik (%1$@) na samom telefonu pa mikrofon ovdje ne radi. Umesto toga možete tipkati."
+            "value": "Ovaj telefon ne može prepoznavati jezik (%1$@) na samom telefonu pa mikrofon ovde ne radi. Umesto toga možete kucati."
           }
         },
         "th": {
@@ -839438,7 +839438,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diktiranje još nije uključeno na ovom uređaju (%1$@). Dodajte tipkovnicu s uključenim diktiranjem u Podešavanja › Uopšteno › Tipkovnica › Tipkovnice, pričekajte da se preuzme njen jezik, pa pokušajte ponovo."
+            "value": "Diktiranje još nije uključeno na ovom uređaju (%1$@). Dodajte tastaturu s uključenim diktiranjem u Podešavanja › Uopšteno › Tastatura › Tastature, sačekajte da se preuzme njen jezik, pa pokušajte ponovo."
           }
         },
         "th": {
@@ -839701,7 +839701,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diktiranje još nije uključeno na ovom Macu. Uključite ga u Podešavanja sistema › Tipkovnica › Diktiranje (macOS 12: Podešavanja sistema › Tipkovnica › Diktiranje), pričekajte da se preuzme njegov jezik, pa pokušajte ponovo."
+            "value": "Diktiranje još nije uključeno na ovom Macu. Uključite ga u Podešavanja sistema › Tastatura › Diktiranje (macOS 12: Podešavanja sistema › Tastatura › Diktiranje), sačekajte da se preuzme njegov jezik, pa pokušajte ponovo."
           }
         },
         "th": {
@@ -842068,7 +842068,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj telefon ne može prepoznavati govor na samom telefonu pa mikrofon ovdje ne radi: vaš bi glas morao otići s njega. Umesto toga možete tipkati."
+            "value": "Ovaj telefon ne može prepoznavati govor na samom telefonu pa mikrofon ovde ne radi: vaš bi glas morao otići s njega. Umesto toga možete kucati."
           }
         },
         "th": {
@@ -845750,7 +845750,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono šta ste rekli ostaje u okviru za poruku, neposlano."
+            "value": "Ono što ste rekli ostaje u okviru za poruku, neposlato."
           }
         },
         "th": {
@@ -847591,7 +847591,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pre nego šta pitate tafs, dozvolite upotrebu AI-ja u tafsu na telefonu."
+            "value": "Pre nego što pitate tafs, dozvolite upotrebu AI-ja u tafsu na telefonu."
           }
         },
         "th": {
@@ -850484,7 +850484,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pre nego šta razgovarate s Coachom, dozvolite upotrebu AI-ja u tafsu na telefonu."
+            "value": "Pre nego što razgovarate s Coachom, dozvolite upotrebu AI-ja u tafsu na telefonu."
           }
         },
         "th": {
@@ -850747,7 +850747,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izbrisano. Ništa nije poslano."
+            "value": "Izbrisano. Ništa nije poslato."
           }
         },
         "th": {
@@ -852919,7 +852919,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odaberite koje blokirati"
+            "value": "Izaberite koje blokirati"
           }
         },
         "th": {
@@ -855091,7 +855091,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa novo. Ovdje stižu Coachovi odgovori i obaveštenja vaših tafova."
+            "value": "Ništa novo. Ovde stižu Coachovi odgovori i obaveštenja vaših tafova."
           }
         },
         "th": {
@@ -859172,7 +859172,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš telefon ne može sam pretvoriti govor u tekst na ovom jeziku. Umesto toga tipkajte."
+            "value": "Vaš telefon ne može sam pretvoriti govor u tekst na ovom jeziku. Umesto toga kucajte."
           }
         },
         "th": {
@@ -861276,7 +861276,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pauzirano: njegov je raspored isključen. I dalje odgovara na ono šta pošaljete."
+            "value": "Pauzirano: njegov je raspored isključen. I dalje odgovara na ono što pošaljete."
           }
         },
         "th": {
@@ -867393,7 +867393,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snimka nije stigla do vašeg telefona. Pokušajte ponovo ili tipkajte."
+            "value": "Snimak nije stigao do vašeg telefona. Pokušajte ponovo ili kucajte."
           }
         },
         "th": {
@@ -867919,7 +867919,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno. Ništa nije poslano."
+            "value": "Odbijeno. Ništa nije poslato."
           }
         },
         "th": {
@@ -870549,7 +870549,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano"
+            "value": "Poslato"
           }
         },
         "th": {
@@ -874757,7 +874757,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovdje dok govorite."
+            "value": "Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovde dok govorite."
           }
         },
         "th": {
@@ -875546,7 +875546,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj sat ne drži nikakvu lozinku ni ključ i ništa ne odobrava: ono šta treba vaše da čeka na vašem telefonu. Vaši tafovi rade samo ono šta njihovi Cardovi dopuštaju."
+            "value": "Ovaj sat ne drži nikakvu lozinku ni ključ i ništa ne odobrava: ono što treba vaše da čeka na vašem telefonu. Vaši tafovi rade samo ono što njihovi Cardovi dopuštaju."
           }
         },
         "th": {
@@ -875809,7 +875809,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tipkajte"
+            "value": "Kucajte"
           }
         },
         "th": {
@@ -885218,7 +885218,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nije ponovo poslano. %1$@"
+            "value": "Nije ponovo poslato. %1$@"
           }
         },
         "th": {
@@ -887127,7 +887127,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taf %1$@ zaustavio se usred posla, pre nego šta je završio."
+            "value": "Taf %1$@ zaustavio se usred posla, pre nego što je završio."
           }
         },
         "th": {
