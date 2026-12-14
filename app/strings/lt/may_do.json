@@ -29,6 +29,7 @@
   "may_do.kind.known": "žinoma",
   "may_do.kind.known_why": "KIFF patikrino {app}. Galite padaryti griežčiau.",
   "may_do.kind.open_on_card": "Atidaryti Card",
+  "may_do.kind.opened_limits": "atidaryta, Card ribose",
   "may_do.kind.read": "Skaito",
   "may_do.kind.read_rule": "visada leidžiama",
   "may_do.kind.say_reads": "Tik skaito",

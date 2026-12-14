@@ -289,6 +289,19 @@ describe("GET /v1/usage/credits", () => {
 });
 
 describe("GET /v1/usage/credits/tafs/{id}", () => {
+  it("has no page for Setup's own taf, whose runs are Coach's line, and still answers an ordinary taf on the same agent", async () => {
+    const SETUP = "taf-5e7a000000000000aaaa";
+    const deps = world(kiff());
+    // Setup's taf on an agent the person may see, so only the Setup check refuses it.
+    deps.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: "setup", kiffAgent: "agt-refunds", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
+    const r = await get(deps, `/v1/usage/credits/tafs/${SETUP}`);
+    expect(r.status).toBe(404);
+    expect(JSON.stringify(r.body)).not.toContain("Setup ·");
+    // The screen doesn't name it either: its runs are on Coach's line.
+    expect(JSON.stringify((await get(deps, "/v1/usage/credits")).body)).not.toContain(SETUP);
+    expect((await get(deps, `/v1/usage/credits/tafs/${REFUNDS}`)).status).toBe(200);
+  });
+
   it("answers one taf's runs, asking KIFF for that taf's, with the page after", async () => {
     const asked: string[] = [];
     const r = await get(world(kiff({ asked, runs: { items: [run()], next: "c2" } })), `/v1/usage/credits/tafs/${REFUNDS}`, "after=c1&period=previous");

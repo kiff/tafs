@@ -2017,6 +2017,7 @@
     <string name="may_do_kind_known">znano</string>
     <string name="may_do_kind_known_why">KIFF je preveril za %1$s. Lahko ga naredite strožjega.</string>
     <string name="may_do_kind_open_on_card">Odpri na Card</string>
+    <string name="may_do_kind_opened_limits">odprto, v mejah Card</string>
     <string name="may_do_kind_read">Bere</string>
     <string name="may_do_kind_read_rule">vedno dovoljeno</string>
     <string name="may_do_kind_say_reads">Samo bere</string>

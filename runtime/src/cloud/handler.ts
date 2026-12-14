@@ -11668,7 +11668,9 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // (connectedBefore): not made, and Coach, which reads the reason, tries again or says what happened. Nor is a refused
     // lookup (isLookup: a search, a guide, a describe, the grants, a withdraw of declined tools), which signs in or connects nothing: unless it's the person's
     // paired Chrome that's off, whose own line follows.
-    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
+    // A setup read KIFF holds closed until the owner approves it again (closedRead) isn't one either: Coach asks for it again
+    // and shows that approval, so the step ends not made, never red under its own card.
+    if (plain && (coachGuard(r.code) || steps.connectedBefore(callID, r.text, r.code) || steps.closedRead(callID, r.text) || (steps.isLookup(callID) && r.code !== CHROME_OFFLINE))) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
@@ -13113,10 +13115,13 @@ async function creditsExport(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
 /**
  * GET /v1/usage/credits/tafs/{id}: one taf's runs in the period, newest first, a page at a time
  * (?after= with the page before's next), each in words and whether it opens its request. KIFF
- * gives the person's own runs, and everyone's on a taf they manage. 404 for a taf they can't see.
+ * gives the person's own runs, and everyone's on a taf they manage. 404 for a taf they can't see, and for
+ * Setup's own taf, whose runs are Coach's.
  */
 async function tafCredits(event: HTTPEvent, me: KIFFIdentity, id: string, deps: Deps): Promise<TafCreditsView> {
   const taf = await owned(me, id, deps);
+  // Setup's own taf has no credits page: its runs are Coach's, on Coach's line of the screen and the export.
+  if (taf.job === SETUP_JOB) throw new HTTPError(404, "no such taf");
   const token = bearer(event), q = new URLSearchParams(event.rawQueryString ?? "");
   if (!listable(await creditsRead(() => readAccess(token, deps.fetch, deps.kiffBase), langOf(event)), taf.kiffAgent)) throw new HTTPError(404, "no such taf");
   const previous = q.get("period") === "previous", after = q.get("after") ?? "";
@@ -16802,7 +16807,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
  */
 async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.doors) throw new HTTPError(404, "not found");
-  const ctx = { ...doorContext(deps), lang: langOf(event) };
+  const ctx = { ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" };
   const owner: Owner = {
     tenant: me.tenantID,
     ...(me.email ? { email: me.email, subject: me.subject } : {}),

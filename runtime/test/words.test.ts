@@ -427,6 +427,9 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // README.txt names kiff.dev's web dashboard by its own labels, in English as the page shows them ("Settings → Data &
     // deletion → Export my data"): the account's record at KIFF is exported there, not in the app.
     Settings: ["export_readme"],
+    // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
+    // "Not sent", a send that was refused: the glossary's word there would read as a failure.
+    "Not sent": ["case_draft_short"],
     run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
   };
 

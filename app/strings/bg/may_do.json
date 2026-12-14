@@ -29,6 +29,7 @@
   "may_do.kind.known": "известно",
   "may_do.kind.known_why": "Проверено от KIFF за {app}. Можете да го направите по-строго.",
   "may_do.kind.open_on_card": "Отваряне в Card",
+  "may_do.kind.opened_limits": "отворено, в лимитите на Card",
   "may_do.kind.read": "Чете",
   "may_do.kind.read_rule": "винаги разрешено",
   "may_do.kind.say_reads": "Само чете",

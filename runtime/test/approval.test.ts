@@ -3,7 +3,7 @@ import { wordsIn } from "../src/cloud/words/index.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -1030,6 +1030,66 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("browse_pay_4vxj", "stray");
     s.drafts.drf_1.cards = [{ ...reads, grants: [{ action: "browse_open_4vxj", opens: [{ class: "irreversible" }] }, { action: "browse_read_4vxj" }] }, act({ opens: [{ class: "irreversible" }] }), pay];
     await refused("browse_open_4vxj", "stray");
+  });
+
+  // The Refunds desk, 14 Dec: its payment and charge lookups only read, but KIFF classes them money (a charge's answer carries
+  // its receipt link). Version 1's Card opened nothing for them and KIFF refused the first lookup as closed; version 2 opened
+  // money but left them under a total they could never be approved past, and KIFF refused it again, unasked. They sit on a Card
+  // of their own: each grant opens money and nothing else, its only total is a count of 0 ("Each call asks you first", no
+  // number shown) and it goes to the owner, so each lookup asks; the refund's Card keeps its own limits.
+  it("signs a money lookup only on a Card of the lookups alone that opens money and asks for each call", async () => {
+    const s = services();
+    const tools = [{ tool: "create_refund", name: "create_refund", title: "Refund a payment" },
+      { tool: "list_payments", name: "list_payments", title: "Look up payments", read_only: true },
+      { tool: "get_charge", name: "get_charge", title: "Look up a charge", read_only: true },
+      { tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const day = (limit: number, more: Record<string, unknown> = {}) => ({ quantity: "count", limit, window: "calendar_day", ...more });
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [day(10000)] };
+    const refundGrant = { action: "create_refund", tool_class: "money", opens: [{ class: "money" }] };
+    const refund = { id: "c2", subject: "refunds-x", grants: [refundGrant], on_exceed: "owner", aggregates: [day(0)] };
+    const lookup = (action: string, g: Record<string, unknown> = {}) => ({ action, tool_class: "money", opens: [{ class: "money" }], ...g });
+    const lookups = (card: Record<string, unknown> = {}, grants = [lookup("list_payments"), lookup("get_charge")]) =>
+      ({ id: "c3", subject: "refunds-x", grants, on_exceed: "owner", aggregates: [day(0)], ...card });
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
+    const refused = async (tool: string, kind: keyof typeof MONEY_LOOKUP_OFF) => {
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups(tool) });
+      expect(r.answer).toContain(MONEY_LOOKUP_OFF[kind](tool));
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+    };
+    expect(REDRAFT_CODES.has("money_lookup")).toBe(true);
+    // As it should be: signed. KIFF's own call ceiling beside the count of 0 is KIFF's, not a total of the Card's.
+    draw([reads, refund, lookups()]);
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+    draw([reads, refund, lookups({ aggregates: [day(0), day(10000, { origin: "guard" })] })]);
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+    // 1. Keyed by name: a lookup never sits on the refund's Card (its totals would refuse every lookup), nor beside a read.
+    draw([reads, { ...refund, grants: [refundGrant, lookup("list_payments"), lookup("get_charge")] }]);
+    await refused("list_payments", "shared");
+    draw([reads, refund, lookups({}, [lookup("list_payments"), lookup("get_charge"), { action: "list_customers", tool_class: "read" }])]);
+    await refused("list_payments", "shared");
+    // Version 1: nothing opened. An opening of another class, one narrowed to a value, or a per-call cap isn't it either.
+    for (const g of [{ opens: undefined }, { opens: [{ class: "irreversible" }] }, { opens: [{ class: "money" }, { class: "delete" }] },
+      { opens: [{ class: "money", argument: "livemode", value: false }] }, { opens: [{ class: "money", value: false }] },
+      { per_action_max: [{ quantity: "sum(amount)", max: 20400 }] }]) {
+      draw([reads, refund, lookups({}, [lookup("list_payments"), lookup("get_charge", g)])]);
+      await refused("get_charge", "opens");
+    }
+    // 2. Each call asks: a count of 0 is its only total. A count above 0, an amount, a count per item, or none: refused.
+    // An amount of 0 alone isn't a count of 0: KIFF counts no amount on a lookup that names none, so it would run unasked.
+    for (const aggregates of [[day(20)], [day(0), day(20)], [day(0), { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }], [day(0, { per: "charge" })], [],
+      [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
+      draw([reads, refund, lookups({ aggregates })]);
+      await refused("list_payments", "asks");
+    }
+    // Past it, the owner is asked: a Card set to refuse would refuse each lookup unasked.
+    draw([reads, refund, lookups({ on_exceed: "refuse" })]);
+    await refused("list_payments", "on_exceed");
+    // A tool that moves money isn't a lookup, and a read KIFF classes read keeps its reads Card.
+    draw([reads, refund, lookups(), { ...refund, id: "c4", grants: [{ action: "create_refund", tool_class: "money", opens: [{ class: "money" }] }] }]);
+    expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
   it("never signs a draft that lowers a tool's kind below its class", async () => {

@@ -179,6 +179,7 @@ export const en = {
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own that asks you before each payment lookup. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -767,6 +768,16 @@ export const en = {
   case_pair: "Pair",
   case_do_it: "Do it",
   case_says: (taf: string) => `Note from ${taf}`,
+  // A sent message on a case's thread, by whose mail it is (cases.ts byLineOf): the taf's on its own, or a person's on the
+  // account. Never "you": `by: owner` doesn't say which person, and a manager opening the case didn't send it.
+  case_sent_by_person: "Sent by a person",
+  case_sent_by_taf: (taf: string) => `Sent by ${taf}`,
+  // The thread's lines (work#1036), one key each, never joined in an app: the note went to no one, the draft isn't sent yet.
+  case_note_line: (taf: string, who: string) => `Note from ${taf} · not sent to ${who}`,
+  case_note_short: (taf: string) => `Note from ${taf} · not sent`,
+  case_draft_line: (who: string, channel?: string) => (channel ? `To ${who} · by ${channel} · not sent yet` : `To ${who} · not sent yet`),
+  case_draft_short: "Not sent yet",
+  case_since: (date: string) => `Since ${date}`,
   // A case's state, drawn as a pill as item_state_* is (cases.ts CaseStatus): a short label, not a sentence.
   case_state_waiting_on_you: "Needs you",
   case_state_working: "Working on it",

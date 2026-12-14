@@ -29,6 +29,7 @@
   "may_do.kind.known": "հայտնի",
   "may_do.kind.known_why": "KIFF-ը ստուգել է {app}-ի համար։ Կարող եք ավելի խիստ դարձնել։",
   "may_do.kind.open_on_card": "Բացել Card-ում",
+  "may_do.kind.opened_limits": "բաց, Card-ի սահմանաչափերում",
   "may_do.kind.read": "Կարդում է",
   "may_do.kind.read_rule": "միշտ թույլատրված",
   "may_do.kind.say_reads": "Միայն կարդում է",

@@ -1,4 +1,5 @@
 import type { Fetch } from "../kiff.js";
+import { HIDDEN_IN_NAMES } from "../plain.js";
 import type { Arrival } from "./model.js";
 import { address, displayName, htmlText, ownText } from "./text.js";
 
@@ -228,6 +229,8 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
   const ours = [from, ...e.from.split(/[\s<>,;"]+/)].some((m) => m.includes("@") && ownDomain(m, [d, ...own]));
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
+  const subject = e.subject.replace(HIDDEN_IN_NAMES, "");
+  const names = (e.attachmentNames ?? []).map((n) => n.replace(HIDDEN_IN_NAMES, "")).filter((n) => n.trim());
   return {
     route: `email:${to}`,
     id: e.messageID || e.id,
@@ -237,11 +240,13 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
     ...(spoofed ? { spoofed } : {}),
     ...(ours ? { ours: true as const } : {}),
     ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
-    ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
+    // A stranger's subject and file names lose the characters that turn text around or hide it (HIDDEN_IN_NAMES), as their
+    // name does: "Invoice <U+202E>fdp.exe" can't be drawn as "Invoice exe.pdf" on the thread or a reply's "Re:".
+    ...(subject ? { subject: subject.slice(0, 300) } : {}),
     text: body,
     attachments: e.attachments,
-    ...(e.attachmentNames?.length ? { attachmentNames: e.attachmentNames } : {}),
-    thread: { message_id: e.messageID, references: [...refs, e.messageID].filter(Boolean).join(" "), subject: e.subject },
+    ...(names.length ? { attachmentNames: names } : {}),
+    thread: { message_id: e.messageID, references: [...refs, e.messageID].filter(Boolean).join(" "), subject },
     // A thread is named by its first message: the root of References, else this one.
     threadKey: refs[0] || e.inReplyTo || e.messageID || e.id,
     at: e.created || new Date().toISOString(),

@@ -29,6 +29,7 @@
   "may_do.kind.known": "cunoscut",
   "may_do.kind.known_why": "Verificat de KIFF pentru {app}. Îl puteți face mai strict.",
   "may_do.kind.open_on_card": "Deschideți pe Card",
+  "may_do.kind.opened_limits": "deschis, în limitele Cardului",
   "may_do.kind.read": "Citește",
   "may_do.kind.read_rule": "permis mereu",
   "may_do.kind.say_reads": "Doar citește",
