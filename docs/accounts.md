@@ -535,8 +535,9 @@ the spend limit, which the samples here leave out:
   balance, and the Credits panel stays.
 
 **Waiting, in words** (samples):
-- Solo: "Your tafs are waiting: this period's credits and your packs are used. A pack lets them go
-  on, or they go on when the period starts again on 1 Dec."
+- Solo: "Your tafs are waiting: this period's credits are used, and none are left in packs. A pack
+  lets them go on, or they go on when the period starts again on 1 Dec." It never says "your packs" to someone who may
+  never have bought one: KIFF's balance can't tell.
 - Company, to someone who may raise it: "Your tafs are waiting: the spend limit is reached. Raise it
   to let them go on, or they go on when the period starts again on 1 Dec."
 - Company, to anyone else: "Your tafs are waiting: the spend limit is reached. An admin of this
