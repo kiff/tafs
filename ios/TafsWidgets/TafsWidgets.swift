@@ -10,6 +10,19 @@ struct TafsWidgets: WidgetBundle {
     }
 }
 
+extension WidgetConfiguration {
+    /// On iOS 18 and later the held activity also takes the car's dashboard (the small family, frame 5 of
+    /// design/carplay-redesign-mockup), with the same fail-closed content; before, it's as it was. An opaque result may
+    /// differ by `#available` (Swift's SE-0360); `WidgetBundleBuilder` takes no `if`, so it's done here.
+    func onCarDashboard() -> some WidgetConfiguration {
+        if #available(iOS 18.0, *) {
+            return supplementalActivityFamilies([.small])
+        } else {
+            return self
+        }
+    }
+}
+
 // The app's palette, from the mascot. The Dynamic Island is always black (iOS draws
 // it), so there the text is light and the countdown takes the mascot's orange.
 private let cream = Color(red: 0xFB / 255.0, green: 0xF7 / 255.0, blue: 0xEE / 255.0)
@@ -67,6 +80,7 @@ struct HeldActivityWidget: Widget {
             }
             .widgetURL(openURL)
         }
+        .onCarDashboard()
     }
 }
 
