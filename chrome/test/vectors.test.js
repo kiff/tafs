@@ -124,6 +124,11 @@ test("scripts/chrome_relay_vector.mjs finds every message in the file signed und
   const bare = structuredClone(relay);
   bare.look_uploads.push({ name: "look upload, no wire", label: LABEL.look, body: relay.look_uploads[0].body });
   await assert.rejects(relaySigned(bare), /sealed image/);
+  // One whose wire keeps its chrome_id, sha256 and sig but has lost its sealed image: refused, and reported.
+  const imageless = structuredClone(relay);
+  delete imageless.look_uploads[0].wire.image;
+  await assert.rejects(relaySigned(imageless), /sealed image/);
+  assert.deepEqual(await relayProblems(imageless), [`look_uploads "${relay.look_uploads[0].name}": the wire has no sealed image`]);
   // Signed again, the file is whole: every message verifies under the new keys and travels as signed.
   assert.deepEqual(await relayProblems(await relaySigned(relay)), []);
 });
