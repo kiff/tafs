@@ -1707,7 +1707,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
         for (const said of [w.reask_not_approved(vendor, "XYZ"), w.reask_not_approved(vendor)]) {
           expect(plain(said).startsWith(subject), `${lang} "${vendor}": ${said}`).toBe(true);
           expect(said.endsWith(keptOf(lang).replace(...(NEUTRAL[lang] ?? ["", ""]) as [string, string])), `${lang} "${vendor}": ${said}`).toBe(true);
-          expect(said, lang).not.toMatch(/prêt\b|pronto\b|gatavs|מוכן/u);
+          expect(said, lang).not.toMatch(/prêt\b|pronto\b|gatavs|מוכן|připraveni|pripravení|spremni|pasirengę|pripravljeni|مستعد/u);
           expect(said, lang).not.toMatch(/undefined|\$\{/);
         }
         expect(w.reask_not_approved(vendor, "XYZ")).toContain("XYZ");
