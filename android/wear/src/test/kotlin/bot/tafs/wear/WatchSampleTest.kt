@@ -188,6 +188,13 @@ class WatchSampleTest {
     nothingKept()
   }
 
+  @Test fun aTafListPushedWhileTheSampleIsShownIsntKept() = runTest {
+    val m = model(Phone(sample))
+    m.refresh()
+    m.tafsChanged(listOf(TafLine("sample:t2", "Support replies", "Ready", halted = false)), allHalted = false)
+    nothingKept()
+  }
+
   @Test fun aRestartInTheSampleDrawsNothingFromStorage() = runTest {
     keptFromA()
     model(Phone(sample)).refresh()
