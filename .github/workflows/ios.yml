@@ -269,10 +269,12 @@ jobs:
   test:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
-    # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), only
+    # for what its loop takes: a pull request from this repository's own branches, a push to main, or a dispatch on main
+    # that uploads nothing. A release dispatch's tests (upload) stay on macos-26, since no CI runner is made while a
+    # release runs. Else, and for a fork's pull request, a tag or another branch, GitHub's macos-26.
     # Only pull_request, never pull_request_target.
-    runs-on: macos-26
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -348,6 +350,38 @@ jobs:
           path: ${{ runner.temp }}/test-*.xcresult
           if-no-files-found: ignore
 
+  # The release SDK, while test runs on the cloud Mac: the cloud Mac builds with its Xcode (27.2 on 14 Dec), GitHub's
+  # macos-26 and the release's own test with Xcode 26.6. Code using an API newer than 26.6's SDK (even behind #available)
+  # would pass every job on the cloud Mac and first fail at release time. So, only when test went to the cloud Mac, this
+  # builds the app and the watch app on macos-26: a build, no tests, no simulator boot.
+  sdk-26:
+    needs: changes
+    if: ((github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false') && (vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)))
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Build with the release SDK
+        run: |
+          cd ios
+          xcodebuild -version
+          xcodebuild build-for-testing \
+            -project Tafs.xcodeproj -scheme Tafs \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild build \
+            -project Tafs.xcodeproj -scheme TafsWatch \
+            -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
   # The iPhone's UI tests (TafsUITests, the route walk among them) when what they test changes (changes.ui); a tag
   # and a manual run always, unless main already passed them with the same screens. Otherwise the route walk alone
   # (RouteWalkUITests, one launch of the app: about two minutes) when what it depends on changes (changes.walk). A
@@ -362,10 +396,10 @@ jobs:
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # On GitHub's macOS runners (macos-26), as test, watch and screenshots (#3183): free on this public repository. The
-    # cloud Macs' `ui-ax` hosts (2 and 4) were the only ones where the UI tests reached the simulator's accessibility, and
-    # both are gone (host 4 released 10 Dec, no new host-day while the owner is away), so a ui-tests job waited for a
-    # runner that no longer exists. GitHub's runners ran the unit and UI tests in 20 to 29 minutes together.
+    # On GitHub's macOS runners (macos-26), as screenshots: on 14 Dec the cloud Mac's per-job CI user (on a `ui-ax` host)
+    # couldn't start a UI
+    # test ("Failed to initialize for UI testing: Timed out waiting for AX loaded notification", run 49326312284), so the
+    # cloud Mac takes test, ipad and watch only, until its job users reach the simulator's accessibility.
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -458,10 +492,9 @@ jobs:
   watch:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
-    # On GitHub's macOS runners (macos-26, Xcode 26.6 on 9 Dec): free on this public repository and several at once, where
-    # the cloud Macs are two and one job at a time. Nothing here needs Xcode 27; only the release does.
+    # As test: the cloud Mac's cloud-mac-ci runner while CLOUD_MAC is on, else (and for a fork's pull request) macos-26.
     # Only pull_request, never pull_request_target.
-    runs-on: macos-26
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -551,11 +584,11 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # On GitHub's macOS runners (macos-26), as test, ui-tests and screenshots: no cloud Mac host exists now (the last
-    # released 10 Dec), so a job asking for cloud-mac-ci would wait for a runner that never comes. The iPad is on the
+    # As test: the cloud Mac's cloud-mac-ci runner while CLOUD_MAC is on (a host exists then), else GitHub's macos-26.
+    # The iPad is on the
     # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
     # Xcode 26.6 couldn't test on it and listed only a placeholder.
-    runs-on: macos-26
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
