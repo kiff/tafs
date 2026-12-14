@@ -1116,7 +1116,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -2240,7 +2240,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -9029,6 +9029,28 @@ final class AppModel: ObservableObject {
     nonisolated static func kindPicksKey(_ draft: KIFFClient.AgentDraft) -> String { kindPicksKey(draft.id, version: draft.version) }
     nonisolated static func kindPicksKey(_ id: String, version: String) -> String { id + "@" + version }
 
+    /// Setup's read Card for each connection's re-ask of its reads (planque's `setup_reads_ask`), by grant, as KIFF previews
+    /// it with no pick: a one-Card draft keyed `reask:<grant>` at the re-ask's digest. As Android's `reaskCards`.
+    @Published private(set) var reaskCards: [String: KIFFClient.AgentDraft] = [:]
+    /// Each re-ask's picks key (`reask:<grant>@<digest>`) to its grant and re-ask: what a pick's preview is read for.
+    private var reaskAsks: [String: (grant: String, ask: PlanqueClient.Grant.SetupReadsAsk)] = [:]
+
+    /// Reads Setup's read Card for `grant`'s re-ask from KIFF's preview: the approval card draws it, and offers "It only
+    /// reads" only where KIFF's answer does. Kept only for the same account; a read that fails leaves the card reading.
+    func loadReask(_ grant: PlanqueClient.Grant) async {
+        guard let ask = grant.reask else { return }
+        let gen = accountGeneration
+        guard let read = try? await kiff.setupReadsPreview(grant: grant.id, ask: ask), gen == accountGeneration else { return }
+        reaskAsks[Self.kindPicksKey(read)] = (grant.id, ask)
+        reaskCards[grant.id] = read
+    }
+
+    /// The re-ask a card approves: on a card with no draft, its connection's re-ask, if planque holds one.
+    func reask(for component: SetupComponent) -> PlanqueClient.Grant.SetupReadsAsk? {
+        guard component.draft == nil, let id = component.grant else { return nil }
+        return grants.first { $0.id == id }?.reask
+    }
+
     /// The person's picks on a setup approval: kept, then KIFF's preview of the draft with them is read, so the lines drawn
     /// and signed are KIFF's. No picks: the draft as it is.
     func pickKinds(_ picks: [String: ToolKind], for draft: KIFFClient.AgentDraft) {
@@ -9044,7 +9066,13 @@ final class AppModel: ObservableObject {
     private func previewKinds(id: String, version: String, picks: [String: ToolKind], gen: Int) async {
         let key = Self.kindPicksKey(id, version: version)
         do {
-            let shown = try await kiff.draft(id: id, kinds: picks.mapValues(\.rawValue))
+            // A re-ask's Card is previewed by KIFF's setup-reads route, a draft's by its own.
+            let shown: KIFFClient.AgentDraft
+            if let r = reaskAsks[key] {
+                shown = try await kiff.setupReadsPreview(grant: r.grant, ask: r.ask, kinds: picks.mapValues(\.rawValue))
+            } else {
+                shown = try await kiff.draft(id: id, kinds: picks.mapValues(\.rawValue))
+            }
             // Signed out, or picked again meanwhile: this answer is for nothing on screen.
             guard gen == accountGeneration, kindPicks[key] == picks else { return }
             // KIFF answered another version: the Card changed, so the pick is asked again.
@@ -11148,6 +11176,10 @@ final class AppModel: ObservableObject {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
         }
+        if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
+            cardNotes[component.id] = Words.Connect.readingRequest
+            return
+        }
         // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
         // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
         // grant is never approved on that alone. As Android's `approveCoach`.
@@ -11241,7 +11273,9 @@ final class AppModel: ObservableObject {
                     // approves without the Face ID the card promised (the owner's emulator pass, 21 Nov).
                     // A grant for the owner's own Chrome always takes Face ID: its sites are signed under it.
                     let ownChrome = grants.first { $0.id == ask.planque?.grant }?.request.browser?.driver == "extension"
-                    let takesWindow = Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
+                    // A re-ask takes Face ID and the approval key, never a tap: a window doesn't count for it, picks or none.
+                    let isReask = reask(for: component) != nil
+                    let takesWindow = !isReask && Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
                     // The window is the taf's whose step opened it: another taf's is closed, and this step's Face ID
                     // opens this taf's own.
                     if takesWindow, kiff.window != nil, windowTaf != s.id { await closeWindow() }
@@ -11673,6 +11707,33 @@ final class AppModel: ObservableObject {
                     body.chromeScope = "full"
                 } else {
                     body.chromeSitesSig = try ChromePairing.sitesSignature(of: grant.request.browser, grant: grant.id) { try signer.signApprovalConfirmed($0) }
+                }
+            }
+            // planque's re-ask of Setup's reads on a connection already signed in (tafs cloud's `connect` step over the re-ask's
+            // digest): the approve carries the person's "It only reads", from KIFF's preview for exactly those picks, signed by
+            // the approval key behind this Face ID, never a tap in a window. Nothing is signed for a re-ask whose Card wasn't
+            // read at that digest, or a pick whose preview hasn't come.
+            if let grant = grants.first(where: { $0.id == p.grant }), let reask = grant.reask, p.body.digest == reask.digest {
+                let key = KIFFClient.reaskPrefix + grant.id
+                guard reaskCards[grant.id]?.version == reask.digest, !kindsWaiting(key, version: reask.digest) else {
+                    return Came(result: "failed", why: Words.Version.outOfDateCard)
+                }
+                // Only the approval key signs a re-ask: with none in this session nothing is sent, the card says why, and planque
+                // keeps the request for a phone that can.
+                // A phone with no Face ID or fingerprint enrolled is told to add one, since signing in again changes nothing.
+                guard sessionHasApprovalKey else {
+                    return Came(result: "failed", why: noApprovalKeyHere ? Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)") : approvalKeyLostWords)
+                }
+                let signer = self.signer
+                let approvalKey: @MainActor (Data) throws -> String = { try signer.signApprovalConfirmed($0) }
+                let kinds = kindsToSign(key, version: reask.digest)
+                do {
+                    let approved = try await planque.approveReask(grantID: grant.id, digest: reask.digest, kinds: kinds, approvalKey: approvalKey)
+                    return try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
+                } catch {
+                    // KIFF's lines may have moved: read again, so the next try signs the new ones.
+                    if kinds != nil { await readKindsAgain(key, version: reask.digest) }
+                    throw error
                 }
             }
             let approved = try await planque.approve(grantID: p.grant, body: body)

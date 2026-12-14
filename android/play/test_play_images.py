@@ -1,5 +1,7 @@
 """play_images.py without a network: the rules on the files, and Play's calls recorded with what each would send."""
+import contextlib
 import hashlib
+import io
 import os
 import shutil
 import struct
@@ -72,9 +74,10 @@ class PlayImages(unittest.TestCase):
         self.real_commit = p.commit
         p.commit = lambda edit, token: self.committed.append(edit) or "sending nothing for review"
         os.environ["PLAY_ACCESS_TOKEN"] = "t"
+        self.cleared = p.CLEARED
 
     def tearDown(self):
-        p.call, p.commit = self.real, self.real_commit
+        p.call, p.commit, p.CLEARED = self.real, self.real_commit, self.cleared
         shutil.rmtree(self.root)
 
     def phone(self, locale="en-US", n=2, **kw):
@@ -90,6 +93,7 @@ class PlayImages(unittest.TestCase):
                 f.write(value + "\n")
 
     def test_the_rules_are_plays(self):
+        p.CLEARED = set()  # the Wear rules, as they apply once its screenshots are sent again
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450, colour=6)
         png(os.path.join(self.root, "wear-screenshots", "de-DE", "1.png"), 450, 400)
         png(os.path.join(self.root, "feature-graphic", "en-US.png"), 1024, 512)
@@ -109,12 +113,48 @@ class PlayImages(unittest.TestCase):
             p.checked(self.root)
 
     def test_good_images_pass_and_a_language_without_a_folder_is_left_alone(self):
+        p.CLEARED = set()
         self.phone("en-US")
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 384, 384)
         png(os.path.join(self.root, "feature-graphic", "en-US.png"), 1024, 500)
         sets = p.checked(self.root)
         self.assertEqual([(l, k, len(ps)) for l, k, ps in sets],
                          [("en-US", "phoneScreenshots", 2), ("en-US", "wearScreenshots", 1), ("en-US", "featureGraphic", 1)])
+
+    def test_the_wear_screenshots_are_sent_as_none_in_every_listing_language(self):
+        self.assertEqual(p.CLEARED, {"wearScreenshots"})
+        self.phone("en-US")
+        # Kept here for Wear 0.4.16, and neither checked nor sent: even one Play would refuse isn't a problem now.
+        png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 400, colour=6)
+        sets = p.checked(self.root)
+        wear = [(l, ps) for l, k, ps in sets if k == "wearScreenshots"]
+        self.assertEqual(wear, [(l, []) for l in sorted(p.LOCALES)])
+        self.assertNotEqual(p.digest(sets), p.digest([s for s in sets if s[1] != "wearScreenshots"]), "the digest names the removal")
+
+    def test_plan_says_which_wear_screenshots_would_be_removed(self):
+        self.phone("en-US")
+        self.play[("en-US", "wearScreenshots")] = ["w1", "w2"]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            p.plan(self.root)
+        said = out.getvalue()
+        self.assertIn("en-US wearScreenshots: Play has 2, here none: would be removed", said)
+        self.assertIn("de-DE wearScreenshots: Play has 0, here none: none, as here", said)
+        self.assertEqual(self.play[("en-US", "wearScreenshots")], ["w1", "w2"], "a plan removes nothing")
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+
+    def test_apply_removes_plays_wear_screenshots_and_uploads_none(self):
+        self.phone("en-US")
+        png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450)
+        self.play[("en-US", "wearScreenshots")] = ["w1", "w2"]
+        self.play[("de-DE", "wearScreenshots")] = ["w3"]
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        for locale in p.LOCALES:
+            self.assertEqual(self.play.get((locale, "wearScreenshots"), []), [], locale)
+            self.assertIn(("DELETE", f"/edits/e1/listings/{locale}/wearScreenshots"), self.calls)
+        self.assertFalse([path for m, path in self.calls if m == "POST" and path.endswith("/wearScreenshots")], "none uploaded")
+        self.assertEqual(self.committed, ["e1"])
 
     def test_the_digest_follows_the_files_and_their_order(self):
         self.phone("en-US", n=3)
@@ -212,7 +252,7 @@ class PlayImages(unittest.TestCase):
         self.text("ja-JP", title="タフス", short_description="短い説明", full_description="長い説明")
         self.phone("ja-JP")
         sets = p.checked(self.root)
-        self.assertEqual([k for _, k, _ in sets], ["listing", "phoneScreenshots"], "text first, then its images")
+        self.assertEqual([k for _, k, _ in sets if k not in p.CLEARED], ["listing", "phoneScreenshots"], "text first, then its images")
         p.apply(p.digest(sets), self.root)
         self.assertEqual(self.bodies[0][:2], ("PUT", "/edits/e1/listings/ja-JP"))
         self.assertEqual(self.listings["ja-JP"], {"language": "ja-JP", "title": "タフス", "shortDescription": "短い説明",

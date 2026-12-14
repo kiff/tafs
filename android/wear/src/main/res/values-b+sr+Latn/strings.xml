@@ -32,8 +32,8 @@
     <string name="common_try_again">Pokušajte ponovo</string>
     <string name="halt_all_now">Blokirajte sve odmah</string>
     <string name="halt_explain_halted">Blokirano. Nastavak pokreće samo novi rad.</string>
-    <string name="halt_explain_running_all">Blokiranje zaustavlja vaše tafove dok ne nastavite. Već poslan poziv još može stići.</string>
-    <string name="halt_explain_running_one">Blokiranje ga zaustavlja dok ne nastavite. Već poslan poziv još može stići.</string>
+    <string name="halt_explain_running_all">Blokiranje zaustavlja vaše tafove dok ne nastavite. Već poslat poziv još može stići.</string>
+    <string name="halt_explain_running_one">Blokiranje ga zaustavlja dok ne nastavite. Već poslat poziv još može stići.</string>
     <string name="halt_now">Blokirajte odmah</string>
     <string name="halt_all_title">Blokirajte sve tafove</string>
     <string name="home_title">Tafovi</string>
@@ -68,7 +68,7 @@
     <string name="watch_approve_on_phone">Odobrite na telefonu</string>
     <string name="watch_as_of">Stanje u %1$s</string>
     <string name="watch_ask">Pitajte tafs</string>
-    <string name="watch_ask_needs_consent">Pre nego šta pitate tafs, dozvolite upotrebu AI-ja u tafsu na telefonu.</string>
+    <string name="watch_ask_needs_consent">Pre nego što pitate tafs, dozvolite upotrebu AI-ja u tafsu na telefonu.</string>
     <string name="watch_ask_not_on">Pitanja sa sata još nisu uključena.</string>
     <string name="watch_ask_phone_sign_in">Zatražite od telefona da prijavi ovaj sat</string>
     <string name="watch_ask_text_only">tafs dobiva vaše reči kao tekst, nikad vaš glas.</string>
@@ -79,8 +79,8 @@
     <string name="watch_check_phone_sub">Odobrite poziv tamo, u odeljku Čeka vas.</string>
     <string name="watch_check_phone_title">Proverite telefon</string>
     <string name="watch_clear_read">Obrišite pročitano</string>
-    <string name="watch_coach_needs_consent">Pre nego šta razgovarate s Coachom, dozvolite upotrebu AI-ja u tafsu na telefonu.</string>
-    <string name="watch_deleted_nothing_sent">Izbrisano. Ništa nije poslano.</string>
+    <string name="watch_coach_needs_consent">Pre nego što razgovarate s Coachom, dozvolite upotrebu AI-ja u tafsu na telefonu.</string>
+    <string name="watch_deleted_nothing_sent">Izbrisano. Ništa nije poslato.</string>
     <string name="watch_didnt_catch">Nisam razumio. Dodirnite da pokušate ponovo.</string>
     <string name="watch_dismiss">Odbacite</string>
     <string name="watch_edit_words">Dodirnite tekst da biste ga promenili</string>
@@ -91,7 +91,7 @@
         <item quantity="few">Blokirajte odmah · %1$s</item>
         <item quantity="other">Blokirajte odmah · %1$s</item>
     </plurals>
-    <string name="watch_halt_pick_title">Odaberite koje blokirati</string>
+    <string name="watch_halt_pick_title">Izaberite koje blokirati</string>
     <string name="watch_halt_this">Blokirajte ovaj taf</string>
     <string name="watch_halting">Blokiranje: %1$s…</string>
     <string name="watch_halting_all">Blokiranje svih vaših tafova…</string>
@@ -102,7 +102,7 @@
         <item quantity="other">%1$s zadržanih poziva čeka vas</item>
     </plurals>
     <string name="watch_held_channel">Zadržani pozivi</string>
-    <string name="watch_inbox_empty">Ništa novo. Ovdje stižu Coachovi odgovori i obaveštenja vaših tafova.</string>
+    <string name="watch_inbox_empty">Ništa novo. Ovde stižu Coachovi odgovori i obaveštenja vaših tafova.</string>
     <plurals name="watch_inbox_unread">
         <item quantity="one">Nepročitano u Pristiglima: %1$s</item>
         <item quantity="few">Nepročitano u Pristiglima: %1$s</item>
@@ -123,7 +123,7 @@
         <item quantity="few">%1$s čekaju vas</item>
         <item quantity="other">%1$s čeka vas</item>
     </plurals>
-    <string name="watch_no_offline_speech">Vaš telefon ne može sam pretvoriti govor u tekst na ovom jeziku. Umesto toga tipkajte.</string>
+    <string name="watch_no_offline_speech">Vaš telefon ne može sam pretvoriti govor u tekst na ovom jeziku. Umesto toga kucajte.</string>
     <string name="watch_not_sure">Nije sigurno je li stiglo</string>
     <string name="watch_nothing_sent_until">Ništa se ne šalje dok ne odobrite.</string>
     <string name="watch_nothing_waits">Ništa ne čeka vas.</string>
@@ -131,7 +131,7 @@
     <string name="watch_opened_on_phone">Otvoreno na telefonu</string>
     <string name="watch_page_brief">Sažetak</string>
     <string name="watch_page_inbox">Pristigle</string>
-    <string name="watch_paused_still_answers">Pauzirano: njegov je raspored isključen. I dalje odgovara na ono šta pošaljete.</string>
+    <string name="watch_paused_still_answers">Pauzirano: njegov je raspored isključen. I dalje odgovara na ono što pošaljete.</string>
     <string name="watch_phone_could_not_reach_cloud">Vaš telefon nije mogao da dođe do tafs clouda. Pokušajte ponovo.</string>
     <string name="watch_phone_link_failed">Nije bilo moguće razgovarati s telefonom. Pokušajte ponovo.</string>
     <string name="watch_phone_no_answer">Vaš telefon nije odgovorio na vreme. Pokušajte ponovo.</string>
@@ -157,9 +157,9 @@
     </plurals>
     <string name="watch_recent_chats">Nedavni razgovori</string>
     <string name="watch_recording">Snimanje</string>
-    <string name="watch_recording_not_received">Snimka nije stigla do vašeg telefona. Pokušajte ponovo ili tipkajte.</string>
+    <string name="watch_recording_not_received">Snimak nije stigao do vašeg telefona. Pokušajte ponovo ili kucajte.</string>
     <string name="watch_refuse_on_phone">Nije odbijeno. Odbijte to na telefonu.</string>
-    <string name="watch_refused">Odbijeno. Ništa nije poslano.</string>
+    <string name="watch_refused">Odbijeno. Ništa nije poslato.</string>
     <string name="watch_reply">Odgovorite</string>
     <string name="watch_rerecord">Snimite ponovo</string>
     <string name="watch_result_ready">Rezultat je spreman</string>
@@ -169,7 +169,7 @@
     <string name="watch_review">Proverite pre slanja</string>
     <string name="watch_seconds_left">Još %1$s s</string>
     <string name="watch_sending">Slanje…</string>
-    <string name="watch_sent">Poslano</string>
+    <string name="watch_sent">Poslato</string>
     <string name="watch_settings_of">%1$s · podešavanja</string>
     <string name="watch_sign_in_allow">Dozvoli</string>
     <string name="watch_sign_in_denied">Nije prijavljeno. Ovaj sat ostaje odjavljen.</string>
@@ -185,11 +185,11 @@
     <string name="watch_talk_line">Vaš glas ide preko tafs clouda u Microsoft Azure u EU.</string>
     <string name="watch_talk_needs_lock">Da biste razgovarali sa ovog sata, podesite na njemu zaključavanje ekrana.</string>
     <string name="watch_talked_lately">Nedavni razgovori</string>
-    <string name="watch_tap_start">Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovdje dok govorite.</string>
+    <string name="watch_tap_start">Dodirnite Pokrenite, zatim govorite. Vaše se reči prikazuju ovde dok govorite.</string>
     <string name="watch_timing">Slušanje %1$s ms · potvrda %2$s ms · rezultat %3$s ms</string>
     <string name="watch_transcribing">Pretvaranje u tekst na vašem telefonu…</string>
-    <string name="watch_trust">Ovaj sat ne drži nikakvu lozinku ni ključ i ništa ne odobrava: ono šta treba vaše da čeka na vašem telefonu. Vaši tafovi rade samo ono šta njihovi Cardovi dopuštaju.</string>
-    <string name="watch_type">Tipkajte</string>
+    <string name="watch_trust">Ovaj sat ne drži nikakvu lozinku ni ključ i ništa ne odobrava: ono što treba vaše da čeka na vašem telefonu. Vaši tafovi rade samo ono što njihovi Cardovi dopuštaju.</string>
+    <string name="watch_type">Kucajte</string>
     <string name="watch_type_hint">Napišite Coachu…</string>
     <string name="watch_unlock_to_call">Otključajte da biste razgovarali</string>
     <string name="watch_unpin">Otkači</string>

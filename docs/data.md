@@ -129,17 +129,23 @@ Where tafs cloud offers it (`GET /v1/me/data-export` answers; a 404, `data_expor
 downloaded once the account is deleted…" (`YourCopyFirst`). Without tafs cloud's offer, Delete account offers *Export my
 chats* first, with "Your chats and notes can't be exported once the account is deleted."
 
-- **The tap** (`POST /v1/me/data-export`) carries planque's export read proofs, `{planque_signatures: {mine, account?}}`: each a
+- **The tap** (`POST /v1/me/data-export`) carries planque's export read proofs, `{planque_signatures: {mine, account?}}`, and for an admin KIFF's (`kiff_signature`, below): each a
   `Planque-Device-Signature` value by the device's key over planque's own request message, for
   `GET /v1/accounts/{t}/export/mine` and, only for an admin (KIFF's `account.export`), `GET /v1/accounts/{t}/export`
   (`PlanqueClient.exportReadProof`). No fingerprint is asked: a read proof grants nothing. Where this session holds no device
   key, none is sent, and README.txt says planque's part wasn't read. The phone itself never calls planque's export.
+  For an admin, the iPhone and iPad sign `kiff_signature` too (`AppModel.kiffExportSignature`): the device key over exactly
+  `kiff.request.v1` for `GET /v1/me/export` with an empty body, as `t=…,v1=…`, with no Face ID, as Android does. A member's tap,
+  or one with no account, sends none, and the body leaves the key out.
 - **KIFF's part is read at the tap,** by tafs cloud with the person's own session, which the job never keeps: their own
   (`GET /v1/me/export/mine`, the held calls they answered and their approval devices, with no key or signature) as
   `kiff/my-answers.json`, and, only when their session holds KIFF's `account.export`, the account's (`GET /v1/me/export`) as
-  `kiff/account.json`, each as KIFF wrote it. An app's session (KIFF's `device_session`, a phone's or a computer's) is never
-  asked for the account's: KIFF lets such a session reach only the person's own part, so README.txt says the account's record
-  is exported from KIFF itself instead. Until the job runs it's kept gzipped beside the job (the table's "Download my
+  `kiff/account.json`, each as KIFF wrote it. An app's session (KIFF's `device_session`, a phone's or a computer's) gets the
+  account's only with this device's own proof for it: the tap's `kiff_signature`, a `KIFF-Device-Signature` value by the
+  device's key over KIFF's `GET /v1/me/export`, which tafs cloud sends to KIFF as it came, on that read alone. KIFF checks it,
+  uses it once and still checks `account.export`; tafs cloud keeps it nowhere. A refused one leaves the account's out, as
+  any part KIFF didn't give. Without one (an app that doesn't send it yet, or a malformed one), the account's isn't asked
+  for, and README.txt says the account's record is exported from KIFF itself instead. Until the job runs it's kept gzipped beside the job (the table's "Download my
   data, KIFF's part"), and the run removes it when it claims the job, whether the zip is then made or not. No log line carries what it holds, only sizes and codes: for a part KIFF didn't give, its HTTP status, or what stopped the read.
   A part KIFF didn't answer, or one too large to keep there (about 300 KB gzipped for both), is left out whole, and
   README.txt says which and why. When KIFF stopped the person's answers at its cap (its `truncated`), README.txt says only

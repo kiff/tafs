@@ -1,4 +1,4 @@
-import { dataExportStatus, type DataExportDeps, type DataExportPayload, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
+import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
@@ -1230,11 +1230,13 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const me = await person(event, deps);
     // Only a person's own session: an agent key never exports anyone's data.
     if (me.apiKey) throw new HTTPError(403, "a person's own session only");
-    return method === "GET" ? dataExportStatus(me, job)
-      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event), planqueSignatures(parseBody(event)),
-        // KIFF's part is read now, with this session, which the job never keeps (data-export-job.ts readKiffParts).
-        // A device's session (the apps') gets no whole-account read from KIFF: README.txt says where it's exported from.
-        () => readKiffParts(bearer(event), me.capabilities, deps.fetch ?? fetch, deps.kiffBase ?? KIFF_API, undefined, me.deviceSession === true));
+    if (method === "GET") return dataExportStatus(me, job);
+    const tap = parseBody(event);
+    return startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event), planqueSignatures(tap),
+      // KIFF's part is read now, with this session, which the job never keeps (data-export-job.ts readKiffParts).
+      // A device's session (the apps') gets the whole account's from KIFF only with the device's own signature over KIFF's
+      // GET /v1/me/export (`kiff_signature`), passed on as it came; without one README.txt says where it's exported from.
+      () => readKiffParts(bearer(event), me.capabilities, deps.fetch ?? fetch, deps.kiffBase ?? KIFF_API, undefined, me.deviceSession === true, kiffExportSignature(tap)));
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 

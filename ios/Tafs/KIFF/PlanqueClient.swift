@@ -262,7 +262,25 @@ final class PlanqueClient {
         var pickedList: PickedList? = nil
         var picking: Picking? = nil
         var picked: [PickedFile]? { pickedList?.files }
-        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking }
+        /// planque's re-ask of Setup's reads on this connection, already signed in: every Setup read on it in KIFF's names,
+        /// sorted, and the digest the owner's approve signs. None when nothing waits.
+        var setupReadsAsk: SetupReadsAsk? = nil
+        /// The re-ask to approve: on a connected grant, with a digest to sign. Nothing else is one.
+        var reask: SetupReadsAsk? { connected ? setupReadsAsk.flatMap { $0.digest.isEmpty ? nil : $0 } : nil }
+        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", chromeScope = "chrome_scope", chromeScopeOffered = "chrome_scope_offered", chromeNamed = "chrome_named", pickedList = "picked", picking, setupReadsAsk = "setup_reads_ask" }
+
+        /// A re-ask of Setup's reads, read leniently, never failing the grant: one with no digest is no re-ask (`reask`).
+        struct SetupReadsAsk: Decodable, Equatable {
+            var tools: [String] = []
+            var digest = ""
+            enum CodingKeys: String, CodingKey { case tools, digest }
+            init(tools: [String], digest: String) { self.tools = tools; self.digest = digest }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                tools = (((try? c.decodeIfPresent([String].self, forKey: .tools)) ?? nil) ?? []).filter { !$0.isEmpty }
+                digest = (((try? c.decodeIfPresent(String.self, forKey: .digest)) ?? nil) ?? "").trimmingCharacters(in: .whitespaces)
+            }
+        }
 
         /// One picked file: its id at the vendor, what a call names, and the vendor's title, which planque read with the
         /// connection's own token and made one line. Read leniently: an entry with no id is no file.
@@ -638,6 +656,31 @@ final class PlanqueClient {
     /// connection signed out on that account (`grants`).
     func connectFresh(_ grant: Grant, words: ProfileWords? = nil) async throws -> Approved {
         try await send("POST", "grants/\(escaped(grant.id))/connect-fresh", body: try Self.approveBody(grant, words: words))
+    }
+
+    /// The approve of planque's re-ask of Setup's reads: its digest and, where the person said a tool only reads, the
+    /// kinds and each Card's `kinds_said` from KIFF's preview for exactly them (they go together: planque and KIFF refuse
+    /// one without the other), in sorted keys, and nothing else.
+    nonisolated static func reaskBody(digest: String, kinds: KIFFClient.KindPicks?) -> Data {
+        var fields: [String: Any] = ["digest": digest]
+        if let kinds, !kinds.kinds.isEmpty, !kinds.kindsSaid.isEmpty {
+            fields["kinds"] = kinds.kinds
+            fields["kinds_said"] = kinds.kindsSaid
+        }
+        return (try? JSONSerialization.data(withJSONObject: fields, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+    }
+
+    /// Approves planque's re-ask of `grant`'s Setup reads, signed by `approvalKey`, the approval key behind Face ID, as a
+    /// `planque.request.v1`, with or without picks: a tap in a window doesn't count for a re-ask, nor does the device's
+    /// signing key. With no approval key nothing is sent, and kinds with no `kinds_said` are never sent.
+    func approveReask(grantID: String, digest: String, kinds: KIFFClient.KindPicks?,
+                      approvalKey: (@MainActor (Data) throws -> String)?) async throws -> Approved {
+        let picked = !(kinds?.kinds.isEmpty ?? true)
+        if picked, kinds?.kindsSaid.isEmpty ?? true { throw PlanqueError.notSigning }
+        guard let approvalKey else { throw PlanqueError.notSigning }
+        let data = try await raw("POST", "grants/\(escaped(grantID))/approve", body: Self.reaskBody(digest: digest, kinds: kinds),
+                                 signer: approvalKey)
+        return try KIFFClient.decoder.decode(Approved.self, from: data)
     }
 
     /// Approves `grantID` with the body tafs cloud built for it (kiff/tafs#413): sent as it is,
