@@ -3,7 +3,7 @@ import { CANCEL, cancelResponse, resultsNote, say, toolOutput, type Heard, type 
 import { ECHO_AFTER_MS, ECHO_KEEP_MS, echoWords, withoutEcho, wordCount } from "./echo.js";
 import type { LiveEvent } from "./responses.js";
 import type { VoiceResult } from "./results.js";
-import type { HeldMail, RunEvent } from "./stream.js";
+import type { HeldMail, RunEvent, RunToolStatus } from "./stream.js";
 import { whereToSay } from "./where.js";
 
 /**
@@ -75,6 +75,8 @@ export const TIMING = {
 export type Timing = typeof TIMING;
 
 export type AppState = "listening" | "heard" | "holding" | "sending" | "working" | "speaking";
+/** What the call is doing, for a car's screen: the voice speaking, or the run's tool reading or acting (its KIFF class). */
+export type CallStatus = RunToolStatus | "speaking";
 export type EndReason = "hangup" | "quiet" | "time" | "day" | "credits" | "consent" | "signed_out" | "error";
 
 /** What the app is told. Audio goes as binary frames; the rest as small typed messages. */
@@ -86,6 +88,7 @@ export type ToApp =
   | { type: "sent"; message: string; text: string }
   | { type: "cancelled" }
   | { type: "held"; card: string }
+  | { type: "status"; status: CallStatus }
   | { type: "nudge"; on: boolean }
   | { type: "low_credit"; left_seconds: number; credits_per_minute?: number }
   | { type: "minutes"; included_seconds_left: number }
@@ -197,6 +200,10 @@ export class VoiceCall {
   private lastReplyAt = 0;
   private spokeEndAt = 0;
   private speaking = false;
+  /** The run's latest tool, as its KIFF class says: reading or writing. Cleared when the run ends. */
+  private toolStatus: RunToolStatus | null = null;
+  /** The last status the app was sent, while the call works or speaks; null once it rests. */
+  private shownStatus: CallStatus | null = null;
   private speechLive = false;
   /** The app's mute (appMute), and since when. */
   private muted = false;
@@ -269,6 +276,14 @@ export class VoiceCall {
   }
   private now() {
     return Date.now();
+  }
+  /** Sends the call's status when it changes: speaking while the voice plays, else the run's tool's. Nothing while it rests. */
+  private showStatus() {
+    if (this.ended) return;
+    const status: CallStatus | null = this.speaking ? "speaking" : this.run ? this.toolStatus : null;
+    if (status === this.shownStatus) return;
+    this.shownStatus = status;
+    if (status) this.d.toApp({ type: "status", status });
   }
   private setState(state: AppState, window_ms?: number) {
     if (this.ended || (state === this.state && window_ms === undefined)) return;
@@ -560,6 +575,7 @@ export class VoiceCall {
     this.speaking = true;
     this.spokeFrom = this.now();
     this.setState("speaking");
+    this.showStatus();
     this.replyStarted();
   }
   /** The voice's response has ended: it stops speaking once the app has played what it got. */
@@ -581,6 +597,7 @@ export class VoiceCall {
     this.voiceHeard = [...this.voiceHeard.filter((x) => this.now() - x.to <= ECHO_KEEP_MS), { from: this.spokeFrom, to: this.now() }].slice(-20);
     this.replyStopped();
     this.setState(this.restState());
+    this.showStatus();
     this.flushStatus();
     this.idle();
     // A line that waited for the voice's last word is said now.
@@ -1051,6 +1068,8 @@ export class VoiceCall {
     } finally {
       if (this.run === run) this.run = null;
       this.pendingStatus = null;
+      this.toolStatus = null;
+      this.showStatus();
       this.setState(this.speaking ? "speaking" : this.restState());
       this.idle();
     }
@@ -1060,6 +1079,10 @@ export class VoiceCall {
     switch (e.event) {
       case "status":
         this.queueStatus(e.data.words);
+        break;
+      case "acting":
+        this.toolStatus = e.data.status;
+        this.showStatus();
         break;
       case "step":
         if (e.data.failed) this.log("run:step_failed");

@@ -194,6 +194,20 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("Miro las últimas ejecuciones de Reembolsos…");
   });
 
+  it("puts a tool's class on its activity only when it's one of KIFF's five, never a word the stream made up", async () => {
+    const w = world();
+    const classes = ["read", "write", "irreversible", "delete", "money", "reading", "safe", "READ", ""];
+    classes.forEach((c, i) => w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: `c${i}`, tool: "get_charge", class: c } },
+      { event: "delta", data: { kind: "tool_result", call_id: `c${i}`, result: { text: "ok" } } },
+    ));
+    w.agents.streamed.push({ event: "delta", data: { kind: "tool_call", call_id: "cn", tool: "get_charge", class: 3 } });
+    const r = await stream(w, PATH, { token: "ana", body: { text: "¿Cómo va?" } });
+    const sent = r.events.filter((e) => e.event === "activity" && typeof e.data.call_id === "string").map((e) => [e.data.call_id, e.data.class]);
+    expect(sent).toEqual([["c0", "read"], ["c1", "write"], ["c2", "irreversible"], ["c3", "delete"], ["c4", "money"],
+      ["c5", undefined], ["c6", undefined], ["c7", undefined], ["c8", undefined], ["cn", undefined]]);
+  });
+
   it("sends held words as the answer with the line at thinking first, at once, so they never show twice", async () => {
     const w = world();
     w.agents.streamed.push(
