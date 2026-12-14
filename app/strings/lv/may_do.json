@@ -29,6 +29,7 @@
   "may_do.kind.known": "zināms",
   "may_do.kind.known_why": "KIFF pārbaudīja {app}. Vari padarīt stingrāku.",
   "may_do.kind.open_on_card": "Atvērt Card",
+  "may_do.kind.opened_limits": "atvērts, Card limitos",
   "may_do.kind.read": "Lasa",
   "may_do.kind.read_rule": "vienmēr atļauts",
   "may_do.kind.say_reads": "Tikai lasa",

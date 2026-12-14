@@ -29,6 +29,7 @@
   "may_do.kind.known": "bilinen",
   "may_do.kind.known_why": "KIFF tarafından {app} için kontrol edildi. Daha sıkı yapabilirsiniz.",
   "may_do.kind.open_on_card": "Card'da aç",
+  "may_do.kind.opened_limits": "açık, Card'ın sınırları içinde",
   "may_do.kind.read": "Okur",
   "may_do.kind.read_rule": "her zaman izinli",
   "may_do.kind.say_reads": "Yalnızca okur",

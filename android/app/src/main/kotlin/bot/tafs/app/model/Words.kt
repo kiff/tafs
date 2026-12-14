@@ -1938,6 +1938,7 @@ object Words {
       val known: String get() = Res.s(R.string.may_do_kind_known)
       fun knownWhy(app: String): String = Res.s(R.string.may_do_kind_known_why, app)
       val openOnCard: String get() = Res.s(R.string.may_do_kind_open_on_card)
+      val openedLimits: String get() = Res.s(R.string.may_do_kind_opened_limits)
       val read: String get() = Res.s(R.string.may_do_kind_read)
       val readRule: String get() = Res.s(R.string.may_do_kind_read_rule)
       val sayReads: String get() = Res.s(R.string.may_do_kind_say_reads)

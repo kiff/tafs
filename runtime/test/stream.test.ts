@@ -426,6 +426,27 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("The connection service is down");
   });
 
+  // The Refunds desk, 14 Dec: on a new Stripe sign-in, Coach's field read was refused as closed on its reader Card until the
+  // owner approves it again, and Coach showed that approval. "Coach couldn't connect Stripe yet" and "sign in again" stood under it.
+  it("ends a setup read KIFF holds closed as not made, never red, while its own approval card is the way forward", async () => {
+    const w = world();
+    const closed = "Refused by KIFF (blocked: mandate_category_closed). Nothing was sent to the tool.\nThis read is closed on your reader Card until the owner approves it again. Ask for it again with reads_again {grant, setup_reads: [this tool]}, then show {type: \"approval\", grant}.";
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "read", grant: "grt_Stripe123456", tool: "stripe_api_details_squ0", arguments: {} } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: closed, is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "reads_again", grant: "grt_Stripe123456", setup_reads: ["stripe_api_details_squ0"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"id\":\"grt_Stripe123456\",\"status\":\"reads_pending\"}" } } },
+      // Control: a read refused for another reason, on a grant this run never saw connected, still says so.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "read", grant: "grt_Other1234567", tool: "list_x", arguments: {} } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund charges up to 50 euros" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.find((s) => s.call_id === "c1")).toEqual({ call_id: "c1", status: "not_made" });
+    expect(steps.find((s) => s.call_id === "c3")).toMatchObject({ call_id: "c3", failed: true, why: "Coach couldn't connect the app yet" });
+    expect(r.raw).not.toMatch(/couldn't connect Stripe|sign in to Stripe again/);
+  });
+
   // The OPPO test, 5 Dec, step 2: a sign-in that worked, then "Coach couldn't connect" in red with "sign in again". An answer that
   // showed the app signed in clears refusals before it; one refused after it, on the same app, ended red as well.
   it("never says Coach couldn't connect an app this run's answers already showed signed in, while a true line still shows", async () => {

@@ -29,6 +29,7 @@
   "may_do.kind.known": "已確認",
   "may_do.kind.known_why": "KIFF 已為 {app} 確認。您可以設得更嚴格。",
   "may_do.kind.open_on_card": "在 Card 上開啟",
+  "may_do.kind.opened_limits": "已開啟，在 Card 的上限內",
   "may_do.kind.read": "讀取",
   "may_do.kind.read_rule": "一律允許",
   "may_do.kind.say_reads": "只會讀取",

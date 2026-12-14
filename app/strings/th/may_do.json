@@ -29,6 +29,7 @@
   "may_do.kind.known": "ทราบแน่ชัด",
   "may_do.kind.known_why": "KIFF ตรวจสอบแล้วสำหรับ {app} คุณทำให้เข้มงวดขึ้นได้",
   "may_do.kind.open_on_card": "เปิดบน Card",
+  "may_do.kind.opened_limits": "เปิดอยู่ ภายในขีดจำกัดของ Card",
   "may_do.kind.read": "อ่าน",
   "may_do.kind.read_rule": "อนุญาตเสมอ",
   "may_do.kind.say_reads": "แค่อ่าน",

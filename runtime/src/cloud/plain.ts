@@ -23,6 +23,13 @@ export function line(s: string): string {
  */
 export const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
 
+/**
+ * What a stranger's file name or subject loses on any door before a knock, case or prompt takes it: INVISIBLE's characters, the
+ * deprecated shaping controls U+206A to U+206F, and the tag characters U+E0000 to U+E007F, which draw nothing and can carry words
+ * no person sees (as brand.ts HIDDEN reads an address).
+ */
+export const HIDDEN_IN_NAMES = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
+
 /** What may stand between a mark's words: up to three characters that aren't letters, digits or a line end (`_`, `\_`, a dash, a dot). */
 const MARK_GAP = "[^a-z0-9\\n]{0,3}";
 
