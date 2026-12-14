@@ -88,6 +88,7 @@ import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { type Handling, handlingOf } from "./handling.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
@@ -441,6 +442,11 @@ export interface Deps {
    * item tools and routes answer not found.
    */
   items?: { on: boolean };
+  /**
+   * "What I'm handling" beside the taf's chat (handling.ts, TAFS_CHAT_HANDLING). Off or missing: the conversation read
+   * serves no `handling` field, and nothing else in the chat changes.
+   */
+  chatHandling?: boolean;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
   events?: EventLog;
   /** Where a person's report of an answer is kept and sent (reports.ts). Missing: reports aren't taken here. */
@@ -1686,7 +1692,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    const handling = await chatHandling(event, me, taf, doors, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -3959,6 +3966,31 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /** The taf's job runs, newest first: what its schedule started, by the clock or by hand. */
+/**
+ * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on, and only for someone who
+ * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
+ * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
+ * that fails gives an empty list, never a failed chat.
+ */
+async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps): Promise<Handling | undefined> {
+  if (!deps.chatHandling) return undefined;
+  const none: Handling = { handling: [], more: 0 };
+  if (!manages || taf.job === SETUP_JOB) return none;
+  try {
+    const w = wordsIn(langOf(event));
+    const [cases, caseRuns, runs] = await Promise.all([
+      deps.doors ? listCases({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
+        { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).then((l) => l.cases) : Promise.resolve([]),
+      deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys())) : Promise.resolve(new Set<string>()),
+      // The paused runs on their own: a taf whose runs can't be read still lists its cases.
+      jobRuns(me, taf, deps).catch(() => [] as Run[]),
+    ]);
+    return handlingOf(cases, runs, caseRuns, w);
+  } catch {
+    return none;
+  }
+}
+
 async function jobRuns(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Run[]> {
   return agentsCall(() => deps.agents.scheduleRuns(me.tenantID, taf.id, 20));
 }

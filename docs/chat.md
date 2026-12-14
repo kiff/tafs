@@ -1176,3 +1176,21 @@ message and a line where a day starts, with none of its code). Coach's chat is t
 - **The Chrome side panel** (0.2.24, `chrome/src/chatrow.js`, [chrome.md](chrome.md)): the same time under each message and
   header per day, through `Intl` in the panel's language and the computer's zone, with the language's own 12- or 24-hour
   clock, since a browser doesn't say the computer's.
+
+## What I'm handling
+
+The taf's open work, beside its chat, so the person reads what it's on without opening Activity. It's one block of the
+chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no other block reads it.
+
+- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since}]`.
+  - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.
+  - `state` is `waiting_on_you`, `working` or `waiting_on_them`. `line` is tafs cloud's own words for that state, in the
+    person's language ("Needs you", "Working on it", "Waiting for them"). It never holds a writer's name, subject or
+    words, or a taf's reason.
+  - `since` is when the item last moved.
+- **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
+  scheduled runs paused on the person. A paused run a case stands for is listed once, as that case.
+- **Order:** what needs the person first, then the rest, each newest first. At most 20 items; `more` counts the rest.
+- **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
+- **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
+  out; anything else that fails gives an empty list, never a failed chat.

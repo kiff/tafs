@@ -1,0 +1,2 @@
+- **A taf's chat can say what the taf is handling** (tafs cloud): its open cases and the runs paused on the person, what needs the person first, each in tafs cloud's own words and never a writer's, computed on each read. It's behind its own switch, off by default, and no app draws it yet ([docs/chat.md](../docs/chat.md#what-im-handling)).
+- **Coach's replays are checked in every turn** (tafs cloud, tests only): a credits figure no earlier read gave, a price, a currency or kiff.dev is caught even before Coach reads the plans ([docs/coach.md](../docs/coach.md)).
