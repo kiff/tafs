@@ -513,7 +513,13 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || typeof m.type !== "string") return;
   // Only the extension's own pages speak to it, apart from a content script's "owner_input".
   if (m.type === "owner_input") {
-    if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null });
+    const at = typeof m.at === "number" && Number.isFinite(m.at) ? m.at : null;
+    if (sender.tab) runner.ownerInput(sender.tab.id, { secret: m.secret === true, personal: m.personal === true, field: typeof m.field === "string" ? m.field.slice(0, 16) : null, at });
+    // The person's own submit that page.js held under the run's fence: answered once the fence is lifted, so it's sent then.
+    if (m.held === true && sender.tab) {
+      runner.lifted(sender.tab.id).then(() => reply(true), () => reply(false));
+      return true;
+    }
     return;
   }
   // A press on the floating bar (bar.js): only from the extension's own content script in a tab, and only for a run it holds.
