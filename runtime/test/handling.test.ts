@@ -66,6 +66,11 @@ describe("who gets the running list (TAFS_CHAT_HANDLING, TAFS_CHAT_HANDLING_TENA
   it("gives it to a listed account only, to every account with no list, and to none while the switch is off", () => {
     expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_a")).toBe(true);
     expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_b")).toBe(false);
+    // A listed tenant lets in that tenant alone: no prefix, suffix or substring match.
+    expect(handlingFor({ on: true, tenants: ["t_a"] }, "t_ab")).toBe(false);
+    expect(handlingFor({ on: true, tenants: ["t_ab"] }, "t_a")).toBe(false);
+    expect(handlingFor({ on: true, tenants: ["a"] }, "t_a")).toBe(false);
+    expect(handlingFor({ on: true, tenants: ["t_a"] }, "")).toBe(false);
     expect(handlingFor({ on: true }, "t_b")).toBe(true);
     expect(handlingFor({ on: false, tenants: ["t_a"] }, "t_a")).toBe(false);
     expect(handlingFor(undefined, "t_a")).toBe(false);
