@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { chatHandlingAccess, HANDLING_MAX, handlingFor, handlingOf, type OpenCase } from "../src/cloud/handling.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -54,6 +55,12 @@ describe("who gets the running list (TAFS_CHAT_HANDLING, TAFS_CHAT_HANDLING_TENA
     expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "yes" })).toEqual({ on: false });
     expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " t_a ; ;t_b " })).toEqual({ on: true, tenants: ["t_a", "t_b"] });
     expect(chatHandlingAccess({ TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: " ; " })).toEqual({ on: true });
+  });
+
+  it("is what tafs cloud runs with: the lambda reads both settings, never the bare switch alone", () => {
+    const lambda = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    expect(lambda).toMatch(/chatHandling: chatHandlingAccess\(process\.env\)/);
+    expect(lambda).not.toMatch(/chatHandling: process\.env\.TAFS_CHAT_HANDLING/);
   });
 
   it("gives it to a listed account only, to every account with no list, and to none while the switch is off", () => {
