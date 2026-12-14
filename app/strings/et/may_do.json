@@ -54,7 +54,7 @@
   "may_do.kind.unknown_why_write": "KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord.",
   "may_do.kind.you_changed": "sina muutsid",
   "may_do.kind.you_said_reads": "sina ütlesid, et ainult loeb",
-  "may_do.kind.you_say_reads": "KIFF ei tunne tööriista {tool}. Ütled, et see ainult loeb, seega töötab see sinult küsimata selle Cardi piirides. Päring, mis nimetab summat, küsib sinult endiselt. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti.",
+  "may_do.kind.you_say_reads": "KIFF ei tunne tööriista {tool}. Ütled, et see ainult loeb. KIFF ei saa seda kontrollida, seega loetakse selle päringuid endiselt selliseks, mida ei saa tagasi võtta: iga päring küsib sinult enne või lükatakse tagasi, välja arvatud juhul, kui see Card avab tööriista {tool} ja loendab selle päringuid; siis töötavad need selle arvu piires. Päring, mis nimetab summat, küsib sinult alati. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti.",
   "may_do.one_approval": "Üks kinnitus. Et muuta, mida ta teha tohib, ütle seda Coachile oma sõnadega, millal tahes.",
   "may_do.unclear_step": "Kui ta ei tea, mida mingi samm teeks, ei tee ta seda ilma sinuta."
 }

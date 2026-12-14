@@ -54,7 +54,7 @@
   "may_do.kind.unknown_why_write": "KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar.",
   "may_do.kind.you_changed": "siz üýtgetdiňiz",
   "may_do.kind.you_said_reads": "diňe okaýar diýdiňiz",
-  "may_do.kind.you_say_reads": "KIFF {tool} guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz, şonuň üçin ol bu Card-yň çäkleriniň içinde sizden soramazdan işlär. Mukdar görkezýän çagyryş henizem sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.",
+  "may_do.kind.you_say_reads": "KIFF {tool} guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz. KIFF muny barlap bilmeýär, şonuň üçin onuň çagyryşlary henizem yzyna gaýtaryp bolmaýan çagyryşlar hökmünde hasaplanýar: bu Card {tool} guralyny açmasa ýa-da çagyryşlaryny sanamasa, her çagyryş ilki sizden soraýar ýa-da ret edilýär. Açyp sanasa, çagyryşlar şol sanyň çäginde işleýär. Mukdar görkezýän çagyryş hemişe sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar.",
   "may_do.one_approval": "Bir tassyklama. Onuň näme edip biljegini üýtgetmek üçin islän wagtyňyz Coach-a öz sözleriňiz bilen aýdyň.",
   "may_do.unclear_step": "Bir ädimiň näme etjegini anyklap bilmese, ony sizsiz etmeýär."
 }

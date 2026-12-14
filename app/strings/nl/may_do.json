@@ -54,7 +54,7 @@
   "may_do.kind.unknown_why_write": "KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer.",
   "may_do.kind.you_changed": "door jou gewijzigd",
   "may_do.kind.you_said_reads": "volgens jou leest hij alleen",
-  "may_do.kind.you_say_reads": "KIFF kent {tool} niet. Je geeft aan dat hij alleen leest, dus draait hij zonder het je te vragen, binnen de limieten van deze Card. Een aanroep die een bedrag noemt, vraagt het je nog steeds. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd.",
+  "may_do.kind.you_say_reads": "KIFF kent {tool} niet. Je geeft aan dat hij alleen leest. KIFF kan dat niet controleren, dus tellen zijn aanroepen nog steeds als aanroepen die niet ongedaan te maken zijn: elke aanroep vraagt het je eerst, of wordt geweigerd, tenzij deze Card {tool} opent en zijn aanroepen telt; dan draaien ze binnen dat aantal. Een aanroep die een bedrag noemt, vraagt het je altijd. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd.",
   "may_do.one_approval": "Eén goedkeuring. Wil je veranderen wat het mag doen, zeg het Coach dan in je eigen woorden, wanneer je wilt.",
   "may_do.unclear_step": "Als het niet kan zien wat een stap zou doen, doet het die niet zonder jou."
 }
