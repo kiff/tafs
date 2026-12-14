@@ -27,6 +27,10 @@ the terms below, so a word on a button is the word in a notification, an email a
   language's own figures: Turkmen -nji, or -njy where n % 10 is 6 or 9 or n is 10 (6-njy); Urdu ویں (6ویں); Hindi in
   the feminine, as a call is, ली री री थी ठी then वीं, with 0 bare (6ठी); Bengali ম য় য় র্থ ষ্ঠ by class, else তম (৬ষ্ঠ, ২১তম);
   Mongolian -р (6-р). iOS writes them in `Words.ordinal`, Android in `Ordinals`.
+- **A line never guesses the person's gender.** Where a language would mark it in how a line addresses the
+  person (French *prêt*, Italian *pronto*, Portuguese *pronto*, Latvian *gatavs*, Hebrew *מוכן*), it says the same
+  another way: "approve again when you're ready" is *quand vous le souhaitez*, *quando vuoi*, *quando quiser*,
+  *kad vēlies*, *בכל עת*. A word about a thing keeps its own gender ("when it's ready", *quando estiver pronto*).
 - **The binding texts are in English:** Terms, Privacy and the DPA. Their translations, and each country's section,
   are published in the country's language beside English; the English text binds, except where local law requires
   the local-language text to bind (Quebec's Charter of the French language). The owner's ruling, 20 Nov.

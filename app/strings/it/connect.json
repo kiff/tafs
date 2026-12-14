@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Non è stato possibile leggere le app. {why}",
   "connect.cancel_request.button": "Annulla la richiesta",
   "connect.cancel_request.title": "Annullare la richiesta per {vendor}?",
-  "connect.cancel_sign_in.body": "Non è ancora collegato nulla. Collega di nuovo {vendor} da Coach o da Collega app quando sei pronto.",
+  "connect.cancel_sign_in.body": "Non è ancora collegato nulla. Collega di nuovo {vendor} da Coach o da Collega app quando vuoi.",
   "connect.cancel_sign_in.button": "Annulla l'accesso",
   "connect.cancel_sign_in.keep_waiting": "Continua ad aspettare",
   "connect.cancel_sign_in.title": "Annullare l'accesso a {vendor}?",
