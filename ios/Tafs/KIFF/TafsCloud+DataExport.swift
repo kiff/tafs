@@ -20,7 +20,9 @@ extension TafsCloud {
             let at = o["at"] as? String
             let size = (o["size"] as? NSNumber).flatMap { CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0.intValue }
             guard status == .ready else { return DataExport(status: status, at: at) }
-            guard let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", url.host != nil else {
+            // https to a host, and no user or password in the link: tafs cloud refuses one too; nothing here sends one on.
+            guard let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", url.host != nil,
+                  url.user == nil, url.password == nil else {
                 return DataExport(status: .failed, at: at)
             }
             return DataExport(status: .ready, at: at, size: size, url: url)

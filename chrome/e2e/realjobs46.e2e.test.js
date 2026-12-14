@@ -175,7 +175,8 @@ test(
   },
 );
 
-// A send a moment after the click is still the act's: the fence comes down only once the page has loaded and settled after it.
+// A send a moment after the click is still the act's: here it's stopped while the act is still settling (the fence holds on to
+// the next step, realjobs47 and latesend).
 test(
   "a Check stock button whose post goes a moment after the click: it's stopped, and the step says so",
   { skip },
