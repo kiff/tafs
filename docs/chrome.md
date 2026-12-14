@@ -1073,7 +1073,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     word, and an item that posts (`sent_data`), loads another path (`not_a_view`) or a subdomain (`off_site`).
   - **What remains:** a script on the page can still send a background GET to the same host while the act runs
     (`fetch('/api/archive?id=…')`): the send fence lets every GET through, as for every view act.
-  - The fence is lifted when the act's read is taken.
+  - Its hold on the page's address is lifted when the act's read is taken; its sends stay fenced until the run's next
+    step starts, as for any act ([The send fence](#the-send-fence)).
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.
@@ -1088,8 +1089,24 @@ Every act that doesn't submit runs under the send fence a view act runs under ([
 but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
 run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
 going back, or pressing an arrow key or Escape can't send, while the act and its load run, anything a page's own script
-would send on `input` or `change`. A step the fence fails is never run again as one that submits. The fence is lifted when
-the act's page has loaded: about 1.6 seconds after an act that stays on its page (a view act's after its page is read back).
+would send on `input` or `change`. A step the fence fails is never run again as one that submits.
+
+**The fence holds after the act**, until the run's next step starts or the run ends. A page's script can send a moment or a
+minute after the click that set it off (a timer, a delayed save of what a fill typed, a `sendBeacon`, a keepalive fetch), and
+that send is still the act's: it's stopped, every way out of the tab alike, as during the act. The act has answered by then, so the send
+is told on the next step: that step answers `sent_data` with the act's kind as `late` (`{code: "sent_data", late: "click"}`),
+and doesn't run on a page that tried to send. After the last step it's the close that answers so, and the run is closed all
+the same. A tab that's the person's again (their touch, Pause, a pause for failures, a tab given back, Chrome's page for a
+late form post the fence stopped among them) lifts the fence at once, and a send it stopped before then answers the run's
+next step the same way, before anything else is said of the tab. A send stopped from the moment of the person's own touch
+(Chrome's time for both) is theirs, never counted as the act's. **The person's own submit** right after an act would meet the
+fence before their touch reaches the worker: page.js holds a submit that comes within a second of their own key or press,
+tells no page listener of it, waits for the worker to lift the fence, and submits the form again with their button. A submit
+with no key or press of theirs just before it (the page's own script, a taf's act) is left to the fence: Chrome marks every
+submit trusted, whoever started it. A run that ends another way (planque's `stop`, the person's
+Stop, the idle sweep) lifts it too, and a send it stopped is in the run's step log and its `sent_data` tally, by the act's
+kind. Either way it's never lost, and counted once. Whatever held the tab to a GET form's host or a view act's page comes
+down when the act answers; only the sends stay fenced. An act that submits, or one the fence already failed, holds nothing.
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
   too):
@@ -1250,7 +1267,8 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
   A step with no `form` runs as before. KIFF's step condition opens a same-host GET search as a write only with the mark
   and its checks, in both browsers. planque's hosted browser gives the same mark for the same form.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
-  search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+  search that suggests by POST) fails the act with `sent_data`, and one that posts a while after the act (an autosave)
+  fails the next step the same way. The taf then reads the page as it is, or hands it over.
   Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
   counts the steps that failed this way by act kind (`sent_data` in the run's state, for the whole run, where the step
   log keeps its last 50), so a site where the fence hurts shows. An exception would be for that site's read, never for
@@ -1258,9 +1276,16 @@ the act's page has loaded: about 1.6 seconds after an act that stays on its page
 - **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
   only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
   submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
-  in its address gets through. And the fence covers an act and its load, not the time between steps: a page that sends
-  later, on a timer or with a delayed save of what a fill typed, isn't stopped, and the step isn't failed. The vector's
-  `notes` say both.
+  in its address gets through. The vector's `notes` say so. A page that sends later is stopped (above), up to the run's
+  next step; one that sends after that step has started sends under that step, as any page does. **A site's service
+  worker serves it in every tab:** the held fence keeps the workers' rule only while the person has no other tab on those
+  sites (none when the act ends, and none they go to while it holds). Once they do, the rule comes down, since it would stop
+  their own sends too. Any open tab on those sites that isn't the run's counts, an earlier run's tab given back on Chrome's
+  block page included (the extension reads it at the address it failed to load). A worker's send to the run's sites or a
+  payment host in the held window isn't stopped, but it's seen, and the next step answers `sent_data` as for any late send
+  (and so does one the person's own tab made then). Tabs that can't be listed count as theirs. A page's script that sends in
+  the very moment of the person's first key (not a form's submit, which waits, above) can still meet the fence: stopped, and
+  theirs, never the act's.
 
 ## Masking
 
