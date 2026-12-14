@@ -6597,3 +6597,54 @@ describe("cases batch 41: a knock's alert title reads as the taf's name shows", 
     expect(alertTitle("x".repeat(70))).toBe(`${"x".repeat(59)}…`);
   });
 });
+
+// "What I'm handling" beside the taf's chat (handling.ts): one block, behind its own switch, computed from the cases and
+// the paused runs on each read, and worded only by tafs cloud, never by a stranger.
+describe("the taf's running list", () => {
+  async function read(w: World, on: boolean, token = "ana") {
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
+      { ...depsOf(w), ...(on ? { chatHandling: true } : {}) });
+    return JSON.parse(r.body) as Record<string, any>;
+  }
+  async function heldCase() {
+    const w = world();
+    w.config.keepCases = true;
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.");
+    return w;
+  }
+
+  it("serves nothing while its switch is off, and nothing else in the chat changes", async () => {
+    const w = await heldCase();
+    const off = await read(w, false);
+    const on = await read(w, true);
+    expect(off).not.toHaveProperty("handling");
+    expect(off).not.toHaveProperty("more");
+    const { handling, more, ...rest } = on;
+    expect(rest).toEqual(off);
+    expect(handling).toHaveLength(1);
+    expect(more).toBe(0);
+  });
+
+  it("lists an open case by its id, in tafs cloud's own words, never the writer's name, subject or words", async () => {
+    const w = await heldCase();
+    const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+    const { handling } = await read(w, true);
+    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String) }]);
+    expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
+  });
+
+  it("gives someone who doesn't manage the taf an empty list", async () => {
+    const w = await heldCase();
+    expect((await read(w, true, "viewer")).handling).toEqual([]);
+  });
+
+  it("drops a case once it's handled, on the next read: nothing is kept", async () => {
+    const w = await heldCase();
+    const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    expect((await read(w, true)).handling).toEqual([]);
+  });
+});

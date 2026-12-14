@@ -1,0 +1,59 @@
+import type { CaseStatus } from "./doors/cases.js";
+import type { Run } from "./agents.js";
+import type { Words } from "./words/index.js";
+
+/**
+ * "What I'm handling": the taf's open work, served beside its chat (`handling` on GET /v1/tafs/{id}/conversation), so the
+ * person reads what the taf is on without opening Activity: a running list, never a to-do screen. It's one
+ * block of the chat: behind its own switch (TAFS_CHAT_HANDLING, off by default), computed from the cases and the paused
+ * runs on each read, never stored, so it can't drift, and it reads no other block's output.
+ *
+ * Each item's `line` is tafs cloud's own words for its state, in the person's language, never a stranger's: no writer's
+ * name, subject or words, and no taf's reason. The apps open the item by its id for the rest.
+ */
+
+/** The most items one read serves: the rest are counted in `more`, so one busy door never makes every read heavy. */
+export const HANDLING_MAX = 20;
+
+/** An open case, as the case list gives it: closed and handled cases aren't open. */
+export interface OpenCase { id: string; status: CaseStatus; at: string }
+
+export interface HandlingItem {
+  /** The case's or the run's id. */
+  item: string;
+  kind: "case" | "run";
+  /** What the item waits on: the person, the taf, or the other side. */
+  state: "waiting_on_you" | "working" | "waiting_on_them";
+  /** tafs cloud's words for that state, in the person's language. */
+  line: string;
+  /** When the item last moved (RFC 3339). */
+  since: string;
+}
+
+export interface Handling { handling: HandlingItem[]; more: number }
+
+const OPEN: ReadonlySet<CaseStatus> = new Set(["waiting_on_you", "working", "waiting_on_them"]);
+
+/**
+ * The list, from the taf's cases and its runs. A run paused on the person is listed once, as a run, unless a case already
+ * stands for it (`caseRuns`, the runs a case started): then the case says it. Items that wait on the person come first, then
+ * the rest, each newest first; at most HANDLING_MAX, the rest counted.
+ */
+export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "status" | "updated">[], caseRuns: ReadonlySet<string>, w: Words): Handling {
+  const lineOf: Record<HandlingItem["state"], string> = {
+    waiting_on_you: w.case_state_waiting_on_you,
+    working: w.case_state_working,
+    waiting_on_them: w.case_state_waiting_on_them,
+  };
+  const items: HandlingItem[] = [
+    ...cases.filter((c) => OPEN.has(c.status)).map((c) => {
+      const state = c.status as HandlingItem["state"];
+      return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at };
+    }),
+    ...runs.filter((r) => r.status === "PAUSED" && !caseRuns.has(r.id))
+      .map((r) => ({ item: r.id, kind: "run" as const, state: "waiting_on_you" as const, line: lineOf.waiting_on_you, since: r.updated })),
+  ];
+  const first = (i: HandlingItem) => (i.state === "waiting_on_you" ? 0 : 1);
+  items.sort((a, b) => first(a) - first(b) || b.since.localeCompare(a.since));
+  return { handling: items.slice(0, HANDLING_MAX), more: Math.max(0, items.length - HANDLING_MAX) };
+}
