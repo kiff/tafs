@@ -114,7 +114,7 @@ final class SetupReadsReaskTests: XCTestCase {
         XCTAssertTrue(model.contains("guard reaskCards[grant.id]?.version == reask.digest, !kindsWaiting(key, version: reask.digest) else {"))
         XCTAssertTrue(model.contains("let approved = try await planque.approveReask(grantID: grant.id, digest: reask.digest, kinds: kinds, approvalKey: approvalKey)"))
         XCTAssertTrue(model.contains("let takesWindow = !reaskPicked && Self.approveIsTap("))
-        XCTAssertTrue(model.contains("if let reask = reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {"))
+        XCTAssertTrue(model.contains("if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {"))
         let view = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Task { await model.approve(component, shown: reask?.digest ?? grant?.digest, shownDraft: reask == nil ? draft?.version : nil) }"))
         XCTAssertTrue(view.contains("let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] } ?? reaskCard"))

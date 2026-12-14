@@ -11176,7 +11176,7 @@ final class AppModel: ObservableObject {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
         }
-        if let reask = reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
+        if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {
             cardNotes[component.id] = Words.Connect.readingRequest
             return
         }
