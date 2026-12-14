@@ -471426,259 +471426,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يعرف KIFF الأداة %1$@. أنت تقول إنها تقرأ فقط، لذا ستعمل دون أن تسألك، ضمن حدود هذه Card. الاستدعاء الذي يذكر مبلغًا يسألك مع ذلك. هذا لهذه Card فقط: إن تغيّرت Card، فسيُطلب رأيك مجددًا."
+            "value": "لا يعرف KIFF الأداة %1$@. أنت تقول إنها تقرأ فقط. لا يستطيع KIFF التحقق من ذلك، لذا تبقى استدعاءاتها من النوع الذي لا يمكن التراجع عنه: كل استدعاء يسألك أولًا أو يُرفض، إلا إذا فتحت هذه Card الأداة %1$@ وعدّت استدعاءاتها؛ عندها تعمل ضمن ذلك العدد. الاستدعاء الذي يذكر مبلغًا يسألك دائمًا. هذا لهذه Card فقط: إن تغيّرت Card، فسيُطلب رأيك مجددًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@ alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz, buna görə o, bu Card-ın limitləri daxilində sizdən soruşmadan işləyəcək. Məbləğ göstərən çağırış yenə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq."
+            "value": "KIFF %1$@ alətini tanımır. Siz onun yalnız oxuduğunu bildirirsiniz. KIFF bunu yoxlaya bilmir, ona görə də onun çağırışları yenə geri qaytarmaq olmayan çağırışlar sayılır: bu Card %1$@ alətini açmırsa və ya çağırışlarını saymırsa, hər çağırış əvvəlcə sizdən soruşur və ya rədd edilir. Açıb sayırsa, çağırışlar o say daxilində işləyir. Məbləğ göstərən çağırış həmişə sizdən soruşur. Bu yalnız bu Card üçün keçərlidir: Card dəyişsə, sizdən yenidən soruşulacaq."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF не познава %1$@. Посочвате, че само чете, затова ще работи, без да ви пита, в лимитите на тази Card. Заявка, която посочва сума, пак ви пита. Това важи само за тази Card: ако Card се промени, ще ви попита отново."
+            "value": "KIFF не познава %1$@. Посочвате, че само чете. KIFF не може да провери това, затова заявките му се смятат за такива, които не могат да бъдат отменени: всяка ви пита първо или бива отказана, освен ако тази Card не отваря %1$@ и не брои заявките му. Ако ги отваря и брои, те работят в рамките на този брой. Заявка, която посочва сума, винаги ви пита. Това важи само за тази Card: ако Card се промени, ще ви попита отново."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@ চেনে না। আপনি বলছেন এটি শুধু পড়ে, তাই এটি এই Card-এর সীমার মধ্যে আপনাকে জিজ্ঞেস না করেই চলবে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি তবুও আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।"
+            "value": "KIFF %1$@ চেনে না। আপনি বলছেন এটি শুধু পড়ে। KIFF এটি যাচাই করতে পারে না, তাই এর কলগুলো এখনও এমন কল হিসেবে গণ্য হয় যা ফেরানো যায় না: এই Card যদি %1$@ না খোলে বা এর কলগুলো না গোনে, তাহলে প্রতিটি কল আগে আপনাকে জিজ্ঞেস করে বা প্রত্যাখ্যাত হয়। খুললে ও গুনলে, কলগুলো সেই সংখ্যার মধ্যে চলে। যে কল কোনো টাকার অঙ্ক উল্লেখ করে, সেটি সবসময় আপনাকে জিজ্ঞেস করে। এটি শুধু এই Card-এর জন্য: Card বদলালে আপনাকে আবার জিজ্ঞেস করা হবে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF no coneix %1$@. Indiques que només llegeix, així que funcionarà sense preguntar-te, dins dels límits d'aquest Card. Una crida que indiqui un import et continua preguntant. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar."
+            "value": "KIFF no coneix %1$@. Indiques que només llegeix. KIFF no ho pot comprovar, així que les seves crides compten igualment com a crides que no es poden desfer: cadascuna et pregunta primer, o es rebutja, tret que aquest Card obri %1$@ i en compti les crides; llavors funcionen dins d'aquest compte. Una crida que indiqui un import sempre et pregunta. Això val només per a aquest Card: si el Card canvia, se't tornarà a preguntar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nezná %1$@. Uvádíte, že jen čte, takže poběží bez dotazu na vás, v limitech tohoto Cardu. Volání, které uvádí částku, se vás stále zeptá. Platí to jen pro tento Card: když se Card změní, zeptá se vás znovu."
+            "value": "KIFF nezná %1$@. Uvádíte, že jen čte. KIFF to nemůže ověřit, takže jeho volání se dál počítají mezi ta, která nelze vrátit: každé se vás nejdřív zeptá, nebo je odmítnuto, pokud tento Card %1$@ neotevře nebo nepočítá jeho volání. Pokud ho otevře a počítá, běží v rámci tohoto počtu. Volání, které uvádí částku, se vás vždy zeptá. Platí to jen pro tento Card: když se Card změní, zeptá se vás znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF kennt %1$@ nicht. Du gibst an, dass es nur liest, also läuft es ohne Rückfrage, innerhalb der Limits dieser Card. Ein Aufruf, der einen Betrag nennt, fragt dich weiterhin. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt."
+            "value": "KIFF kennt %1$@ nicht. Du gibst an, dass es nur liest. KIFF kann das nicht prüfen, also gelten seine Aufrufe weiter als nicht rückgängig zu machen: Jeder fragt dich zuerst oder wird abgelehnt, außer diese Card öffnet %1$@ und zählt seine Aufrufe; dann laufen sie innerhalb dieser Zahl. Ein Aufruf, der einen Betrag nennt, fragt dich immer. Das gilt nur für diese Card: Ändert sich die Card, wirst du wieder gefragt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF doesn't know %1$@. You're saying it only reads, so it will run without asking you, within this Card's limits. A call that names an amount still asks you. This is for this Card only: if the Card changes, you'll be asked again."
+            "value": "KIFF doesn't know %1$@. You're saying it only reads. KIFF can't check that, so its calls still count as ones that can't be undone: each one asks you first, or is refused, unless this Card opens %1$@ and counts its calls; then they run within that count. A call that names an amount always asks you. This is for this Card only: if the Card changes, you'll be asked again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF no conoce %1$@. Indicas que solo lee, así que se ejecutará sin preguntarte, dentro de los límites de esta Card. Una llamada que indique un importe te sigue preguntando. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar."
+            "value": "KIFF no conoce %1$@. Indicas que solo lee. KIFF no puede comprobarlo, así que sus llamadas siguen contando como llamadas que no se pueden deshacer: cada una te pregunta antes o se rechaza, salvo que esta Card abra %1$@ y cuente sus llamadas; entonces se ejecutan dentro de ese recuento. Una llamada que indique un importe siempre te pregunta. Esto vale solo para esta Card: si la Card cambia, se te volverá a preguntar."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ei tunne tööriista %1$@. Ütled, et see ainult loeb, seega töötab see sinult küsimata selle Cardi piirides. Päring, mis nimetab summat, küsib sinult endiselt. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti."
+            "value": "KIFF ei tunne tööriista %1$@. Ütled, et see ainult loeb. KIFF ei saa seda kontrollida, seega loetakse selle päringuid endiselt selliseks, mida ei saa tagasi võtta: iga päring küsib sinult enne või lükatakse tagasi, välja arvatud juhul, kui see Card avab tööriista %1$@ ja loendab selle päringuid; siis töötavad need selle arvu piires. Päring, mis nimetab summat, küsib sinult alati. See kehtib ainult selle Cardi kohta: kui Card muutub, küsitakse sinult uuesti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne connaît pas %1$@. Vous indiquez qu'il ne fait que lire, il s'exécutera donc sans vous demander, dans les limites de cette Card. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera."
+            "value": "KIFF ne connaît pas %1$@. Vous indiquez qu'il ne fait que lire. KIFF ne peut pas le vérifier, donc ses appels comptent toujours comme irréversibles : chacun vous demande d'abord, ou est refusé, sauf si cette Card ouvre %1$@ et compte ses appels ; ils s'exécutent alors dans la limite de ce compte. Un appel qui indique un montant vous demande toujours. Cela vaut pour cette Card uniquement : si la Card change, on vous redemandera."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF לא מכיר את ‏%1$@. ציינת שהוא רק קורא, ולכן הוא יפעל בלי לשאול אותך, בתוך המגבלות של ה-Card הזה. קריאה שמציינת סכום עדיין שואלת אותך. זה חל רק על ה-Card הזה: אם ה-Card ישתנה, השאלה תחזור."
+            "value": "KIFF לא מכיר את ‏%1$@. ציינת שהוא רק קורא. KIFF לא יכול לבדוק את זה, ולכן הקריאות שלו עדיין נחשבות לכאלה שלא ניתן לבטל: כל קריאה שואלת אותך קודם או נדחית, אלא אם ה-Card הזה פותח את ‏%1$@ וסופר את הקריאות שלו; אז הן פועלות בתוך המספר הזה. קריאה שמציינת סכום תמיד שואלת אותך. זה חל רק על ה-Card הזה: אם ה-Card ישתנה, השאלה תחזור."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@ को नहीं जानता। आप कह रहे हैं कि यह सिर्फ़ पढ़ता है, इसलिए यह इस Card की सीमाओं के भीतर आपसे पूछे बिना चलेगा। कोई रकम बताने वाली कॉल फिर भी आपसे पूछती है। यह सिर्फ़ इस Card के लिए है: अगर Card बदलता है, तो आपसे फिर पूछा जाएगा।"
+            "value": "KIFF %1$@ को नहीं जानता। आप कह रहे हैं कि यह सिर्फ़ पढ़ता है। KIFF इसकी जाँच नहीं कर सकता, इसलिए इसकी कॉलें अब भी ऐसी मानी जाती हैं जिन्हें वापस नहीं किया जा सकता: हर कॉल पहले आपसे पूछती है या अस्वीकार हो जाती है, जब तक यह Card %1$@ को खोलकर उसकी कॉलें गिनता न हो। अगर यह खोलकर गिनता है, तो कॉलें उसी गिनती के भीतर चलती हैं। कोई रकम बताने वाली कॉल हमेशा आपसे पूछती है। यह सिर्फ़ इस Card के लिए है: अगर Card बदलता है, तो आपसे फिर पूछा जाएगा।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne poznaje %1$@. Navodite da samo čita, pa će raditi bez pitanja, unutar ograničenja ovog Carda. Poziv koji navodi iznos i dalje vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati."
+            "value": "KIFF ne poznaje %1$@. Navodite da samo čita. KIFF to ne može provjeriti, pa se njegovi pozivi i dalje računaju kao oni koji se ne mogu poništiti: svaki vas najprije pita ili se odbija, osim ako ovaj Card otvara %1$@ i broji njegove pozive; tada rade unutar tog broja. Poziv koji navodi iznos uvijek vas pita. To vrijedi samo za ovaj Card: ako se Card promijeni, ponovno će vas pitati."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A KIFF nem ismeri ezt: %1$@. Azt adod meg, hogy csak olvas, így kérdezés nélkül fut, ennek a Cardnak a limitjein belül. Az összeget megnevező hívás továbbra is megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez."
+            "value": "A KIFF nem ismeri ezt: %1$@. Azt adod meg, hogy csak olvas. A KIFF ezt nem tudja ellenőrizni, ezért a hívásai továbbra is vissza nem vonhatónak számítanak: mindegyik előbb megkérdez, vagy elutasításra kerül, kivéve, ha ez a Card megnyitja, és számolja a hívásait; ekkor ezen a számon belül futnak. Az összeget megnevező hívás mindig megkérdez. Ez csak erre a Cardra vonatkozik: ha a Card változik, újra megkérdez."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF-ը չի ճանաչում %1$@-ը։ Դուք նշում եք, որ այն միայն կարդում է, ուստի այն կաշխատի առանց ձեզ հարցնելու՝ այս Card-ի սահմանաչափերում։ Կանչը, որը նշում է գումար, դեռ հարցնում է ձեզ։ Սա վերաբերում է միայն այս Card-ին․ եթե Card-ը փոխվի, ձեզ նորից կհարցնեն։"
+            "value": "KIFF-ը չի ճանաչում %1$@-ը։ Դուք նշում եք, որ այն միայն կարդում է։ KIFF-ը չի կարող դա ստուգել, ուստի դրա կանչերը դեռ համարվում են այնպիսիք, որոնք հնարավոր չէ հետարկել․ յուրաքանչյուրը նախ հարցնում է ձեզ կամ մերժվում է, եթե այս Card-ը չի բացում %1$@-ը կամ չի հաշվում դրա կանչերը։ Եթե բացում և հաշվում է, կանչերն աշխատում են այդ քանակի սահմաններում։ Կանչը, որը նշում է գումար, միշտ հարցնում է ձեզ։ Սա վերաբերում է միայն այս Card-ին․ եթե Card-ը փոխվի, ձեզ նորից կհարցնեն։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF tidak mengenal %1$@. Anda menyatakan alat ini hanya membaca, jadi ia akan berjalan tanpa bertanya kepada Anda, dalam batas Card ini. Panggilan yang menyebut jumlah uang tetap bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi."
+            "value": "KIFF tidak mengenal %1$@. Anda menyatakan alat ini hanya membaca. KIFF tidak dapat memeriksanya, jadi panggilannya tetap dihitung sebagai panggilan yang tidak bisa dibatalkan: setiap panggilan bertanya kepada Anda lebih dulu, atau ditolak, kecuali Card ini membuka %1$@ dan menghitung panggilannya; maka panggilan berjalan dalam hitungan itu. Panggilan yang menyebut jumlah uang selalu bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF non conosce %1$@. Stai dicendo che legge soltanto, quindi funzionerà senza chiederti, entro i limiti di questa Card. Una chiamata che indica un importo ti chiede comunque. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo."
+            "value": "KIFF non conosce %1$@. Stai dicendo che legge soltanto. KIFF non può verificarlo, quindi le sue chiamate contano comunque come chiamate che non si possono annullare: ognuna ti chiede prima, o viene rifiutata, a meno che questa Card non apra %1$@ e ne conti le chiamate; allora funzionano entro quel conteggio. Una chiamata che indica un importo ti chiede sempre. Vale solo per questa Card: se la Card cambia, ti verrà chiesto di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFFは%1$@を把握していません。読み取りのみだと指定すると、このCardの上限の範囲内で、確認なしで実行されます。金額を含む呼び出しは引き続き確認します。これはこのCardだけに適用されます。Cardが変わると、もう一度確認します。"
+            "value": "KIFFは%1$@を把握していません。読み取りのみだと指定しています。KIFFはそれを確認できないため、その呼び出しは元に戻せない操作として扱われます。このCardが%1$@を開き、呼び出し回数を数えていない限り、各呼び出しは先に確認するか、拒否されます。開いて数えている場合は、その回数の範囲内で実行されます。金額を含む呼び出しは常に確認します。これはこのCardだけに適用されます。Cardが変わると、もう一度確認します。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF-მა არ იცის %1$@. თქვენ მიუთითებთ, რომ მხოლოდ კითხულობს, ამიტომ ის იმუშავებს თქვენი კითხვის გარეშე, ამ Card-ის ლიმიტებში. გამოძახება, რომელიც თანხას ასახელებს, მაინც გეკითხებათ. ეს მხოლოდ ამ Card-ზე ვრცელდება: თუ Card შეიცვლება, კვლავ გკითხავთ."
+            "value": "KIFF-მა არ იცის %1$@. თქვენ მიუთითებთ, რომ მხოლოდ კითხულობს. KIFF-ს ამის შემოწმება არ შეუძლია, ამიტომ მისი გამოძახებები კვლავ ითვლება ისეთად, რომლებიც ვერ გაუქმდება: თითოეული ჯერ გეკითხებათ ან უარყოფილია, თუ ეს Card არ ხსნის %1$@-ს ან არ ითვლის მის გამოძახებებს. თუ ხსნის და ითვლის, გამოძახებები ამ რაოდენობის ფარგლებში მუშაობს. გამოძახება, რომელიც თანხას ასახელებს, ყოველთვის გეკითხებათ. ეს მხოლოდ ამ Card-ზე ვრცელდება: თუ Card შეიცვლება, კვლავ გკითხავთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF មិនស្គាល់ %1$@ ទេ។ អ្នកប្រាប់ថាវាគ្រាន់តែអាន ដូច្នេះវានឹងដំណើរការដោយមិនសួរអ្នក ក្នុងដែនកំណត់របស់ Card នេះ។ ការហៅដែលបញ្ជាក់ចំនួនទឹកប្រាក់នៅតែសួរអ្នក។ នេះសម្រាប់តែ Card នេះប៉ុណ្ណោះ៖ ប្រសិនបើ Card ប្ដូរ អ្នកនឹងត្រូវបានសួរម្ដងទៀត។"
+            "value": "KIFF មិនស្គាល់ %1$@ ទេ។ អ្នកប្រាប់ថាវាគ្រាន់តែអាន។ KIFF មិនអាចពិនិត្យរឿងនេះបានទេ ដូច្នេះការហៅរបស់វានៅតែរាប់ថាជាការហៅដែលមិនអាចត្រឡប់វិញបាន៖ ការហៅនីមួយៗសួរអ្នកជាមុន ឬត្រូវបានបដិសេធ លុះត្រាតែ Card នេះបើក %1$@ និងរាប់ការហៅរបស់វា។ ពេលនោះ ការហៅដំណើរការក្នុងចំនួននោះ។ ការហៅដែលបញ្ជាក់ចំនួនទឹកប្រាក់តែងតែសួរអ្នក។ នេះសម្រាប់តែ Card នេះប៉ុណ្ណោះ៖ ប្រសិនបើ Card ប្ដូរ អ្នកនឹងត្រូវបានសួរម្ដងទៀត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF는 %1$@을(를) 알지 못합니다. 읽기만 한다고 지정하면 이 Card의 한도 안에서 묻지 않고 실행됩니다. 금액을 지정하는 호출은 계속 묻습니다. 이 Card에만 적용되며, Card가 바뀌면 다시 묻습니다."
+            "value": "KIFF는 %1$@을(를) 알지 못합니다. 읽기만 한다고 지정했습니다. KIFF는 이를 확인할 수 없으므로, 이 도구의 호출은 여전히 되돌릴 수 없는 호출로 취급됩니다. 이 Card가 %1$@을(를) 열고 호출 횟수를 세지 않는 한, 각 호출은 먼저 묻거나 거부됩니다. 열고 세는 경우에는 그 횟수 안에서 실행됩니다. 금액을 지정하는 호출은 항상 묻습니다. 이 Card에만 적용되며, Card가 바뀌면 다시 묻습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ບໍ່ຮູ້ຈັກ %1$@. ທ່ານບອກວ່າມັນພຽງແຕ່ອ່ານ ຈຶ່ງຈະເຮັດວຽກໂດຍບໍ່ຖາມທ່ານ ພາຍໃນຂີດຈຳກັດຂອງ Card ນີ້. ການໂທທີ່ລະບຸຈຳນວນເງິນຍັງຖາມທ່ານຢູ່. ອັນນີ້ໃຊ້ສະເພາະ Card ນີ້: ຖ້າ Card ປ່ຽນ, ຈະຖາມທ່ານອີກ."
+            "value": "KIFF ບໍ່ຮູ້ຈັກ %1$@. ທ່ານບອກວ່າມັນພຽງແຕ່ອ່ານ. KIFF ກວດສອບເລື່ອງນີ້ບໍ່ໄດ້ ຈຶ່ງຍັງນັບການໂທຂອງມັນເປັນການໂທທີ່ຍົກເລີກຄືນບໍ່ໄດ້: ແຕ່ລະການໂທຈະຖາມທ່ານກ່ອນ ຫຼື ຖືກປະຕິເສດ ເວັ້ນແຕ່ Card ນີ້ເປີດ %1$@ ແລະ ນັບການໂທຂອງມັນ; ເມື່ອນັ້ນ ການໂທຈະເຮັດວຽກພາຍໃນຈຳນວນນັ້ນ. ການໂທທີ່ລະບຸຈຳນວນເງິນຖາມທ່ານສະເໝີ. ອັນນີ້ໃຊ້ສະເພາະ Card ນີ້: ຖ້າ Card ປ່ຽນ, ຈະຖາມທ່ານອີກ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nežino įrankio %1$@. Nurodote, kad jis tik skaito, todėl jis veiks jūsų neklausdamas, šios Card ribose. Užklausa, kurioje nurodyta suma, vis tiek klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo."
+            "value": "KIFF nežino įrankio %1$@. Nurodote, kad jis tik skaito. KIFF negali to patikrinti, todėl jo užklausos vis tiek laikomos tokiomis, kurių negalima atšaukti: kiekviena pirmiausia klausia jūsų arba atmetama, nebent ši Card atidaro %1$@ ir skaičiuoja jo užklausas; tada jos veikia to skaičiaus ribose. Užklausa, kurioje nurodyta suma, visada klausia jūsų. Tai galioja tik šiai Card: jei Card pasikeis, jūsų bus paklausta iš naujo."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nezina rīku %1$@. Tu norādi, ka tas tikai lasa, tāpēc tas darbosies, tev nejautājot, šīs Card limitos. Izsaukums, kurā minēta summa, joprojām jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz."
+            "value": "KIFF nezina rīku %1$@. Tu norādi, ka tas tikai lasa. KIFF to nevar pārbaudīt, tāpēc tā izsaukumi joprojām skaitās tādi, kurus nevar atsaukt: katrs vispirms jautā tev vai tiek noraidīts, izņemot gadījumu, kad šī Card atver %1$@ un skaita tā izsaukumus; tad tie darbojas šī skaita robežās. Izsaukums, kurā minēta summa, vienmēr jautā tev. Tas attiecas tikai uz šo Card: ja Card mainās, tev jautās vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF не ја познава %1$@. Велиш дека само чита, па ќе работи без да те праша, во рамките на лимитите на овој Card. Барање што наведува износ и понатаму те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша."
+            "value": "KIFF не ја познава %1$@. Велиш дека само чита. KIFF не може да го провери тоа, па нејзините барања и понатаму се сметаат за такви што не може да се вратат: секое прво те прашува или се одбива, освен ако овој Card ја отвора %1$@ и ги брои нејзините барања; тогаш работат во рамките на тој број. Барање што наведува износ секогаш те прашува. Ова важи само за овој Card: ако Card-от се промени, повторно ќе те праша."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байгаа тул энэ Card-ын хязгаар дотор танаас асуулгүй ажиллана. Мөнгөн дүн заасан дуудлага танаас асуусаар байна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна."
+            "value": "KIFF %1$@-г мэдэхгүй. Та үүнийг зөвхөн уншдаг гэж хэлж байна. KIFF үүнийг шалгаж чадахгүй тул түүний дуудлагууд буцаах боломжгүй дуудлагад тооцогдсоор байна: энэ Card %1$@-г нээгээгүй эсвэл дуудлагыг нь тоолоогүй бол дуудлага бүр эхлээд танаас асууна эсвэл татгалзагдана. Нээж, тоолсон бол дуудлагууд тэр тоон дотор ажиллана. Мөнгөн дүн заасан дуудлага танаас үргэлж асууна. Энэ нь зөвхөн энэ Card-д хамаарна: Card өөрчлөгдвөл танаас дахин асууна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ले %1$@ लाई चिन्दैन। तपाईं यसले पढ्छ मात्र भन्दै हुनुहुन्छ, त्यसैले यो Card को सीमाभित्र यो तपाईंलाई नसोधी चल्नेछ। रकम उल्लेख गर्ने कलले भने अझै तपाईंलाई सोध्छ। यो यही Card का लागि मात्र हो: Card बदलियो भने, तपाईंलाई फेरि सोधिनेछ।"
+            "value": "KIFF ले %1$@ लाई चिन्दैन। तपाईं यसले पढ्छ मात्र भन्दै हुनुहुन्छ। KIFF ले यो जाँच गर्न सक्दैन, त्यसैले यसका कलहरू अझै फिर्ता गर्न नसकिने कलका रूपमा गनिन्छन्: यो Card ले %1$@ खोल्दैन वा यसका कलहरू गन्दैन भने, हरेक कलले पहिले तपाईंलाई सोध्छ वा अस्वीकार हुन्छ। खोलेर गन्छ भने, कलहरू त्यही सङ्ख्याभित्र चल्छन्। रकम उल्लेख गर्ने कलले सधैँ तपाईंलाई सोध्छ। यो यही Card का लागि मात्र हो: Card बदलियो भने, तपाईंलाई फेरि सोधिनेछ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF kent %1$@ niet. Je geeft aan dat hij alleen leest, dus draait hij zonder het je te vragen, binnen de limieten van deze Card. Een aanroep die een bedrag noemt, vraagt het je nog steeds. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd."
+            "value": "KIFF kent %1$@ niet. Je geeft aan dat hij alleen leest. KIFF kan dat niet controleren, dus tellen zijn aanroepen nog steeds als aanroepen die niet ongedaan te maken zijn: elke aanroep vraagt het je eerst, of wordt geweigerd, tenzij deze Card %1$@ opent en zijn aanroepen telt; dan draaien ze binnen dat aantal. Een aanroep die een bedrag noemt, vraagt het je altijd. Dit geldt alleen voor deze Card: als de Card verandert, wordt het je opnieuw gevraagd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nie zna %1$@. Wskazujesz, że tylko odczytuje, więc będzie działać bez pytania Cię, w limitach tej Card. Wywołanie, które podaje kwotę, nadal Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie."
+            "value": "KIFF nie zna %1$@. Wskazujesz, że tylko odczytuje. KIFF nie może tego sprawdzić, więc jego wywołania nadal liczą się jako takie, których nie da się cofnąć: każde najpierw Cię pyta albo zostaje odrzucone, chyba że ta Card otwiera %1$@ i liczy jego wywołania; wtedy działają w ramach tej liczby. Wywołanie, które podaje kwotę, zawsze Cię pyta. Dotyczy to tylko tej Card: jeśli Card się zmieni, KIFF zapyta Cię ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O KIFF não conhece %1$@. Está a dizer que só lê, por isso vai funcionar sem lhe perguntar, dentro dos limites deste Card. Uma chamada que indique um montante continua a perguntar-lhe. Vale só para este Card: se o Card mudar, ser-lhe-á perguntado de novo."
+            "value": "O KIFF não conhece %1$@. Está a dizer que só lê. O KIFF não consegue verificar isso, por isso as suas chamadas continuam a contar como chamadas que não podem ser desfeitas: cada uma pergunta-lhe primeiro, ou é recusada, a não ser que este Card abra %1$@ e conte as suas chamadas; nesse caso funcionam dentro dessa contagem. Uma chamada que indique um montante pergunta-lhe sempre. Vale só para este Card: se o Card mudar, ser-lhe-á perguntado de novo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O KIFF não conhece %1$@. Você está dizendo que ela só lê, então ela vai rodar sem perguntar a você, dentro dos limites deste Card. Uma chamada que cite um valor ainda pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo."
+            "value": "O KIFF não conhece %1$@. Você está dizendo que ela só lê. O KIFF não consegue verificar isso, então as chamadas dela continuam contando como chamadas que não podem ser desfeitas: cada uma pergunta a você antes, ou é recusada, a menos que este Card abra %1$@ e conte as chamadas dela; aí elas rodam dentro dessa contagem. Uma chamada que cite um valor sempre pergunta a você. Isso vale só para este Card: se o Card mudar, o KIFF vai perguntar a você de novo."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nu cunoaște %1$@. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou."
+            "value": "KIFF nu cunoaște %1$@. Spuneți că doar citește. KIFF nu poate verifica asta, așa că apelurile sale contează în continuare ca apeluri care nu pot fi anulate: fiecare vă întreabă mai întâi sau este refuzat, cu excepția cazului în care acest Card deschide %1$@ și îi numără apelurile; atunci rulează în limita acestui număr. Un apel care menționează o sumă vă întreabă întotdeauna. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nepozná %1$@. Uvádzate, že len číta, takže pobeží bez otázky na vás, v limitoch tejto Card. Volanie, ktoré uvádza sumu, sa vás stále opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova."
+            "value": "KIFF nepozná %1$@. Uvádzate, že len číta. KIFF to nevie overiť, takže jeho volania sa naďalej počítajú medzi tie, ktoré sa nedajú vrátiť: každé sa vás najprv opýta alebo je odmietnuté, ak táto Card %1$@ neotvorí alebo nepočíta jeho volania. Ak ho otvorí a počíta, bežia v rámci tohto počtu. Volanie, ktoré uvádza sumu, sa vás vždy opýta. Platí to len pre túto Card: keď sa Card zmení, opýta sa vás znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne pozna orodja %1$@. Navajate, da samo bere, zato bo delovalo, ne da bi vas vprašalo, v mejah te Card. Klic, ki navaja znesek, vas še vedno vpraša. To velja samo za to Card: če se Card spremeni, vas bo spet vprašalo."
+            "value": "KIFF ne pozna orodja %1$@. Navajate, da samo bere. KIFF tega ne more preveriti, zato njegovi klici še vedno štejejo za take, ki jih ni mogoče razveljaviti: vsak vas najprej vpraša ali je zavrnjen, razen če ta Card odpre %1$@ in šteje njegove klice; takrat delujejo v okviru tega števila. Klic, ki navaja znesek, vas vedno vpraša. To velja samo za to Card: če se Card spremeni, vas bo spet vprašalo."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF nuk e njeh %1$@. Ju thoni se vetëm lexon, prandaj do të punojë pa ju pyetur, brenda kufijve të këtij Card. Një thirrje që përmend një shumë ju pyet përsëri. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t'ju pyesë përsëri."
+            "value": "KIFF nuk e njeh %1$@. Ju thoni se vetëm lexon. KIFF nuk mund ta verifikojë këtë, prandaj thirrjet e tij vazhdojnë të llogariten si thirrje që nuk mund të zhbëhen: secila ju pyet së pari ose refuzohet, përveç nëse ky Card e hap %1$@ dhe ia numëron thirrjet; atëherë ato punojnë brenda këtij numri. Një thirrje që përmend një shumë ju pyet gjithmonë. Kjo vlen vetëm për këtë Card: nëse Card ndryshon, do t'ju pyesë përsëri."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne poznaje %1$@. Navodite da samo čita, pa će raditi bez pitanja, u okviru ograničenja ovog Card-a. Poziv koji navodi iznos i dalje vas pita. To važi samo za ovaj Card: ako se Card promeni, ponovo će vas pitati."
+            "value": "KIFF ne poznaje %1$@. Navodite da samo čita. KIFF to ne može da proveri, pa se njegovi pozivi i dalje računaju kao oni koji se ne mogu poništiti: svaki vas prvo pita ili se odbija, osim ako ovaj Card otvara %1$@ i broji njegove pozive; tada rade u okviru tog broja. Poziv koji navodi iznos uvek vas pita. To važi samo za ovaj Card: ako se Card promeni, ponovo će vas pitati."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ไม่รู้จัก %1$@ คุณบอกว่าแค่อ่าน จึงจะทำงานโดยไม่ถามคุณ ภายในขีดจำกัดของ Card นี้ การเรียกที่ระบุจำนวนเงินยังคงถามคุณ ใช้กับ Card นี้เท่านั้น หาก Card เปลี่ยน จะถามคุณอีกครั้ง"
+            "value": "KIFF ไม่รู้จัก %1$@ คุณบอกว่าแค่อ่าน KIFF ตรวจสอบเรื่องนี้ไม่ได้ จึงยังนับการเรียกของเครื่องมือนี้เป็นการเรียกที่ย้อนกลับไม่ได้ การเรียกแต่ละครั้งจะถามคุณก่อนหรือถูกปฏิเสธ เว้นแต่ Card นี้เปิด %1$@ และนับจำนวนการเรียก ซึ่งในกรณีนั้นจะทำงานภายในจำนวนดังกล่าว การเรียกที่ระบุจำนวนเงินจะถามคุณเสมอ ใช้กับ Card นี้เท่านั้น หาก Card เปลี่ยน จะถามคุณอีกครั้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@ guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz, şonuň üçin ol bu Card-yň çäkleriniň içinde sizden soramazdan işlär. Mukdar görkezýän çagyryş henizem sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar."
+            "value": "KIFF %1$@ guralyny tanaýmaýar. Siz onuň diňe okaýandygyny görkezýärsiňiz. KIFF muny barlap bilmeýär, şonuň üçin onuň çagyryşlary henizem yzyna gaýtaryp bolmaýan çagyryşlar hökmünde hasaplanýar: bu Card %1$@ guralyny açmasa ýa-da çagyryşlaryny sanamasa, her çagyryş ilki sizden soraýar ýa-da ret edilýär. Açyp sanasa, çagyryşlar şol sanyň çäginde işleýär. Mukdar görkezýän çagyryş hemişe sizden soraýar. Bu diňe şu Card üçin: Card üýtgese, sizden ýene soralar."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF %1$@ aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz, bu yüzden bu Card'ın sınırları içinde size sormadan çalışır. Bir tutar belirten çağrı yine size sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur."
+            "value": "KIFF %1$@ aracını tanımıyor. Yalnızca okuduğunu belirtiyorsunuz. KIFF bunu doğrulayamaz, bu yüzden çağrıları yine geri alınamaz çağrılar sayılır: bu Card %1$@ aracını açıp çağrılarını saymadıkça, her çağrı önce size sorar ya da reddedilir. Açıp sayıyorsa, çağrılar o sayı içinde çalışır. Bir tutar belirten çağrı size her zaman sorar. Bu yalnızca bu Card için geçerlidir: Card değişirse size yeniden sorulur."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ‏%1$@ کو نہیں جانتا۔ آپ کے مطابق یہ صرف پڑھتا ہے، اس لیے یہ اس Card کی حدوں کے اندر آپ سے پوچھے بغیر چلے گا۔ جو کال کوئی رقم بتائے، وہ پھر بھی آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔"
+            "value": "KIFF ‏%1$@ کو نہیں جانتا۔ آپ کے مطابق یہ صرف پڑھتا ہے۔ KIFF اس کی جانچ نہیں کر سکتا، اس لیے اس کی کالیں اب بھی ایسی مانی جاتی ہیں جو واپس نہیں ہو سکتیں: ہر کال پہلے آپ سے پوچھتی ہے یا رد ہو جاتی ہے، جب تک یہ Card ‏%1$@ کو کھول کر اس کی کالیں گنتا نہ ہو۔ اگر کھول کر گنتا ہو، تو کالیں اسی گنتی کے اندر چلتی ہیں۔ جو کال کوئی رقم بتائے، وہ ہمیشہ آپ سے پوچھتی ہے۔ یہ صرف اس Card کے لیے ہے: اگر Card بدلے، تو آپ سے دوبارہ پوچھا جائے گا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF không biết %1$@. Bạn nói nó chỉ đọc, nên nó sẽ chạy mà không hỏi bạn, trong giới hạn của Card này. Lượt gọi nào nêu một số tiền vẫn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại."
+            "value": "KIFF không biết %1$@. Bạn nói nó chỉ đọc. KIFF không kiểm tra được điều đó, nên các lượt gọi của nó vẫn được tính là lượt gọi không thể hoàn tác: mỗi lượt gọi sẽ hỏi bạn trước, hoặc bị từ chối, trừ khi Card này mở %1$@ và đếm các lượt gọi của nó; khi đó chúng chạy trong số lượt đó. Lượt gọi nào nêu một số tiền luôn hỏi bạn. Điều này chỉ áp dụng cho Card này: nếu Card thay đổi, bạn sẽ được hỏi lại."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF 不認識 %1$@。您表示它只會讀取，所以它會在這張 Card 的上限內執行，不再詢問您。指明金額的呼叫仍會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。"
+            "value": "KIFF 不認識 %1$@。您表示它只會讀取。KIFF 無法確認這一點，所以它的呼叫仍算作無法復原的呼叫：除非這張 Card 開啟 %1$@ 並計算其呼叫次數，否則每次呼叫都會先詢問您，或遭到拒絕；開啟並計數時，則在該次數內執行。指明金額的呼叫一律會詢問您。這只適用於這張 Card：如果 Card 變更，會再次詢問您。"
           }
         }
       }

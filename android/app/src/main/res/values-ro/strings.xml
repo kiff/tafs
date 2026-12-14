@@ -1974,7 +1974,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată.</string>
     <string name="may_do_kind_you_changed">schimbat de dvs.</string>
     <string name="may_do_kind_you_said_reads">ați spus că doar citește</string>
-    <string name="may_do_kind_you_say_reads">KIFF nu cunoaște %1$s. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou.</string>
+    <string name="may_do_kind_you_say_reads">KIFF nu cunoaște %1$s. Spuneți că doar citește. KIFF nu poate verifica asta, așa că apelurile sale contează în continuare ca apeluri care nu pot fi anulate: fiecare vă întreabă mai întâi sau este refuzat, cu excepția cazului în care acest Card deschide %1$s și îi numără apelurile; atunci rulează în limita acestui număr. Un apel care menționează o sumă vă întreabă întotdeauna. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou.</string>
     <string name="may_do_one_approval">O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.</string>
     <string name="may_do_unclear_step">Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră.</string>
     <string name="mission_log">Jurnal</string>

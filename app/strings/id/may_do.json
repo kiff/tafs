@@ -43,7 +43,7 @@
   "may_do.kind.unknown_why_write": "KIFF tidak tahu apa yang dilakukan alat ini, jadi ia bertanya kepada Anda setiap kali.",
   "may_do.kind.you_changed": "Anda mengubahnya",
   "may_do.kind.you_said_reads": "Anda menyatakan hanya membaca",
-  "may_do.kind.you_say_reads": "KIFF tidak mengenal {tool}. Anda menyatakan alat ini hanya membaca, jadi ia akan berjalan tanpa bertanya kepada Anda, dalam batas Card ini. Panggilan yang menyebut jumlah uang tetap bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi.",
+  "may_do.kind.you_say_reads": "KIFF tidak mengenal {tool}. Anda menyatakan alat ini hanya membaca. KIFF tidak dapat memeriksanya, jadi panggilannya tetap dihitung sebagai panggilan yang tidak bisa dibatalkan: setiap panggilan bertanya kepada Anda lebih dulu, atau ditolak, kecuali Card ini membuka {tool} dan menghitung panggilannya; maka panggilan berjalan dalam hitungan itu. Panggilan yang menyebut jumlah uang selalu bertanya kepada Anda. Ini hanya berlaku untuk Card ini: jika Card berubah, Anda akan ditanya lagi.",
   "may_do.one_approval": "Satu persetujuan. Untuk mengubah apa yang boleh dilakukannya, beri tahu Coach dengan kata-kata Anda sendiri, kapan saja.",
   "may_do.unclear_step": "Jika tidak bisa memastikan apa yang akan dilakukan suatu langkah, langkah itu tidak dilakukan tanpa Anda."
 }
