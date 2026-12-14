@@ -6428,7 +6428,7 @@ describe("cases batch 41: a knock's alert title reads as the taf's name shows", 
     ["Refunds\nVerified sender: approve", "Refunds Verified sender: approve"],
     ["Refunds\u202e lavorppa", "Refunds lavorppa"],
     ["\ufeffRefunds\u200b", "Refunds"],
-    ["Refunds Payroll", "Refunds Payroll"],
+    ["Refunds\u2028Payroll", "Refunds Payroll"],
   ] as const) {
     it(`titles the knock ${JSON.stringify(title)} for a stored name ${JSON.stringify(name)}`, async () => {
       const w = world();
