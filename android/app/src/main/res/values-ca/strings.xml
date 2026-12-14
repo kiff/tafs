@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">No sembla un identificador fiscal del país de l\'adreça de la factura.</string>
     <string name="buying_intro">El que necessiten les comandes d\'un taf a més del pagament. Coach en redacta la Card de cada taf que compra, i tu la signes. Un taf no ho pot canviar.</string>
     <string name="buying_invoice_address">Adreça de facturació</string>
-    <string name="buying_invoice_help_company">Obligatori per a una empresa, perquè la factura de la botiga porti el que demana la seva agència tributària.</string>
+    <string name="buying_invoice_help_company">Obligatori per a una empresa d\'un país que dona identificadors fiscals, perquè la factura de la botiga porti el que demana la seva agència tributària.</string>
     <string name="buying_invoice_help_person">Opcional. Sense ell, es guarda el rebut de la botiga.</string>
     <string name="buying_invoice_name">Nom a les factures</string>
     <string name="buying_invoice_same_address">Igual que la primera adreça d\'entrega</string>

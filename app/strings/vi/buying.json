@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Đây có vẻ không phải mã số thuế của quốc gia theo địa chỉ hóa đơn.",
   "buying.intro": "Những gì đơn hàng của một taf cần ngoài khoản thanh toán. Coach dựa vào đây để soạn Card của từng taf mua hàng, và bạn ký nó. Taf không thể thay đổi những thông tin này.",
   "buying.invoice_address": "Địa chỉ trên hóa đơn",
-  "buying.invoice_help_company": "Bắt buộc với công ty, để hóa đơn của cửa hàng có những gì cơ quan thuế của công ty yêu cầu.",
+  "buying.invoice_help_company": "Bắt buộc với công ty ở quốc gia có cấp mã số thuế, để hóa đơn của cửa hàng có những gì cơ quan thuế của công ty yêu cầu.",
   "buying.invoice_help_person": "Không bắt buộc. Nếu không có, biên nhận của cửa hàng sẽ được giữ lại.",
   "buying.invoice_name": "Tên trên hóa đơn",
   "buying.invoice_same_address": "Giống địa chỉ giao hàng đầu tiên",

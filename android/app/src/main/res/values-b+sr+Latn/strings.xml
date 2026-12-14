@@ -345,7 +345,7 @@
     <string name="buying_error_vat_number">Ovo ne liči na poreski broj iz zemlje adrese za račun.</string>
     <string name="buying_intro">Šta porudžbine tafa traže osim plaćanja. Coach iz toga sastavlja Card svakog tafa koji kupuje, a vi ga potpisujete. Taf to ne može da promeni.</string>
     <string name="buying_invoice_address">Adresa na računu</string>
-    <string name="buying_invoice_help_company">Obavezno za firmu, kako bi račun prodavnice sadržao ono što traži njena poreska uprava.</string>
+    <string name="buying_invoice_help_company">Obavezno za firmu iz zemlje koja dodeljuje poreske brojeve, kako bi račun prodavnice sadržao ono što traži njena poreska uprava.</string>
     <string name="buying_invoice_help_person">Opciono. Bez njega ostaje sopstvena potvrda prodavnice.</string>
     <string name="buying_invoice_name">Ime na računima</string>
     <string name="buying_invoice_same_address">Ista kao prva adresa za isporuku</string>

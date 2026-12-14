@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Bu faktura salgysynyň ýurdunyň salgyt belgisine meňzänok.</string>
     <string name="buying_intro">Taf-yň sargytlaryna tölegden başga näme gerek. Coach mundan satyn alýan her taf-yň Card-yny taýýarlaýar, siz bolsa oňa gol çekýärsiňiz. Taf muny üýtgedip bilmeýär.</string>
     <string name="buying_invoice_address">Faktura salgysy</string>
-    <string name="buying_invoice_help_company">Kompaniýa üçin hökmany, dükanyň fakturasynda onuň salgyt edarasynyň talap edýän zatlary bolar ýaly.</string>
+    <string name="buying_invoice_help_company">Ýurdy salgyt belgisini berýän kompaniýa üçin hökmany, dükanyň fakturasynda onuň salgyt edarasynyň talap edýän zatlary bolar ýaly.</string>
     <string name="buying_invoice_help_person">Hökmany däl. Onsuz dükanyň öz çegi saklanýar.</string>
     <string name="buying_invoice_name">Fakturalardaky at</string>
     <string name="buying_invoice_same_address">Birinji eltip bermek salgysy bilen birmeňzeş</string>

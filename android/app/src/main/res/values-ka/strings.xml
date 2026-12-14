@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">ეს არ ჰგავს ინვოისის მისამართის ქვეყნის საგადასახადო ნომერს.</string>
     <string name="buying_intro">რა სჭირდება taf-ის შეკვეთებს გადახდის გარდა. ამით Coach ამზადებს თითოეული მყიდველი taf-ის Card-ს, თქვენ კი მას ხელს აწერთ. taf-ს ამის შეცვლა არ შეუძლია.</string>
     <string name="buying_invoice_address">ინვოისის მისამართი</string>
-    <string name="buying_invoice_help_company">სავალდებულოა კომპანიისთვის, რომ მაღაზიის ინვოისში იყოს ის, რასაც მისი საგადასახადო სამსახური ითხოვს.</string>
+    <string name="buying_invoice_help_company">სავალდებულოა კომპანიისთვის, რომლის ქვეყანაც საგადასახადო ნომრებს გასცემს, რომ მაღაზიის ინვოისში იყოს ის, რასაც მისი საგადასახადო სამსახური ითხოვს.</string>
     <string name="buying_invoice_help_person">არასავალდებულო. მის გარეშე რჩება მაღაზიის საკუთარი ქვითარი.</string>
     <string name="buying_invoice_name">სახელი ინვოისებზე</string>
     <string name="buying_invoice_same_address">იგივე, რაც პირველი მიწოდების მისამართი</string>

@@ -687,7 +687,7 @@ enum Words {
         static var intro: String { Words.line("buying.intro") }
         /// Invoice address
         static var invoiceAddress: String { Words.line("buying.invoice_address") }
-        /// Required for a company, so the shop's invoice carries what its tax office asks for.
+        /// Required for a company whose country gives tax IDs, so the shop's invoice carries what its tax office asks for.
         static var invoiceHelpCompany: String { Words.line("buying.invoice_help_company") }
         /// Optional. Without it, the shop's own receipt is kept.
         static var invoiceHelpPerson: String { Words.line("buying.invoice_help_person") }

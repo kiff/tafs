@@ -331,7 +331,7 @@
     <string name="buying_error_vat_number">청구지 주소 국가의 납세자 번호가 아닌 것 같습니다.</string>
     <string name="buying_intro">taf의 주문에 결제 외에 필요한 정보입니다. Coach가 이를 바탕으로 구매하는 각 taf의 Card를 작성하고, 내가 서명합니다. taf는 이를 바꿀 수 없습니다.</string>
     <string name="buying_invoice_address">세금계산서 주소</string>
-    <string name="buying_invoice_help_company">회사는 필수입니다. 쇼핑몰의 세금계산서에 그 회사의 세무 당국이 요구하는 내용을 담기 위해서입니다.</string>
+    <string name="buying_invoice_help_company">납세자 번호를 발급하는 나라의 회사는 필수입니다. 쇼핑몰의 세금계산서에 그 회사의 세무 당국이 요구하는 내용을 담기 위해서입니다.</string>
     <string name="buying_invoice_help_person">선택. 없으면 쇼핑몰의 영수증이 보관됩니다.</string>
     <string name="buying_invoice_name">세금계산서 받는 이름</string>
     <string name="buying_invoice_same_address">첫 번째 배송지 주소와 같음</string>

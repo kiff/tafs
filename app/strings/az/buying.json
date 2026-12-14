@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Bu, faktura ünvanının ölkəsinə aid vergi nömrəsinə oxşamır.",
   "buying.intro": "Taf-ın sifarişlərinə ödənişdən başqa nə lazımdır. Coach bundan alış edən hər taf-ın Card-ını hazırlayır, siz isə onu imzalayırsınız. Taf bunu dəyişə bilməz.",
   "buying.invoice_address": "Faktura ünvanı",
-  "buying.invoice_help_company": "Şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun.",
+  "buying.invoice_help_company": "Ölkəsi vergi nömrəsi verən şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun.",
   "buying.invoice_help_person": "İstəyə bağlı. Onsuz mağazanın öz qəbzi saxlanılır.",
   "buying.invoice_name": "Fakturalarda ad",
   "buying.invoice_same_address": "Birinci çatdırılma ünvanı ilə eyni",

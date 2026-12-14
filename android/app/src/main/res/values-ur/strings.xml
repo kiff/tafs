@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">یہ انوائس کے پتے والے ملک کا ٹیکس نمبر نہیں لگتا۔</string>
     <string name="buying_intro">کسی taf کے آرڈرز کو ادائیگی کے علاوہ کیا چاہیے۔ Coach اسی سے خریدنے والے ہر taf کا Card تیار کرتا ہے، اور آپ اس پر دستخط کرتے ہیں۔ taf اسے بدل نہیں سکتا۔</string>
     <string name="buying_invoice_address">انوائس کا پتا</string>
-    <string name="buying_invoice_help_company">کمپنی کے لیے لازمی، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔</string>
+    <string name="buying_invoice_help_company">اس کمپنی کے لیے لازمی جس کا ملک ٹیکس نمبر دیتا ہے، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔</string>
     <string name="buying_invoice_help_person">اختیاری۔ اس کے بغیر دکان کی اپنی رسید رہتی ہے۔</string>
     <string name="buying_invoice_name">انوائسز پر نام</string>
     <string name="buying_invoice_same_address">پہلے ترسیل کے پتے جیسا</string>

@@ -42,7 +42,7 @@
   "buying.error.vat_number": "זה לא נראה כמו מספר מס מהמדינה של כתובת החשבונית.",
   "buying.intro": "מה שהזמנות של taf צריכות מלבד התשלום. Coach מנסח מזה את ה-Card של כל taf שקונה, ואתה חותם עליו. taf לא יכול לשנות את זה.",
   "buying.invoice_address": "כתובת לחשבונית",
-  "buying.invoice_help_company": "חובה לעסק, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת.",
+  "buying.invoice_help_company": "חובה לעסק ממדינה שמנפיקה מספרי מס, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת.",
   "buying.invoice_help_person": "לא חובה. בלעדיו נשמרת הקבלה של החנות עצמה.",
   "buying.invoice_name": "שם בחשבוניות",
   "buying.invoice_same_address": "זהה לכתובת הראשונה למשלוח",

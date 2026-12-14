@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">See ei näe välja nagu arve aadressi riigi maksukohustuslase number.</string>
     <string name="buying_intro">Mida tafi tellimused lisaks maksele vajavad. Coach koostab selle põhjal iga ostva tafi Cardi ja sina allkirjastad selle. Taf ei saa seda muuta.</string>
     <string name="buying_invoice_address">Arve aadress</string>
-    <string name="buying_invoice_help_company">Ettevõttele kohustuslik, et poe arvel oleks see, mida tema maksuamet nõuab.</string>
+    <string name="buying_invoice_help_company">Kohustuslik ettevõttele, mille riik annab maksukohustuslase numbreid, et poe arvel oleks see, mida tema maksuamet nõuab.</string>
     <string name="buying_invoice_help_person">Valikuline. Ilma selleta jääb alles poe enda kviitung.</string>
     <string name="buying_invoice_name">Nimi arvetel</string>
     <string name="buying_invoice_same_address">Sama mis esimene tarneaadress</string>

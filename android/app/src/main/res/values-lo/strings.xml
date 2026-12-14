@@ -331,7 +331,7 @@
     <string name="buying_error_vat_number">ນີ້ເບິ່ງຄືບໍ່ແມ່ນເລກປະຈຳຕົວຜູ້ເສຍອາກອນຂອງປະເທດທີ່ຢູ່ໃບແຈ້ງໜີ້.</string>
     <string name="buying_intro">ສິ່ງທີ່ການສັ່ງຊື້ຂອງ taf ຕ້ອງການນອກຈາກການຊຳລະເງິນ. Coach ຮ່າງ Card ຂອງແຕ່ລະ taf ທີ່ຊື້ຈາກຂໍ້ມູນນີ້ ແລະ ທ່ານເປັນຜູ້ລົງລາຍເຊັນ. taf ປ່ຽນສິ່ງນີ້ບໍ່ໄດ້.</string>
     <string name="buying_invoice_address">ທີ່ຢູ່ໃບແຈ້ງໜີ້</string>
-    <string name="buying_invoice_help_company">ບັງຄັບສຳລັບບໍລິສັດ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານມີສິ່ງທີ່ຫ້ອງການອາກອນຂອງມັນຮຽກຮ້ອງ.</string>
+    <string name="buying_invoice_help_company">ບັງຄັບສຳລັບບໍລິສັດທີ່ປະເທດຂອງມັນອອກເລກປະຈຳຕົວຜູ້ເສຍອາກອນ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານມີສິ່ງທີ່ຫ້ອງການອາກອນຂອງມັນຮຽກຮ້ອງ.</string>
     <string name="buying_invoice_help_person">ບໍ່ບັງຄັບ. ຖ້າບໍ່ມີ, ໃບຮັບເງິນຂອງຮ້ານເອງຈະຖືກເກັບໄວ້.</string>
     <string name="buying_invoice_name">ຊື່ໃນໃບແຈ້ງໜີ້</string>
     <string name="buying_invoice_same_address">ຄືກັບທີ່ຢູ່ຈັດສົ່ງທຳອິດ</string>

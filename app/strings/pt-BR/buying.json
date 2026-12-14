@@ -34,7 +34,7 @@
   "buying.error.vat_number": "Isso não parece um número de identificação fiscal do país do endereço de cobrança.",
   "buying.intro": "O que os pedidos de um taf precisam além do pagamento. O Coach redige a partir daqui o Card de cada taf que compra, e você o assina. Um taf não pode mudar isso.",
   "buying.invoice_address": "Endereço de cobrança",
-  "buying.invoice_help_company": "Obrigatório para uma empresa, para que a nota fiscal da loja traga o que a autoridade fiscal dela pede.",
+  "buying.invoice_help_company": "Obrigatório para uma empresa de um país que emite números de identificação fiscal, para que a nota fiscal da loja traga o que a autoridade fiscal dela pede.",
   "buying.invoice_name": "Nome nas notas fiscais",
   "buying.invoice_same_address": "Igual ao primeiro endereço de entrega",
   "buying.invoice_title": "Notas fiscais",

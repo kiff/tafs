@@ -366,7 +366,7 @@
     <string name="buying_error_vat_number">لا يبدو هذا رقمًا ضريبيًا من بلد عنوان الفاتورة.</string>
     <string name="buying_intro">ما تحتاجه طلبات الـ taf غير الدفع. منه يُعدّ Coach بطاقة Card لكل taf يشتري، وأنت توقّعها. لا يستطيع الـ taf تغيير ذلك.</string>
     <string name="buying_invoice_address">عنوان الفاتورة</string>
-    <string name="buying_invoice_help_company">مطلوب للشركة، كي تحمل فاتورة المتجر ما تطلبه مصلحة الضرائب لديها.</string>
+    <string name="buying_invoice_help_company">مطلوب للشركة إن كان بلدها يمنح أرقامًا ضريبية، كي تحمل فاتورة المتجر ما تطلبه مصلحة الضرائب لديها.</string>
     <string name="buying_invoice_help_person">اختياري. من دونه يُحفظ إيصال المتجر نفسه.</string>
     <string name="buying_invoice_name">الاسم على الفواتير</string>
     <string name="buying_invoice_same_address">مثل عنوان التسليم الأول</string>

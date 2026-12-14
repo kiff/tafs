@@ -345,7 +345,7 @@
     <string name="buying_error_vat_number">Tas neizskatās pēc rēķina adreses valsts nodokļu maksātāja numura.</string>
     <string name="buying_intro">Kas taf pasūtījumiem vajadzīgs papildus maksājumam. Coach no tā sagatavo katra pērkošā taf Card, un tu to paraksti. Taf to nevar mainīt.</string>
     <string name="buying_invoice_address">Rēķina adrese</string>
-    <string name="buying_invoice_help_company">Obligāts uzņēmumam, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde.</string>
+    <string name="buying_invoice_help_company">Obligāts uzņēmumam, kura valsts piešķir nodokļu maksātāja numurus, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde.</string>
     <string name="buying_invoice_help_person">Nav obligāts. Bez tā paliek veikala paša čeks.</string>
     <string name="buying_invoice_name">Vārds rēķinos</string>
     <string name="buying_invoice_same_address">Tāda pati kā pirmā piegādes adrese</string>

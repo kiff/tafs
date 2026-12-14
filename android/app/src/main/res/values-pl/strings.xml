@@ -352,7 +352,7 @@
     <string name="buying_error_vat_number">To nie wygląda na numer podatkowy z kraju adresu na fakturze.</string>
     <string name="buying_intro">Czego potrzebują zamówienia tafa poza płatnością. Coach przygotowuje z tego Card każdego tafa, który kupuje, a Ty ją podpisujesz. Taf nie może tego zmienić.</string>
     <string name="buying_invoice_address">Adres na fakturze</string>
-    <string name="buying_invoice_help_company">Wymagany dla firmy, aby faktura sklepu zawierała to, czego wymaga jej urząd skarbowy.</string>
+    <string name="buying_invoice_help_company">Wymagany dla firmy z kraju, który nadaje numery podatkowe, aby faktura sklepu zawierała to, czego wymaga jej urząd skarbowy.</string>
     <string name="buying_invoice_help_person">Opcjonalnie. Bez niego zostaje paragon sklepu.</string>
     <string name="buying_invoice_name">Nabywca na fakturach</string>
     <string name="buying_invoice_same_address">Taki sam jak pierwszy adres dostawy</string>

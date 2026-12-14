@@ -42,7 +42,7 @@
   "buying.error.vat_number": "Nu pare un cod fiscal din țara adresei de facturare.",
   "buying.intro": "Ce le trebuie comenzilor unui taf în afară de plată. Coach redactează din asta Cardul fiecărui taf care cumpără, iar dvs. îl semnați. Un taf nu poate schimba asta.",
   "buying.invoice_address": "Adresa de facturare",
-  "buying.invoice_help_company": "Obligatoriu pentru o firmă, ca factura magazinului să conțină ce cere autoritatea ei fiscală.",
+  "buying.invoice_help_company": "Obligatoriu pentru o firmă dintr-o țară care atribuie coduri fiscale, ca factura magazinului să conțină ce cere autoritatea ei fiscală.",
   "buying.invoice_help_person": "Opțional. Fără el rămâne bonul magazinului.",
   "buying.invoice_name": "Numele de pe facturi",
   "buying.invoice_same_address": "Aceeași cu prima adresă de livrare",

@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Ова не личи на даночен број од земјата на адресата за фактурата.</string>
     <string name="buying_intro">Што им треба на нарачките на еден taf освен плаќањето. Од ова Coach го подготвува Card на секој taf што купува, а ти го потпишуваш. Еден taf не може да го смени.</string>
     <string name="buying_invoice_address">Адреса за фактурата</string>
-    <string name="buying_invoice_help_company">Задолжително за фирма, за фактурата од продавницата да го содржи она што го бара нејзината даночна управа.</string>
+    <string name="buying_invoice_help_company">Задолжително за фирма од земја што дава даночни броеви, за фактурата од продавницата да го содржи она што го бара нејзината даночна управа.</string>
     <string name="buying_invoice_help_person">Опционално. Без него останува сметката од продавницата.</string>
     <string name="buying_invoice_name">Име на фактурите</string>
     <string name="buying_invoice_same_address">Иста како првата адреса за испорака</string>

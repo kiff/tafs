@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Това не прилича на данъчен номер от държавата на адреса за фактурата.</string>
     <string name="buying_intro">Какво е нужно на поръчките на един taf освен плащането. От това Coach изготвя Card на всеки taf, който купува, а вие го подписвате. Един taf не може да го промени.</string>
     <string name="buying_invoice_address">Адрес за фактуриране</string>
-    <string name="buying_invoice_help_company">Задължително за фирма, за да съдържа фактурата на магазина това, което изисква данъчната ѝ служба.</string>
+    <string name="buying_invoice_help_company">Задължително за фирма от държава, която дава данъчни номера, за да съдържа фактурата на магазина това, което изисква данъчната ѝ служба.</string>
     <string name="buying_invoice_help_person">По избор. Без него остава касовата бележка на магазина.</string>
     <string name="buying_invoice_name">Име във фактурите</string>
     <string name="buying_invoice_same_address">Същият като първия адрес за доставка</string>

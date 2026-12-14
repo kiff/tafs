@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Cela ne ressemble pas à un identifiant fiscal du pays de l\'adresse de facturation.</string>
     <string name="buying_intro">Ce dont les commandes d\'un taf ont besoin en plus du paiement. Coach en tire la Card de chaque taf qui achète, et vous la signez. Un taf ne peut pas le modifier.</string>
     <string name="buying_invoice_address">Adresse de facturation</string>
-    <string name="buying_invoice_help_company">Obligatoire pour une entreprise, pour que la facture de la boutique porte ce que demande son administration fiscale.</string>
+    <string name="buying_invoice_help_company">Obligatoire pour une entreprise dont le pays attribue des identifiants fiscaux, pour que la facture de la boutique porte ce que demande son administration fiscale.</string>
     <string name="buying_invoice_help_person">Facultatif. Sans lui, le reçu de la boutique est conservé.</string>
     <string name="buying_invoice_name">Nom sur les factures</string>
     <string name="buying_invoice_same_address">Identique à la première adresse de livraison</string>

@@ -338,7 +338,7 @@
     <string name="buying_error_vat_number">Dit lijkt geen fiscaal nummer uit het land van het factuuradres.</string>
     <string name="buying_intro">Wat de bestellingen van een taf naast de betaling nodig hebben. Coach stelt hiermee de Card op van elk taf dat inkoopt, en jij ondertekent die. Een taf kan dit niet wijzigen.</string>
     <string name="buying_invoice_address">Factuuradres</string>
-    <string name="buying_invoice_help_company">Verplicht voor een bedrijf, zodat de factuur van de winkel vermeldt wat de belastingdienst van dat bedrijf vraagt.</string>
+    <string name="buying_invoice_help_company">Verplicht voor een bedrijf uit een land dat fiscale nummers geeft, zodat de factuur van de winkel vermeldt wat de belastingdienst van dat bedrijf vraagt.</string>
     <string name="buying_invoice_help_person">Optioneel. Zonder blijft het eigen bonnetje van de winkel.</string>
     <string name="buying_invoice_name">Naam op facturen</string>
     <string name="buying_invoice_same_address">Hetzelfde als het eerste afleveradres</string>
