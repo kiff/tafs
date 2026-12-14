@@ -1757,19 +1757,21 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
   }
   // Setup's reads asked again on a connected grant (planque's re-ask): the card shows the re-ask, and its approve names
-  // the re-ask's digest, never the grant's. It's signed as {digest} alone, a tap inside the window: planque refuses KIFF's
-  // profile words on it, and the person's picks ("it only reads") are the phone's to add, never tafs cloud's. Any other
+  // the re-ask's digest, never the grant's. It has KIFF issue Setup's read Card again, so it takes the approval key behind
+  // the fingerprint, as every step that issues a Card does, never a tap inside the window. tafs cloud asks for {digest}
+  // alone: planque refuses KIFF's profile words on it, and the person's picks ("it only reads") are the phone's to add
+  // to planque's body, never tafs cloud's. Any other
   // digest the card showed is out of date, as for any approve.
   const reask = grant.status === "connected" ? grant.setup_reads_ask?.digest : undefined;
   if (reask && !ask.draft && ask.shown_digest === reask) {
     await noteConnected(ctx.store, ctx.tenant, grant, ctx.now);
     const id = ctx.newID();
-    const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "window", reask };
+    const pending: Pending = { step: "connect", grant: grant.id, vendor, made: ctx.now.toISOString(), key: "critical", reask };
     await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
     return {
       outcome: "sign",
       ask: {
-        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "window",
+        id, step: "connect", message: `tafs.connect.v1|${ctx.tenant}|${grant.id}|${reask}`, reason: W.reasonConnect(appNameOf(grant) || vendor, await nameOf(ctx, grant.request.agent, grant.agent_name)), key: "critical",
         planque: { grant: grant.id, body: { digest: reask } },
       },
     };
@@ -2119,7 +2121,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   //     read it again (approval_out_of_date), never "approve again", which would fail the same way;
   //   - the connection isn't connected any more, or is gone: the re-ask ended with it, so Coach's reads of the app
   //     couldn't be set up (step_reads_not_set_up), never "the request is kept".
-  // A window closed by then never reaches here: checkSigned refuses it first with KIFF's closed-window words.
+  // A tap inside a window never reaches here: checkSigned refuses it first (critical_key_required), as the ask said.
   if (pending.reask) {
     const asked = grant?.status === "connected" ? grant.setup_reads_ask : undefined;
     if (grant?.status === "connected" && !asked) {

@@ -500,7 +500,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
 
   // Setup's reads asked again (planque's re-ask): the card shows the re-ask, and Approve names its digest. tafs cloud
   // answers one tap to sign, planque's approve with {digest} alone: no profile words, no picks.
-  it("Setup's reads asked again: the re-ask's digest alone is signed, a tap in the window, nothing else in its body", async () => {
+  it("Setup's reads asked again: the re-ask's digest alone is signed, with the approval key behind the fingerprint, nothing else in its body", async () => {
     const s = services();
     s.grants = [grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } }, { profile: PROFILE })];
     const w = await world(s);
@@ -508,7 +508,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: "sha256:reask-1", words });
     expect(r.body).toMatchObject({ outcome: "sign" });
     const signing = r.body.ask as Record<string, unknown>;
-    expect(signing).toMatchObject({ step: "connect", key: "window", message: "tafs.connect.v1|t_acme|g_1|sha256:reask-1" });
+    expect(signing).toMatchObject({ step: "connect", key: "critical", message: "tafs.connect.v1|t_acme|g_1|sha256:reask-1" });
     expect(signing.planque).toEqual({ grant: "g_1", body: { digest: "sha256:reask-1" } });
     expect(signing.kiff).toBeUndefined();
   });
@@ -1527,20 +1527,22 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const s = services();
     s.grants = [asking()];
     let w = await asked(s, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
-    // A tap inside an open window: the device key's signature, as for any connect step.
-    s.signedKey = "device";
-    s.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: true };
+    // It has KIFF issue Setup's read Card again: the approval key behind the fingerprint, as for every step that issues a Card.
+    s.signedKey = "critical";
     s.grants = [grant({ status: "connected" })];
-    const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
-    expect((await w.report({ result: "connected" }, windowSig)).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
 
-    // The window closed before the report: nothing approved and nothing refused, KIFF's window_required.
-    const s3 = services();
-    s3.grants = [asking()];
-    w = await asked(s3, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
-    s3.signedKey = "device";
-    s3.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: false };
-    expect((await w.report({ result: "connected" }, windowSig)).body).toMatchObject({ code: "window_required" });
+    // A tap inside a window, open or closed, isn't that key: refused before planque's answer is read, and the ask waits.
+    const windowSig = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" };
+    for (const open of [true, false]) {
+      const s3 = services();
+      s3.grants = [asking()];
+      w = await asked(s3, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      s3.signedKey = "device";
+      s3.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open };
+      s3.grants = [grant({ status: "connected" })];
+      expect((await w.report({ result: "connected" }, windowSig)).body, `open ${open}`).toMatchObject({ code: "critical_key_required" });
+    }
 
     // The failures, each in the words that stay true for it; none says "Not connected", which is false.
     const failing = async (now: ReturnType<typeof grant>[], report: Record<string, unknown>, headers: Record<string, string> = {}) => {
