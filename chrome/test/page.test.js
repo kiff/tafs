@@ -2489,3 +2489,18 @@ test("under a held fence, each key in the same field is told at once; with none 
   assert.ok(held.every((m) => typeof m.at === "number" && !m.held), "each with its time, neither a held submit");
   assert.equal((await keys(false)).length, 1, "the second key in the same field waits for the throttle");
 });
+
+test("with no fence held, a key in a new field is told at once, even within 2 s of the last", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+  });
+  await page.focus("#email");
+  await page.keyboard.press("End");
+  await page.focus("#otp");
+  await page.keyboard.press("End");
+  const owner = await page.evaluate(() => globalThis.__owner);
+  assert.equal(owner.length, 2, "each new field typed into is told, so none is missed");
+  await page.close();
+});
