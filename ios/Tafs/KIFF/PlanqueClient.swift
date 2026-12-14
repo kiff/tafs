@@ -671,15 +671,13 @@ final class PlanqueClient {
     }
 
     /// Approves planque's re-ask of `grant`'s Setup reads, signed by `approvalKey`, the approval key behind Face ID, as a
-    /// `planque.request.v1`, never inside an approval window: the re-ask has KIFF issue Setup's read Card again, so tafs
-    /// cloud's step takes that key (`critical`), and KIFF refuses a window for a pick that lowers a kind. With no approval
-    /// key, a re-ask with no picks is signed by this device's signer, as any approve; picks are then never sent, and
-    /// neither are kinds with no `kinds_said`.
+    /// `planque.request.v1`, with or without picks: a tap in a window doesn't count for a re-ask, nor does the device's
+    /// signing key. With no approval key nothing is sent, and kinds with no `kinds_said` are never sent.
     func approveReask(grantID: String, digest: String, kinds: KIFFClient.KindPicks?,
                       approvalKey: (@MainActor (Data) throws -> String)?) async throws -> Approved {
         let picked = !(kinds?.kinds.isEmpty ?? true)
         if picked, kinds?.kindsSaid.isEmpty ?? true { throw PlanqueError.notSigning }
-        if picked, approvalKey == nil { throw PlanqueError.notSigning }
+        guard let approvalKey else { throw PlanqueError.notSigning }
         let data = try await raw("POST", "grants/\(escaped(grantID))/approve", body: Self.reaskBody(digest: digest, kinds: kinds),
                                  signer: approvalKey)
         return try KIFFClient.decoder.decode(Approved.self, from: data)

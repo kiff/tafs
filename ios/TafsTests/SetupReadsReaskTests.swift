@@ -38,8 +38,8 @@ final class SetupReadsReaskTests: XCTestCase {
         XCTAssertEqual(String(decoding: PlanqueClient.reaskBody(digest: "sha256:aa", kinds: unsaid), as: UTF8.self), #"{"digest":"sha256:aa"}"#)
     }
 
-    /// With picks, the approve is signed only by the approval key: none at hand, or picks with no `kinds_said`, sends nothing.
-    func testPicksAreNeverSentWithoutTheApprovalKeyOrTheirKindsSaid() async throws {
+    /// A re-ask is signed only by the approval key, picks or none: none at hand, or picks with no `kinds_said`, sends nothing.
+    func testAReaskIsNeverSentWithoutTheApprovalKeyNorPicksWithoutTheirKindsSaid() async throws {
         StubProtocol.responses = [:]
         StubProtocol.sent = []
         let config = URLSessionConfiguration.ephemeral
@@ -51,6 +51,10 @@ final class SetupReadsReaskTests: XCTestCase {
         do {
             _ = try await planque.approveReask(grantID: "g1", digest: "sha256:aa", kinds: picks, approvalKey: nil)
             XCTFail("picks with no approval key were sent")
+        } catch {}
+        do {
+            _ = try await planque.approveReask(grantID: "g1", digest: "sha256:aa", kinds: nil, approvalKey: nil)
+            XCTFail("a re-ask with no picks went by the device key")
         } catch {}
         do {
             _ = try await planque.approveReask(grantID: "g1", digest: "sha256:aa", kinds: .init(kinds: ["wiki.page": "read"], kindsSaid: [:]),
@@ -113,12 +117,13 @@ final class SetupReadsReaskTests: XCTestCase {
         XCTAssertTrue(model.contains("if let grant = grants.first(where: { $0.id == p.grant }), let reask = grant.reask, p.body.digest == reask.digest {"))
         XCTAssertTrue(model.contains("guard reaskCards[grant.id]?.version == reask.digest, !kindsWaiting(key, version: reask.digest) else {"))
         XCTAssertTrue(model.contains("let approved = try await planque.approveReask(grantID: grant.id, digest: reask.digest, kinds: kinds, approvalKey: approvalKey)"))
-        XCTAssertTrue(model.contains("let takesWindow = !reaskPicked && Self.approveIsTap("))
+        XCTAssertTrue(model.contains("let takesWindow = !isReask && Self.approveIsTap("))
         XCTAssertTrue(model.contains("if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {"))
         let view = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Task { await model.approve(component, shown: reask?.digest ?? grant?.digest, shownDraft: reask == nil ? draft?.version : nil) }"))
         XCTAssertTrue(view.contains("let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] } ?? reaskCard"))
         let planque = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/KIFF/PlanqueClient.swift"), encoding: .utf8)
-        XCTAssertTrue(planque.contains("signer: approvalKey)"), "the approval key, given, with or without picks; never a window")
+        XCTAssertTrue(planque.contains("signer: approvalKey)"), "the approval key, with or without picks; never a window")
+        XCTAssertTrue(planque.contains("guard let approvalKey else { throw PlanqueError.notSigning }"), "no approval key: nothing sent")
     }
 }

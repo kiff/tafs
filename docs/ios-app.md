@@ -1034,9 +1034,10 @@ asks again. Its kinds section offers "It only reads" where KIFF does, and a pick
 Approve sends tafs cloud the re-ask's digest as the shown digest, with no draft. tafs cloud answers with a `connect` step over that
 digest (`tafs.connect.v1|<tenant>|<grant>|<digest>`, key `critical`), checked as any connect step. The phone then sends planque's
 approve itself (`PlanqueClient.approveReask`): `{digest}`, plus `kinds` and `kinds_said` from KIFF's preview for exactly those
-picks, in sorted keys. It's signed by the approval key behind that Face ID as a `planque.request.v1`, never a tap in a window.
-Nothing is signed for a re-ask whose Card wasn't read at that digest, a pick whose preview hasn't come, picks with no approval
-key, or kinds with no `kinds_said`. A failed approve with picks reads the preview again.
+picks, in sorted keys. It's signed by the approval key behind that Face ID as a `planque.request.v1`, with or without picks. A tap in a window
+doesn't count for a re-ask, nor does the device's signing key, so a re-ask never takes the window tafs cloud may hint.
+Nothing is signed for a re-ask whose Card wasn't read at that digest, a pick whose preview hasn't come, a session with no
+approval key, or kinds with no `kinds_said`. A failed approve with picks reads the preview again.
 
 **The pick, signed** (kiff/cloud k4 › the setup's one approval): a pick reads KIFF's preview of the draft with it
 (`GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>`, `KIFFClient.draft(id:kinds:)`), and the approval draws that preview's

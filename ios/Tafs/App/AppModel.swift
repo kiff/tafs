@@ -11273,10 +11273,9 @@ final class AppModel: ObservableObject {
                     // approves without the Face ID the card promised (the owner's emulator pass, 21 Nov).
                     // A grant for the owner's own Chrome always takes Face ID: its sites are signed under it.
                     let ownChrome = grants.first { $0.id == ask.planque?.grant }?.request.browser?.driver == "extension"
-                    // A re-ask with the person's picks takes Face ID and the approval key, never a tap: KIFF refuses a window for a
-                    // pick that lowers a kind.
-                    let reaskPicked = reask(for: component).flatMap { r in component.grant.map { kindsToSign(KIFFClient.reaskPrefix + $0, version: r.digest) } } != nil
-                    let takesWindow = !reaskPicked && Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
+                    // A re-ask takes Face ID and the approval key, never a tap: a window doesn't count for it, picks or none.
+                    let isReask = reask(for: component) != nil
+                    let takesWindow = !isReask && Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
                     // The window is the taf's whose step opened it: another taf's is closed, and this step's Face ID
                     // opens this taf's own.
                     if takesWindow, kiff.window != nil, windowTaf != s.id { await closeWindow() }
