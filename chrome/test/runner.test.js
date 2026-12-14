@@ -1100,7 +1100,7 @@ test("two runs opening together in a fresh worker: the stale-rule clear finishes
 
 const PLAIN = { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [], controls: [{ ref: "c1", label: "Save" }], links: [] };
 
-test("an act takes its picture first, a read never does, and a picture that fails never holds the act", async () => {
+test("an act planque marks shots takes its picture first, a read never does, and a picture that fails never holds the act", async () => {
   const events = [];
   const shots = {
     capture: async ({ page }) => (events.push(["capture", page.url]), { png: "data:image/png;base64,AAAA" }),
@@ -1112,7 +1112,7 @@ test("an act takes its picture first, a read never does, and a picture that fail
   const read = await r.handle(step({ op: "read" }));
   assert.deepEqual(events, [], "no picture for an open or a read");
   c.calls.length = 0;
-  const first = await r.handle(step({ id: "op_act", op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" } }));
+  const first = await r.handle(step({ id: "op_act", op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" }, shots: true }));
   assert.equal(first.error, undefined);
   assert.deepEqual(events, [["capture", "https://shop.example/"], ["send", "op_act"]]);
   assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "act end"), "the act happened");
@@ -1121,9 +1121,28 @@ test("an act takes its picture first, a read never does, and a picture that fail
     const c2 = fakeChrome({ page: PLAIN });
     const r2 = new Runner({ chrome: c2, sleep, paired: () => paired, shots: { capture, send: async () => { throw new Error("must not be called"); } } });
     const o2 = await r2.handle(step());
-    const done = await r2.handle(step({ op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" } }));
+    const done = await r2.handle(step({ op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" }, shots: true }));
     assert.equal(done.error, undefined);
     assert.ok(c2.calls.some((x) => x[0] === "page" && x[1] === "act end"));
+  }
+});
+
+test("an act planque didn't mark shots, or marked anything but true, takes no picture and sends nothing, and still acts", async () => {
+  for (const shotsField of [undefined, false, "true", 1, null]) {
+    const events = [];
+    const shots = {
+      capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }),
+      send: async () => (events.push("send"), "sent"),
+    };
+    const c = fakeChrome({ page: PLAIN });
+    const r = new Runner({ chrome: c, sleep, paired: () => paired, shots });
+    await r.handle(step());
+    const act = { id: "op_act", op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" } };
+    if (shotsField !== undefined) act.shots = shotsField;
+    const done = await r.handle(step(act));
+    assert.equal(done.error, undefined, String(shotsField));
+    assert.deepEqual(events, [], `no picture with shots ${JSON.stringify(shotsField)}`);
+    assert.ok(c.calls.some((x) => x[0] === "page" && x[1] === "act end"), "the act happened");
   }
 });
 
@@ -1394,7 +1413,7 @@ test("after a hand-over, an act's kept picture at the address the person filled 
   const tab = [...c.tabsMap.keys()][0];
   const act = async (id) => {
     const read = await r.handle(step({ id: id + "r", op: "read" }));
-    return r.handle(step({ id, op: "act", read_id: read.page.read_id, act: { kind: "click", ref: "c1" } }));
+    return r.handle(step({ id, op: "act", read_id: read.page.read_id, act: { kind: "click", ref: "c1" }, shots: true }));
   };
   await act("a0");
   assert.deepEqual(asked, [false], "no hand-over: the usual covers");
@@ -1922,7 +1941,7 @@ test("an act on a ref is outlined first, after its picture, for a moment; back a
   const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : (waited.push(ms), Promise.resolve())), paired: () => paired, shots });
   const opened = await r.handle(step());
   assert.ok(opened.page, JSON.stringify(opened));
-  await r.handle(step({ op: "act", read_id: opened.page.read_id, act: { kind: "click", ref: "c1" } }));
+  await r.handle(step({ op: "act", read_id: opened.page.read_id, act: { kind: "click", ref: "c1" }, shots: true }));
   assert.deepEqual(order, [["picture"], ["outline", "c1", opened.page.read_id, ""], ["act", "click"]], "the pointer goes to it, outlined, after the picture");
   assert.ok(waited.includes(OUTLINE_MS), "a moment to see it");
   order.length = 0;
@@ -5340,6 +5359,21 @@ test("a sealed fill opens each seal here and hands the page its values once, und
   for (const v of ["ana_test", "pw sécret"]) assert.ok(!said.includes(v), v + " is in no answer, call or state");
   // The same release again: its nonce was taken.
   assert.equal((await r.handle(sealedStep(release))).error.code, "seal_invalid");
+});
+
+test("a sealed fill is pictured first only when planque's step marks shots, and the fill goes ahead either way", async () => {
+  for (const shotsField of [true, undefined, false]) {
+    const events = [];
+    const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => (events.push("send"), "sent") };
+    const { c, r, key } = await sealedRun({ more: { shots } });
+    const release = await releaseFor({ fields: SIGNIN_FIELDS, values: ["ana_test", "pw_secret"], to: key.recipientPub });
+    const s = step({ id: release.op, op: "act", read_id: "rd_sign", act: { kind: "fill", fields: SIGNIN_FIELDS }, release });
+    if (shotsField !== undefined) s.shots = shotsField;
+    const out = await r.handle(s);
+    assert.equal(out.error, undefined, JSON.stringify(out.error));
+    assert.ok(c.sealGiven, "the fill happened");
+    assert.deepEqual(events, shotsField === true ? ["capture", "send"] : [], `shots ${JSON.stringify(shotsField)}`);
+  }
 });
 
 test("a sealed fill is refused when the tab, the release, the fields or the seals aren't what the phone signed", async () => {
