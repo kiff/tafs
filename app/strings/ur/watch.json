@@ -52,6 +52,7 @@
   "watch.mic_needed": "آواز سے پوچھنے کے لیے اس گھڑی پر tafs کے لیے مائیکروفون کی اجازت دیں۔",
   "watch.more_on_phone": "باقی آپ کے فون پر ہے۔",
   "watch.needs_lock": "اس گھڑی سے بھیجنے، مسترد کرنے یا روکنے کے لیے اس پر اسکرین لاک لگائیں اور اسے کھولیں۔",
+  "watch.needs_phone_tafs": "اس گھڑی پر tafs کے لیے آپ کے فون پر tafs ہونا ضروری ہے۔",
   "watch.needs_you_count": {
     "one": "{count} کو آپ کی ضرورت ہے",
     "other": "{count} کو آپ کی ضرورت ہے"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "اپنے فون پر دوبارہ چلائیں",
   "watch.retry": "دوبارہ کوشش",
   "watch.review": "بھیجنے سے پہلے جانچیں",
+  "watch.sample_tag": "نمونہ",
   "watch.seconds_left": "{seconds} سیکنڈ باقی",
   "watch.sending": "بھیجا جا رہا ہے…",
   "watch.sent": "بھیج دیا",

@@ -52,6 +52,7 @@
   "watch.mic_needed": "Sta de microfoon toe voor tafs op dit horloge om met je stem te vragen.",
   "watch.more_on_phone": "De rest staat op je telefoon.",
   "watch.needs_lock": "Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te versturen, te weigeren of stil te zetten.",
+  "watch.needs_phone_tafs": "tafs op dit horloge heeft tafs op je telefoon nodig.",
   "watch.needs_you_count": {
     "one": "{count} wacht op jou",
     "other": "{count} wachten op jou"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Hervat op je telefoon",
   "watch.retry": "Opnieuw",
   "watch.review": "Controleer voor je verstuurt",
+  "watch.sample_tag": "Voorbeeld",
   "watch.seconds_left": "Nog {seconds} s",
   "watch.sending": "Versturen…",
   "watch.sent": "Verstuurd",

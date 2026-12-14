@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Səslə soruşmaq üçün bu saatda tafs-a mikrofon icazəsi verin.</string>
     <string name="watch_more_on_phone">Qalanı telefonunuzdadır.</string>
     <string name="watch_needs_lock">Bu saatdan göndərmək, rədd etmək və ya dondurmaq üçün onda ekran kilidi qurun və kilidini açın.</string>
+    <string name="watch_needs_phone_tafs">Bu saatdakı tafs üçün telefonunuzda tafs olmalıdır.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s sizi gözləyir</item>
         <item quantity="other">%1$s sizi gözləyir</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Telefonunuzda davam etdirin</string>
     <string name="watch_retry">Yenidən cəhd edin</string>
     <string name="watch_review">Göndərməzdən əvvəl yoxlayın</string>
+    <string name="watch_sample_tag">Nümunə</string>
     <string name="watch_seconds_left">%1$s san qaldı</string>
     <string name="watch_sending">Göndərilir…</string>
     <string name="watch_sent">Göndərildi</string>

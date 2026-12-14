@@ -13,6 +13,33 @@ class WatchLinkTest {
   private fun refused(reason: NotAccepted, path: String, body: String, at: Long = now) =
     assertEquals(WatchLink.Accepted.No(reason), accept(path, body, at))
 
+  @Test fun anAnswerFromTheSampleSaysSoAndCarriesNoMark() {
+    val reply = WatchReply.Tafs(listOf(TafLine("sample:t1", "Refunds", "ready", halted = false)), allHalted = false)
+    val mark = "m_0123456789abcdef"
+    // From the sample: the key is on it, and a mark never is, even one passed by mistake.
+    assertEquals(WatchLink.Marked(reply, null, sample = true), WatchLink.decodeMarked(WatchLink.encodeReply(reply, mark, sample = true)))
+    // From an account: as before, its mark and no sample.
+    assertEquals(WatchLink.Marked(reply, mark, sample = false), WatchLink.decodeMarked(WatchLink.encodeReply(reply, mark)))
+    // A sample key that isn't the JSON true is no sample.
+    val quoted = """{"kind":"done","words":"x","sample":"true"}""".encodeToByteArray()
+    assertEquals(false, WatchLink.decodeMarked(quoted)?.sample)
+  }
+
+  @Test fun anActNamingASampleIdIsKnownByItsPrefix() {
+    val s = WatchLink.SAMPLE_PREFIX
+    listOf(
+      WatchRequest.Refuse(now, s + "h1"), WatchRequest.Halt(now, s + "t1"), WatchRequest.Ask(now, "w_1", "hi", tafId = s + "t1"),
+      WatchRequest.Ask(now, "w_2", "hi", replyTo = s + "a1"), WatchRequest.Taf(now, s + "t1"), WatchRequest.TafChat(now, s + "t1"),
+      WatchRequest.LineFull(now, s + "t1", "l1"), WatchRequest.AskFull(now, s + "a1"), WatchRequest.VoiceStart(now, s + "t1"),
+      WatchRequest.InboxMark(now, read = listOf(s + "i1"), dismissed = emptyList()),
+      WatchRequest.InboxMark(now, read = emptyList(), dismissed = listOf(s + "i1")), WatchRequest.LineFull(now, "t1", s + "l1"),
+    ).forEach { assertEquals(it.toString(), true, WatchLink.namesSample(it)) }
+    listOf(
+      WatchRequest.Refuse(now, "hold_1"), WatchRequest.Halt(now, "taf_1"), WatchRequest.Halt(now, null), WatchRequest.Coach(now, "sample: hi"),
+      WatchRequest.Ask(now, "w_3", "sample:"), WatchRequest.NeedsYou(now), WatchRequest.Taf(now, "taf_sample:"),
+    ).forEach { assertEquals(it.toString(), false, WatchLink.namesSample(it)) }
+  }
+
   @Test fun everyRequestComesBackAsItWasMade() {
     val requests = listOf(
       WatchRequest.NeedsYou(now),

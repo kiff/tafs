@@ -49,6 +49,7 @@
   "watch.mic_needed": "音声で質問するには、このウォッチでtafsのマイク使用を許可してください。",
   "watch.more_on_phone": "残りはスマートフォンにあります。",
   "watch.needs_lock": "このウォッチから送信、拒否、遮断をするには、画面ロックを設定してロックを解除してください。",
+  "watch.needs_phone_tafs": "このウォッチのtafsには、スマートフォンのtafsが必要です。",
   "watch.needs_you_count": {
     "other": "要確認{count}件"
   },
@@ -94,6 +95,7 @@
   "watch.resume_on_phone": "スマートフォンで再開してください",
   "watch.retry": "再試行",
   "watch.review": "送信前に確認",
+  "watch.sample_tag": "サンプル",
   "watch.seconds_left": "残り{seconds}秒",
   "watch.sending": "送信しています…",
   "watch.sent": "送信済み",

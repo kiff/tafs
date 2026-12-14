@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Um per Stimme zu fragen, erlaube tafs das Mikrofon auf dieser Uhr.</string>
     <string name="watch_more_on_phone">Der Rest ist auf deinem Handy.</string>
     <string name="watch_needs_lock">Um mit dieser Uhr zu senden, abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.</string>
+    <string name="watch_needs_phone_tafs">tafs auf dieser Uhr braucht tafs auf deinem Handy.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s braucht dich</item>
         <item quantity="other">%1$s brauchen dich</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Auf dem Handy fortsetzen</string>
     <string name="watch_retry">Erneut senden</string>
     <string name="watch_review">Vor dem Senden prüfen</string>
+    <string name="watch_sample_tag">Beispiel</string>
     <string name="watch_seconds_left">Noch %1$s s</string>
     <string name="watch_sending">Wird gesendet…</string>
     <string name="watch_sent">Gesendet</string>

@@ -55,6 +55,7 @@
   "watch.mic_needed": "כדי לשאול בקול, יש לאפשר ל-tafs להשתמש במיקרופון בשעון הזה.",
   "watch.more_on_phone": "השאר בטלפון שלך.",
   "watch.needs_lock": "כדי לשלוח, לדחות או לעצור מהשעון הזה, יש להגדיר בו נעילת מסך ולפתוח אותו.",
+  "watch.needs_phone_tafs": "tafs בשעון הזה צריך את tafs בטלפון שלך.",
   "watch.needs_you_count": {
     "one": "אחד זקוק לך",
     "two": "שניים זקוקים לך",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "חידוש בטלפון",
   "watch.retry": "ניסיון חוזר",
   "watch.review": "בדיקה לפני שליחה",
+  "watch.sample_tag": "דוגמה",
   "watch.seconds_left": "נותרו {seconds} שנ׳",
   "watch.sending": "שולח…",
   "watch.sent": "נשלח",

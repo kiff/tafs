@@ -114,6 +114,7 @@
     <string name="watch_mic_needed">Ses bilen soramak üçin, bu sagatda tafs üçin mikrofona rugsat beriň.</string>
     <string name="watch_more_on_phone">Galany telefonyňyzda.</string>
     <string name="watch_needs_lock">Bu sagatdan ibermek, ret etmek ýa-da togtatmak üçin, onda ekran gulpuny guruň we ony açyň.</string>
+    <string name="watch_needs_phone_tafs">Bu sagatdaky tafs üçin telefonyňyzda tafs gerek.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s size zerur</item>
         <item quantity="other">%1$s size zerur</item>
@@ -161,6 +162,7 @@
     <string name="watch_resume_on_phone">Telefonyňyzda dowam etdiriň</string>
     <string name="watch_retry">Täzeden synanyşyň</string>
     <string name="watch_review">Ibermezden öň barlaň</string>
+    <string name="watch_sample_tag">Nusga</string>
     <string name="watch_seconds_left">%1$s sek galdy</string>
     <string name="watch_sending">Iberilýär…</string>
     <string name="watch_sent">Iberildi</string>

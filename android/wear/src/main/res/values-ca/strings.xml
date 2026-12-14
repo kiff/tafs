@@ -114,6 +114,7 @@
     <string name="watch_mic_needed">Per preguntar amb la veu, permet que tafs faci servir el micròfon en aquest rellotge.</string>
     <string name="watch_more_on_phone">La resta és al telèfon.</string>
     <string name="watch_needs_lock">Per enviar, rebutjar o bloquejar des d\'aquest rellotge, configura-hi un bloqueig de pantalla i desbloqueja\'l.</string>
+    <string name="watch_needs_phone_tafs">tafs en aquest rellotge necessita tafs al teu telèfon.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s et necessita</item>
         <item quantity="other">%1$s et necessiten</item>
@@ -161,6 +162,7 @@
     <string name="watch_resume_on_phone">Reprèn al telèfon</string>
     <string name="watch_retry">Torna-ho a provar</string>
     <string name="watch_review">Revisa abans d\'enviar</string>
+    <string name="watch_sample_tag">Exemple</string>
     <string name="watch_seconds_left">Queden %1$s s</string>
     <string name="watch_sending">Enviant…</string>
     <string name="watch_sent">Enviat</string>

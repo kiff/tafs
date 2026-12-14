@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Para pedir por voz, autorize o microfone para o tafs neste relógio.</string>
     <string name="watch_more_on_phone">O resto está no celular.</string>
     <string name="watch_needs_lock">Para enviar, recusar ou bloquear a partir deste relógio, defina um bloqueio de tela e desbloqueie-o.</string>
+    <string name="watch_needs_phone_tafs">O tafs neste relógio precisa do app tafs no celular.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s precisa de você</item>
         <item quantity="other">%1$s precisam de você</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Retomar no celular</string>
     <string name="watch_retry">Repetir</string>
     <string name="watch_review">Verifique antes de enviar</string>
+    <string name="watch_sample_tag">Exemplo</string>
     <string name="watch_seconds_left">Faltam %1$s s</string>
     <string name="watch_sending">Enviando…</string>
     <string name="watch_sent">Enviado</string>

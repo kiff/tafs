@@ -55,6 +55,7 @@
   "watch.mic_needed": "Ak sa chcete pýtať hlasom, povoľte tafs na týchto hodinkách mikrofón.",
   "watch.more_on_phone": "Zvyšok je v telefóne.",
   "watch.needs_lock": "Ak chcete z týchto hodiniek odosielať, odmietať alebo zastavovať, nastavte na nich zámku obrazovky a odomknite ich.",
+  "watch.needs_phone_tafs": "tafs v týchto hodinkách potrebuje tafs v telefóne.",
   "watch.needs_you_count": {
     "one": "{count} čaká na vás",
     "few": "{count} čakajú na vás",
@@ -104,6 +105,7 @@
   "watch.resume_on_phone": "Obnovte v telefóne",
   "watch.retry": "Skúsiť znova",
   "watch.review": "Skontrolovať pred odoslaním",
+  "watch.sample_tag": "Ukážka",
   "watch.seconds_left": "Zostáva {seconds} s",
   "watch.sending": "Odosielam…",
   "watch.sent": "Odoslané",
