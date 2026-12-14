@@ -1,0 +1,1 @@
+- All apps and tafs cloud: in Hebrew and Urdu, the lines that agree to the Terms, the age lines, Hebrew's Terms tick, the Chrome page consent, Urdu's AI consent and Urdu's voice call line now read the same for anyone, with the same meaning. Nobody is asked to agree again ([docs/languages.md](../docs/languages.md)).

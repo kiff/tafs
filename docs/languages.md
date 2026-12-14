@@ -1131,8 +1131,10 @@ Modern Hebrew, written right to left. Addressed to one reader; Hebrew is gendere
 ("אישור", "דחייה", "המשך", "ביטול"), as Apple's Hebrew writes them, and a sentence that must address the reader uses the
 impersonal "יש ל…" or "אפשר ל…", a noun ("עד לאישור שלך") or "שלך", which reads the same for anyone. "אתה", an
 imperative ("אשר", "נסה שוב") and a second-person verb ("שתאשר") mark the reader as a man, so a line never uses them
-(see "A line never guesses the person's gender" above). The sign-in line that agrees to the Terms, the age line and the Chrome page
-consent still read in the masculine: they are legal and consent text, and change with their own review. taf, Card, Coach, KIFF and Setup stay in Latin
+(see "A line never guesses the person's gender" above). The legal and consent lines read this way too, since the owner's yes of
+14 Dec: the sign-in line that agrees to the Terms ("הכניסה מהווה הסכמה ל…"), the age lines ("יש להיות בגיל…"), the Terms tick, still the
+person's own yes ("…מקובלים עליי"), and the Chrome page consent. Its line on stopping it (`extension.page_consent_change`) still reads in
+the masculine until its own review. taf, Card, Coach, KIFF and Setup stay in Latin
 letters, and a Hebrew prefix joins one with a hyphen ("ה-taf", "ל-Coach", "ב-KIFF"); a value is a name that takes no
 prefix, so a line that would need one words around it ("ההתקן הזה ({device})", "{name} שלו"). A door is "דלת", a call "קריאה", a
 request "בקשה", a held call "קריאה מוחזקת", a receipt "קבלה", a brief "סיכום". Figures are Western digits (0–9), as the
@@ -1475,9 +1477,11 @@ a native read fixes it forward.
 Urdu in Nastaliq-style Arabic script, written right to left, addressed as **آپ**, the polite form, with buttons in the polite imperative
 ("منظور کریں", "مسترد کریں", "جاری رکھیں"). The verb that goes with آپ marks the reader's gender ("سکتے/سکتی", "کرتے/کرتی",
 "گے/گی"), so a line about what the person does uses the passive ("کیا جا سکتا ہے"), آپ کو with the verb on the thing ("آپ کو نظر آتا
-ہے") or a noun ("آپ کی منظوری"); the polite imperative reads the same for anyone. The sign-in line and the key sheet's line that agree to the Terms, the AI
-consent, the Chrome page consent and the voice call's line about where the voice goes still read in the masculine: they are
-legal, consent and privacy text, and change with their own review. taf, Card, Coach, KIFF, Setup, Halt and planque are names and stay in Latin letters; a plural
+ہے") or a noun ("آپ کی منظوری"); the polite imperative reads the same for anyone. The sign-in line and the key sheet's line that agree to the Terms
+("…کا مطلب … سے اتفاق ہے"), the AI consent's current lines, the Chrome page consent's line on stopping it and the voice call's line
+read this way too, since the owner's yes of 14 Dec. The AI consent's earlier versions (v2, v3) keep the words people agreed to. The Terms
+tick (`onboarding.consent_tick`) and the page consent's main line (`extension.page_consent_what`) still read in the masculine until their
+own review. taf, Card, Coach, KIFF, Setup, Halt and planque are names and stay in Latin letters; a plural
 "s" is never added to taf in a count ("3 taf"), while "tafs" stays the product's name. Plural forms are written out where Urdu marks them
 ("1 کال", "2 کالیں"). The English possessive "{owner}'s Card" is
 "{owner} کا Card". A door is "دروازہ", a knock "دستک", a call "کال", a receipt "رسید", the Record "ریکارڈ", a run "رن". Numbers are Western
