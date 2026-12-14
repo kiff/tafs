@@ -21,11 +21,15 @@ final class HeldLockScreenTests: XCTestCase {
     /// The app fills it with `alert.needs_you` and `needs_you.more_need_you` only, and the widget draws only those: no English
     /// of its own, and nothing that would name the taf.
     func testTheTitleNamesNoTafAndTheWidgetHasNoWordsOfItsOwn() throws {
-        let lock = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/LockScreen.swift"), encoding: .utf8)
+        let file = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/LockScreen.swift"), encoding: .utf8)
+        // Only the activity's part: the local alert's body above keeps tafs cloud's words, behind iOS's Show Previews.
+        let start = try XCTUnwrap(file.range(of: "private func updateActivity("))
+        let end = try XCTUnwrap(file.range(of: "\n    }\n", range: start.upperBound..<file.endIndex))
+        let lock = String(file[start.lowerBound..<end.upperBound])
         XCTAssertTrue(lock.contains("title: Words.Alert.needsYou,"))
         XCTAssertTrue(lock.contains("waitingLine: held.count > 1 ? Words.NeedsYou.moreNeedYou(count: held.count - 1) : nil,"))
-        XCTAssertFalse(lock.contains("proposed.amount?.formatted"))
-        XCTAssertFalse(lock.contains("proposed.summary"))
+        XCTAssertFalse(lock.contains("proposed"), "nothing of the held call's proposal reaches the activity")
+        XCTAssertFalse(lock.contains(".reason"))
         let widget = try String(contentsOf: Self.repo.appendingPathComponent("ios/TafsWidgets/TafsWidgets.swift"), encoding: .utf8)
         let shared = try String(contentsOf: Self.repo.appendingPathComponent("ios/Shared/HeldActivity.swift"), encoding: .utf8)
         XCTAssertTrue(widget.contains("HeldLockScreenView(state: context.state)"))
