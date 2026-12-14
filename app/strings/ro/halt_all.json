@@ -14,6 +14,6 @@
   },
   "halt_all.halting_all": "Se opresc tafurile dvs.: nu pornește nicio rulare. KIFF nu a confirmat încă fiecare parte; tafs arată când a confirmat.",
   "halt_all.running": "tafs nu a putut opri tafurile dvs. Deschideți tafs pentru a le opri.",
-  "halt_all.signed_out": "Sunteți deconectat de la tafs. Conectați-vă pentru a opri tafurile.",
+  "halt_all.signed_out": "Sesiunea tafs este închisă. Conectați-vă pentru a opri tafurile.",
   "halt_all.title": "Opriți toate tafurile"
 }
