@@ -2156,6 +2156,7 @@
     <string name="may_do_kind_known">معروف</string>
     <string name="may_do_kind_known_why">تحقّق منه KIFF لـ %1$s. يمكنك جعله أكثر صرامة.</string>
     <string name="may_do_kind_open_on_card">افتح في Card</string>
+    <string name="may_do_kind_opened_limits">مفتوح، ضمن حدود Card</string>
     <string name="may_do_kind_read">يقرأ</string>
     <string name="may_do_kind_read_rule">مسموح دائمًا</string>
     <string name="may_do_kind_say_reads">تقرأ فقط</string>

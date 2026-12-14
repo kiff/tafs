@@ -1826,6 +1826,7 @@
     <string name="may_do_kind_known">ຮູ້ແນ່ນອນ</string>
     <string name="may_do_kind_known_why">KIFF ກວດສອບແລ້ວສຳລັບ %1$s. ທ່ານສາມາດເຮັດໃຫ້ເຂັ້ມງວດຂຶ້ນໄດ້.</string>
     <string name="may_do_kind_open_on_card">ເປີດຢູ່ Card</string>
+    <string name="may_do_kind_opened_limits">ເປີດ, ພາຍໃນຂີດຈຳກັດຂອງ Card</string>
     <string name="may_do_kind_read">ອ່ານ</string>
     <string name="may_do_kind_read_rule">ອະນຸຍາດສະເໝີ</string>
     <string name="may_do_kind_say_reads">ພຽງແຕ່ອ່ານ</string>

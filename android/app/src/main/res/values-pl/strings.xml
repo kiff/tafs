@@ -2024,6 +2024,7 @@
     <string name="may_do_kind_known">znane</string>
     <string name="may_do_kind_known_why">Sprawdzone przez KIFF dla %1$s. Możesz to zaostrzyć.</string>
     <string name="may_do_kind_open_on_card">Otwórz na Card</string>
+    <string name="may_do_kind_opened_limits">otwarte, w limitach Card</string>
     <string name="may_do_kind_read">Odczytuje</string>
     <string name="may_do_kind_read_rule">zawsze dozwolone</string>
     <string name="may_do_kind_say_reads">Tylko odczytuje</string>

@@ -701,6 +701,19 @@ reads `{cases: []}`.
   comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
   zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
   decides an action.
+- **The thread's lines**, each served whole in the person's language, so an app draws them and never joins or words them:
+  - the note and the draft each carry `at`, when the taf wrote them (the held reply's time, or its proposal's), never a
+    sent message's;
+  - the note's `line` and `short_line` say it went to no one ("Note from Refunds · not sent to Ben"), never "only you":
+    anyone who can open the case sees it;
+  - the draft's `line` and `short_line` say whom it's to, by which channel, and that it isn't sent yet ("To Ben · by email
+    · not sent yet");
+  - each sent message's `by_line`: "Sent by Refunds" for the taf's own, "Sent by a person" for one sent from the account
+    (`by: owner` doesn't say which person, so never "you");
+  - the case's `source_line` ("By email": `label` is the connected app's, never the channel) and `since_line`, the day
+    the case started in the person's zone (when it opened, kept once and never moved by a later message or reply; for a
+    case kept before that, its oldest message, and no `since_line` once older messages were cut, so it never names a day
+    after the thread began).
 - **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
   - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
   - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
@@ -725,6 +738,11 @@ reads `{cases: []}`.
   small one too) is never shown as a name: the line names the writer's real address instead, so a name can't pass for another address. An address with a
   character a reader can't see (a control, format or direction character) is no address: that mail never arrives, as
   if its From had none, so the address shown is always the one a reply goes to.
+- **A file's name and the subject:** on any door, an attachment's name and the subject lose the characters that turn
+  text around or hide it (the zero-width, direction-mark, direction-embedding and isolate characters, the byte order
+  mark, the soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to U+E007F,
+  which draw nothing and can spell words no person sees: `HIDDEN_IN_NAMES`) as they arrive, before a knock, case, prompt or reply's `Re:` takes
+  them, so `receipt\u202Efdp.exe` reads `receiptfdp.exe`. A name left empty is dropped. A writer's name keeps its own rule (above).
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
@@ -753,7 +771,7 @@ reads `{cases: []}`.
   gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
   draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
   the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
-- **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
+- **What a case keeps:** who wrote, the subject, when it opened, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A

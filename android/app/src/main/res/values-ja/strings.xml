@@ -1826,6 +1826,7 @@
     <string name="may_do_kind_known">確認済み</string>
     <string name="may_do_kind_known_why">KIFFが%1$sについて確認済みです。より厳しくできます。</string>
     <string name="may_do_kind_open_on_card">Cardで開く</string>
+    <string name="may_do_kind_opened_limits">開いています（Cardの上限の範囲内）</string>
     <string name="may_do_kind_read">読み取り</string>
     <string name="may_do_kind_read_rule">常に許可</string>
     <string name="may_do_kind_say_reads">読み取りのみ</string>

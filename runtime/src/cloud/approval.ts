@@ -94,7 +94,7 @@ export interface ApprovalGrant {
  * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
  * a read that didn't come back) wait for the owner's tap, as before.
  */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
+export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
@@ -228,6 +228,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
   const act = browseOpensOff(draft.cards);
   if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
+  // A money lookup (a read KIFF classes money) on its own Card, opening money, asking each call: else KIFF refuses it unasked.
+  const lookup = moneyLookupsOff(draft.cards, [grant, ...others]);
+  if (lookup) return { outcome: "answered", answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" };
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
   if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
@@ -579,6 +582,59 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
         return { tool: action, kind: "stray" };
       }
     }
+  }
+  return undefined;
+}
+
+export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "asks" | "on_exceed" }
+
+/** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
+export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
+  opens: (tool) => `"${tool}" only reads, but KIFF classes it money (its answers carry payments and their links), so it's closed unless its grant opens money: its grant carries opens [{class: "money"}] and nothing else, with no per_action_max.`,
+  shared: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card is its own: it covers the money lookups alone, never a tool that moves money (a refund's Card's totals would refuse every lookup) or one of another kind.`,
+  asks: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card asks the owner for each call: its only total is a count of 0 a calendar day ("Each call asks you first"), never a count above 0, an amount, or a total per item, which no lookup can be approved past.`,
+  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card holds each call for the owner: on_exceed "owner", never "refuse", or each lookup is refused with no ask.`,
+};
+
+/**
+ * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go askEachCall):
+ * a tool planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is
+ * refused unless every Card covering it opens money for it, and each of its calls is refused past any total but a count of 0,
+ * which the owner approves call by call. So it sits on a Card of the money lookups alone, its grant opening money and nothing
+ * else, whose only total is a count of 0 going to the owner: each lookup asks, nothing builds up, and the Card shows no
+ * number (the owner's "no call counts shown"). A refund's Card never covers it. The Refunds desk, 14 Dec: the lookups'
+ * Card opened nothing, then sat under the refund's totals, and KIFF refused the first lookup twice with no ask.
+ */
+export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant[]): MoneyLookupOff | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const readOnly = new Set<string>();
+  for (const g of grants) for (const t of g.request.tools ?? []) if (t.read_only) readOnly.add(fold(t.name || t.tool));
+  const grantsOf = (card: unknown) => {
+    const g = (card as { grants?: unknown }).grants;
+    return (Array.isArray(g) ? g : []) as Array<{ action?: unknown; tool_class?: unknown; opens?: unknown; per_action_max?: unknown }>;
+  };
+  const isLookup = (g: { action?: unknown; tool_class?: unknown }) => fold(g.tool_class) === "money" && readOnly.has(fold(g.action));
+  const lookups = new Set(cards.flatMap((c) => grantsOf(c).filter(isLookup).map((g) => fold(g.action))));
+  for (const raw of cards) {
+    const gs = grantsOf(raw);
+    const mine = gs.filter((g) => lookups.has(fold(g.action)));
+    if (!mine.length) continue;
+    const tool = typeof mine[0]!.action === "string" ? (mine[0]!.action as string).trim() : "";
+    for (const g of mine) {
+      const opens = Array.isArray(g.opens) ? g.opens as Array<{ class?: unknown; argument?: unknown; value?: unknown }> : [];
+      const name = typeof g.action === "string" ? g.action.trim() : tool;
+      const caps = Array.isArray(g.per_action_max) && g.per_action_max.length > 0;
+      if (opens.length !== 1 || fold(opens[0]!.class) !== "money" || opens[0]!.argument !== undefined || opens[0]!.value !== undefined || caps) return { tool: name, kind: "opens" };
+    }
+    const other = gs.find((g) => !lookups.has(fold(g.action)));
+    if (other) return { tool, kind: "shared" };
+    const card = raw as { on_exceed?: unknown; aggregates?: unknown };
+    const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; per?: unknown; origin?: unknown }>;
+    // KIFF's own call ceiling (origin "guard") sits outside every Card and isn't Coach's to draft or drop.
+    const own = totals.filter((a) => fold(a.origin) !== "guard");
+    const askEach = (a: (typeof own)[number]) => fold(a.quantity) === "count" && a.limit === 0 && (a.per === undefined || a.per === null || a.per === "");
+    if (!own.length || !own.every(askEach)) return { tool, kind: "asks" };
+    if (card.on_exceed !== "owner") return { tool, kind: "on_exceed" };
   }
   return undefined;
 }
@@ -942,6 +998,7 @@ export function approvalWords(lang: Lang = "en") {
     itemCards: w.approval_item_cards,
     browseActOpens: w.approval_browse_act_opens,
     kindLowered: w.approval_kind_lowered,
+    moneyLookups: w.approval_money_lookups,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,

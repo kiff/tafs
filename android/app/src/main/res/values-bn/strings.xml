@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">জানা</string>
     <string name="may_do_kind_known_why">KIFF %1$s-এর জন্য যাচাই করেছে। আপনি এটি আরও কড়া করতে পারেন।</string>
     <string name="may_do_kind_open_on_card">Card-এ খুলুন</string>
+    <string name="may_do_kind_opened_limits">খোলা, Card-এর সীমার মধ্যে</string>
     <string name="may_do_kind_read">পড়ে</string>
     <string name="may_do_kind_read_rule">সবসময় অনুমোদিত</string>
     <string name="may_do_kind_say_reads">শুধু পড়ে</string>

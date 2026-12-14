@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">known</string>
     <string name="may_do_kind_known_why">Checked by KIFF for %1$s. You can make it stricter.</string>
     <string name="may_do_kind_open_on_card">Open on Card</string>
+    <string name="may_do_kind_opened_limits">open, within the Card\'s limits</string>
     <string name="may_do_kind_read">Reads</string>
     <string name="may_do_kind_read_rule">always allowed</string>
     <string name="may_do_kind_say_reads">It only reads</string>

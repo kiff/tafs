@@ -467933,6 +467933,269 @@
         }
       }
     },
+    "may_do.kind.opened_limits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتوح، ضمن حدود Card"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açıqdır, Card-ın limitləri daxilində"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, в лимитите на Card"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খোলা, Card-এর সীমার মধ্যে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obert, dins dels límits del Card"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otevřeno, v limitech Cardu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "offen, innerhalb der Limits der Card"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, within the Card's limits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abierto, dentro de los límites de la Card"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avatud, Cardi piirides"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ouvert, dans les limites de la Card"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתוח, בתוך המגבלות של ה-Card"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, Card की सीमाओं के भीतर"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, unutar ograničenja Carda"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nyitva, a Card limitjein belül"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "բաց, Card-ի սահմանաչափերում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dibuka, dalam batas Card"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aperto, entro i limiti della Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いています（Cardの上限の範囲内）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ღიაა, Card-ის ლიმიტებში"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបើក ក្នុងដែនកំណត់របស់ Card"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열림, Card의 한도 안에서"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດ, ພາຍໃນຂີດຈຳກັດຂອງ Card"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atidaryta, Card ribose"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atvērts, Card limitos"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, во рамките на лимитите на Card"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нээлттэй, Card-ын хязгаар дотор"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, Card को सीमाभित्र"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, binnen de limieten van de Card"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otwarte, w limitach Card"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, dentro dos limites do Card"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, dentro dos limites do Card"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deschis, în limitele Cardului"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvorené, v limitoch Card"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odprto, v mejah Card"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e hapur, brenda kufijve të Card"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, u okviru ograničenja Card-a"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ ภายในขีดจำกัดของ Card"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açyk, Card-yň çäkleriniň içinde"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açık, Card'ın sınırları içinde"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کھلا، Card کی حدوں کے اندر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã mở, trong giới hạn của Card"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟，在 Card 的上限內"
+          }
+        }
+      }
+    },
     "may_do.kind.read": {
       "extractionState": "manual",
       "localizations": {
@@ -499905,7 +500168,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עליך להיות בן 16 לפחות, או בגיל ההסכמה הדיגיטלית של המדינה שלך אם הוא גבוה יותר."
+            "value": "יש להיות בגיל 16 לפחות, או בגיל ההסכמה הדיגיטלית של המדינה שלך אם הוא גבוה יותר."
           }
         },
         "hi": {
@@ -500168,7 +500431,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עליך להיות בן %1$@ לפחות."
+            "value": "יש להיות בגיל %1$@ לפחות."
           }
         },
         "hi": {
@@ -501220,7 +501483,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אני מסכים ל%1$@ ול%2$@."
+            "value": "%1$@ ו%2$@ מקובלים עליי."
           }
         },
         "hi": {
@@ -501394,7 +501657,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "میں %1$@ اور %2$@ سے اتفاق کرتا ہوں۔"
+            "value": "مجھے %1$@ اور %2$@ سے اتفاق ہے۔"
           }
         },
         "vi": {
@@ -503498,7 +503761,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach کو اپنے الفاظ میں بتائیں کہ آپ کیا کروانا چاہتے ہیں۔ وہ آپ کے ساتھ taf سیٹ اپ کرتا ہے اور کچھ چلنے سے پہلے اس کا Card آپ کو دکھاتا ہے۔"
+            "value": "Coach کو اپنے الفاظ میں بتائیں کہ کیا کروانا ہے۔ وہ آپ کے ساتھ taf سیٹ اپ کرتا ہے اور کچھ چلنے سے پہلے اس کا Card آپ کو دکھاتا ہے۔"
           }
         },
         "vi": {
@@ -733934,7 +734197,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "בכניסה אתה מסכים ל%1$@ של KIFF, שחלים על tafs, ול%2$@ שלו."
+            "value": "הכניסה מהווה הסכמה ל%1$@ של KIFF, שחלים על tafs, ול%2$@ שלו."
           }
         },
         "hi": {
@@ -734108,7 +734371,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سائن اِن کر کے آپ KIFF کی %1$@، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$@ سے اتفاق کرتے ہیں۔"
+            "value": "سائن اِن کا مطلب KIFF کی %1$@، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$@ سے اتفاق ہے۔"
           }
         },
         "vi": {
@@ -831962,7 +832225,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "جب آپ بات کرتے ہیں تو آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور آپ اسے اکاؤنٹ میں جا کر بند کر سکتے ہیں۔"
+            "value": "بات کرتے وقت آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور اسے اکاؤنٹ میں جا کر بند کیا جا سکتا ہے۔"
           }
         },
         "vi": {

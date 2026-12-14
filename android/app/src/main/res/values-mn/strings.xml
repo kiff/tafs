@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">мэдэгдэж буй</string>
     <string name="may_do_kind_known_why">KIFF %1$s-д шалгасан. Та илүү хатуу болгож болно.</string>
     <string name="may_do_kind_open_on_card">Card дээр нээх</string>
+    <string name="may_do_kind_opened_limits">нээлттэй, Card-ын хязгаар дотор</string>
     <string name="may_do_kind_read">Уншина</string>
     <string name="may_do_kind_read_rule">үргэлж зөвшөөрөгдсөн</string>
     <string name="may_do_kind_say_reads">Зөвхөн уншдаг</string>

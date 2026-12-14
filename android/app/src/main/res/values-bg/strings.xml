@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">известно</string>
     <string name="may_do_kind_known_why">Проверено от KIFF за %1$s. Можете да го направите по-строго.</string>
     <string name="may_do_kind_open_on_card">Отваряне в Card</string>
+    <string name="may_do_kind_opened_limits">отворено, в лимитите на Card</string>
     <string name="may_do_kind_read">Чете</string>
     <string name="may_do_kind_read_rule">винаги разрешено</string>
     <string name="may_do_kind_say_reads">Само чете</string>

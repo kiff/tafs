@@ -3636,6 +3636,8 @@ enum Words {
             static func knownWhy(app: String) -> String { Words.line("may_do.kind.known_why", app) }
             /// Open on Card
             static var openOnCard: String { Words.line("may_do.kind.open_on_card") }
+            /// open, within the Card's limits
+            static var openedLimits: String { Words.line("may_do.kind.opened_limits") }
             /// Reads
             static var read: String { Words.line("may_do.kind.read") }
             /// always allowed

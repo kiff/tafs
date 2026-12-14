@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">belli</string>
     <string name="may_do_kind_known_why">KIFF %1$s üçin barlady. Has berk edip bilersiňiz.</string>
     <string name="may_do_kind_open_on_card">Card-da aç</string>
+    <string name="may_do_kind_opened_limits">açyk, Card-yň çäkleriniň içinde</string>
     <string name="may_do_kind_read">Okaýar</string>
     <string name="may_do_kind_read_rule">elmydama rugsat</string>
     <string name="may_do_kind_say_reads">Diňe okaýar</string>

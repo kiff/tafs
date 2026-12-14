@@ -29,6 +29,7 @@
   "may_do.kind.known": "đã biết",
   "may_do.kind.known_why": "KIFF đã kiểm tra cho {app}. Bạn có thể đặt chặt hơn.",
   "may_do.kind.open_on_card": "Mở trên Card",
+  "may_do.kind.opened_limits": "đã mở, trong giới hạn của Card",
   "may_do.kind.read": "Đọc",
   "may_do.kind.read_rule": "luôn được phép",
   "may_do.kind.say_reads": "Chỉ đọc",

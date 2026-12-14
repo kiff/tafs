@@ -1892,6 +1892,7 @@
     <string name="may_do_kind_known">ज्ञात</string>
     <string name="may_do_kind_known_why">KIFF ने %1$s के लिए जाँचा है। आप इसे और सख्त कर सकते हैं।</string>
     <string name="may_do_kind_open_on_card">Card पर खोलें</string>
+    <string name="may_do_kind_opened_limits">खुला, Card की सीमाओं के भीतर</string>
     <string name="may_do_kind_read">पढ़ता है</string>
     <string name="may_do_kind_read_rule">हमेशा अनुमति</string>
     <string name="may_do_kind_say_reads">सिर्फ़ पढ़ता है</string>

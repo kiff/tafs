@@ -29,6 +29,7 @@
   "may_do.kind.known": "noto",
   "may_do.kind.known_why": "Verificato da KIFF per {app}. Puoi renderlo più restrittivo.",
   "may_do.kind.open_on_card": "Apri sulla Card",
+  "may_do.kind.opened_limits": "aperto, entro i limiti della Card",
   "may_do.kind.read": "Legge",
   "may_do.kind.read_rule": "sempre consentito",
   "may_do.kind.say_reads": "Legge soltanto",

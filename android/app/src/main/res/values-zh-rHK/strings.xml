@@ -1826,6 +1826,7 @@
     <string name="may_do_kind_known">已確認</string>
     <string name="may_do_kind_known_why">KIFF 已為 %1$s 確認。您可以設得更嚴格。</string>
     <string name="may_do_kind_open_on_card">在 Card 上開啟</string>
+    <string name="may_do_kind_opened_limits">已開啟，在 Card 的上限內</string>
     <string name="may_do_kind_read">讀取</string>
     <string name="may_do_kind_read_rule">一律允許</string>
     <string name="may_do_kind_say_reads">只會讀取</string>

@@ -29,6 +29,7 @@
   "may_do.kind.known": "poznato",
   "may_do.kind.known_why": "KIFF je proverio za {app}. Možete ga pooštriti.",
   "may_do.kind.open_on_card": "Otvori na Card-u",
+  "may_do.kind.opened_limits": "otvoreno, u okviru ograničenja Card-a",
   "may_do.kind.read": "Čita",
   "may_do.kind.read_rule": "uvek dozvoljeno",
   "may_do.kind.say_reads": "Samo čita",

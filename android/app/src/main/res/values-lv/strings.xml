@@ -1958,6 +1958,7 @@
     <string name="may_do_kind_known">zināms</string>
     <string name="may_do_kind_known_why">KIFF pārbaudīja %1$s. Vari padarīt stingrāku.</string>
     <string name="may_do_kind_open_on_card">Atvērt Card</string>
+    <string name="may_do_kind_opened_limits">atvērts, Card limitos</string>
     <string name="may_do_kind_read">Lasa</string>
     <string name="may_do_kind_read_rule">vienmēr atļauts</string>
     <string name="may_do_kind_say_reads">Tikai lasa</string>
