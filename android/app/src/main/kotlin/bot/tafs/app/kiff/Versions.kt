@@ -258,10 +258,26 @@ data class DraftGrant(
   @SerialName("kind_known") val kindKnownValue: JsonElement? = null,
   /** KIFF doesn't know what the tool does (`ToolClass.Unknown`): display only, never a decision on the phone. */
   @SerialName("kind_unknown") val kindUnknownValue: JsonElement? = null,
+  /**
+   * What KIFF does with the grant's calls on this Card (kiff/cloud handlers/card_gate.go): `none`, `closed`, `asks`, `limits`,
+   * `open` or `unknown`; `gate_when`, KIFF's own words for the values an opening holds for; `gate_why` `access` when only the
+   * calls that may hand out access get [gate], and `gate_else` what the tool's other calls get. Served, never worked out here.
+   */
+  @SerialName("gate") val gateValue: JsonElement? = null,
+  @SerialName("gate_when") val gateWhenValue: JsonElement? = null,
+  @SerialName("gate_why") val gateWhyValue: JsonElement? = null,
+  @SerialName("gate_else") val gateElseValue: JsonElement? = null,
+  /** `guard` when the only count of every call a [gate] of `limits` rests on is KIFF's own daily safety limit, not the owner's. */
+  @SerialName("gate_limit") val gateLimitValue: JsonElement? = null,
 ) {
   val toolClass: String? get() = text(toolClassValue)
   val kind: String? get() = text(kindValue)
   val kindFloor: String? get() = text(kindFloorValue)
+  val gate: String? get() = text(gateValue)
+  val gateWhen: String? get() = text(gateWhenValue)
+  val gateWhy: String? get() = text(gateWhyValue)
+  val gateElse: String? get() = text(gateElseValue)
+  val gateLimit: String? get() = text(gateLimitValue)
   val kindKnown: Boolean get() = (kindKnownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   val kindUnknown: Boolean get() = (kindUnknownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   private fun text(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }

@@ -3602,6 +3602,14 @@ enum Words {
         enum Kind {
             /// Hands out access
             static var access: String { Words.line("may_do.kind.access") }
+            /// It asks you for each call that can give someone access.
+            static var accessAsks: String { Words.line("may_do.kind.access_asks") }
+            /// Calls that can give someone access are closed: the Card doesn't open them.
+            static var accessClosed: String { Words.line("may_do.kind.access_closed") }
+            /// Other calls: {rule}.
+            static func accessElse(rule: String) -> String { Words.line("may_do.kind.access_else", rule) }
+            /// Every call of this tool can give someone access.
+            static var accessEvery: String { Words.line("may_do.kind.access_every") }
             /// asks you every time
             static var asksAlways: String { Words.line("may_do.kind.asks_always") }
             /// asks you each time
@@ -3636,12 +3644,18 @@ enum Words {
             static func knownWhy(app: String) -> String { Words.line("may_do.kind.known_why", app) }
             /// Open on Card
             static var openOnCard: String { Words.line("may_do.kind.open_on_card") }
+            /// open, with only KIFF's daily safety limit
+            static var openedGuardLimit: String { Words.line("may_do.kind.opened_guard_limit") }
             /// open, within the Card's limits
             static var openedLimits: String { Words.line("may_do.kind.opened_limits") }
+            /// open, with no limit on the Card
+            static var openedNoLimit: String { Words.line("may_do.kind.opened_no_limit") }
             /// Reads
             static var read: String { Words.line("may_do.kind.read") }
             /// always allowed
             static var readRule: String { Words.line("may_do.kind.read_rule") }
+            /// {rule} ({when}); otherwise closed
+            static func ruleWhen(rule: String, when: String) -> String { Words.line("may_do.kind.rule_when", rule, when) }
             /// It only reads
             static var sayReads: String { Words.line("may_do.kind.say_reads") }
             /// How {app} describes it
@@ -3652,6 +3666,12 @@ enum Words {
             static func unknownCount(count: Int) -> String { Words.count("may_do.kind.unknown_count", count) }
             /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so.
             static func unknownWhy(app: String) -> String { Words.line("may_do.kind.unknown_why", app) }
+            /// KIFF doesn't know what this tool does, and the Card doesn't open it, so the taf can't use it.
+            static var unknownWhyClosedWrite: String { Words.line("may_do.kind.unknown_why_closed_write") }
+            /// KIFF doesn't know what this tool does.
+            static var unknownWhyGateMissing: String { Words.line("may_do.kind.unknown_why_gate_missing") }
+            /// KIFF knows what this tool does, but not yet whether a call can give someone access, so it can't say whether it asks you.
+            static var unknownWhyHandsOut: String { Words.line("may_do.kind.unknown_why_hands_out") }
             /// KIFF doesn't know what this tool does, so it asks you each time. {app} marks it as read-only: if it only reads, you can say so when you approve on your phone or iPad.
             static func unknownWhyPhone(app: String) -> String { Words.line("may_do.kind.unknown_why_phone", app) }
             /// KIFF doesn't know what this tool does, so it asks you each time.

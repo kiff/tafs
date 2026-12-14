@@ -1809,6 +1809,10 @@
     <string name="may_do_hands_to_you">Giao cho bạn</string>
     <string name="may_do_heading">Những gì taf này được phép làm</string>
     <string name="may_do_kind_access">Cấp quyền truy cập</string>
+    <string name="may_do_kind_access_asks">Nó hỏi bạn với mỗi lệnh gọi có thể cấp quyền truy cập cho ai đó.</string>
+    <string name="may_do_kind_access_closed">Các lệnh gọi có thể cấp quyền truy cập cho ai đó đã bị đóng: Card không mở chúng.</string>
+    <string name="may_do_kind_access_else">Các lệnh gọi khác: %1$s.</string>
+    <string name="may_do_kind_access_every">Mọi lệnh gọi của công cụ này đều có thể cấp quyền truy cập cho ai đó.</string>
     <string name="may_do_kind_asks_always">luôn hỏi bạn</string>
     <string name="may_do_kind_asks_each">hỏi bạn mỗi lần</string>
     <string name="may_do_kind_change">Thay đổi</string>
@@ -1826,9 +1830,12 @@
     <string name="may_do_kind_known">đã biết</string>
     <string name="may_do_kind_known_why">KIFF đã kiểm tra cho %1$s. Bạn có thể đặt chặt hơn.</string>
     <string name="may_do_kind_open_on_card">Mở trên Card</string>
+    <string name="may_do_kind_opened_guard_limit">đã mở, chỉ có giới hạn an toàn hằng ngày của KIFF</string>
     <string name="may_do_kind_opened_limits">đã mở, trong giới hạn của Card</string>
+    <string name="may_do_kind_opened_no_limit">đã mở, không có giới hạn trên Card</string>
     <string name="may_do_kind_read">Đọc</string>
     <string name="may_do_kind_read_rule">luôn được phép</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); nếu không thì đã đóng</string>
     <string name="may_do_kind_say_reads">Chỉ đọc</string>
     <string name="may_do_kind_tool_says">Cách %1$s mô tả nó</string>
     <string name="may_do_kind_unknown">chưa biết</string>
@@ -1836,6 +1843,9 @@
         <item quantity="other">%1$s công cụ KIFF chưa biết</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$s đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF không biết công cụ này làm gì, và Card không mở nó, nên taf không thể dùng nó.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF không biết công cụ này làm gì.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF biết công cụ này làm gì, nhưng chưa biết một lệnh gọi có thể cấp quyền truy cập cho ai đó hay không, nên không thể nói nó có hỏi bạn hay không.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần. %1$s đánh dấu nó là chỉ đọc: nếu nó chỉ đọc, bạn có thể nói vậy khi phê duyệt trên điện thoại hoặc iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF không biết công cụ này làm gì, nên nó hỏi bạn mỗi lần.</string>
     <string name="may_do_kind_you_changed">bạn đã đổi</string>

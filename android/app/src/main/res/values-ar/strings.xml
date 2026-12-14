@@ -2139,6 +2139,10 @@
     <string name="may_do_hands_to_you">يتركه لك</string>
     <string name="may_do_heading">ما يُسمح لهذا الـ taf بفعله</string>
     <string name="may_do_kind_access">يمنح وصولًا</string>
+    <string name="may_do_kind_access_asks">يسألك عند كل استدعاء قد يمنح أحدًا وصولًا.</string>
+    <string name="may_do_kind_access_closed">الاستدعاءات التي قد تمنح أحدًا وصولًا مغلقة: لا تفتحها Card.</string>
+    <string name="may_do_kind_access_else">الاستدعاءات الأخرى: %1$s.</string>
+    <string name="may_do_kind_access_every">كل استدعاء لهذه الأداة قد يمنح أحدًا وصولًا.</string>
     <string name="may_do_kind_asks_always">يسألك دائمًا</string>
     <string name="may_do_kind_asks_each">يسألك في كل مرة</string>
     <string name="may_do_kind_change">يغيّر</string>
@@ -2156,9 +2160,12 @@
     <string name="may_do_kind_known">معروف</string>
     <string name="may_do_kind_known_why">تحقّق منه KIFF لـ %1$s. يمكنك جعله أكثر صرامة.</string>
     <string name="may_do_kind_open_on_card">افتح في Card</string>
+    <string name="may_do_kind_opened_guard_limit">مفتوح، مع حدّ الأمان اليومي لـ KIFF فقط</string>
     <string name="may_do_kind_opened_limits">مفتوح، ضمن حدود Card</string>
+    <string name="may_do_kind_opened_no_limit">مفتوح، دون حدّ في Card</string>
     <string name="may_do_kind_read">يقرأ</string>
     <string name="may_do_kind_read_rule">مسموح دائمًا</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s)؛ ومغلق في غير ذلك</string>
     <string name="may_do_kind_say_reads">تقرأ فقط</string>
     <string name="may_do_kind_tool_says">كيف يصفها %1$s</string>
     <string name="may_do_kind_unknown">غير معروف</string>
@@ -2171,6 +2178,9 @@
         <item quantity="other">%1$s أداة لا يعرفها KIFF</item>
     </plurals>
     <string name="may_do_kind_unknown_why">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$s بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك.</string>
+    <string name="may_do_kind_unknown_why_closed_write">لا يعرف KIFF ما تفعله هذه الأداة، ولا تفتحها Card، لذا لا يستطيع taf استخدامها.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">لا يعرف KIFF ما تفعله هذه الأداة.</string>
+    <string name="may_do_kind_unknown_why_hands_out">يعرف KIFF ما تفعله هذه الأداة، لكنه لا يعرف بعد إن كان استدعاء ما قد يمنح أحدًا وصولًا، لذا لا يستطيع أن يقول إن كان سيسألك.</string>
     <string name="may_do_kind_unknown_why_phone">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة. يصفها %1$s بأنها للقراءة فقط: إن كانت تقرأ فقط، يمكنك قول ذلك عند الموافقة على هاتفك أو iPad.</string>
     <string name="may_do_kind_unknown_why_write">لا يعرف KIFF ما تفعله هذه الأداة، لذا يسألك في كل مرة.</string>
     <string name="may_do_kind_you_changed">أنت غيّرته</string>
