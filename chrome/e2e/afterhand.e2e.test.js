@@ -44,7 +44,7 @@ async function actPicture(run, tab) {
   // picture has them (a scroll down moves the page wherever the window is shorter than it, as on CI's display).
   await tab.evaluate(() => window.scrollTo(0, 0));
   const read = await send({ op: "read", run });
-  const sent = await h.planque.step({ op: "act", run, read_id: read.page.read_id, act: { kind: "scroll", direction: "up" } });
+  const sent = await h.planque.step({ op: "act", run, read_id: read.page.read_id, act: { kind: "scroll", direction: "up" }, shots: true });
   const uploaded = h.planque.next("upload", (u) => u.step === sent.step.id, 20_000);
   const r = await h.planque.sendRaw(sent);
   assert.equal(r.ok, true, JSON.stringify(r.error));
