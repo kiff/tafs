@@ -890,7 +890,11 @@ verb forms); buttons are polite imperatives ("Odobrite", "Odbijte", "Nastavite")
 tafa, tafovi, tafova; Card, Carda, Cardovi, Cardova); Coach, KIFF and Setup are names and stay as they are. A value is a
 name and doesn't decline, so a line that would need a case words around it. A door is "vrata", a call "poziv", a held
 call "zadržan poziv". Apple's menu paths are the Serbian (Latin) ones ("Podešavanja", "Sistemska podešavanja", "Privatnost
-i bezbednost"). The plural forms are one, few (2–4) and other.
+i bezbednost"). The plural forms are one, few (2–4) and other. Croatian words that came along from those lines are
+replaced with Serbian ones: "ovde" (not "ovdje"), "niko" and "neko", "poslato", "urađeno", "napravite" (not "izradite"),
+"izaberite" (not "odaberite"), "tastatura" and "kucati", "zabeleženo", "sopstveni" (not "vlastiti"), "pregledač" for a
+browser, and the future "pojaviće se". "šta" asks a question ("Pitajte šta je napravio"); after "ono", "sve", "nego",
+"nakon" and the like it is "što" ("ono što", "pre nego što").
 
 | English | Serbian |
 |---|---|
