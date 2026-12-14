@@ -6601,9 +6601,9 @@ describe("cases batch 41: a knock's alert title reads as the taf's name shows", 
 // "What I'm handling" beside the taf's chat (handling.ts): one block, behind its own switch, computed from the cases and
 // the paused runs on each read, and worded only by tafs cloud, never by a stranger.
 describe("the taf's running list", () => {
-  async function read(w: World, on: boolean, token = "ana") {
+  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana") {
     const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
-      { ...depsOf(w), ...(on ? { chatHandling: true } : {}) });
+      { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
     return JSON.parse(r.body) as Record<string, any>;
   }
   async function heldCase() {
@@ -6634,6 +6634,13 @@ describe("the taf's running list", () => {
     const { handling } = await read(w, true);
     expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String) }]);
     expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
+  });
+
+  it("serves it only to an account in TAFS_CHAT_HANDLING_TENANTS when there's a list, and to none while the switch is off", async () => {
+    const w = await heldCase();
+    expect((await read(w, { on: true, tenants: ["t_acme"] })).handling).toHaveLength(1);
+    expect(await read(w, { on: true, tenants: ["t_other"] })).not.toHaveProperty("handling");
+    expect(await read(w, { on: false, tenants: ["t_acme"] })).not.toHaveProperty("handling");
   });
 
   it("gives someone who doesn't manage the taf an empty list", async () => {
