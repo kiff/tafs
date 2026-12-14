@@ -978,6 +978,21 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // Whether Coach is on screen, for the badge: its own chat waiting on the person isn't counted while it's open.
   LaunchedEffect(coachOpen) { model.coachShown(coachOpen) }
   // Coach asked for from another screen (a hold's "Change the limit in Coach mode"): it opens here, on the Tafs tab.
+  // Home again after a checklist step's screen (the plan, an app, Coach, Needs you, Chrome, the computer, the watch): tafs cloud's
+  // steps are read again, so a step done there is ticked at once, as Windows and Linux read them each time Home is shown. Only on the
+  // way back to Home, and only while the checklist has a step to do.
+  val homeShown = tab == Tab.Tafs && !(usageOpen || showingConnectApps || coachOpen || state.coachRequested || showingChromes ||
+    showingDevices || showingSettings || galleryOpen)
+  var homeWasLeft by remember { mutableStateOf(false) }
+  LaunchedEffect(homeShown) {
+    if (!homeShown) {
+      homeWasLeft = true
+    } else {
+      val read = bot.tafs.app.views.readsReadyOnReturn(homeWasLeft, planAndReady.readySteps, planAndReady.readyHidden)
+      homeWasLeft = false
+      if (read) model.reloadReady()
+    }
+  }
   LaunchedEffect(state.coachRequested) {
     if (state.coachRequested) {
       tab = Tab.Tafs
@@ -1127,8 +1142,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               onReadyStep = { step ->
                 when (step) {
                   "plan" -> { usageOnPlans = true; usageOpen = true }
-                  // Android asks once; the alerts screen says why first, unless notifications are already allowed.
-                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlerts() } else alertsIntroOpen = true
+                  // Android asks once; the alerts screen says why first, unless notifications are already allowed. Then no screen
+                  // shows, so the step works in place and the phone says "Alerts are on." once tafs cloud's steps are read again.
+                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlertsFromReady() } else alertsIntroOpen = true
                   "app" -> showingConnectApps = true
                   "job" -> model.openCoachEmpty()
                   "card" -> tab = Tab.NeedsYou
@@ -1138,6 +1154,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                 }
               },
               onReadyHide = model::hideReady,
+              readyWorking = if (state.turningOnAlerts) "alerts" else null,
             )
           }
           val detail: @Composable (String) -> Unit = { id ->

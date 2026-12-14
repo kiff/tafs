@@ -590,7 +590,7 @@ async function tellOwner(ctx: DoorsContext, tenant: string, taf: Taf, words: (w:
       preference,
       kind: "alert",
       // Every door alert opens the taf (`open`, `taf_id`, read by both apps); a knock's also names the knock.
-      payload: { aps: { alert: { title: taf.name, body: bodyFor(d) }, ...apsFor(levelOf(about === "knock" ? "hold" : "run_ended", false)) }, open: "taf", taf_id: taf.id, ...(about === "knock" ? { door_knock: { taf: taf.id, knock } } : {}) },
+      payload: { aps: { alert: { title: alertTitle(taf.name), body: bodyFor(d) }, ...apsFor(levelOf(about === "knock" ? "hold" : "run_ended", false)) }, open: "taf", taf_id: taf.id, ...(about === "knock" ? { door_knock: { taf: taf.id, knock } } : {}) },
       collapseID: knock.slice(0, 64),
     }).catch(() => "failed" as const)));
     // One line per alert, so a phone that saw nothing can be traced: how many devices the account has, how many manage
@@ -991,6 +991,16 @@ export function whoOf(name: string | undefined, address: string): string {
 export function replyPrompt(w: Words, name: string | undefined, address: string): string {
   const who = whoOf(name, address);
   return w.door_reply_prompt(who === address ? address : `${who} (${address})`);
+}
+
+/**
+ * A taf's name as an alert's title: one line of at most 60 characters, with nothing that draws nothing or turns text
+ * around (HIDDEN, below; a joiner a script needs stays). A new name with such a character is refused when the taf is
+ * made; this covers one stored before, so a name can't put a second line of tafs' own words, or reversed text, beside
+ * a stranger's knock.
+ */
+export function alertTitle(name: string): string {
+  return oneLine(name.replace(/[\u2028\u2029\r\n\t]/g, " ").replace(new RegExp(HIDDEN.source, "gu"), ""), 60);
 }
 
 export function oneLine(s: string, max: number): string {

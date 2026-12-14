@@ -20,7 +20,7 @@ const until = async (ok: () => boolean, ms = 3000) => {
 };
 
 /** A fake tafs cloud and KIFF: each request recorded by path, with the headers that matter. */
-function fakeAPIs(over: { redeem?: number; redeemed?: Record<string, unknown>; check?: (n: number) => Response } = {}) {
+function fakeAPIs(over: { redeem?: number; redeemed?: Record<string, unknown>; check?: (n: number) => Response; stream?: string } = {}) {
   const calls: { path: string; auth: string; credential: string; body: Record<string, unknown> }[] = [];
   let checks = 0;
   const f = (async (url: string | URL, init: RequestInit = {}) => {
@@ -37,7 +37,7 @@ function fakeAPIs(over: { redeem?: number; redeemed?: Record<string, unknown>; c
     if (u.pathname.endsWith("/check")) return over.check ? over.check(++checks) : json(200, { left_seconds: 500, seconds: 1 });
     if (u.pathname.endsWith("/end")) return json(200, { ended: true });
     if (u.pathname.endsWith("/messages/stream")) {
-      const sse = 'event: session\ndata: {"session":"s1","run":"r1"}\n\nevent: text\ndata: {"text":"Done."}\n\nevent: end\ndata: {"status":"COMPLETED"}\n\n';
+      const sse = over.stream ?? 'event: session\ndata: {"session":"s1","run":"r1"}\n\nevent: text\ndata: {"text":"Done."}\n\nevent: end\ndata: {"status":"COMPLETED"}\n\n';
       return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
     }
     return json(200, {});
@@ -152,6 +152,9 @@ test("the managed identity's token gives up with identity_timeout, and an unreac
 
 /** The relay's nudge and low-credit messages as an app gets them, recorded below and written into the contract. */
 const drawn: unknown[] = [];
+// A car's status is drawn only for an app whose hello lists status: its own list, so an app that reads the drawn messages
+// above never meets one it doesn't know.
+const statusDrawn: unknown[] = [];
 
 // work#907, as approved: the nudge and the low-credit line are drawn as well as said. The app is told of a nudge and of
 // its answer, and its Keep going ({type: keep_going}) and "Don't ask again this call" ({type: reminders_off}) reach the
@@ -208,6 +211,51 @@ test("an app whose hello doesn't list them is sent no nudge, minutes or low-cred
   }
 });
 
+// The call's status for a car's screen (the CarPlay frames, owner yes): from the run's tool's class as KIFF lists it,
+// never its words. A read is reading; every other class writing; a step with no class changes nothing. Only an app
+// whose hello lists "status" gets it.
+const actingRun = [
+  'event: session\ndata: {"session":"s1","run":"r1"}',
+  'event: activity\ndata: {"tool":"crm_find_k2","step":"Writing to Ada","call_id":"t1","class":"read"}',
+  'event: activity\ndata: {"tool":"show","step":"Reading your mail","call_id":"t2"}',
+  'event: activity\ndata: {"tool":"mail_send_p8","step":"Reading the reply","call_id":"t3","class":"irreversible"}',
+  'event: text\ndata: {"text":"Done."}',
+  'event: end\ndata: {"status":"COMPLETED"}',
+].join("\n\n") + "\n\n";
+
+async function spokenSend(h: string) {
+  const r = await relay({ apis: fakeAPIs({ stream: actingRun }), timing: { helloMs: 200, checkMs: 100 } });
+  r.ws.send(h);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.voice.emit({ type: "input_audio_buffer.speech_stopped", item_id: "i1" });
+  r.voice.emit({ type: "conversation.item.input_audio_transcription.completed", item_id: "i1", transcript: "Mail Ada" });
+  r.voice.emit({ type: "response.function_call_arguments.done", name: "send_to_taf", call_id: "c1", arguments: JSON.stringify({ request: "note" }) });
+  await until(() => r.logs.some((l) => l.event === "run:end:COMPLETED"), 6000);
+  return r;
+}
+
+test("an app whose hello lists status is told what the run's tool does, from its class, never its words", async () => {
+  const r = await spokenSend(JSON.stringify({ type: "hello", ticket: "tk", voice_session: "vs", reads: ["status"] }));
+  const of = () => r.got.filter((m) => (m as { type?: string }).type === "status");
+  await until(() => of().length >= 2);
+  await new Promise((ok) => setTimeout(ok, 200)); // nothing more comes
+  const status = of();
+  assert.deepEqual(status, [{ type: "status", status: "reading" }, { type: "status", status: "writing" }]);
+  statusDrawn.push(...status);
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+});
+
+test("an app whose hello doesn't list status is sent none, and the run goes on", async () => {
+  const r = await spokenSend(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "sent"));
+  await new Promise((ok) => setTimeout(ok, 300));
+  assert.equal(r.got.some((m) => (m as { type?: string }).type === "status"), false);
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+});
+
 test("a call: redeemed with the relay's token, Voice Live opened with its own, the session set, audio through, a spoken send with the call's credential, then the hang-up", async () => {
   // The call's own send window, so the contract shows what an app gets.
   const r = await relay({ timing: { helloMs: 200, checkMs: 100 } });
@@ -248,12 +296,14 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and {type: mute, on: true | false} when the person turns their microphone off or on (the app sends silence frames while muted, never none; muted, quiet ends the call only after 5 minutes from the mute, not 30 s, and the call's own limits stay), and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 0 to 3, peak as the loudest sample, and its player's played and play_dropped buffers, and the voice's level while it spoke, 0 to 32768, as sent (voice_rms, voice_peak) and as played (loud_rms, loud_peak), and on the iPad pad_ec, why it didn't take the system's echo-cancelled input: 1 the system is too old, 2 not available on that device and route, 3 it threw, 0 it took it; absent off an iPad, or from an app before the key; in_port, the input its microphone's tap is on: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none; and route_changes, how many times the audio route changed during the call; both absent from an app before the keys), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. Drawn as well as said (`drawn_from_relay`), sent only to an app whose hello lists them in `reads` (an app that doesn't know a type ends the call on it, so an app without `reads` gets none of these; the voice still says them): {type: nudge, on: true} when the voice asks whether to go on, and on: false once it's answered (anything heard, the app's {type: keep_going}, or {type: reminders_off}, after which no nudge comes and 3 minutes of complete quiet end the call); {type: low_credit, left_seconds, credits_per_minute} once, when the voice says the credits pay for under 2 more minutes (no rate sent, no credits_per_minute; the app counts left_seconds down itself, and the end still comes as `ended`); {type: minutes, included_seconds_left} from the checks, when the whole minute changes and at 0, for the call screen's minutes line, which turns to the credits line at 0. The app decides nothing, masks nothing and holds no key.", {
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}, and {type: mute, on: true | false} when the person turns their microphone off or on (the app sends silence frames while muted, never none; muted, quiet ends the call only after 5 minutes from the mute, not 30 s, and the call's own limits stay), and every 5 s while the call is open {type: mic} with the app's own counts as whole numbers (buffers, converted, failed, bytes, channels, rate, sent, send_failed, processed as 0 to 3, peak as the loudest sample, and its player's played and play_dropped buffers, and the voice's level while it spoke, 0 to 32768, as sent (voice_rms, voice_peak) and as played (loud_rms, loud_peak), and on the iPad pad_ec, why it didn't take the system's echo-cancelled input: 1 the system is too old, 2 not available on that device and route, 3 it threw, 0 it took it; absent off an iPad, or from an app before the key; in_port, the input its microphone's tap is on: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none; and route_changes, how many times the audio route changed during the call; both absent from an app before the keys), which the relay logs on the call's end and which a relay that doesn't know it ignores. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. Drawn as well as said (`drawn_from_relay`; a car's status in `status_from_relay`), sent only to an app whose hello lists them in `reads` (an app that doesn't know a type ends the call on it, so an app without `reads` gets none of these; the voice still says them): {type: nudge, on: true} when the voice asks whether to go on, and on: false once it's answered (anything heard, the app's {type: keep_going}, or {type: reminders_off}, after which no nudge comes and 3 minutes of complete quiet end the call); {type: low_credit, left_seconds, credits_per_minute} once, when the voice says the credits pay for under 2 more minutes (no rate sent, no credits_per_minute; the app counts left_seconds down itself, and the end still comes as `ended`); {type: minutes, included_seconds_left} from the checks, when the whole minute changes and at 0, for the call screen's minutes line, which turns to the credits line at 0; {type: status, status: reading | writing | speaking} for a car's screen, sent when it changes while the call works or speaks: speaking while the voice plays, else what the run's latest tool does from its class as KIFF lists it (reading for a read, writing for any other class; a tool with no class changes nothing), never from the model's words; it holds until the next status or a state other than working or speaking. The app decides nothing, masks nothing and holds no key.", {
     from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }, { type: "mute", on: true }, { type: "mute", on: false }, { type: "keep_going" }, { type: "reminders_off" }, { type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>", reads: ["nudge", "minutes", "low_credit"] }],
     from_relay: fromRelay,
     drawn_from_relay: drawn,
+    status_from_relay: statusDrawn,
   });
-  assert.equal(drawn.length, 4, "the drawn messages were recorded by the test before this one");
+  assert.equal(drawn.length, 4, "the drawn messages were recorded by the tests before this one");
+  assert.equal(statusDrawn.length, 2, "the status messages were recorded by the tests before this one");
 });
 
 test("a check refused for a withdrawn consent ends the call with that reason", async () => {

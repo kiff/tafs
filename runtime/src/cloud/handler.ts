@@ -54,7 +54,7 @@ import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
-import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
+import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
@@ -661,6 +661,12 @@ export interface Taf {
   respondWithin?: number;
   /** What its first week used, once its week-one note is posted in its chat (estimate.ts): posted once, so kept here. */
   weekOne?: WeekOne;
+  /**
+   * The run its start fired (its first run, or the one owed until the account had a plan), by kiff/agents' id, which is
+   * the run KIFF's credits record names: its pace leaves it out (estimate.ts afterOpening). Empty when that firing started
+   * no run. Absent on a taf from before it was kept, whose pace goes by the time its first run ended.
+   */
+  firstRun?: string;
   /** Its labels, by id (labels.ts): chips to filter the list by, set by Coach. They change nothing it may do. */
   labels?: string[];
   /** The mission it works in, by id (missions.ts): one at most, set by Coach. It changes nothing it may do. */
@@ -677,6 +683,16 @@ export function oneLine(text: string, max: number): string {
   const cut = line.slice(0, max - 1);
   const space = cut.lastIndexOf(" ");
   return (space > max / 2 ? cut.slice(0, space) : cut).trimEnd() + "…";
+}
+
+/**
+ * What a taf does, as it shows on its page and to a watch conversation: one line (oneLine) with what draws nothing or
+ * turns text around (HIDDEN, the joiners a script needs kept) taken out, as a result's title is. Coach's summary is never
+ * a reason to refuse the taf, so it's cleaned, not refused; one left with nothing that shows is no summary ("").
+ */
+export function summaryLine(text: string, max: number): string {
+  const line = oneLine(text.replace(/[\r\n\t\u2028\u2029]/g, " ").replace(new RegExp(HIDDEN.source, "gu"), ""), max);
+  return /[\p{L}\p{N}\p{S}\p{P}]/u.test(line) ? line : "";
 }
 
 /** How many of a taf's latest runs are read for its last run: enough to see past a trial's. */
@@ -1440,6 +1456,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // The owner's promise (waiting.ts): set by someone who manages the taf, whole hours up to a week, or none.
     need(me, "cards.manage");
     await needTaf(event, me, taf, deps);
+    // Setup works only in its chat: nothing waits on its owner's answer, so it takes no promise, as it has no dial.
+    if (taf.job === SETUP_JOB) throw new HTTPError(404, "not found");
     const hours = parseBody(event).hours;
     if (hours !== null && !(Number.isInteger(hours) && (hours as number) >= 1 && (hours as number) <= PROMISE_MAX_HOURS)) {
       throw new HTTPError(400, `hours is a whole number from 1 to ${PROMISE_MAX_HOURS}, or null for no promise`);
@@ -1604,6 +1622,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts.length === 4 && method === "PUT" && action === "results") {
     await needTaf(event, me, taf, deps);
+    // Setup's results are its chat's: it has no places to send them, as it has no dial.
+    if (taf.job === SETUP_JOB) throw new HTTPError(404, "not found");
     const updated = { ...taf, results: resultPlaces(parseBody(event).places) };
     await deps.tafs.put(me.tenantID, updated);
     await tellChange(me.tenantID, "taf", taf.id, deps);
@@ -2269,6 +2289,9 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
 async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string } }> {
+  // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
+  // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
+  if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
   let name = str(body.name).trim();
   if (!name || name.length > MAX_NAME) throw new HTTPError(400, `give the taf a name of ${MAX_NAME} characters at most`);
   // Setup's word that the taf's tools can't find its work (kiff/tafs#138): no
@@ -2279,7 +2302,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const timed = body.timed === true;
   if (timed && unscheduled) throw new HTTPError(400, "a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
-  const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY);
+  const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
   // or one of the five starter jobs, for the apps and recipes from before.
   let job: Job;
@@ -2351,8 +2374,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
     throw new HTTPError(400, `keep the notes to ${MEMORY.maxNotes} characters`);
   }
-  const budget = body.budget_cents === undefined ? undefined : Number(body.budget_cents);
-  if (budget !== undefined && (!Number.isInteger(budget) || budget <= 0 || budget > MAX_BUDGET_CENTS)) {
+  // A JSON number as sent: Number() would read true as 1 cent, and [300] or "0x12c" as 300.
+  const budget = body.budget_cents === undefined ? undefined : body.budget_cents;
+  if (budget !== undefined && (typeof budget !== "number" || !Number.isInteger(budget) || budget <= 0 || budget > MAX_BUDGET_CENTS)) {
     throw new HTTPError(400, `a run's budget is 1 to ${MAX_BUDGET_CENTS} cents`);
   }
   // The recipe it was built from, kept for its estimate: one of the recipes, never a reason to refuse the taf.
@@ -2496,6 +2520,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     }
     throw new HTTPError(502, `${name} is started, but its first ${workCheck ? "check" : "run"} didn't start (${(err as Error).message}). Run it now from the app`);
   }
+  // A firing held back (no run, its key not stored yet, a check that couldn't read) leaves the pace's fallback: a later
+  // firing isn't its start's. A quiet one keeps none, so no timetable run is taken for it.
+  if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(me.tenantID, tafID, fired, deps);
   // A first check that couldn't read the app (not a key still being stored) never leaves the taf waiting for its
   // owner to write: its schedule stays, as plain timing without the check, and the answer says so in plain words.
   // 14 Nov: a Gmail taf's check named a list its read doesn't have, and it would never have run on its own.
@@ -2590,6 +2617,7 @@ export async function settleFirstRuns(tenant: string, deps: Deps): Promise<strin
     try {
       await requireUnattended(deps, tenant, id);
       const fired = await fireNow(tenant, id, deps);
+      if ("session" in fired || fired.outcome === "quiet") await keepFirstRun(tenant, id, fired, deps);
       if ("session" in fired) started.push(id);
       // Done only when a run started, its check ran and found nothing, or a run is already going. kiff/agents answers a
       // firing it held back as an outcome, not an error: skipped for credits, while halted or switching versions. Owed.
@@ -2622,7 +2650,7 @@ export async function sweepFirstRuns(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /** What firing a schedule by hand came to: the run it started, or kiff/agents' outcome, with the read's reason when it failed. */
-type Fired_ = { session: string } | { outcome: string; reason?: string; keyNotStored?: boolean };
+type Fired_ = { session: string; run?: string } | { outcome: string; reason?: string; keyNotStored?: boolean };
 
 /**
  * A check that couldn't read because the taf's key isn't in the secrets store yet: the hand-over has just claimed it.
@@ -2665,8 +2693,18 @@ async function fireNow(tenant: string, id: string, deps: Deps): Promise<Fired_> 
     if (err instanceof AgentsError && err.status === 409 && err.code === "failed_check") return { outcome: "failed_check", reason: oneLine(err.message, 500), ...(KEY_NOT_STORED.test(err.message) ? { keyNotStored: true } : {}) };
     throw err;
   }
-  if (r?.session) return { session: r.session };
+  if (r?.session) return { session: r.session, ...(typeof r.id === "string" && r.id ? { run: r.id } : {}) };
   return { outcome: typeof r?.outcome === "string" && r.outcome ? r.outcome : "quiet" };
+}
+
+/**
+ * Keeps on the taf the run its start fired (`firstRun`), or none when that firing started no run, so its pace leaves
+ * out exactly that run. Best effort: a taf that can't be written keeps the pace's fallback, by time.
+ */
+async function keepFirstRun(tenant: string, id: string, fired: Fired_, deps: Deps): Promise<void> {
+  const run = "session" in fired ? fired.run ?? "" : "";
+  await changeTaf(tenant, id, (cur) => ({ ...cur, firstRun: run }), deps)
+    .catch((err) => console.error(`first run kept ${id}: ${errorKind(err)}`));
 }
 
 /**
@@ -7850,7 +7888,8 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   const token = bearer(event);
   if (sub === "" && method === "PUT") {
     const body = parseBody(event);
-    const n = Number(body.n);
+    // A JSON number as sent: Number() would read true as version 1, and [2] or "0x2" as 2.
+    const n = typeof body.n === "number" ? body.n : NaN;
     const draft = str(body.draft);
     if (!Number.isInteger(n) || n < 1) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
     const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === n);
@@ -7870,6 +7909,11 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const d = await draftInfo(token, draft, deps.fetch, deps.kiffBase);
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(404, "no such draft for this taf");
     if (d.status !== "trying") throw new HTTPError(409, "start trying this version's Card in KIFF first");
+    // Try's checks, on this pair: the draft sent may not be the one Try made for version n (Try's for another version, or
+    // one confirmed trying elsewhere), and nothing after this checks it again before Install.
+    await keepsVersionTools(event, taf, version, draft, deps);
+    await payShapeHolds(event, n, draft, deps, d.cards);
+    await oneNewConnectionPerApp(event, taf, n, draft, deps);
     return { trial: await trialFor(me, taf, await agentsCall(() => deps.agents.openTrial(me.tenantID, taf.id, n, draft, member(me))), deps, langOf(event)) };
   }
   if (sub === "messages" && method === "POST") {
@@ -7905,7 +7949,14 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
         if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
       }
       await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
-    } else if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+    } else {
+      if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+      // Held as /live holds a confirmed draft before it goes live: a trial opened before its open checked it is too.
+      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      if (!version) throw new HTTPError(404, "no such version");
+      await keepsVersionTools(event, taf, version, open.draft, deps);
+      await payShapeHolds(event, open.n, open.draft, deps);
+    }
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
     let went: { notMoved?: { tool: string; grant: string } } = {};
@@ -8157,7 +8208,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const keepBoth = keepBothOf(body.keep_both);
   if (tryWith !== undefined && tryWith.length > VERSION_TRY) throw new HTTPError(400, `what to try is at most ${VERSION_TRY} characters`);
   // What the taf does under it, from Coach's result: one line, never a reason to refuse it.
-  const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY) || undefined;
+  const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // The result's agent, when the app sends it: an improvement of another taf
   // never becomes this one's version, with a draft or without.
   const agent = str(body.agent).trim();
@@ -10331,7 +10382,8 @@ async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: D
  */
 async function attachFile(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   const body = parseBody(event);
-  const size = Number(body.size);
+  // A JSON number as sent, never true read as 1 byte or [2048] read as 2048.
+  const size = typeof body.size === "number" ? body.size : NaN;
   const file = { media_type: str(body.media_type), name: str(body.name).slice(0, 200), size, sha256: str(body.sha256) };
   if (!file.media_type || !Number.isInteger(size) || size < 1 || !/^[0-9a-f]{64}$/.test(file.sha256)) {
     throw new HTTPError(400, "send the file's media_type, name, size in bytes and sha256 (64 lowercase hex digits)");
@@ -11519,6 +11571,9 @@ function actionOf(sent: string | undefined): string {
   try { const a = (JSON.parse(sent ?? "null") as { action?: unknown } | null)?.action; return typeof a === "string" ? a : ""; } catch { return ""; }
 }
 
+/** KIFF's tool classes (its gateway's `dev.kiff/class`): the worst class any call of the tool can take. */
+const KIFF_CLASSES: ReadonlySet<string> = new Set(["read", "write", "irreversible", "delete", "money"]);
+
 async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC"): AsyncGenerator<string> {
   const steps = new Steps(titles, lang);
   const pace = new Pace(now);
@@ -11532,7 +11587,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   // still held, so a failure Coach gave up on is said then, with its why.
   const heldFailures = new Map<string, string>(); // call id → its step event
   const inputOf = new Map<string, string>(); // call id → its input, as sent, to tell a retry from other work
-  const call = (tool: string, input: unknown, callID: unknown): string => {
+  const call = (tool: string, input: unknown, callID: unknown, kiffClass?: unknown): string => {
     const id = typeof callID === "string" ? callID : undefined;
     if (id) toolOf.set(id, tool);
     const sent = JSON.stringify(input ?? null);
@@ -11541,7 +11596,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       if (toolOf.get(heldID) === tool && (inputOf.get(heldID) === sent || (tool === CONNECTION_TOOL && actionOf(inputOf.get(heldID)) === actionOf(sent)))) heldFailures.delete(heldID);
     }
     const step = steps.call(tool, input, id);
-    return sse("activity", { tool, ...(step === undefined ? {} : { step }), ...(id ? { call_id: id } : {}) });
+    // The tool's class as KIFF lists it (kiff/agents' tool_call `class`), never the model's words: a car shows from it
+    // whether the run is reading or acting (the voice call's `status`). Only KIFF's classes go on.
+    const cls = typeof kiffClass === "string" && KIFF_CLASSES.has(kiffClass) ? kiffClass : undefined;
+    return sse("activity", { tool, ...(step === undefined ? {} : { step }), ...(id ? { call_id: id } : {}), ...(cls ? { class: cls } : {}) });
   };
   // A failed step's reason, in the owner's words, kept for the run's thread (kiff/tafs#476, gap 9):
   // the stored thread knows only that the call failed, and the tool's words end with the run.
@@ -11638,7 +11696,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (!at) return undefined;
         if (d.kind === "text" && typeof d.text === "string") return sse("text", { text: d.text });
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
-        if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id);
+        if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id, d.class);
         if (d.kind === "component" && d.component !== undefined) return sse("component", { component: withLine(d.component, lang, undefined, (g) => steps.appOf(g)) });
         // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
         if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
@@ -13275,7 +13333,8 @@ type KIFFRunLike = Awaited<ReturnType<typeof readCreditRuns>>["items"][number];
 function ownOf(items: CreditRun[], taf: Taf, now: Date, from?: number): Own {
   const cutoff = now.getTime() - WINDOW_DAYS * 86_400_000;
   const start = from ?? Math.max(cutoff, Date.parse(taf.created) || cutoff);
-  return { runs: samplesFromKIFF(items.filter((r) => Date.parse(r.ended) >= cutoff)), from: new Date(start).toISOString() };
+  return { runs: samplesFromKIFF(items.filter((r) => Date.parse(r.ended) >= cutoff)), from: new Date(start).toISOString(),
+    ...(taf.firstRun !== undefined ? { opening: taf.firstRun } : {}) };
 }
 
 /** The account's plan as its last balance read gave it, kept for Coach's tool. A store that can't keep it keeps nothing. */
@@ -15670,7 +15729,7 @@ async function weekOneOnRead(token: string, tenant: string, taf: Taf, deps: Deps
   const week = own.runs.filter((r) => { const t = Date.parse(r.at); return t >= start && t < start + WEEK_MS; });
   const read = await deps.tafs.get(tenant, taf.id);
   if (!read || read.removing || read.weekOne) return read?.weekOne;
-  const weekOne = weekOneOf(week, now);
+  const weekOne = weekOneOf(week, now, start, own.opening);
   if (!(await deps.tafs.putIf(tenant, { ...read, weekOne }, read))) return undefined;
   await tellChange(tenant, "taf", taf.id, deps);
   return weekOne;

@@ -4338,6 +4338,10 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     // The first firing goes through kiff/agents' schedule trigger, so the check reads first; nothing starts a run directly.
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
     expect(r.body.session).toEqual(expect.any(String));
+    // The run its start fired is kept by kiff/agents' id, the one KIFF's credits record names, so its pace leaves it out.
+    const first = w.agents.runs.find((x) => x.agent === NEW)!;
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(first.id);
+    expect(first.id).not.toBe(first.session);
     // Coach's "new" is kept: the first check only takes the cursor.
     w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
     const fresh = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Leads", draft_id: "drf_s2", check: { ...WORK_CHECK, first: "new" } } });
@@ -4355,6 +4359,8 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(r.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
     expect(w.agents.calls.at(-1)).toBe(`trigger ${NEW}`);
     expect(w.agents.runs.filter((x) => x.agent === NEW)).toEqual([]);
+    // A quiet start fired no run: none is kept, so its pace takes no timetable run for it.
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe("");
     // Its kept tools are what Coach's taf_dial may check against.
     expect(w.tafs.held.get(`t_acme#${NEW}`)?.tools).toEqual([WORK_TOOL]);
   });
@@ -12015,10 +12021,12 @@ describe("the first run", () => {
     w.agents.fail.set("trigger", new AgentsError(409, "the account has no plan", undefined, "no_plan"));
     expect((await k.send("GET", "/v1/home")).status).toBe(200);
     expect(triggers()).toHaveLength(1);
-    // The plan bought: the next Home read starts it.
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBeUndefined();
+    // The plan bought: the next Home read starts it, and the run it started is the one its pace leaves out.
     expect((await k.send("GET", "/v1/home")).status).toBe(200);
     expect(triggers()).toHaveLength(2);
     expect(w.agents.runs.some((run) => run.agent === NEW)).toBe(true);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(w.agents.runs.find((run) => run.agent === NEW)!.id);
     // Started once: neither Home nor the sweep starts it again.
     await k.send("GET", "/v1/home");
     expect(await sweepFirstRuns({ ...depsOf(w), coach: store })).toEqual([]);
@@ -13063,5 +13071,281 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } })).body.refusals).toBeUndefined();
     expect(sessions).toBe(0);
     expect(read).toEqual([]);
+  });
+});
+
+describe("cases batch 41: a taf's name reads as it shows", () => {
+  // Each is a name a person or Coach could send: blank-looking, reordered by a bidi control, or two lines.
+  for (const [what, name] of [
+    ["only a Hangul filler (draws nothing)", "\u3164"],
+    ["only a braille blank", "\u2800"],
+    ["only a zero-width space", "\u200b"],
+    ["a right-to-left override that shows 'Refunds' backwards", "\u202espnufeR"],
+    ["a line break", "Refunds\nPayroll"],
+    ["a bell control character", "Refunds\u0007"],
+    ["a byte-order mark pasted before it, refused rather than trimmed away", "\ufeffRefunds"],
+  ] as const) {
+    it(`refuses a name with ${what}, as every buying field does`, async () => {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, name } });
+      expect(r.status, JSON.stringify(name)).toBe(400);
+    });
+  }
+  it("still takes a name in any script, its joiners kept", async () => {
+    for (const name of ["Remboursements", "返金", "استرداد", "क्\u200dष"]) {
+      const r = await call(world(), "POST", "/v1/tafs", { token: "ana", body: { ...START, name } });
+      expect(r.status, name).toBe(200);
+    }
+  });
+});
+
+// Cases batch 42: what a taf does, in one line, is shown as its page's "does" line and chosen from by a watch
+// conversation. A summary from Coach is never a reason to refuse the taf, so what draws nothing or turns text around is
+// taken out of it, as a result's title is, and a summary left with nothing that shows is no summary.
+describe("cases batch 42: a taf's summary shows what it says", () => {
+  const own = { name: "Invoices", draft_id: "drf_s1", from_setup: true, kickoff: "Find every overdue invoice and send each customer one reminder.",
+    cron: "0 9 * * 1-5", check: WORK_CHECK, tools: [WORK_TOOL] };
+  for (const [what, summary, shown] of [
+    ["a right-to-left override", "Reminds customers \u202eseciovni fo", "Reminds customers seciovni fo"],
+    ["a zero-width space inside a word", "Rem\u200binds customers of overdue invoices.", "Reminds customers of overdue invoices."],
+    ["a left-to-right isolate left open", "\u2066Reminds customers of overdue invoices.", "Reminds customers of overdue invoices."],
+    ["a tag character", "Reminds customers\u{e0041} of overdue invoices.", "Reminds customers of overdue invoices."],
+  ] as const) {
+    it(`takes ${what} out of the summary`, async () => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } });
+      expect(r.status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary).toBe(shown);
+      const listed = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW);
+      expect(listed.job_summary).toBe(shown);
+    });
+  }
+  for (const [what, summary] of [["only a Hangul filler", "\u3164"], ["only a braille blank", "\u2800\u2800"], ["only joiners and a combining mark", "\u200d\u200c\u0301"]] as const) {
+    it(`keeps no summary of ${what}, so the page says to ask Coach`, async () => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } });
+      expect(r.status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary ?? "").toBe("");
+    });
+  }
+  it("keeps a summary in any script, its joiners kept", async () => {
+    for (const summary of ["Rappelle aux clients leurs factures en retard.", "يذكّر العملاء بالفواتير المتأخرة.", "बकाया चालान की याद दिलाता है क्\u200dष", "未払いの請求書を知らせます。"]) {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "invoices-x" });
+      expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, summary } })).status).toBe(200);
+      expect(w.tafs.held.get(`t_acme#${NEW}`)!.summary).toBe(summary);
+    }
+  });
+});
+
+describe("cases batch 43: a run's budget and a file's size are numbers as sent", () => {
+  for (const [what, budget_cents] of [
+    ["true, which reads as 1", true],
+    ["a list of one number", [300]],
+    ["a hex string", "0x12c"],
+    ["a number as a string", "300"],
+    ["null", null],
+    ["an empty string", ""],
+  ] as const) {
+    it(`refuses a budget of ${what}, and starts nothing`, async () => {
+      const w = world();
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, budget_cents } });
+      expect(r.status, JSON.stringify(budget_cents)).toBe(400);
+      expect(r.body.error).toContain("a run's budget is 1 to 1000 cents");
+      expect(w.agents.calls).toEqual([]);
+      expect(w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
+    });
+  }
+  it("keeps a budget sent as a whole number of cents", async () => {
+    const w = world();
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, budget_cents: 300 } });
+    expect(r.status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)!.budgetCents).toBe(300);
+  });
+  it("refuses a file declared with a size that isn't a number, before kiff/agents is asked", async () => {
+    const w = world();
+    const PNG = { media_type: "image/png", name: "receipt.png", sha256: "a".repeat(64) };
+    for (const size of [true, [2048], "2048", "0x800", null]) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/attachments`, { token: "ana", body: { ...PNG, size } });
+      expect(r.status, JSON.stringify(size)).toBe(400);
+    }
+    expect(w.agents.calls.filter((c) => c.startsWith("createAttachment"))).toEqual([]);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/attachments`, { token: "ana", body: { ...PNG, size: 2048 } })).status).toBe(200);
+  });
+});
+
+describe("cases batch 44: a trial's version is a number as sent", () => {
+  // A door-only taf: no live Card, so PUT /trial {n} opens a trial with no Card of its own (the cardless path).
+  const versions = (liveN: number) => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: liveN === 1 },
+      { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: liveN === 2 },
+    ]);
+    return w;
+  };
+  for (const [what, n] of [
+    ["true, which reads as version 1", true],
+    ["a list of one number", [1]],
+    ["a number as a string", "1"],
+    ["a hex string", "0x1"],
+    ["an exponent string", "1e0"],
+  ] as const) {
+    it(`refuses a trial of ${what}, and opens none`, async () => {
+      const w = versions(2);
+      const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n } });
+      expect(r.status, JSON.stringify(n)).toBe(400);
+      expect(r.body.error).toContain("a trial needs its version (n)");
+      expect(w.agents.calls.filter((c: string) => c.startsWith("openTrial"))).toEqual([]);
+    });
+  }
+  it("opens the trial of the version sent as a whole number", async () => {
+    const w = versions(2);
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 1 } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 1, cardless: true } } });
+    expect(w.agents.calls).toContain(`openTrial ${RAE} 1 `);
+  });
+});
+
+describe("cases batch 45: a trial opens and installs only on a draft that holds Try's checks for its version", () => {
+  // Try checks the draft it makes for version n (its tools, a pay's shape, one new connection per app), but the trial's
+  // PUT took any draft of this taf that KIFF had trying, and Install went live on it with none of those checks: a draft
+  // confirmed trying elsewhere, or Try's own draft for another version, reached the owner's live taf unchecked.
+  const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 6, categories: ["stationery_stores_office_and_school_supply_stores"] };
+  const payCard = (limit: number) => [
+    { grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] },
+    { grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] },
+  ];
+  const setUp = (cards: unknown[], status = "trying") => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Buys the office's paper", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    w.account.drafts = { drf_x: { status, agent_id: "rae", cards } as never };
+    w.account.trials = { drf_x: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    return w;
+  };
+  const opened = (w: ReturnType<typeof world>) => w.agents.calls.filter((c: string) => c.startsWith("openTrial"));
+
+  it("refuses to open a trial on a draft whose pay Card counts the checkout's calls, and opens none", async () => {
+    const w = setUp(payCard(6));
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("pay_total");
+    expect(String(r.body.error)).toContain(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day.`);
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("refuses to open a trial on a draft that brings a second connection to an app beside the one in use", async () => {
+    const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "github", audience: `https://planque.example/mcp/t_acme/${grant}` });
+    const w = setUp([{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }]);
+    w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds a new Github connection beside the one this taf uses");
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("doesn't install a trial already open on such a draft: the live version stays", async () => {
+    // Opened before the check (or by a client that skipped it), then confirmed live in KIFF.
+    const w = setUp(payCard(6), "confirmed");
+    await w.agents.api.openTrial("t_acme", RAE, 2, "drf_x", undefined as never);
+    w.account.trials!.drf_x = { status: "ended", ended_by: "install", calls: 0, held: 0, refused: 0 };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("pay_total");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+  });
+
+  it("opens the trial on a draft held to the purchase rule, its only total KIFF's count", async () => {
+    const w = setUp(payCard(10000));
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 2 } } });
+    expect(opened(w)).toEqual([`openTrial ${RAE} 2 drf_x`]);
+  });
+});
+
+describe("cases batch 45: a trial opens and installs only on a redraft that keeps its version's tools", () => {
+  // Try's first check: version n drafted again on a new connection must keep exactly its tools and limits. The trial's
+  // PUT and Install each run it on the draft they're given; nothing else here (a pay, a second connection) would refuse.
+  const tool = (name: string, vendorTool: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "github",
+    tool: name, vendor_tool: vendorTool, audience: "https://planque.example/mcp/t_acme/grt_one", ...extra });
+  const setUp = (status: string) => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Lists the invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_first" },
+    ]);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, draftBy: { "2": "drf_x" } });
+    w.account.connections = [tool("list_client_invoices_aaa1", "list_client_invoices", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice")];
+    w.account.drafts = {
+      drf_first: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }] }] } as never,
+      // The redraft adds a write version 2 never had.
+      drf_x: { status, agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_aaa1", max_per_day: 10 }] }] } as never,
+    };
+    w.account.trials = { drf_x: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    return w;
+  };
+  const opened = (w: ReturnType<typeof world>) => w.agents.calls.filter((c: string) => c.startsWith("openTrial"));
+
+  it("refuses to open a trial on version 2's redraft that adds a tool it never had, and opens none", async () => {
+    const w = setUp("trying");
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds github create_client_invoice");
+    expect(opened(w)).toEqual([]);
+  });
+
+  it("doesn't install a trial already open on that redraft, once confirmed: the live version stays", async () => {
+    const w = setUp("confirmed");
+    await w.agents.api.openTrial("t_acme", RAE, 2, "drf_x", undefined as never);
+    w.account.trials!.drf_x = { status: "ended", ended_by: "install", calls: 0, held: 0, refused: 0 };
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
+    expect(r.status).toBe(409);
+    expect(String(r.body.error)).toContain("adds github create_client_invoice");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+  });
+
+  it("control: a redraft with exactly version 2's tools on the same connection opens", async () => {
+    const w = setUp("trying");
+    (w.account.drafts as Record<string, { cards: unknown[] }>).drf_x!.cards = [{ grants: [{ action: "list_client_invoices_aaa1" }] }];
+    const r = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_x" } });
+    expect(r).toMatchObject({ status: 200, body: { trial: { n: 2 } } });
+    expect(opened(w)).toEqual([`openTrial ${RAE} 2 drf_x`]);
+  });
+});
+
+describe("cases batch 46: Setup's own taf takes no promise and no result places, as it has no dial", () => {
+  const SETUP = "taf-5e70000000000000000a";
+  const withSetup = () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    return w;
+  };
+
+  it("refuses a promise on Setup (404) and keeps none on its record, as its dial and estimate are 404", async () => {
+    const w = withSetup();
+    const r = await call(w, "PUT", `/v1/tafs/${SETUP}/promise`, { token: "ana", body: { hours: 4 } });
+    expect(r.status).toBe(404);
+    expect(w.tafs.held.get(`t_acme#${SETUP}`)?.respondWithin).toBeUndefined();
+    expect((await call(w, "GET", `/v1/tafs/${SETUP}/knob`, { token: "ana" })).status).toBe(404);
+  });
+
+  it("refuses result places on Setup (404) and keeps none on its record", async () => {
+    const w = withSetup();
+    const r = await call(w, "PUT", `/v1/tafs/${SETUP}/results`, { token: "ana", body: { places: ["app"] } });
+    expect(r.status).toBe(404);
+    expect(w.tafs.held.get(`t_acme#${SETUP}`)?.results).toBeUndefined();
+  });
+
+  it("control: an ordinary taf still takes both", async () => {
+    const w = withSetup();
+    expect((await call(w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours: 4 } })).status).toBe(200);
+    expect((await call(w, "PUT", `/v1/tafs/${RAE}/results`, { token: "ana", body: { places: ["app"] } })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)).toMatchObject({ respondWithin: 4, results: ["app"] });
   });
 });
