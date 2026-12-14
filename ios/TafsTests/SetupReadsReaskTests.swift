@@ -118,8 +118,8 @@ final class SetupReadsReaskTests: XCTestCase {
         XCTAssertTrue(model.contains("guard reaskCards[grant.id]?.version == reask.digest, !kindsWaiting(key, version: reask.digest) else {"))
         XCTAssertTrue(model.contains("let approved = try await planque.approveReask(grantID: grant.id, digest: reask.digest, kinds: kinds, approvalKey: approvalKey)"))
         XCTAssertTrue(model.contains("let takesWindow = !isReask && Self.approveIsTap("))
-        XCTAssertTrue(model.contains("guard sessionHasApprovalKey else { return Came(result: \"failed\", why: approvalKeyLostWords) }"),
-                      "no approval key: nothing sent, the card says why")
+        XCTAssertTrue(model.contains("return Came(result: \"failed\", why: noApprovalKeyHere ? Words.Approval.addFaceIdFirst(device: \"\\(ThisDevice.kind)\") : approvalKeyLostWords)"),
+                      "no approval key: nothing sent; with no Face ID enrolled, add one, else sign in again")
         XCTAssertTrue(model.contains("if let reask = self.reask(for: component), let grant = component.grant, kindsWaiting(KIFFClient.reaskPrefix + grant, version: reask.digest) {"))
         let view = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Task { await model.approve(component, shown: reask?.digest ?? grant?.digest, shownDraft: reask == nil ? draft?.version : nil) }"))

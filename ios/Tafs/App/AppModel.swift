@@ -11720,7 +11720,10 @@ final class AppModel: ObservableObject {
                 }
                 // Only the approval key signs a re-ask: with none in this session nothing is sent, the card says why, and planque
                 // keeps the request for a phone that can.
-                guard sessionHasApprovalKey else { return Came(result: "failed", why: approvalKeyLostWords) }
+                // A phone with no Face ID or fingerprint enrolled is told to add one, since signing in again changes nothing.
+                guard sessionHasApprovalKey else {
+                    return Came(result: "failed", why: noApprovalKeyHere ? Words.Approval.addFaceIdFirst(device: "\(ThisDevice.kind)") : approvalKeyLostWords)
+                }
                 let signer = self.signer
                 let approvalKey: @MainActor (Data) throws -> String = { try signer.signApprovalConfirmed($0) }
                 let kinds = kindsToSign(key, version: reask.digest)
