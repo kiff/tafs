@@ -25768,7 +25768,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā esi pierakstījies savā kontā."
+            "value": "Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā ir pierakstīts tavs konts."
           }
         },
         "mk": {
@@ -27083,7 +27083,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šajā ierīcē (%1$@) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā esi pierakstījies savā kontā."
+            "value": "Šajā ierīcē (%1$@) nav Face ID vai Touch ID, tāpēc tā nevar apstiprināt. Apstiprini citā iPhone, iPad vai Android tālrunī, kurā ir pierakstīts tavs konts."
           }
         },
         "mk": {
@@ -62207,7 +62207,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neesi pierakstījies."
+            "value": "Nav aktīvas pierakstīšanās."
           }
         },
         "mk": {
@@ -107384,7 +107384,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tevi gaida: %2$@. Apstiprini to tālrunī, kad būsi novietojis auto."
+            "value": "%1$@ tevi gaida: %2$@. Apstiprini to tālrunī, kad auto būs novietots."
           }
         },
         "mk": {
@@ -408364,7 +408364,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu esi izrakstījies. Pieraksties vēlreiz."
+            "value": "Tava sesija ir beigusies. Pieraksties vēlreiz."
           }
         },
         "mk": {
@@ -428429,7 +428429,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu esi izrakstījies no tafs. Pieraksties, lai apturētu savus taf."
+            "value": "Tava tafs sesija ir beigusies. Pieraksties, lai apturētu savus taf."
           }
         },
         "mk": {
@@ -732434,7 +732434,7 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu esi pievienots."
+            "value": "Savienojums izveidots."
           }
         },
         "mk": {
