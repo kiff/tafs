@@ -1,6 +1,6 @@
 {
   "car.allow_voice_first": "Vispirms tālrunī pieskaries “Atļaut balsi”, tad runā šeit.",
-  "car.approve_on_phone": "{taf} tevi gaida: {kind}. Apstiprini to tālrunī, kad būsi novietojis auto.",
+  "car.approve_on_phone": "{taf} tevi gaida: {kind}. Apstiprini to tālrunī, kad auto būs novietots.",
   "car.call": "Runāt",
   "car.cant_take_calls": "Šis taf vēl nevar pieņemt zvanus.",
   "car.doing": "Dara",

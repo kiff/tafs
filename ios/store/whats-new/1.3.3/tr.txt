@@ -1,0 +1,31 @@
+Her gün aynı işler birikir. Gece boyunca bekletilen bir destek talebi kızgın bir müşteriye dönüşür. Bir gün bekleyen potansiyel müşteri başka yerden alır. Kimsenin bahsetmediği geciken bir kargo, iade talebine dönüşür.
+
+tafs ile bu işleri devredersiniz. İşi Coach'a kendi sözlerinizle anlatın ya da hazır bir iş seçin. tafs'taki yapay zekâ asistanı Coach, uygulamalarınızı bağlar ve bir taf oluşturur: o işi her gün yapan bir yapay zekâ ajanı ya da yapay zekâ ekip arkadaşı. Böylece zamanınızı gerçekten keyif aldığınız işe ayırırsınız.
+
+NEDEN ONA İZİN VEREBİLİRSİNİZ
+Her taf, imzaladığınız bir Card içinde çalışır: kendi başına ne yaptığı, önce size ne sorduğu ve asla ne yapmadığı. Her eylem, uygulamalarınıza ulaşmadan önce yapay zekânın dışında KIFF tarafından Card'ına göre kontrol edilir. Hiçbir e-posta hilesi ya da zekice bir istem onu sınırlarınızın ötesine itemez. Büyük her şey, Face ID ya da Touch ID ile vereceğiniz “evet”i bekler. Yanıt yoksa cevap hayırdır.
+
+BUGÜN DEVREDEBİLECEĞİNİZ İŞLER
+• Hiçbir talep beklemez: her destek talebini aynı gün yanıtlar ve para vaat eden her şeyi size iletir.
+• Yavaş yanıt yüzünden müşteri adayı kaybetmeyin: her yeni form kaydını bir fırsata dönüştürür ve bir saat içinde ilk yanıtı gönderir.
+• Müşterilere onlar sormadan haber verin: kargo geciktiğinde onları uyarır. Yeniden gönderimler “evet”inizi bekler.
+• İptal eden müşterileri tutun: Card'ınızın izin verdiğini sunar, fazlası sizi bekler.
+Daha fazlası yolda: mağazanızdan gelen sipariş sorularını yanıtlamak, yeni katılanlara uygulamalarını vermek ve ayrılanlardan kaldırmak, rezervasyonlar ve makbuzlar. Her sınırı siz değiştirebilirsiniz.
+
+NELER GÖRÜRSÜNÜZ
+• Sizi bekliyor: “evet”inizi bekleyenler.
+• Kayıt: taf'larınızın yaptığı her şey, en yenisi önce, gerçekleşen her eylem için bir makbuzla.
+• Sohbet: bir taf'a ne yaptığını sorun ya da neyi farklı yapmasını istediğinizi söyleyin ve işini ilerledikçe izleyin.
+• Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
+
+1.3.3'TEKİ YENİLİKLER
+• Konuş, dinlemeye başladığında kısa bir ses, taf çalışırken de hafif tıklamalar çalar.
+• Bir kurulumu onaylarken KIFF'in tanımadığı bir araç "bilinmiyor" olarak işaretlenir. Uygulaması onu salt okunur olarak işaretliyorsa "Yalnızca okur" diyebilirsiniz.
+• CarPlay'de bir taf'a dokunmak, tafs'ı araç açmış olsa bile artık aramasını başlatır. Başlatamazsa aracın ekranı nedenini söyler.
+• Verilerimi indir, hazırlanırken oturumunuz sona ererse bunu söyler ve dosyaya istediğiniz günün tarihini verir.
+
+1.3.2'DEKİ YENİLİKLER
+• Bir tafla konuşun: sohbetinde Konuş'a dokunun ve neye ihtiyacınız olduğunu söyleyin, taf sesli yanıt verir. Aramanın tamamı sohbete yazılır. Sesle onaylama, reddetme veya ödeme yapılamaz. Sesli aramalar bir planla gelir.
+• Aramayı küçültün: arama, uygulamanın üst kısmında her ekranın üstünde, Mikrofonu kapat ve Aramayı bitir düğmeleri olan bir çubuğa dönüşür. Sohbetten veya uygulamadan çıktığınızda ya da ekranı kilitlediğinizde arama, siz bitirene kadar sürer. iOS 17 ve sonrasında kilit ekranı aramayı Mikrofonu kapat ve Aramayı bitir düğmeleriyle gösterir.
+• Sizi bekliyor bölümünde onaylayın; isteyen sohbete, sizi bekleyen başka kaç istek olduğuyla birlikte dönersiniz.
+• Verilerimi indir, bir indirmenin neden durduğunu, neden kaydedilemediğini veya artık saklanmadığını ve sonra ne yapacağınızı söyler.
