@@ -27,5 +27,5 @@
   "error.sign_in_pending": "Се чека да ја одобриш најавата.",
   "error.signed_out": "Одјавен од KIFF. Најави се повторно.",
   "error.slow_down": "Премногу често го прашав KIFF; успорувам.",
-  "error.youre_signed_out": "Одјавен си. Најави се повторно."
+  "error.youre_signed_out": "Сесијата е затворена. Најави се повторно."
 }
