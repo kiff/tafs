@@ -31,7 +31,7 @@
   "approval.security_key.pin_paused": "São três PIN errados seguidos. Desconecte a chave, conecte-a novamente e tente novamente.",
   "approval.security_key.pin_too_long": "Esse PIN é longo demais para uma chave de segurança.",
   "approval.security_key.several_keys": "Há mais de uma chave de segurança conectada. Desconecte as outras, mantenha a que vai com este computador e tente novamente.",
-  "approval.security_key.unplugged": "A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.",
+  "approval.security_key.unplugged": "A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.",
   "approval.security_key.use_phone": "Usar meu celular",
   "approval.set_a_screen_lock": "Defina um bloqueio de tela neste telefone para aprovar",
   "approval.settings_face_id_passcode_touch": "Ajustes → Face ID e Código (Touch ID e Código em um dispositivo com Touch ID)",

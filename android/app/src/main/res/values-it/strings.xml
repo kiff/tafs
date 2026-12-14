@@ -89,7 +89,7 @@
     <string name="approval_biometry_timed_out">%1$s: tempo scaduto. Riprova.</string>
     <string name="approval_can_not_used_right_try">%1$s non può essere usato in questo momento. Riprova tra un attimo.</string>
     <string name="approval_cancelled">Annullato. Non è cambiato nulla.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_cant_approve_none_enrolled">Per approvare serve un\'impronta su questo telefono.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Il sensore di impronte non può essere usato ora. Riprova tra un attimo.</string>
     <string name="approval_cant_approve_unsupported">Questo telefono non può approvare. Approva da un altro dispositivo supportato.</string>
@@ -98,7 +98,7 @@
     <string name="approval_check_timed_out">Il controllo dell\'impronta è scaduto. Riprova.</string>
     <string name="approval_continue_without">Continua senza approvazioni</string>
     <string name="approval_device_can_not_approve_approve">Questo dispositivo non può approvare. Approva su un altro dispositivo connesso al tuo account.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
     <string name="approval_first_taf">Configurare un taf richiede approvazioni: Coach ti chiede di approvare i suoi strumenti e la Card del taf.</string>
@@ -121,7 +121,7 @@
     <string name="approval_not_confirmed">Non confermato</string>
     <string name="approval_not_recognized">Riprova, o accedi di nuovo se le tue impronte sono cambiate.</string>
     <string name="approval_not_recognized_biometry">Riprova, o accedi di nuovo se il tuo %1$s è cambiato.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_open_settings">Apri impostazioni</string>
     <string name="approval_prompt_approve_on_kiff">Approva su KIFF</string>
     <string name="approval_ready_approve">Questo %1$s è pronto ad approvare con %2$s.</string>
@@ -136,14 +136,14 @@
     <string name="approval_security_key_add_what">Una chiave di sicurezza è una piccola chiave USB, come una YubiKey, che approva su questo computer. È facoltativa.</string>
     <string name="approval_security_key_before">Serve la tua chiave di sicurezza: %1$s. Collegala, toccala e inserisci il suo PIN.</string>
     <string name="approval_security_key_enter_pin">Inserisci il PIN della tua chiave di sicurezza. tafs lo chiede ogni volta e non lo salva mai.</string>
-    <string name="approval_security_key_failed">La chiave di sicurezza non è riuscita a firmare, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_security_key_failed">La chiave di sicurezza non è riuscita a firmare, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_security_key_locked">Questa chiave di sicurezza è bloccata dopo troppi PIN errati, quindi non può approvare. Approva sul telefono. Ripristinare la chiave la cancella, quindi per approvare di nuovo con una chiave, associa di nuovo questo computer.</string>
     <string name="approval_security_key_no_key">Collega la tua chiave di sicurezza, poi riprova.</string>
     <string name="approval_security_key_no_library">Questo computer non può usare una chiave di sicurezza finché non è installato libfido2 1.14 o successivo (su Ubuntu, il pacchetto libfido2-1), quindi non è stato approvato nulla. Installalo, poi approva di nuovo. La richiesta resta.</string>
     <string name="approval_security_key_no_library_pairing">Questo computer non può usare una chiave di sicurezza finché non è installato libfido2 1.14 o successivo (su Ubuntu, il pacchetto libfido2-1). Per aggiungere la tua chiave, annulla, installalo, poi associa di nuovo. Oppure associa ora senza chiave.</string>
     <string name="approval_security_key_no_pin_set">Questa chiave di sicurezza non ha un PIN, quindi non può approvare. Collega quella che va con questo computer. Se è stata ripristinata, approva sul telefono e associa di nuovo questo computer per approvare con una chiave.</string>
     <string name="approval_security_key_none_paired">Questo computer non ha ancora una chiave di sicurezza. Una chiave di sicurezza è una piccola chiave USB che tocchi per approvare; una normale chiavetta USB non funziona.</string>
-    <string name="approval_security_key_not_allowed">La chiave di sicurezza non l\'ha consentito, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_security_key_not_allowed">La chiave di sicurezza non l\'ha consentito, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_security_key_not_fido2">Questa chiave di sicurezza non può verificare un PIN, quindi non può approvare. Collega quella che va con questo computer.</string>
     <string name="approval_security_key_not_this_key">Questa non è la chiave di sicurezza che va con questo computer. Collega quella e riprova, oppure approva sul telefono.</string>
     <string name="approval_security_key_on_phone">Approva invece sul telefono</string>
@@ -153,14 +153,14 @@
     <string name="approval_security_key_pin_too_long">Questo PIN è troppo lungo per una chiave di sicurezza.</string>
     <string name="approval_security_key_pin_too_short">Il PIN di una chiave di sicurezza ha almeno 4 caratteri.</string>
     <string name="approval_security_key_several_keys">È collegata più di una chiave di sicurezza. Scollega le altre, tieni quella che va con questo computer, poi riprova.</string>
-    <string name="approval_security_key_timed_out">La chiave di sicurezza non è stata toccata in tempo, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_security_key_timed_out">La chiave di sicurezza non è stata toccata in tempo, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_security_key_title">Approva con la tua chiave di sicurezza</string>
     <string name="approval_security_key_touch">Tocca la tua chiave di sicurezza.</string>
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Resta %1$s tentativo prima che la chiave si blocchi.</item>
         <item quantity="other">Restano %1$s tentativi prima che la chiave si blocchi.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">La chiave di sicurezza è stata scollegata, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.</string>
+    <string name="approval_security_key_unplugged">La chiave di sicurezza è stata scollegata, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_security_key_use_phone">Usa il mio telefono</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN errato. Resta %1$s tentativo prima che la chiave si blocchi.</item>
@@ -1168,7 +1168,7 @@
     <string name="connect_apps_not_read">Non è stato possibile leggere le app. %1$s</string>
     <string name="connect_cancel_request_button">Annulla la richiesta</string>
     <string name="connect_cancel_request_title">Annullare la richiesta per %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Non è ancora collegato nulla. Collega di nuovo %1$s da Coach o da Collega app quando sei pronto.</string>
+    <string name="connect_cancel_sign_in_body">Non è ancora collegato nulla. Collega di nuovo %1$s da Coach o da Collega app quando vuoi.</string>
     <string name="connect_cancel_sign_in_button">Annulla l\'accesso</string>
     <string name="connect_cancel_sign_in_keep_waiting">Continua ad aspettare</string>
     <string name="connect_cancel_sign_in_title">Annullare l\'accesso a %1$s?</string>
