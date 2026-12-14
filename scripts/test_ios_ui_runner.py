@@ -59,6 +59,15 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         # The trigger is pull_request only, never pull_request_target (a fork's code with the repository's secrets).
         self.assertFalse(re.search(r"^\s*pull_request_target\s*:", self.text, re.M))
 
+    def test_ios_k5_takes_the_cloud_mac_only_on_main_or_this_repositorys_pull_requests(self):
+        # ios-k5.yml asks for cloud-mac-ci only where the loop takes it: a dispatch from another branch would make it HOLD.
+        with open(os.path.join(os.path.dirname(WORKFLOW), "ios-k5.yml"), encoding="utf-8") as f:
+            k5 = f.read()
+        gate = ("vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name"
+                " == github.repository) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&"
+                " github.ref == 'refs/heads/main'))")
+        self.assertEqual(runs_on(job(k5, "k5")), "runs-on: ${{ " + gate + " && 'cloud-mac-ci' || 'macos-26' }}")
+
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
         # no iPad among its destinations (10 Dec). The iPad is on the runtime the iPhone's UI tests pass on, made there
