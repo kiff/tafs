@@ -1,10 +1,10 @@
 {
-  "onboarding.age": "עליך להיות בן 16 לפחות, או בגיל ההסכמה הדיגיטלית של המדינה שלך אם הוא גבוה יותר.",
-  "onboarding.age_n": "עליך להיות בן {age} לפחות.",
+  "onboarding.age": "יש להיות בגיל 16 לפחות, או בגיל ההסכמה הדיגיטלית של המדינה שלך אם הוא גבוה יותר.",
+  "onboarding.age_n": "יש להיות בגיל {age} לפחות.",
   "onboarding.card_lead": "כל taf פועל בתוך Card שהונפק על ידך: מה מותר לו לעשות, באיזו אפליקציה, ובאיזה היקף. מעבר לכך הוא שואל אותך.",
   "onboarding.card_title": "Card הוא ההרשאה שלך",
   "onboarding.coach_title": "Coach מגדיר אותו איתך",
-  "onboarding.consent_tick": "אני מסכים ל{kiff_terms} ול{tafs_terms}.",
+  "onboarding.consent_tick": "{kiff_terms} ו{tafs_terms} מקובלים עליי.",
   "onboarding.control_lead": "כש-taf זקוק לך, הוא ממתין ב«זקוק לך», ובשעון שלך אם יש לך. האישור הוא עם Face ID או Touch ID, ואפשר גם לדחות.",
   "onboarding.control_lead_android": "כש-taf זקוק לך, הוא ממתין ב«זקוק לך», ובשעון שלך אם יש לך. האישור הוא עם טביעת האצבע או הפנים שלך, ואפשר גם לדחות.",
   "onboarding.control_lead_desktop": "כש-taf זקוק לך, הוא ממתין ב«זקוק לך». האישור הוא בטלפון, או במחשב הזה אם התחברת אליו עם מפתח גישה או מפתח אבטחה, ואפשר גם לדחות.",

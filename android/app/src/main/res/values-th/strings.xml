@@ -1819,6 +1819,7 @@
     <string name="may_do_kind_known">ทราบแน่ชัด</string>
     <string name="may_do_kind_known_why">KIFF ตรวจสอบแล้วสำหรับ %1$s คุณทำให้เข้มงวดขึ้นได้</string>
     <string name="may_do_kind_open_on_card">เปิดบน Card</string>
+    <string name="may_do_kind_opened_limits">เปิดอยู่ ภายในขีดจำกัดของ Card</string>
     <string name="may_do_kind_read">อ่าน</string>
     <string name="may_do_kind_read_rule">อนุญาตเสมอ</string>
     <string name="may_do_kind_say_reads">แค่อ่าน</string>

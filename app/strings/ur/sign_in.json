@@ -1,7 +1,7 @@
 {
   "sign_in.again_to_sign": "KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن فون کے لیے دستخط نہیں کر سکتا۔",
   "sign_in.again_to_sign_device": "KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن {device} کے لیے دستخط نہیں کر سکتا۔",
-  "sign_in.agree": "سائن اِن کر کے آپ KIFF کی {terms}، جو tafs کا احاطہ کرتی ہیں، اور اس کی {privacy} سے اتفاق کرتے ہیں۔",
+  "sign_in.agree": "سائن اِن کا مطلب KIFF کی {terms}، جو tafs کا احاطہ کرتی ہیں، اور اس کی {privacy} سے اتفاق ہے۔",
   "sign_in.check_code": "منظور کرنے سے پہلے دیکھ لیں کہ KIFF وہی کوڈ دکھاتا ہے۔",
   "sign_in.connected": "رابطہ ہو گیا۔",
   "sign_in.connected_line": "آئیے مل کر بہترین چیزیں بنائیں۔",

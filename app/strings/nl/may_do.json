@@ -29,6 +29,7 @@
   "may_do.kind.known": "bekend",
   "may_do.kind.known_why": "Door KIFF gecontroleerd voor {app}. Je kunt het strenger maken.",
   "may_do.kind.open_on_card": "Openen op de Card",
+  "may_do.kind.opened_limits": "open, binnen de limieten van de Card",
   "may_do.kind.read": "Leest",
   "may_do.kind.read_rule": "altijd toegestaan",
   "may_do.kind.say_reads": "Hij leest alleen",

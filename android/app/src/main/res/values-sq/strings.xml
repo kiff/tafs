@@ -1885,6 +1885,7 @@
     <string name="may_do_kind_known">e njohur</string>
     <string name="may_do_kind_known_why">Kontrolluar nga KIFF për %1$s. Mund ta bëni më të rreptë.</string>
     <string name="may_do_kind_open_on_card">Hape në Card</string>
+    <string name="may_do_kind_opened_limits">e hapur, brenda kufijve të Card</string>
     <string name="may_do_kind_read">Lexon</string>
     <string name="may_do_kind_read_rule">gjithmonë e lejuar</string>
     <string name="may_do_kind_say_reads">Vetëm lexon</string>

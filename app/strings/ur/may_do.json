@@ -29,6 +29,7 @@
   "may_do.kind.known": "معلوم",
   "may_do.kind.known_why": "KIFF نے {app} کے لیے جانچا ہے۔ اسے مزید سخت کیا جا سکتا ہے۔",
   "may_do.kind.open_on_card": "Card پر کھولیں",
+  "may_do.kind.opened_limits": "کھلا، Card کی حدوں کے اندر",
   "may_do.kind.read": "پڑھتا ہے",
   "may_do.kind.read_rule": "ہمیشہ اجازت",
   "may_do.kind.say_reads": "یہ صرف پڑھتا ہے",

@@ -1951,6 +1951,7 @@
     <string name="may_do_kind_known">poznato</string>
     <string name="may_do_kind_known_why">KIFF je provjerio za %1$s. Možete ga postrožiti.</string>
     <string name="may_do_kind_open_on_card">Otvori na Cardu</string>
+    <string name="may_do_kind_opened_limits">otvoreno, unutar ograničenja Carda</string>
     <string name="may_do_kind_read">Čita</string>
     <string name="may_do_kind_read_rule">uvijek dopušteno</string>
     <string name="may_do_kind_say_reads">Samo čita</string>

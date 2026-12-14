@@ -29,6 +29,7 @@
   "may_do.kind.known": "známe",
   "may_do.kind.known_why": "Skontrolované KIFF pre {app}. Môžete to sprísniť.",
   "may_do.kind.open_on_card": "Otvoriť na Card",
+  "may_do.kind.opened_limits": "otvorené, v limitoch Card",
   "may_do.kind.read": "Číta",
   "may_do.kind.read_rule": "vždy povolené",
   "may_do.kind.say_reads": "Len číta",
