@@ -2994,13 +2994,13 @@ from the **Play images** workflow (`play-images.yml`, by hand, on main only), fo
 `wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
 is left as Play has it. It never touches a track or a release.
 
-**The Wear OS screenshots are out of the listing for now** (`CLEARED` in `play_images.py`). Play rejected Wear 0.4.15
-because a reviewer couldn't reach the watch screens the listing shows. The likely cause, not proven: they're the phone's
-sample, and a phone in the sample tells the watch it's signed out. Until Wear 0.4.16 shows the sample on the watch, the
-listing sends none: **apply** deletes Play's Wear screenshots in every listing language and puts none up, and **plan** says
-per language how many would go ("would be removed"). The files stay in `wear-screenshots/`, neither checked nor sent, and
-come back by taking the kind out of `CLEARED`. The removal is in the digest, so a plan read before it can't be applied
-after.
+**A kind can be sent as none** (`CLEARED` in `play_images.py`): **apply** then deletes Play's images of that kind in every
+listing language and puts none up, **plan** says per language how many would go ("would be removed"), the folder stays
+here, neither checked nor sent, and the removal is in the digest. **Nothing is cleared now.** On 14 Dec the Wear OS
+screenshots were cleared after Play rejected Wear 0.4.15, and Play refused the commit: "Cannot opt-in to Android Wear
+without screenshots" (403). A listing with the Wear OS form factor must keep at least one Wear screenshot, so while a Wear
+build is live (0.4.12) the listing sends `wear-screenshots/`, the five frames per language of 0.4.12's own screens, in
+place of whatever Play holds (the 14 Dec send replaced eight uploaded by hand), and the digest covers them.
 
 **The listing's text**, for a language that has it here: `listing/<locale>/title.txt` (at most 30 characters),
 `short_description.txt` (80) and `full_description.txt` (4,000), UTF-8, one final newline not counted. It's how a listing
