@@ -84681,259 +84681,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحتاج فواتير الشركة إلى اسم وعنوان ورقم ضريبة القيمة المضافة."
+            "value": "تحتاج فواتير الشركة إلى اسم وعنوان، وإلى رقمها الضريبي إن كان لبلدها رقم كهذا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şirkətin fakturalarına ad, ünvan və ƏDV nömrəsi lazımdır."
+            "value": "Şirkətin fakturalarına ad və ünvan, ölkəsində vergi nömrəsi varsa, o da lazımdır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фактурите на фирма трябва да имат име, адрес и ДДС номер."
+            "value": "Фактурите на фирма трябва да имат име и адрес, както и данъчния ѝ номер, ако държавата ѝ има такъв."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কোম্পানির ইনভয়েসে নাম, ঠিকানা ও VAT নম্বর লাগে।"
+            "value": "কোম্পানির ইনভয়েসে নাম ও ঠিকানা লাগে, আর তার দেশে কর শনাক্তকরণ নম্বর থাকলে সেটিও।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les factures d'una empresa necessiten nom, adreça i NIF-IVA."
+            "value": "Les factures d'una empresa necessiten nom i adreça, i el seu identificador fiscal si el seu país en té."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faktury firmy potřebují jméno, adresu a DIČ."
+            "value": "Faktury firmy potřebují jméno a adresu a také DIČ, pokud ho její země má."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechnungen eines Unternehmens brauchen Namen, Adresse und USt-IdNr."
+            "value": "Rechnungen eines Unternehmens brauchen Namen und Adresse und seine Steuernummer, wenn sein Land eine hat."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A company's invoices need a name, an address and the VAT number."
+            "value": "A company's invoices need a name and an address, and its tax ID where its country has one."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las facturas de una empresa necesitan nombre, dirección y NIF-IVA."
+            "value": "Las facturas de una empresa necesitan nombre y dirección, y su número de identificación fiscal si su país tiene uno."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ettevõtte arvetel peab olema nimi, aadress ja KMKR number."
+            "value": "Ettevõtte arvetel peab olema nimi ja aadress ning maksukohustuslase number, kui selle riigis see on."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les factures d'une entreprise doivent avoir un nom, une adresse et le numéro de TVA."
+            "value": "Les factures d'une entreprise doivent avoir un nom et une adresse, et son identifiant fiscal si son pays en a un."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חשבוניות של עסק צריכות שם, כתובת ומספר מע\"מ."
+            "value": "חשבוניות של עסק צריכות שם וכתובת, ואת מספר המס שלו אם יש כזה במדינה שלו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंपनी के इनवॉइस के लिए नाम, पता और VAT/GST नंबर चाहिए।"
+            "value": "कंपनी के इनवॉइस के लिए नाम और पता चाहिए, और उसके देश में कर पहचान संख्या हो तो वह भी।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Računi tvrtke trebaju ime, adresu i PDV ID broj."
+            "value": "Računi tvrtke trebaju ime i adresu te njezin porezni broj ako ga njezina država ima."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy cég számláihoz név, cím és közösségi adószám kell."
+            "value": "Egy cég számláihoz név és cím kell, és az adószáma, ha az országában van ilyen."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ընկերության հաշիվ-ապրանքագրերին պետք են անվանում, հասցե և ԱԱՀ համար։"
+            "value": "Ընկերության հաշիվ-ապրանքագրերին պետք են անվանում և հասցե, ինչպես նաև նրա հարկային համարը, եթե դրա երկրում այդպիսին կա։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faktur perusahaan butuh nama, alamat, dan nomor PPN (VAT)."
+            "value": "Faktur perusahaan butuh nama dan alamat, serta nomor pajaknya jika negaranya punya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fatture di un'azienda richiedono intestatario, indirizzo e partita IVA."
+            "value": "Le fatture di un'azienda richiedono intestatario e indirizzo, e il suo identificativo fiscale se il suo paese ne ha uno."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "会社の請求書には宛名、住所、VAT番号が必要です。"
+            "value": "会社の請求書には宛名と住所、そしてその国に税番号があれば税番号が必要です。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კომპანიის ინვოისებს სჭირდება სახელი, მისამართი და დღგ-ის ნომერი."
+            "value": "კომპანიის ინვოისებს სჭირდება სახელი და მისამართი, ასევე მისი საგადასახადო ნომერი, თუ მის ქვეყანაში ასეთი არსებობს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "វិក្កយបត្ររបស់ក្រុមហ៊ុនត្រូវការឈ្មោះ អាសយដ្ឋាន និងលេខ VAT។"
+            "value": "វិក្កយបត្ររបស់ក្រុមហ៊ុនត្រូវការឈ្មោះ និងអាសយដ្ឋាន ព្រមទាំងលេខសម្គាល់ពន្ធរបស់វា ប្រសិនបើប្រទេសរបស់វាមាន។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "회사의 세금계산서에는 이름, 주소, VAT 번호가 필요합니다."
+            "value": "회사의 세금계산서에는 이름과 주소, 그리고 그 나라에 납세자 번호가 있다면 납세자 번호가 필요합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ໃບແຈ້ງໜີ້ຂອງບໍລິສັດຕ້ອງມີຊື່, ທີ່ຢູ່ ແລະ ເລກ VAT."
+            "value": "ໃບແຈ້ງໜີ້ຂອງບໍລິສັດຕ້ອງມີຊື່ ແລະ ທີ່ຢູ່, ແລະ ເລກປະຈຳຕົວຜູ້ເສຍອາກອນຂອງມັນ ຖ້າປະເທດຂອງມັນມີ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įmonės sąskaitoms faktūroms reikia pavadinimo, adreso ir PVM mokėtojo kodo."
+            "value": "Įmonės sąskaitoms faktūroms reikia pavadinimo ir adreso, o jei jos šalyje toks yra, ir mokesčių mokėtojo kodo."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzņēmuma rēķiniem vajag nosaukumu, adresi un PVN numuru."
+            "value": "Uzņēmuma rēķiniem vajag nosaukumu un adresi, kā arī tā nodokļu maksātāja numuru, ja tā valstī tāds ir."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фактурите на фирма треба да имаат име, адреса и ДДВ број."
+            "value": "Фактурите на фирма треба да имаат име и адреса, како и нејзиниот даночен број ако нејзината земја има таков."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компанийн нэхэмжлэхэд нэр, хаяг, НӨАТ-ын дугаар хэрэгтэй."
+            "value": "Компанийн нэхэмжлэхэд нэр, хаяг хэрэгтэй, улсад нь татвар төлөгчийн дугаар байдаг бол түүнийг ч бас."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "कम्पनीका इनभ्वाइसलाई नाम, ठेगाना र VAT नम्बर चाहिन्छ।"
+            "value": "कम्पनीका इनभ्वाइसलाई नाम र ठेगाना चाहिन्छ, र उसको देशमा कर नम्बर छ भने त्यो पनि।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facturen van een bedrijf hebben een naam, een adres en het btw-nummer nodig."
+            "value": "Facturen van een bedrijf hebben een naam en een adres nodig, en het fiscaal nummer als het land er een heeft."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faktury firmy wymagają nazwy, adresu i numeru VAT."
+            "value": "Faktury firmy wymagają nazwy i adresu oraz jej numeru podatkowego, jeśli jej kraj go nadaje."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As faturas de uma empresa precisam de nome, morada e número de IVA."
+            "value": "As faturas de uma empresa precisam de nome e morada, e do seu número fiscal se o seu país tiver um."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As notas fiscais de uma empresa precisam de nome, endereço e número de IVA."
+            "value": "As notas fiscais de uma empresa precisam de nome e endereço, e do número de identificação fiscal dela se o país dela tiver um."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facturile unei firme au nevoie de nume, adresă și codul de TVA."
+            "value": "Facturile unei firme au nevoie de nume și adresă, și de codul ei fiscal dacă țara ei are unul."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faktúry firmy potrebujú meno, adresu a IČ DPH."
+            "value": "Faktúry firmy potrebujú meno a adresu a aj jej DIČ, ak ho jej krajina má."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Računi podjetja potrebujejo ime, naslov in številko za DDV."
+            "value": "Računi podjetja potrebujejo ime in naslov ter njegovo davčno številko, če jo njegova država ima."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faturat e një kompanie kanë nevojë për emër, adresë dhe numrin e TVSH-së."
+            "value": "Faturat e një kompanie kanë nevojë për emër dhe adresë, dhe për numrin e saj tatimor nëse shteti i saj ka një të tillë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Računi firme traže ime, adresu i PDV broj."
+            "value": "Računi firme traže ime i adresu, kao i njen poreski broj ako ga njena zemlja ima."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใบแจ้งหนี้ของบริษัทต้องมีชื่อ ที่อยู่ และหมายเลข VAT"
+            "value": "ใบแจ้งหนี้ของบริษัทต้องมีชื่อและที่อยู่ และเลขประจำตัวผู้เสียภาษีของบริษัทหากประเทศนั้นมี"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kompaniýanyň fakturalaryna at, salga we GBS belgisi gerek."
+            "value": "Kompaniýanyň fakturalaryna at we salgy, ýurdunda salgyt belgisi bar bolsa, ol hem gerek."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir şirketin faturaları için ad, adres ve KDV numarası gerekir."
+            "value": "Bir şirketin faturaları için ad ve adres, ülkesinde varsa vergi numarası da gerekir."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کمپنی کی انوائسز کے لیے نام، پتا اور VAT نمبر چاہیے۔"
+            "value": "کمپنی کی انوائسز کے لیے نام اور پتا چاہیے، اور اگر اس کے ملک میں ٹیکس نمبر ہو تو وہ بھی۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hóa đơn của công ty cần có tên, địa chỉ và mã số VAT."
+            "value": "Hóa đơn của công ty cần có tên và địa chỉ, và mã số thuế của công ty nếu quốc gia đó có."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "公司的發票需要抬頭、地址和 VAT 號碼。"
+            "value": "公司的發票需要抬頭和地址；若其國家有稅號，也需要稅號。"
           }
         }
       }
@@ -85470,259 +85470,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أدخل رقم ضريبة القيمة المضافة مبتدئًا بالحرفين الخاصين ببلده."
+            "value": "لا يبدو هذا رقمًا ضريبيًا من بلد عنوان الفاتورة."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "ƏDV nömrəsini ölkəsinin iki hərfi ilə başlayaraq yazın."
+            "value": "Bu, faktura ünvanının ölkəsinə aid vergi nömrəsinə oxşamır."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Въведете ДДС номера, като започнете с двете букви на държавата му."
+            "value": "Това не прилича на данъчен номер от държавата на адреса за фактурата."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT নম্বরের শুরুতে তার দেশের দুটি অক্ষর দিয়ে লিখুন।"
+            "value": "এটি ইনভয়েসের ঠিকানার দেশের কর শনাক্তকরণ নম্বরের মতো দেখাচ্ছে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escriu el NIF-IVA començant per les dues lletres del seu país."
+            "value": "No sembla un identificador fiscal del país de l'adreça de la factura."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zadejte DIČ s dvoupísmenným kódem země na začátku."
+            "value": "Tohle nevypadá jako DIČ ze země fakturační adresy."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib die USt-IdNr. mit den zwei Buchstaben ihres Landes vorne ein."
+            "value": "Das sieht nicht wie eine Steuernummer aus dem Land der Rechnungsadresse aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the VAT number with its country's two letters first."
+            "value": "This doesn't look like a tax ID from the invoice address's country."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe el NIF-IVA empezando por las dos letras de su país."
+            "value": "No parece un número de identificación fiscal del país de la dirección de facturación."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sisesta KMKR number, alustades selle riigi kahe tähega."
+            "value": "See ei näe välja nagu arve aadressi riigi maksukohustuslase number."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisissez le numéro de TVA en commençant par les deux lettres de son pays."
+            "value": "Cela ne ressemble pas à un identifiant fiscal du pays de l'adresse de facturation."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש להזין את מספר המע\"מ כשבתחילתו שתי האותיות של המדינה שלו."
+            "value": "זה לא נראה כמו מספר מס מהמדינה של כתובת החשבונית."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT/GST नंबर की शुरुआत उसके देश के दो अक्षरों से करें।"
+            "value": "यह इनवॉइस के पते वाले देश की कर पहचान संख्या जैसा नहीं लगता।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unesite PDV ID broj s dva slova njegove države na početku."
+            "value": "Ovo ne izgleda kao porezni broj iz države adrese za račun."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A közösségi adószámot az ország két betűjével kezdve add meg."
+            "value": "Ez nem tűnik a számlázási cím országából való adószámnak."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Գրեք ԱԱՀ համարը՝ սկսելով դրա երկրի երկու տառով։"
+            "value": "Սա հաշիվ-ապրանքագրի հասցեի երկրի հարկային համարի նման չէ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masukkan nomor PPN (VAT) diawali dua huruf negaranya."
+            "value": "Ini tidak terlihat seperti nomor pajak dari negara alamat faktur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inserisci la partita IVA iniziando con le due lettere del suo paese."
+            "value": "Non sembra un identificativo fiscale del paese dell'indirizzo di fatturazione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT番号は国の2文字から入力してください。"
+            "value": "請求先住所の国の税番号ではないようです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "შეიყვანეთ დღგ-ის ნომერი მისი ქვეყნის ორი ასოთი დაწყებული."
+            "value": "ეს არ ჰგავს ინვოისის მისამართის ქვეყნის საგადასახადო ნომერს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បញ្ចូលលេខ VAT ដោយចាប់ផ្តើមដោយអក្សរពីររបស់ប្រទេសវា។"
+            "value": "នេះមើលទៅមិនដូចលេខសម្គាល់ពន្ធរបស់ប្រទេសនៃអាសយដ្ឋានវិក្កយបត្រទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT 번호는 국가 코드 두 글자부터 입력하세요."
+            "value": "청구지 주소 국가의 납세자 번호가 아닌 것 같습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ໃສ່ເລກ VAT ໂດຍເລີ່ມດ້ວຍຕົວອັກສອນສອງຕົວຂອງປະເທດມັນ."
+            "value": "ນີ້ເບິ່ງຄືບໍ່ແມ່ນເລກປະຈຳຕົວຜູ້ເສຍອາກອນຂອງປະເທດທີ່ຢູ່ໃບແຈ້ງໜີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įveskite PVM mokėtojo kodą, pradėdami dviem jo šalies raidėmis."
+            "value": "Tai nepanašu į sąskaitos faktūros adreso šalies mokesčių mokėtojo kodą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ievadi PVN numuru, sākot ar tā valsts diviem burtiem."
+            "value": "Tas neizskatās pēc rēķina adreses valsts nodokļu maksātāja numura."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внеси го ДДВ бројот почнувајќи со двете букви на неговата земја."
+            "value": "Ова не личи на даночен број од земјата на адресата за фактурата."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "НӨАТ-ын дугаарыг улсынх нь хоёр үсгээр эхлүүлж бичнэ үү."
+            "value": "Энэ нь нэхэмжлэхийн хаягийн улсын татвар төлөгчийн дугаартай адилгүй байна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT नम्बर सुरुमा त्यसको देशका दुई अक्षरसहित लेख्नुहोस्।"
+            "value": "यो इनभ्वाइसको ठेगानाको देशको कर नम्बर जस्तो देखिँदैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vul het btw-nummer in met eerst de twee letters van het land."
+            "value": "Dit lijkt geen fiscaal nummer uit het land van het factuuradres."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wpisz numer VAT, zaczynając od dwóch liter kraju."
+            "value": "To nie wygląda na numer podatkowy z kraju adresu na fakturze."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escreva o número de IVA começando pelas duas letras do seu país."
+            "value": "Isto não parece um número fiscal do país da morada de faturação."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Digite o número de IVA começando pelas duas letras do país."
+            "value": "Isso não parece um número de identificação fiscal do país do endereço de cobrança."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Introduceți codul de TVA începând cu cele două litere ale țării sale."
+            "value": "Nu pare un cod fiscal din țara adresei de facturare."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zadajte IČ DPH s dvojpísmenovým kódom krajiny na začiatku."
+            "value": "Toto nevyzerá ako DIČ z krajiny fakturačnej adresy."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vnesite številko za DDV z dvema črkama njene države na začetku."
+            "value": "To ni videti kot davčna številka iz države naslova za račun."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shkruani numrin e TVSH-së duke filluar me dy shkronjat e shtetit të tij."
+            "value": "Kjo nuk duket si numër tatimor nga shteti i adresës së faturës."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unesite PDV broj sa dva slova njegove zemlje na početku."
+            "value": "Ovo ne liči na poreski broj iz zemlje adrese za račun."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ใส่หมายเลข VAT โดยขึ้นต้นด้วยตัวอักษรสองตัวของประเทศ"
+            "value": "ดูเหมือนไม่ใช่เลขประจำตัวผู้เสียภาษีของประเทศตามที่อยู่ในใบแจ้งหนี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "GBS belgisini ýurdunyň iki harpy bilen başlap ýazyň."
+            "value": "Bu faktura salgysynyň ýurdunyň salgyt belgisine meňzänok."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KDV numarasını ülkesinin iki harfiyle başlayarak girin."
+            "value": "Bu, fatura adresinin ülkesine ait bir vergi numarasına benzemiyor."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT نمبر شروع میں اس کے ملک کے دو حروف کے ساتھ درج کریں۔"
+            "value": "یہ انوائس کے پتے والے ملک کا ٹیکس نمبر نہیں لگتا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhập mã số VAT, bắt đầu bằng hai chữ cái của quốc gia."
+            "value": "Đây có vẻ không phải mã số thuế của quốc gia theo địa chỉ hóa đơn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請以國家的兩個字母開頭輸入 VAT 號碼。"
+            "value": "這看起來不像是發票地址所在國家的稅號。"
           }
         }
       }
@@ -86259,259 +86259,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مطلوب للشركة، كي تتيح لها فاتورة المتجر خصم ضريبة القيمة المضافة."
+            "value": "مطلوب للشركة، كي تحمل فاتورة المتجر ما تطلبه مصلحة الضرائب لديها."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şirkət üçün məcburidir ki, mağazanın fakturası ilə ƏDV-ni çıxa bilsin."
+            "value": "Şirkət üçün məcburidir ki, mağazanın fakturasında onun vergi idarəsinin tələb etdikləri olsun."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задължително за фирма, за да може с фактурата на магазина да приспадне ДДС."
+            "value": "Задължително за фирма, за да съдържа фактурата на магазина това, което изисква данъчната ѝ служба."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েস দিয়ে VAT বাদ দেওয়া যায়।"
+            "value": "কোম্পানির জন্য আবশ্যক, যাতে দোকানের ইনভয়েসে তার কর অফিস যা চায় তা থাকে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatori per a una empresa, perquè la factura de la botiga li permeti deduir l'IVA."
+            "value": "Obligatori per a una empresa, perquè la factura de la botiga porti el que demana la seva agència tributària."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné pro firmu, aby si z faktury obchodu mohla odečíst DPH."
+            "value": "Povinné pro firmu, aby faktura obchodu obsahovala, co žádá její finanční úřad."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für ein Unternehmen erforderlich, damit es mit der Rechnung des Shops die Vorsteuer abziehen kann."
+            "value": "Für ein Unternehmen erforderlich, damit die Rechnung des Shops enthält, was sein Finanzamt verlangt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Required for a company, so the shop's invoice lets it deduct VAT."
+            "value": "Required for a company, so the shop's invoice carries what its tax office asks for."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatorio para una empresa, para que la factura de la tienda le permita deducir el IVA."
+            "value": "Obligatorio para una empresa, para que la factura de la tienda lleve lo que pide su autoridad tributaria."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ettevõttele kohustuslik, et poe arvega saaks käibemaksu maha arvata."
+            "value": "Ettevõttele kohustuslik, et poe arvel oleks see, mida tema maksuamet nõuab."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatoire pour une entreprise, pour que la facture de la boutique lui permette de déduire la TVA."
+            "value": "Obligatoire pour une entreprise, pour que la facture de la boutique porte ce que demande son administration fiscale."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חובה לעסק, כדי שחשבונית החנות תאפשר לו לקזז מע\"מ."
+            "value": "חובה לעסק, כדי שחשבונית החנות תכלול את מה שרשות המסים שלו דורשת."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंपनी के लिए ज़रूरी, ताकि दुकान के इनवॉइस से वह टैक्स घटा सके।"
+            "value": "कंपनी के लिए ज़रूरी, ताकि दुकान के इनवॉइस में वह हो जो उसका कर विभाग माँगता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obavezno za tvrtku, kako bi uz račun trgovine mogla odbiti PDV."
+            "value": "Obavezno za tvrtku, kako bi račun trgovine sadržavao ono što traži njezina porezna uprava."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cégnek kötelező, hogy a bolt számlájával levonhassa az áfát."
+            "value": "Cégnek kötelező, hogy a bolt számláján ott legyen, amit az adóhatósága kér."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Պարտադիր է ընկերության համար, որպեսզի խանութի հաշիվ-ապրանքագրով կարողանա նվազեցնել ԱԱՀ-ն։"
+            "value": "Պարտադիր է ընկերության համար, որպեսզի խանութի հաշիվ-ապրանքագրում լինի այն, ինչ պահանջում է նրա հարկային մարմինը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wajib untuk perusahaan, agar faktur toko bisa dipakai untuk mengkreditkan PPN."
+            "value": "Wajib untuk perusahaan, agar faktur toko memuat apa yang diminta kantor pajaknya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obbligatoria per un'azienda, perché la fattura del negozio le permetta di detrarre l'IVA."
+            "value": "Obbligatorio per un'azienda, perché la fattura del negozio riporti ciò che chiede la sua amministrazione fiscale."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "会社の場合は必須です。ショップの請求書でVATを控除できるようにするためです。"
+            "value": "会社の場合は必須です。ショップの請求書に、その会社の税務当局が求める内容を載せるためです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "სავალდებულოა კომპანიისთვის, რომ მაღაზიის ინვოისით დღგ გამოქვითოს."
+            "value": "სავალდებულოა კომპანიისთვის, რომ მაღაზიის ინვოისში იყოს ის, რასაც მისი საგადასახადო სამსახური ითხოვს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ចាំបាច់សម្រាប់ក្រុមហ៊ុន ដើម្បីឱ្យវិក្កយបត្ររបស់ហាងអនុញ្ញាតឱ្យវាកាត់ VAT បាន។"
+            "value": "ចាំបាច់សម្រាប់ក្រុមហ៊ុន ដើម្បីឱ្យវិក្កយបត្ររបស់ហាងមានអ្វីដែលរដ្ឋបាលពន្ធរបស់វាស្នើសុំ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "회사는 필수입니다. 쇼핑몰의 세금계산서로 부가세를 공제할 수 있게 해 줍니다."
+            "value": "회사는 필수입니다. 쇼핑몰의 세금계산서에 그 회사의 세무 당국이 요구하는 내용을 담기 위해서입니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບັງຄັບສຳລັບບໍລິສັດ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານສາມາດຫັກ VAT ໄດ້."
+            "value": "ບັງຄັບສຳລັບບໍລິສັດ ເພື່ອໃຫ້ໃບແຈ້ງໜີ້ຂອງຮ້ານມີສິ່ງທີ່ຫ້ອງການອາກອນຂອງມັນຮຽກຮ້ອງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Privaloma įmonei, kad pagal parduotuvės sąskaitą faktūrą ji galėtų atskaityti PVM."
+            "value": "Privaloma įmonei, kad parduotuvės sąskaitoje faktūroje būtų tai, ko prašo jos mokesčių administratorius."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligāts uzņēmumam, lai ar veikala rēķinu tas varētu atskaitīt PVN."
+            "value": "Obligāts uzņēmumam, lai veikala rēķinā būtu tas, ko prasa tā nodokļu iestāde."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задолжително за фирма, за да може со фактурата од продавницата да го одбие ДДВ."
+            "value": "Задолжително за фирма, за фактурата од продавницата да го содржи она што го бара нејзината даночна управа."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компанид заавал, дэлгүүрийн нэхэмжлэхээр НӨАТ-аа хасуулахын тулд."
+            "value": "Компанид заавал, дэлгүүрийн нэхэмжлэхэд түүний татварын байгууллагын шаарддаг зүйл байхын тулд."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसबाट उसले VAT कटाउन सकोस्।"
+            "value": "कम्पनीका लागि अनिवार्य, ताकि पसलको इनभ्वाइसमा उसको कर कार्यालयले मागेको कुरा होस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verplicht voor een bedrijf, zodat het met de factuur van de winkel de btw kan aftrekken."
+            "value": "Verplicht voor een bedrijf, zodat de factuur van de winkel vermeldt wat de belastingdienst van dat bedrijf vraagt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wymagany dla firmy, aby z faktury sklepu mogła odliczyć VAT."
+            "value": "Wymagany dla firmy, aby faktura sklepu zawierała to, czego wymaga jej urząd skarbowy."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrigatório para uma empresa, para que a fatura da loja lhe permita deduzir o IVA."
+            "value": "Obrigatório para uma empresa, para que a fatura da loja tenha o que a sua autoridade tributária pede."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obrigatório para uma empresa, para que a nota fiscal da loja permita deduzir o imposto."
+            "value": "Obrigatório para uma empresa, para que a nota fiscal da loja traga o que a autoridade fiscal dela pede."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obligatoriu pentru o firmă, ca factura magazinului să-i permită deducerea TVA."
+            "value": "Obligatoriu pentru o firmă, ca factura magazinului să conțină ce cere autoritatea ei fiscală."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povinné pre firmu, aby si z faktúry obchodu mohla odpočítať DPH."
+            "value": "Povinné pre firmu, aby faktúra obchodu obsahovala, čo žiada jej daňový úrad."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obvezno za podjetje, da lahko z računom trgovine odbije DDV."
+            "value": "Obvezno za podjetje, da račun trgovine vsebuje, kar zahteva njegova davčna uprava."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "I detyrueshëm për një kompani, që me faturën e dyqanit të mund ta zbresë TVSH-në."
+            "value": "I detyrueshëm për një kompani, që fatura e dyqanit të ketë atë që kërkon administrata e saj tatimore."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obavezno za firmu, kako bi uz račun prodavnice mogla da odbije PDV."
+            "value": "Obavezno za firmu, kako bi račun prodavnice sadržao ono što traži njena poreska uprava."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "จำเป็นสำหรับบริษัท เพื่อให้ใบแจ้งหนี้ของร้านค้าใช้หักภาษีมูลค่าเพิ่มได้"
+            "value": "จำเป็นสำหรับบริษัท เพื่อให้ใบแจ้งหนี้ของร้านค้ามีสิ่งที่หน่วยงานภาษีของบริษัทต้องการ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kompaniýa üçin hökmany, dükanyň fakturasy bilen GBS-ni aýyrmak üçin."
+            "value": "Kompaniýa üçin hökmany, dükanyň fakturasynda onuň salgyt edarasynyň talap edýän zatlary bolar ýaly."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şirketler için zorunludur; böylece mağazanın faturasıyla KDV indirilebilir."
+            "value": "Şirketler için zorunludur; böylece mağazanın faturasında şirketin vergi dairesinin istedikleri yer alır."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کمپنی کے لیے لازمی، تاکہ دکان کی انوائس سے وہ VAT منہا کر سکے۔"
+            "value": "کمپنی کے لیے لازمی، تاکہ دکان کی انوائس میں وہ ہو جو اس کا ٹیکس محکمہ مانگتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt buộc với công ty, để hóa đơn của cửa hàng giúp công ty khấu trừ VAT."
+            "value": "Bắt buộc với công ty, để hóa đơn của cửa hàng có những gì cơ quan thuế của công ty yêu cầu."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "公司必填，讓商店的發票可用於扣抵營業稅。"
+            "value": "公司必填，讓商店的發票載明其稅務機關要求的內容。"
           }
         }
       }
@@ -87574,31 +87574,31 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رقم ضريبة القيمة المضافة"
+            "value": "الرقم الضريبي"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "ƏDV nömrəsi"
+            "value": "Vergi nömrəsi"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "ДДС номер"
+            "value": "Данъчен номер"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT নম্বর"
+            "value": "কর শনাক্তকরণ নম্বর"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "NIF-IVA"
+            "value": "Identificació fiscal"
           }
         },
         "cs": {
@@ -87610,223 +87610,223 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "USt-IdNr."
+            "value": "Steuernummer"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT number"
+            "value": "Tax ID"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "NIF-IVA"
+            "value": "Identificación fiscal"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "KMKR number"
+            "value": "Maksukohustuslase number"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Numéro de TVA"
+            "value": "Identifiant fiscal"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מספר מע\"מ"
+            "value": "מספר מס"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT/GST नंबर"
+            "value": "कर पहचान संख्या"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "PDV ID broj"
+            "value": "Porezni broj"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Közösségi adószám"
+            "value": "Adószám"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "ԱԱՀ համար"
+            "value": "Հարկային համար"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nomor PPN (VAT)"
+            "value": "Nomor pajak"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partita IVA"
+            "value": "Identificativo fiscale"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT番号"
+            "value": "税番号"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დღგ-ის ნომერი"
+            "value": "საგადასახადო ნომერი"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "លេខ VAT"
+            "value": "លេខសម្គាល់ពន្ធ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT 번호"
+            "value": "납세자 번호"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເລກ VAT"
+            "value": "ເລກປະຈຳຕົວຜູ້ເສຍອາກອນ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "PVM mokėtojo kodas"
+            "value": "Mokesčių mokėtojo kodas"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "PVN numurs"
+            "value": "Nodokļu maksātāja numurs"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "ДДВ број"
+            "value": "Даночен број"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "НӨАТ-ын дугаар"
+            "value": "Татвар төлөгчийн дугаар"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT नम्बर"
+            "value": "कर नम्बर"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Btw-nummer"
+            "value": "Fiscaal nummer"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Numer VAT"
+            "value": "Numer podatkowy"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "NIF"
+            "value": "Número fiscal"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Número de IVA"
+            "value": "Identificação fiscal"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cod de TVA"
+            "value": "Cod fiscal"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "IČ DPH"
+            "value": "DIČ"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Številka za DDV"
+            "value": "Davčna številka"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Numri i TVSH-së"
+            "value": "Numri tatimor"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "PDV broj"
+            "value": "Poreski broj"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หมายเลข VAT"
+            "value": "เลขประจำตัวผู้เสียภาษี"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "GBS belgisi"
+            "value": "Salgyt belgisi"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KDV numarası"
+            "value": "Vergi numarası"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT نمبر"
+            "value": "ٹیکس نمبر"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mã số VAT"
+            "value": "Mã số thuế"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "VAT 號碼"
+            "value": "稅號"
           }
         }
       }

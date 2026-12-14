@@ -674,20 +674,20 @@ enum Words {
             static var hidden: String { Words.line("buying.error.hidden") }
             /// An invoice needs a name and an address.
             static var invoice: String { Words.line("buying.error.invoice") }
-            /// A company's invoices need a name, an address and the VAT number.
+            /// A company's invoices need a name and an address, and its tax ID where its country has one.
             static var invoiceNeeded: String { Words.line("buying.error.invoice_needed") }
             /// That couldn't be saved. Check each field and try again.
             static var notAProfile: String { Words.line("buying.error.not_a_profile") }
             /// Someone changed this while you were editing. Here it is as it stands now: make your change again.
             static var stale: String { Words.line("buying.error.stale") }
-            /// Enter the VAT number with its country's two letters first.
+            /// This doesn't look like a tax ID from the invoice address's country.
             static var vatNumber: String { Words.line("buying.error.vat_number") }
         }
         /// What a taf's orders need besides the payment. Coach drafts each buying taf's Card from this, and you sign it. A taf can't change it.
         static var intro: String { Words.line("buying.intro") }
         /// Invoice address
         static var invoiceAddress: String { Words.line("buying.invoice_address") }
-        /// Required for a company, so the shop's invoice lets it deduct VAT.
+        /// Required for a company, so the shop's invoice carries what its tax office asks for.
         static var invoiceHelpCompany: String { Words.line("buying.invoice_help_company") }
         /// Optional. Without it, the shop's own receipt is kept.
         static var invoiceHelpPerson: String { Words.line("buying.invoice_help_person") }
@@ -697,7 +697,7 @@ enum Words {
         static var invoiceSameAddress: String { Words.line("buying.invoice_same_address") }
         /// Invoices
         static var invoiceTitle: String { Words.line("buying.invoice_title") }
-        /// VAT number
+        /// Tax ID
         static var invoiceVat: String { Words.line("buying.invoice_vat") }
         /// tafs never asks for a date of birth, an ID document or a shop's password. When a shop needs one, the taf hands the checkout to you.
         static var neverAsked: String { Words.line("buying.never_asked") }
