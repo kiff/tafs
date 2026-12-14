@@ -2021,7 +2021,7 @@
     <string name="onboarding_card_lead">ہر taf آپ کے جاری کیے ہوئے Card کے اندر کام کرتا ہے: وہ کیا کر سکتا ہے، کس ایپ کے ساتھ، اور کتنا۔ اس سے آگے وہ آپ سے پوچھتا ہے۔</string>
     <string name="onboarding_card_title">Card آپ کی اجازت ہے</string>
     <string name="onboarding_coach_title">Coach آپ کے ساتھ اسے سیٹ اپ کرتا ہے</string>
-    <string name="onboarding_consent_tick">میں %1$s اور %2$s سے اتفاق کرتا ہوں۔</string>
+    <string name="onboarding_consent_tick">مجھے %1$s اور %2$s سے اتفاق ہے۔</string>
     <string name="onboarding_control_lead">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ منظوری Face ID یا Touch ID سے دی جاتی ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="onboarding_control_lead_android">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے، اور اگر آپ کے پاس گھڑی ہے تو اس پر بھی۔ منظوری آپ کے فنگر پرنٹ یا چہرے سے دی جاتی ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="onboarding_control_lead_desktop">جب کسی taf کو آپ کی ضرورت ہوتی ہے تو وہ آپ کی ضرورت میں انتظار کرتا ہے۔ منظوری آپ کے فون پر دی جاتی ہے، یا اس کمپیوٹر پر اگر آپ نے اس میں پاس کی یا سیکیورٹی کی سے سائن اِن کیا ہے، یا اسے مسترد کیا جا سکتا ہے۔</string>
@@ -2029,7 +2029,7 @@
     <string name="onboarding_control_title">کنٹرول آپ کے پاس رہتا ہے</string>
     <string name="onboarding_credits_title">کام کی ادائیگی کریڈٹس سے ہوتی ہے</string>
     <string name="onboarding_get_started">شروع کریں</string>
-    <string name="onboarding_home_lead">Coach کو اپنے الفاظ میں بتائیں کہ آپ کیا کروانا چاہتے ہیں۔ وہ آپ کے ساتھ taf سیٹ اپ کرتا ہے اور کچھ چلنے سے پہلے اس کا Card آپ کو دکھاتا ہے۔</string>
+    <string name="onboarding_home_lead">Coach کو اپنے الفاظ میں بتائیں کہ کیا کروانا ہے۔ وہ آپ کے ساتھ taf سیٹ اپ کرتا ہے اور کچھ چلنے سے پہلے اس کا Card آپ کو دکھاتا ہے۔</string>
     <string name="onboarding_how_it_works">tafs کیسے کام کرتا ہے</string>
     <string name="onboarding_kiff_privacy">KIFF کی پرائیویسی پالیسی</string>
     <string name="onboarding_kiff_terms">KIFF کی سروس کی شرائط</string>
@@ -2925,7 +2925,7 @@
     <string name="setup_title">سیٹ اپ</string>
     <string name="sign_in_again_to_sign">KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن فون کے لیے دستخط نہیں کر سکتا۔</string>
     <string name="sign_in_again_to_sign_device">KIFF سے دوبارہ سائن اِن کریں: یہ سائن اِن %1$s کے لیے دستخط نہیں کر سکتا۔</string>
-    <string name="sign_in_agree">سائن اِن کر کے آپ KIFF کی %1$s، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$s سے اتفاق کرتے ہیں۔</string>
+    <string name="sign_in_agree">سائن اِن کا مطلب KIFF کی %1$s، جو tafs کا احاطہ کرتی ہیں، اور اس کی %2$s سے اتفاق ہے۔</string>
     <string name="sign_in_check_code">منظور کرنے سے پہلے دیکھ لیں کہ KIFF وہی کوڈ دکھاتا ہے۔</string>
     <string name="sign_in_connected">رابطہ ہو گیا۔</string>
     <string name="sign_in_connected_line">آئیے مل کر بہترین چیزیں بنائیں۔</string>
@@ -3311,7 +3311,7 @@
     <string name="voice_call_ended_credits">کال ختم ہو گئی: آپ کے وائس منٹ اور کریڈٹس ختم ہو گئے۔</string>
     <string name="voice_call_ended_limit">کال اپنی وقت کی حد تک پہنچ گئی۔</string>
     <string name="voice_call_keep_going">جاری رکھیں</string>
-    <string name="voice_call_line">جب آپ بات کرتے ہیں تو آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور آپ اسے اکاؤنٹ میں جا کر بند کر سکتے ہیں۔</string>
+    <string name="voice_call_line">بات کرتے وقت آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور اسے اکاؤنٹ میں جا کر بند کیا جا سکتا ہے۔</string>
     <string name="voice_call_listening">سن رہا ہے…</string>
     <plurals name="voice_call_low_credit">
         <item quantity="one">آپ کے کریڈٹس ختم ہو رہے ہیں: تقریباً %1$s منٹ باقی ہیں، فی منٹ %2$s۔ کال جاری ہے۔</item>
