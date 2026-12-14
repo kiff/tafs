@@ -54,7 +54,7 @@ extension TafsCloud {
     func startDataExport(mine: String?, account: String?, kiff: String? = nil) async throws -> DataExport? {
         let signatures = mine == nil && account == nil ? nil : DataExportStart.Signatures(mine: mine, account: account)
         do {
-            return DataExport.read(try await sendData("POST", "/v1/me/data-export", body: DataExportStart(planque_signatures: signatures, kiff_signature: nil)))
+            return DataExport.read(try await sendData("POST", "/v1/me/data-export", body: DataExportStart(planque_signatures: signatures, kiff_signature: kiff)))
         } catch let error as CloudError where error.status == 404 {
             return nil
         }

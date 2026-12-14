@@ -70,7 +70,7 @@ extension AppModel {
         let gen = accountGeneration
         planque.tenant = kiffTenant
         let proofs = try? await planque.exportProofs(account: exportsAccount, signedBy: planqueSigning())
-        let kiffProof = Self.kiffExportSignature(admin: exportsAccount, tenant: kiffTenant, signedAt: SigningTime.next(), signedBy: { [kiff] in guard let s = kiff.approvalSigner else { throw ApprovalSigner.SignerError.notAuthenticated }; return try s($0) })
+        let kiffProof = Self.kiffExportSignature(admin: exportsAccount, tenant: kiffTenant, signedAt: SigningTime.next(), signedBy: planqueSigning())
         // Signed out while the proofs were made: nothing is started for the person before.
         guard gen == accountGeneration else { return nil }
         do {
@@ -94,11 +94,11 @@ extension AppModel {
     /// `GET /v1/me/export` with an empty body (`kiff.request.v1`), as `t=…,v1=…`, as Android's. No Face ID: exporting
     /// approves nothing, as planque's read proofs. tafs cloud passes it to KIFF as it came; the phone never calls KIFF's
     /// export itself. Nil for a member, with no account, or when the device key can't sign: KIFF's part is then left out.
-    static let kiffExportPath = "/v1/me/export/mine"
+    static let kiffExportPath = "/v1/me/export"
     static func kiffExportSignature(admin: Bool, tenant: String?, signedAt: String, signedBy sign: @MainActor (Data) throws -> String) -> String? {
-        guard let tenant, !tenant.isEmpty else { return nil }
+        guard admin, let tenant, !tenant.isEmpty else { return nil }
         let message = KIFFClient.requestMessage(tenant: tenant, method: "GET", uri: kiffExportPath, body: Data(), signedAt: signedAt)
-        let signature = (try? sign(message)) ?? ""
+        guard let signature = try? sign(message) else { return nil }
         return "t=\(signedAt),v1=\(signature)"
     }
 

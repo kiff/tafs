@@ -5,8 +5,18 @@ import WidgetKit
 @main
 struct TafsWidgets: WidgetBundle {
     var body: some Widget {
-        HeldActivityWidget()
+        // On iOS 18 and later the held activity also takes the car's dashboard (the small family, frame 5 of
+        // design/carplay-redesign-mockup), with the same fail-closed content.
+        if #available(iOS 18.0, *) { HeldActivityCarWidget() } else { HeldActivityWidget() }
         CallActivityWidget()
+    }
+}
+
+/// The held activity, with the small family CarPlay's dashboard draws: the same configuration, so the same state.
+@available(iOS 18.0, *)
+struct HeldActivityCarWidget: Widget {
+    var body: some WidgetConfiguration {
+        HeldActivityWidget().body.supplementalActivityFamilies([.small])
     }
 }
 

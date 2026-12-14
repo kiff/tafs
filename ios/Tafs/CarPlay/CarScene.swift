@@ -1,7 +1,9 @@
 #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+import AVFoundation
 import CarPlay
 import Combine
 import UIKit
+import UserNotifications
 
 /// tafs in the car (docs/ios-app.md › CarPlay; design/carplay-mockup, the owner's answers of 13 Dec): two lists, Your tafs
 /// and Needs you, and the call on tafs's own information screen (2b: what it's doing, Stop, Mute, End on the right). Tafs only,
@@ -24,8 +26,16 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     private(set) var unlocked = false
     private var unlock: NSObjectProtocol?
     private var watching: Set<AnyCancellable> = []
-    /// The call's screen while a car call runs.
-    private var callScreen: CPInformationTemplate?
+    /// The call's screen while a car call runs: Apple's voice control screen (iOS 26.4 and later), else the information
+    /// screen of before.
+    private var callScreen: CPTemplate?
+    /// The voice control screen's state now, so a call that doesn't change shape isn't switched again.
+    private var shownCall: String?
+    /// The holds already said on this drive (and those waiting when the car connected, which Needs you lists).
+    private var seenHolds: Set<UUID> = []
+    /// The holds the person asked to be reminded of after the drive (`CarNeedsYou`).
+    private var remind: Set<UUID> = []
+    private let speech = AVSpeechSynthesizer()
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
@@ -35,6 +45,8 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             Task { @MainActor in self?.unlocked = true }
         }
         interfaceController.setRootTemplate(tabs(), animated: false, completion: nil)
+        seenHolds = Set(Self.model?.held.map(\.id) ?? [])
+        remind = []
         watch()
         modelWatch = NotificationCenter.default.addObserver(forName: Self.modelSet, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -47,9 +59,11 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didDisconnectInterfaceController interfaceController: CPInterfaceController) {
+        remindAfterDrive()
         watching.removeAll()
         interface = nil
         callScreen = nil
+        shownCall = nil
         unlocked = false
         if let unlock { NotificationCenter.default.removeObserver(unlock) }
         unlock = nil
@@ -69,6 +83,61 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     private func refresh() {
         guard let tabs = interface?.rootTemplate as? CPTabBarTemplate else { return }
         tabs.updateTemplates([yourTafs(), needsYou()])
+        sayNewHold()
+    }
+
+    // MARK: A taf needs you, while driving (frame 3)
+
+    /// A hold that came while driving: said once, on the car's screen and aloud, with "Remind me after the drive" and
+    /// "Not now". Neither answers it: nothing is approved in the car. Not over a call, nor over another alert.
+    private func sayNewHold() {
+        guard let model = Self.model, let interface else { return }
+        let step = CarNeedsYou.step(model.held, seen: seenHolds, free: model.voice.call == nil && interface.presentedTemplate == nil)
+        seenHolds = step.seen
+        guard let hold = step.say else { return }
+        let taf = model.taf(hold.tafID)?.name ?? Words.Chat.yourTaf
+        let line = Words.Car.approveOnPhone(taf: taf, kind: CarLines.kind(of: hold.proposed.action).words)
+        let later = CPAlertAction(title: Words.Car.remindAfterDrive, style: .default) { [weak self] _ in
+            Task { @MainActor in
+                self?.remind.insert(hold.id)
+                self?.dismissThenSayNext()
+            }
+        }
+        let notNow = CPAlertAction(title: Words.Common.notNow, style: .cancel) { [weak self] _ in
+            Task { @MainActor in self?.dismissThenSayNext() }
+        }
+        interface.presentTemplate(CPAlertTemplate(titleVariants: [line, Words.Alert.tafNeedsYou(taf: taf)], actions: [later, notNow]),
+                                  animated: true, completion: nil)
+        speech.speak(AVSpeechUtterance(string: line))
+    }
+
+    /// The alert goes, and the next hold waiting to be said, if any, is said.
+    private func dismissThenSayNext() {
+        interface?.dismissTemplate(animated: true) { [weak self] _, _ in
+            Task { @MainActor in self?.sayNewHold() }
+        }
+    }
+
+    /// At disconnect, a reminder on the phone for each hold the person asked about that is still held: to approve it on the
+    /// phone, or, past its `expires_at`, that it expired. Its title names no taf, as the lock screen's activity.
+    private func remindAfterDrive() {
+        guard let model = Self.model, !remind.isEmpty else { return }
+        let reminders = CarNeedsYou.reminders(picked: remind, held: model.held, now: Date())
+        remind = []
+        let lines = reminders.map { r -> (String, String) in
+            let taf = model.taf(r.taf)?.name ?? Words.Chat.yourTaf
+            return ("car-remind-" + r.hold.uuidString,
+                    r.open ? Words.Car.approveOnPhone(taf: taf, kind: CarLines.kind(of: r.action).words) : Words.NeedsYou.expiredLine)
+        }
+        Task {
+            for (id, body) in lines {
+                let content = UNMutableNotificationContent()
+                content.title = Words.Alert.needsYou
+                content.body = body
+                content.sound = .default
+                try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            }
+        }
     }
 
     // MARK: The lists
@@ -162,15 +231,21 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
         if model.voice.asking != nil { say(Words.Car.allowVoiceFirst) }
     }
 
-    /// The call's screen (2b): Now (its state), Doing (the taf's state), and Mute and End, End on the right. It goes when
-    /// the call is closed.
+    /// The call's screen. On iOS 26.4 and later, Apple's voice control screen (frames 1 and 2 of
+    /// design/carplay-redesign-mockup, `CarCallScreen`): the mascot, the call's state and its two buttons. Before, the
+    /// information screen (2b): Now (its state), Doing (the taf's state), and Stop, Mute and End, End on the right. It goes
+    /// when the call is closed.
     private func follow(_ call: VoiceCalls.Call?) {
         guard let interface, let voice = Self.model?.voice, voice.car != nil else { return }
         guard let call else {
             if callScreen != nil { interface.popToRootTemplate(animated: true, completion: nil) }
             callScreen = nil
+            shownCall = nil
+            // A hold that came during the call is said now that the car is free.
+            sayNewHold()
             return
         }
+        if #available(iOS 26.4, *) { return followVoice(call, voice: voice, interface: interface) }
         let doing = Self.model?.tafs.first { Self.model?.cloudTaf(for: $0.id)?.id == call.cloudID }?.state.label
         var items = [CPInformationItem(title: Words.Car.now, detail: voice.muted ? Words.Voice.Call.muted : call.state.stateWords)]
         if let doing { items.append(CPInformationItem(title: Words.Car.doing, detail: doing)) }
@@ -191,13 +266,63 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             voice.close()
             return
         }
-        if let callScreen {
+        if let callScreen = callScreen as? CPInformationTemplate {
             callScreen.items = items
             callScreen.actions = [stop, mute, end]
         } else {
             let screen = CPInformationTemplate(title: call.name, layout: .leading, items: items, actions: [stop, mute, end])
             callScreen = screen
             interface.pushTemplate(screen, animated: true, completion: nil)
+        }
+    }
+
+    /// Frames 1 and 2 on Apple's voice control screen: each of `CarCallScreen.all` is a state, with its buttons. The template
+    /// is made once per call, with every state, and switched to the call's own as it changes.
+    @available(iOS 26.4, *)
+    private func followVoice(_ call: VoiceCalls.Call, voice: VoiceCalls, interface: CPInterfaceController) {
+        guard let id = CarCallScreen.shown(call.state, muted: voice.muted) else {
+            voice.close()
+            return
+        }
+        if let screen = callScreen as? CPVoiceControlTemplate {
+            guard id != shownCall else { return }
+            shownCall = id
+            screen.activateVoiceControlState(withIdentifier: id)
+            return
+        }
+        let states = CarCallScreen.all.map { shown -> CPVoiceControlState in
+            let state = CPVoiceControlState(identifier: shown.id, titleVariants: [shown.title], image: UIImage(named: shown.mascot),
+                                            backgroundImage: nil, repeats: false)
+            state.actionButtons = shown.buttons.prefix(CPVoiceControlState.maximumActionButtonCount).map { kind in
+                let button = CPButton(image: UIImage(systemName: Self.symbol(kind)) ?? UIImage()) { _ in
+                    Task { @MainActor in
+                        switch kind {
+                        case .mute: voice.mute(true)
+                        case .unmute: voice.mute(false)
+                        case .stop: voice.stop()
+                        case .end: voice.hangUp(); voice.close()
+                        }
+                    }
+                }
+                button.title = CarCallScreen.title(kind)
+                return button
+            }
+            return state
+        }
+        let screen = CPVoiceControlTemplate(voiceControlStates: states)
+        callScreen = screen
+        shownCall = id
+        interface.pushTemplate(screen, animated: true, completion: nil)
+        screen.activateVoiceControlState(withIdentifier: id)
+    }
+
+    /// The symbol on a voice control button, beside its words.
+    static func symbol(_ button: CarCallScreen.Button) -> String {
+        switch button {
+        case .mute: return "mic.slash.fill"
+        case .unmute: return "mic.fill"
+        case .stop: return "stop.fill"
+        case .end: return "phone.down.fill"
         }
     }
 }
