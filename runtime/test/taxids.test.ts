@@ -52,6 +52,29 @@ describe("a company's tax id, by its invoice's country (taxids.ts)", () => {
     expect(taxIdOf(12345, "SA")).toBeUndefined();
   });
 
+  // Cases 38: ids as phones and PDFs type them, each kept as typed.
+  it("takes an id typed with a phone's full-width or Arabic-Indic digits, or pasted with Unicode dashes and thin spaces", () => {
+    const jp = "\uff34\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19\uff10\uff11\uff12\uff13"; // T1234567890123, as a Japanese keyboard types it
+    expect(taxIdOf(jp, "JP")).toBe(jp);
+    expect(taxIdOf("\uff34\u3000\uff11\uff12\uff13\uff14\uff15\uff16\uff17\uff18\uff19\uff10\uff11\uff12\uff13", "JP")).toBeDefined();
+    const ae = "\u0661\u0660\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0660\u0660\u0660\u0660\u0663"; // 100123456700003
+    expect(taxIdOf(ae, "AE")).toBe(ae);
+    expect(taxIdOf("\u06f5\u06f1\u06f5\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6", "IL")).toBeDefined();
+    expect(taxIdOf("51\u2011512345\u20116", "IL")).toBe("51\u2011512345\u20116"); // non-breaking hyphens, from a PDF
+    expect(taxIdOf("51\u2010512345\u20106", "IL")).toBeDefined();
+    expect(taxIdOf("12.ABC.345/01DE\u201335", "BR")).toBe("12.ABC.345/01DE\u201335"); // an en dash a word processor put in
+    expect(taxIdOf("12.ABC.345/01DE\u201235", "BR")).toBeDefined();
+    expect(taxIdOf("12.ABC.345/01DE\u221235", "BR")).toBeDefined(); // a spreadsheet's minus sign
+    expect(taxIdOf("FR\u200940\u2009303\u2009265\u2009045", "FR")).toBe("FR\u200940\u2009303\u2009265\u2009045"); // thin spaces
+  });
+
+  it("reads such digits only to match: an id that doesn't fit is still refused, and other scripts' letters aren't read as Latin", () => {
+    expect(taxIdOf("\uff34\uff11\uff12\uff13", "JP")).toBeUndefined();
+    expect(taxIdOf("\u0661\u0660\u0660", "AE")).toBeUndefined();
+    expect(taxIdOf("\u0422" + "1234567890123", "JP")).toBeUndefined(); // Cyrillic Te, not T
+    expect(taxIdOf("515\u2014123456", "IL")).toBeUndefined(); // an em dash isn't one of the table's dashes
+  });
+
   it("names a country's id only where the table gives it a pattern", () => {
     expect(taxIdShaped("us")).toBe("EIN");
     expect(taxIdShaped("SA")).toBeUndefined();

@@ -1,7 +1,8 @@
 /**
  * A company's tax id as its invoices print it, by the invoice address's country: contracts/tax-ids.json, the one table
  * tafs cloud, KIFF and the apps read (the tests hold this copy to it, country for country, and run its examples). A
- * country with a pattern takes an id that fits it whole, once trimmed, its spaces (no-break ones too), dots, dashes and slashes left out
+ * country with a pattern takes an id that fits it whole, once trimmed, its full-width forms and Arabic-Indic digits read as ASCII,
+ * its spaces (no-break and thin ones too), dots, dashes (the Unicode hyphens, en dash and minus too) and slashes left out
  * and its letters upper-cased as in English. A country with no pattern, or not listed, takes the id as typed, since the
  * shop and its tax office check it. Never a check digit: whether the id exists is the tax office's to say.
  */
@@ -124,7 +125,21 @@ export const TAX_IDS: Readonly<Record<string, { name: string | null; pattern: st
 };
 
 /** What the table leaves out of an id before it matches the pattern. */
-export const TAX_ID_SEPARATORS = " \u00a0\u202f.-/";
+export const TAX_ID_SEPARATORS = " \u00a0\u202f\u2009.-\u2010\u2011\u2012\u2013\u2212/";
+
+/**
+ * A character as the table reads it: a full-width form (U+FF01 to U+FF5E) as its ASCII character, the ideographic space
+ * as a space, an Arabic-Indic digit (U+0660 to U+0669, U+06F0 to U+06F9) as 0 to 9; any other as it is. Only for the
+ * match: the id is kept as typed.
+ */
+export function taxIdChar(ch: string): string {
+  const c = ch.codePointAt(0)!;
+  if (c >= 0xff01 && c <= 0xff5e) return String.fromCodePoint(c - 0xfee0);
+  if (c === 0x3000) return " ";
+  if (c >= 0x0660 && c <= 0x0669) return String.fromCodePoint(c - 0x0660 + 0x30);
+  if (c >= 0x06f0 && c <= 0x06f9) return String.fromCodePoint(c - 0x06f0 + 0x30);
+  return ch;
+}
 
 /** The longest id a country without a pattern takes, in characters. */
 export const TAX_ID_FREE_MAX = 40;
@@ -133,9 +148,10 @@ const SHAPES = new Map(
   Object.entries(TAX_IDS).flatMap(([c, t]) => (t.pattern === null ? [] : [[c, new RegExp(`^(?:${t.pattern})$`, "u")] as const])),
 );
 
-/** The id as the table matches it: its separators left out, its letters upper-cased as in English. */
+/** The id as the table matches it: read as ASCII where it can be, its separators left out, its letters upper-cased as in English. */
 function bare(id: string): string {
   return [...id]
+    .map(taxIdChar)
     .filter((ch) => !TAX_ID_SEPARATORS.includes(ch))
     .join("")
     .toLocaleUpperCase("en");
