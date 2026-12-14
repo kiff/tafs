@@ -2002,6 +2002,25 @@ class AppModel(
     if (generation == accountGeneration) _planAndReady.update { it.copy(readySteps = read) }
   }
 
+  /**
+   * tafs cloud's "Get tafs ready" steps, read again now: Home is back after a step's own screen (the plan, an app, Coach, Needs you),
+   * so a step done there is ticked at once, as tafs cloud says, not at the next refresh. Never ticked here: the tick stays tafs cloud's.
+   */
+  suspend fun reloadReady() {
+    if (_state.value.mode != Mode.kiff) return
+    loadReady(accountGeneration)
+  }
+
+  /**
+   * "Turn on" beside "Turn on alerts" on Home, with notifications already allowed, so no screen comes first: alerts are turned on
+   * (which reads the steps again), and the phone says so ("Alerts are on."), as when it's back from Settings.
+   */
+  suspend fun turnOnAlertsFromReady(): Boolean {
+    val on = turnOnAlerts()
+    if (on) _state.update { it.copy(alertsRecheckLine = Words.Alert.nowOn) }
+    return on
+  }
+
   /** The offer on a new taf's card was answered: it doesn't show again for this account on this phone. Settings keeps the switch. */
   fun notNowAlertsOffer() {
     kiffTenant?.let { secrets.save("1", ALERTS_OFFERED_PREFIX + it) }
@@ -4321,6 +4340,9 @@ class AppModel(
         keepHandoff(null)
         secrets.save("1", ALERTS_ON)
         applyPush(status)
+        // Home's "Turn on alerts" is tafs cloud's to tick: read its steps again now, not at the next refresh (the step stays working
+        // until then, as turningOnAlerts is still set).
+        if (status.alerts) loadReady(generation)
         status.alerts
       } catch (e: CancellationException) {
         throw e

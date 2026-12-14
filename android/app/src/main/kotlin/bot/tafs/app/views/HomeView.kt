@@ -110,6 +110,7 @@ fun HomeView(
   /** "Get tafs ready" (app 1.2): tafs cloud's steps while Home shows them (null otherwise), a step's button, and Hide. */
   ready: bot.tafs.app.kiff.Ready? = null,
   onReadyStep: (String) -> Unit = {},
+  readyWorking: String? = null,
   onReadyHide: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
@@ -158,7 +159,7 @@ fun HomeView(
         }
       }
       // "Get tafs ready", at the top of Home until every step tafs cloud lists is done or this phone hides it.
-      if (state.mode == Mode.kiff && ready != null) item { ReadyChecklist(ready, onStep = onReadyStep, onHide = onReadyHide) }
+      if (state.mode == Mode.kiff && ready != null) item { ReadyChecklist(ready, onStep = onReadyStep, onHide = onReadyHide, working = readyWorking) }
       if (sample) {
         item {
           // The welcome's line isn't repeated here: Home says what's running (the tagline is in Settings, About).

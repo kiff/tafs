@@ -250,6 +250,34 @@ class PushTest {
 
   // MARK: Turning alerts on
 
+  @Test fun turningOnAlertsReadsHomesStepsAgainSoTurnOnAlertsTicksAtOnce() = runTest {
+    reads()
+    transport.answer(alertTarget, 200, target)
+    transport.answer(register, 200, """{"answers":true,"alerts":true}""")
+    // tafs cloud's own answer once alerts are on for this person's phone (contracts/tafs-ready-some.json: alerts done).
+    val answer = KiffClient.json.parseToJsonElement(java.io.File("../../contracts/tafs-ready-some.json").readText()).jsonObject.getValue("answer")
+    transport.answer("GET /v1/ready", 200, answer.toString())
+    val m = model()
+    val before = transport.requestsTo("GET /v1/ready").size
+    assertTrue(m.turnOnAlertsFromReady())
+    assertEquals(before + 1, transport.requestsTo("GET /v1/ready").size)
+    assertEquals(true, m.planAndReady.value.readySteps?.required?.first { it.id == "alerts" }?.done)
+    // The tap needed no screen, so the phone says so: the line from Settings' return, in every language.
+    assertEquals(bot.tafs.app.model.Words.Alert.nowOn, m.state.value.alertsRecheckLine)
+    assertFalse(m.state.value.turningOnAlerts)
+  }
+
+  @Test fun alertsThatDontTurnOnReadNoStepsAndSayNothing() = runTest {
+    reads()
+    push.allow = false
+    transport.answer("GET /v1/ready", 200, """{"steps":[]}""")
+    val m = model()
+    val before = transport.requestsTo("GET /v1/ready").size
+    assertFalse(m.turnOnAlertsFromReady())
+    assertEquals(before, transport.requestsTo("GET /v1/ready").size)
+    assertEquals(null, m.state.value.alertsRecheckLine)
+  }
+
   @Test fun turningOnAlertsAsksPermissionThenPointsKiffAtTafsCloudThenRegistersThePhone() = runTest {
     reads()
     transport.answer(alertTarget, 200, target)
