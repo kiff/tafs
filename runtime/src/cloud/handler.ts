@@ -11567,6 +11567,9 @@ function actionOf(sent: string | undefined): string {
   try { const a = (JSON.parse(sent ?? "null") as { action?: unknown } | null)?.action; return typeof a === "string" ? a : ""; } catch { return ""; }
 }
 
+/** KIFF's tool classes (its gateway's `dev.kiff/class`): the worst class any call of the tool can take. */
+const KIFF_CLASSES: ReadonlySet<string> = new Set(["read", "write", "irreversible", "delete", "money"]);
+
 async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult<RunStreamEvent> | undefined, at: RunAt | undefined, titles: ToolTitles = new Map(), now: () => number = Date.now, keep?: WhyKeeper, resumed = "", lang: Lang = "en", pageTurn = false, zone = "UTC"): AsyncGenerator<string> {
   const steps = new Steps(titles, lang);
   const pace = new Pace(now);
@@ -11580,7 +11583,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   // still held, so a failure Coach gave up on is said then, with its why.
   const heldFailures = new Map<string, string>(); // call id → its step event
   const inputOf = new Map<string, string>(); // call id → its input, as sent, to tell a retry from other work
-  const call = (tool: string, input: unknown, callID: unknown): string => {
+  const call = (tool: string, input: unknown, callID: unknown, kiffClass?: unknown): string => {
     const id = typeof callID === "string" ? callID : undefined;
     if (id) toolOf.set(id, tool);
     const sent = JSON.stringify(input ?? null);
@@ -11589,7 +11592,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       if (toolOf.get(heldID) === tool && (inputOf.get(heldID) === sent || (tool === CONNECTION_TOOL && actionOf(inputOf.get(heldID)) === actionOf(sent)))) heldFailures.delete(heldID);
     }
     const step = steps.call(tool, input, id);
-    return sse("activity", { tool, ...(step === undefined ? {} : { step }), ...(id ? { call_id: id } : {}) });
+    // The tool's class as KIFF lists it (kiff/agents' tool_call `class`), never the model's words: a car shows from it
+    // whether the run is reading or acting (the voice call's `status`). Only KIFF's classes go on.
+    const cls = typeof kiffClass === "string" && KIFF_CLASSES.has(kiffClass) ? kiffClass : undefined;
+    return sse("activity", { tool, ...(step === undefined ? {} : { step }), ...(id ? { call_id: id } : {}), ...(cls ? { class: cls } : {}) });
   };
   // A failed step's reason, in the owner's words, kept for the run's thread (kiff/tafs#476, gap 9):
   // the stored thread knows only that the call failed, and the tool's words end with the run.
@@ -11686,7 +11692,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (!at) return undefined;
         if (d.kind === "text" && typeof d.text === "string") return sse("text", { text: d.text });
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
-        if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id);
+        if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id, d.class);
         if (d.kind === "component" && d.component !== undefined) return sse("component", { component: withLine(d.component, lang, undefined, (g) => steps.appOf(g)) });
         // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
         if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }

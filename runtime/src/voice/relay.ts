@@ -159,7 +159,7 @@ export const openVoiceLive: OpenVoice = (url, token, on) =>
  * call on a type it doesn't know, so they never reach an app that didn't say it reads them. The voice still says what
  * they show. A name the relay doesn't send this way is ignored.
  */
-export const OPT_IN_TO_APP: ReadonlySet<string> = new Set(["nudge", "minutes", "low_credit"]);
+export const OPT_IN_TO_APP: ReadonlySet<string> = new Set(["nudge", "minutes", "low_credit", "status"]);
 
 function parseHello(f: Frame): { ticket: string; voice_session: string; reads: Set<string> } | null {
   if (f.kind !== "text" || f.text.length > 8192) return null;
