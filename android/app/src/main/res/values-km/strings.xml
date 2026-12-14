@@ -3325,6 +3325,7 @@
     <string name="watch_mic_needed">ដើម្បីសួរដោយសំឡេង សូមអនុញ្ញាតមីក្រូហ្វូនសម្រាប់ tafs នៅលើនាឡិកានេះ។</string>
     <string name="watch_more_on_phone">ផ្នែកដែលនៅសល់នៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="watch_needs_lock">ដើម្បីផ្ញើ បដិសេធ ឬបញ្ឈប់ពីនាឡិកានេះ សូមកំណត់ការចាក់សោអេក្រង់នៅលើវា ហើយដោះសោវា។</string>
+    <string name="watch_needs_phone_tafs">tafs នៅលើនាឡិកានេះ ត្រូវការ tafs នៅលើទូរសព្ទរបស់អ្នក។</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s ត្រូវការអ្នក</item>
     </plurals>
@@ -3370,6 +3371,7 @@
     <string name="watch_resume_on_phone">បន្តនៅលើទូរសព្ទរបស់អ្នក</string>
     <string name="watch_retry">ព្យាយាមម្តងទៀត</string>
     <string name="watch_review">ពិនិត្យមុនផ្ញើ</string>
+    <string name="watch_sample_tag">គំរូ</string>
     <string name="watch_seconds_left">នៅសល់ %1$s វិ</string>
     <string name="watch_sending">កំពុងផ្ញើ…</string>
     <string name="watch_sent">បានផ្ញើ</string>

@@ -52,6 +52,7 @@
   "watch.mic_needed": "Sesle sormak için bu saatte tafs'a mikrofon izni verin.",
   "watch.more_on_phone": "Gerisi telefonunuzda.",
   "watch.needs_lock": "Bu saatten göndermek, reddetmek veya dondurmak için saatte bir ekran kilidi ayarlayın ve kilidini açın.",
+  "watch.needs_phone_tafs": "Bu saatteki tafs için telefonunuzda tafs olmalı.",
   "watch.needs_you_count": {
     "one": "{count} tane sizi bekliyor",
     "other": "{count} tane sizi bekliyor"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Telefonunuzda sürdürün",
   "watch.retry": "Tekrar dene",
   "watch.review": "Göndermeden önce kontrol edin",
+  "watch.sample_tag": "Örnek",
   "watch.seconds_left": "{seconds} sn kaldı",
   "watch.sending": "Gönderiliyor…",
   "watch.sent": "Gönderildi",

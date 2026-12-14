@@ -52,6 +52,7 @@
   "watch.mic_needed": "Per preguntar amb la veu, permet que tafs faci servir el micròfon en aquest rellotge.",
   "watch.more_on_phone": "La resta és al telèfon.",
   "watch.needs_lock": "Per enviar, rebutjar o bloquejar des d'aquest rellotge, configura-hi un bloqueig de pantalla i desbloqueja'l.",
+  "watch.needs_phone_tafs": "tafs en aquest rellotge necessita tafs al teu telèfon.",
   "watch.needs_you_count": {
     "one": "{count} et necessita",
     "other": "{count} et necessiten"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Reprèn al telèfon",
   "watch.retry": "Torna-ho a provar",
   "watch.review": "Revisa abans d'enviar",
+  "watch.sample_tag": "Exemple",
   "watch.seconds_left": "Queden {seconds} s",
   "watch.sending": "Enviant…",
   "watch.sent": "Enviat",

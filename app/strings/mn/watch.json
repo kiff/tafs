@@ -52,6 +52,7 @@
   "watch.mic_needed": "Дуу хоолойгоор асуухын тулд энэ цагт tafs-д микрофоныг зөвшөөрнө үү.",
   "watch.more_on_phone": "Үлдсэн нь таны утсан дээр байна.",
   "watch.needs_lock": "Энэ цагнаас илгээх, татгалзах эсвэл зогсоохын тулд түүн дээр дэлгэцийн түгжээ тохируулж, түгжээг нь тайлна уу.",
+  "watch.needs_phone_tafs": "Энэ цаган дээрх tafs-д таны утсан дээрх tafs хэрэгтэй.",
   "watch.needs_you_count": {
     "one": "{count} таныг хүлээж байна",
     "other": "{count} таныг хүлээж байна"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Утсан дээрээ үргэлжлүүлэх",
   "watch.retry": "Дахин оролдох",
   "watch.review": "Илгээхээс өмнө шалгах",
+  "watch.sample_tag": "Жишээ",
   "watch.seconds_left": "{seconds} сек үлдсэн",
   "watch.sending": "Илгээж байна…",
   "watch.sent": "Илгээсэн",

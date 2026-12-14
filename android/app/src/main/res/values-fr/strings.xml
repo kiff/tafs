@@ -3420,6 +3420,7 @@
     <string name="watch_mic_needed">Pour demander à la voix, autorisez le micro pour tafs sur cette montre.</string>
     <string name="watch_more_on_phone">La suite est sur votre téléphone.</string>
     <string name="watch_needs_lock">Pour envoyer, refuser ou bloquer depuis cette montre, définissez un verrouillage de l\'écran et déverrouillez-la.</string>
+    <string name="watch_needs_phone_tafs">tafs sur cette montre a besoin de tafs sur votre téléphone.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s vous attend</item>
         <item quantity="other">%1$s vous attendent</item>
@@ -3467,6 +3468,7 @@
     <string name="watch_resume_on_phone">Reprendre sur votre téléphone</string>
     <string name="watch_retry">Réessayer</string>
     <string name="watch_review">Vérifiez avant d\'envoyer</string>
+    <string name="watch_sample_tag">Exemple</string>
     <string name="watch_seconds_left">Encore %1$s s</string>
     <string name="watch_sending">Envoi…</string>
     <string name="watch_sent">Envoyé</string>
