@@ -30,7 +30,7 @@
   "connect.apps_not_read": "לא ניתן היה לקרוא את האפליקציות. {why}",
   "connect.cancel_request.button": "ביטול הבקשה",
   "connect.cancel_request.title": "לבטל את הבקשה ל-{vendor}?",
-  "connect.cancel_sign_in.body": "עדיין שום דבר לא מחובר. אפשר לחבר שוב את {vendor} מ-Coach או מ«חיבור אפליקציות» כשתהיה מוכן.",
+  "connect.cancel_sign_in.body": "עדיין שום דבר לא מחובר. אפשר לחבר שוב את {vendor} מ-Coach או מ«חיבור אפליקציות» בכל עת.",
   "connect.cancel_sign_in.button": "ביטול הכניסה",
   "connect.cancel_sign_in.keep_waiting": "להמשיך להמתין",
   "connect.cancel_sign_in.title": "לבטל את הכניסה ל-{vendor}?",

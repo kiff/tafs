@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Les apps n'ont pas pu être lues. {why}",
   "connect.cancel_request.button": "Annuler la demande",
   "connect.cancel_request.title": "Annuler la demande pour {vendor} ?",
-  "connect.cancel_sign_in.body": "Rien n'est encore connecté. Connectez à nouveau {vendor} depuis Coach ou Connecter des apps quand vous êtes prêt.",
+  "connect.cancel_sign_in.body": "Rien n'est encore connecté. Connectez à nouveau {vendor} depuis Coach ou Connecter des apps quand vous le souhaitez.",
   "connect.cancel_sign_in.button": "Annuler la connexion",
   "connect.cancel_sign_in.keep_waiting": "Continuer d'attendre",
   "connect.cancel_sign_in.title": "Annuler la connexion à {vendor} ?",

@@ -30,7 +30,7 @@
   "connect.apps_not_read": "Aplikacije nije bilo moguće pročitati. {why}",
   "connect.cancel_request.button": "Otkažite zahtjev",
   "connect.cancel_request.title": "Otkazati zahtjev za aplikaciju {vendor}?",
-  "connect.cancel_sign_in.body": "Ništa još nije povezano. Ponovno povežite aplikaciju {vendor} iz Coacha ili Poveži aplikacije kad budete spremni.",
+  "connect.cancel_sign_in.body": "Ništa još nije povezano. Ponovno povežite aplikaciju {vendor} iz Coacha ili Poveži aplikacije kad god želite.",
   "connect.cancel_sign_in.button": "Otkažite prijavu",
   "connect.cancel_sign_in.keep_waiting": "Nastavite čekati",
   "connect.cancel_sign_in.title": "Otkazati prijavu za aplikaciju {vendor}?",

@@ -90,7 +90,7 @@
     <string name="approval_biometry_timed_out">Laikā neizdevās pārbaudīt %1$s. Mēģini vēlreiz.</string>
     <string name="approval_can_not_used_right_try">%1$s pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cancelled">Atcelts. Nekas netika mainīts.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cant_approve_unsupported">Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.</string>
@@ -99,7 +99,7 @@
     <string name="approval_check_timed_out">Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.</string>
     <string name="approval_continue_without">Turpināt bez apstiprinājumiem</string>
     <string name="approval_device_can_not_approve_approve">Šī ierīce nevar apstiprināt. Apstiprini citā ierīcē, kurā esi pierakstījies savā kontā.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID vai Touch ID</string>
     <string name="approval_first_taf">taf iestatīšanai vajag apstiprinājumus: Coach lūgs tev apstiprināt tā rīkus un taf Card.</string>
@@ -122,7 +122,7 @@
     <string name="approval_not_confirmed">Nav apstiprināts</string>
     <string name="approval_not_recognized">Mēģini vēlreiz vai vēlreiz pieraksties, ja tavi pirkstu nospiedumi mainījās.</string>
     <string name="approval_not_recognized_biometry">Mēģini vēlreiz vai vēlreiz pieraksties, ja nomainīji %1$s.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_open_settings">Atvērt iestatījumus</string>
     <string name="approval_prompt_approve_on_kiff">Apstiprināt KIFF vietnē</string>
     <string name="approval_ready_approve">Šis %1$s ir gatavs apstiprināt ar %2$s.</string>
@@ -137,14 +137,14 @@
     <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
-    <string name="approval_security_key_failed">Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_failed">Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_security_key_locked">Šī drošības atslēga ir bloķēta pēc pārāk daudziem nepareiziem PIN, tāpēc tā nevar apstiprināt. Apstiprini savā tālrunī. Atslēgas atiestatīšana to izdzēš, tāpēc, lai atkal apstiprinātu ar atslēgu, vēlreiz savieno šo datoru pārī.</string>
     <string name="approval_security_key_no_key">Pievieno savu drošības atslēgu, tad mēģini vēlreiz.</string>
     <string name="approval_security_key_no_library">Šis dators nevar izmantot drošības atslēgu, kamēr nav instalēta libfido2 1.14 vai jaunāka (Ubuntu – pakotne libfido2-1), tāpēc nekas netika apstiprināts. Instalē to un apstiprini vēlreiz. Pieprasījums tiek saglabāts.</string>
     <string name="approval_security_key_no_library_pairing">Šis dators nevar izmantot drošības atslēgu, kamēr nav instalēta libfido2 1.14 vai jaunāka (Ubuntu – pakotne libfido2-1). Lai pievienotu atslēgu, atcel, instalē to un savieno pārī vēlreiz. Vai savieno pārī tagad bez atslēgas.</string>
     <string name="approval_security_key_no_pin_set">Šai drošības atslēgai nav PIN, tāpēc tā nevar apstiprināt. Pievieno to, kas pieder šim datoram. Ja tā tika atiestatīta, apstiprini savā tālrunī un vēlreiz savieno šo datoru pārī, lai apstiprinātu ar atslēgu.</string>
     <string name="approval_security_key_none_paired">Šim datoram vēl nav drošības atslēgas. Drošības atslēga ir maza USB atslēga, kurai pieskaries, lai apstiprinātu; parasta USB zibatmiņa nederēs.</string>
-    <string name="approval_security_key_not_allowed">Drošības atslēga to neatļāva, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_not_allowed">Drošības atslēga to neatļāva, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_security_key_not_fido2">Šī drošības atslēga nevar pārbaudīt PIN, tāpēc tā nevar apstiprināt. Pievieno to, kas pieder šim datoram.</string>
     <string name="approval_security_key_not_this_key">Šī nav drošības atslēga, kas pieder šim datoram. Pievieno to un mēģini vēlreiz vai apstiprini savā tālrunī.</string>
     <string name="approval_security_key_on_phone">Tā vietā apstiprini tālrunī</string>
@@ -154,7 +154,7 @@
     <string name="approval_security_key_pin_too_long">Šis PIN ir par garu drošības atslēgai.</string>
     <string name="approval_security_key_pin_too_short">Drošības atslēgas PIN ir vismaz 4 rakstzīmes.</string>
     <string name="approval_security_key_several_keys">Pievienota vairāk nekā viena drošības atslēga. Atvieno pārējās, atstāj to, kas pieder šim datoram, tad mēģini vēlreiz.</string>
-    <string name="approval_security_key_timed_out">Drošības atslēgai laikus nepieskārās, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_timed_out">Drošības atslēgai laikus nepieskārās, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_security_key_title">Apstiprināt ar drošības atslēgu</string>
     <string name="approval_security_key_touch">Pieskaries savai drošības atslēgai.</string>
     <plurals name="approval_security_key_tries_left">
@@ -162,7 +162,7 @@
         <item quantity="one">Līdz atslēgas bloķēšanai atlicis %1$s mēģinājums.</item>
         <item quantity="other">Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_unplugged">Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_security_key_use_phone">Izmantot manu tālruni</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="zero">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
@@ -1207,7 +1207,7 @@
     <string name="connect_apps_not_read">Lietotnes nevarēja nolasīt. %1$s</string>
     <string name="connect_cancel_request_button">Atcelt pieprasījumu</string>
     <string name="connect_cancel_request_title">Atcelt pieprasījumu: %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Vēl nekas nav pievienots. Kad būsi gatavs, vēlreiz pievieno %1$s no Coach vai sadaļā “Pievienot lietotnes”.</string>
+    <string name="connect_cancel_sign_in_body">Vēl nekas nav pievienots. Kad vēlies, vēlreiz pievieno %1$s no Coach vai sadaļā “Pievienot lietotnes”.</string>
     <string name="connect_cancel_sign_in_button">Atcelt pierakstīšanos</string>
     <string name="connect_cancel_sign_in_keep_waiting">Turpināt gaidīt</string>
     <string name="connect_cancel_sign_in_title">Atcelt pierakstīšanos: %1$s?</string>

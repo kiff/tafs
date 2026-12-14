@@ -20,7 +20,7 @@
   "drive.ended.other": "Coach si è fermato",
   "drive.ended.owner_took_over": "Hai preso il controllo, quindi Coach ti lascia continuare",
   "drive.ended.replaced": "È iniziata un'altra guida",
-  "drive.ended.signed_out": "Sei uscito dall'account, quindi Coach si è fermato",
+  "drive.ended.signed_out": "Hai chiuso la sessione, quindi Coach si è fermato",
   "drive.ended.stopped": "Hai fermato Coach",
   "drive.long_pressed": "Premuto a lungo",
   "drive.long_pressed_on": "Premuto a lungo {what}",
