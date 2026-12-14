@@ -88,7 +88,7 @@ import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { type Handling, handlingOf } from "./handling.js";
+import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
@@ -443,10 +443,11 @@ export interface Deps {
    */
   items?: { on: boolean };
   /**
-   * "What I'm handling" beside the taf's chat (handling.ts, TAFS_CHAT_HANDLING). Off or missing: the conversation read
-   * serves no `handling` field, and nothing else in the chat changes.
+   * "What I'm handling" beside the taf's chat (handling.ts: TAFS_CHAT_HANDLING, and TAFS_CHAT_HANDLING_TENANTS for some
+   * accounts only). Off, missing, or an account not in the list: the conversation read serves no `handling` field, and
+   * nothing else in the chat changes. `true` is on for every account.
    */
-  chatHandling?: boolean;
+  chatHandling?: boolean | ChatHandlingAccess;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
   events?: EventLog;
   /** Where a person's report of an answer is kept and sent (reports.ts). Missing: reports aren't taken here. */
@@ -3966,13 +3967,14 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /**
- * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on, and only for someone who
+ * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
+ * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
  * manages the taf, who can open its cases. Its open cases (when the doors keep cases) and its scheduled runs paused on
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
 async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps): Promise<Handling | undefined> {
-  if (!deps.chatHandling) return undefined;
+  if (!handlingFor(deps.chatHandling, me.tenantID)) return undefined;
   const none: Handling = { handling: [], more: 0 };
   if (!manages || taf.job === SETUP_JOB) return none;
   try {
