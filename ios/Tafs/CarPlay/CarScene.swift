@@ -1,7 +1,9 @@
 #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+import AVFoundation
 import CarPlay
 import Combine
 import UIKit
+import UserNotifications
 
 /// tafs in the car (docs/ios-app.md › CarPlay; design/carplay-mockup, the owner's answers of 13 Dec): two lists, Your tafs
 /// and Needs you, and the call on tafs's own information screen (2b: what it's doing, Stop, Mute, End on the right). Tafs only,
@@ -29,6 +31,11 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     private var callScreen: CPTemplate?
     /// The voice control screen's state now, so a call that doesn't change shape isn't switched again.
     private var shownCall: String?
+    /// The holds already said on this drive (and those waiting when the car connected, which Needs you lists).
+    private var seenHolds: Set<UUID> = []
+    /// The holds the person asked to be reminded of after the drive (`CarNeedsYou`).
+    private var remind: Set<UUID> = []
+    private let speech = AVSpeechSynthesizer()
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         interface = interfaceController
@@ -38,6 +45,8 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
             Task { @MainActor in self?.unlocked = true }
         }
         interfaceController.setRootTemplate(tabs(), animated: false, completion: nil)
+        seenHolds = Set(Self.model?.held.map(\.id) ?? [])
+        remind = []
         watch()
         modelWatch = NotificationCenter.default.addObserver(forName: Self.modelSet, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -50,6 +59,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
 
     func templateApplicationScene(_ scene: CPTemplateApplicationScene,
                                   didDisconnectInterfaceController interfaceController: CPInterfaceController) {
+        remindAfterDrive()
         watching.removeAll()
         interface = nil
         callScreen = nil
@@ -73,6 +83,54 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
     private func refresh() {
         guard let tabs = interface?.rootTemplate as? CPTabBarTemplate else { return }
         tabs.updateTemplates([yourTafs(), needsYou()])
+        sayNewHold()
+    }
+
+    // MARK: A taf needs you, while driving (frame 3)
+
+    /// A hold that came while driving: said once, on the car's screen and aloud, with "Remind me after the drive" and
+    /// "Not now". Neither answers it: nothing is approved in the car. Not over a call, nor over another alert.
+    private func sayNewHold() {
+        guard let model = Self.model, let interface else { return }
+        let fresh = CarNeedsYou.new(model.held, seen: seenHolds)
+        seenHolds.formUnion(model.held.map(\.id))
+        guard let hold = fresh.first, model.voice.call == nil, interface.presentedTemplate == nil else { return }
+        let taf = model.taf(hold.tafID)?.name ?? Words.Chat.yourTaf
+        let line = Words.Car.approveOnPhone(taf: taf, kind: CarLines.kind(of: hold.proposed.action).words)
+        let later = CPAlertAction(title: Words.Car.remindAfterDrive, style: .default) { [weak self] _ in
+            Task { @MainActor in
+                self?.remind.insert(hold.id)
+                self?.interface?.dismissTemplate(animated: true, completion: nil)
+            }
+        }
+        let notNow = CPAlertAction(title: Words.Common.notNow, style: .cancel) { [weak self] _ in
+            Task { @MainActor in self?.interface?.dismissTemplate(animated: true, completion: nil) }
+        }
+        interface.presentTemplate(CPAlertTemplate(titleVariants: [line, Words.Alert.tafNeedsYou(taf: taf)], actions: [later, notNow]),
+                                  animated: true, completion: nil)
+        speech.speak(AVSpeechUtterance(string: line))
+    }
+
+    /// At disconnect, a reminder on the phone for each hold the person asked about that is still held: to approve it on the
+    /// phone, or, past its `expires_at`, that it expired. Its title names no taf, as the lock screen's activity.
+    private func remindAfterDrive() {
+        guard let model = Self.model, !remind.isEmpty else { return }
+        let reminders = CarNeedsYou.reminders(picked: remind, held: model.held, now: Date())
+        remind = []
+        let lines = reminders.map { r -> (String, String) in
+            let taf = model.taf(r.taf)?.name ?? Words.Chat.yourTaf
+            return ("car-remind-" + r.hold.uuidString,
+                    r.open ? Words.Car.approveOnPhone(taf: taf, kind: CarLines.kind(of: r.action).words) : Words.NeedsYou.expiredLine)
+        }
+        Task {
+            for (id, body) in lines {
+                let content = UNMutableNotificationContent()
+                content.title = Words.Alert.needsYou
+                content.body = body
+                content.sound = .default
+                try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            }
+        }
     }
 
     // MARK: The lists

@@ -2161,6 +2161,11 @@ the app only once the CarPlay "Voice Based Conversation" capability is in the iP
   End is always on the right. The car switches to the call's state as it changes (`CarCallScreen.shown`). Frame 2's status
   line ("Reading", "Working") waits on tafs cloud's `status` message, so until then the screen says the call's own state,
   never a guessed one. Before iOS 26.4, the information screen below.
+- **A taf needs you, while driving** (frame 3, `CarNeedsYou`): a hold that comes while the car is connected is said once,
+  on the car's screen and aloud (`car.approve_on_phone`: the taf and the kind, never an amount or payee), with "Remind me
+  after the drive" and "Not now". Not over a call or another alert. Neither button answers it: nothing is approved in the
+  car. Remind me keeps the hold, and when CarPlay disconnects the phone shows a reminder for each one still held, titled
+  `alert.needs_you` (no taf): to approve it on the phone, or, past `expires_at`, `needs_you.expired_line`.
 - **Needs you on the car's dashboard, iOS 18 and later** (frame 5): the held Live Activity's small family
   (`HeldActivityCarWidget`, `supplementalActivityFamilies([.small])`), drawn from the same fail-closed state as the lock
   screen: "Needs you" and the countdown to `expires_at`, never a taf, a kind or an app. The car isn't a private screen
