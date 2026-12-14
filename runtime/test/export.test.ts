@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { jobKey, jobKiffKey } from "../src/cloud/data-export.js";
@@ -11,8 +11,11 @@ const PEOPLE = {
   bo: { tenant_id: "t_acme", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] },
   key: { tenant_id: "t_acme", subject: "u_ana", api_key: true, agent_id: "rae", capabilities: ["read"] },
   cara: { tenant_id: "t_acme", subject: "u_cara", api_key: false, capabilities: ["read", "cards.manage", "account.export"] },
-  // cara on her phone: KIFF's device_session, whose session KIFF refuses the whole account's export (its PhoneSessionRules).
+  // cara on her phone: KIFF's device_session, whose session KIFF gives the whole account's export only with the device's
+  // signature (its PhoneSignedRules).
   caraPhone: { tenant_id: "t_acme", subject: "u_cara", api_key: false, capabilities: ["read", "cards.manage", "account.export"], device_session: true, approval_mode: "key", device_id: "dev_cara" },
+  // ana on her phone: a device session without account.export.
+  anaPhone: { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], device_session: true, approval_mode: "key", device_id: "dev_ana" },
 };
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const BO = { requester: { kind: "member" as const, id: "u_bo" } };
@@ -237,11 +240,11 @@ describe("Download my data: the routes", () => {
 
   it("asks KIFF for the whole account's from an app's session only with the device's signature, passed on as it came", async () => {
     const signature = "t=2026-12-14T08:00:00Z,v1=c2lnbmVk";
-    const seen: Array<{ path: string; sig?: string }> = [];
+    const seen: Array<{ path: string; sig?: string; redirect?: string }> = [];
     let accountAnswer = 200;
     const watched = (async (url: string, init?: RequestInit) => {
       const path = new URL(String(url)).pathname;
-      if (path.startsWith("/v1/me/export")) seen.push({ path, sig: (init?.headers as Record<string, string>)["kiff-device-signature"] });
+      if (path.startsWith("/v1/me/export")) seen.push({ path, sig: (init?.headers as Record<string, string>)["kiff-device-signature"], redirect: init?.redirect });
       if (path === "/v1/me/export/mine") return new Response('{"schema_version":"kiff.export.mine.v1","answers":[]}', { status: 200 });
       if (path === "/v1/me/export") return accountAnswer === 200 ? new Response('{"schema_version":"kiff.export.v1"}', { status: 200 })
         : new Response('{"error":"signature_required"}', { status: accountAnswer });
@@ -252,7 +255,8 @@ describe("Download my data: the routes", () => {
     // part goes unsigned, as before.
     store = memoryCoach(() => NOW);
     expect((await call(world(), "caraPhone", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
-    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined }, { path: "/v1/me/export", sig: signature }]);
+    // Never followed: a redirect would take the session and the one-use signature along.
+    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined, redirect: "manual" }, { path: "/v1/me/export", sig: signature, redirect: "manual" }]);
     let job = await store.get(jobKey("t_acme", "u_cara")) as { id: string };
     let kept = await store.get(jobKiffKey("t_acme", job.id)) as Record<string, unknown>;
     expect(kept).toMatchObject({ subject: "u_cara", leftOut: [] });
@@ -264,7 +268,14 @@ describe("Download my data: the routes", () => {
     store = memoryCoach(() => NOW);
     seen.length = 0;
     accountAnswer = 403;
-    expect((await call(world(), "caraPhone", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
+    const logged = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      expect((await call(world(), "caraPhone", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
+      // The log line says why the part is missing (KIFF's status), never with the signature.
+      const lines = logged.mock.calls.map((c) => String(c[0]));
+      expect(lines.some((l) => l.includes('"data_export_kiff"') && l.includes("403"))).toBe(true);
+      expect(lines.some((l) => l.includes("c2lnbmVk"))).toBe(false);
+    } finally { logged.mockRestore(); }
     job = await store.get(jobKey("t_acme", "u_cara")) as { id: string };
     kept = await store.get(jobKiffKey("t_acme", job.id)) as Record<string, unknown>;
     expect(kept).toMatchObject({ leftOut: ["kiff_account_unread"] });
@@ -275,7 +286,13 @@ describe("Download my data: the routes", () => {
     seen.length = 0;
     accountAnswer = 200;
     expect((await call(world(), "cara", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
-    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined }, { path: "/v1/me/export", sig: undefined }]);
+    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined, redirect: "manual" }, { path: "/v1/me/export", sig: undefined, redirect: "manual" }]);
+
+    // A device session without account.export never asks for the whole account's, signed or not: only its own part, unsigned.
+    store = memoryCoach(() => NOW);
+    seen.length = 0;
+    expect((await call(world(), "anaPhone", "POST", { fetch: watched, body: JSON.stringify({ kiff_signature: signature }) })).status).toBe(200);
+    expect(seen).toEqual([{ path: "/v1/me/export/mine", sig: undefined, redirect: "manual" }]);
 
     // A malformed one is dropped: the account's isn't asked for, as with none.
     store = memoryCoach(() => NOW);
