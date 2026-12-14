@@ -110,6 +110,7 @@
     <string name="watch_mic_needed">หากต้องการถามด้วยเสียง ให้อนุญาตไมโครโฟนสำหรับ tafs บนนาฬิกาเรือนนี้</string>
     <string name="watch_more_on_phone">ที่เหลืออยู่บนโทรศัพท์ของคุณ</string>
     <string name="watch_needs_lock">หากต้องการส่ง ปฏิเสธ หรือระงับจากนาฬิกาเรือนนี้ ให้ตั้งการล็อกหน้าจอและปลดล็อก</string>
+    <string name="watch_needs_phone_tafs">tafs บนนาฬิกานี้ต้องใช้ tafs บนโทรศัพท์ของคุณ</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s เรื่องต้องการคุณ</item>
     </plurals>
@@ -155,6 +156,7 @@
     <string name="watch_resume_on_phone">ทำต่อบนโทรศัพท์ของคุณ</string>
     <string name="watch_retry">ลองอีกครั้ง</string>
     <string name="watch_review">ตรวจสอบก่อนส่ง</string>
+    <string name="watch_sample_tag">ตัวอย่าง</string>
     <string name="watch_seconds_left">เหลือ %1$s วิ</string>
     <string name="watch_sending">กำลังส่ง…</string>
     <string name="watch_sent">ส่งแล้ว</string>

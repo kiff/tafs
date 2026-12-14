@@ -3801,6 +3801,7 @@
     <string name="watch_mic_needed">للسؤال بالصوت، اسمح للميكروفون لـ tafs على هذه الساعة.</string>
     <string name="watch_more_on_phone">الباقي على هاتفك.</string>
     <string name="watch_needs_lock">للإرسال أو الرفض أو التجميد من هذه الساعة، اضبط قفل الشاشة عليها وافتحها.</string>
+    <string name="watch_needs_phone_tafs">يحتاج tafs على هذه الساعة إلى tafs على هاتفك.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="zero">لا شيء بانتظارك</item>
         <item quantity="one">واحد بانتظارك</item>
@@ -3856,6 +3857,7 @@
     <string name="watch_resume_on_phone">استئناف على هاتفك</string>
     <string name="watch_retry">إعادة المحاولة</string>
     <string name="watch_review">راجع قبل الإرسال</string>
+    <string name="watch_sample_tag">تجريبي</string>
     <string name="watch_seconds_left">يتبقى %1$s ث</string>
     <string name="watch_sending">جارٍ الإرسال…</string>
     <string name="watch_sent">أُرسل</string>

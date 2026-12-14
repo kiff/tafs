@@ -52,6 +52,7 @@
   "watch.mic_needed": "Para pedir con la voz, permite el micrófono a tafs en este reloj.",
   "watch.more_on_phone": "El resto está en tu teléfono.",
   "watch.needs_lock": "Para enviar, rechazar o bloquear desde este reloj, pon un bloqueo de pantalla y desbloquéalo.",
+  "watch.needs_phone_tafs": "tafs en este reloj necesita tafs en tu teléfono.",
   "watch.needs_you_count": {
     "one": "{count} te necesita",
     "other": "{count} te necesitan"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Reanudar en tu teléfono",
   "watch.retry": "Reintentar",
   "watch.review": "Revisa antes de enviar",
+  "watch.sample_tag": "Ejemplo",
   "watch.seconds_left": "Quedan {seconds} s",
   "watch.sending": "Enviando…",
   "watch.sent": "Enviado",

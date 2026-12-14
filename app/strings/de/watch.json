@@ -52,6 +52,7 @@
   "watch.mic_needed": "Um per Stimme zu fragen, erlaube tafs das Mikrofon auf dieser Uhr.",
   "watch.more_on_phone": "Der Rest ist auf deinem Handy.",
   "watch.needs_lock": "Um mit dieser Uhr zu senden, abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.",
+  "watch.needs_phone_tafs": "tafs auf dieser Uhr braucht tafs auf deinem Handy.",
   "watch.needs_you_count": {
     "one": "{count} braucht dich",
     "other": "{count} brauchen dich"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Auf dem Handy fortsetzen",
   "watch.retry": "Erneut senden",
   "watch.review": "Vor dem Senden prüfen",
+  "watch.sample_tag": "Beispiel",
   "watch.seconds_left": "Noch {seconds} s",
   "watch.sending": "Wird gesendet…",
   "watch.sent": "Gesendet",

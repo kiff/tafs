@@ -3326,6 +3326,7 @@
     <string name="watch_mic_needed">Untuk bertanya dengan suara, izinkan mikrofon untuk tafs di jam tangan ini.</string>
     <string name="watch_more_on_phone">Selebihnya ada di ponsel Anda.</string>
     <string name="watch_needs_lock">Untuk mengirim, menolak, atau membekukan dari jam tangan ini, atur kunci layar di jam tangan dan buka kuncinya.</string>
+    <string name="watch_needs_phone_tafs">tafs di jam ini memerlukan tafs di ponsel Anda.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s menunggu Anda</item>
     </plurals>
@@ -3371,6 +3372,7 @@
     <string name="watch_resume_on_phone">Lanjutkan di ponsel Anda</string>
     <string name="watch_retry">Coba lagi</string>
     <string name="watch_review">Periksa sebelum mengirim</string>
+    <string name="watch_sample_tag">Contoh</string>
     <string name="watch_seconds_left">Tersisa %1$s dtk</string>
     <string name="watch_sending">Mengirim…</string>
     <string name="watch_sent">Terkirim</string>

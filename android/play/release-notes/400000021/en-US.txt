@@ -1,0 +1,3 @@
+New:
+• While your phone shows the sample, the watch shows the same sample tafs, marked “Sample”. An action asks you to sign in on your phone, and nothing is sent.
+• With no phone near, the first screen says “tafs on this watch needs tafs on your phone.” With no tafs on the phone, “Open on phone” opens its Play page.

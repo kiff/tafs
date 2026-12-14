@@ -122,6 +122,7 @@
     <string name="watch_mic_needed">Za glasovna vprašanja dovolite tafs uporabo mikrofona na tej uri.</string>
     <string name="watch_more_on_phone">Ostalo je v telefonu.</string>
     <string name="watch_needs_lock">Za pošiljanje, zavračanje ali ustavljanje s te ure nastavite na njej zaklepanje zaslona in jo odklenite.</string>
+    <string name="watch_needs_phone_tafs">tafs v tej uri potrebuje tafs v vašem telefonu.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s čaka na vas</item>
         <item quantity="two">%1$s čakata na vas</item>
@@ -173,6 +174,7 @@
     <string name="watch_resume_on_phone">Nadaljujte v telefonu</string>
     <string name="watch_retry">Poskusi znova</string>
     <string name="watch_review">Preveri pred pošiljanjem</string>
+    <string name="watch_sample_tag">Vzorec</string>
     <string name="watch_seconds_left">Še %1$s s</string>
     <string name="watch_sending">Pošiljam…</string>
     <string name="watch_sent">Poslano</string>

@@ -599,6 +599,35 @@ object WatchLink {
   fun isMark(mark: String?): Boolean = mark != null && MARK.matches(mark)
 
   /**
+   * The key of a reply the phone answers from its sample (docs/watch-wear.md, the sample on the watch): a watch that hears it
+   * forgets everything of an account first, as on a sign-out, then draws the reply tagged as the sample and keeps none of it. It
+   * never comes with a mark. A watch before it ignores it, as any field it doesn't know.
+   */
+  const val SAMPLE_KEY = "sample"
+
+  /** The prefix of every id in an answer from the sample: no taf, held call or line tafs cloud gives has it, so none names a real one. */
+  const val SAMPLE_PREFIX = "sample:"
+
+  fun isSampleId(id: String?): Boolean = id != null && id.startsWith(SAMPLE_PREFIX)
+
+  /**
+   * Whether [request] names an id from the sample. An act that does ([carriesMark]) is answered [WatchReply.SignedOut] and nothing
+   * is done with it, in every state of the phone, signed in included: a watch still drawing the sample can't act on an account.
+   */
+  fun namesSample(request: WatchRequest): Boolean = when (request) {
+    is WatchRequest.Refuse -> isSampleId(request.holdId)
+    is WatchRequest.Halt -> isSampleId(request.tafId)
+    is WatchRequest.Ask -> isSampleId(request.tafId) || isSampleId(request.replyTo)
+    is WatchRequest.Taf -> isSampleId(request.tafId)
+    is WatchRequest.TafChat -> isSampleId(request.tafId)
+    is WatchRequest.LineFull -> isSampleId(request.tafId) || isSampleId(request.lineId)
+    is WatchRequest.AskFull -> isSampleId(request.askId)
+    is WatchRequest.VoiceStart -> isSampleId(request.tafId)
+    is WatchRequest.InboxMark -> (request.read + request.dismissed).any(::isSampleId)
+    else -> false
+  }
+
+  /**
    * The requests that carry the person's words or acts (Ask, a taf's message and a message kept for later included; Coach; Refuse;
    * Halt; an Inbox mark), which the watch sends with the account mark it holds, to a phone that has shown it knows marks. A phone
    * whose own mark differs, or that has no session, answers [WatchReply.SignedOut] and does nothing with it, so a message meant for
@@ -845,23 +874,32 @@ object WatchLink {
    * The phone's answer, as bytes for the Data Layer, with its account [mark] beside the reply's own fields ([MARK_KEY]) when it
    * has one: a watch before marks ignores it, as it does any field it doesn't know.
    */
-  fun encodeReply(reply: WatchReply, mark: String? = null): ByteArray {
+  fun encodeReply(reply: WatchReply, mark: String? = null, sample: Boolean = false): ByteArray {
     val fields = replies.encodeToJsonElement(WatchReply.serializer(), reply).jsonObject
-    val sent = if (isMark(mark)) JsonObject(fields + (MARK_KEY to JsonPrimitive(mark))) else fields
+    // An answer from the sample is no sign-in's: it never carries a mark.
+    val sent = when {
+      sample -> JsonObject(fields + (SAMPLE_KEY to JsonPrimitive(true)))
+      isMark(mark) -> JsonObject(fields + (MARK_KEY to JsonPrimitive(mark)))
+      else -> fields
+    }
     return sent.toString().encodeToByteArray()
   }
 
   /** The watch's side: the phone's answer, or null for one it doesn't understand (a newer phone), which it shows as Open on phone. */
   fun decodeReply(data: ByteArray): WatchReply? = decodeMarked(data)?.reply
 
-  /** A reply and the phone's account mark on it; [mark] is null from a phone before marks, or for one that isn't a mark. */
-  data class Marked(val reply: WatchReply, val mark: String?)
+  /**
+   * A reply and the phone's account mark on it; [mark] is null from a phone before marks, or for one that isn't a mark. [sample]:
+   * the phone answered from its sample ([SAMPLE_KEY]), with no mark.
+   */
+  data class Marked(val reply: WatchReply, val mark: String?, val sample: Boolean = false)
 
   /** The watch's side: the phone's answer and its account mark, or null for one it doesn't understand. */
   fun decodeMarked(data: ByteArray): Marked? = runCatching {
     val fields = replies.parseToJsonElement(data.decodeToString()).jsonObject
-    val mark = (fields[MARK_KEY] as? JsonPrimitive)?.contentOrNull?.takeIf(::isMark)
-    Marked(replies.decodeFromJsonElement(WatchReply.serializer(), JsonObject(fields - MARK_KEY)), mark)
+    val sample = (fields[SAMPLE_KEY] as? JsonPrimitive)?.takeIf { !it.isString }?.contentOrNull == "true"
+    val mark = (fields[MARK_KEY] as? JsonPrimitive)?.contentOrNull?.takeIf(::isMark)?.takeUnless { sample }
+    Marked(replies.decodeFromJsonElement(WatchReply.serializer(), JsonObject(fields - MARK_KEY - SAMPLE_KEY)), mark, sample)
   }.getOrNull()
 
   /** The phone's side: an ask's new state, for the watch ([ASK_RESULT]). */

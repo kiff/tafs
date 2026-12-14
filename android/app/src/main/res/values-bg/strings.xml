@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">За да питате с глас, разрешете микрофона за tafs на този часовник.</string>
     <string name="watch_more_on_phone">Останалото е на телефона ви.</string>
     <string name="watch_needs_lock">За да изпращате, отказвате или спирате от този часовник, задайте заключване на екрана му и го отключете.</string>
+    <string name="watch_needs_phone_tafs">tafs на този часовник се нуждае от tafs на телефона ви.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s ви чака</item>
         <item quantity="other">%1$s ви чакат</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Възобновяване на телефона</string>
     <string name="watch_retry">Нов опит</string>
     <string name="watch_review">Проверка преди изпращане</string>
+    <string name="watch_sample_tag">Пример</string>
     <string name="watch_seconds_left">Остават %1$s с</string>
     <string name="watch_sending">Изпращане…</string>
     <string name="watch_sent">Изпратено</string>

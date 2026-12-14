@@ -110,6 +110,7 @@
     <string name="watch_mic_needed">음성으로 물으려면 이 워치에서 tafs의 마이크 사용을 허용하세요.</string>
     <string name="watch_more_on_phone">나머지는 휴대폰에 있습니다.</string>
     <string name="watch_needs_lock">이 워치에서 보내거나 거절하거나 차단하려면 화면 잠금을 설정하고 잠금을 해제하세요.</string>
+    <string name="watch_needs_phone_tafs">이 워치의 tafs를 사용하려면 휴대폰에 tafs가 있어야 합니다.</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">확인 필요 %1$s개</item>
     </plurals>
@@ -155,6 +156,7 @@
     <string name="watch_resume_on_phone">휴대폰에서 재개하세요</string>
     <string name="watch_retry">다시 시도</string>
     <string name="watch_review">보내기 전에 확인</string>
+    <string name="watch_sample_tag">샘플</string>
     <string name="watch_seconds_left">%1$s초 남음</string>
     <string name="watch_sending">보내는 중…</string>
     <string name="watch_sent">보냄</string>

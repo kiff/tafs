@@ -1,0 +1,3 @@
+Nowości:
+• Gdy telefon pokazuje przykład, zegarek pokazuje te same przykładowe tafs, oznaczone jako „Przykład”. Akcja prosi o zalogowanie się na telefonie i nic nie jest wysyłane.
+• Bez telefonu w pobliżu pierwszy ekran mówi „tafs na tym zegarku potrzebuje aplikacji tafs na telefonie.” Bez tafs na telefonie „Otwórz na telefonie” otwiera stronę w Play.

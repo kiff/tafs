@@ -3421,6 +3421,7 @@
     <string name="watch_mic_needed">Ձայնով հարցնելու համար այս ժամացույցում թույլ տվեք tafs-ին օգտագործել խոսափողը։</string>
     <string name="watch_more_on_phone">Մնացածը ձեր հեռախոսում է։</string>
     <string name="watch_needs_lock">Այս ժամացույցից ուղարկելու, մերժելու կամ կանգնեցնելու համար դրա վրա կարգավորեք էկրանի կողպում և ապակողպեք այն։</string>
+    <string name="watch_needs_phone_tafs">Այս ժամացույցի tafs-ին անհրաժեշտ է tafs ձեր հեռախոսում։</string>
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s-ը սպասում է ձեզ</item>
         <item quantity="other">%1$s-ը սպասում է ձեզ</item>
@@ -3468,6 +3469,7 @@
     <string name="watch_resume_on_phone">Վերսկսեք ձեր հեռախոսով</string>
     <string name="watch_retry">Փորձեք նորից</string>
     <string name="watch_review">Ստուգեք ուղարկելուց առաջ</string>
+    <string name="watch_sample_tag">Օրինակ</string>
     <string name="watch_seconds_left">Մնաց %1$s վ</string>
     <string name="watch_sending">Ուղարկվում է…</string>
     <string name="watch_sent">Ուղարկվեց</string>

@@ -52,6 +52,7 @@
   "watch.mic_needed": "Səslə soruşmaq üçün bu saatda tafs-a mikrofon icazəsi verin.",
   "watch.more_on_phone": "Qalanı telefonunuzdadır.",
   "watch.needs_lock": "Bu saatdan göndərmək, rədd etmək və ya dondurmaq üçün onda ekran kilidi qurun və kilidini açın.",
+  "watch.needs_phone_tafs": "Bu saatdakı tafs üçün telefonunuzda tafs olmalıdır.",
   "watch.needs_you_count": {
     "one": "{count} sizi gözləyir",
     "other": "{count} sizi gözləyir"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "Telefonunuzda davam etdirin",
   "watch.retry": "Yenidən cəhd edin",
   "watch.review": "Göndərməzdən əvvəl yoxlayın",
+  "watch.sample_tag": "Nümunə",
   "watch.seconds_left": "{seconds} san qaldı",
   "watch.sending": "Göndərilir…",
   "watch.sent": "Göndərildi",

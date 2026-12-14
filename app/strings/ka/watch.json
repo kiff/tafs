@@ -52,6 +52,7 @@
   "watch.mic_needed": "ხმით სათხოვნელად ამ საათზე tafs-ს მიეცით მიკროფონის უფლება.",
   "watch.more_on_phone": "დანარჩენი თქვენს ტელეფონზეა.",
   "watch.needs_lock": "ამ საათიდან გასაგზავნად, უარის სათქმელად ან გასაჩერებლად დააყენეთ მასზე ეკრანის ჩაკეტვა და განბლოკეთ.",
+  "watch.needs_phone_tafs": "ამ საათზე tafs-ს თქვენს ტელეფონზე tafs სჭირდება.",
   "watch.needs_you_count": {
     "one": "{count} გელოდებათ",
     "other": "{count} გელოდებათ"
@@ -99,6 +100,7 @@
   "watch.resume_on_phone": "განაახლეთ თქვენს ტელეფონზე",
   "watch.retry": "სცადეთ ხელახლა",
   "watch.review": "შეამოწმეთ გაგზავნამდე",
+  "watch.sample_tag": "ნიმუში",
   "watch.seconds_left": "დარჩა {seconds} წმ",
   "watch.sending": "იგზავნება…",
   "watch.sent": "გაიგზავნა",
