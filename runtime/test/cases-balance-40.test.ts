@@ -28,14 +28,14 @@ describe("cases batch 40: what a person reads about their credits", () => {
 
   it("“Everything's used, what now?” on Play, where a pack can be bought: a pack, or the day it starts again", () => {
     const v = balanceView(solo({ used: 500, left: 0, state: "waiting", why: "credits_used_up", meter_pct: 100 }));
-    expect(v.balance.warning).toBe("Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or they go on when the period starts again on 1 Dec.");
+    expect(v.balance.warning).toBe("Your tafs are waiting: this period's credits are used, and none are left in packs. A pack lets them go on, or they go on when the period starts again on 1 Dec.");
     expect(v.home_line).toBe(v.balance.warning);
     expect(v.balance.buy).toMatchObject({ packs: true });
   });
 
   it("the same, where no pack can be bought: no pack offered, only the day", () => {
     const v = balanceView(solo({ used: 500, left: 0, state: "waiting", why: "credits_used_up", meter_pct: 100, can_buy: { solo: false, packs: false } }));
-    expect(v.balance.warning).toBe("Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on 1 Dec.");
+    expect(v.balance.warning).toBe("Your tafs are waiting: this period's credits are used, and none are left in packs. They go on when the period starts again on 1 Dec.");
     expect(v.balance.buy).toBeNull();
   });
 
@@ -53,7 +53,7 @@ describe("cases batch 40: what a person reads about their credits", () => {
 
   it("Solo Max used up: its own name, never Solo", () => {
     const v = balanceView(solo({ tier: "max", included: 6000, used: 6000, left: 0, state: "waiting", why: "credits_used_up", meter_pct: 100 }));
-    expect(v.balance.words).toBe("Solo Max · this period's credits and your packs are used");
+    expect(v.balance.words).toBe("Solo Max · this period's credits are used, and none are left in packs");
     expect(v.plan_line).toBe("Solo Max · waiting: this period's credits are used");
   });
 
