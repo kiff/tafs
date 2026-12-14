@@ -80,11 +80,11 @@ If anything readable ever reaches a log, revoke the certificate in App Store Con
 The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) can run on a Mac of our own in the
 cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
 
-**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` runs on the label `cloud-mac-ci`
-instead of `macos-26`. Every `ios.yml` job but the release (`test`, `ui-tests`, `ipad`, `watch`, `screenshots` and
-`watch-store-shots`) runs on `macos-26` either way: GitHub's macOS minutes are free on this public repository and
-several run at once, where the cloud Macs take one job at a time, and none of them needs Xcode 27. No cloud Mac host
-exists now, so a job asking for one would wait for a runner that never comes. `ipad` tests on an iPad on the runtime
+**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` and `ios.yml`'s `test`, `ipad` and
+`watch` run on the label `cloud-mac-ci` instead of `macos-26`, and `ui-tests` on `cloud-mac-ci` plus `ui-ax` (a host
+where the UI tests reach the simulator's accessibility). So they don't wait in GitHub's macOS queue while a host is up,
+though the cloud Mac takes one job at a time. With `CLOUD_MAC` off, which is how it's left when no host is up, they run on
+`macos-26`. `screenshots` and `watch-store-shots`, which run only on a manual run, stay on `macos-26`. `ipad` tests on an iPad on the runtime
 `ui-tests` uses for the iPhone, made there when it has none, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
 workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label. `mac.yml`'s
