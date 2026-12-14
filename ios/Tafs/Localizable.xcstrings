@@ -546106,7 +546106,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ chce, żebyś był zalogowany."
+            "value": "%1$@ wymaga zalogowania."
           }
         },
         "pt": {
@@ -732314,7 +732314,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estàs connectat."
+            "value": "Connexió establerta."
           }
         },
         "cs": {

@@ -41,6 +41,8 @@ the terms below, so a word on a button is the word in a notification, an email a
   way (*Conectare reușită*, *Нема активна најава*, *kurā ir pierakstīts tavs konts*). Arabic's imperative (*اختر*,
   *سجّل الدخول*) is how Arabic addresses anyone, and stays; an adjective about the person (*أنت متصل*,
   *مسجّل الدخول*) is a guess, and says it another way (*تم الاتصال*, *تم تسجيل الدخول*).
+  Polish marks it in the past and the conditional (*zaakceptowałeś*, *płaciłbyś*), and Catalan in a participle
+  (*estàs connectat*): those say it another way too (*zasady zaakceptowane przez Ciebie*, *Connexió establerta*).
 - **The binding texts are in English:** Terms, Privacy and the DPA. Their translations, and each country's section,
   are published in the country's language beside English; the English text binds, except where local law requires
   the local-language text to bind (Quebec's Charter of the French language). The owner's ruling, 20 Nov.

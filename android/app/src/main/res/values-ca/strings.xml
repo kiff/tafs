@@ -2925,7 +2925,7 @@
     <string name="sign_in_again_to_sign_device">Torna a iniciar la sessió amb KIFF: aquest inici de sessió no pot signar per a aquest dispositiu (%1$s).</string>
     <string name="sign_in_agree">En iniciar la sessió, acceptes les %1$s de KIFF, que cobreixen tafs, i la seva %2$s.</string>
     <string name="sign_in_check_code">Comprova que KIFF mostri el mateix codi abans d\'aprovar.</string>
-    <string name="sign_in_connected">Estàs connectat.</string>
+    <string name="sign_in_connected">Connexió establerta.</string>
     <string name="sign_in_connected_line">Construïm coses genials junts.</string>
     <string name="sign_in_could_not_finish">No s\'ha pogut acabar: %1$s. Torna-ho a provar.</string>
     <string name="sign_in_could_not_start">No s\'ha pogut començar: %1$s. Torna-ho a provar.</string>

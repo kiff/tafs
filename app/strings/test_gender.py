@@ -19,6 +19,9 @@ GUESSES = {
     "ro": [r"\b(sunteți|Sunteți|ești|Ești|fiți|veți fi|să fii) \w+(at|it|ut)\b"],
     "mk": [r"\bси (потребен|најавен|одјавен|поврзан|подготвен)\b", r"\b(Одјавен|Поврзан|Најавен) си\b"],
     "ar": [r"أنت متصل", r"تكون مسجّل", r"^مسجّل الدخول", r"تكون متصلًا"],
+    "ca": [r"\b([Ee]stàs|[Ee]staràs|[Ss]iguis) \w+(at|it|ut)\b", r"\b[Bb]envingut\b"],
+    # Polish: the past and conditional "you" forms end in -łeś/-łaś (and -łbyś/-łabyś) by gender.
+    "pl": [r"\w+(łeś|łaś|łbyś|łabyś)\b", r"\bżebyś (był|była)\b", r"\bjesteś (zalogowany|zalogowana|połączony|gotowy|pewien)\b"],
 }
 
 
@@ -59,7 +62,7 @@ class GenderGuessTest(unittest.TestCase):
                 self.assertEqual(guesses(lang, runtime_lines(lang)), [])
 
     def test_every_language_with_a_guess_is_scanned(self):
-        self.assertEqual(sorted(GUESSES), ["ar", "fr", "it", "lv", "mk", "ro"])
+        self.assertEqual(sorted(GUESSES), ["ar", "ca", "fr", "it", "lv", "mk", "pl", "ro"])
 
     def test_each_pattern_catches_the_form_it_names(self):
         planted = {
@@ -69,6 +72,8 @@ class GenderGuessTest(unittest.TestCase):
             "ro": "Nu sunteți conectat.",
             "mk": "Одјавен си.",
             "ar": "أنت متصل.",
+            "ca": "Estàs connectat.",
+            "pl": "Zasady, które zaakceptowałeś, nie mówią.",
         }
         for lang, text in planted.items():
             with self.subTest(lang=lang):
@@ -81,6 +86,8 @@ class GenderGuessTest(unittest.TestCase):
             "ro": "V-ați deconectat.",
             "mk": "Се одјави.",
             "ar": "اختر خطة.",
+            "ca": "Connexió establerta.",
+            "pl": "Zasady zaakceptowane przez Ciebie nie mówią.",
         }
         for lang, text in kept.items():
             with self.subTest(lang=lang):

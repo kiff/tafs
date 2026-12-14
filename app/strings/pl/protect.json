@@ -41,7 +41,7 @@
   "protect.wall.payment": "{site} doszła do kroku płatności, a ten zostaje przy Tobie.",
   "protect.wall.refused": "{site} odrzuciła prośbę.",
   "protect.wall.robot_check": "{site} poprosiła o sprawdzenie, czy nie jesteś robotem.",
-  "protect.wall.sign_in": "{site} chce, żebyś był zalogowany.",
+  "protect.wall.sign_in": "{site} wymaga zalogowania.",
   "protect.wall.sign_in_hint": "Zaloguj się na {site}, a potem stuknij Gotowe.",
   "protect.wall.still_waiting": "Twoje Gotowe na {site} jeszcze nie dotarło, więc nadal tam na ciebie czeka.",
   "protect.wall.stopped_waiting": "Przestał czekać na ciebie na {site}.",
