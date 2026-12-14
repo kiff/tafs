@@ -134,6 +134,10 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   `GET /v1/accounts/{t}/export/mine` and, only for an admin (KIFF's `account.export`), `GET /v1/accounts/{t}/export`
   (`PlanqueClient.exportReadProof`). No fingerprint is asked: a read proof grants nothing. Where this session holds no device
   key, none is sent, and README.txt says planque's part wasn't read. The phone itself never calls planque's export.
+  **Android** (from 192) also signs `kiff_signature` for an admin, with the same device key and no fingerprint: `kiff.request.v1`
+  over KIFF's `GET /v1/me/export` with no body, as `t=…,v1=…` (`TafsCloud.doorSignature`, `AppModel.startDataExport`;
+  `DataExportTapTest`). A member's tap, or one from a session with no device key, sends none. The phone itself never
+  calls KIFF's export.
 - **KIFF's part is read at the tap,** by tafs cloud with the person's own session, which the job never keeps: their own
   (`GET /v1/me/export/mine`, the held calls they answered and their approval devices, with no key or signature) as
   `kiff/my-answers.json`, and, only when their session holds KIFF's `account.export`, the account's (`GET /v1/me/export`) as

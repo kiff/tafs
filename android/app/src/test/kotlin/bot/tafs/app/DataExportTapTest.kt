@@ -186,4 +186,40 @@ class DataExportTapTest {
     m.signOut(tellKiff = false)
     assertNull(m.dataExport.value)
   }
+
+  private fun kiffSignature(): String? {
+    val body = KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST $route").single().body!!)).jsonObject
+    return body["kiff_signature"]?.jsonPrimitive?.content
+  }
+
+  /** KIFF's whole-account export, from an app's session, takes this device's own signature over exactly GET /v1/me/export. */
+  @Test fun anAdminsTapCarriesThisDevicesSignatureOverKiffsExport() = runTest {
+    val m = model(""""account.export","members.manage"""")
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    assertNull(m.startDataExport())
+    val header = kiffSignature()!!
+    val parts = Regex("""^t=([^,]+),v1=([^,]+)$""").matchEntire(header)!!.groupValues
+    val message = KiffClient.requestMessage("t_01", "GET", "/v1/me/export", ByteArray(0), parts[1])
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(signer.publicKeyDER))
+    val verified = java.security.Signature.getInstance("SHA256withECDSA").run {
+      initVerify(key); update(message); verify(java.util.Base64.getDecoder().decode(parts[2]))
+    }
+    assertTrue("signed with this device's key over GET /v1/me/export, empty body", verified)
+    assertEquals("exporting approves nothing: no fingerprint", 0, auth.fingerprints.size)
+    assertTrue("nothing goes to KIFF's export from the phone", transport.requests.none { it.url.endsWith("/v1/me/export") })
+  }
+
+  @Test fun aMembersTapCarriesNoKiffSignature() = runTest {
+    val m = model(""""members.manage"""")
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    assertNull(m.startDataExport())
+    assertNull(kiffSignature())
+  }
+
+  @Test fun anAdminWithNoDeviceKeySendsNoKiffSignature() = runTest {
+    val m = model(""""account.export"""", keyed = false)
+    transport.answer("POST $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    assertNull(m.startDataExport())
+    assertNull(kiffSignature())
+  }
 }

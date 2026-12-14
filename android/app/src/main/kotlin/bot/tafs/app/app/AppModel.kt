@@ -8141,10 +8141,17 @@ class AppModel(
     val mine = proof(account = false)
     val admin = _state.value.kiffAccount?.capabilities?.contains("account.export") == true
     val account = if (admin) proof(account = true) else null
+    // KIFF's whole-account part, for an admin only: this device's signature over KIFF's GET /v1/me/export, signed with the
+    // device key as every read proof is (exporting approves nothing, so no fingerprint), and passed on by tafs cloud as it came.
+    // Without it, tafs cloud doesn't ask KIFF for the account's part, and README.txt says it's exported on kiff.dev.
+    val tenant = kiffTenant
+    val kiffSignature = if (keyed && admin && tenant != null) runCatching {
+      cloud.doorSignature(tenant, "GET", cloud.kiffExportPath, ByteArray(0)) { built -> signer.signConfirmed(built()) }
+    }.getOrNull() else null
     // The account changed while the proofs were made: they never go out under the next account's session.
     if (generation != accountGeneration) return ErrorWords.CHANGED
     return try {
-      val started = cloud.startDataExport(mine, account)
+      val started = cloud.startDataExport(mine, account, kiffSignature)
       if (generation == accountGeneration) _dataExport.value = started
       null
     } catch (e: CancellationException) {

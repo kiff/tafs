@@ -1,1 +1,2 @@
 - Android: on Coach's approval, a tool KIFF doesn't know whose app marks it read-only now shows "It only reads" without a tap first. What it may do stays as drafted until you pick.
+- Android: an admin's Download my data now includes the account's record from KIFF, signed by this phone.
