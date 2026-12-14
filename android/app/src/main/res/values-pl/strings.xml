@@ -815,6 +815,7 @@
     <string name="chrome_look_help">Zrzut ekranu strony, na której pracuje taf, aby AI ją widziała, z ukrytymi polami poufnymi. KIFF go nie przechowuje. Zależy od zgody na AI Twojego konta.</string>
     <string name="chrome_look_title">AI widzi stronę</string>
     <string name="chrome_name_label">Nazwa</string>
+    <string name="chrome_name_yours">%1$s · Twój</string>
     <string name="chrome_none">Żaden Chrome nie jest powiązany.</string>
     <string name="chrome_not_loaded">Nie udało się odczytać Twoich Chrome: %1$s</string>
     <string name="chrome_offered_says">Podaje się za %1$s w systemie %2$s.</string>
@@ -847,12 +848,16 @@
     <string name="chrome_pictures_off">Obrazy stron: wyłączone</string>
     <string name="chrome_pictures_on">Obrazy stron: włączone</string>
     <string name="chrome_pictures_stop">Aby je zatrzymać, wycofaj zgodę w %1$s. To zatrzymuje też całe korzystanie z AI.</string>
+    <string name="chrome_pictures_title">Obrazy stron</string>
     <string name="chrome_pictures_turn_on">Aby je włączyć, przejdź do %1$s.</string>
     <string name="chrome_profile_note">tafs działa we własnym profilu Chrome. Loguj się tam tylko na strony, z których mają korzystać Twoje tafs.</string>
     <string name="chrome_record_admin_off">Administrator wyłączył obrazy kroków dla każdego Chrome na tym koncie.</string>
     <string name="chrome_record_help">Przechowywane 30 dni, tylko w Chrome, w którym włączyła je osoba, która go powiązała. Widzą je tylko ta osoba i administratorzy.</string>
     <string name="chrome_record_off_confirm">Wyłączyć obrazy kroków dla każdego Chrome? Zachowane zostaną usunięte.</string>
+    <string name="chrome_record_row_off">Obrazy kroków: wyłączone</string>
+    <string name="chrome_record_row_on">Obrazy kroków: włączone</string>
     <string name="chrome_record_title">Obrazy kroków</string>
+    <string name="chrome_record_turn_off">Wyłącz</string>
     <string name="chrome_refused">Inny Chrome użył tego kodu, więc nic nie zostało powiązane. Zacznij od nowa.</string>
     <string name="chrome_release_allow">Zezwól na to wypełnienie</string>
     <string name="chrome_release_never_leaves">Nigdy nie opuszcza Twojego Chrome. tafs go nie widzi.</string>

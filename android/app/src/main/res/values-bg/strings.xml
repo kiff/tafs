@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Екранна снимка на страницата, по която работи taf, за да я види ИИ, със скрити тайни полета. KIFF не я пази. Следва съгласието за ИИ на акаунта ви.</string>
     <string name="chrome_look_title">ИИ вижда страницата</string>
     <string name="chrome_name_label">Име</string>
+    <string name="chrome_name_yours">%1$s · вашият</string>
     <string name="chrome_none">Няма сдвоен Chrome.</string>
     <string name="chrome_not_loaded">Вашите Chrome не можаха да бъдат прочетени: %1$s</string>
     <string name="chrome_offered_says">Казва, че е %1$s на %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Изображения на страници: изключено</string>
     <string name="chrome_pictures_on">Изображения на страници: включено</string>
     <string name="chrome_pictures_stop">За да ги спрете, оттеглете съгласието си в %1$s. Това спира и всяко използване на ИИ.</string>
+    <string name="chrome_pictures_title">Изображения на страници</string>
     <string name="chrome_pictures_turn_on">За да ги включите, отидете в %1$s.</string>
     <string name="chrome_profile_note">tafs работи в собствен профил на Chrome. Влизайте там само в сайтовете, които искате вашите tafs да използват.</string>
     <string name="chrome_record_admin_off">Администратор изключи изображенията от стъпките за всеки Chrome в този акаунт.</string>
     <string name="chrome_record_help">Пазят се 30 дни, само в Chrome, в който ги е включил човекът, който го е сдвоил. Виждат ги само този човек и администраторите.</string>
     <string name="chrome_record_off_confirm">Да се изключат ли изображенията от стъпките за всеки Chrome? Запазените се изтриват.</string>
+    <string name="chrome_record_row_off">Изображения от стъпките: изключено</string>
+    <string name="chrome_record_row_on">Изображения от стъпките: включено</string>
     <string name="chrome_record_title">Изображения от стъпките</string>
+    <string name="chrome_record_turn_off">Изключване</string>
     <string name="chrome_refused">Друг Chrome използва този код, така че нищо не беше сдвоено. Започнете отново.</string>
     <string name="chrome_release_allow">Разрешаване на попълването</string>
     <string name="chrome_release_never_leaves">Никога не напуска вашия Chrome. tafs не го вижда.</string>

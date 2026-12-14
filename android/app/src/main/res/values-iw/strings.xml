@@ -782,6 +782,7 @@
     <string name="chrome_look_help">צילום מסך של הדף ש-taf עובד עליו, כדי שה-AI יראה אותו, כשהשדות הסודיים מוסתרים. KIFF לא שומר אותו. זה פועל לפי הסכמת ה-AI של החשבון.</string>
     <string name="chrome_look_title">ה-AI רואה את הדף</string>
     <string name="chrome_name_label">שם</string>
+    <string name="chrome_name_yours">%1$s · שלך</string>
     <string name="chrome_none">אין Chrome מוצמד.</string>
     <string name="chrome_not_loaded">לא ניתן היה לקרוא את ה-Chrome שלך: %1$s</string>
     <string name="chrome_offered_says">הוא מציג את עצמו כ-%1$s ב-%2$s.</string>
@@ -814,12 +815,16 @@
     <string name="chrome_pictures_off">תמונות של דפים: כבוי</string>
     <string name="chrome_pictures_on">תמונות של דפים: מופעל</string>
     <string name="chrome_pictures_stop">כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$s. זה עוצר גם כל שימוש ב-AI.</string>
+    <string name="chrome_pictures_title">תמונות של דפים</string>
     <string name="chrome_pictures_turn_on">כדי להפעיל אותן, יש לעבור אל %1$s.</string>
     <string name="chrome_profile_note">tafs פועל בפרופיל Chrome משלו. היכנס שם רק לאתרים שאתה רוצה שה-taf שלך ישתמשו בהם.</string>
     <string name="chrome_record_admin_off">תמונות של צעדים כובו בכל Chrome בחשבון הזה על ידי מנהל מערכת.</string>
     <string name="chrome_record_help">נשמרות 30 יום, רק ב-Chrome שבו מי שצימד אותו הפעיל אותן. גלויות רק למי שצימד ולמנהלי המערכת.</string>
     <string name="chrome_record_off_confirm">לכבות תמונות של צעדים בכל Chrome? התמונות השמורות יימחקו.</string>
+    <string name="chrome_record_row_off">תמונות של צעדים: כבוי</string>
+    <string name="chrome_record_row_on">תמונות של צעדים: מופעל</string>
     <string name="chrome_record_title">תמונות של צעדים</string>
+    <string name="chrome_record_turn_off">כיבוי</string>
     <string name="chrome_refused">Chrome אחר השתמש בקוד הזה, ולכן שום דבר לא הוצמד. יש להתחיל מחדש.</string>
     <string name="chrome_release_allow">לאשר את המילוי הזה</string>
     <string name="chrome_release_never_leaves">הם אף פעם לא יוצאים מה-Chrome שלך. tafs לא רואה אותם.</string>

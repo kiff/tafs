@@ -749,6 +749,7 @@
     <string name="chrome_look_help">taf-yň işleýän sahypasynyň emeli aňyň görmegi üçin ekran suraty; gizlin meýdançalar gizlenýär. KIFF ony saklamaýar. Hasabyňyzyň emeli aň razylygyna eýerýär.</string>
     <string name="chrome_look_title">Emeli aň sahypany görýär</string>
     <string name="chrome_name_label">At</string>
+    <string name="chrome_name_yours">%1$s · siziňki</string>
     <string name="chrome_none">Hiç bir Chrome goşalanmandyr.</string>
     <string name="chrome_not_loaded">Chrome-laryňyz okalyp bilinmedi: %1$s</string>
     <string name="chrome_offered_says">Ol %2$s-däki %1$s diýýär.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Sahypalaryň suratlary: ýapyk</string>
     <string name="chrome_pictures_on">Sahypalaryň suratlary: açyk</string>
     <string name="chrome_pictures_stop">Olary saklamak üçin %1$s bölüminde razylygyňyzy yzyna alyň. Bu emeli aňyň ähli ulanylyşyny hem saklaýar.</string>
+    <string name="chrome_pictures_title">Sahypalaryň suratlary</string>
     <string name="chrome_pictures_turn_on">Olary açmak üçin %1$s bölümine geçiň.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň.</string>
     <string name="chrome_record_admin_off">Administrator bu hasapdaky her Chrome üçin ädim suratlaryny öçürdi.</string>
     <string name="chrome_record_help">30 gün saklanýar, diňe ony goşalan adamyň açan Chrome-ynda. Diňe şol adam we adminler görýär.</string>
     <string name="chrome_record_off_confirm">Ädim suratlary her Chrome üçin öçürilsinmi? Saklananlar pozulýar.</string>
+    <string name="chrome_record_row_off">Ädim suratlary: ýapyk</string>
+    <string name="chrome_record_row_on">Ädim suratlary: açyk</string>
     <string name="chrome_record_title">Ädim suratlary</string>
+    <string name="chrome_record_turn_off">Öçüriň</string>
     <string name="chrome_refused">Bu kody başga Chrome ulandy, şonuň üçin hiç zat goşalanmady. Täzeden başlaň.</string>
     <string name="chrome_release_allow">Bu doldurmaga rugsat beriň</string>
     <string name="chrome_release_never_leaves">Ol hiç haçan Chrome-yňyzdan çykmaýar. tafs ony görmeýär.</string>

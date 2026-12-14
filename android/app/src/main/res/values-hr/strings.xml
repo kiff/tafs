@@ -782,6 +782,7 @@
     <string name="chrome_look_help">Snimka zaslona stranice na kojoj taf radi, kako bi je umjetna inteligencija vidjela, sa skrivenim tajnim poljima. KIFF je ne čuva. Slijedi privolu za umjetnu inteligenciju vašeg računa.</string>
     <string name="chrome_look_title">Umjetna inteligencija vidi stranicu</string>
     <string name="chrome_name_label">Naziv</string>
+    <string name="chrome_name_yours">%1$s · vaš</string>
     <string name="chrome_none">Nijedan Chrome nije uparen.</string>
     <string name="chrome_not_loaded">Vaše Chromeove nije bilo moguće pročitati: %1$s</string>
     <string name="chrome_offered_says">Kaže da je %1$s na sustavu %2$s.</string>
@@ -814,12 +815,16 @@
     <string name="chrome_pictures_off">Slike stranica: isključeno</string>
     <string name="chrome_pictures_on">Slike stranica: uključeno</string>
     <string name="chrome_pictures_stop">Da biste ih zaustavili, povucite privolu u %1$s. Time se zaustavlja i svaka upotreba UI-ja.</string>
+    <string name="chrome_pictures_title">Slike stranica</string>
     <string name="chrome_pictures_turn_on">Da biste ih uključili, idite na %1$s.</string>
     <string name="chrome_profile_note">tafs radi u vlastitom Chromeovu profilu. Prijavite se u njemu samo na stranice koje želite da vaši tafovi koriste.</string>
     <string name="chrome_record_admin_off">Administrator je isključio slike koraka za svaki Chrome na ovom računu.</string>
     <string name="chrome_record_help">Čuvaju se 30 dana, samo u Chromeu u kojem ih je uključila osoba koja ga je uparila. Vide ih samo ta osoba i administratori.</string>
     <string name="chrome_record_off_confirm">Isključiti slike koraka za svaki Chrome? Sačuvane se brišu.</string>
+    <string name="chrome_record_row_off">Slike koraka: isključeno</string>
+    <string name="chrome_record_row_on">Slike koraka: uključeno</string>
     <string name="chrome_record_title">Slike koraka</string>
+    <string name="chrome_record_turn_off">Isključite</string>
     <string name="chrome_refused">Taj je kôd upotrijebio drugi Chrome pa ništa nije upareno. Počnite ispočetka.</string>
     <string name="chrome_release_allow">Dopusti ovo ispunjavanje</string>
     <string name="chrome_release_never_leaves">Nikad ne napušta vaš Chrome. tafs to ne vidi.</string>

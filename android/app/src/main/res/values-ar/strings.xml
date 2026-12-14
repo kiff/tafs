@@ -881,6 +881,7 @@
     <string name="chrome_look_help">لقطة شاشة للصفحة التي يعمل عليها taf، ليراها الذكاء الاصطناعي، مع إخفاء الحقول السرية. لا يحتفظ بها KIFF. تتبع موافقة حسابك على الذكاء الاصطناعي.</string>
     <string name="chrome_look_title">الذكاء الاصطناعي يرى الصفحة</string>
     <string name="chrome_name_label">الاسم</string>
+    <string name="chrome_name_yours">%1$s · خاص بك</string>
     <string name="chrome_none">لا يوجد Chrome مقترن.</string>
     <string name="chrome_not_loaded">تعذّرت قراءة متصفحات Chrome لديك: %1$s</string>
     <string name="chrome_offered_says">يقول إنه %1$s على %2$s.</string>
@@ -913,12 +914,16 @@
     <string name="chrome_pictures_off">صور الصفحات: متوقفة</string>
     <string name="chrome_pictures_on">صور الصفحات: مفعّلة</string>
     <string name="chrome_pictures_stop">لإيقافها، اسحب موافقتك في %1$s. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي.</string>
+    <string name="chrome_pictures_title">صور الصفحات</string>
     <string name="chrome_pictures_turn_on">لتفعيلها، انتقل إلى %1$s.</string>
     <string name="chrome_profile_note">يعمل tafs في ملف Chrome خاص به. سجّل الدخول هناك فقط إلى المواقع التي تريد أن تستخدمها tafs لديك.</string>
     <string name="chrome_record_admin_off">أوقف أحد المسؤولين صور الخطوات لكل Chrome في هذا الحساب.</string>
     <string name="chrome_record_help">تُحفظ 30 يومًا، فقط في Chrome فعّلها فيه الشخص الذي أقرنه. لا يراها إلا ذلك الشخص والمسؤولون.</string>
     <string name="chrome_record_off_confirm">إيقاف صور الخطوات لكل Chrome؟ تُحذف الصور المحفوظة.</string>
+    <string name="chrome_record_row_off">صور الخطوات: متوقفة</string>
+    <string name="chrome_record_row_on">صور الخطوات: مفعّلة</string>
     <string name="chrome_record_title">صور الخطوات</string>
+    <string name="chrome_record_turn_off">إيقاف</string>
     <string name="chrome_refused">استخدم Chrome آخر هذا الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
     <string name="chrome_release_allow">السماح بهذا الملء</string>
     <string name="chrome_release_never_leaves">لا تغادر Chrome الخاص بك أبدًا. لا يراها tafs.</string>

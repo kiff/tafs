@@ -782,6 +782,7 @@
     <string name="chrome_look_help">O captură de ecran a paginii pe care lucrează un taf, pentru ca IA să o vadă, cu câmpurile secrete ascunse. KIFF nu o păstrează. Urmează consimțământul pentru IA al contului dvs.</string>
     <string name="chrome_look_title">IA vede pagina</string>
     <string name="chrome_name_label">Nume</string>
+    <string name="chrome_name_yours">%1$s · al dumneavoastră</string>
     <string name="chrome_none">Niciun Chrome nu este asociat.</string>
     <string name="chrome_not_loaded">Browserele Chrome nu au putut fi citite: %1$s</string>
     <string name="chrome_offered_says">Spune că este %1$s pe %2$s.</string>
@@ -814,12 +815,16 @@
     <string name="chrome_pictures_off">Imagini ale paginilor: dezactivate</string>
     <string name="chrome_pictures_on">Imagini ale paginilor: activate</string>
     <string name="chrome_pictures_stop">Ca să le opriți, retrageți-vă acordul în %1$s. Asta oprește și orice utilizare a IA.</string>
+    <string name="chrome_pictures_title">Imagini ale paginilor</string>
     <string name="chrome_pictures_turn_on">Ca să le activați, accesați %1$s.</string>
     <string name="chrome_profile_note">tafs lucrează în propriul profil Chrome. Conectați-vă acolo doar la site-urile pe care vreți să le folosească tafurile.</string>
     <string name="chrome_record_admin_off">Un administrator a dezactivat imaginile pașilor pentru fiecare Chrome din acest cont.</string>
     <string name="chrome_record_help">Păstrate 30 de zile, doar într-un Chrome în care persoana care l-a asociat le-a activat. Le văd doar acea persoană și administratorii.</string>
     <string name="chrome_record_off_confirm">Dezactivați imaginile pașilor pentru fiecare Chrome? Cele păstrate se șterg.</string>
+    <string name="chrome_record_row_off">Imagini ale pașilor: dezactivate</string>
+    <string name="chrome_record_row_on">Imagini ale pașilor: activate</string>
     <string name="chrome_record_title">Imagini ale pașilor</string>
+    <string name="chrome_record_turn_off">Dezactivați</string>
     <string name="chrome_refused">Un alt Chrome a folosit acest cod, așa că nu s-a asociat nimic. Începeți din nou.</string>
     <string name="chrome_release_allow">Permite această completare</string>
     <string name="chrome_release_never_leaves">Nu părăsește niciodată Chrome-ul tău. tafs nu o vede.</string>

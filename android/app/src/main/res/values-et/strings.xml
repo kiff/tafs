@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Ekraanipilt lehest, millel taf töötab, et tehisintellekt seda näeks, salajased väljad peidetud. KIFF seda ei hoia. See järgib sinu konto tehisintellekti nõusolekut.</string>
     <string name="chrome_look_title">Tehisintellekt näeb lehte</string>
     <string name="chrome_name_label">Nimi</string>
+    <string name="chrome_name_yours">%1$s · sinu oma</string>
     <string name="chrome_none">Ühtegi Chrome\'i pole seotud.</string>
     <string name="chrome_not_loaded">Sinu Chrome\'e ei õnnestunud lugeda: %1$s</string>
     <string name="chrome_offered_says">See ütleb, et on %1$s süsteemis %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Lehtede pildid: väljas</string>
     <string name="chrome_pictures_on">Lehtede pildid: sees</string>
     <string name="chrome_pictures_stop">Nende peatamiseks võtke oma nõusolek tagasi: %1$s. See peatab ka kogu tehisintellekti kasutamise.</string>
+    <string name="chrome_pictures_title">Lehtede pildid</string>
     <string name="chrome_pictures_turn_on">Nende sisselülitamiseks avage %1$s.</string>
     <string name="chrome_profile_note">tafs töötab oma Chrome\'i profiilis. Logi seal sisse ainult saitidele, mida tahad, et su tafid kasutaksid.</string>
     <string name="chrome_record_admin_off">Administraator lülitas sammude pildid selle konto kõigi Chrome\'ide jaoks välja.</string>
     <string name="chrome_record_help">Hoitakse 30 päeva, ainult Chrome\'is, kus need lülitas sisse inimene, kes selle sidus. Näevad ainult see inimene ja administraatorid.</string>
     <string name="chrome_record_off_confirm">Kas lülitada sammude pildid iga Chrome\'i jaoks välja? Hoitud pildid kustutatakse.</string>
+    <string name="chrome_record_row_off">Sammude pildid: väljas</string>
+    <string name="chrome_record_row_on">Sammude pildid: sees</string>
     <string name="chrome_record_title">Sammude pildid</string>
+    <string name="chrome_record_turn_off">Lülita välja</string>
     <string name="chrome_refused">Seda koodi kasutas teine Chrome, seega midagi ei seotud. Alusta uuesti.</string>
     <string name="chrome_release_allow">Luba see täitmine</string>
     <string name="chrome_release_never_leaves">See ei lahku kunagi sinu Chrome\'ist. tafs ei näe seda.</string>

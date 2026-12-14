@@ -782,6 +782,7 @@
     <string name="chrome_look_help">Snimak ekrana stranice na kojoj taf radi, da bi ga veštačka inteligencija videla, sa skrivenim tajnim poljima. KIFF ga ne čuva. Prati saglasnost za veštačku inteligenciju vašeg naloga.</string>
     <string name="chrome_look_title">Veštačka inteligencija vidi stranicu</string>
     <string name="chrome_name_label">Ime</string>
+    <string name="chrome_name_yours">%1$s · vaš</string>
     <string name="chrome_none">Nijedan Chrome nije uparen.</string>
     <string name="chrome_not_loaded">Vaši Chrome-ovi nisu mogli da se pročitaju: %1$s</string>
     <string name="chrome_offered_says">Navodi da je %1$s na sistemu %2$s.</string>
@@ -814,12 +815,16 @@
     <string name="chrome_pictures_off">Slike stranica: isključeno</string>
     <string name="chrome_pictures_on">Slike stranica: uključeno</string>
     <string name="chrome_pictures_stop">Da biste ih zaustavili, povucite saglasnost u %1$s. Time se zaustavlja i svaka upotreba VI.</string>
+    <string name="chrome_pictures_title">Slike stranica</string>
     <string name="chrome_pictures_turn_on">Da biste ih uključili, idite na %1$s.</string>
     <string name="chrome_profile_note">tafs radi u svom Chrome profilu. Prijavite se tamo samo na sajtove koje želite da koristi vaš tafs.</string>
     <string name="chrome_record_admin_off">Administrator je isključio slike koraka za svaki Chrome na ovom nalogu.</string>
     <string name="chrome_record_help">Čuvaju se 30 dana, samo u Chrome-u u kom ih je uključila osoba koja ga je uparila. Vide ih samo ta osoba i administratori.</string>
     <string name="chrome_record_off_confirm">Isključiti slike koraka za svaki Chrome? Sačuvane se brišu.</string>
+    <string name="chrome_record_row_off">Slike koraka: isključeno</string>
+    <string name="chrome_record_row_on">Slike koraka: uključeno</string>
     <string name="chrome_record_title">Slike koraka</string>
+    <string name="chrome_record_turn_off">Isključite</string>
     <string name="chrome_refused">Drugi Chrome je upotrebio ovaj kôd, pa ništa nije upareno. Počnite ponovo.</string>
     <string name="chrome_release_allow">Dozvoli ovo popunjavanje</string>
     <string name="chrome_release_never_leaves">Nikad ne napušta vaš Chrome. tafs je ne vidi.</string>

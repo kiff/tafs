@@ -749,6 +749,7 @@
     <string name="chrome_look_help">taf-ın işlədiyi səhifənin süni intellektin görməsi üçün ekran görüntüsü; gizli sahələr gizlədilir. KIFF onu saxlamır. Hesabınızın süni intellekt razılığına əsaslanır.</string>
     <string name="chrome_look_title">Süni intellekt səhifəni görür</string>
     <string name="chrome_name_label">Ad</string>
+    <string name="chrome_name_yours">%1$s · sizinki</string>
     <string name="chrome_none">Heç bir Chrome cütləşməyib.</string>
     <string name="chrome_not_loaded">Chrome-larınız oxuna bilmədi: %1$s</string>
     <string name="chrome_offered_says">O, %2$s sistemində %1$s olduğunu bildirir.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Səhifə şəkilləri: bağlı</string>
     <string name="chrome_pictures_on">Səhifə şəkilləri: açıq</string>
     <string name="chrome_pictures_stop">Onları dayandırmaq üçün %1$s bölməsində razılığınızı geri götürün. Bu, süni intellektin bütün istifadəsini də dayandırır.</string>
+    <string name="chrome_pictures_title">Səhifə şəkilləri</string>
     <string name="chrome_pictures_turn_on">Onları açmaq üçün %1$s bölməsinə keçin.</string>
     <string name="chrome_profile_note">tafs öz Chrome profilində işləyir. Orada yalnız tafs-ınızın istifadə etməsini istədiyiniz saytlara daxil olun.</string>
     <string name="chrome_record_admin_off">Admin bu hesabdakı hər Chrome üçün addım şəkillərini söndürüb.</string>
     <string name="chrome_record_help">30 gün saxlanılır, yalnız onu cütləşdirən şəxsin aktiv etdiyi Chrome-da. Yalnız həmin şəxs və administratorlar görür.</string>
     <string name="chrome_record_off_confirm">Addım şəkilləri hər Chrome üçün söndürülsün? Saxlanılanlar silinir.</string>
+    <string name="chrome_record_row_off">Addım şəkilləri: bağlı</string>
+    <string name="chrome_record_row_on">Addım şəkilləri: açıq</string>
     <string name="chrome_record_title">Addım şəkilləri</string>
+    <string name="chrome_record_turn_off">Söndürün</string>
     <string name="chrome_refused">Başqa bir Chrome bu kodu istifadə etdi, ona görə heç nə cütləşmədi. Yenidən başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya icazə ver</string>
     <string name="chrome_release_never_leaves">O, heç vaxt Chrome-unuzdan çıxmır. tafs onu görmür.</string>

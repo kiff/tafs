@@ -1409,6 +1409,8 @@ enum Words {
         static var lookTitle: String { Words.line("chrome.look_title") }
         /// Name
         static var nameLabel: String { Words.line("chrome.name_label") }
+        /// {name} · yours
+        static func nameYours(name: String) -> String { Words.line("chrome.name_yours", name) }
         /// No Chrome is paired.
         static var none: String { Words.line("chrome.none") }
         /// Your Chromes couldn't be read: {why}
@@ -1473,6 +1475,8 @@ enum Words {
         static var picturesOn: String { Words.line("chrome.pictures_on") }
         /// To stop them, withdraw your yes in {place}. That stops all AI use too.
         static func picturesStop(place: String) -> String { Words.line("chrome.pictures_stop", place) }
+        /// Pictures of pages
+        static var picturesTitle: String { Words.line("chrome.pictures_title") }
         /// To turn them on, go to {place}.
         static func picturesTurnOn(place: String) -> String { Words.line("chrome.pictures_turn_on", place) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
@@ -1483,8 +1487,14 @@ enum Words {
         static var recordHelp: String { Words.line("chrome.record_help") }
         /// Turn off step pictures for every Chrome? The ones kept are deleted.
         static var recordOffConfirm: String { Words.line("chrome.record_off_confirm") }
+        /// Step pictures: off
+        static var recordRowOff: String { Words.line("chrome.record_row_off") }
+        /// Step pictures: on
+        static var recordRowOn: String { Words.line("chrome.record_row_on") }
         /// Step pictures
         static var recordTitle: String { Words.line("chrome.record_title") }
+        /// Turn off
+        static var recordTurnOff: String { Words.line("chrome.record_turn_off") }
         /// Another Chrome used this code, so nothing was paired. Start again.
         static var refused: String { Words.line("chrome.refused") }
         /// Allow this fill

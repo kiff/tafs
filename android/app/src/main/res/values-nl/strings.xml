@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Een screenshot van de pagina waarop een taf werkt, zodat de AI hem ziet, met geheime velden verborgen. KIFF bewaart het niet. Het volgt de AI-toestemming van je account.</string>
     <string name="chrome_look_title">De AI ziet de pagina</string>
     <string name="chrome_name_label">Naam</string>
+    <string name="chrome_name_yours">%1$s · van jou</string>
     <string name="chrome_none">Er is geen Chrome gekoppeld.</string>
     <string name="chrome_not_loaded">Je Chromes konden niet worden gelezen: %1$s</string>
     <string name="chrome_offered_says">Hij zegt %1$s op %2$s te zijn.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Afbeeldingen van pagina\'s: uit</string>
     <string name="chrome_pictures_on">Afbeeldingen van pagina\'s: aan</string>
     <string name="chrome_pictures_stop">Om ze te stoppen, trek je je toestemming in via %1$s. Dan stopt ook alle gebruik van de AI.</string>
+    <string name="chrome_pictures_title">Afbeeldingen van pagina\'s</string>
     <string name="chrome_pictures_turn_on">Om ze aan te zetten, ga je naar %1$s.</string>
     <string name="chrome_profile_note">tafs werkt in een eigen Chrome-profiel. Log daar alleen in bij de sites die je tafs mogen gebruiken.</string>
     <string name="chrome_record_admin_off">Een beheerder heeft afbeeldingen van stappen uitgezet voor elke Chrome in dit account.</string>
     <string name="chrome_record_help">30 dagen bewaard, alleen in een Chrome waar de persoon die hem koppelde ze aanzette. Alleen te zien voor die persoon en beheerders.</string>
     <string name="chrome_record_off_confirm">Afbeeldingen van stappen uitzetten voor elke Chrome? De bewaarde worden verwijderd.</string>
+    <string name="chrome_record_row_off">Afbeeldingen van stappen: uit</string>
+    <string name="chrome_record_row_on">Afbeeldingen van stappen: aan</string>
     <string name="chrome_record_title">Afbeeldingen van stappen</string>
+    <string name="chrome_record_turn_off">Uitzetten</string>
     <string name="chrome_refused">Een andere Chrome gebruikte deze code, dus er is niets gekoppeld. Begin opnieuw.</string>
     <string name="chrome_release_allow">Deze invulling toestaan</string>
     <string name="chrome_release_never_leaves">Het verlaat je Chrome nooit. tafs ziet het niet.</string>

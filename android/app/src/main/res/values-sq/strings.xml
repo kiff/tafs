@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Një pamje ekrani e faqes ku punon një taf, që ta shohë IA, me fushat sekrete të fshehura. KIFF nuk e ruan. Ndjek pëlqimin për IA të llogarisë suaj.</string>
     <string name="chrome_look_title">IA e sheh faqen</string>
     <string name="chrome_name_label">Emri</string>
+    <string name="chrome_name_yours">%1$s · i juaji</string>
     <string name="chrome_none">Asnjë Chrome nuk është çiftuar.</string>
     <string name="chrome_not_loaded">Chrome-t tuaja nuk u lexuan dot: %1$s</string>
     <string name="chrome_offered_says">Thotë se është %1$s në %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Pamjet e faqeve: joaktive</string>
     <string name="chrome_pictures_on">Pamjet e faqeve: aktive</string>
     <string name="chrome_pictures_stop">Për t\'i ndalur, tërhiqni pëlqimin tuaj te %1$s. Kjo ndal edhe çdo përdorim të IA-së.</string>
+    <string name="chrome_pictures_title">Pamjet e faqeve</string>
     <string name="chrome_pictures_turn_on">Për t\'i aktivizuar, shkoni te %1$s.</string>
     <string name="chrome_profile_note">tafs punon në profilin e vet të Chrome. Hyni aty vetëm në sajtet që doni t\'i përdorë tafs-i juaj.</string>
     <string name="chrome_record_admin_off">Një administrator çaktivizoi imazhet e hapave për çdo Chrome në këtë llogari.</string>
     <string name="chrome_record_help">Ruhen 30 ditë, vetëm në një Chrome ku i aktivizoi personi që e çiftoi. I shohin vetëm ai person dhe administratorët.</string>
     <string name="chrome_record_off_confirm">Të çaktivizohen imazhet e hapave për çdo Chrome? Ato të ruajtura fshihen.</string>
+    <string name="chrome_record_row_off">Imazhet e hapave: joaktive</string>
+    <string name="chrome_record_row_on">Imazhet e hapave: aktive</string>
     <string name="chrome_record_title">Imazhet e hapave</string>
+    <string name="chrome_record_turn_off">Çaktivizoni</string>
     <string name="chrome_refused">Një Chrome tjetër e përdori këtë kod, ndaj asgjë nuk u çiftua. Filloni sërish.</string>
     <string name="chrome_release_allow">Lejo këtë plotësim</string>
     <string name="chrome_release_never_leaves">Nuk largohet kurrë nga Chrome-i juaj. tafs nuk e sheh.</string>

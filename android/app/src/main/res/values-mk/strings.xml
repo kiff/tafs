@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Слика од екранот на страницата на која работи taf, за да ја види ВИ, со скриени тајни полиња. KIFF не ја чува. Ја следи согласноста за ВИ на твојата сметка.</string>
     <string name="chrome_look_title">ВИ ја гледа страницата</string>
     <string name="chrome_name_label">Име</string>
+    <string name="chrome_name_yours">%1$s · твој</string>
     <string name="chrome_none">Нема спарен Chrome.</string>
     <string name="chrome_not_loaded">Твоите Chrome прелистувачи не можеа да се прочитаат: %1$s</string>
     <string name="chrome_offered_says">Вели дека е %1$s на %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Слики од страници: исклучено</string>
     <string name="chrome_pictures_on">Слики од страници: вклучено</string>
     <string name="chrome_pictures_stop">За да ги запрете, повлечете ја согласноста во %1$s. Со тоа запира и секоја употреба на ВИ.</string>
+    <string name="chrome_pictures_title">Слики од страници</string>
     <string name="chrome_pictures_turn_on">За да ги вклучите, одете во %1$s.</string>
     <string name="chrome_profile_note">tafs работи во свој профил на Chrome. Најави се таму само на сајтовите што сакаш да ги користат твоите tafови.</string>
     <string name="chrome_record_admin_off">Администратор ги исклучи сликите од чекорите за секој Chrome на оваа сметка.</string>
     <string name="chrome_record_help">Се чуваат 30 дена, само во Chrome во кој ги вклучило лицето што го спарило. Ги гледаат само тоа лице и администраторите.</string>
     <string name="chrome_record_off_confirm">Да се исклучат сликите од чекорите за секој Chrome? Зачуваните се бришат.</string>
+    <string name="chrome_record_row_off">Слики од чекорите: исклучено</string>
+    <string name="chrome_record_row_on">Слики од чекорите: вклучено</string>
     <string name="chrome_record_title">Слики од чекорите</string>
+    <string name="chrome_record_turn_off">Исклучи</string>
     <string name="chrome_refused">Друг Chrome го искористи овој код, па ништо не е спарено. Почни одново.</string>
     <string name="chrome_release_allow">Дозволи го ова пополнување</string>
     <string name="chrome_release_never_leaves">Никогаш не го напушта вашиот Chrome. tafs не ја гледа.</string>

@@ -716,6 +716,7 @@
     <string name="chrome_look_help">រូបថតអេក្រង់នៃទំព័រដែល taf កំពុងធ្វើការ ដើម្បីឱ្យ AI មើលឃើញ ដោយលាក់វាលសម្ងាត់។ KIFF មិនរក្សាទុកវាទេ។ វាធ្វើតាមការយល់ព្រម AI របស់គណនីអ្នក។</string>
     <string name="chrome_look_title">AI មើលឃើញទំព័រ</string>
     <string name="chrome_name_label">ឈ្មោះ</string>
+    <string name="chrome_name_yours">%1$s · របស់អ្នក</string>
     <string name="chrome_none">គ្មាន Chrome ណាត្រូវបានផ្គូផ្គងទេ។</string>
     <string name="chrome_not_loaded">មិនអាចអាន Chrome របស់អ្នកបានទេ៖ %1$s</string>
     <string name="chrome_offered_says">វានិយាយថាវាជា %1$s នៅលើ %2$s។</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">រូបភាពទំព័រ៖ បិទ</string>
     <string name="chrome_pictures_on">រូបភាពទំព័រ៖ បើក</string>
     <string name="chrome_pictures_stop">ដើម្បីបញ្ឈប់វា សូមដកការយល់ព្រមរបស់អ្នកនៅក្នុង %1$s។ វាក៏បញ្ឈប់ការប្រើប្រាស់ AI ទាំងអស់ផងដែរ។</string>
+    <string name="chrome_pictures_title">រូបភាពទំព័រ</string>
     <string name="chrome_pictures_turn_on">ដើម្បីបើកវា សូមចូលទៅ %1$s។</string>
     <string name="chrome_profile_note">tafs ធ្វើការនៅក្នុងប្រូហ្វាល Chrome ផ្ទាល់ខ្លួនរបស់វា។ ចូលនៅទីនោះតែទៅគេហទំព័រដែលអ្នកចង់ឱ្យ taf របស់អ្នកប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_record_admin_off">អ្នកគ្រប់គ្រងប្រព័ន្ធបានបិទរូបភាពជំហានសម្រាប់ Chrome ទាំងអស់ក្នុងគណនីនេះ។</string>
     <string name="chrome_record_help">រក្សាទុក 30 ថ្ងៃ តែក្នុង Chrome ដែលអ្នកផ្គូផ្គងវាបានបើកវាប៉ុណ្ណោះ។ មើលឃើញតែដោយអ្នកនោះ និងអ្នកគ្រប់គ្រងប្រព័ន្ធប៉ុណ្ណោះ។</string>
     <string name="chrome_record_off_confirm">បិទរូបភាពជំហានសម្រាប់ Chrome ទាំងអស់? រូបភាពដែលបានរក្សាទុកនឹងត្រូវលុប។</string>
+    <string name="chrome_record_row_off">រូបភាពជំហាន៖ បិទ</string>
+    <string name="chrome_record_row_on">រូបភាពជំហាន៖ បើក</string>
     <string name="chrome_record_title">រូបភាពជំហាន</string>
+    <string name="chrome_record_turn_off">បិទ</string>
     <string name="chrome_refused">Chrome ផ្សេងបានប្រើលេខកូដនេះ ដូច្នេះគ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ សូមចាប់ផ្តើមឡើងវិញ។</string>
     <string name="chrome_release_allow">អនុញ្ញាតការបំពេញនេះ</string>
     <string name="chrome_release_never_leaves">វាមិនដែលចេញពី Chrome របស់អ្នកទេ។ tafs មើលមិនឃើញវាទេ។</string>

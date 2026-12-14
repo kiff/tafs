@@ -716,6 +716,7 @@
     <string name="chrome_look_help">ภาพหน้าจอของหน้าที่ taf ทำงานอยู่ เพื่อให้ AI เห็น โดยซ่อนช่องที่เป็นความลับ KIFF ไม่เก็บภาพนี้ เป็นไปตามความยินยอมด้าน AI ของบัญชีคุณ</string>
     <string name="chrome_look_title">AI เห็นหน้าเว็บ</string>
     <string name="chrome_name_label">ชื่อ</string>
+    <string name="chrome_name_yours">%1$s · ของคุณ</string>
     <string name="chrome_none">ยังไม่มี Chrome ที่จับคู่</string>
     <string name="chrome_not_loaded">อ่าน Chrome ของคุณไม่ได้: %1$s</string>
     <string name="chrome_offered_says">มันบอกว่าเป็น %1$s บน %2$s</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">ภาพหน้าเว็บ: ปิด</string>
     <string name="chrome_pictures_on">ภาพหน้าเว็บ: เปิด</string>
     <string name="chrome_pictures_stop">หากต้องการหยุด ให้ถอนความยินยอมของคุณใน %1$s ซึ่งจะหยุดการใช้ AI ทั้งหมดด้วย</string>
+    <string name="chrome_pictures_title">ภาพหน้าเว็บ</string>
     <string name="chrome_pictures_turn_on">หากต้องการเปิด ให้ไปที่ %1$s</string>
     <string name="chrome_profile_note">tafs ทำงานในโปรไฟล์ Chrome ของมันเอง เข้าสู่ระบบที่นั่นเฉพาะเว็บไซต์ที่คุณต้องการให้ taf ใช้</string>
     <string name="chrome_record_admin_off">ผู้ดูแลระบบปิดภาพของขั้นตอนสำหรับทุก Chrome ในบัญชีนี้แล้ว</string>
     <string name="chrome_record_help">เก็บไว้ 30 วัน เฉพาะใน Chrome ที่ผู้จับคู่เปิดใช้ไว้ มีเพียงผู้นั้นและผู้ดูแลระบบที่เห็นได้</string>
     <string name="chrome_record_off_confirm">ปิดภาพของขั้นตอนสำหรับทุก Chrome หรือไม่ ภาพที่เก็บไว้จะถูกลบ</string>
+    <string name="chrome_record_row_off">ภาพของขั้นตอน: ปิด</string>
+    <string name="chrome_record_row_on">ภาพของขั้นตอน: เปิด</string>
     <string name="chrome_record_title">ภาพของขั้นตอน</string>
+    <string name="chrome_record_turn_off">ปิด</string>
     <string name="chrome_refused">มี Chrome อื่นใช้รหัสนี้แล้ว จึงยังไม่ได้จับคู่อะไร เริ่มใหม่อีกครั้ง</string>
     <string name="chrome_release_allow">อนุญาตการกรอกนี้</string>
     <string name="chrome_release_never_leaves">ข้อมูลนี้ไม่เคยออกจาก Chrome ของคุณ tafs มองไม่เห็น</string>

@@ -749,6 +749,7 @@
     <string name="chrome_look_help">उस पेज का स्क्रीनशॉट जिस पर taf काम करता है, AI के देखने के लिए, गुप्त फ़ील्ड छिपे हुए। KIFF इसे नहीं रखता। यह आपके खाते की AI सहमति के हिसाब से चलता है।</string>
     <string name="chrome_look_title">AI पेज देखता है</string>
     <string name="chrome_name_label">नाम</string>
+    <string name="chrome_name_yours">%1$s · आपका</string>
     <string name="chrome_none">कोई Chrome नहीं जुड़ा है।</string>
     <string name="chrome_not_loaded">आपके Chrome पढ़े नहीं जा सके: %1$s</string>
     <string name="chrome_offered_says">यह कहता है कि यह %2$s पर %1$s है।</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">पेजों की तस्वीरें: बंद</string>
     <string name="chrome_pictures_on">पेजों की तस्वीरें: चालू</string>
     <string name="chrome_pictures_stop">इन्हें रोकने के लिए %1$s में अपनी सहमति वापस लें। इससे AI का सारा उपयोग भी रुक जाता है।</string>
+    <string name="chrome_pictures_title">पेजों की तस्वीरें</string>
     <string name="chrome_pictures_turn_on">इन्हें चालू करने के लिए %1$s पर जाएँ।</string>
     <string name="chrome_profile_note">tafs अपनी ही Chrome प्रोफ़ाइल में काम करता है। वहाँ केवल उन्हीं साइटों में साइन इन करें जिन्हें आप अपने taf से उपयोग करवाना चाहते हैं।</string>
     <string name="chrome_record_admin_off">एक एडमिन ने इस खाते के हर Chrome के लिए कदमों की तस्वीरें बंद कर दी हैं।</string>
     <string name="chrome_record_help">30 दिन रखी जाती हैं, सिर्फ़ उस Chrome में जहाँ उसे पेयर करने वाले व्यक्ति ने इन्हें चालू किया। सिर्फ़ वही व्यक्ति और एडमिन देख सकते हैं।</string>
     <string name="chrome_record_off_confirm">हर Chrome के लिए कदमों की तस्वीरें बंद करें? रखी गई तस्वीरें मिटा दी जाती हैं।</string>
+    <string name="chrome_record_row_off">कदमों की तस्वीरें: बंद</string>
+    <string name="chrome_record_row_on">कदमों की तस्वीरें: चालू</string>
     <string name="chrome_record_title">कदमों की तस्वीरें</string>
+    <string name="chrome_record_turn_off">बंद करें</string>
     <string name="chrome_refused">इस कोड का उपयोग किसी और Chrome ने किया, इसलिए कुछ नहीं जुड़ा। फिर शुरू करें।</string>
     <string name="chrome_release_allow">इसे भरने की अनुमति दें</string>
     <string name="chrome_release_never_leaves">यह कभी आपके Chrome से बाहर नहीं जाता। tafs इसे नहीं देखता।</string>

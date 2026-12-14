@@ -716,6 +716,7 @@
     <string name="chrome_look_help">tafが作業するページのスクリーンショットをAIが見ます。秘密の欄は隠されます。KIFFは保存しません。アカウントのAIへの同意に従います。</string>
     <string name="chrome_look_title">AIがページを見る</string>
     <string name="chrome_name_label">名前</string>
+    <string name="chrome_name_yours">%1$s · あなたのChrome</string>
     <string name="chrome_none">ペアリング済みのChromeはありません。</string>
     <string name="chrome_not_loaded">Chromeの一覧を読み込めませんでした: %1$s</string>
     <string name="chrome_offered_says">%2$s上の%1$sと表示されています。</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">ページの画像：オフ</string>
     <string name="chrome_pictures_on">ページの画像：オン</string>
     <string name="chrome_pictures_stop">止めるには、%1$sで同意を取り消してください。AIの利用もすべて止まります。</string>
+    <string name="chrome_pictures_title">ページの画像</string>
     <string name="chrome_pictures_turn_on">オンにするには、%1$sに移動してください。</string>
     <string name="chrome_profile_note">tafsは専用のChromeプロファイルで動作します。そこでは、tafsに使わせたいサイトだけにサインインしてください。</string>
     <string name="chrome_record_admin_off">管理者がこのアカウントのすべてのChromeでステップの画像をオフにしました。</string>
     <string name="chrome_record_help">30日間保存。ペアリングした人がオンにしたChromeだけで撮られ、その人と管理者だけが見られます。</string>
     <string name="chrome_record_off_confirm">すべてのChromeでステップの画像をオフにしますか？保存済みの画像は削除されます。</string>
+    <string name="chrome_record_row_off">ステップの画像：オフ</string>
+    <string name="chrome_record_row_on">ステップの画像：オン</string>
     <string name="chrome_record_title">ステップの画像</string>
+    <string name="chrome_record_turn_off">オフにする</string>
     <string name="chrome_refused">別のChromeがこのコードを使ったため、何もペアリングされませんでした。もう一度やり直してください。</string>
     <string name="chrome_release_allow">この入力を許可</string>
     <string name="chrome_release_never_leaves">この情報はChromeの外に出ません。tafsにも見えません。</string>

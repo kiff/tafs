@@ -782,6 +782,7 @@
     <string name="chrome_look_help">Ekrānuzņēmums no lapas, kurā strādā taf, lai to redzētu mākslīgais intelekts, ar paslēptiem slepeniem laukiem. KIFF to neglabā. Tas atbilst tava konta piekrišanai mākslīgajam intelektam.</string>
     <string name="chrome_look_title">Mākslīgais intelekts redz lapu</string>
     <string name="chrome_name_label">Nosaukums</string>
+    <string name="chrome_name_yours">%1$s · tavs</string>
     <string name="chrome_none">Neviens Chrome nav savienots pārī.</string>
     <string name="chrome_not_loaded">Neizdevās nolasīt tavus Chrome: %1$s</string>
     <string name="chrome_offered_says">Tas norāda, ka ir %1$s sistēmā %2$s.</string>
@@ -814,12 +815,16 @@
     <string name="chrome_pictures_off">Lapu attēli: izslēgti</string>
     <string name="chrome_pictures_on">Lapu attēli: ieslēgti</string>
     <string name="chrome_pictures_stop">Lai tos apturētu, atsauc savu piekrišanu: %1$s. Tas aptur arī jebkādu MI izmantošanu.</string>
+    <string name="chrome_pictures_title">Lapu attēli</string>
     <string name="chrome_pictures_turn_on">Lai tos ieslēgtu, atver %1$s.</string>
     <string name="chrome_profile_note">tafs strādā savā Chrome profilā. Piesakies tur tikai vietnēs, kuras vēlies, lai tavi taf izmanto.</string>
     <string name="chrome_record_admin_off">Administrators izslēdza soļu attēlus katram šī konta Chrome.</string>
     <string name="chrome_record_help">Glabā 30 dienas, tikai Chrome, kurā tos ieslēdza persona, kas to savienoja pārī. Redz tikai šī persona un administratori.</string>
     <string name="chrome_record_off_confirm">Vai izslēgt soļu attēlus katram Chrome? Saglabātie tiks dzēsti.</string>
+    <string name="chrome_record_row_off">Soļu attēli: izslēgti</string>
+    <string name="chrome_record_row_on">Soļu attēli: ieslēgti</string>
     <string name="chrome_record_title">Soļu attēli</string>
+    <string name="chrome_record_turn_off">Izslēgt</string>
     <string name="chrome_refused">Šo kodu izmantoja cits Chrome, tāpēc nekas netika savienots pārī. Sāc no jauna.</string>
     <string name="chrome_release_allow">Atļaut šo aizpildīšanu</string>
     <string name="chrome_release_never_leaves">Tā nekad neatstāj tavu Chrome. tafs to neredz.</string>

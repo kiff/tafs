@@ -815,6 +815,7 @@
     <string name="chrome_look_help">Puslapio, kuriame dirba taf, ekrano nuotrauka, kad ją matytų dirbtinis intelektas, su paslėptais slaptais laukais. KIFF jos nesaugo. Taikomas jūsų paskyros sutikimas dėl dirbtinio intelekto.</string>
     <string name="chrome_look_title">Dirbtinis intelektas mato puslapį</string>
     <string name="chrome_name_label">Pavadinimas</string>
+    <string name="chrome_name_yours">%1$s · jūsų</string>
     <string name="chrome_none">Nesusieta jokia Chrome naršyklė.</string>
     <string name="chrome_not_loaded">Nepavyko nuskaityti jūsų Chrome naršyklių: %1$s</string>
     <string name="chrome_offered_says">Ji teigia, kad yra %1$s sistemoje %2$s.</string>
@@ -847,12 +848,16 @@
     <string name="chrome_pictures_off">Puslapių vaizdai: išjungti</string>
     <string name="chrome_pictures_on">Puslapių vaizdai: įjungti</string>
     <string name="chrome_pictures_stop">Kad juos sustabdytumėte, atšaukite sutikimą: %1$s. Tai sustabdo ir bet kokį DI naudojimą.</string>
+    <string name="chrome_pictures_title">Puslapių vaizdai</string>
     <string name="chrome_pictures_turn_on">Kad juos įjungtumėte, eikite į %1$s.</string>
     <string name="chrome_profile_note">tafs veikia savo Chrome profilyje. Ten prisijunkite tik prie svetainių, kurias norite, kad naudotų jūsų taf.</string>
     <string name="chrome_record_admin_off">Administratorius išjungė žingsnių vaizdus visiems šios paskyros Chrome.</string>
     <string name="chrome_record_help">Saugomi 30 dienų, tik tame Chrome, kuriame juos įjungė jį susiejęs asmuo. Mato tik tas asmuo ir administratoriai.</string>
     <string name="chrome_record_off_confirm">Išjungti žingsnių vaizdus visiems Chrome? Išsaugoti bus ištrinti.</string>
+    <string name="chrome_record_row_off">Žingsnių vaizdai: išjungti</string>
+    <string name="chrome_record_row_on">Žingsnių vaizdai: įjungti</string>
     <string name="chrome_record_title">Žingsnių vaizdai</string>
+    <string name="chrome_record_turn_off">Išjungti</string>
     <string name="chrome_refused">Šį kodą panaudojo kita Chrome naršyklė, todėl niekas nesusieta. Pradėkite iš naujo.</string>
     <string name="chrome_release_allow">Leisti šį įrašymą</string>
     <string name="chrome_release_never_leaves">Jie niekada nepalieka jūsų Chrome. tafs jų nemato.</string>

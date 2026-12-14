@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Uma captura de tela da página em que um taf trabalha, para a IA ver, com os campos secretos ocultos. O KIFF não a guarda. Segue o consentimento de IA da sua conta.</string>
     <string name="chrome_look_title">A IA vê a página</string>
     <string name="chrome_name_label">Nome</string>
+    <string name="chrome_name_yours">%1$s · o seu</string>
     <string name="chrome_none">Nenhum Chrome está associado.</string>
     <string name="chrome_not_loaded">Não foi possível ler os seus Chrome: %1$s</string>
     <string name="chrome_offered_says">Diz ser %1$s em %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Imagens das páginas: desativadas</string>
     <string name="chrome_pictures_on">Imagens das páginas: ativadas</string>
     <string name="chrome_pictures_stop">Para interrompê-las, retire seu consentimento em %1$s. Isso também interrompe todo o uso da IA.</string>
+    <string name="chrome_pictures_title">Imagens das páginas</string>
     <string name="chrome_pictures_turn_on">Para ativá-las, vá para %1$s.</string>
     <string name="chrome_profile_note">O tafs trabalha em seu próprio perfil do Chrome. Faça login lá apenas nos sites que você quer que seus tafs usem.</string>
     <string name="chrome_record_admin_off">Um administrador desativou as imagens das etapas em todos os Chrome desta conta.</string>
     <string name="chrome_record_help">Guardadas por 30 dias, só em um Chrome em que a pessoa que o vinculou as ativou. Vistas só por essa pessoa e pelos administradores.</string>
     <string name="chrome_record_off_confirm">Desativar as imagens das etapas em todos os Chrome? As guardadas são excluídas.</string>
+    <string name="chrome_record_row_off">Imagens das etapas: desativadas</string>
+    <string name="chrome_record_row_on">Imagens das etapas: ativadas</string>
     <string name="chrome_record_title">Imagens das etapas</string>
+    <string name="chrome_record_turn_off">Desativar</string>
     <string name="chrome_refused">Outro Chrome usou este código, por isso nada foi associado. Comece de novo.</string>
     <string name="chrome_release_allow">Permitir este preenchimento</string>
     <string name="chrome_release_never_leaves">Nunca sai do seu Chrome. O tafs não o vê.</string>

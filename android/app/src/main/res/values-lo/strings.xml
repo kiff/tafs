@@ -716,6 +716,7 @@
     <string name="chrome_look_help">ພາບໜ້າຈໍຂອງໜ້າເວັບທີ່ taf ເຮັດວຽກຢູ່, ເພື່ອໃຫ້ AI ເຫັນ, ໂດຍເຊື່ອງຊ່ອງທີ່ເປັນຄວາມລັບ. KIFF ບໍ່ເກັບມັນໄວ້. ມັນເຮັດຕາມຄວາມຍິນຍອມ AI ຂອງບັນຊີທ່ານ.</string>
     <string name="chrome_look_title">AI ເຫັນໜ້າເວັບ</string>
     <string name="chrome_name_label">ຊື່</string>
+    <string name="chrome_name_yours">%1$s · ຂອງທ່ານ</string>
     <string name="chrome_none">ບໍ່ມີ Chrome ທີ່ຈັບຄູ່.</string>
     <string name="chrome_not_loaded">ອ່ານ Chrome ຂອງທ່ານບໍ່ໄດ້: %1$s</string>
     <string name="chrome_offered_says">ມັນບອກວ່າມັນແມ່ນ %1$s ໃນ %2$s.</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">ຮູບໜ້າເວັບ: ປິດ</string>
     <string name="chrome_pictures_on">ຮູບໜ້າເວັບ: ເປີດ</string>
     <string name="chrome_pictures_stop">ເພື່ອຢຸດມັນ, ຖອນຄວາມຍິນຍອມຂອງທ່ານໃນ %1$s. ສິ່ງນີ້ຍັງຢຸດການໃຊ້ AI ທັງໝົດນຳ.</string>
+    <string name="chrome_pictures_title">ຮູບໜ້າເວັບ</string>
     <string name="chrome_pictures_turn_on">ເພື່ອເປີດມັນ, ໄປທີ່ %1$s.</string>
     <string name="chrome_profile_note">tafs ເຮັດວຽກໃນໂປຣໄຟລ໌ Chrome ຂອງມັນເອງ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນສະເພາະເວັບໄຊທີ່ທ່ານຕ້ອງການໃຫ້ taf ຂອງທ່ານໃຊ້.</string>
     <string name="chrome_record_admin_off">ຜູ້ດູແລລະບົບໄດ້ປິດຮູບຂັ້ນຕອນສຳລັບທຸກ Chrome ໃນບັນຊີນີ້.</string>
     <string name="chrome_record_help">ເກັບໄວ້ 30 ມື້, ສະເພາະໃນ Chrome ທີ່ຄົນທີ່ຈັບຄູ່ມັນໄດ້ເປີດໄວ້. ເຫັນໄດ້ສະເພາະຄົນນັ້ນ ແລະ ຜູ້ດູແລລະບົບ.</string>
     <string name="chrome_record_off_confirm">ປິດຮູບຂັ້ນຕອນສຳລັບທຸກ Chrome ບໍ? ຮູບທີ່ເກັບໄວ້ຈະຖືກລຶບ.</string>
+    <string name="chrome_record_row_off">ຮູບຂັ້ນຕອນ: ປິດ</string>
+    <string name="chrome_record_row_on">ຮູບຂັ້ນຕອນ: ເປີດ</string>
     <string name="chrome_record_title">ຮູບຂັ້ນຕອນ</string>
+    <string name="chrome_record_turn_off">ປິດ</string>
     <string name="chrome_refused">Chrome ອື່ນໃຊ້ລະຫັດນີ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເລີ່ມໃໝ່.</string>
     <string name="chrome_release_allow">ອະນຸຍາດການຕື່ມນີ້</string>
     <string name="chrome_release_never_leaves">ມັນບໍ່ເຄີຍອອກຈາກ Chrome ຂອງທ່ານ. tafs ບໍ່ເຫັນມັນ.</string>

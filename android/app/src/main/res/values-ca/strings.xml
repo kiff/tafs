@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Una captura de pantalla de la pàgina on treballa un taf, perquè la IA la vegi, amb els camps secrets ocults. KIFF no la guarda. Segueix el consentiment d\'IA del teu compte.</string>
     <string name="chrome_look_title">La IA veu la pàgina</string>
     <string name="chrome_name_label">Nom</string>
+    <string name="chrome_name_yours">%1$s · el teu</string>
     <string name="chrome_none">No hi ha cap Chrome aparellat.</string>
     <string name="chrome_not_loaded">No s\'han pogut llegir els teus Chrome: %1$s</string>
     <string name="chrome_offered_says">Diu que és %1$s a %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Imatges de les pàgines: desactivades</string>
     <string name="chrome_pictures_on">Imatges de les pàgines: activades</string>
     <string name="chrome_pictures_stop">Per aturar-les, retira el teu consentiment a %1$s. Això també atura tot l\'ús de la IA.</string>
+    <string name="chrome_pictures_title">Imatges de les pàgines</string>
     <string name="chrome_pictures_turn_on">Per activar-les, aneu a %1$s.</string>
     <string name="chrome_profile_note">tafs treballa en el seu propi perfil de Chrome. Inicia-hi la sessió només als llocs que vulguis que utilitzin els teus taf.</string>
     <string name="chrome_record_admin_off">Un administrador ha desactivat les imatges dels passos per a tots els Chrome d\'aquest compte.</string>
     <string name="chrome_record_help">Es guarden 30 dies, només en un Chrome on la persona que el va aparellar les va activar. Només les veuen aquesta persona i els administradors.</string>
     <string name="chrome_record_off_confirm">Vols desactivar les imatges dels passos per a tots els Chrome? Les que es guarden s\'eliminen.</string>
+    <string name="chrome_record_row_off">Imatges dels passos: desactivades</string>
+    <string name="chrome_record_row_on">Imatges dels passos: activades</string>
     <string name="chrome_record_title">Imatges dels passos</string>
+    <string name="chrome_record_turn_off">Desactiva</string>
     <string name="chrome_refused">Un altre Chrome ha utilitzat aquest codi, així que no s\'ha aparellat res. Torna a començar.</string>
     <string name="chrome_release_allow">Permet aquest emplenament</string>
     <string name="chrome_release_never_leaves">Mai no surt del teu Chrome. tafs no el veu.</string>

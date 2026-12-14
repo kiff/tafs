@@ -815,6 +815,7 @@
     <string name="chrome_look_help">Posnetek zaslona strani, na kateri dela taf, da jo UI vidi, s skritimi tajnimi polji. KIFF ga ne hrani. Sledi soglasju za UI vašega računa.</string>
     <string name="chrome_look_title">UI vidi stran</string>
     <string name="chrome_name_label">Ime</string>
+    <string name="chrome_name_yours">%1$s · vaš</string>
     <string name="chrome_none">Noben Chrome ni seznanjen.</string>
     <string name="chrome_not_loaded">Vaših Chromov ni bilo mogoče prebrati: %1$s</string>
     <string name="chrome_offered_says">Pravi, da je %1$s v sistemu %2$s.</string>
@@ -847,12 +848,16 @@
     <string name="chrome_pictures_off">Slike strani: izklopljeno</string>
     <string name="chrome_pictures_on">Slike strani: vklopljeno</string>
     <string name="chrome_pictures_stop">Če jih želite ustaviti, prekličite privolitev v %1$s. S tem se ustavi tudi vsa uporaba UI.</string>
+    <string name="chrome_pictures_title">Slike strani</string>
     <string name="chrome_pictures_turn_on">Vklopite jih v %1$s.</string>
     <string name="chrome_profile_note">tafs dela v svojem profilu Chroma. Tam se prijavite samo na spletna mesta, ki naj jih uporabljajo vaši tafi.</string>
     <string name="chrome_record_admin_off">Skrbnik je izklopil slike korakov za vsak Chrome v tem računu.</string>
     <string name="chrome_record_help">Hranijo se 30 dni, samo v Chromu, v katerem jih je vklopila oseba, ki ga je seznanila. Vidijo jih samo ta oseba in skrbniki.</string>
     <string name="chrome_record_off_confirm">Izklopiti slike korakov za vsak Chrome? Shranjene se izbrišejo.</string>
+    <string name="chrome_record_row_off">Slike korakov: izklopljeno</string>
+    <string name="chrome_record_row_on">Slike korakov: vklopljeno</string>
     <string name="chrome_record_title">Slike korakov</string>
+    <string name="chrome_record_turn_off">Izklopi</string>
     <string name="chrome_refused">To kodo je uporabil drug Chrome, zato ni bilo nič seznanjeno. Začnite znova.</string>
     <string name="chrome_release_allow">Dovoli to izpolnitev</string>
     <string name="chrome_release_never_leaves">Nikoli ne zapusti vašega Chroma. tafs je ne vidi.</string>

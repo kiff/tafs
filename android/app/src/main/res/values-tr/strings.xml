@@ -749,6 +749,7 @@
     <string name="chrome_look_help">Bir taf\'ın çalıştığı sayfanın, yapay zekânın görmesi için alınan ekran görüntüsü; gizli alanlar gizlenir. KIFF bunu saklamaz. Hesabınızın yapay zekâ onayına bağlıdır.</string>
     <string name="chrome_look_title">Yapay zekâ sayfayı görür</string>
     <string name="chrome_name_label">Ad</string>
+    <string name="chrome_name_yours">%1$s · sizin</string>
     <string name="chrome_none">Eşleştirilmiş bir Chrome yok.</string>
     <string name="chrome_not_loaded">Chrome\'larınız okunamadı: %1$s</string>
     <string name="chrome_offered_says">%2$s üzerinde %1$s olduğunu söylüyor.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Sayfa görüntüleri: kapalı</string>
     <string name="chrome_pictures_on">Sayfa görüntüleri: açık</string>
     <string name="chrome_pictures_stop">Durdurmak için %1$s bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur.</string>
+    <string name="chrome_pictures_title">Sayfa görüntüleri</string>
     <string name="chrome_pictures_turn_on">Açmak için %1$s bölümüne gidin.</string>
     <string name="chrome_profile_note">tafs kendi Chrome profilinde çalışır. Orada yalnızca tafs\'larınızın kullanmasını istediğiniz sitelerde oturum açın.</string>
     <string name="chrome_record_admin_off">Bir yönetici bu hesaptaki her Chrome için adım görüntülerini kapattı.</string>
     <string name="chrome_record_help">30 gün saklanır, yalnızca onu eşleştiren kişinin açtığı bir Chrome\'da. Yalnızca o kişi ve yöneticiler görür.</string>
     <string name="chrome_record_off_confirm">Adım görüntüleri her Chrome için kapatılsın mı? Saklananlar silinir.</string>
+    <string name="chrome_record_row_off">Adım görüntüleri: kapalı</string>
+    <string name="chrome_record_row_on">Adım görüntüleri: açık</string>
     <string name="chrome_record_title">Adım görüntüleri</string>
+    <string name="chrome_record_turn_off">Kapat</string>
     <string name="chrome_refused">Bu kodu başka bir Chrome kullandı, bu yüzden hiçbir şey eşleştirilmedi. Baştan başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya izin ver</string>
     <string name="chrome_release_never_leaves">Chrome\'unuzdan hiç çıkmaz. tafs onu görmez.</string>

@@ -716,6 +716,7 @@
     <string name="chrome_look_help">Ảnh chụp màn hình của trang mà một taf đang làm việc, để AI nhìn thấy, với các ô bí mật được ẩn. KIFF không giữ ảnh này. Theo sự đồng ý về AI của tài khoản bạn.</string>
     <string name="chrome_look_title">AI nhìn thấy trang</string>
     <string name="chrome_name_label">Tên</string>
+    <string name="chrome_name_yours">%1$s · của bạn</string>
     <string name="chrome_none">Chưa có Chrome nào được ghép đôi.</string>
     <string name="chrome_not_loaded">Không thể đọc các Chrome của bạn: %1$s</string>
     <string name="chrome_offered_says">Nó tự nhận là %1$s trên %2$s.</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">Hình ảnh trang: tắt</string>
     <string name="chrome_pictures_on">Hình ảnh trang: bật</string>
     <string name="chrome_pictures_stop">Để dừng chúng, hãy rút lại sự đồng ý của bạn trong %1$s. Việc này cũng dừng mọi việc sử dụng AI.</string>
+    <string name="chrome_pictures_title">Hình ảnh trang</string>
     <string name="chrome_pictures_turn_on">Để bật chúng, hãy vào %1$s.</string>
     <string name="chrome_profile_note">tafs làm việc trong hồ sơ Chrome riêng của nó. Chỉ đăng nhập ở đó vào các trang bạn muốn tafs của mình dùng.</string>
     <string name="chrome_record_admin_off">Một quản trị viên đã tắt hình ảnh các bước cho mọi Chrome trong tài khoản này.</string>
     <string name="chrome_record_help">Được giữ 30 ngày, chỉ trong Chrome mà người đã ghép đôi nó bật lên. Chỉ người đó và quản trị viên xem được.</string>
     <string name="chrome_record_off_confirm">Tắt hình ảnh các bước cho mọi Chrome? Những ảnh đã giữ sẽ bị xóa.</string>
+    <string name="chrome_record_row_off">Hình ảnh các bước: tắt</string>
+    <string name="chrome_record_row_on">Hình ảnh các bước: bật</string>
     <string name="chrome_record_title">Hình ảnh các bước</string>
+    <string name="chrome_record_turn_off">Tắt</string>
     <string name="chrome_refused">Một Chrome khác đã dùng mã này nên chưa có gì được ghép đôi. Hãy bắt đầu lại.</string>
     <string name="chrome_release_allow">Cho phép lần điền này</string>
     <string name="chrome_release_never_leaves">Thông tin này không bao giờ rời khỏi Chrome của bạn. tafs không thấy nó.</string>

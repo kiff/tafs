@@ -749,6 +749,7 @@
     <string name="chrome_look_help">A screenshot of the page a taf works on, for the AI to see, with secret fields hidden. KIFF doesn\'t keep it. It follows your account\'s AI consent.</string>
     <string name="chrome_look_title">The AI sees the page</string>
     <string name="chrome_name_label">Name</string>
+    <string name="chrome_name_yours">%1$s · yours</string>
     <string name="chrome_none">No Chrome is paired.</string>
     <string name="chrome_not_loaded">Your Chromes couldn\'t be read: %1$s</string>
     <string name="chrome_offered_says">It says it\'s %1$s on %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">Pictures of pages: off</string>
     <string name="chrome_pictures_on">Pictures of pages: on</string>
     <string name="chrome_pictures_stop">To stop them, withdraw your yes in %1$s. That stops all AI use too.</string>
+    <string name="chrome_pictures_title">Pictures of pages</string>
     <string name="chrome_pictures_turn_on">To turn them on, go to %1$s.</string>
     <string name="chrome_profile_note">tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.</string>
     <string name="chrome_record_admin_off">An admin turned off step pictures for every Chrome on this account.</string>
     <string name="chrome_record_help">Kept 30 days, only in a Chrome where the person who paired it turned them on. Seen only by that person and admins.</string>
     <string name="chrome_record_off_confirm">Turn off step pictures for every Chrome? The ones kept are deleted.</string>
+    <string name="chrome_record_row_off">Step pictures: off</string>
+    <string name="chrome_record_row_on">Step pictures: on</string>
     <string name="chrome_record_title">Step pictures</string>
+    <string name="chrome_record_turn_off">Turn off</string>
     <string name="chrome_refused">Another Chrome used this code, so nothing was paired. Start again.</string>
     <string name="chrome_release_allow">Allow this fill</string>
     <string name="chrome_release_never_leaves">It never leaves your Chrome. tafs doesn\'t see it.</string>

@@ -716,6 +716,7 @@
     <string name="chrome_look_help">Tangkapan layar halaman tempat taf bekerja, agar AI dapat melihatnya, dengan kolom rahasia disembunyikan. KIFF tidak menyimpannya. Mengikuti persetujuan AI akun Anda.</string>
     <string name="chrome_look_title">AI melihat halaman</string>
     <string name="chrome_name_label">Nama</string>
+    <string name="chrome_name_yours">%1$s · milik Anda</string>
     <string name="chrome_none">Tidak ada Chrome yang dipasangkan.</string>
     <string name="chrome_not_loaded">Chrome Anda tidak dapat dibaca: %1$s</string>
     <string name="chrome_offered_says">Menyatakan dirinya %1$s di %2$s.</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">Gambar halaman: nonaktif</string>
     <string name="chrome_pictures_on">Gambar halaman: aktif</string>
     <string name="chrome_pictures_stop">Untuk menghentikannya, tarik persetujuan Anda di %1$s. Itu juga menghentikan semua penggunaan AI.</string>
+    <string name="chrome_pictures_title">Gambar halaman</string>
     <string name="chrome_pictures_turn_on">Untuk mengaktifkannya, buka %1$s.</string>
     <string name="chrome_profile_note">tafs bekerja di profil Chrome-nya sendiri. Masuklah di sana hanya ke situs yang ingin Anda gunakan untuk tafs Anda.</string>
     <string name="chrome_record_admin_off">Admin mematikan gambar langkah untuk setiap Chrome di akun ini.</string>
     <string name="chrome_record_help">Disimpan 30 hari, hanya di Chrome tempat orang yang memasangkannya menyalakannya. Hanya dilihat oleh orang itu dan admin.</string>
     <string name="chrome_record_off_confirm">Matikan gambar langkah untuk setiap Chrome? Yang tersimpan dihapus.</string>
+    <string name="chrome_record_row_off">Gambar langkah: nonaktif</string>
+    <string name="chrome_record_row_on">Gambar langkah: aktif</string>
     <string name="chrome_record_title">Gambar langkah</string>
+    <string name="chrome_record_turn_off">Nonaktifkan</string>
     <string name="chrome_refused">Chrome lain memakai kode ini, jadi tidak ada yang dipasangkan. Mulai lagi.</string>
     <string name="chrome_release_allow">Izinkan pengisian ini</string>
     <string name="chrome_release_never_leaves">Tidak pernah keluar dari Chrome Anda. tafs tidak melihatnya.</string>

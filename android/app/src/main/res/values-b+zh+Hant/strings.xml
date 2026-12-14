@@ -716,6 +716,7 @@
     <string name="chrome_look_help">taf 工作中頁面的螢幕截圖，供 AI 查看，並隱藏機密欄位。KIFF 不會保存。依照您帳號的 AI 同意。</string>
     <string name="chrome_look_title">AI 會看到頁面</string>
     <string name="chrome_name_label">名稱</string>
+    <string name="chrome_name_yours">%1$s · 您的</string>
     <string name="chrome_none">尚未配對任何 Chrome。</string>
     <string name="chrome_not_loaded">無法讀取您的 Chrome：%1$s</string>
     <string name="chrome_offered_says">它自稱是 %2$s 上的 %1$s。</string>
@@ -748,12 +749,16 @@
     <string name="chrome_pictures_off">頁面圖片：關閉</string>
     <string name="chrome_pictures_on">頁面圖片：開啟</string>
     <string name="chrome_pictures_stop">若要停止，請在「%1$s」中撤回您的同意。這也會停止所有 AI 的使用。</string>
+    <string name="chrome_pictures_title">頁面圖片</string>
     <string name="chrome_pictures_turn_on">若要開啟，請前往「%1$s」。</string>
     <string name="chrome_profile_note">tafs 在它自己的 Chrome 設定檔中運作。請只在該設定檔中登入您想讓 taf 使用的網站。</string>
     <string name="chrome_record_admin_off">管理員已為此帳號的所有 Chrome 關閉步驟圖片。</string>
     <string name="chrome_record_help">保存 30 天，只在配對者已開啟的 Chrome 中拍攝。只有該配對者和管理員看得到。</string>
     <string name="chrome_record_off_confirm">要為所有 Chrome 關閉步驟圖片嗎？已保存的圖片會被刪除。</string>
+    <string name="chrome_record_row_off">步驟圖片：關閉</string>
+    <string name="chrome_record_row_on">步驟圖片：開啟</string>
     <string name="chrome_record_title">步驟圖片</string>
+    <string name="chrome_record_turn_off">關閉</string>
     <string name="chrome_refused">另一個 Chrome 使用了此代碼，因此未配對任何項目。請重新開始。</string>
     <string name="chrome_release_allow">允許這次填入</string>
     <string name="chrome_release_never_leaves">這項資訊絕不會離開你的 Chrome，tafs 也看不到。</string>

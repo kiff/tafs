@@ -815,6 +815,7 @@
     <string name="chrome_look_help">Snímek obrazovky stránky, na které taf pracuje, aby ji AI viděla, se skrytými tajnými poli. KIFF ho neuchovává. Řídí se souhlasem s AI vašeho účtu.</string>
     <string name="chrome_look_title">AI vidí stránku</string>
     <string name="chrome_name_label">Název</string>
+    <string name="chrome_name_yours">%1$s · váš</string>
     <string name="chrome_none">Není spárovaný žádný Chrome.</string>
     <string name="chrome_not_loaded">Vaše Chromy se nepodařilo načíst: %1$s</string>
     <string name="chrome_offered_says">Uvádí, že je to %1$s v systému %2$s.</string>
@@ -847,12 +848,16 @@
     <string name="chrome_pictures_off">Obrázky stránek: vypnuto</string>
     <string name="chrome_pictures_on">Obrázky stránek: zapnuto</string>
     <string name="chrome_pictures_stop">Pokud je chcete zastavit, odvolejte souhlas v %1$s. Tím se zastaví i veškeré používání AI.</string>
+    <string name="chrome_pictures_title">Obrázky stránek</string>
     <string name="chrome_pictures_turn_on">Zapnete je v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje ve vlastním profilu Chromu. Přihlaste se v něm jen k webům, které mají vaše tafy používat.</string>
     <string name="chrome_record_admin_off">Správce vypnul obrázky kroků pro každý Chrome v tomto účtu.</string>
     <string name="chrome_record_help">Uchovávají se 30 dní, jen v Chromu, kde je zapnul ten, kdo ho spároval. Vidí je jen tento člověk a správci.</string>
     <string name="chrome_record_off_confirm">Vypnout obrázky kroků pro každý Chrome? Uložené se smažou.</string>
+    <string name="chrome_record_row_off">Obrázky kroků: vypnuto</string>
+    <string name="chrome_record_row_on">Obrázky kroků: zapnuto</string>
     <string name="chrome_record_title">Obrázky kroků</string>
+    <string name="chrome_record_turn_off">Vypnout</string>
     <string name="chrome_refused">Tento kód použil jiný Chrome, takže se nic nespárovalo. Začněte znovu.</string>
     <string name="chrome_release_allow">Povolit toto vyplnění</string>
     <string name="chrome_release_never_leaves">Nikdy neopustí váš Chrome. tafs ho nevidí.</string>

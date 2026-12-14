@@ -749,6 +749,7 @@
     <string name="chrome_look_help">იმ გვერდის ეკრანის სურათი, რომელზეც taf მუშაობს, რომ AI-მ დაინახოს, საიდუმლო ველები დამალულია. KIFF მას არ ინახავს. ის თქვენი ანგარიშის AI თანხმობას მიჰყვება.</string>
     <string name="chrome_look_title">AI ხედავს გვერდს</string>
     <string name="chrome_name_label">სახელი</string>
+    <string name="chrome_name_yours">%1$s · თქვენი</string>
     <string name="chrome_none">არც ერთი Chrome არ არის დაწყვილებული.</string>
     <string name="chrome_not_loaded">თქვენი Chrome-ები ვერ წაიკითხა: %1$s</string>
     <string name="chrome_offered_says">ამბობს, რომ არის %1$s სისტემაში %2$s.</string>
@@ -781,12 +782,16 @@
     <string name="chrome_pictures_off">გვერდების სურათები: გამორთულია</string>
     <string name="chrome_pictures_on">გვერდების სურათები: ჩართულია</string>
     <string name="chrome_pictures_stop">მათ შესაჩერებლად გააუქმეთ თანხმობა აქ: %1$s. ეს აჩერებს AI-ის ყველა გამოყენებასაც.</string>
+    <string name="chrome_pictures_title">გვერდების სურათები</string>
     <string name="chrome_pictures_turn_on">მათ ჩასართავად გადადით აქ: %1$s.</string>
     <string name="chrome_profile_note">tafs მუშაობს საკუთარ Chrome პროფილში. შედით იქ მხოლოდ იმ საიტებზე, რომელთა გამოყენებაც გსურთ თქვენს tafs-ს.</string>
     <string name="chrome_record_admin_off">ადმინისტრატორმა გამორთო ნაბიჯების სურათები ამ ანგარიშის ყველა Chrome-ისთვის.</string>
     <string name="chrome_record_help">ინახება 30 დღე, მხოლოდ იმ Chrome-ში, სადაც მისმა დამწყვილებელმა ისინი ჩართო. ჩანს მხოლოდ იმ ადამიანისთვის და ადმინისტრატორებისთვის.</string>
     <string name="chrome_record_off_confirm">გამოვრთოთ ნაბიჯების სურათები ყველა Chrome-ისთვის? შენახული სურათები წაიშლება.</string>
+    <string name="chrome_record_row_off">ნაბიჯების სურათები: გამორთულია</string>
+    <string name="chrome_record_row_on">ნაბიჯების სურათები: ჩართულია</string>
     <string name="chrome_record_title">ნაბიჯების სურათები</string>
+    <string name="chrome_record_turn_off">გამორთვა</string>
     <string name="chrome_refused">სხვა Chrome-მა გამოიყენა ეს კოდი, ამიტომ არაფერი დაწყვილდა. დაიწყეთ თავიდან.</string>
     <string name="chrome_release_allow">ამ შევსების დაშვება</string>
     <string name="chrome_release_never_leaves">ის არასოდეს ტოვებს თქვენს Chrome-ს. tafs მას ვერ ხედავს.</string>
