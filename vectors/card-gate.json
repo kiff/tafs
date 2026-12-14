@@ -1,5 +1,5 @@
 {
-  "about": "What a drafted grant's \"What this taf may do\" row draws from the gate KIFF serves on it, the same on every app. KIFF decides the gate (kiff/cloud `api/internal/handlers/card_gate.go`: `gateOf`, `baseGate`, `accessGate`, `withGateWhen`) and serves it on each grant with `tool_class`: `gate` is `none` (a read or a change: the kind's own rule), `closed` (the Card doesn't open the class), `asks` (money; a call that may hand out access; an irreversible call no count answers), `limits` (runs within a count of all the Card's calls), `open` (an opened delete nothing counts) or `unknown` (KIFF can't say yet whether a call hands out access). `gate_why: access` says the calls that may hand out access get `gate` and the tool's other calls get `gate_else`; with no `gate_else`, every call hands out. `gate_when` is KIFF's own words for the one argument's values the opening is for, put into the key's `{when}` as served. `gate_limit: guard` says the only count is KIFF's daily safety ceiling, never a line of the Card. A grant with `tool_class` and no `gate` draws not known, never a softer line. An app never works the gate out again from the class or the openings. Each case: the served grant in, `rule` (the row's rule key) and `also` (lines under it, in order) out. A case whose `rule` is null has no key yet: `pending` says what the key must say, and a reader skips it until the key is written.",
+  "about": "What a drafted grant's \"What this taf may do\" row draws from the gate KIFF serves on it, the same on every app. KIFF decides the gate (kiff/cloud `api/internal/handlers/card_gate.go`: `gateOf`, `baseGate`, `accessGate`, `withGateWhen`) and serves it on each grant with `tool_class`; an app never works it out again from the class or the openings. `rule` is the row's rule key, from `gate`: `none` the kind's own rule, `closed`, `asks` (`asks_always` for money), `limits` (`opened_guard_limit` with `gate_limit: guard`, KIFF's daily safety ceiling, never a line of the Card), `open`, `unknown` (\"not known\"); a grant with `tool_class` and no `gate` draws not known, never a softer line. `rule_when` true: `gate_when` came with it, so the rule is drawn inside `may_do.kind.rule_when`, its `{when}` KIFF's served text as served and its `{rule}` the rule key. `lines` are drawn under the row, in order, each a key and, for `access_else`, the `{rule}` it takes (`gate_else`'s, by the same map, `gate_limit` included). `why` is the not-known mark's why, or null. A case's grant names only the fields KIFF serves; `kind_unknown` and `kind_floor` are KIFF's too.",
   "source": "kiff/cloud ef8e625",
   "cases": [
     {
@@ -9,7 +9,9 @@
         "gate": "none"
       },
       "rule": "may_do.kind.read_rule",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "a change: the kind's rule",
@@ -18,7 +20,9 @@
         "gate": "none"
       },
       "rule": "may_do.kind.change_rule",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "a delete the Card doesn't open",
@@ -27,7 +31,9 @@
         "gate": "closed"
       },
       "rule": "may_do.kind.closed",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "money, opened",
@@ -36,7 +42,9 @@
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_always",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "can't be undone, opened, nothing counts it",
@@ -45,7 +53,9 @@
         "gate": "asks"
       },
       "rule": "may_do.kind.asks_each",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "can't be undone, reviewed, opened and counted",
@@ -55,7 +65,9 @@
         "gate": "limits"
       },
       "rule": "may_do.kind.opened_limits",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "counted only by KIFF's safety ceiling",
@@ -65,7 +77,9 @@
         "gate_limit": "guard"
       },
       "rule": "may_do.kind.opened_guard_limit",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "a delete opened that nothing counts",
@@ -74,7 +88,9 @@
         "gate": "open"
       },
       "rule": "may_do.kind.opened_no_limit",
-      "also": []
+      "rule_when": false,
+      "lines": [],
+      "why": null
     },
     {
       "name": "KIFF can't say yet whether a call hands out access",
@@ -83,9 +99,9 @@
         "gate": "unknown"
       },
       "rule": "may_do.kind.unknown",
-      "also": [
-        "may_do.kind.unknown_why_hands_out"
-      ]
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_hands_out"
     },
     {
       "name": "no gate served",
@@ -93,9 +109,9 @@
         "tool_class": "irreversible"
       },
       "rule": "may_do.kind.unknown",
-      "also": [
-        "may_do.kind.unknown_why_gate_missing"
-      ]
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_gate_missing"
     },
     {
       "name": "asks, for one argument's values",
@@ -104,8 +120,71 @@
         "gate": "asks",
         "gate_when": "only when livemode is false"
       },
-      "rule": "may_do.kind.asks_when",
-      "also": []
+      "rule": "may_do.kind.asks_each",
+      "rule_when": true,
+      "lines": [],
+      "why": null
+    },
+    {
+      "name": "money asks, for one argument's values",
+      "grant": {
+        "tool_class": "money",
+        "gate": "asks",
+        "gate_when": "only when livemode is false"
+      },
+      "rule": "may_do.kind.asks_always",
+      "rule_when": true,
+      "lines": [],
+      "why": null
+    },
+    {
+      "name": "within the Card's limits, for one argument's values",
+      "grant": {
+        "tool_class": "delete",
+        "gate": "limits",
+        "gate_when": "only when livemode is false"
+      },
+      "rule": "may_do.kind.opened_limits",
+      "rule_when": true,
+      "lines": [],
+      "why": null
+    },
+    {
+      "name": "only KIFF's safety ceiling, for one argument's values",
+      "grant": {
+        "tool_class": "delete",
+        "gate": "limits",
+        "gate_limit": "guard",
+        "gate_when": "only when livemode is false"
+      },
+      "rule": "may_do.kind.opened_guard_limit",
+      "rule_when": true,
+      "lines": [],
+      "why": null
+    },
+    {
+      "name": "open, for one argument's values",
+      "grant": {
+        "tool_class": "delete",
+        "gate": "open",
+        "gate_when": "only when livemode is false"
+      },
+      "rule": "may_do.kind.opened_no_limit",
+      "rule_when": true,
+      "lines": [],
+      "why": null
+    },
+    {
+      "name": "not known yet, for one argument's values",
+      "grant": {
+        "tool_class": "delete",
+        "gate": "unknown",
+        "gate_when": "only when livemode is false"
+      },
+      "rule": "may_do.kind.unknown",
+      "rule_when": true,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_hands_out"
     },
     {
       "name": "access asks, other calls within the Card's limits",
@@ -116,22 +195,17 @@
         "gate_else": "limits"
       },
       "rule": "may_do.kind.asks_each",
-      "also": [
-        "may_do.kind.asks_access_limits"
-      ]
-    },
-    {
-      "name": "access asks, other calls open",
-      "grant": {
-        "tool_class": "delete",
-        "gate": "asks",
-        "gate_why": "access",
-        "gate_else": "open"
-      },
-      "rule": "may_do.kind.asks_each",
-      "also": [
-        "may_do.kind.asks_access_open"
-      ]
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_limits"
+        }
+      ],
+      "why": null
     },
     {
       "name": "access asks, other calls only KIFF's safety ceiling",
@@ -143,12 +217,41 @@
         "gate_limit": "guard"
       },
       "rule": "may_do.kind.asks_each",
-      "also": [
-        "may_do.kind.asks_access_guard"
-      ]
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_guard_limit"
+        }
+      ],
+      "why": null
     },
     {
-      "name": "access asks, other calls as their kind",
+      "name": "access asks, other calls open",
+      "grant": {
+        "tool_class": "delete",
+        "gate": "asks",
+        "gate_why": "access",
+        "gate_else": "open"
+      },
+      "rule": "may_do.kind.asks_each",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_no_limit"
+        }
+      ],
+      "why": null
+    },
+    {
+      "name": "access asks, other calls as a change",
       "grant": {
         "tool_class": "write",
         "gate": "asks",
@@ -156,8 +259,38 @@
         "gate_else": "none"
       },
       "rule": "may_do.kind.asks_each",
-      "also": [],
-      "pending": "under the rule: it asks for each call that can give someone access; other calls run as the kind's rule says"
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.change_rule"
+        }
+      ],
+      "why": null
+    },
+    {
+      "name": "access asks, other calls as a read",
+      "grant": {
+        "tool_class": "read",
+        "gate": "asks",
+        "gate_why": "access",
+        "gate_else": "none"
+      },
+      "rule": "may_do.kind.asks_each",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.read_rule"
+        }
+      ],
+      "why": null
     },
     {
       "name": "access asks, other calls closed",
@@ -168,32 +301,59 @@
         "gate_else": "closed"
       },
       "rule": "may_do.kind.asks_each",
-      "also": [],
-      "pending": "under the rule: it asks for each call that can give someone access; other calls are closed"
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.closed"
+        }
+      ],
+      "why": null
     },
     {
-      "name": "access closed, other calls as their kind",
+      "name": "access closed, other calls as a change",
       "grant": {
         "tool_class": "write",
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "none"
       },
-      "rule": null,
-      "also": [],
-      "pending": "calls that can give someone access are closed; other calls run as the kind's rule says"
+      "rule": "may_do.kind.closed",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_closed"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.change_rule"
+        }
+      ],
+      "why": null
     },
     {
-      "name": "access closed, other calls ask",
+      "name": "access closed, money's other calls ask",
       "grant": {
         "tool_class": "money",
         "gate": "closed",
         "gate_why": "access",
         "gate_else": "asks"
       },
-      "rule": null,
-      "also": [],
-      "pending": "calls that can give someone access are closed; other calls ask each time"
+      "rule": "may_do.kind.closed",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_closed"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.asks_always"
+        }
+      ],
+      "why": null
     },
     {
       "name": "access closed, other calls within the Card's limits",
@@ -203,9 +363,18 @@
         "gate_why": "access",
         "gate_else": "limits"
       },
-      "rule": null,
-      "also": [],
-      "pending": "calls that can give someone access are closed; other calls run within the Card's limits"
+      "rule": "may_do.kind.closed",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_closed"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_limits"
+        }
+      ],
+      "why": null
     },
     {
       "name": "access closed, other calls open",
@@ -215,9 +384,18 @@
         "gate_why": "access",
         "gate_else": "open"
       },
-      "rule": null,
-      "also": [],
-      "pending": "calls that can give someone access are closed; other calls are open, with no limit on the Card"
+      "rule": "may_do.kind.closed",
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_closed"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_no_limit"
+        }
+      ],
+      "why": null
     },
     {
       "name": "every call hands out access, asks",
@@ -227,8 +405,13 @@
         "gate_why": "access"
       },
       "rule": "may_do.kind.asks_each",
-      "also": [],
-      "pending": "under the rule: each call can give someone access, so each one asks"
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_every"
+        }
+      ],
+      "why": null
     },
     {
       "name": "every call hands out access, closed",
@@ -238,41 +421,99 @@
         "gate_why": "access"
       },
       "rule": "may_do.kind.closed",
-      "also": [],
-      "pending": "under the rule: each call can give someone access, and the Card doesn't open that"
+      "rule_when": false,
+      "lines": [
+        {
+          "key": "may_do.kind.access_every"
+        }
+      ],
+      "why": null
     },
     {
-      "name": "within the Card's limits, for one argument's values",
+      "name": "access asks for one argument's values, other calls within the Card's limits",
       "grant": {
-        "tool_class": "delete",
-        "gate": "limits",
+        "tool_class": "irreversible",
+        "gate": "asks",
+        "gate_why": "access",
+        "gate_else": "limits",
         "gate_when": "only when livemode is false"
       },
-      "rule": null,
-      "also": [],
-      "pending": "open within the Card's limits when {when}; closed otherwise"
+      "rule": "may_do.kind.asks_each",
+      "rule_when": true,
+      "lines": [
+        {
+          "key": "may_do.kind.access_asks"
+        },
+        {
+          "key": "may_do.kind.access_else",
+          "rule": "may_do.kind.opened_limits"
+        }
+      ],
+      "why": null
     },
     {
-      "name": "open, for one argument's values",
+      "name": "a tool KIFF doesn't know, asking, its app marks it read-only",
       "grant": {
-        "tool_class": "delete",
-        "gate": "open",
-        "gate_when": "only when livemode is false"
+        "tool_class": "irreversible",
+        "kind_unknown": true,
+        "kind_floor": "read",
+        "gate": "asks"
       },
-      "rule": null,
-      "also": [],
-      "pending": "open, with no limit on the Card, when {when}; closed otherwise"
+      "rule": "may_do.kind.asks_each",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why"
     },
     {
-      "name": "not known yet, for one argument's values",
+      "name": "a tool KIFF doesn't know, asking",
       "grant": {
-        "tool_class": "delete",
-        "gate": "unknown",
-        "gate_when": "only when livemode is false"
+        "tool_class": "irreversible",
+        "kind_unknown": true,
+        "kind_floor": "irreversible",
+        "gate": "asks"
       },
-      "rule": null,
-      "also": [],
-      "pending": "not known when {when}; closed otherwise"
+      "rule": "may_do.kind.asks_each",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_write"
+    },
+    {
+      "name": "a tool KIFF doesn't know, closed",
+      "grant": {
+        "tool_class": "irreversible",
+        "kind_unknown": true,
+        "kind_floor": "irreversible",
+        "gate": "closed"
+      },
+      "rule": "may_do.kind.closed",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_closed_write"
+    },
+    {
+      "name": "a tool KIFF doesn't know, no gate served",
+      "grant": {
+        "tool_class": "irreversible",
+        "kind_unknown": true,
+        "kind_floor": "irreversible"
+      },
+      "rule": "may_do.kind.unknown",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_gate_missing"
+    },
+    {
+      "name": "a tool KIFF doesn't know, KIFF can't say yet whether a call hands out access",
+      "grant": {
+        "tool_class": "irreversible",
+        "kind_unknown": true,
+        "kind_floor": "irreversible",
+        "gate": "unknown"
+      },
+      "rule": "may_do.kind.unknown",
+      "rule_when": false,
+      "lines": [],
+      "why": "may_do.kind.unknown_why_hands_out"
     }
   ]
 }
