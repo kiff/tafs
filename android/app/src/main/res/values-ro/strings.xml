@@ -253,7 +253,7 @@
     <string name="billing_not_added_play">KIFF are achiziția dvs., dar nu a adăugat încă planul dvs. Încercați din nou peste câteva momente. Dacă tot nu apare, scrieți echipei de asistență la support@kiff.dev.</string>
     <string name="billing_not_bought">Achiziția nu a reușit: %1$s</string>
     <string name="billing_not_restored">Achizițiile nu au putut fi restaurate: %1$s</string>
-    <string name="billing_not_signed_in">Nu sunteți conectat.</string>
+    <string name="billing_not_signed_in">Nicio sesiune deschisă.</string>
     <string name="billing_nothing_to_restore">Nimic de restaurat.</string>
     <string name="billing_one_person_tafs_kiff_your">Pentru o persoană: 500 de credite în fiecare lună pentru rulările tafs-urilor dvs., cu Coach inclus pentru a configura aproximativ 4 sarcini noi pe lună. Creditele unei luni nu se reportează; pachetele adaugă mai multe când rămâneți fără credite și nu expiră niciodată.</string>
     <string name="billing_only_someone_who_manages_account">Doar cine gestionează facturarea contului cumpără credite.</string>
@@ -1710,7 +1710,7 @@
     <string name="error_sign_in_pending">Se așteaptă să aprobați conectarea.</string>
     <string name="error_signed_out">Deconectat de la KIFF. Conectați-vă din nou.</string>
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
-    <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
+    <string name="error_youre_signed_out">Sesiunea este închisă. Conectați-vă din nou.</string>
     <string name="export_device_not_saved">Acest dispozitiv (%1$s) nu a putut salva fișierele.</string>
     <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
     <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
@@ -1800,7 +1800,7 @@
     </plurals>
     <string name="halt_all_halting_all">Se opresc tafurile dvs.: nu pornește nicio rulare. KIFF nu a confirmat încă fiecare parte; tafs arată când a confirmat.</string>
     <string name="halt_all_running">tafs nu a putut opri tafurile dvs. Deschideți tafs pentru a le opri.</string>
-    <string name="halt_all_signed_out">Sunteți deconectat de la tafs. Conectați-vă pentru a opri tafurile.</string>
+    <string name="halt_all_signed_out">Sesiunea tafs este închisă. Conectați-vă pentru a opri tafurile.</string>
     <string name="halt_all_title">Opriți toate tafurile</string>
     <string name="help_chrome_lead">Asociază extensia tafs cu telefonul tău și un taf poate lucra în Chrome-ul tău, doar pe site-urile pe care le permiți. Lucrează în filele lui, iar tot ce are nevoie de acordul tău te așteaptă în %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s listează Chrome-urile tale și la ce folosește fiecare. Disocierea unui Chrome îi încheie conexiunile.</string>
@@ -1966,7 +1966,7 @@
     <string name="may_do_kind_unknown_why_write">KIFF nu știe ce face acest instrument, așa că vă întreabă de fiecare dată.</string>
     <string name="may_do_kind_you_changed">schimbat de dvs.</string>
     <string name="may_do_kind_you_said_reads">ați spus că doar citește</string>
-    <string name="may_do_kind_you_say_reads">KIFF nu cunoaște %1$s. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, veți fi întrebat din nou.</string>
+    <string name="may_do_kind_you_say_reads">KIFF nu cunoaște %1$s. Spuneți că doar citește, așa că va rula fără să vă întrebe, în limitele acestui Card. Un apel care menționează o sumă tot vă întreabă. Este valabil doar pentru acest Card: dacă Cardul se schimbă, vi se cere din nou.</string>
     <string name="may_do_one_approval">O singură aprobare. Ca să schimbați ce poate face, spuneți-i lui Coach cu propriile cuvinte, oricând.</string>
     <string name="may_do_unclear_step">Dacă nu își poate da seama ce ar face un pas, nu îl face fără dumneavoastră.</string>
     <string name="mission_log">Jurnal</string>
@@ -2272,7 +2272,7 @@
     <string name="protect_wall_payment">%1$s a ajuns la un pas de plată, iar acela rămâne la tine.</string>
     <string name="protect_wall_refused">%1$s a respins cererea.</string>
     <string name="protect_wall_robot_check">%1$s a cerut o verificare anti-robot.</string>
-    <string name="protect_wall_sign_in">%1$s vrea să fii conectat.</string>
+    <string name="protect_wall_sign_in">%1$s cere conectarea.</string>
     <string name="protect_wall_sign_in_hint">Conectează-te pe %1$s, apoi atinge Gata.</string>
     <string name="protect_wall_still_waiting">Gata-ul tău pe %1$s n-a ajuns încă, așa că te așteaptă în continuare acolo.</string>
     <string name="protect_wall_stopped_waiting">A încetat să te aștepte pe %1$s.</string>
@@ -3008,7 +3008,7 @@
     <string name="sign_in_again_to_sign_device">Conectați-vă din nou cu KIFF: această conectare nu poate semna pentru acest dispozitiv (%1$s).</string>
     <string name="sign_in_agree">Conectându-vă, sunteți de acord cu documentul %1$s KIFF, care se aplică și tafs, și cu documentul %2$s KIFF.</string>
     <string name="sign_in_check_code">Verificați că KIFF afișează același cod înainte de a aproba.</string>
-    <string name="sign_in_connected">Sunteți conectat.</string>
+    <string name="sign_in_connected">Conectare reușită.</string>
     <string name="sign_in_connected_line">Să construim lucruri grozave împreună.</string>
     <string name="sign_in_could_not_finish">Nu s-a putut finaliza: %1$s. Încercați din nou.</string>
     <string name="sign_in_could_not_start">Nu s-a putut porni: %1$s. Încercați din nou.</string>
@@ -3021,8 +3021,8 @@
     <string name="sign_in_ios_did_not_open_sign">iOS nu a deschis pagina de conectare (eroarea %1$s; %2$s). Încercați din nou cu tafs deschis.</string>
     <string name="sign_in_lead">Tafurile dvs. acționează pe baza Cardurilor KIFF. Aprobați acest dispozitiv (%1$s) în KIFF, iar Cardurile emise de dvs. apar aici.</string>
     <string name="sign_in_lets_go">Să începem</string>
-    <string name="sign_in_not_signed_out">Încă nu sunteți deconectat de la KIFF. Încercați din nou sau deconectați acest telefon din secțiunea Dispozitive a altui dispozitiv.</string>
-    <string name="sign_in_not_signed_out_device">Încă nu sunteți deconectat de la KIFF: %1$s. Încercați din nou sau deconectați acest dispozitiv (%2$s) din secțiunea Dispozitive a altui dispozitiv.</string>
+    <string name="sign_in_not_signed_out">Sesiunea KIFF este încă deschisă. Încercați din nou sau deconectați acest telefon din secțiunea Dispozitive a altui dispozitiv.</string>
+    <string name="sign_in_not_signed_out_device">Sesiunea KIFF este încă deschisă: %1$s. Încercați din nou sau deconectați acest dispozitiv (%2$s) din secțiunea Dispozitive a altui dispozitiv.</string>
     <string name="sign_in_open_kiff">Deschideți KIFF pentru a aproba</string>
     <string name="sign_in_other_browser">Sau deschideți acest link în alt browser:</string>
     <string name="sign_in_pair_check">Vă va întreba dacă acest dispozitiv (%1$s) afișează %2$s.</string>
@@ -3621,7 +3621,7 @@
         <item quantity="few">%1$s ore</item>
         <item quantity="other">%1$s de ore</item>
     </plurals>
-    <string name="work_answer_within_line">Sunteți anunțat când un caz așteaptă mai mult.</string>
+    <string name="work_answer_within_line">Primiți o alertă când un caz așteaptă mai mult.</string>
     <string name="work_answer_within_none">Nesetat</string>
     <string name="work_answer_within_not_set">Nu a putut fi setat. %1$s</string>
     <string name="work_asking_kiff_run">Se cere KIFF să ruleze %1$s…</string>
