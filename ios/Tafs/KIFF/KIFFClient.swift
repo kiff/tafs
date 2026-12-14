@@ -1893,6 +1893,37 @@ final class KIFFClient {
         try await draft(path: "/v1/me/agent-drafts/\(escaped(id))")
     }
 
+    /// The key prefix of a re-ask's Setup read Card, read as a draft: `reask:<grant>`.
+    nonisolated static let reaskPrefix = "reask:"
+
+    /// The path of KIFF's preview of Setup's read Card for planque's re-ask of `grant`: the grant, every tool asked (sorted)
+    /// and the person's picks (`kind=<action>:<kind>`, sorted). KIFF issues nothing for it.
+    func setupReadsPreviewPath(grant: String, tools: [String], kinds: [String: String]) -> String {
+        let query = ["grant=" + escapedQuery(grant)] + tools.sorted().map { "tool=" + escapedQuery($0) }
+            + kinds.keys.sorted().map { "kind=" + escapedQuery("\($0):\(kinds[$0] ?? "")") }
+        return "/v1/me/setup-reads/preview?" + query.joined(separator: "&")
+    }
+
+    /// Setup's read Card for planque's re-ask of `grant`'s reads, as KIFF would issue it on the owner's approve, with
+    /// `kinds` (the person's "It only reads") written in: `GET /v1/me/setup-reads/preview`. Read as a one-Card draft keyed
+    /// `reask:<grant>` at the re-ask's digest, so a new re-ask is a new key and asks again, as Android's.
+    func setupReadsPreview(grant: String, ask: PlanqueClient.Grant.SetupReadsAsk, kinds: [String: String] = [:]) async throws -> AgentDraft {
+        let raw: RawBody = try await send("GET", setupReadsPreviewPath(grant: grant, tools: ask.tools, kinds: kinds))
+        return try Self.reaskDraft(grant: grant, digest: ask.digest, card: raw.data)
+    }
+
+    /// KIFF's preview answer (one Card) as the draft the approval draws and the picks key on.
+    static func reaskDraft(grant: String, digest: String, card: Data) throws -> AgentDraft {
+        let object = (try? JSONSerialization.jsonObject(with: card)) as? [String: Any] ?? [:]
+        let wrapped: [String: Any] = ["id": reaskPrefix + grant, "agent_id": "", "status": "draft", "version": digest, "cards": [object]]
+        let data = try JSONSerialization.data(withJSONObject: wrapped)
+        var draft = try decoder.decode(AgentDraft.self, from: data)
+        if draft.refusedUnworded { throw CardWordsMissing() }
+        struct Cards: Decodable { let cards: [JSONValue]? }
+        draft.rawCards = (try? decoder.decode(Cards.self, from: data))?.cards
+        return draft
+    }
+
     private func draft(path: String) async throws -> AgentDraft {
         let raw: RawBody = try await send("GET", path)
         var draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
