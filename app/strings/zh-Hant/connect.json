@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "將您的 App 登入資訊保持封存",
   "connect.reading_asks": "正在讀取它要求的內容…",
   "connect.reading_request": "正在讀取請求…",
+  "connect.reask_not_approved": "{app} 已連接：Coach 在設定時進行的讀取未再次獲得核准。{why}",
   "connect.reconnect_in_coach": "請在 Coach 中重新連接。",
   "connect.replace_key": "更換金鑰",
   "connect.request_does_not_match_what": "此請求與它所顯示的內容不符，因此無法核准。",

@@ -91,7 +91,7 @@
     <string name="approval_biometry_timed_out">Čas pre %1$s vypršal. Skúste to znova.</string>
     <string name="approval_can_not_used_right_try">%1$s teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cancelled">Zrušené. Nič sa nezmenilo.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Snímač odtlačkov teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cant_approve_unsupported">Tento telefón nemôže schvaľovať. Schváľte z iného podporovaného zariadenia.</string>
@@ -100,7 +100,7 @@
     <string name="approval_check_timed_out">Čas na overenie odtlačku vypršal. Skúste to znova.</string>
     <string name="approval_continue_without">Pokračovať bez schvaľovania</string>
     <string name="approval_device_can_not_approve_approve">Toto zariadenie nemôže schvaľovať. Schváľte na inom zariadení prihlásenom k vášmu účtu.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID alebo Touch ID</string>
     <string name="approval_first_taf">Nastavenie tafu potrebuje schvaľovanie: Coach vás požiada o schválenie svojich nástrojov a Card tafu.</string>
@@ -123,7 +123,7 @@
     <string name="approval_not_confirmed">Nepotvrdené</string>
     <string name="approval_not_recognized">Skúste to znova, alebo sa znova prihláste, ak sa vaše odtlačky prstov zmenili.</string>
     <string name="approval_not_recognized_biometry">Skúste to znova, alebo sa znova prihláste, ak sa %1$s zmenilo.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Nič sa neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_open_settings">Otvoriť nastavenia</string>
     <string name="approval_prompt_approve_on_kiff">Schváliť v KIFF</string>
     <string name="approval_ready_approve">Tento %1$s je pripravený schvaľovať cez %2$s.</string>
@@ -138,14 +138,14 @@
     <string name="approval_security_key_add_what">Bezpečnostný kľúč je malý USB kľúč, napríklad YubiKey, ktorým na tomto počítači schvaľujete. Je voliteľný.</string>
     <string name="approval_security_key_before">Na to je potrebný váš bezpečnostný kľúč: %1$s. Pripojte ho, dotknite sa ho a zadajte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadajte PIN bezpečnostného kľúča. tafs sa naň opýta zakaždým a nikdy ho neukladá.</string>
-    <string name="approval_security_key_failed">Bezpečnostný kľúč nemohol podpísať, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_security_key_failed">Bezpečnostný kľúč nemohol podpísať, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_security_key_locked">Tento bezpečnostný kľúč je po príliš mnohých nesprávnych PIN zamknutý, takže nemôže schvaľovať. Schváľte v telefóne. Resetovanie kľúč vymaže, takže na schvaľovanie kľúčom tento počítač znova spárujte.</string>
     <string name="approval_security_key_no_key">Pripojte bezpečnostný kľúč a skúste to znova.</string>
     <string name="approval_security_key_no_library">Tento počítač nemôže používať bezpečnostný kľúč, kým nebude nainštalovaná knižnica libfido2 1.14 alebo novšia (v Ubuntu balík libfido2-1), takže nič nebolo schválené. Nainštalujte ju a schváľte znova. Žiadosť zostáva.</string>
     <string name="approval_security_key_no_library_pairing">Tento počítač nemôže používať bezpečnostný kľúč, kým nebude nainštalovaná knižnica libfido2 1.14 alebo novšia (v Ubuntu balík libfido2-1). Ak chcete pridať kľúč, zrušte to, nainštalujte ju a spárujte znova. Alebo teraz spárujte bez kľúča.</string>
     <string name="approval_security_key_no_pin_set">Tento bezpečnostný kľúč nemá PIN, takže nemôže schvaľovať. Pripojte ten, ktorý patrí k tomuto počítaču. Ak bol resetovaný, schváľte v telefóne a na schvaľovanie kľúčom tento počítač znova spárujte.</string>
     <string name="approval_security_key_none_paired">Tento počítač zatiaľ nemá žiadny bezpečnostný kľúč. Bezpečnostný kľúč je malý USB kľúč, ktorého sa dotknete na schválenie; obyčajný USB flash disk nefunguje.</string>
-    <string name="approval_security_key_not_allowed">Bezpečnostný kľúč to nedovolil, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_security_key_not_allowed">Bezpečnostný kľúč to nedovolil, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_security_key_not_fido2">Tento bezpečnostný kľúč nevie overiť PIN, takže nemôže schvaľovať. Pripojte ten, ktorý patrí k tomuto počítaču.</string>
     <string name="approval_security_key_not_this_key">Toto nie je bezpečnostný kľúč, ktorý patrí k tomuto počítaču. Pripojte ten správny a skúste to znova, alebo schváľte v telefóne.</string>
     <string name="approval_security_key_on_phone">Namiesto toho schváliť v telefóne</string>
@@ -155,7 +155,7 @@
     <string name="approval_security_key_pin_too_long">Tento PIN je na bezpečnostný kľúč príliš dlhý.</string>
     <string name="approval_security_key_pin_too_short">PIN bezpečnostného kľúča má aspoň 4 znaky.</string>
     <string name="approval_security_key_several_keys">Je pripojených viac bezpečnostných kľúčov. Odpojte ostatné, nechajte ten, ktorý patrí k tomuto počítaču, a skúste to znova.</string>
-    <string name="approval_security_key_timed_out">Bezpečnostného kľúča ste sa nedotkli včas, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_security_key_timed_out">Bezpečnostného kľúča ste sa nedotkli včas, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_security_key_title">Schváliť bezpečnostným kľúčom</string>
     <string name="approval_security_key_touch">Dotknite sa bezpečnostného kľúča.</string>
     <plurals name="approval_security_key_tries_left">
@@ -164,7 +164,7 @@
         <item quantity="many">Do zamknutia kľúča zostáva %1$s pokusov.</item>
         <item quantity="other">Do zamknutia kľúča zostáva %1$s pokusov.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Bezpečnostný kľúč bol odpojený, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_security_key_unplugged">Bezpečnostný kľúč bol odpojený, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_security_key_use_phone">Použiť môj telefón</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Nesprávny PIN. Do zamknutia kľúča zostáva %1$s pokus.</item>
@@ -1246,7 +1246,7 @@
     <string name="connect_apps_not_read">Aplikácie sa nepodarilo načítať. %1$s</string>
     <string name="connect_cancel_request_button">Zrušiť žiadosť</string>
     <string name="connect_cancel_request_title">Zrušiť žiadosť pre %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Zatiaľ nie je nič pripojené. %1$s pripojte znova z Coacha alebo z Pripojiť aplikácie, keď budete pripravení.</string>
+    <string name="connect_cancel_sign_in_body">Zatiaľ nie je nič pripojené. %1$s pripojte znova z Coacha alebo z Pripojiť aplikácie, kedykoľvek budete chcieť.</string>
     <string name="connect_cancel_sign_in_button">Zrušiť prihlásenie</string>
     <string name="connect_cancel_sign_in_keep_waiting">Čakať ďalej</string>
     <string name="connect_cancel_sign_in_title">Zrušiť prihlásenie do %1$s?</string>
@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Uchovať prihlásenia do vašich aplikácií zapečatené</string>
     <string name="connect_reading_asks">Načítavam, o čo žiada…</string>
     <string name="connect_reading_request">Načítavam žiadosť…</string>
+    <string name="connect_reask_not_approved">%1$s je pripojené: čítania, ktoré Coach vykonáva pri nastavovaní, neboli znova schválené. %2$s</string>
     <string name="connect_reconnect_in_coach">Pripojte ho znova v Coachovi.</string>
     <string name="connect_replace_key">Nahradiť kľúč</string>
     <string name="connect_request_does_not_match_what">Táto žiadosť nezodpovedá tomu, čo ukazuje, takže ju nemožno schváliť.</string>

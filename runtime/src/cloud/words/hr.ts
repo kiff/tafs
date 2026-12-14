@@ -89,6 +89,7 @@ export const hr: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coachova čitanja iz ${vendor} nisu se mogla postaviti` : "Coachova čitanja iz aplikacije nisu se mogla postaviti",
   step_reads_why: (vendor: string) => vendor ? `${vendor} je povezan: nisu bila dopuštena samo čitanja koja Coach radi tijekom postavljanja.` : "Aplikacija je povezana: nisu bila dopuštena samo čitanja koja Coach radi tijekom postavljanja.",
   step_reads_next: (vendor: string) => vendor ? `Dalje: zamolite Coach da nastavi bez prethodnog čitanja ${vendor}.` : "Dalje: zamolite Coach da nastavi bez prethodnog čitanja aplikacije.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} je povezan` : "Aplikacija je povezana"}: čitanja koja Coach radi tijekom postavljanja nisu ponovno odobrena${why ? `: ${why}` : ""}. Ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "odlaze" : "odlazi"} s njim.`,
   removal_stays: (app: string, tafs: string[]) => `${app} ostaje: koristi ga ${list(tafs)}.`,
   doing_draft: "Sastavljam Card…",

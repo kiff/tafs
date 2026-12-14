@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Hoia oma rakenduste sisselogimised suletuna",
   "connect.reading_asks": "Loen, mida see küsib…",
   "connect.reading_request": "Loen päringut…",
+  "connect.reask_not_approved": "{app} on ühendatud: lugemisi, mida Coach seadistamise ajal teeb, ei kinnitatud uuesti. {why}",
   "connect.reconnect_in_coach": "Ühenda see Coachis uuesti.",
   "connect.replace_key": "Asenda võti",
   "connect.request_does_not_match_what": "See päring ei vasta sellele, mida see näitab, seega ei saa seda kinnitada.",

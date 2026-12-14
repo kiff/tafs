@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "আপনার অ্যাপের সাইন-ইন সিলবদ্ধ রাখুন",
   "connect.reading_asks": "এটি কী চাইছে তা পড়া হচ্ছে…",
   "connect.reading_request": "অনুরোধ পড়া হচ্ছে…",
+  "connect.reask_not_approved": "{app} সংযুক্ত: সেট আপ করার সময় Coach যে পড়াগুলো করে সেগুলো আবার অনুমোদিত হয়নি। {why}",
   "connect.reconnect_in_coach": "Coach-এ এটি আবার সংযুক্ত করুন।",
   "connect.replace_key": "কী বদলান",
   "connect.request_does_not_match_what": "এই অনুরোধ যা দেখাচ্ছে তার সঙ্গে মেলে না, তাই অনুমোদন করা যায় না।",

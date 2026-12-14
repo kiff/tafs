@@ -61,6 +61,7 @@
   "watch.transcribing": "O celular está convertendo isso em texto…",
   "watch.trust": "Este relógio não guarda senhas nem chaves e não aprova nada: o que precisa do seu sim espera pelo celular. Os seus tafs só fazem o que os seus Cards permitem.",
   "watch.update_phone": "Atualize o tafs no celular e tente novamente.",
+  "watch.view_on_phone": "Ver no celular",
   "watch.view_only_phone": "Este celular só pode ver, por isso não pode pedir a partir do relógio. Entre em um celular que possa aprovar.",
   "watch.waiting_for_phone": "Aguardando seu celular…"
 }

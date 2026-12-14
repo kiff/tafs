@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Пазене на входовете на приложенията ви запечатани",
   "connect.reading_asks": "Четене какво иска…",
   "connect.reading_request": "Четене на заявката…",
+  "connect.reask_not_approved": "{app} е свързан: четенията, които Coach прави при настройването, не бяха одобрени отново. {why}",
   "connect.reconnect_in_coach": "Свържете го отново в Coach.",
   "connect.replace_key": "Смяна на ключа",
   "connect.request_does_not_match_what": "Тази заявка не съответства на това, което показва, така че не може да бъде одобрена.",

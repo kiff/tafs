@@ -17268,7 +17268,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un remboursement, un renvoi de colis, une réponse qui promet de l'argent : vous êtes prévenu dès qu'il faut votre accord. Sans réponse, c'est non, et la tâche attend."
+            "value": "Un remboursement, un renvoi de colis, une réponse qui promet de l'argent : vous recevez une alerte dès qu'il faut votre accord. Sans réponse, c'est non, et la tâche attend."
           }
         },
         "he": {
@@ -23520,7 +23520,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُلغي، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "أُلغي، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -23550,7 +23550,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrušeno, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Zrušeno, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -23580,13 +23580,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "Annulé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "בוטל, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "בוטל, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -23598,7 +23598,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otkazano pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Otkazano pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -23622,7 +23622,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "Annullato, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -23658,19 +23658,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atšaukta, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Atšaukta, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Atcelts, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Откажано, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -23700,13 +23700,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "Cancelado, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -23718,13 +23718,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Zrušené, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -23736,7 +23736,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otkazano, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Otkazano, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -25887,7 +25887,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتعرف عليك %1$@، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "لم يتعرف عليك %1$@، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -25917,7 +25917,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vás nerozpoznalo, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "%1$@ vás nerozpoznalo, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -25947,13 +25947,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ne vous a pas reconnu : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "%1$@ n'a pas pu vous reconnaître : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ לא זיהה אותך, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "%1$@ לא זיהה אותך, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -25965,7 +25965,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prepoznavanje nije uspjelo (%1$@) pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Prepoznavanje nije uspjelo (%1$@) pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -25989,7 +25989,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "%1$@ non ti ha riconosciuto, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -26025,19 +26025,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų neatpažino (%1$@), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Jūsų neatpažino (%1$@), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "%1$@ tevi neatpazina, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "%1$@ не те препозна, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -26067,13 +26067,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O reconhecimento por %1$@ falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "O reconhecimento por %1$@ falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O reconhecimento por %1$@ falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "O reconhecimento por %1$@ falhou, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -26085,13 +26085,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "%1$@ vás nerozpoznalo, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "%1$@ vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -26103,7 +26103,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ vas nije prepoznao, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "%1$@ vas nije prepoznao, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -31936,7 +31936,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -31966,7 +31966,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nic se neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Nic se neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -31996,13 +31996,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "Rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -32014,7 +32014,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -32038,7 +32038,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -32074,19 +32074,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -32116,13 +32116,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -32134,13 +32134,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nič sa neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nič ni bilo odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -32152,7 +32152,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -35881,7 +35881,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -35911,7 +35911,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostní klíč nemohl podepsat, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Bezpečnostní klíč nemohl podepsat, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -35941,13 +35941,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité n'a pas pu signer : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité n'a pas pu signer : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מפתח האבטחה לא הצליח לחתום, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "מפתח האבטחה לא הצליח לחתום, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -35959,7 +35959,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ nije mogao potpisati pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Sigurnosni ključ nije mogao potpisati pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -35983,7 +35983,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave di sicurezza non è riuscita a firmare, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "La chiave di sicurezza non è riuscita a firmare, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -36019,19 +36019,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saugos raktas negalėjo pasirašyti, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Saugos raktas negalėjo pasirašyti, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -36061,13 +36061,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -36079,13 +36079,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostný kľúč nemohol podpísať, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Bezpečnostný kľúč nemohol podpísať, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -36097,7 +36097,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ nije mogao da potpiše, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Sigurnosni ključ nije mogao da potpiše, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -37722,7 +37722,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يسمح مفتاح الأمان بذلك، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "لم يسمح مفتاح الأمان بذلك، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -37752,7 +37752,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostní klíč to nedovolil, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Bezpečnostní klíč to nedovolil, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -37782,13 +37782,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité ne l'a pas autorisé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité ne l'a pas autorisé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מפתח האבטחה לא אישר זאת, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "מפתח האבטחה לא אישר זאת, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -37800,7 +37800,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ to nije dopustio pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Sigurnosni ključ to nije dopustio pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -37824,7 +37824,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave di sicurezza non l'ha consentito, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "La chiave di sicurezza non l'ha consentito, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -37860,19 +37860,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saugos raktas to neleido, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Saugos raktas to neleido, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drošības atslēga to neatļāva, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Drošības atslēga to neatļāva, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безбедносниот клуч не дозволи, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Безбедносниот клуч не дозволи, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -37902,13 +37902,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não o permitiu, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -37920,13 +37920,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostný kľúč to nedovolil, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Bezpečnostný kľúč to nedovolil, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varnostni ključ tega ni dovolil, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Varnostni ključ tega ni dovolil, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -37938,7 +37938,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ to nije dozvolio, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Sigurnosni ključ to nije dozvolio, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -38697,7 +38697,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovar antes no telemóvel"
+            "value": "Aprovar no celular em vez disso"
           }
         },
         "ro": {
@@ -40352,7 +40352,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتم لمس مفتاح الأمان في الوقت المناسب، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "لم يتم لمس مفتاح الأمان في الوقت المناسب، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -40382,7 +40382,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostního klíče jste se nedotkli včas, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Bezpečnostního klíče jste se nedotkli včas, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -40412,13 +40412,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité n'a pas été touchée à temps : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité n'a pas été touchée à temps : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא נגעו במפתח האבטחה בזמן, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "לא נגעו במפתח האבטחה בזמן, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -40430,7 +40430,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ nije dodirnut na vrijeme pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Sigurnosni ključ nije dodirnut na vrijeme pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -40454,7 +40454,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave di sicurezza non è stata toccata in tempo, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "La chiave di sicurezza non è stata toccata in tempo, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -40490,19 +40490,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saugos raktas nepaliestas laiku, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Saugos raktas nepaliestas laiku, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drošības atslēgai laikus nepieskārās, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Drošības atslēgai laikus nepieskārās, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безбедносниот клуч не беше допрен навреме, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Безбедносниот клуч не беше допрен навреме, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -40532,13 +40532,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança não foi tocada a tempo, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -40550,13 +40550,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostného kľúča ste sa nedotkli včas, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Bezpečnostného kľúča ste sa nedotkli včas, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varnostnega ključa se niste pravočasno dotaknili, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Varnostnega ključa se niste pravočasno dotaknili, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -40568,7 +40568,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ nije dodirnut na vreme, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Sigurnosni ključ nije dodirnut na vreme, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -41735,7 +41735,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا."
+            "value": "تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت."
           }
         },
         "az": {
@@ -41765,7 +41765,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni."
+            "value": "Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít."
           }
         },
         "de": {
@@ -41795,13 +41795,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité a été débranchée : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité a été débranchée : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מפתח האבטחה נותק, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן."
+            "value": "מפתח האבטחה נותק, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת."
           }
         },
         "hi": {
@@ -41813,7 +41813,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ je iskopčan pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni."
+            "value": "Sigurnosni ključ je iskopčan pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite."
           }
         },
         "hu": {
@@ -41837,7 +41837,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave di sicurezza è stata scollegata, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto."
+            "value": "La chiave di sicurezza è stata scollegata, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi."
           }
         },
         "ja": {
@@ -41873,19 +41873,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę."
+            "value": "Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs."
+            "value": "Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен."
+            "value": "Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш."
           }
         },
         "mn": {
@@ -41915,13 +41915,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança foi desligada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança foi desligada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto."
+            "value": "A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser."
           }
         },
         "ro": {
@@ -41933,13 +41933,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezpečnostný kľúč bol odpojený, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení."
+            "value": "Bezpečnostný kľúč bol odpojený, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni."
+            "value": "Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli."
           }
         },
         "sq": {
@@ -41951,7 +41951,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigurnosni ključ je isključen, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad budete spremni."
+            "value": "Sigurnosni ključ je isključen, pa ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite."
           }
         },
         "th": {
@@ -107342,7 +107342,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ti aspetta: %2$@. Approvalo sul telefono quando sei parcheggiato."
+            "value": "%1$@ ti aspetta: %2$@. Approvalo sul telefono dopo aver parcheggiato."
           }
         },
         "ja": {
@@ -160198,7 +160198,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma ligação de um chat nunca abre o próprio tafs. Esta ligação leva a: %1$@"
+            "value": "Um link em um chat nunca abre o próprio tafs. Este link leva a: %1$@"
           }
         },
         "ro": {
@@ -161250,7 +161250,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta ligação abre no seu navegador. Leva a: %1$@"
+            "value": "Este link abre no seu navegador. Ele leva a: %1$@"
           }
         },
         "ro": {
@@ -281537,7 +281537,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous vous êtes déconnecté."
+            "value": "Vous avez fermé votre session."
           }
         },
         "he": {
@@ -281579,7 +281579,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei uscito dall'account."
+            "value": "Hai chiuso la sessione."
           }
         },
         "ja": {
@@ -289893,7 +289893,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُربط شيء بعد. اربط %1$@ مرة أخرى من Coach أو «ربط التطبيقات» عندما تكون مستعدًا."
+            "value": "لم يُربط شيء بعد. يمكن ربط %1$@ مرة أخرى من Coach أو «ربط التطبيقات» في أي وقت."
           }
         },
         "az": {
@@ -289923,7 +289923,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím není nic připojeno. %1$@ připojte znovu z Coache nebo z Připojit aplikace, až budete připraveni."
+            "value": "Zatím není nic připojeno. %1$@ připojte znovu z Coache nebo z Připojit aplikace, kdykoli budete chtít."
           }
         },
         "de": {
@@ -289953,13 +289953,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'est encore connecté. Connectez à nouveau %1$@ depuis Coach ou Connecter des apps quand vous êtes prêt."
+            "value": "Rien n'est encore connecté. Connectez à nouveau %1$@ depuis Coach ou Connecter des apps quand vous le souhaitez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "עדיין שום דבר לא מחובר. אפשר לחבר שוב את %1$@ מ-Coach או מ«חיבור אפליקציות» כשתהיה מוכן."
+            "value": "עדיין שום דבר לא מחובר. אפשר לחבר שוב את %1$@ מ-Coach או מ«חיבור אפליקציות» בכל עת."
           }
         },
         "hi": {
@@ -289971,7 +289971,7 @@
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa još nije povezano. Ponovno povežite aplikaciju %1$@ iz Coacha ili Poveži aplikacije kad budete spremni."
+            "value": "Ništa još nije povezano. Ponovno povežite aplikaciju %1$@ iz Coacha ili Poveži aplikacije kad god želite."
           }
         },
         "hu": {
@@ -289995,7 +289995,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è ancora collegato nulla. Collega di nuovo %1$@ da Coach o da Collega app quando sei pronto."
+            "value": "Non è ancora collegato nulla. Collega di nuovo %1$@ da Coach o da Collega app quando vuoi."
           }
         },
         "ja": {
@@ -290031,19 +290031,19 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niekas dar neprijungta. Kai būsite pasirengę, vėl prijunkite %1$@ per Coach arba skiltyje „Prijungti programėles“."
+            "value": "Niekas dar neprijungta. Kai norėsite, vėl prijunkite %1$@ per Coach arba skiltyje „Prijungti programėles“."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vēl nekas nav pievienots. Kad būsi gatavs, vēlreiz pievieno %1$@ no Coach vai sadaļā “Pievienot lietotnes”."
+            "value": "Vēl nekas nav pievienots. Kad vēlies, vēlreiz pievieno %1$@ no Coach vai sadaļā “Pievienot lietotnes”."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сè уште ништо не е поврзано. Поврзи го %1$@ повторно од Coach или Поврзи апликации кога ќе си подготвен."
+            "value": "Сè уште ништо не е поврзано. Поврзи го %1$@ повторно од Coach или Поврзи апликации кога ќе сакаш."
           }
         },
         "mn": {
@@ -290073,13 +290073,13 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda nada está ligado. Ligue %1$@ novamente a partir do Coach ou de Ligar apps quando estiver pronto."
+            "value": "Ainda nada está ligado. Ligue %1$@ novamente a partir do Coach ou de Ligar apps quando quiser."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda nada está conectado. Conecte %1$@ novamente a partir do Coach ou de Conectar apps quando estiver pronto."
+            "value": "Ainda nada está conectado. Conecte %1$@ novamente a partir do Coach ou de Conectar apps quando quiser."
           }
         },
         "ro": {
@@ -290091,13 +290091,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatiaľ nie je nič pripojené. %1$@ pripojte znova z Coacha alebo z Pripojiť aplikácie, keď budete pripravení."
+            "value": "Zatiaľ nie je nič pripojené. %1$@ pripojte znova z Coacha alebo z Pripojiť aplikácie, kedykoľvek budete chcieť."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Še nič ni povezano. Ko boste pripravljeni, %1$@ znova povežite iz Coacha ali Poveži aplikacije."
+            "value": "Še nič ni povezano. %1$@ lahko kadar koli znova povežete iz Coacha ali Poveži aplikacije."
           }
         },
         "sq": {
@@ -290109,7 +290109,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ništa još nije povezano. Ponovo povežite aplikaciju %1$@ iz Coacha ili Poveži aplikacije kad budete spremni."
+            "value": "Ništa još nije povezano. Ponovo povežite aplikaciju %1$@ iz Coacha ili Poveži aplikacije kad god želite."
           }
         },
         "th": {
@@ -319815,6 +319815,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在讀取請求…"
+          }
+        }
+      }
+    },
+    "connect.reask_not_approved": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ متصل: لم تتم الموافقة مجددًا على القراءات التي يجريها Coach أثناء الإعداد. %2$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ qoşulub: Coach-un quraşdırma zamanı etdiyi oxumalar yenidən təsdiqlənmədi. %2$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ е свързан: четенията, които Coach прави при настройването, не бяха одобрени отново. %2$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ সংযুক্ত: সেট আপ করার সময় Coach যে পড়াগুলো করে সেগুলো আবার অনুমোদিত হয়নি। %2$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ està connectat: les lectures que Coach fa mentre el configura no s'han tornat a aprovar. %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je připojeno: čtení, která Coach provádí při nastavování, nebyla znovu schválena. %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist verbunden: Die Lesezugriffe, die Coach beim Einrichten macht, wurden nicht erneut genehmigt. %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is connected: the reads Coach makes while it sets up weren't approved again. %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está conectado: las lecturas que Coach hace mientras lo configura no se aprobaron de nuevo. %2$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on ühendatud: lugemisi, mida Coach seadistamise ajal teeb, ei kinnitatud uuesti. %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est connecté : les lectures que Coach fait pendant la configuration n'ont pas été approuvées à nouveau. %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ מחובר: הקריאות ש-Coach עושה בזמן ההגדרה לא אושרו שוב. %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ कनेक्ट है: सेट अप करते समय Coach जो रीड करता है, उन्हें फिर से मंज़ूरी नहीं मिली। %2$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je povezan: čitanja koja Coach radi tijekom postavljanja nisu ponovno odobrena. %2$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %1$@ csatlakoztatva van: a Coach beállítás közben végzett olvasásai nem lettek újra jóváhagyva. %2$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ը միացված է. Coach-ի կարգավորման ընթացքում կատարվող ընթերցումները կրկին չհաստատվեցին։ %2$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ terhubung: pembacaan yang dilakukan Coach saat mengatur tidak disetujui lagi. %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è collegato: le letture che Coach fa durante la configurazione non sono state approvate di nuovo. %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@は接続されています：Coachがセットアップ中に行う読み取りは、再承認されませんでした。%2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ დაკავშირებულია: წაკითხვები, რომლებსაც Coach დაყენებისას აკეთებს, ხელახლა არ დამტკიცდა. %2$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ បានភ្ជាប់ហើយ៖ ការអានដែល Coach ធ្វើពេលរៀបចំ មិនត្រូវបានយល់ព្រមម្ដងទៀតទេ។ %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@은(는) 연결되었습니다. Coach가 설정하는 동안 하는 읽기는 다시 승인되지 않았습니다. %2$@"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ເຊື່ອມຕໍ່ແລ້ວ: ການອ່ານທີ່ Coach ເຮັດໃນລະຫວ່າງການຕັ້ງຄ່າ ບໍ່ໄດ້ຮັບການອະນຸມັດອີກ. %2$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ prijungta: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti iš naujo. %2$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ir pievienots: lasījumi, ko Coach veic iestatīšanas laikā, netika apstiprināti atkārtoti. %2$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ е поврзан: читањата што Coach ги прави при поставувањето не беа повторно одобрени. %2$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ холбогдсон: Coach тохируулах явцад хийдэг уншилтууд дахин зөвшөөрөгдсөнгүй. %2$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ जडान भएको छ: सेटअप गर्दा Coach ले गर्ने पढाइहरू फेरि स्वीकृत भएनन्। %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is gekoppeld: wat Coach leest tijdens het instellen werd niet opnieuw goedgekeurd. %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ jest połączony: odczyty, które Coach wykonuje podczas konfiguracji, nie zostały ponownie zatwierdzone. %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está ligado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está conectado: as leituras que o Coach faz durante a configuração não foram aprovadas novamente. %2$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ este conectat: citirile pe care Coach le face la configurare nu au fost aprobate din nou. %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je pripojené: čítania, ktoré Coach vykonáva pri nastavovaní, neboli znova schválené. %2$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je povezan: branje, ki ga Coach opravi med nastavljanjem, ni bilo znova odobreno. %2$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ është i lidhur: leximet që Coach bën gjatë konfigurimit nuk u miratuan sërish. %2$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je povezan: čitanja koja Coach obavlja tokom podešavanja nisu ponovo odobrena. %2$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ เชื่อมต่อแล้ว: การอ่านที่ Coach ทำระหว่างตั้งค่าไม่ได้รับการอนุมัติอีกครั้ง %2$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ birikdirildi: Coach-yň sazlanyşyk wagtynda edýän okamalary täzeden tassyklanmady. %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bağlı: Coach'un kurulum sırasında yaptığı okumalar yeniden onaylanmadı. %2$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ منسلک ہے: سیٹ اپ کے دوران Coach جو ریڈز کرتا ہے، انہیں دوبارہ منظوری نہیں ملی۔ %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ đã kết nối: các lượt đọc mà Coach thực hiện khi thiết lập không được chấp thuận lại. %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 已連接：Coach 在設定時進行的讀取未再次獲得核准。%2$@"
           }
         }
       }
@@ -393552,7 +393815,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous vous êtes déconnecté, Coach s'est donc arrêté"
+            "value": "Vous avez fermé votre session, Coach s'est donc arrêté"
           }
         },
         "he": {
@@ -393594,7 +393857,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei uscito dall'account, quindi Coach si è fermato"
+            "value": "Hai chiuso la sessione, quindi Coach si è fermato"
           }
         },
         "ja": {
@@ -408280,7 +408543,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous êtes déconnecté. Reconnectez-vous."
+            "value": "Votre session est fermée. Reconnectez-vous."
           }
         },
         "he": {
@@ -408322,7 +408585,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei disconnesso. Accedi di nuovo."
+            "value": "La tua sessione è chiusa. Accedi di nuovo."
           }
         },
         "ja": {
@@ -416364,7 +416627,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transferir"
+            "value": "Baixar"
           }
         },
         "ro": {
@@ -428345,7 +428608,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous êtes déconnecté de tafs. Connectez-vous pour bloquer vos tafs."
+            "value": "Votre session tafs est fermée. Connectez-vous pour bloquer vos tafs."
           }
         },
         "he": {
@@ -428387,7 +428650,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sei disconnesso da tafs. Accedi per bloccare i tuoi tafs."
+            "value": "La tua sessione tafs è chiusa. Accedi per bloccare i tuoi tafs."
           }
         },
         "ja": {
@@ -539806,7 +540069,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado exatamente como mostrado. Um campo de palavra-passe, código ou cartão aparece como ••••."
+            "value": "Enviado exatamente como mostrado. Um campo de senha, código ou cartão aparece como ••••."
           }
         },
         "ro": {
@@ -573996,7 +574259,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "si"
+            "value": "você"
           }
         },
         "ro": {
@@ -701374,7 +701637,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Palavra-passe"
+            "value": "Senha"
           }
         },
         "ro": {
@@ -705650,7 +705913,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nome de utilizador ou email"
+            "value": "Nome de usuário ou email"
           }
         },
         "ro": {
@@ -809349,7 +809612,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O KIFF não iniciou uma experiência: emitiu estes Cards como sendo do próprio taf. Verifique o separador Card, ou instale a versão que tinha."
+            "value": "O KIFF não iniciou uma experiência: emitiu estes Cards como sendo do próprio taf. Verifique a aba Card, ou instale a versão que você tinha."
           }
         },
         "ro": {
@@ -831233,7 +831496,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus créditos estão a acabar: restam cerca de %1$@ min, a %2$@ por minuto. A chamada continua."
+            "value": "Seus créditos estão acabando: restam cerca de %1$@ min, a %2$@ por minuto. A chamada continua."
           }
         },
         "ro": {
@@ -831478,7 +831741,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os seus créditos estão a acabar: restam cerca de %1$@ min, a %2$@ por minuto. A chamada continua."
+            "value": "Seus créditos estão acabando: restam cerca de %1$@ min, a %2$@ por minuto. A chamada continua."
           }
         },
         "ro": {
@@ -843353,7 +843616,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua voz torna-se texto neste dispositivo. Não é enviada até a enviar."
+            "value": "Sua voz vira texto neste dispositivo. Ela só é enviada quando você a enviar."
           }
         },
         "ro": {
@@ -875253,7 +875516,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ver no telemóvel"
+            "value": "Ver no celular"
           }
         },
         "ro": {
@@ -880591,7 +880854,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous êtes prévenu quand un cas attend plus longtemps."
+            "value": "Vous recevez une alerte quand un cas attend plus longtemps."
           }
         },
         "he": {

@@ -65,7 +65,7 @@
     <string name="alerts_intro_no_ads">Pas de pub ni de marketing, jamais. Seulement le travail de vos tafs et votre compte.</string>
     <string name="alerts_intro_phone_asks">Votre téléphone vous demandera ensuite. Vous pouvez changer cela à tout moment dans Réglages.</string>
     <string name="alerts_intro_right_away">Vous attend, tout de suite</string>
-    <string name="alerts_intro_right_away_body">Un remboursement, un renvoi de colis, une réponse qui promet de l\'argent : vous êtes prévenu dès qu\'il faut votre accord. Sans réponse, c\'est non, et la tâche attend.</string>
+    <string name="alerts_intro_right_away_body">Un remboursement, un renvoi de colis, une réponse qui promet de l\'argent : vous recevez une alerte dès qu\'il faut votre accord. Sans réponse, c\'est non, et la tâche attend.</string>
     <string name="alerts_intro_stuck">Quand une tâche est bloquée</string>
     <string name="alerts_intro_stuck_body">Une app ne répond plus ou une connexion expire : vous le savez en premier.</string>
     <string name="alerts_intro_title">Activez les alertes, pour que rien ne vous attende</string>
@@ -89,7 +89,7 @@
     <string name="approval_biometry_timed_out">%1$s : délai dépassé. Réessayez.</string>
     <string name="approval_can_not_used_right_try">%1$s ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cancelled">Annulé. Rien n\'a changé.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Annulé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Annulé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Le capteur d\'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cant_approve_unsupported">Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.</string>
@@ -98,7 +98,7 @@
     <string name="approval_check_timed_out">La vérification de l\'empreinte a expiré. Réessayez.</string>
     <string name="approval_continue_without">Continuer sans approbations</string>
     <string name="approval_device_can_not_approve_approve">Cet appareil ne peut pas approuver. Approuvez sur un autre appareil connecté à votre compte.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s ne vous a pas reconnu : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s n\'a pas pu vous reconnaître : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ou Touch ID</string>
     <string name="approval_first_taf">Configurer un taf nécessite des approbations : Coach vous demande d\'approuver ses outils et la Card du taf.</string>
@@ -121,7 +121,7 @@
     <string name="approval_not_confirmed">Non confirmé</string>
     <string name="approval_not_recognized">Réessayez, ou reconnectez-vous si vos empreintes ont changé.</string>
     <string name="approval_not_recognized_biometry">Réessayez, ou reconnectez-vous si votre %1$s a changé.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_open_settings">Ouvrir les paramètres</string>
     <string name="approval_prompt_approve_on_kiff">Approuver sur KIFF</string>
     <string name="approval_ready_approve">%3$s est prêt à approuver avec %2$s.</string>
@@ -136,14 +136,14 @@
     <string name="approval_security_key_add_what">Une clé de sécurité est une petite clé USB, comme une YubiKey, qui approuve sur cet ordinateur. Elle est facultative.</string>
     <string name="approval_security_key_before">Il faut votre clé de sécurité : %1$s. Branchez-la, touchez-la, puis saisissez son code PIN.</string>
     <string name="approval_security_key_enter_pin">Saisissez le code PIN de votre clé de sécurité. tafs le demande à chaque fois et ne l\'enregistre jamais.</string>
-    <string name="approval_security_key_failed">La clé de sécurité n\'a pas pu signer : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_security_key_failed">La clé de sécurité n\'a pas pu signer : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_security_key_locked">Cette clé de sécurité est verrouillée après trop de codes PIN incorrects : elle ne peut pas approuver. Approuvez sur votre téléphone. Réinitialiser la clé l\'efface : pour approuver de nouveau avec une clé, associez de nouveau cet ordinateur.</string>
     <string name="approval_security_key_no_key">Branchez votre clé de sécurité, puis réessayez.</string>
     <string name="approval_security_key_no_library">Cet ordinateur ne peut pas utiliser de clé de sécurité tant que libfido2 1.14 ou plus récent n\'est pas installé (sous Ubuntu, le paquet libfido2-1) : rien n\'a donc été approuvé. Installez-le, puis approuvez à nouveau. La demande est conservée.</string>
     <string name="approval_security_key_no_library_pairing">Cet ordinateur ne peut pas utiliser de clé de sécurité tant que libfido2 1.14 ou plus récent n\'est pas installé (sous Ubuntu, le paquet libfido2-1). Pour ajouter votre clé, annulez, installez-le, puis associez à nouveau. Ou associez maintenant sans clé.</string>
     <string name="approval_security_key_no_pin_set">Cette clé de sécurité n\'a pas de code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur. Si elle a été réinitialisée, approuvez sur votre téléphone, et associez de nouveau cet ordinateur pour approuver avec une clé.</string>
     <string name="approval_security_key_none_paired">Cet ordinateur n\'a pas encore de clé de sécurité. Une clé de sécurité est une petite clé USB que vous touchez pour approuver ; une clé USB ordinaire ne fonctionne pas.</string>
-    <string name="approval_security_key_not_allowed">La clé de sécurité ne l\'a pas autorisé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_security_key_not_allowed">La clé de sécurité ne l\'a pas autorisé : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_security_key_not_fido2">Cette clé de sécurité ne peut pas vérifier un code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur.</string>
     <string name="approval_security_key_not_this_key">Ce n\'est pas la clé de sécurité liée à cet ordinateur. Branchez celle-ci et réessayez, ou approuvez sur votre téléphone.</string>
     <string name="approval_security_key_on_phone">Approuver plutôt sur votre téléphone</string>
@@ -153,14 +153,14 @@
     <string name="approval_security_key_pin_too_long">Ce code PIN est trop long pour une clé de sécurité.</string>
     <string name="approval_security_key_pin_too_short">Le code PIN d\'une clé de sécurité compte au moins 4 caractères.</string>
     <string name="approval_security_key_several_keys">Plusieurs clés de sécurité sont branchées. Débranchez les autres, gardez celle liée à cet ordinateur, puis réessayez.</string>
-    <string name="approval_security_key_timed_out">La clé de sécurité n\'a pas été touchée à temps : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_security_key_timed_out">La clé de sécurité n\'a pas été touchée à temps : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_security_key_title">Approuver avec votre clé de sécurité</string>
     <string name="approval_security_key_touch">Touchez votre clé de sécurité.</string>
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Encore %1$s essai avant que la clé ne se verrouille.</item>
         <item quantity="other">Encore %1$s essais avant que la clé ne se verrouille.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">La clé de sécurité a été débranchée : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_security_key_unplugged">La clé de sécurité a été débranchée : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous le souhaitez.</string>
     <string name="approval_security_key_use_phone">Utiliser mon téléphone</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Code PIN incorrect. Encore %1$s essai avant que la clé ne se verrouille.</item>
@@ -1136,7 +1136,7 @@
     <string name="common_try_again">Réessayer</string>
     <string name="common_whats_next">Et ensuite :</string>
     <string name="common_you">Vous</string>
-    <string name="common_you_signed_out">Vous vous êtes déconnecté.</string>
+    <string name="common_you_signed_out">Vous avez fermé votre session.</string>
     <string name="connect_another_approval">Une autre approbation est en cours. Approuvez celle-ci une fois qu\'elle est terminée.</string>
     <string name="connect_app_not_started">%1$s n\'a pas pu être démarré. %2$s</string>
     <string name="connect_app_store_does_not_offer">L\'App Store ne propose pas ceci pour le moment.</string>
@@ -1168,7 +1168,7 @@
     <string name="connect_apps_not_read">Les apps n\'ont pas pu être lues. %1$s</string>
     <string name="connect_cancel_request_button">Annuler la demande</string>
     <string name="connect_cancel_request_title">Annuler la demande pour %1$s ?</string>
-    <string name="connect_cancel_sign_in_body">Rien n\'est encore connecté. Connectez à nouveau %1$s depuis Coach ou Connecter des apps quand vous êtes prêt.</string>
+    <string name="connect_cancel_sign_in_body">Rien n\'est encore connecté. Connectez à nouveau %1$s depuis Coach ou Connecter des apps quand vous le souhaitez.</string>
     <string name="connect_cancel_sign_in_button">Annuler la connexion</string>
     <string name="connect_cancel_sign_in_keep_waiting">Continuer d\'attendre</string>
     <string name="connect_cancel_sign_in_title">Annuler la connexion à %1$s ?</string>
@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Garder scellés les identifiants de vos apps</string>
     <string name="connect_reading_asks">Lecture de ce qu\'il demande…</string>
     <string name="connect_reading_request">Lecture de la demande…</string>
+    <string name="connect_reask_not_approved">%1$s est connecté : les lectures que Coach fait pendant la configuration n\'ont pas été approuvées à nouveau. %2$s</string>
     <string name="connect_reconnect_in_coach">Reconnectez-le dans Coach.</string>
     <string name="connect_replace_key">Remplacer la clé</string>
     <string name="connect_request_does_not_match_what">Cette demande ne correspond pas à ce qu\'elle affiche : elle ne peut pas être approuvée.</string>
@@ -1595,7 +1596,7 @@
     <string name="drive_ended_other">Coach s\'est arrêté</string>
     <string name="drive_ended_owner_took_over">Vous avez pris la main, alors Coach vous laisse continuer</string>
     <string name="drive_ended_replaced">Un autre pilotage a commencé</string>
-    <string name="drive_ended_signed_out">Vous vous êtes déconnecté, Coach s\'est donc arrêté</string>
+    <string name="drive_ended_signed_out">Vous avez fermé votre session, Coach s\'est donc arrêté</string>
     <string name="drive_ended_stopped">Vous avez arrêté Coach</string>
     <string name="drive_long_pressed">Appui long</string>
     <string name="drive_long_pressed_on">Appui long sur %1$s</string>
@@ -1651,7 +1652,7 @@
     <string name="error_sign_in_pending">En attente de votre approbation de la connexion.</string>
     <string name="error_signed_out">Déconnecté de KIFF. Reconnectez-vous.</string>
     <string name="error_slow_down">KIFF a été sollicité trop souvent ; ralentissement.</string>
-    <string name="error_youre_signed_out">Vous êtes déconnecté. Reconnectez-vous.</string>
+    <string name="error_youre_signed_out">Votre session est fermée. Reconnectez-vous.</string>
     <string name="export_device_not_saved">%2$s n\'a pas pu enregistrer les fichiers.</string>
     <string name="export_download_about">Vos chats et vos notes, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
     <string name="export_download_failed">Vos données n\'ont pas pu être préparées.</string>
@@ -1736,7 +1737,7 @@
     </plurals>
     <string name="halt_all_halting_all">Blocage de vos tafs : aucune exécution ne démarre. KIFF n\'a pas encore tout confirmé ; tafs l\'indique dès que c\'est fait.</string>
     <string name="halt_all_running">tafs n\'a pas pu bloquer vos tafs. Ouvrez tafs pour les bloquer.</string>
-    <string name="halt_all_signed_out">Vous êtes déconnecté de tafs. Connectez-vous pour bloquer vos tafs.</string>
+    <string name="halt_all_signed_out">Votre session tafs est fermée. Connectez-vous pour bloquer vos tafs.</string>
     <string name="halt_all_title">Bloquer tous les tafs</string>
     <string name="help_chrome_lead">Associez l\'extension tafs à votre téléphone et un taf peut travailler dans votre Chrome, uniquement sur les sites que vous autorisez. Il travaille dans ses propres onglets, et tout ce qui demande votre accord vous attend dans %1$s.</string>
     <string name="help_chrome_manage">%1$s › %2$s liste vos Chrome et à quoi sert chacun. Dissocier un Chrome met fin à ses connexions.</string>
@@ -3520,7 +3521,7 @@
         <item quantity="one">%1$s heure</item>
         <item quantity="other">%1$s heures</item>
     </plurals>
-    <string name="work_answer_within_line">Vous êtes prévenu quand un cas attend plus longtemps.</string>
+    <string name="work_answer_within_line">Vous recevez une alerte quand un cas attend plus longtemps.</string>
     <string name="work_answer_within_none">Non défini</string>
     <string name="work_answer_within_not_set">Impossible de le définir. %1$s</string>
     <string name="work_asking_kiff_run">Demande à KIFF d\'exécuter %1$s…</string>

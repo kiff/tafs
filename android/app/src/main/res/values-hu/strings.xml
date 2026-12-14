@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Az alkalmazásaid bejelentkezéseinek lezárva tartása</string>
     <string name="connect_reading_asks">Annak beolvasása, mit kér…</string>
     <string name="connect_reading_request">A kérés beolvasása…</string>
+    <string name="connect_reask_not_approved">A(z) %1$s csatlakoztatva van: a Coach beállítás közben végzett olvasásai nem lettek újra jóváhagyva. %2$s</string>
     <string name="connect_reconnect_in_coach">Csatlakoztasd újra a Coachban.</string>
     <string name="connect_replace_key">A kulcs cseréje</string>
     <string name="connect_request_does_not_match_what">Ez a kérés nem egyezik azzal, amit mutat, ezért nem hagyható jóvá.</string>

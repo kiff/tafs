@@ -91,7 +91,7 @@
     <string name="approval_biometry_timed_out">Baigėsi laikas (%1$s). Bandykite dar kartą.</string>
     <string name="approval_can_not_used_right_try">Šiuo metu negalima naudoti: %1$s. Netrukus bandykite dar kartą.</string>
     <string name="approval_cancelled">Atšaukta. Niekas nepakeista.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Atšaukta, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Atšaukta, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_cant_approve_none_enrolled">Tvirtinant šiame telefone reikia piršto atspaudo.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.</string>
     <string name="approval_cant_approve_unsupported">Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.</string>
@@ -100,7 +100,7 @@
     <string name="approval_check_timed_out">Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.</string>
     <string name="approval_continue_without">Tęsti be patvirtinimų</string>
     <string name="approval_device_can_not_approve_approve">Šis įrenginys negali tvirtinti. Tvirtinkite kitame įrenginyje, prisijungusiame prie jūsų paskyros.</string>
-    <string name="approval_did_not_recognise_you_nothing">Jūsų neatpažino (%1$s), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_did_not_recognise_you_nothing">Jūsų neatpažino (%1$s), todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID arba Touch ID</string>
     <string name="approval_first_taf">Nustatant taf reikia patvirtinimų: Coach paprašys patvirtinti jo įrankius ir taf Card.</string>
@@ -123,7 +123,7 @@
     <string name="approval_not_confirmed">Nepatvirtinta</string>
     <string name="approval_not_recognized">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė jūsų piršto atspaudai.</string>
     <string name="approval_not_recognized_biometry">Bandykite dar kartą arba vėl prisijunkite, jei pasikeitė: %1$s.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_open_settings">Atidaryti nustatymus</string>
     <string name="approval_prompt_approve_on_kiff">Patvirtinti KIFF</string>
     <string name="approval_ready_approve">Šis įrenginys (%1$s) pasirengęs tvirtinti: %2$s.</string>
@@ -138,14 +138,14 @@
     <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
-    <string name="approval_security_key_failed">Saugos raktas negalėjo pasirašyti, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_security_key_failed">Saugos raktas negalėjo pasirašyti, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_security_key_locked">Šis saugos raktas užrakintas po per daug neteisingų PIN, todėl negali tvirtinti. Tvirtinkite telefone. Atkūrus rakto nustatymus jis išvalomas, todėl norėdami vėl tvirtinti raktu, iš naujo susiekite šį kompiuterį.</string>
     <string name="approval_security_key_no_key">Prijunkite saugos raktą ir bandykite dar kartą.</string>
     <string name="approval_security_key_no_library">Šis kompiuteris negali naudoti saugos rakto, kol neįdiegta libfido2 1.14 ar naujesnė versija (Ubuntu – paketas libfido2-1), todėl niekas nepatvirtinta. Įdiekite ją ir patvirtinkite dar kartą. Užklausa išsaugoma.</string>
     <string name="approval_security_key_no_library_pairing">Šis kompiuteris negali naudoti saugos rakto, kol neįdiegta libfido2 1.14 ar naujesnė versija (Ubuntu – paketas libfido2-1). Norėdami pridėti raktą, atšaukite, įdiekite ją ir susiekite iš naujo. Arba susiekite dabar be rakto.</string>
     <string name="approval_security_key_no_pin_set">Šis saugos raktas neturi PIN, todėl negali tvirtinti. Prijunkite raktą, susietą su šiuo kompiuteriu. Jei jo nustatymai atkurti, tvirtinkite telefone ir iš naujo susiekite šį kompiuterį, kad galėtumėte tvirtinti raktu.</string>
     <string name="approval_security_key_none_paired">Šis kompiuteris dar neturi saugos rakto. Saugos raktas yra mažas USB raktas, kurį paliečiate tvirtindami; paprasta USB atmintinė netinka.</string>
-    <string name="approval_security_key_not_allowed">Saugos raktas to neleido, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_security_key_not_allowed">Saugos raktas to neleido, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_security_key_not_fido2">Šis saugos raktas negali patikrinti PIN, todėl negali tvirtinti. Prijunkite raktą, susietą su šiuo kompiuteriu.</string>
     <string name="approval_security_key_not_this_key">Tai ne tas saugos raktas, kuris susietas su šiuo kompiuteriu. Prijunkite tinkamą ir bandykite dar kartą arba tvirtinkite telefone.</string>
     <string name="approval_security_key_on_phone">Vietoj to patvirtinkite telefone</string>
@@ -155,7 +155,7 @@
     <string name="approval_security_key_pin_too_long">Šis PIN per ilgas saugos raktui.</string>
     <string name="approval_security_key_pin_too_short">Saugos rakto PIN turi būti bent 4 simbolių.</string>
     <string name="approval_security_key_several_keys">Prijungtas daugiau nei vienas saugos raktas. Atjunkite kitus, palikite tą, kuris susietas su šiuo kompiuteriu, ir bandykite dar kartą.</string>
-    <string name="approval_security_key_timed_out">Saugos raktas nepaliestas laiku, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_security_key_timed_out">Saugos raktas nepaliestas laiku, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_security_key_title">Patvirtinkite saugos raktu</string>
     <string name="approval_security_key_touch">Palieskite saugos raktą.</string>
     <plurals name="approval_security_key_tries_left">
@@ -164,7 +164,7 @@
         <item quantity="many">Liko %1$s bandymų, kol raktas bus užrakintas.</item>
         <item quantity="other">Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_security_key_unplugged">Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai norėsite.</string>
     <string name="approval_security_key_use_phone">Naudoti mano telefoną</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Neteisingas PIN. Liko %1$s bandymas, kol raktas bus užrakintas.</item>
@@ -1246,7 +1246,7 @@
     <string name="connect_apps_not_read">Nepavyko nuskaityti programėlių. %1$s</string>
     <string name="connect_cancel_request_button">Atšaukti užklausą</string>
     <string name="connect_cancel_request_title">Atšaukti %1$s užklausą?</string>
-    <string name="connect_cancel_sign_in_body">Niekas dar neprijungta. Kai būsite pasirengę, vėl prijunkite %1$s per Coach arba skiltyje „Prijungti programėles“.</string>
+    <string name="connect_cancel_sign_in_body">Niekas dar neprijungta. Kai norėsite, vėl prijunkite %1$s per Coach arba skiltyje „Prijungti programėles“.</string>
     <string name="connect_cancel_sign_in_button">Atšaukti prisijungimą</string>
     <string name="connect_cancel_sign_in_keep_waiting">Laukti toliau</string>
     <string name="connect_cancel_sign_in_title">Atšaukti prisijungimą prie %1$s?</string>
@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Laikykite savo programėlių prisijungimus užsandarintus</string>
     <string name="connect_reading_asks">Skaitoma, ko prašoma…</string>
     <string name="connect_reading_request">Skaitoma užklausa…</string>
+    <string name="connect_reask_not_approved">%1$s prijungta: skaitymai, kuriuos Coach atlieka nustatydamas, nebuvo patvirtinti iš naujo. %2$s</string>
     <string name="connect_reconnect_in_coach">Prijunkite iš naujo per Coach.</string>
     <string name="connect_replace_key">Pakeisti raktą</string>
     <string name="connect_request_does_not_match_what">Ši užklausa neatitinka to, ką rodo, todėl jos patvirtinti negalima.</string>

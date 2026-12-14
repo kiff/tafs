@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Hoia oma rakenduste sisselogimised suletuna</string>
     <string name="connect_reading_asks">Loen, mida see küsib…</string>
     <string name="connect_reading_request">Loen päringut…</string>
+    <string name="connect_reask_not_approved">%1$s on ühendatud: lugemisi, mida Coach seadistamise ajal teeb, ei kinnitatud uuesti. %2$s</string>
     <string name="connect_reconnect_in_coach">Ühenda see Coachis uuesti.</string>
     <string name="connect_replace_key">Asenda võti</string>
     <string name="connect_request_does_not_match_what">See päring ei vasta sellele, mida see näitab, seega ei saa seda kinnitada.</string>

@@ -1294,6 +1294,7 @@
     <string name="connect_prompt_keep_sealed">Tətbiqlərinizin girişlərini möhürlü saxlayın</string>
     <string name="connect_reading_asks">İstədiyi şey oxunur…</string>
     <string name="connect_reading_request">Sorğu oxunur…</string>
+    <string name="connect_reask_not_approved">%1$s qoşulub: Coach-un quraşdırma zamanı etdiyi oxumalar yenidən təsdiqlənmədi. %2$s</string>
     <string name="connect_reconnect_in_coach">Onu Coach-da yenidən qoşun.</string>
     <string name="connect_replace_key">Açarı dəyişin</string>
     <string name="connect_request_does_not_match_what">Bu sorğu göstərdiyi şeyə uyğun gəlmir, ona görə təsdiqlənə bilməz.</string>

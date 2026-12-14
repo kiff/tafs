@@ -91,7 +91,7 @@
     <string name="approval_biometry_timed_out">Čas za %1$s je potekel. Poskusite znova.</string>
     <string name="approval_can_not_used_right_try">%1$s trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cancelled">Preklicano. Nič se ni spremenilo.</string>
-    <string name="approval_cancelled_nothing_approved_request_kept">Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_cancelled_nothing_approved_request_kept">Preklicano, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_cant_approve_none_enrolled">Odobritev potrebuje prstni odtis v tem telefonu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Bralnika prstnih odtisov trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cant_approve_unsupported">Ta telefon ne more odobravati. Odobrite z druge podprte naprave.</string>
@@ -100,7 +100,7 @@
     <string name="approval_check_timed_out">Čas za preverjanje prstnega odtisa je potekel. Poskusite znova.</string>
     <string name="approval_continue_without">Nadaljuj brez odobritev</string>
     <string name="approval_device_can_not_approve_approve">Ta naprava ne more odobravati. Odobrite na drugi napravi, prijavljeni v vaš račun.</string>
-    <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_did_not_recognise_you_nothing">%1$s vas ni prepoznalo, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ali Touch ID</string>
     <string name="approval_first_taf">Nastavitev tafa potrebuje odobritve: Coach vas prosi, da odobrite njegova orodja in Card tafa.</string>
@@ -123,7 +123,7 @@
     <string name="approval_not_confirmed">Ni potrjeno</string>
     <string name="approval_not_recognized">Poskusite znova ali se znova prijavite, če so se vaši prstni odtisi spremenili.</string>
     <string name="approval_not_recognized_biometry">Poskusite znova ali se znova prijavite, če se je %1$s spremenilo.</string>
-    <string name="approval_nothing_approved_request_kept_approve">Nič ni bilo odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_nothing_approved_request_kept_approve">Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_open_settings">Odpri nastavitve</string>
     <string name="approval_prompt_approve_on_kiff">Odobri v KIFF</string>
     <string name="approval_ready_approve">Ta %1$s je pripravljen za odobravanje z %2$s.</string>
@@ -138,14 +138,14 @@
     <string name="approval_security_key_add_what">Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.</string>
     <string name="approval_security_key_before">Za to je potreben vaš varnostni ključ: %1$s. Priključite ga, se ga dotaknite in vnesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
-    <string name="approval_security_key_failed">Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_failed">Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_security_key_locked">Ta varnostni ključ je po preveč napačnih PIN-ih zaklenjen, zato ne more odobravati. Odobrite v telefonu. Ponastavitev ključ izbriše, zato za odobravanje s ključem ta računalnik znova seznanite.</string>
     <string name="approval_security_key_no_key">Priključite varnostni ključ in poskusite znova.</string>
     <string name="approval_security_key_no_library">Ta računalnik ne more uporabljati varnostnega ključa, dokler ni nameščena knjižnica libfido2 1.14 ali novejša (v Ubuntuju paket libfido2-1), zato ni bilo nič odobreno. Namestite jo in znova odobrite. Zahteva ostane.</string>
     <string name="approval_security_key_no_library_pairing">Ta računalnik ne more uporabljati varnostnega ključa, dokler ni nameščena knjižnica libfido2 1.14 ali novejša (v Ubuntuju paket libfido2-1). Če želite dodati ključ, prekličite, jo namestite in znova seznanite. Ali pa zdaj seznanite brez ključa.</string>
     <string name="approval_security_key_no_pin_set">Ta varnostni ključ nima PIN-a, zato ne more odobravati. Priključite tistega, ki spada k temu računalniku. Če je bil ponastavljen, odobrite v telefonu in za odobravanje s ključem ta računalnik znova seznanite.</string>
     <string name="approval_security_key_none_paired">Ta računalnik še nima varnostnega ključa. Varnostni ključ je majhen USB-ključ, ki se ga dotaknete za odobritev; navaden USB-ključek ne deluje.</string>
-    <string name="approval_security_key_not_allowed">Varnostni ključ tega ni dovolil, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_not_allowed">Varnostni ključ tega ni dovolil, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_security_key_not_fido2">Ta varnostni ključ ne more preveriti PIN-a, zato ne more odobravati. Priključite tistega, ki spada k temu računalniku.</string>
     <string name="approval_security_key_not_this_key">To ni varnostni ključ, ki spada k temu računalniku. Priključite pravega in poskusite znova ali odobrite v telefonu.</string>
     <string name="approval_security_key_on_phone">Namesto tega odobrite v telefonu</string>
@@ -155,7 +155,7 @@
     <string name="approval_security_key_pin_too_long">Ta PIN je predolg za varnostni ključ.</string>
     <string name="approval_security_key_pin_too_short">PIN varnostnega ključa ima vsaj 4 znake.</string>
     <string name="approval_security_key_several_keys">Priključenih je več varnostnih ključev. Izključite druge, pustite tistega, ki spada k temu računalniku, in poskusite znova.</string>
-    <string name="approval_security_key_timed_out">Varnostnega ključa se niste pravočasno dotaknili, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_timed_out">Varnostnega ključa se niste pravočasno dotaknili, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_security_key_title">Odobri z varnostnim ključem</string>
     <string name="approval_security_key_touch">Dotaknite se varnostnega ključa.</string>
     <plurals name="approval_security_key_tries_left">
@@ -164,7 +164,7 @@
         <item quantity="few">Še %1$s poskusi, preden se ključ zaklene.</item>
         <item quantity="other">Še %1$s poskusov, preden se ključ zaklene.</item>
     </plurals>
-    <string name="approval_security_key_unplugged">Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_unplugged">Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_security_key_use_phone">Uporabi moj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Napačen PIN. Še %1$s poskus, preden se ključ zaklene.</item>
@@ -1246,7 +1246,7 @@
     <string name="connect_apps_not_read">Aplikacij ni bilo mogoče prebrati. %1$s</string>
     <string name="connect_cancel_request_button">Prekliči zahtevo</string>
     <string name="connect_cancel_request_title">Prekličem zahtevo za %1$s?</string>
-    <string name="connect_cancel_sign_in_body">Še nič ni povezano. Ko boste pripravljeni, %1$s znova povežite iz Coacha ali Poveži aplikacije.</string>
+    <string name="connect_cancel_sign_in_body">Še nič ni povezano. %1$s lahko kadar koli znova povežete iz Coacha ali Poveži aplikacije.</string>
     <string name="connect_cancel_sign_in_button">Prekliči prijavo</string>
     <string name="connect_cancel_sign_in_keep_waiting">Čakaj še naprej</string>
     <string name="connect_cancel_sign_in_title">Prekličem prijavo v %1$s?</string>
@@ -1386,6 +1386,7 @@
     <string name="connect_prompt_keep_sealed">Ohrani prijave v vaše aplikacije zapečatene</string>
     <string name="connect_reading_asks">Berem, kaj zahteva…</string>
     <string name="connect_reading_request">Berem zahtevo…</string>
+    <string name="connect_reask_not_approved">%1$s je povezan: branje, ki ga Coach opravi med nastavljanjem, ni bilo znova odobreno. %2$s</string>
     <string name="connect_reconnect_in_coach">Znova ga povežite v Coachu.</string>
     <string name="connect_replace_key">Zamenjaj ključ</string>
     <string name="connect_request_does_not_match_what">Ta zahteva se ne ujema s tem, kar prikazuje, zato je ni mogoče odobriti.</string>
