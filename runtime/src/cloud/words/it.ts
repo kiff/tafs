@@ -94,6 +94,7 @@ export const it: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Non è stato possibile preparare le letture di Coach su ${vendor}` : "Non è stato possibile preparare le letture di Coach sull'app",
   step_reads_why: (vendor: string) => vendor ? `${vendor} è collegato: solo le letture che Coach fa durante la configurazione non sono state consentite.` : "L'app è collegata: solo le letture che Coach fa durante la configurazione non sono state consentite.",
   step_reads_next: (vendor: string) => vendor ? `Poi: chiedi a Coach di andare avanti senza leggere prima ${vendor}.` : "Poi: chiedi a Coach di andare avanti senza leggere prima l'app.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} è collegato` : "L'app è collegata"}: le letture che Coach fa durante la configurazione non sono state approvate di nuovo${why ? `: ${why}` : ""}. Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "vanno via" : "va via"} con lui.`,
   removal_stays: (app: string, tafs: string[]) => `${app} resta: ${tafs.length > 1 ? "lo usano" : "lo usa"} ${list(tafs)}.`,
   doing_draft: "Preparo la bozza della Card…",

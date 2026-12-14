@@ -82,6 +82,8 @@ interface Services {
   grantsDelayMs?: number;
   /** planque refusing the grants read (a status). */
   grantsDown?: number;
+  /** Each Card's statement as KIFF answers it (GET /v1/me/mandates/{id}/statement), or a status; none is 404. */
+  statements?: Record<string, unknown>;
 }
 
 function services(): Services {
@@ -115,6 +117,11 @@ function net(s: Services) {
     if (url.endsWith("/v1/me/agents")) {
       if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
       return new Response(JSON.stringify({ agents: s.agents ?? [] }), { status: 200 });
+    }
+    const statement = url.match(/\/v1\/me\/mandates\/([^/]+)\/statement$/);
+    if (statement) {
+      const st = s.statements?.[decodeURIComponent(statement[1]!)];
+      return st === undefined ? new Response(JSON.stringify({ error: "no such Card" }), { status: 404 }) : typeof st === "number" ? new Response("{}", { status: st }) : new Response(JSON.stringify(st), { status: 200 });
     }
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
@@ -496,6 +503,34 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toMatchObject({ answer: "already approved: Stripe is connected" });
     // tafs cloud notes it, so a later card naming this grant says only that it's connected (docs/secure-connection.md).
     expect(await w.coach.get(connectedKey("t_acme", "g_1"))).toEqual({ vendor: "Stripe", read_only: false });
+  });
+
+  // Setup's reads asked again (planque's re-ask): the card shows the re-ask, and Approve names its digest. tafs cloud
+  // answers one tap to sign, planque's approve with {digest} alone: no profile words, no picks.
+  it("Setup's reads asked again: the re-ask's digest alone is signed, with the approval key behind the fingerprint, nothing else in its body", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } }, { profile: PROFILE })];
+    const w = await world(s);
+    const words = { profile_sha256: sha256(PROFILE), words_sha256: "a".repeat(64) };
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: "sha256:reask-1", words });
+    expect(r.body).toMatchObject({ outcome: "sign" });
+    const signing = r.body.ask as Record<string, unknown>;
+    expect(signing).toMatchObject({ step: "connect", key: "critical", message: "tafs.connect.v1|t_acme|g_1|sha256:reask-1" });
+    expect(signing.planque).toEqual({ grant: "g_1", body: { digest: "sha256:reask-1" } });
+    expect(signing.kiff).toBeUndefined();
+  });
+
+  it("Setup's reads asked again: a card that showed any other digest is out of date, never already approved", async () => {
+    const s = services();
+    const g = grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } });
+    s.grants = [g];
+    const w = await world(s);
+    for (const shown of [g.digest, "sha256:reask-0"]) {
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: shown });
+      expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    }
+    // A card that showed no digest at all is read again too.
+    expect((await w.call("POST", ASK, { grant: "g_1" })).body).toMatchObject({ outcome: "read_again" });
   });
 
   it("a Card KIFF already confirmed was approved earlier, with its own signature: already approved, never failed", async () => {
@@ -1492,6 +1527,204 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(s.checks).toEqual([{ method: "POST", uri: `${ASK}/${w.id}`, body_sha256: createHash("sha256").update(JSON.stringify({ result: "connected" })).digest("hex"), signature: "t=2026-10-16T12:00:30Z,v1=sig" }]);
     // The ask is spent: a second report finds nothing waiting.
     expect((await w.report({ result: "connected" })).status).toBe(404);
+  });
+
+  it("Setup's reads asked again: approved only once planque no longer waits on the re-ask; still waiting, not refused", async () => {
+    const asking = () => grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-1" } });
+    const s = services();
+    s.grants = [asking()];
+    let w = await asked(s, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+    // KIFF's record that it issued Setup's read Card again for this re-ask: a revision of setup-reads-<grant> naming the
+    // re-ask's digest, at or after the ask, holding exactly its reads. Only an approve the approval key signed writes it
+    // (kiff/cloud#638), and no other route writes that Card.
+    const revision = (changed_at: string, tools = ["stripe_api_details"], reask: string | null = "sha256:reask-1") => ({ revision: 2, changed_at, changed_by: "ana", ...(reask ? { reask } : {}), grants: tools.map((action) => ({ action })) });
+    const issuedNow = { id: "setup-reads-g_1", revisions: [revision("2026-10-15T09:00:00Z", undefined, null), revision("2026-10-16T12:00:20Z")] };
+    s.statements = { "setup-reads-g_1": issuedNow };
+    s.grants = [grant({ status: "connected" })];
+    // The report is the phone's device signature, v1, as on main for a connect step: the approve was the approval key's.
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+
+    // planque no longer waits, but KIFF holds no Card issued for this re-ask: never "approved", whatever the report says.
+    const reported = async (statements: Record<string, unknown> | undefined, report: Record<string, unknown> = { result: "connected" }, headers?: Record<string, string>) => {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = statements;
+      sx.grants = [grant({ status: "connected" })];
+      return { r: await wx.report(report, headers), sx, wx };
+    };
+    const ended = "Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without reading Stripe first.";
+    const cases: Array<[string, Record<string, unknown> | undefined, Record<string, unknown>?]> = [
+      ["no Card at all (404)", undefined],
+      ["a Card issued before the ask", { "setup-reads-g_1": { revisions: [revision("2026-10-16T11:59:59Z")] } }],
+      ["a Card issued for other reads", { "setup-reads-g_1": { revisions: [revision("2026-10-16T12:00:20Z", ["stripe_api_details", "stripe_balance"])] } }],
+      ["another grant's Card", { "setup-reads-g_2": issuedNow }],
+      // A revision that names no re-ask (the Card re-issued another way) or another re-ask's digest.
+      ["a revision naming no re-ask", { "setup-reads-g_1": { revisions: [revision("2026-10-16T12:00:20Z", undefined, null)] } }],
+      ["a revision naming another re-ask", { "setup-reads-g_1": { revisions: [revision("2026-10-16T12:00:20Z", undefined, "sha256:reask-2")] } }],
+      ["a Card with no revision", { "setup-reads-g_1": { revisions: [] } }],
+      // The report's own body names a Card: it isn't KIFF's record, and nothing reads it.
+      ["a proof in the report's body", undefined, { result: "connected", statement: issuedNow, card: "setup-reads-g_1" }],
+    ];
+    for (const [name, statements, report] of cases) {
+      const { r } = await reported(statements, report);
+      expect(r.body, name).toMatchObject({ outcome: "answered", note: ended });
+      expect((r.body as { answer: string }).answer, name).toMatch(/^failed: .*no read Card issued for them; nothing was approved$/);
+    }
+    // The phone says planque didn't take its approve (a re-ask past its day: 409): it ended, even beside a Card KIFF holds.
+    for (const report of [{ result: "failed", why: "Setup's reads asked again on this connection are no longer waiting: it asks again" }, { result: "not_connected", status: "connected" }]) {
+      const { r } = await reported({ "setup-reads-g_1": issuedNow }, report);
+      expect(r.body, report.result).toMatchObject({ outcome: "answered", note: ended });
+      expect((r.body as { answer: string }).answer, report.result).toMatch(/ended before an approve was taken; nothing was approved$/);
+    }
+    // KIFF's record unread (a failure, not "no Card"): never "approved". The phone reads that the Cards couldn't be read,
+    // the ask waits, and its next report, once KIFF answers, settles it.
+    // KIFF answering 200 but saying it couldn't read the Card's history ("unknown, not empty") is unread too.
+    const historyUnread = { id: "setup-reads-g_1", revisions: [], revisions_error: "this card's issuance history could not be read; it is unknown, not empty" };
+    for (const down of [502, 500, 401, historyUnread] as Array<number | Record<string, unknown>>) {
+      const { r, sx, wx } = await reported({ "setup-reads-g_1": down });
+      expect(r.status, `KIFF ${down}`).toBe(502);
+      expect(r.body, `KIFF ${down}`).toEqual({ error: WORDS.tafCardsUnread, code: "cards_unread" });
+      expect(wx.told(), `KIFF ${down}`).toBeUndefined();
+      sx.statements = { "setup-reads-g_1": issuedNow };
+      expect((await wx.report({ result: "connected" }, { "kiff-device-signature": "t=2026-10-16T12:00:40Z,v1=sig2" })).body, `KIFF ${down}`).toMatchObject({ outcome: "answered", answer: "approved" });
+    }
+    // The report still takes a device signature KIFF checks: none, or one KIFF refuses, settles nothing.
+    {
+      const { r } = await reported({ "setup-reads-g_1": issuedNow }, { result: "connected" }, {});
+      expect(r.body).toMatchObject({ code: "signature_missing" });
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = { "setup-reads-g_1": issuedNow };
+      sx.grants = [grant({ status: "connected" })];
+      sx.signed = 403;
+      sx.signedCode = "signature_invalid";
+      expect((await wx.report({ result: "connected" })).status).toBe(403);
+      expect(wx.told()).toBeUndefined();
+    }
+    // KIFF naming the approval key, or no key (a KIFF from before), a passkey, or a tap in an open window: the report
+    // only says what happened, so each settles on KIFF's Card. A window that has ended is refused, as for any report.
+    for (const [key, headers, win] of [
+      ["critical", undefined, undefined], [undefined, undefined, undefined],
+      ["critical", { "kiff-passkey-assertion": "t=2026-10-16T12:00:30Z,a=assertion" }, undefined],
+      ["device", { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" }, { id: "win_abcdefghijklmnopqrstuvwxyz", open: true }],
+    ] as Array<[string | undefined, Record<string, string> | undefined, { id: string; open: boolean } | undefined]>) {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = { "setup-reads-g_1": issuedNow };
+      sx.grants = [grant({ status: "connected" })];
+      sx.signedKey = key;
+      sx.signedWindow = win;
+      expect((await wx.report({ result: "connected" }, headers)).body, `key ${key}`).toMatchObject({ outcome: "answered", answer: "approved" });
+    }
+    {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = { "setup-reads-g_1": issuedNow };
+      sx.grants = [grant({ status: "connected" })];
+      sx.signedKey = "device";
+      sx.signedWindow = { id: "win_abcdefghijklmnopqrstuvwxyz", open: false };
+      expect((await wx.report({ result: "connected" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v2=sig,w=win_abcdefghijklmnopqrstuvwxyz" })).body).toMatchObject({ code: "window_required" });
+    }
+    // A re-ask planque named no reads for: no Card can hold exactly them, so even a revision naming its digest isn't one.
+    {
+      const sx = services();
+      sx.grants = [grant({ status: "connected", setup_reads_ask: { digest: "sha256:reask-1" } })];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = { "setup-reads-g_1": { revisions: [revision("2026-10-16T12:00:20Z", [])] } };
+      sx.grants = [grant({ status: "connected" })];
+      expect((await wx.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", note: ended });
+    }
+    // planque still waiting on this re-ask is never "approved", even with a Card KIFF issued for it.
+    {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.statements = { "setup-reads-g_1": issuedNow };
+      expect(((await wx.report({ result: "connected" })).body as { answer: string }).answer).toMatch(/the request is kept/);
+    }
+
+    // The failures, each in the words that stay true for it; none says "Not connected", which is false.
+    const failing = async (now: ReturnType<typeof grant>[], report: Record<string, unknown>, headers: Record<string, string> = {}) => {
+      const sx = services();
+      sx.grants = [asking()];
+      const wx = await asked(sx, {}, { grant: "g_1", shown_digest: "sha256:reask-1" });
+      sx.grants = now;
+      const r = await wx.report(report, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig", ...headers });
+      expect(r.body).toMatchObject({ outcome: "answered" });
+      const b = r.body as { answer: string; note: string };
+      expect(b.answer).toMatch(/^failed: /);
+      expect(b.note).not.toMatch(/Not connected/);
+      return b;
+    };
+    // planque still waits on this re-ask (KIFF refused it, and the re-ask waits): the request is kept, approve again.
+    const kiffSaid = "KIFF didn't set Setup's reads up again: the Card isn't ready.";
+    let b = await failing([asking()], { result: "failed", why: kiffSaid });
+    expect(b.note).toBe("Stripe is connected: the reads Coach makes while it sets up weren't approved again: KIFF didn't set Setup's reads up again: the Card isn't ready. Nothing was approved. The request is kept: approve again when you're ready.");
+    expect(b.answer).toMatch(/the request is kept: show the approval again$/);
+    b = await failing([asking()], { result: "connected" });
+    expect(b.note).toBe("Stripe is connected: the reads Coach makes while it sets up weren't approved again. Nothing was approved. The request is kept: approve again when you're ready.");
+    b = await failing([asking()], { result: "failed", why: "  " });
+    expect(b.note).toBe(approvalWords("en").reaskNotApproved("Stripe"));
+    // In the approving phone's language.
+    b = await failing([asking()], { result: "failed", why: "KIFF a refusé." }, { "accept-language": "fr-FR" });
+    expect(b.note).toBe("Stripe est connecté\u00a0: les lectures que Coach fait pendant la configuration n'ont pas été approuvées à nouveau\u00a0: KIFF a refusé. Rien n'a été approuvé. La demande est conservée\u00a0: approuvez à nouveau quand vous le souhaitez.");
+    // planque waits on a newer re-ask: what was approved changed since it was shown, so read it again, never "approve again".
+    const newer = grant({ status: "connected", setup_reads_ask: { tools: ["stripe_api_details"], digest: "sha256:reask-2" } });
+    b = await failing([newer], { result: "failed", why: kiffSaid });
+    expect(b.note).toBe(WORDS.outOfDate);
+    expect(b.answer).toMatch(/asked again since this was shown/);
+    // The connection isn't connected any more, or is gone: the re-ask ended with it, and nothing says the request is kept.
+    for (const now of [[grant({ status: "needs_reconnect" })], []]) {
+      b = await failing(now, { result: "failed", why: kiffSaid });
+      expect(b.note).toBe("Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without reading Stripe first.");
+      expect(b.note + b.answer).not.toMatch(/kept|approve again/i);
+    }
+  });
+
+  // Built from words each language already says: step_reads_why's subject, then the apps' own
+  // approval.nothing_approved_request_kept_approve (pt-BR's apps read pt's); only "weren't approved again" is new.
+  it("Setup's reads not approved again: each language's line opens as its step_reads_why and ends as its apps' kept line", () => {
+    const keptOf = (lang: string) => {
+      const file = (l: string) => new URL(`../../app/strings/${l}/approval.json`, import.meta.url);
+      const own = JSON.parse(readFileSync(file(lang), "utf8")) as Record<string, string>;
+      return own["approval.nothing_approved_request_kept_approve"] ?? (JSON.parse(readFileSync(file("pt"), "utf8")) as Record<string, string>)["approval.nothing_approved_request_kept_approve"];
+    };
+    const langs = ["en", "ar", "bg", "cs", "de", "es", "et", "fr", "he", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "pt-BR", "ro", "sk", "sl", "th", "tr", "ur", "vi", "zh-Hant"] as const;
+    // Where the apps' kept line addresses the person as a man, tafs cloud's says it without a gender.
+    const NEUTRAL: Partial<Record<string, [string, string]>> = { fr: ["quand vous êtes prêt", "quand vous le souhaitez"], it: ["quando sei pronto", "quando vuoi"],
+      pt: ["quando estiver pronto", "quando quiser"], "pt-BR": ["quando estiver pronto", "quando quiser"], lv: ["kad esi gatavs", "kad vēlies"], he: ["אפשר לאשר שוב כשתהיה מוכן", "אפשר לאשר שוב בכל עת"] };
+    for (const lang of langs) {
+      const w = wordsIn(lang);
+      for (const vendor of ["Stripe", ""]) {
+        // The subject and the mark after it: step_reads_why up to its first separator (a colon, or Korean's full stop).
+        // French takes the apps' no-break space before its colon, as their kept line does.
+        const plain = (x: string) => x.replace(/\u00a0/g, " ");
+        const subject = w.step_reads_why(vendor).match(/^.*?(?: ?[:：]|\. )/u)![0];
+        for (const said of [w.reask_not_approved(vendor, "XYZ"), w.reask_not_approved(vendor)]) {
+          expect(plain(said).startsWith(subject), `${lang} "${vendor}": ${said}`).toBe(true);
+          expect(said.endsWith(keptOf(lang).replace(...(NEUTRAL[lang] ?? ["", ""]) as [string, string])), `${lang} "${vendor}": ${said}`).toBe(true);
+          expect(said, lang).not.toMatch(/prêt\b|pronto\b|gatavs|מוכן/u);
+          expect(said, lang).not.toMatch(/undefined|\$\{/);
+        }
+        expect(w.reask_not_approved(vendor, "XYZ")).toContain("XYZ");
+        expect(w.reask_not_approved(vendor)).not.toContain("XYZ");
+      }
+    }
+    // The ended re-ask's line: the title, its language's end mark, then its next step, with nothing doubled or missing.
+    for (const lang of langs) {
+      const w = wordsIn(lang);
+      const said = approvalWords(lang).readsNotSetUp("Stripe");
+      expect(said.startsWith(w.step_reads_not_set_up("Stripe")) && said.endsWith(w.step_reads_next("Stripe")), `${lang}: ${said}`).toBe(true);
+      const mid = said.slice(w.step_reads_not_set_up("Stripe").length, said.length - w.step_reads_next("Stripe").length);
+      expect(mid, lang).toBe({ ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " }[lang as string] ?? ". ");
+      expect(w.step_reads_not_set_up("Stripe"), lang).not.toMatch(/[.。۔!?]$/u);
+    }
+    // A partial language reads it in English, as it reads step_reads_why.
+    expect(wordsIn("az").reask_not_approved("Stripe")).toBe(en.reask_not_approved("Stripe"));
   });
 
   // A taf moved to a new connection of an app (the phone's retest, 18 Nov): its kept tools held only the old

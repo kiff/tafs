@@ -254,6 +254,7 @@ export const ur: Partial<Words> = {
   step_reads_not_set_up: (vendor) => (vendor ? `${vendor} سے Coach کی ریڈز سیٹ اپ نہیں ہو سکیں` : "ایپ سے Coach کی ریڈز سیٹ اپ نہیں ہو سکیں"),
   step_reads_why: (vendor) => (vendor ? `${vendor} منسلک ہے: صرف وہ ریڈز جو Coach سیٹ اپ کے دوران کرتا ہے، اجازت یافتہ نہیں تھیں۔` : "ایپ منسلک ہے: صرف وہ ریڈز جو Coach سیٹ اپ کے دوران کرتا ہے، اجازت یافتہ نہیں تھیں۔"),
   step_reads_next: (vendor) => (vendor ? `اگلا: Coach سے کہیں کہ پہلے ${vendor} سے پڑھے بغیر آگے بڑھے۔` : "اگلا: Coach سے کہیں کہ پہلے ایپ سے پڑھے بغیر آگے بڑھے۔"),
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} منسلک ہے` : "ایپ منسلک ہے"}: وہ ریڈز جو Coach سیٹ اپ کے دوران کرتا ہے، دوبارہ منظور نہیں ہوئیں${why ? `: ${why}` : ""}۔ کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔`,
   removal_goes: (apps) => `${list(apps)} بھی ساتھ ${apps.length > 1 ? "ہٹ جاتی ہیں" : "ہٹ جاتی ہے"}۔`,
   removal_stays: (app, tafs) => `${app} رہتی ہے: ${list(tafs)} اسے استعمال ${tafs.length > 1 ? "کرتے ہیں" : "کرتا ہے"}۔`,
   doing_draft: "Card کا مسودہ تیار کر رہا ہے…",

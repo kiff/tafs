@@ -107,6 +107,7 @@ export const en = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach's reads of ${vendor} couldn't be set up` : "Coach's reads of the app couldn't be set up",
   step_reads_why: (vendor: string) => vendor ? `${vendor} is connected: only the reads Coach makes while it sets up weren't allowed.` : "The app is connected: only the reads Coach makes while it sets up weren't allowed.",
   step_reads_next: (vendor: string) => vendor ? `Next: ask Coach to go on without reading ${vendor} first.` : "Next: ask Coach to go on without reading the app first.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} is connected` : "The app is connected"}: the reads Coach makes while it sets up weren't approved again${why ? `: ${why}` : ""}. Nothing was approved. The request is kept: approve again when you're ready.`,
   removal_goes: (apps: string[]) => `${new Intl.ListFormat("en", { type: "conjunction" }).format(apps)} ${apps.length > 1 ? "go" : "goes"} with it.`,
   removal_stays: (app: string, tafs: string[]) => `${app} stays: ${new Intl.ListFormat("en", { type: "conjunction" }).format(tafs)} ${tafs.length > 1 ? "use" : "uses"} it.`,
   doing_draft: "Drafting the Card…",

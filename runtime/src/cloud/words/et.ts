@@ -89,6 +89,7 @@ export const et: Words = {
   step_reads_not_set_up: (vendor: string) => vendor ? `Coachi lugemisi (${vendor}) ei saanud seadistada` : "Coachi lugemisi rakenduses ei saanud seadistada",
   step_reads_why: (vendor: string) => vendor ? `${vendor} on ühendatud: lubamata jäid ainult lugemised, mida Coach seadistamise ajal teeb.` : "Rakendus on ühendatud: lubamata jäid ainult lugemised, mida Coach seadistamise ajal teeb.",
   step_reads_next: (vendor: string) => vendor ? `Edasi: palu Coachil jätkata ilma rakendust (${vendor}) enne lugemata.` : "Edasi: palu Coachil jätkata ilma rakendust enne lugemata.",
+  reask_not_approved: (vendor: string, why?: string) => `${vendor ? `${vendor} on ühendatud` : "Rakendus on ühendatud"}: lugemisi, mida Coach seadistamise ajal teeb, ei kinnitatud uuesti${why ? `: ${why}` : ""}. Midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.`,
   removal_goes: (apps: string[]) => `${list(apps)} ${apps.length > 1 ? "lähevad" : "läheb"} sellega kaasa.`,
   removal_stays: (app: string, tafs: string[]) => `${app} jääb: ${list(tafs)} ${tafs.length > 1 ? "kasutavad" : "kasutab"} seda.`,
   doing_draft: "Koostan Cardi…",
