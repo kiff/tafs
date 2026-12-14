@@ -1,0 +1,3 @@
+New:
+• When a taf holds a step for your answer, its notification counts down to the time you must answer by, on the lock screen too, where it still says only "A taf needs you".
+• On Coach's setup approval, a tool KIFF doesn't know whose app marks it read-only shows its choices, "It only reads" among them, without a tap first.

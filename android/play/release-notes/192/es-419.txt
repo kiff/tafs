@@ -1,0 +1,3 @@
+Novedades:
+• Cuando un taf retiene un paso hasta tu respuesta, su notificación cuenta atrás hasta la hora límite para responder, también en la pantalla de bloqueo, donde sigue mostrando solo «Un taf te necesita».
+• En la aprobación de configuración de Coach, una herramienta que KIFF no conoce y que su app marca como de solo lectura muestra sus opciones, entre ellas «Solo lee», sin tener que tocar antes.
