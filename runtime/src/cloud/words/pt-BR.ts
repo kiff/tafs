@@ -651,4 +651,8 @@ export const ptBR: Words = {
   chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
   step_chrome_offline: "Seu Chrome não está conectado agora. O painel lateral do tafs no Chrome mostra se ele está.",
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Cuidando de ${open} · ${(formNeedYou === "one" ? `${needYou} precisa de você` : `${needYou} precisam de você`)}` : `Cuidando de ${open}`),
+  // Coach's phone line offer, in Brazil's own words ("você", "telefônica").
+  coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Sugiro uma linha telefônica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, depois ${rate} por minuto. Escolha:`,
+  coach_phone_nothing_bought: "Nada é comprado até você aprovar o Card.",
+  coach_phone_add_credits: (creditsMonth, balance) => `Para ter esta linha, você precisa adicionar créditos. Necessário: ${creditsMonth}. Você tem: ${balance}.`,
 };
