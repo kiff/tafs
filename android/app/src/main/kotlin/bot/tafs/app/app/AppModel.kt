@@ -1369,6 +1369,13 @@ class AppModel(
   /** Each re-ask's preview key (`reask:<grant>@<digest>`) to its grant and re-ask: what a pick's preview is read for. */
   private val reaskAsks = java.util.concurrent.ConcurrentHashMap<String, Pair<String, bot.tafs.app.kiff.SetupReadsAsk>>()
 
+  /**
+   * Each taf's running list beside its chat (docs/chat.md, "What I'm handling"), by taf, as its latest thread read served it: absent
+   * while tafs cloud serves none, so nothing is drawn. Apart from AppState.
+   */
+  private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
+  val handling: StateFlow<Map<String, bot.tafs.app.model.Handling>> = _handling
+
   /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. Apart from AppState. */
   private val _reaskCards = MutableStateFlow<Map<String, AgentDraft>>(emptyMap())
   val reaskCards: StateFlow<Map<String, AgentDraft>> = _reaskCards
@@ -1929,6 +1936,7 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _handling.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
@@ -2648,6 +2656,7 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _handling.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     welcomeDecision?.cancel()
@@ -3774,6 +3783,8 @@ class AppModel(
     }
     // The stream that went quiet is closed: it no longer holds the chat, so a later run is followed again.
     // Never from inside that stream's own reads: its end is about to come, with how the run ended.
+    // The running list, as this read served it: none served (its switch off) leaves none drawn.
+    if (tafId != COACH_CHAT) _handling.update { all -> thread.handling?.let { all + (tafId to it) } ?: (all - tafId) }
     if (tafId == COACH_CHAT) {
       readApprovals()
       followHandOvers()

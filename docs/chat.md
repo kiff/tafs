@@ -1198,6 +1198,13 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **How the apps draw it (Mac and Android; the iPhone follows):** a block above the thread, drawn only when a list is
+  served, so with the switch off there's none. Each row shows its `line` as served, then a case's door ("From email", only
+  once `door` is served) or "A scheduled run", and when it last moved; `more` shows as "N more". A case's row opens the case;
+  a run's opens nothing. A row with no id, no line or an unknown kind is left out, and the rest still draw. Direction marks
+  are dropped from what's shown, and a line of only marks is none. The block is capped in height and scrolls on its own, so
+  the thread stays in view. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it,
+  and drops all of them on an account change.
 
 ## State lines
 

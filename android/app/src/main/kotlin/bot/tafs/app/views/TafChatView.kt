@@ -445,6 +445,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (voice != null && voiceUi?.tafId == tafId) {
       VoiceCallBar(voiceUi, taf?.name, onOpen = { voice.small(false) }, onMute = voice::mute, onEnd = voice::leave, now = voice.now)
     }
+    // The taf's running list, above the thread so it stays in view: drawn only when tafs cloud serves it.
+    if (tafId != COACH_CHAT) HandlingBlock(tafId, Modifier.align(Alignment.CenterHorizontally))
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
       LazyColumn(
         Modifier.widthIn(max = Readable).fillMaxSize().testTag("chat-thread"),

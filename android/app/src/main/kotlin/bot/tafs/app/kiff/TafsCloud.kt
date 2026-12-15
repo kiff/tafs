@@ -97,6 +97,8 @@ class TafsCloud(
      * true. Null from a tafs cloud that doesn't say yet; a `voice` the app can't read is false, so Talk isn't drawn on a guess.
      */
     val voice: Boolean? = null,
+    /** The taf's running list beside its chat, as served; null while tafs cloud serves none (its switch off), so nothing is drawn. */
+    val handling: bot.tafs.app.model.Handling? = null,
   )
 
   /**
@@ -327,6 +329,7 @@ class TafsCloud(
       // One per run, the latest by id: tafs cloud replaces a run's card in place as the run goes on.
       results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
       voice = wire.voice?.let { v -> ((v as? kotlinx.serialization.json.JsonObject)?.get("available") as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: false },
+      handling = bot.tafs.app.model.Handling.read(wire.handling, wire.more),
     )
   }
 

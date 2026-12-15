@@ -1,0 +1,1 @@
+- Android: a taf's chat shows what it's handling above the thread (its open cases and paused scheduled runs), when tafs cloud serves the list.
