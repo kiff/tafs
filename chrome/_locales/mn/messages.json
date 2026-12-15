@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, таны tafs болон таны байгаа хуудас" },
   "settings_title": { "message": "Тохиргоо" },
   "setup_taf": { "message": "Энэ сайтад шинэ taf тохируулах" },
+  "steer_held": { "message": "Дуустал хүлээгээд, дараагийн мессеж болж явна" },
+  "steer_reads_next": { "message": "$TAF$ үүнийг дараагийн алхамдаа уншина", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Буцсан" },
   "step_act_check": { "message": "Нүдийг тэмдэглэсэн" },
   "step_act_click": { "message": "Дарсан" },

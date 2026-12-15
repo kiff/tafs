@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, vaši tafovi i stranica na kojoj ste" },
   "settings_title": { "message": "Postavke" },
   "setup_taf": { "message": "Postavite novi taf za ovu stranicu" },
+  "steer_held": { "message": "Čeka dok ne završi, zatim ide kao vaša sljedeća poruka" },
+  "steer_reads_next": { "message": "Taf $TAF$ to čita u svom sljedećem koraku", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Vraćeno natrag" },
   "step_act_check": { "message": "Označen potvrdni okvir" },
   "step_act_click": { "message": "Kliknuto" },

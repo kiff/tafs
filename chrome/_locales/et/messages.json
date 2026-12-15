@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, sinu tafid ja leht, millel oled" },
   "settings_title": { "message": "Seaded" },
   "setup_taf": { "message": "Seadista selle saidi jaoks uus taf" },
+  "steer_held": { "message": "Ootab, kuni see on valmis, siis läheb sinu järgmise sõnumina" },
+  "steer_reads_next": { "message": "$TAF$ loeb seda oma järgmisel sammul", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Läksin tagasi" },
   "step_act_check": { "message": "Kast märgitud" },
   "step_act_click": { "message": "Klõpsatud" },

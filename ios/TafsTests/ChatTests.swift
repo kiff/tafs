@@ -977,6 +977,47 @@ final class ChatTests: XCTestCase {
     /// A run that ended without an answer (`failed`, tafs cloud's own answer in contracts/conversation-failed.json):
     /// its words are the taf's last line, after everything else. No words, a new chat with nothing in it, or a later
     /// read with none: no line. As Android's `RunFailedTest`.
+    /// How a silent run ended (`ended`, docs/chat.md) and what the taf is handling (`handling`, `more`), read through the
+    /// conversation: the end is the last line once, never beside `failed` or in an empty chat, and gone on a read without it.
+    func testASilentRunsEndIsTheLastLineAndTheRunningListIsReadWithTheThread() async throws {
+        let (model, id) = await kiffModel()
+        let path = "GET /v1/tafs/depl_1/conversation"
+        let words = "Ended at 11:23 · 1 action's outcome isn't known"
+        let hi = #"{"at":"2026-10-16T12:00:00.000Z","from":"owner","kind":"message","text":"Hi","session":"s1"}"#
+        let ended = #""ended":{"run":"r3","words":"\#(words)"}"#
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)],"handling":[{"item":"c1","kind":"case","state":"working","line":"Working on it","door":"Email"}],"more":2,\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertNil(model.chatErrors[id])
+        XCTAssertEqual(model.chatState(id).handling?.rows.map(\.item), ["c1"], "the running list, read with the thread")
+        XCTAssertEqual(model.chatState(id).handling?.more, 2)
+        XCTAssertEqual(model.chatState(id).runEnded, TafsCloud.RunEnded(run: "r3", words: words))
+        guard case .message(let last)? = model.chatItems(id).last else { return XCTFail("a line last") }
+        XCTAssertEqual(last.from, .taf)
+        XCTAssertEqual(last.text, words, "tafs cloud's words, as they are")
+        XCTAssertEqual(last.session, "ended|r3")
+        XCTAssertEqual(model.chatItems(id).filter { $0.id == model.chatItems(id).last?.id }.count, 1, "once")
+
+        // A failed run beside it: only the failed line.
+        let failedWords = "Our AI provider isn't serving us right now."
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)],"failed":{"run":"r2","words":"\#(failedWords)"},\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertFalse(model.chatItems(id).contains { if case .message(let m) = $0 { return m.session.hasPrefix("ended|") }; return false })
+        guard case .message(let failedLast)? = model.chatItems(id).last else { return XCTFail("a line last") }
+        XCTAssertEqual(failedLast.text, failedWords)
+
+        // A chat with nothing in it shows none.
+        StubProtocol.responses[path] = (200, #"{"messages":[],\#(ended)}"#)
+        await model.loadChat(id)
+        XCTAssertTrue(model.chatItems(id).isEmpty)
+
+        // A later read without either clears both.
+        StubProtocol.responses[path] = (200, #"{"messages":[\#(hi)]}"#)
+        await model.loadChat(id)
+        XCTAssertNil(model.chatState(id).runEnded)
+        XCTAssertNil(model.chatState(id).handling)
+        XCTAssertFalse(model.chatItems(id).contains { if case .message(let m) = $0 { return m.session.hasPrefix("ended|") }; return false })
+    }
+
     func testAFailedRunIsTheChatsLastLineInTafsCloudsWords() async throws {
         let (model, id) = await kiffModel()
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

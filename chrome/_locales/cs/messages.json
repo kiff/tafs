@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, vaše tafy a stránka, na které jste" },
   "settings_title": { "message": "Nastavení" },
   "setup_taf": { "message": "Nastavit nový taf pro tento web" },
+  "steer_held": { "message": "Počká, až skončí, a pak odejde jako vaše další zpráva" },
+  "steer_reads_next": { "message": "$TAF$ si to přečte při dalším kroku", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Zpět" },
   "step_act_check": { "message": "Zaškrtnuto políčko" },
   "step_act_click": { "message": "Kliknuto" },

@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, ה-tafs שלך והדף הפתוח" },
   "settings_title": { "message": "הגדרות" },
   "setup_taf": { "message": "הגדרת taf חדש לאתר הזה" },
+  "steer_held": { "message": "ממתין עד שיסיים, ואז יישלח כהודעה הבאה שלך" },
+  "steer_reads_next": { "message": "$TAF$ קורא את זה בצעד הבא שלו", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "חזר אחורה" },
   "step_act_check": { "message": "סומנה תיבה" },
   "step_act_click": { "message": "נלחץ" },

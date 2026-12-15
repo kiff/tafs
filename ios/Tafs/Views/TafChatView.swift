@@ -135,6 +135,8 @@ struct TafChatView: View {
                     // landed short until the run ended, and coming back from another app the rows
                     // went blank. Every row is laid out, so a scroll lands where it says.
                     VStack(alignment: .leading, spacing: 12) {
+                        // The taf's running list, its own block: drawn only when tafs cloud serves it (its switch on).
+                        if let handling = state.handling, !handling.isEmpty { HandlingBlock(handling: handling) }
                         if items.isEmpty && state.unsent.isEmpty {
                             // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it. A trial
                             // with one: what its Card allows really happens, and a step that would ask isn't done and says so
