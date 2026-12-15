@@ -1034,6 +1034,9 @@ an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (wha
 A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
 unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
 is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
+KIFF's own mark that the Card signs a tool a read the person said (`gate_from: person_read` beside a `limits` gate for every call)
+reads "you said it only reads", with no why and nothing to pick, under the tool's class (`ToolKindRow.markedRead`). "It only reads"
+is offered only where the kind on offer is above a read (`mayBeSaidToRead`), so a Card already signed a read isn't asked again.
 
 **A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
 never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from

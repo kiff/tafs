@@ -233,4 +233,32 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(groups.map(\.kind), [.money, .money])
         XCTAssertEqual(groups.map { ToolKinds.rule($0.rows[0]) }, [Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed])
     }
+
+    /// "It only reads" is offered only where the drafted kind is above a read: a Card already signed a read has nothing more
+    /// to say, and its why is the change's.
+    func testItOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},{"action":"signed","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"asks","gate_why":"access","gate_else":"limits"}"#))
+        XCTAssertTrue(rows[0].mayBeSaidToRead)
+        XCTAssertFalse(rows[1].mayBeSaidToRead, "already signed a read: saying it again changes nothing")
+        XCTAssertTrue(rows[1].readFloor, "still a read floor")
+        XCTAssertEqual(ToolKinds.unknownWhy(rows[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
+        XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyWrite)
+        // A pick on this approval is still the person's to take back: its why stays "you can say so".
+        let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"}"#), picks: ["drafted": .read])
+        XCTAssertTrue(picked[0].mayBeSaidToRead)
+    }
+
+    /// KIFF's "you said it only reads" mark (`gate_from: person_read`) is drawn only beside a `limits` gate for every call, with
+    /// no why, under the tool's class, never under Reads.
+    func testKIFFsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"limits","gate_from":"person_read"},{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"asks","gate_from":"person_read"},{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read"},{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads"},{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true},{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits"}"#))
+        XCTAssertEqual(rows.filter(\.markedRead).map(\.action), ["marked"])
+        let marked = try XCTUnwrap(rows.first)
+        XCTAssertNil(ToolKinds.unknownWhy(marked, app: "Stripe"), "no why on a read KIFF counts")
+        XCTAssertEqual(ToolKinds.rule(marked), Words.MayDo.Kind.openedLimits)
+        XCTAssertEqual(ToolKinds.groups([marked]).map(\.kind), [.irreversible], "under its class, never under Reads")
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains(".disabled(row.markedRead || (row.sureness == .unmarked && !row.gateNotKnown))"), "nothing to pick or explain")
+    }
 }

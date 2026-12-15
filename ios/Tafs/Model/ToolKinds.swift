@@ -28,7 +28,8 @@ struct ToolKindRow: Equatable, Identifiable {
     /// The person said it only reads, on this approval: the kind this Card would sign, kept until it's signed or the draft
     /// changes. It's signed with the Card's confirm, with KIFF's preview of it (`AppModel.kindsToSign`).
     /// A `read` floor above its class: "It only reads" may be said. Off it, KIFF only asks each time.
-    var mayBeSaidToRead: Bool { choices.contains(.read) && toolClass > .read }
+    /// Only where the kind on offer is above a read: a Card that already signs it a read has nothing more to say.
+    var mayBeSaidToRead: Bool { readFloor && (picked ? toolClass : kind) > .read }
     var saidReads: Bool { picked && kind == .read }
     /// The kinds the person may pick for it, least strict first: from the floor up, never into money unless it is money.
     let choices: [ToolKind]
@@ -44,6 +45,10 @@ struct ToolKindRow: Equatable, Identifiable {
     var gateElse: Gate? = nil
     /// The only count of all calls that `.limits` rests on is KIFF's daily safety limit (`gate_limit: guard`), not the owner's.
     var guardLimit = false
+    /// KIFF's own mark that the Card signs this tool a read the person said and counts it (`gate_from: person_read` beside a
+    /// `limits` gate for every call): drawn "you said it only reads", with no why and nothing to pick. Read from that mark
+    /// alone, never from the kind.
+    var markedRead = false
     var id: String { action }
 
     /// What KIFF does with the grant's calls, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here: none
@@ -85,12 +90,14 @@ enum ToolKinds {
                 let these = choices(floor: floor, toolClass: cls)
                 let pick = picks[g.action].flatMap { these.contains($0) ? $0 : nil }
                 let access = g.gateWhy == "access"
+                let gate = ToolKindRow.Gate.of(g.gate)
                 rows.append(ToolKindRow(action: g.action, title: title, kind: pick ?? signed, toolClass: cls, sureness: sureness,
-                                        choices: these, picked: pick != nil, gate: .of(g.gate), gateWhen: g.gateWhen,
+                                        choices: these, picked: pick != nil, gate: gate, gateWhen: g.gateWhen,
                                         access: access,
                                         // No gate_else with an access gate: every call of the tool can give someone access.
                                         gateElse: access ? g.gateElse.map { ToolKindRow.Gate.of($0) } : nil,
-                                        guardLimit: g.gateLimit == "guard"))
+                                        guardLimit: g.gateLimit == "guard",
+                                        markedRead: g.gateFrom == "person_read" && gate == .limits && !access))
             }
         }
         return rows
@@ -114,7 +121,8 @@ enum ToolKinds {
     static func groups(_ rows: [ToolKindRow]) -> [(kind: ToolKind, rows: [ToolKindRow])] {
         ToolKind.allCases.flatMap { kind -> [(kind: ToolKind, rows: [ToolKindRow])] in
             ToolKindRow.Gate.allCases.flatMap { gate -> [(kind: ToolKind, rows: [ToolKindRow])] in
-                let these = rows.filter { ($0.picked ? $0.toolClass : $0.kind) == kind && $0.gate == gate }
+                // A read the person said, picked here or marked by KIFF, stays under its class, never under Reads.
+                let these = rows.filter { ($0.picked || $0.markedRead ? $0.toolClass : $0.kind) == kind && $0.gate == gate }
                 var order: [String] = []
                 var byRule: [String: [ToolKindRow]] = [:]
                 for row in these {
@@ -167,7 +175,7 @@ enum ToolKinds {
     /// isn't known. A Card that counts it (limits, open) needs no why line.
     static func unknownWhy(_ row: ToolKindRow, app: String) -> String? {
         switch row.gate {
-        case .asks: return row.readFloor ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite
+        case .asks: return row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite
         case .closed: return Words.MayDo.Kind.unknownWhyClosedWrite
         case .unknown: return Words.MayDo.Kind.unknownWhyHandsOut
         case .missing: return Words.MayDo.Kind.unknownWhyGateMissing

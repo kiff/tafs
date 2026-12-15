@@ -42,6 +42,11 @@ struct ToolKindsSection: View {
                                 HStack {
                                     Text(row.title).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.ink)
                                     Spacer()
+                                    if row.markedRead {
+                                        // KIFF's mark: the Card signs it a read the person said. No ✓, since it's the person's word.
+                                        Text(Words.MayDo.Kind.youSaidReads).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ink)
+                                            .accessibilityIdentifier("kinds.said-reads.\(row.action)")
+                                    } else {
                                     switch row.sureness {
                                     case .known:
                                         Text("✓ " + Words.MayDo.Kind.known).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ok)
@@ -55,12 +60,13 @@ struct ToolKindsSection: View {
                                     case .unmarked:
                                         EmptyView()
                                     }
+                                    }
                                 }
                             }
                             .buttonStyle(.plain)
-                            .disabled(row.sureness == .unmarked && !row.gateNotKnown)
+                            .disabled(row.markedRead || (row.sureness == .unmarked && !row.gateNotKnown))
                             .accessibilityIdentifier("kinds.row.\(row.action)")
-                            if explained == row.action, row.sureness == .unknown || row.gateNotKnown {
+                            if explained == row.action, !row.markedRead, row.sureness == .unknown || row.gateNotKnown {
                                 unknownWhy(row)
                             } else if explained == row.action, row.sureness != .unmarked {
                                 Text(row.sureness == .known ? Words.MayDo.Kind.knownWhy(app: app) : Words.MayDo.Kind.guessedWhy)

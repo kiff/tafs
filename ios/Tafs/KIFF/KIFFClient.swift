@@ -1683,11 +1683,15 @@ final class KIFFClient {
             var gateElseText: Loose?
             var gateWhenText: Loose?
             var gateLimitText: Loose?
+            /// Where a `limits` gate's read comes from (`gate_from: person_read`): the Card signs this tool a read the person
+            /// said, and KIFF counts it. KIFF's mark, drawn "you said it only reads"; never worked out here.
+            var gateFromText: Loose?
             var gate: String? { gateText?.value }
             var gateWhy: String? { gateWhyText?.value }
             var gateElse: String? { gateElseText?.value }
             var gateWhen: String? { gateWhenText?.value }
             var gateLimit: String? { gateLimitText?.value }
+            var gateFrom: String? { gateFromText?.value }
             /// A boolean, or nothing when it's of another shape.
             struct LooseBool: Decodable, Equatable {
                 let value: Bool?
@@ -1709,7 +1713,7 @@ final class KIFFClient {
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
                 case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown"
-                case gateText = "gate", gateWhyText = "gate_why", gateElseText = "gate_else", gateWhenText = "gate_when", gateLimitText = "gate_limit"
+                case gateText = "gate", gateWhyText = "gate_why", gateElseText = "gate_else", gateWhenText = "gate_when", gateLimitText = "gate_limit", gateFromText = "gate_from"
             }
         }
         struct Aggregate: Decodable, Equatable {
