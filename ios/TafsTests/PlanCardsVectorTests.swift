@@ -25,7 +25,8 @@ final class PlanCardsVectorTests: XCTestCase {
         XCTAssertEqual(marked.plans[1].scheduledLine, line)
         XCTAssertEqual(PlanCards.slot(marked.plans[0], in: marked, priced: nil), .current, "Current stays Current, whatever it's marked")
         for plus in [#""scheduled":true"#, #""scheduled":true,"scheduled_line":"  ""#, #""scheduled":true,"scheduled_line":"\u200f\u200e""#,
-                     #""scheduled_line":"\#(line)""#] {
+                     #""scheduled_line":"\#(line)""#, #""scheduled":"true","scheduled_line":"\#(line)""#,
+                     #""scheduled":1,"scheduled_line":"\#(line)""#, #""scheduled":false,"scheduled_line":"\#(line)""#] {
             let card = try offering(plus)
             XCTAssertEqual(PlanCards.slot(card.plans[1], in: card, priced: nil), .notAvailable, plus)
         }
