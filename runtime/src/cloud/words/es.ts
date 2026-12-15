@@ -607,6 +607,7 @@ export const es: Words = {
   from_pay: "Tras una compra",
   push_held_title: "Un taf te necesita",
   push_held_body: (action) => `${action} espera tu respuesta. No se envía nada hasta que apruebes.`,
+  push_ask_body: "Tu ordenador pide tu aprobación. Abre tafs para ver de qué se trata.",
   push_a_call: "Una llamada",
   push_signed_out: (who, taf) => `${who} cerró la sesión de ${taf} · vuelve a iniciar sesión`,
   push_a_provider: "Un proveedor",

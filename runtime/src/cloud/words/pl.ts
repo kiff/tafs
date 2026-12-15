@@ -607,6 +607,7 @@ export const pl: Words = {
   from_pay: "Po zakupie",
   push_held_title: "Taf czeka na Ciebie",
   push_held_body: (action) => `${action} czeka na Twoją odpowiedź. Nic nie zostanie wysłane, dopóki nie zatwierdzisz.`,
+  push_ask_body: "Twój komputer prosi o zatwierdzenie. Otwórz tafs, aby zobaczyć, o co chodzi.",
   push_a_call: "Wywołanie",
   push_signed_out: (who, taf) => `${who} wylogował ${taf} · zaloguj się ponownie`,
   push_a_provider: "Dostawca",

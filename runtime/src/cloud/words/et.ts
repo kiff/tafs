@@ -601,6 +601,7 @@ export const et: Words = {
   from_pay: "Pärast ostu",
   push_held_title: "Taf vajab sind",
   push_held_body: (action: string) => `${action} ootab sinu vastust. Midagi ei saadeta enne, kui kinnitad.`,
+  push_ask_body: "Sinu arvuti küsib sinu kinnitust. Ava tafs, et näha, millega on tegu.",
   push_a_call: "Kutse",
   push_signed_out: (who: string, taf: string) => `${who} logis tafi ${taf} välja · logi uuesti sisse`,
   push_a_provider: "Teenusepakkuja",

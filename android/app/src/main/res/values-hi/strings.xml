@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और इस %2$s पर अभी कोई सेट नहीं है। उसे %3$s में सेट करें, फिर लौट आएँ।</string>
     <string name="approval_approving_needs_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और कोई सेट नहीं है। उसे %2$s में सेट करें।</string>
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
+    <string name="approval_ask_again">फिर से माँगें</string>
+    <string name="approval_ask_approved_on">%1$s पर मंज़ूर किया गया।</string>
     <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
+    <string name="approval_ask_declined_on">%1$s पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
+    <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
+    <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
+    <string name="approval_ask_wait_left">Face ID या अपने फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
     <string name="approval_biometry_fingerprint">आपका फ़िंगरप्रिंट</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">अभी कुछ नहीं</string>
     <string name="pair_added">यह %1$s जोड़ा गया।</string>
     <string name="pair_added_passkey">यह %1$s खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर, या passkey से मंज़ूर करें।</string>
+    <string name="pair_already_connected">यह कंप्यूटर पहले से आपके खाते से जुड़ा है।</string>
     <string name="pair_check_code_lead">आपका फ़ोन पूछता है कि क्या आपका %1$s यह कोड दिखाता है:</string>
     <string name="pair_code_expired">इस कोड की अवधि खत्म हो गई।</string>
     <string name="pair_device_name">इस %1$s पर tafs</string>

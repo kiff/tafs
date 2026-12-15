@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Onaylamak için şu gerekir: %1$s. Bu %2$s üzerinde henüz hiçbiri kurulu değil. Şuradan kurun: %3$s, sonra geri dönün.</string>
     <string name="approval_approving_needs_none_set_up">Onaylamak için şu gerekir: %1$s. Hiçbiri kurulu değil. Şuradan kurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
+    <string name="approval_ask_again">Yeniden iste</string>
+    <string name="approval_ask_approved_on">%1$s cihazında onaylandı.</string>
     <string name="approval_ask_cant_approve_here">Bu istek burada onaylanamaz. Reddedebilirsiniz.</string>
+    <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
+    <string name="approval_ask_wait_left">Face ID veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
     <string name="approval_biometry_fingerprint">parmak iziniz</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Henüz bir şey yok</string>
     <string name="pair_added">Bu %1$s eklendi.</string>
     <string name="pair_added_passkey">Bu %1$s onayları kendisi imzalayamaz. Telefonunuzdan veya bir geçiş anahtarıyla onaylayın.</string>
+    <string name="pair_already_connected">Bu bilgisayar zaten hesabınıza bağlı.</string>
     <string name="pair_check_code_lead">Telefonunuz, %1$s cihazınızın şu kodu gösterip göstermediğini soruyor:</string>
     <string name="pair_code_expired">Bu kodun süresi doldu.</string>
     <string name="pair_device_name">tafs, bu %1$s üzerinde</string>

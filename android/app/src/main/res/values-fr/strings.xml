@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Approuver demande %1$s, et rien n\'est encore configuré sur %4$s. Configurez-le dans %3$s, puis revenez.</string>
     <string name="approval_approving_needs_none_set_up">Approuver nécessite %1$s, et rien n\'est configuré. Configurez-le dans %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Approuver nécessite un code et %1$s. Définissez un code dans %2$s, puis ajoutez %3$s.</string>
+    <string name="approval_ask_again">Redemander</string>
+    <string name="approval_ask_approved_on">Approuvé sur l\'appareil %1$s.</string>
     <string name="approval_ask_cant_approve_here">Cette demande ne peut pas être approuvée ici. Vous pouvez la refuser.</string>
+    <string name="approval_ask_declined_on">Refusé sur l\'appareil %1$s. Rien n\'a été envoyé.</string>
+    <string name="approval_ask_no_answer">Pas de réponse de l\'appareil %1$s. Rien n\'a été envoyé.</string>
+    <string name="approval_ask_paused">Cet ordinateur ne peut plus rien demander à l\'appareil %1$s pour l\'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau.</string>
+    <string name="approval_ask_wait_left">Confirmez avec Face ID ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
     <string name="approval_biometry_fingerprint">votre empreinte digitale</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Rien pour l\'instant</string>
     <string name="pair_added">%2$s est ajouté.</string>
     <string name="pair_added_passkey">%2$s ne peut pas signer les approbations lui-même. Approuvez sur votre téléphone, ou avec une clé d\'identification.</string>
+    <string name="pair_already_connected">Cet ordinateur est déjà connecté à votre compte.</string>
     <string name="pair_check_code_lead">Votre téléphone vous demande si votre %1$s affiche ce code :</string>
     <string name="pair_code_expired">Ce code a expiré.</string>
     <string name="pair_device_name">tafs sur %2$s</string>

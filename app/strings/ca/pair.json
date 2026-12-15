@@ -1,6 +1,7 @@
 {
   "pair.added": "Aquest dispositiu ({device}) s'ha afegit.",
   "pair.added_passkey": "Aquest dispositiu ({device}) no pot signar aprovacions ell sol. Aprova al telèfon o amb una clau d'accés.",
+  "pair.already_connected": "Aquest ordinador ja està connectat al teu compte.",
   "pair.check_code_lead": "El teu telèfon pregunta si el teu dispositiu ({device}) mostra aquest codi:",
   "pair.code_expired": "Aquest codi ha caducat.",
   "pair.device_name": "tafs en aquest dispositiu ({device})",

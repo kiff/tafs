@@ -177,8 +177,20 @@ enum Words {
         static func approvingNeedsNoneSetUp(either: String, kind: String) -> String { Words.line("approval.approving_needs_none_set_up", either, kind) }
         /// Approving needs a passcode and {either}. Set a passcode in {kind}, then add {either_2}.
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
+        /// Ask again
+        static var askAgain: String { Words.line("approval.ask_again") }
+        /// Approved on {device}.
+        static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
+        /// Declined on {device}. Nothing was sent.
+        static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
+        /// No answer from {device}. Nothing was sent.
+        static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
+        static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// Confirm it with Face ID or your fingerprint. {time} left.
+        static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
         static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
@@ -3999,6 +4011,8 @@ enum Words {
         static func added(device: String) -> String { Words.line("pair.added", device, Words.demonstrative(device, capital: true)) }
         /// This {device} can't sign approvals itself. Approve on your phone, or with a passkey.
         static func addedPasskey(device: String) -> String { Words.line("pair.added_passkey", device, Words.demonstrative(device, capital: true)) }
+        /// This computer is already connected to your account.
+        static var alreadyConnected: String { Words.line("pair.already_connected") }
         /// Your phone asks if your {device} shows this code:
         static func checkCodeLead(device: String) -> String { Words.line("pair.check_code_lead", device) }
         /// This code expired.

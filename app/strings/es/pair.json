@@ -1,6 +1,7 @@
 {
   "pair.added": "Este {device} está añadido.",
   "pair.added_passkey": "Este {device} no puede firmar aprobaciones por sí mismo. Aprueba en tu teléfono o con una llave de acceso.",
+  "pair.already_connected": "Este ordenador ya está conectado a tu cuenta.",
   "pair.check_code_lead": "Tu teléfono te pregunta si tu {device} muestra este código:",
   "pair.code_expired": "Este código ha caducado.",
   "pair.device_name": "tafs en este {device}",

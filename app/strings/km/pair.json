@@ -1,6 +1,7 @@
 {
   "pair.added": "{device} នេះត្រូវបានបន្ថែម។",
   "pair.added_passkey": "{device} នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក ឬដោយ passkey។",
+  "pair.already_connected": "កុំព្យូទ័រនេះបានភ្ជាប់ទៅគណនីរបស់អ្នករួចហើយ។",
   "pair.check_code_lead": "ទូរសព្ទរបស់អ្នកសួរថា តើ {device} របស់អ្នកបង្ហាញលេខកូដនេះឬទេ៖",
   "pair.code_expired": "លេខកូដនេះបានផុតកំណត់។",
   "pair.device_name": "tafs នៅលើ {device} នេះ",

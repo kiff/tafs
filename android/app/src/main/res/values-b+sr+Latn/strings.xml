@@ -82,7 +82,13 @@
     <string name="approval_approving_asks_none_set_up">Odobravanje traži: %1$s, a na ovom uređaju (%2$s) još nije podešeno ništa od toga. Podesite u: %3$s, pa se vratite.</string>
     <string name="approval_approving_needs_none_set_up">Odobravanje traži: %1$s, a ništa od toga nije podešeno. Podesite u: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru uređaja i: %1$s. Podesite šifru u: %2$s, pa dodajte: %3$s.</string>
+    <string name="approval_ask_again">Zatražite ponovo</string>
+    <string name="approval_ask_approved_on">Odobreno na uređaju %1$s.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtev ovde nije moguće odobriti. Možete ga odbiti.</string>
+    <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
+    <string name="approval_ask_wait_left">Potvrdite pomoću Face ID-ja ili otiska prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
     <string name="approval_biometry_fingerprint">vaš otisak prsta</string>
@@ -2151,6 +2157,7 @@
     <string name="overview_nothing_yet">Još ništa</string>
     <string name="pair_added">Ovaj %1$s je dodat.</string>
     <string name="pair_added_passkey">Ovaj %1$s ne može sam potpisivati odobrenja. Odobravajte na telefonu ili pristupnim ključem.</string>
+    <string name="pair_already_connected">Ovaj računar je već povezan sa vašim nalogom.</string>
     <string name="pair_check_code_lead">Vaš telefon pita prikazuje li vaš %1$s ovaj kôd:</string>
     <string name="pair_code_expired">Ovaj je kôd istekao.</string>
     <string name="pair_device_name">tafs (ovaj %1$s)</string>
@@ -2859,7 +2866,7 @@
     <string name="settings_devices_pair_only_now_phone">Dodajte samo telefon ili tablet koji upravo držite.</string>
     <string name="settings_devices_pair_prompt">Uparite uređaj %1$s: može odobravati radnje</string>
     <string name="settings_devices_pair_scanner_failed">Skener nije bilo moguće otvoriti. %1$s</string>
-    <string name="settings_devices_pair_software_key">Ovo računar odobrava samo preko vašeg telefona ili pristupnog ključa.</string>
+    <string name="settings_devices_pair_software_key">Ovaj računar odobrava samo preko vašeg telefona ili pristupnog ključa.</string>
     <string name="settings_devices_pair_used">Taj je kôd već upotrebljen. Prikažite novi na računaru.</string>
     <string name="settings_devices_pair_yes">Da, uparite ga</string>
     <string name="settings_devices_passkey_add">Dodajte pristupni ključ na ovaj telefon</string>

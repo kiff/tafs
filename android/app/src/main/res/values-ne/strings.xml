@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">स्वीकृत गर्न %1$s चाहिन्छ, र यो %2$s मा अहिलेसम्म कुनै सेट गरिएको छैन। %3$s मा सेट गरेर फर्कनुहोस्।</string>
     <string name="approval_approving_needs_none_set_up">स्वीकृत गर्न %1$s चाहिन्छ, र कुनै सेट गरिएको छैन। %2$s मा सेट गर्नुहोस्।</string>
     <string name="approval_approving_needs_passcode_set_passcode">स्वीकृत गर्न पासकोड र %1$s चाहिन्छ। %2$s मा पासकोड सेट गर्नुहोस्, त्यसपछि %3$s थप्नुहोस्।</string>
+    <string name="approval_ask_again">फेरि माग्नुहोस्</string>
+    <string name="approval_ask_approved_on">%1$s मा स्वीकृत गरियो।</string>
     <string name="approval_ask_cant_approve_here">यो अनुरोध यहाँ स्वीकृत गर्न सकिँदैन। तपाईं यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
+    <string name="approval_ask_declined_on">%1$s मा अस्वीकार गरियो। केही पठाइएन।</string>
+    <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
+    <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
+    <string name="approval_ask_wait_left">Face ID वा आफ्नो औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
     <string name="approval_biometry_fingerprint">तपाईंको फिंगरप्रिन्ट</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">अहिलेसम्म केही छैन</string>
     <string name="pair_added">यो %1$s थपियो।</string>
     <string name="pair_added_passkey">यो %1$s ले आफैँ स्वीकृतिमा हस्ताक्षर गर्न सक्दैन। आफ्नो फोनमा वा पासकीले स्वीकृत गर्नुहोस्।</string>
+    <string name="pair_already_connected">यो कम्प्युटर तपाईंको खातासँग पहिल्यै जोडिएको छ।</string>
     <string name="pair_check_code_lead">तपाईंको फोनले तपाईंको %1$s ले यो कोड देखाइरहेको छ कि भनेर सोध्दैछ:</string>
     <string name="pair_code_expired">यो कोडको समय सकियो।</string>
     <string name="pair_device_name">यो %1$s मा tafs</string>

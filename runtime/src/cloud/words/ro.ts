@@ -601,6 +601,7 @@ export const ro: Words = {
   from_pay: "După o achiziție",
   push_held_title: "Un taf are nevoie de dvs.",
   push_held_body: (action: string) => `${action} așteaptă răspunsul dvs. Nu se trimite nimic până nu aprobați.`,
+  push_ask_body: "Computerul dvs. vă cere aprobarea. Deschideți tafs ca să vedeți despre ce e vorba.",
   push_a_call: "Un apel",
   push_signed_out: (who: string, taf: string) => `${who} a deconectat taful ${taf} · conectați-vă din nou`,
   push_a_provider: "Un furnizor",

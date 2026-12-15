@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Kinnitamiseks on vaja: %1$s, kuid selles seadmes (%2$s) pole seda veel seadistatud. Seadista see menüüs %3$s ja tule siis tagasi.</string>
     <string name="approval_approving_needs_none_set_up">Kinnitamiseks on vaja: %1$s, kuid seda pole seadistatud. Seadista see menüüs %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Kinnitamiseks on vaja pääsukoodi ja seda: %1$s. Määra pääsukood menüüs %2$s, siis lisa %3$s.</string>
+    <string name="approval_ask_again">Küsi uuesti</string>
+    <string name="approval_ask_approved_on">Kinnitatud seadmes %1$s.</string>
     <string name="approval_ask_cant_approve_here">Seda taotlust ei saa siin kinnitada. Saad selle tagasi lükata.</string>
+    <string name="approval_ask_declined_on">Seadmes %1$s keelduti. Midagi ei saadetud.</string>
+    <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
+    <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
+    <string name="approval_ask_wait_left">Kinnita see Face ID või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
     <string name="approval_biometry_face">näoga avamise</string>
     <string name="approval_biometry_fingerprint">sõrmejälje</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Veel midagi pole</string>
     <string name="pair_added">See %1$s on lisatud.</string>
     <string name="pair_added_passkey">See %1$s ei saa kinnitusi ise allkirjastada. Kinnita telefonis või pääsuvõtmega.</string>
+    <string name="pair_already_connected">See arvuti on sinu kontoga juba ühendatud.</string>
     <string name="pair_check_code_lead">Telefon küsib, kas sinu %1$s näitab seda koodi:</string>
     <string name="pair_code_expired">See kood aegus.</string>
     <string name="pair_device_name">tafs (%1$s)</string>

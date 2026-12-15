@@ -601,6 +601,7 @@ export const cs: Words = {
   from_pay: "Po nákupu",
   push_held_title: "Taf vás potřebuje",
   push_held_body: (action: string) => `${action} čeká na vaši odpověď. Nic se neodešle, dokud neschválíte.`,
+  push_ask_body: "Váš počítač žádá o vaše schválení. Otevřete tafs a podívejte se, o co jde.",
   push_a_call: "Volání",
   push_signed_out: (who: string, taf: string) => `${who} odhlásil taf ${taf} · přihlaste se znovu`,
   push_a_provider: "Poskytovatel",

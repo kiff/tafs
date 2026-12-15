@@ -1,6 +1,7 @@
 {
   "pair.added": "Acest dispozitiv ({device}) a fost adăugat.",
   "pair.added_passkey": "Acest dispozitiv ({device}) nu poate semna singur aprobările. Aprobați pe telefon sau cu o cheie de acces.",
+  "pair.already_connected": "Acest computer este deja conectat la contul dvs.",
   "pair.check_code_lead": "Telefonul vă întreabă dacă dispozitivul dvs. ({device}) afișează acest cod:",
   "pair.code_expired": "Acest cod a expirat.",
   "pair.device_name": "tafs pe acest dispozitiv ({device})",

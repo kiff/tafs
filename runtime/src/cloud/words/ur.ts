@@ -139,6 +139,7 @@ export const ur: Partial<Words> = {
   cr_not_counted_none: "شمار نہیں: کوئی نہیں",
   push_held_title: "ایک taf آپ کا منتظر ہے",
   push_held_body: (action) => `${action} آپ کے جواب کا منتظر ہے۔ آپ کی منظوری تک کچھ نہیں بھیجا جاتا۔`,
+  push_ask_body: "آپ کا کمپیوٹر آپ کی منظوری مانگ رہا ہے۔ دیکھنے کے لیے tafs کھولیں۔",
   push_a_call: "ایک کال",
   push_signed_out: (who, taf) => `${who} نے ${taf} کو سائن آؤٹ کیا · دوبارہ سائن ان کریں`,
   push_a_provider: "ایک فراہم کنندہ",
