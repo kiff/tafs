@@ -126,12 +126,20 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
     const line = PHONE_LINES[`${offer.country}:${offer.type}`];
     if (!line || a.credits !== line.credits_a_month) return refused("the credits aren't this line's");
     if (!(await use())) return refused("this approval was used already");
-    await cfg.connect.claim(number, p.approval);
+    // The approval is used, so no retry can finish a claim: one Connect failed, taken or not, is released at once (a release of
+    // a number not held is a harmless error), and the error answer makes KIFF release its hold.
+    const giveBack = async () => cfg.connect.release(number).catch(() => undefined);
+    try {
+      await cfg.connect.claim(number, p.approval);
+    } catch {
+      await giveBack();
+      return text(`Refused by tafs: Connect couldn't claim ${number}, so it was released in case it was taken. No line is held.`, true);
+    }
     try {
       await cfg.attach(p.tenant, taf.id, number);
     } catch {
       // Not the taf's door, so not held: the number goes back, and the hold with it (KIFF releases it on this error).
-      await cfg.connect.release(number);
+      await giveBack();
       return text(`Refused by tafs: ${number} couldn't be made this taf's door, so it was released again. No line is held.`, true);
     }
     return text(JSON.stringify({ claimed: number, country: offer.country, type: offer.type, credits_a_month: line.credits_a_month, minutes_included: line.minutes_included }));
@@ -139,7 +147,13 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
   const door = await cfg.doorOf(p.tenant, number);
   if (!door || door.taf !== taf.id) return refused("this taf holds no line on that number");
   if (!(await use())) return refused("this approval was used already");
+  // Connect first: a door left naming a released number costs nothing, while a door taken away first could leave a
+  // number held and billed with no door.
   await cfg.connect.release(number);
-  await cfg.detach(p.tenant, door.taf, number);
+  try {
+    await cfg.detach(p.tenant, door.taf, number);
+  } catch {
+    return text(`${number} was released, so nothing is billed for it, but this taf's door on it couldn't be taken away.`, true);
+  }
   return text(JSON.stringify({ released: number }));
 }
