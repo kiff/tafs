@@ -31,9 +31,32 @@ import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EV
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
 import { HIDDEN } from "./brand.js";
+import { type Way, WAYS } from "./buy-route.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
-export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: AgreedLimit[]; deliver_to?: CardAddress }
+export interface AgreedRule {
+  tool: string;
+  over: "ask" | "refuse";
+  limits?: AgreedLimit[];
+  deliver_to?: CardAddress;
+  /**
+   * How the owner pays, on a checkout pay's rule only (KIFF's Card `purchase.ways`, buy-route.ts): the ways they picked,
+   * in their order, each once. A pay whose agreed rule names none is never drafted (tries 4 and 5, 15 Dec: Coach asked a
+   * pay's mode and cap, never how the owner pays).
+   */
+  ways?: Way[];
+}
+
+/** A notice's ways as given, read whole or not at all: known ways, each once, in order; undefined for anything else. */
+function waysGiven(v: unknown): Way[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: Way[] = [];
+  for (const w of v) {
+    if (typeof w !== "string" || !(WAYS as readonly string[]).includes(w) || out.includes(w as Way)) return undefined;
+    out.push(w as Way);
+  }
+  return out;
+}
 
 /**
  * The one address a checkout pay's purchases are delivered to, as the owner gave it (KIFF's Card `purchase.deliver_to`):
@@ -276,7 +299,11 @@ export function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     const to = (r as { deliver_to?: unknown }).deliver_to;
     const deliverTo = to === undefined ? undefined : addressOf(to);
     if (to !== undefined && (!deliverTo || !isCheckoutPay({ tool }))) return undefined;
-    const at = deliverTo ? { deliver_to: deliverTo } : {};
+    // The ways go on a checkout pay's rule only, read whole: anything else and the notice carries no rules.
+    const rawWays = (r as { ways?: unknown }).ways;
+    const ways = rawWays === undefined ? undefined : waysGiven(rawWays);
+    if (rawWays !== undefined && (!ways || !isCheckoutPay({ tool }))) return undefined;
+    const at = { ...(deliverTo ? { deliver_to: deliverTo } : {}), ...(ways ? { ways } : {}) };
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
       out.push({ tool: tool.trim(), over, ...at });
@@ -374,7 +401,12 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
-  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits) && sameAddress(r.deliver_to, b[i]!.deliver_to));
+  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits) && sameAddress(r.deliver_to, b[i]!.deliver_to) && sameWays(r.ways, b[i]!.ways));
+}
+
+function sameWays(a: readonly Way[] | undefined, b: readonly Way[] | undefined): boolean {
+  const x = a ?? [], y = b ?? [];
+  return x.length === y.length && x.every((w, i) => w === y[i]);
 }
 
 /** The same figures, in any order: a rule shown again with another figure is other rules. */
@@ -514,6 +546,8 @@ export interface PayPurchase {
   purchases_per_hour?: number;
   /** Where its purchases are delivered, as the owner agreed it: the drafted purchase rule carries exactly this, or none. */
   deliver_to?: CardAddress;
+  /** How the owner pays, as they agreed it: the drafted purchase rule carries exactly these, in this order. */
+  ways?: Way[];
 }
 
 /** Why a pay's drafted Cards aren't its agreed rules (payRulesOff). */
@@ -522,7 +556,9 @@ export type PayOff =
   | { kind: "unheld"; tool: string; limit: AgreedLimit }
   | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
   | { kind: "purchase"; tool: string; want: PayPurchase }
-  | { kind: "within_limits"; tool: string };
+  | { kind: "within_limits"; tool: string }
+  /** The agreed rule names no way to pay: ask the owner, and show the rules again with their ways. */
+  | { kind: "ways"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
@@ -550,6 +586,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       const tool = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) return { kind: "missing", tool };
+      if (!rule.ways?.length) return { kind: "ways", tool };
       let asks = rule.over === "ask";
       const want: Omit<PayPurchase, "mode"> = {};
       for (const l of rule.limits ?? []) {
@@ -564,7 +601,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
         else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
         else return { kind: "unheld", tool, limit: l };
       }
-      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}) };
+      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}), ways: rule.ways };
       // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would have the owner sign its limits
       // unseen: only asking each time is signed (withinLimits off), whatever was drafted.
       const draftedWithin = covering.some((raw) => {
@@ -596,6 +633,9 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       // read), or one left off, isn't signed.
       const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);
       if ((drafted.deliver_to !== undefined && !draftedTo) || !sameAddress(draftedTo, wanted.deliver_to)) return { kind: "purchase", tool, want: wanted };
+      // Paid only the ways the owner agreed, in their order: a way they didn't pick is never drafted, nor one left off.
+      const draftedWays = drafted.ways === undefined ? [] : waysGiven(drafted.ways);
+      if (!draftedWays || !sameWays(draftedWays, wanted.ways)) return { kind: "purchase", tool, want: wanted };
     }
   }
   return undefined;

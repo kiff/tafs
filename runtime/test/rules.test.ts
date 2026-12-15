@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -467,9 +467,9 @@ describe("a checkout pay's rules are its purchase rule", () => {
   const grant = { id: "grt_vqdfaaaa", request: { tools: [{ tool: "browse_checkout", name: "browse_checkout_vqdf", read_only: false }, { tool: "browse_pay", name: "browse_pay_vqdf", read_only: false }] } } as unknown as ApprovalGrant;
   const agreed: AgreedRule[] = [
     { tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-    { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }] },
+    { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] },
   ];
-  const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"] };
+  const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
   const card = (pay: Record<string, unknown> = {}, aggregates: unknown[] = [{ quantity: "count", limit: 10_000, window: "calendar_day" }]) => [
     { id: "shop-reads", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] },
     { id: "shop-buys", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase: { ...purchase, ...pay } }], aggregates },
@@ -489,7 +489,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
   });
 
   it("refuses every other shape, saying the purchase rule to draft", () => {
-    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3 };
+    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, ways: ["shop_system", "card_on_page"] };
     for (const cards of [
       card({ purchases_per_day: undefined }), // the count left out (it went into the instructions)
       card({ per_day: 2000 }), // another figure
@@ -505,13 +505,37 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({}, [{ quantity: "sum(amount)", limit: 1500, window: "calendar_day" }]), agreed)?.kind).toBe("total");
   });
 
+  // Tries 4 and 5 (15 Dec): Coach asked a pay's mode and its cap, never how the owner pays, and went on to the
+  // connection. A paying Card is drafted only from the ways the owner agreed on the rules notice, in their order.
+  it("refuses a pay whose agreed rule names no way to pay, before any Card is drafted", () => {
+    const noWays = agreed.map((r) => (r.tool === "browse_pay" ? (({ ways: _w, ...rest }) => rest)(r) : r));
+    expect(payRulesOff([grant], card({ ways: undefined }), noWays)).toEqual({ kind: "ways", tool: "browse_pay_vqdf" });
+    expect(payRulesOff([grant], card({ ways: undefined }), noWays.map((r) => (r.tool === "browse_pay" ? { ...r, ways: [] } : r)))).toEqual({ kind: "ways", tool: "browse_pay_vqdf" });
+  });
+
+  it("refuses a drafted purchase rule whose ways aren't the agreed ones, in their order", () => {
+    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, ways: ["shop_system", "card_on_page"] };
+    for (const ways of [undefined, [], ["card_on_page", "shop_system"], ["shop_system"], ["shop_system", "card_on_page", "shop_page"]]) {
+      expect(payRulesOff([grant], card({ ways }), agreed), JSON.stringify(ways)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
+    }
+  });
+
+  it("reads a pay's ways on the rules notice, known ways only, and only on a pay", () => {
+    const notice = (ways: unknown, tool = "browse_pay") => ({ type: "notice", rules: [{ tool, over: "ask", ways }] });
+    expect(rulesOf(notice(["shop_system", "card_on_page"]))).toEqual([{ tool: "browse_pay", over: "ask", ways: ["shop_system", "card_on_page"] }]);
+    expect(rulesOf(notice(["shop_system", "a_card_please"]))).toBeUndefined();
+    expect(rulesOf(notice(["shop_system", "shop_system"]))).toBeUndefined();
+    expect(rulesOf(notice("shop_system"))).toBeUndefined();
+    expect(rulesOf(notice(["shop_system"], "refund_charge"))).toBeUndefined();
+  });
+
   it("maps the hour's count and buying within limits, and refuses a figure a purchase rule can't hold", () => {
-    const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "rolling_1h", limit: 2 }] }];
+    const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "rolling_1h", limit: 2 }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within, true)).toBeUndefined();
-    const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000 }] }];
+    const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000 }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card(), weekly)).toEqual({ kind: "unheld", tool: "browse_pay_vqdf", limit: weekly[0]!.limits![0] });
     // Every purchase asks (a count of 0 a day) is the mode, never a limit.
-    const everyOne: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }] }];
+    const everyOne: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ per_day: undefined, purchases_per_day: undefined }), everyOne)).toBeUndefined();
     // Off by default: a caller that doesn't allow buying unasked never does.
     expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
@@ -521,7 +545,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
   // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would be signed with its limits unseen:
   // with within limits off (TAFS_PAY_WITHIN_LIMITS unset), only asking each time is signed, agreed or drafted.
   it("signs only asking each time while within limits is off", () => {
-    const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }] }];
+    const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] }];
     expect(payRulesOff([grant], card({ mode: "within_limits" }), within, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
     expect(payRulesOff([grant], card({ mode: "within_limits" }), agreed, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
     expect(payRulesOff([grant], card(), agreed, false)).toBeUndefined();
@@ -537,13 +561,13 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({ deliver_to: lyon }), delivered)).toBeUndefined();
     // Spaces around a field are the same field.
     expect(payRulesOff([grant], card({ deliver_to: { ...lyon, city: " Lyon " } }), delivered)).toBeUndefined();
-    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, deliver_to: lyon };
+    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, deliver_to: lyon, ways: ["shop_system", "card_on_page"] };
     for (const to of [undefined, { ...lyon, line1: "12 avenue Foch" }, { ...lyon, postal_code: "69001" }, { ...lyon, country: "BE" }, { ...lyon, line2: "Bât. B" },
       { ...lyon, extra: "x" }, { ...lyon, country: "France" }]) {
       expect(payRulesOff([grant], card({ deliver_to: to }), delivered), JSON.stringify(to)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
     }
     // An address on the Card the rules never agreed: refused, with the purchase rule to draft (no address).
-    expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3 } });
+    expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, ways: ["shop_system", "card_on_page"] } });
   });
 
   it("reads a pay's delivery address from the rules whole, on a pay only, and holds the notice to writing it", () => {
