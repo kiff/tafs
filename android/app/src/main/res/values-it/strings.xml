@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Rifiutato su %1$s. Non è stato inviato nulla.</string>
     <string name="approval_ask_no_answer">Nessuna risposta da %1$s. Non è stato inviato nulla.</string>
     <string name="approval_ask_paused">Questo computer per ora non può chiedere a %1$s. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo.</string>
-    <string name="approval_ask_wait_left">Conferma con Face ID o la tua impronta. %1$s rimanenti.</string>
+    <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
     <string name="approval_biometry_fingerprint">la tua impronta</string>

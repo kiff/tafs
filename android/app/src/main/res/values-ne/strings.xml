@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">%1$s मा अस्वीकार गरियो। केही पठाइएन।</string>
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
-    <string name="approval_ask_wait_left">Face ID वा आफ्नो औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
+    <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
     <string name="approval_biometry_fingerprint">तपाईंको फिंगरप्रिन्ट</string>

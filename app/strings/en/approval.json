@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Declined on {device}. Nothing was sent.",
   "approval.ask_no_answer": "No answer from {device}. Nothing was sent.",
   "approval.ask_paused": "This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.",
-  "approval.ask_wait_left": "Confirm it with Face ID or your fingerprint. {time} left.",
+  "approval.ask_wait_left": "Confirm it with your face or fingerprint. {time} left.",
   "approval.asked_from_device": "This comes from {device}.",
   "approval.biometry.face": "face unlock",
   "approval.biometry.fingerprint": "your fingerprint",

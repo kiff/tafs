@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Seadmes %1$s keelduti. Midagi ei saadetud.</string>
     <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
     <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
-    <string name="approval_ask_wait_left">Kinnita see Face ID või sõrmejäljega. %1$s jäänud.</string>
+    <string name="approval_ask_wait_left">Kinnita see näo või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
     <string name="approval_biometry_face">näoga avamise</string>
     <string name="approval_biometry_fingerprint">sõrmejälje</string>

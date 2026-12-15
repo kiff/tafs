@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Ditolak di {device}. Tidak ada yang dikirim.",
   "approval.ask_no_answer": "Tidak ada jawaban dari {device}. Tidak ada yang dikirim.",
   "approval.ask_paused": "Komputer ini untuk sementara tidak dapat meminta ke {device}. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi.",
-  "approval.ask_wait_left": "Konfirmasikan dengan Face ID atau sidik jari Anda. Sisa {time}.",
+  "approval.ask_wait_left": "Konfirmasikan dengan wajah atau sidik jari Anda. Sisa {time}.",
   "approval.asked_from_device": "Ini berasal dari {device}.",
   "approval.biometry.face": "buka kunci dengan wajah",
   "approval.biometry.fingerprint": "sidik jari Anda",

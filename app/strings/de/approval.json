@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Auf {device} abgelehnt. Nichts wurde gesendet.",
   "approval.ask_no_answer": "Keine Antwort von {device}. Nichts wurde gesendet.",
   "approval.ask_paused": "Dieser Computer kann {device} vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen.",
-  "approval.ask_wait_left": "Bestätige es mit Face ID oder deinem Fingerabdruck. Noch {time}.",
+  "approval.ask_wait_left": "Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch {time}.",
   "approval.asked_from_device": "Das kommt von {device}.",
   "approval.biometry.face": "der Entsperrung per Gesicht",
   "approval.biometry.fingerprint": "deinem Fingerabdruck",

@@ -22994,259 +22994,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أكّد ذلك بـ Face ID أو ببصمة إصبعك. المتبقي %1$@."
+            "value": "أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$@."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID və ya barmaq izinizlə təsdiq edin. %1$@ qalıb."
+            "value": "Üzünüz və ya barmaq izinizlə təsdiq edin. %1$@ qalıb."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потвърдете с Face ID или с пръстов отпечатък. Остават %1$@."
+            "value": "Потвърдете с лицето си или с пръстов отпечатък. Остават %1$@."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID বা আপনার আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$@ বাকি।"
+            "value": "মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$@ বাকি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirma-ho amb Face ID o la teva empremta. Queden %1$@."
+            "value": "Confirma-ho amb la cara o l'empremta. Queden %1$@."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potvrďte to pomocí Face ID nebo otisku prstu. Zbývá %1$@."
+            "value": "Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bestätige es mit Face ID oder deinem Fingerabdruck. Noch %1$@."
+            "value": "Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$@."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm it with Face ID or your fingerprint. %1$@ left."
+            "value": "Confirm it with your face or fingerprint. %1$@ left."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confírmalo con Face ID o tu huella. Quedan %1$@."
+            "value": "Confírmalo con tu cara o tu huella. Quedan %1$@."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinnita see Face ID või sõrmejäljega. %1$@ jäänud."
+            "value": "Kinnita see näo või sõrmejäljega. %1$@ jäänud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmez avec Face ID ou votre empreinte digitale. %1$@ restant."
+            "value": "Confirmez avec votre visage ou votre empreinte digitale. %1$@ restant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש לאשר עם Face ID או טביעת אצבע. נותרו %1$@."
+            "value": "יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$@."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID या अपने फ़िंगरप्रिंट से पुष्टि करें। %1$@ बाकी।"
+            "value": "चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$@ बाकी।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potvrdite s Face ID-jem ili otiskom prsta. Preostalo: %1$@."
+            "value": "Potvrdite licem ili otiskom prsta. Preostalo: %1$@."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erősítsd meg Face ID-val vagy az ujjlenyomatoddal. %1$@ van hátra."
+            "value": "Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$@ van hátra."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հաստատեք Face ID-ով կամ մատնահետքով։ Մնացել է %1$@։"
+            "value": "Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$@։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfirmasikan dengan Face ID atau sidik jari Anda. Sisa %1$@."
+            "value": "Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conferma con Face ID o la tua impronta. %1$@ rimanenti."
+            "value": "Conferma con il volto o l'impronta. %1$@ rimanenti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID または指紋で確認してください。残り%1$@。"
+            "value": "顔または指紋で確認してください。残り%1$@。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დაადასტურეთ Face ID-ით ან თითის ანაბეჭდით. დარჩა %1$@."
+            "value": "დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$@."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បញ្ជាក់ដោយ Face ID ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$@។"
+            "value": "បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$@។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID나 지문으로 확인하세요. %1$@ 남음."
+            "value": "얼굴이나 지문으로 확인하세요. %1$@ 남음."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຢືນຢັນດ້ວຍ Face ID ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$@."
+            "value": "ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$@."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Patvirtinkite naudodami Face ID arba piršto atspaudą. Liko %1$@."
+            "value": "Patvirtinkite veidu arba piršto atspaudu. Liko %1$@."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apstiprini to ar Face ID vai pirksta nospiedumu. Atlicis %1$@."
+            "value": "Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$@."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потврди со Face ID или со отпечаток од прст. Уште %1$@."
+            "value": "Потврди со лице или со отпечаток од прст. Уште %1$@."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$@ үлдсэн."
+            "value": "Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$@ үлдсэн."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID वा आफ्नो औँठाछापले पुष्टि गर्नुहोस्। %1$@ बाँकी।"
+            "value": "अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$@ बाँकी।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bevestig het met Face ID of je vingerafdruk. Nog %1$@."
+            "value": "Bevestig het met je gezicht of vingerafdruk. Nog %1$@."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potwierdź za pomocą Face ID lub odcisku palca. Zostało %1$@."
+            "value": "Potwierdź twarzą lub odciskiem palca. Zostało %1$@."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirme com o Face ID ou a sua impressão digital. Faltam %1$@."
+            "value": "Confirme com o rosto ou a impressão digital. Faltam %1$@."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirme com o Face ID ou a sua digital. Faltam %1$@."
+            "value": "Confirme com o rosto ou a digital. Faltam %1$@."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirmați cu Face ID sau cu amprenta. Au rămas %1$@."
+            "value": "Confirmați cu fața sau cu amprenta. Au rămas %1$@."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potvrďte to cez Face ID alebo odtlačok prsta. Zostáva %1$@."
+            "value": "Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$@."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potrdite s Face ID ali prstnim odtisom. Še %1$@."
+            "value": "Potrdite z obrazom ali prstnim odtisom. Še %1$@."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfirmojeni me Face ID ose me gjurmën e gishtit. Mbeten %1$@."
+            "value": "Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$@."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Potvrdite pomoću Face ID-ja ili otiska prsta. Preostalo: %1$@."
+            "value": "Potvrdite licem ili otiskom prsta. Preostalo: %1$@."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ยืนยันด้วย Face ID หรือลายนิ้วมือ เหลือ %1$@"
+            "value": "ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID ýa-da barmak yzyňyz bilen tassyklaň. %1$@ galdy."
+            "value": "Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$@ galdy."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID veya parmak izinizle onaylayın. %1$@ kaldı."
+            "value": "Yüzünüz veya parmak izinizle onaylayın. %1$@ kaldı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Face ID یا اپنے فنگر پرنٹ سے تصدیق کریں۔ %1$@ باقی۔"
+            "value": "چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$@ باقی۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy xác nhận bằng Face ID hoặc vân tay. Còn %1$@."
+            "value": "Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$@."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請使用 Face ID 或指紋確認。剩餘 %1$@。"
+            "value": "請使用臉部或指紋確認。剩餘 %1$@。"
           }
         }
       }

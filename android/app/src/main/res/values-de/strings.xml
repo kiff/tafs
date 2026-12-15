@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde gesendet.</string>
     <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen.</string>
-    <string name="approval_ask_wait_left">Bestätige es mit Face ID oder deinem Fingerabdruck. Noch %1$s.</string>
+    <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
     <string name="approval_biometry_fingerprint">deinem Fingerabdruck</string>

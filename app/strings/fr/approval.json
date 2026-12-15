@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Refusé sur l'appareil {device}. Rien n'a été envoyé.",
   "approval.ask_no_answer": "Pas de réponse de l'appareil {device}. Rien n'a été envoyé.",
   "approval.ask_paused": "Cet ordinateur ne peut plus rien demander à l'appareil {device} pour l'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau.",
-  "approval.ask_wait_left": "Confirmez avec Face ID ou votre empreinte digitale. {time} restant.",
+  "approval.ask_wait_left": "Confirmez avec votre visage ou votre empreinte digitale. {time} restant.",
   "approval.asked_from_device": "Cette demande vient de l'appareil {device}.",
   "approval.biometry.face": "le déverrouillage par le visage",
   "approval.biometry.fingerprint": "votre empreinte digitale",

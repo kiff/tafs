@@ -86,7 +86,7 @@
     <string name="approval_ask_declined_on">Đã từ chối trên %1$s. Chưa gửi gì cả.</string>
     <string name="approval_ask_no_answer">Không có phản hồi từ %1$s. Chưa gửi gì cả.</string>
     <string name="approval_ask_paused">Máy tính này tạm thời không thể gửi yêu cầu đến %1$s. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
-    <string name="approval_ask_wait_left">Hãy xác nhận bằng Face ID hoặc vân tay. Còn %1$s.</string>
+    <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
     <string name="approval_biometry_fingerprint">vân tay của bạn</string>

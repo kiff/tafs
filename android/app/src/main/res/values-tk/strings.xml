@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
-    <string name="approval_ask_wait_left">Face ID ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
+    <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
     <string name="approval_biometry_fingerprint">barmak yzyňyz</string>

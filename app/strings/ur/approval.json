@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔",
   "approval.ask_no_answer": "{device} سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔",
   "approval.ask_paused": "یہ کمپیوٹر ابھی {device} سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔",
-  "approval.ask_wait_left": "Face ID یا اپنے فنگر پرنٹ سے تصدیق کریں۔ {time} باقی۔",
+  "approval.ask_wait_left": "چہرے یا فنگر پرنٹ سے تصدیق کریں۔ {time} باقی۔",
   "approval.asked_from_device": "یہ {device} سے آئی ہے۔",
   "approval.biometry.face": "چہرے سے ان لاک",
   "approval.biometry.fingerprint": "آپ کا فنگر پرنٹ",

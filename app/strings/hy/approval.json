@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Մերժվեց {device} սարքում։ Ոչինչ չուղարկվեց։",
   "approval.ask_no_answer": "{device} սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։",
   "approval.ask_paused": "Այս համակարգիչը հիմա չի կարող խնդրել {device} սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։",
-  "approval.ask_wait_left": "Հաստատեք Face ID-ով կամ մատնահետքով։ Մնացել է {time}։",
+  "approval.ask_wait_left": "Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է {time}։",
   "approval.asked_from_device": "Հարցումը ուղարկվել է {device} սարքից։",
   "approval.biometry.face": "դեմքով ապակողպումը",
   "approval.biometry.fingerprint": "ձեր մատնահետքը",

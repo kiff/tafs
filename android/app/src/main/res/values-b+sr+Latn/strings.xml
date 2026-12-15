@@ -88,7 +88,7 @@
     <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslato.</string>
     <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije poslato.</string>
     <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
-    <string name="approval_ask_wait_left">Potvrdite pomoću Face ID-ja ili otiska prsta. Preostalo: %1$s.</string>
+    <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
     <string name="approval_biometry_fingerprint">vaš otisak prsta</string>

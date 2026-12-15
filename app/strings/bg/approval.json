@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Отказано на {device}. Нищо не беше изпратено.",
   "approval.ask_no_answer": "Няма отговор от {device}. Нищо не беше изпратено.",
   "approval.ask_paused": "Засега този компютър не може да иска от {device}. На телефона отворете Устройства и разрешете на този компютър да иска отново.",
-  "approval.ask_wait_left": "Потвърдете с Face ID или с пръстов отпечатък. Остават {time}.",
+  "approval.ask_wait_left": "Потвърдете с лицето си или с пръстов отпечатък. Остават {time}.",
   "approval.asked_from_device": "Заявката идва от {device}.",
   "approval.biometry.face": "отключване с лице",
   "approval.biometry.fingerprint": "пръстовия ви отпечатък",

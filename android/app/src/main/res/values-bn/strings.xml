@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">%1$s-এ প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।</string>
     <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।</string>
-    <string name="approval_ask_wait_left">Face ID বা আপনার আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$s বাকি।</string>
+    <string name="approval_ask_wait_left">মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$s বাকি।</string>
     <string name="approval_asked_from_device">এটি %1$s থেকে এসেছে।</string>
     <string name="approval_biometry_face">মুখ দিয়ে আনলক</string>
     <string name="approval_biometry_fingerprint">আপনার আঙুলের ছাপ</string>

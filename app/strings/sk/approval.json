@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Odmietnuté v zariadení {device}. Nič sa neodoslalo.",
   "approval.ask_no_answer": "Zariadenie {device} neodpovedalo. Nič sa neodoslalo.",
   "approval.ask_paused": "Tento počítač zatiaľ nemôže žiadať zariadenie {device}. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.",
-  "approval.ask_wait_left": "Potvrďte to cez Face ID alebo odtlačok prsta. Zostáva {time}.",
+  "approval.ask_wait_left": "Potvrďte to tvárou alebo odtlačkom prsta. Zostáva {time}.",
   "approval.asked_from_device": "Žiada o to zariadenie {device}.",
   "approval.biometry.face": "odomknutie tvárou",
   "approval.biometry.fingerprint": "váš odtlačok prsta",

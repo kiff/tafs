@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "U refuzua te pajisja {device}. Asgjë nuk u dërgua.",
   "approval.ask_no_answer": "Asnjë përgjigje nga pajisja {device}. Asgjë nuk u dërgua.",
   "approval.ask_paused": "Ky kompjuter nuk mund t'i kërkojë pajisjes {device} për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.",
-  "approval.ask_wait_left": "Konfirmojeni me Face ID ose me gjurmën e gishtit. Mbeten {time}.",
+  "approval.ask_wait_left": "Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten {time}.",
   "approval.asked_from_device": "Kërkesa vjen nga pajisja {device}.",
   "approval.biometry.face": "zhbllokimin me fytyrë",
   "approval.biometry.fingerprint": "gjurmën tuaj të gishtit",

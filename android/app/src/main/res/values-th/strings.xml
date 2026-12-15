@@ -86,7 +86,7 @@
     <string name="approval_ask_declined_on">ปฏิเสธบน %1$s แล้ว ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
-    <string name="approval_ask_wait_left">ยืนยันด้วย Face ID หรือลายนิ้วมือ เหลือ %1$s</string>
+    <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>

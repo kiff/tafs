@@ -86,7 +86,7 @@
     <string name="approval_ask_declined_on">Ditolak di %1$s. Tidak ada yang dikirim.</string>
     <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang dikirim.</string>
     <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi.</string>
-    <string name="approval_ask_wait_left">Konfirmasikan dengan Face ID atau sidik jari Anda. Sisa %1$s.</string>
+    <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>
     <string name="approval_biometry_face">buka kunci dengan wajah</string>
     <string name="approval_biometry_fingerprint">sidik jari Anda</string>

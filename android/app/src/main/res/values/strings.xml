@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Declined on %1$s. Nothing was sent.</string>
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now. On the phone, open Devices and let this computer ask again.</string>
-    <string name="approval_ask_wait_left">Confirm it with Face ID or your fingerprint. %1$s left.</string>
+    <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
     <string name="approval_biometry_fingerprint">your fingerprint</string>

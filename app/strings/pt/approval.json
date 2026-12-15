@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Recusado em {device}. Nada foi enviado.",
   "approval.ask_no_answer": "Sem resposta de {device}. Nada foi enviado.",
   "approval.ask_paused": "Este computador não pode pedir nada a {device} por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo.",
-  "approval.ask_wait_left": "Confirme com o Face ID ou a sua impressão digital. Faltam {time}.",
+  "approval.ask_wait_left": "Confirme com o rosto ou a impressão digital. Faltam {time}.",
   "approval.asked_from_device": "Este pedido vem de {device}.",
   "approval.biometry.face": "desbloqueio facial",
   "approval.biometry.fingerprint": "a sua impressão digital",

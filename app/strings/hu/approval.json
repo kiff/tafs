@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Elutasítva ezen: {device}. Semmi sem ment el.",
   "approval.ask_no_answer": "Nem jött válasz innen: {device}. Semmi sem ment el.",
   "approval.ask_paused": "Ez a számítógép egyelőre nem kérhet ettől: {device}. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.",
-  "approval.ask_wait_left": "Erősítsd meg Face ID-val vagy az ujjlenyomatoddal. {time} van hátra.",
+  "approval.ask_wait_left": "Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. {time} van hátra.",
   "approval.asked_from_device": "Küldő eszköz: {device}.",
   "approval.biometry.face": "arcalapú feloldás",
   "approval.biometry.fingerprint": "ujjlenyomatod",

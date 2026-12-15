@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
-    <string name="approval_ask_wait_left">Face ID یا اپنے فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
+    <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
     <string name="approval_biometry_fingerprint">آپ کا فنگر پرنٹ</string>

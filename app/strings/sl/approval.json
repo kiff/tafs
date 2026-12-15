@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Zavrnjeno v napravi {device}. Nič ni bilo poslano.",
   "approval.ask_no_answer": "Naprava {device} ni odgovorila. Nič ni bilo poslano.",
   "approval.ask_paused": "Ta računalnik zaenkrat ne more prositi naprave {device}. V telefonu odprite Naprave in temu računalniku znova dovolite prositi.",
-  "approval.ask_wait_left": "Potrdite s Face ID ali prstnim odtisom. Še {time}.",
+  "approval.ask_wait_left": "Potrdite z obrazom ali prstnim odtisom. Še {time}.",
   "approval.asked_from_device": "Zahtevo pošilja naprava {device}.",
   "approval.biometry.face": "odklepanje z obrazom",
   "approval.biometry.fingerprint": "vaš prstni odtis",

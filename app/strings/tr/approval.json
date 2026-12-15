@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} cihazında reddedildi. Hiçbir şey gönderilmedi.",
   "approval.ask_no_answer": "{device} cihazından yanıt yok. Hiçbir şey gönderilmedi.",
   "approval.ask_paused": "Bu bilgisayar şimdilik {device} cihazından onay isteyemez. Telefonda Cihazlar'ı açın ve bu bilgisayarın yeniden istemesine izin verin.",
-  "approval.ask_wait_left": "Face ID veya parmak izinizle onaylayın. {time} kaldı.",
+  "approval.ask_wait_left": "Yüzünüz veya parmak izinizle onaylayın. {time} kaldı.",
   "approval.asked_from_device": "Bu istek {device} cihazından geliyor.",
   "approval.biometry.face": "yüz tanıma",
   "approval.biometry.fingerprint": "parmak iziniz",

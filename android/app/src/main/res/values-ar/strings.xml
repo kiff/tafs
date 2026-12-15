@@ -91,7 +91,7 @@
     <string name="approval_ask_declined_on">رُفض الطلب من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
-    <string name="approval_ask_wait_left">أكّد ذلك بـ Face ID أو ببصمة إصبعك. المتبقي %1$s.</string>
+    <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
     <string name="approval_biometry_fingerprint">بصمتك</string>

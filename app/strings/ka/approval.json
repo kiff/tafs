@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "უარყოფილია მოწყობილობაზე: {device}. არაფერი გაიგზავნა.",
   "approval.ask_no_answer": "პასუხი არ მოსულა მოწყობილობიდან: {device}. არაფერი გაიგზავნა.",
   "approval.ask_paused": "ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: {device}. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს.",
-  "approval.ask_wait_left": "დაადასტურეთ Face ID-ით ან თითის ანაბეჭდით. დარჩა {time}.",
+  "approval.ask_wait_left": "დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა {time}.",
   "approval.asked_from_device": "მოთხოვნა მოდის მოწყობილობიდან: {device}.",
   "approval.biometry.face": "სახით განბლოკვა",
   "approval.biometry.fingerprint": "თქვენი თითის ანაბეჭდი",

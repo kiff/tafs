@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Refusé sur l\'appareil %1$s. Rien n\'a été envoyé.</string>
     <string name="approval_ask_no_answer">Pas de réponse de l\'appareil %1$s. Rien n\'a été envoyé.</string>
     <string name="approval_ask_paused">Cet ordinateur ne peut plus rien demander à l\'appareil %1$s pour l\'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau.</string>
-    <string name="approval_ask_wait_left">Confirmez avec Face ID ou votre empreinte digitale. %1$s restant.</string>
+    <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
     <string name="approval_biometry_fingerprint">votre empreinte digitale</string>

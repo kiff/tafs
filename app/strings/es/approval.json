@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Rechazado en {device}. No se envió nada.",
   "approval.ask_no_answer": "Sin respuesta de {device}. No se envió nada.",
   "approval.ask_paused": "Este ordenador no puede pedir nada a {device} por ahora. En el teléfono, abre Dispositivos y deja que este ordenador vuelva a pedir.",
-  "approval.ask_wait_left": "Confírmalo con Face ID o tu huella. Quedan {time}.",
+  "approval.ask_wait_left": "Confírmalo con tu cara o tu huella. Quedan {time}.",
   "approval.asked_from_device": "Esto viene de {device}.",
   "approval.biometry.face": "el desbloqueo facial",
   "approval.biometry.fingerprint": "tu huella digital",

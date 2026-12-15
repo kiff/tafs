@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Odbijeno na uređaju {device}. Ništa nije poslato.",
   "approval.ask_no_answer": "Nema odgovora sa uređaja {device}. Ništa nije poslato.",
   "approval.ask_paused": "Ovaj računar zasad ne može da traži od uređaja {device}. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.",
-  "approval.ask_wait_left": "Potvrdite pomoću Face ID-ja ili otiska prsta. Preostalo: {time}.",
+  "approval.ask_wait_left": "Potvrdite licem ili otiskom prsta. Preostalo: {time}.",
   "approval.asked_from_device": "Traži ga uređaj {device}.",
   "approval.biometry.face": "otključavanje licem",
   "approval.biometry.fingerprint": "vaš otisak prsta",

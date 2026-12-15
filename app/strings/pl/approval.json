@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Odrzucono na urządzeniu {device}. Nic nie zostało wysłane.",
   "approval.ask_no_answer": "Brak odpowiedzi z urządzenia {device}. Nic nie zostało wysłane.",
   "approval.ask_paused": "Ten komputer na razie nie może prosić urządzenia {device}. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić.",
-  "approval.ask_wait_left": "Potwierdź za pomocą Face ID lub odcisku palca. Zostało {time}.",
+  "approval.ask_wait_left": "Potwierdź twarzą lub odciskiem palca. Zostało {time}.",
   "approval.asked_from_device": "Prosi o to urządzenie {device}.",
   "approval.biometry.face": "rozpoznawanie twarzy",
   "approval.biometry.fingerprint": "odcisk palca",

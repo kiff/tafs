@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Մերժվեց %1$s սարքում։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
-    <string name="approval_ask_wait_left">Հաստատեք Face ID-ով կամ մատնահետքով։ Մնացել է %1$s։</string>
+    <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
     <string name="approval_biometry_fingerprint">ձեր մատնահետքը</string>

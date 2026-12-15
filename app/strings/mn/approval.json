@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} дээр татгалзсан. Юу ч илгээгдээгүй.",
   "approval.ask_no_answer": "{device}-аас хариу ирээгүй. Юу ч илгээгдээгүй.",
   "approval.ask_paused": "Энэ компьютер одоогоор {device}-аас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү.",
-  "approval.ask_wait_left": "Face ID эсвэл хурууны хээгээрээ баталгаажуулна уу. {time} үлдсэн.",
+  "approval.ask_wait_left": "Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. {time} үлдсэн.",
   "approval.asked_from_device": "Илгээсэн төхөөрөмж: {device}.",
   "approval.biometry.face": "царайгаар түгжээ тайлах",
   "approval.biometry.fingerprint": "таны хурууны хээ",

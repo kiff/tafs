@@ -189,7 +189,7 @@ enum Words {
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
         /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
-        /// Confirm it with Face ID or your fingerprint. {time} left.
+        /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
         static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }

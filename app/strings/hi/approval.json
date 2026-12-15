@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} पर अस्वीकार किया गया। कुछ नहीं भेजा गया।",
   "approval.ask_no_answer": "{device} से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।",
   "approval.ask_paused": "यह कंप्यूटर अभी {device} से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।",
-  "approval.ask_wait_left": "Face ID या अपने फ़िंगरप्रिंट से पुष्टि करें। {time} बाकी।",
+  "approval.ask_wait_left": "चेहरे या फ़िंगरप्रिंट से पुष्टि करें। {time} बाकी।",
   "approval.asked_from_device": "यह {device} से आया है।",
   "approval.biometry.face": "चेहरे से अनलॉक",
   "approval.biometry.fingerprint": "आपका फ़िंगरप्रिंट",

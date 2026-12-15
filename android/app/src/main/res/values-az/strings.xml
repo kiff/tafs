@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
-    <string name="approval_ask_wait_left">Face ID və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
+    <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
     <string name="approval_biometry_fingerprint">barmaq izinizi</string>

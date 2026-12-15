@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "ປະຕິເສດໃນ {device} ແລ້ວ. ບໍ່ມີຫຍັງຖືກສົ່ງ.",
   "approval.ask_no_answer": "ບໍ່ມີຄຳຕອບຈາກ {device}. ບໍ່ມີຫຍັງຖືກສົ່ງ.",
   "approval.ask_paused": "ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ {device} ບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ.",
-  "approval.ask_wait_left": "ຢືນຢັນດ້ວຍ Face ID ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ {time}.",
+  "approval.ask_wait_left": "ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ {time}.",
   "approval.asked_from_device": "ຄຳຂໍນີ້ມາຈາກ {device}.",
   "approval.biometry.face": "ການປົດລັອກດ້ວຍໃບໜ້າ",
   "approval.biometry.fingerprint": "ລາຍນິ້ວມືຂອງທ່ານ",

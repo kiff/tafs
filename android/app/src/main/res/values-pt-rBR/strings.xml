@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Recusado em %1$s. Nada foi enviado.</string>
     <string name="approval_ask_no_answer">Sem resposta de %1$s. Nada foi enviado.</string>
     <string name="approval_ask_paused">Este computador não pode pedir nada a %1$s por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo.</string>
-    <string name="approval_ask_wait_left">Confirme com o Face ID ou a sua digital. Faltam %1$s.</string>
+    <string name="approval_ask_wait_left">Confirme com o rosto ou a digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
     <string name="approval_biometry_fingerprint">a sua impressão digital</string>

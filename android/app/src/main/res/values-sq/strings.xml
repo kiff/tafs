@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">U refuzua te pajisja %1$s. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
-    <string name="approval_ask_wait_left">Konfirmojeni me Face ID ose me gjurmën e gishtit. Mbeten %1$s.</string>
+    <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>

@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">უარყოფილია მოწყობილობაზე: %1$s. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_no_answer">პასუხი არ მოსულა მოწყობილობიდან: %1$s. არაფერი გაიგზავნა.</string>
     <string name="approval_ask_paused">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$s. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს.</string>
-    <string name="approval_ask_wait_left">დაადასტურეთ Face ID-ით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
+    <string name="approval_ask_wait_left">დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
     <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>
     <string name="approval_biometry_face">სახით განბლოკვა</string>
     <string name="approval_biometry_fingerprint">თქვენი თითის ანაბეჭდი</string>

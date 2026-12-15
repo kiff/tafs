@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Одбиено на %1$s. Ништо не е испратено.</string>
     <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е испратено.</string>
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара.</string>
-    <string name="approval_ask_wait_left">Потврди со Face ID или со отпечаток од прст. Уште %1$s.</string>
+    <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>

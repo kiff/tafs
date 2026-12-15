@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
-    <string name="approval_ask_wait_left">Confirma-ho amb Face ID o la teva empremta. Queden %1$s.</string>
+    <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
     <string name="approval_biometry_fingerprint">la teva empremta</string>

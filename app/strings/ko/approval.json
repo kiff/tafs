@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device}에서 거절했습니다. 아무것도 보내지 않았습니다.",
   "approval.ask_no_answer": "{device}에서 응답이 없습니다. 아무것도 보내지 않았습니다.",
   "approval.ask_paused": "지금은 이 컴퓨터가 {device}에 요청할 수 없습니다. 휴대폰에서 기기를 열고 이 컴퓨터가 다시 요청하도록 허용하세요.",
-  "approval.ask_wait_left": "Face ID나 지문으로 확인하세요. {time} 남음.",
+  "approval.ask_wait_left": "얼굴이나 지문으로 확인하세요. {time} 남음.",
   "approval.asked_from_device": "{device}에서 보낸 요청입니다.",
   "approval.biometry.face": "얼굴 인식",
   "approval.biometry.fingerprint": "지문",

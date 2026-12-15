@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} enjamynda ret edildi. Hiç zat iberilmedi.",
   "approval.ask_no_answer": "{device} enjamyndan jogap gelmedi. Hiç zat iberilmedi.",
   "approval.ask_paused": "Bu kompýuter häzirlikçe {device} enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.",
-  "approval.ask_wait_left": "Face ID ýa-da barmak yzyňyz bilen tassyklaň. {time} galdy.",
+  "approval.ask_wait_left": "Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. {time} galdy.",
   "approval.asked_from_device": "Haýyşy iberen enjam: {device}.",
   "approval.biometry.face": "ýüz bilen açmak",
   "approval.biometry.fingerprint": "barmak yzyňyz",

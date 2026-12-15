@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "رُفض الطلب من {device}. لم يُرسل شيء.",
   "approval.ask_no_answer": "لا رد من {device}. لم يُرسل شيء.",
   "approval.ask_paused": "لا يستطيع هذا الكمبيوتر أن يطلب من {device} حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.",
-  "approval.ask_wait_left": "أكّد ذلك بـ Face ID أو ببصمة إصبعك. المتبقي {time}.",
+  "approval.ask_wait_left": "أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي {time}.",
   "approval.asked_from_device": "يأتي هذا الطلب من {device}.",
   "approval.biometry.face": "فتح القفل بالوجه",
   "approval.biometry.fingerprint": "بصمتك",

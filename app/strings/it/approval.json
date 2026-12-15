@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Rifiutato su {device}. Non è stato inviato nulla.",
   "approval.ask_no_answer": "Nessuna risposta da {device}. Non è stato inviato nulla.",
   "approval.ask_paused": "Questo computer per ora non può chiedere a {device}. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo.",
-  "approval.ask_wait_left": "Conferma con Face ID o la tua impronta. {time} rimanenti.",
+  "approval.ask_wait_left": "Conferma con il volto o l'impronta. {time} rimanenti.",
   "approval.asked_from_device": "Arriva da {device}.",
   "approval.biometry.face": "lo sblocco con il volto",
   "approval.biometry.fingerprint": "la tua impronta",

@@ -86,7 +86,7 @@
     <string name="approval_ask_declined_on">%1$s で拒否されました。何も送信されていません。</string>
     <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
-    <string name="approval_ask_wait_left">Face ID または指紋で確認してください。残り%1$s。</string>
+    <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
     <string name="approval_biometry_fingerprint">指紋</string>

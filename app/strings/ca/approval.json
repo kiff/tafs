@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Rebutjat a {device}. No s'ha enviat res.",
   "approval.ask_no_answer": "Cap resposta de {device}. No s'ha enviat res.",
   "approval.ask_paused": "Ara per ara, aquest ordinador no pot demanar res a {device}. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.",
-  "approval.ask_wait_left": "Confirma-ho amb Face ID o la teva empremta. Queden {time}.",
+  "approval.ask_wait_left": "Confirma-ho amb la cara o l'empremta. Queden {time}.",
   "approval.asked_from_device": "Ho demana {device}.",
   "approval.biometry.face": "el desbloqueig facial",
   "approval.biometry.fingerprint": "la teva empremta",

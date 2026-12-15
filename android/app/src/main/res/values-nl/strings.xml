@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Geweigerd op %1$s. Er is niets verstuurd.</string>
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets verstuurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen.</string>
-    <string name="approval_ask_wait_left">Bevestig het met Face ID of je vingerafdruk. Nog %1$s.</string>
+    <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
     <string name="approval_biometry_fingerprint">je vingerafdruk</string>

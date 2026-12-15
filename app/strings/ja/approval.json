@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} で拒否されました。何も送信されていません。",
   "approval.ask_no_answer": "{device} から応答がありません。何も送信されていません。",
   "approval.ask_paused": "このコンピュータは現在 {device} に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。",
-  "approval.ask_wait_left": "Face ID または指紋で確認してください。残り{time}。",
+  "approval.ask_wait_left": "顔または指紋で確認してください。残り{time}。",
   "approval.asked_from_device": "{device} からのリクエストです。",
   "approval.biometry.face": "顔認証",
   "approval.biometry.fingerprint": "指紋",

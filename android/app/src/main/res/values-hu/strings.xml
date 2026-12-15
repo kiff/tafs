@@ -87,7 +87,7 @@
     <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
-    <string name="approval_ask_wait_left">Erősítsd meg Face ID-val vagy az ujjlenyomatoddal. %1$s van hátra.</string>
+    <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
     <string name="approval_biometry_fingerprint">ujjlenyomatod</string>

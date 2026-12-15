@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "ปฏิเสธบน {device} แล้ว ยังไม่ได้ส่งอะไร",
   "approval.ask_no_answer": "ไม่มีการตอบกลับจาก {device} ยังไม่ได้ส่งอะไร",
   "approval.ask_paused": "ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก {device} ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง",
-  "approval.ask_wait_left": "ยืนยันด้วย Face ID หรือลายนิ้วมือ เหลือ {time}",
+  "approval.ask_wait_left": "ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ {time}",
   "approval.asked_from_device": "คำขอนี้มาจาก {device}",
   "approval.biometry.face": "การปลดล็อกด้วยใบหน้า",
   "approval.biometry.fingerprint": "ลายนิ้วมือของคุณ",

@@ -86,7 +86,7 @@
     <string name="approval_ask_declined_on">已在 %1$s 上拒絕。未傳送任何內容。</string>
     <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
-    <string name="approval_ask_wait_left">請使用 Face ID 或指紋確認。剩餘 %1$s。</string>
+    <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
     <string name="approval_biometry_fingerprint">您的指紋</string>

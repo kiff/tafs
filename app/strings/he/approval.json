@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "נדחה ב-{device}. שום דבר לא נשלח.",
   "approval.ask_no_answer": "אין תשובה מ-{device}. שום דבר לא נשלח.",
   "approval.ask_paused": "המחשב הזה לא יכול לבקש מ-{device} כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.",
-  "approval.ask_wait_left": "יש לאשר עם Face ID או טביעת אצבע. נותרו {time}.",
+  "approval.ask_wait_left": "יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו {time}.",
   "approval.asked_from_device": "הבקשה מגיעה מ-{device}.",
   "approval.biometry.face": "פתיחה בזיהוי פנים",
   "approval.biometry.fingerprint": "טביעת האצבע שלך",

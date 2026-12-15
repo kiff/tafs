@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device} मा अस्वीकार गरियो। केही पठाइएन।",
   "approval.ask_no_answer": "{device} बाट जवाफ आएन। केही पठाइएन।",
   "approval.ask_paused": "यो कम्प्युटरले अहिलेलाई {device} सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।",
-  "approval.ask_wait_left": "Face ID वा आफ्नो औँठाछापले पुष्टि गर्नुहोस्। {time} बाँकी।",
+  "approval.ask_wait_left": "अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। {time} बाँकी।",
   "approval.asked_from_device": "यो {device} बाट आएको हो।",
   "approval.biometry.face": "अनुहारले अनलक",
   "approval.biometry.fingerprint": "तपाईंको फिंगरप्रिन्ट",

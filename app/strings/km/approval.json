@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "បានបដិសេធនៅលើ {device}។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",
   "approval.ask_no_answer": "គ្មានចម្លើយពី {device}។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",
   "approval.ask_paused": "កុំព្យូទ័រនេះមិនអាចស្នើទៅ {device} បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។",
-  "approval.ask_wait_left": "បញ្ជាក់ដោយ Face ID ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ {time}។",
+  "approval.ask_wait_left": "បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ {time}។",
   "approval.asked_from_device": "សំណើនេះមកពី {device}។",
   "approval.biometry.face": "ការដោះសោដោយមុខ",
   "approval.biometry.fingerprint": "ស្នាមម្រាមដៃរបស់អ្នក",

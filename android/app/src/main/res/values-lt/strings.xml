@@ -89,7 +89,7 @@
     <string name="approval_ask_declined_on">Atmesta įrenginyje %1$s. Niekas neišsiųsta.</string>
     <string name="approval_ask_no_answer">Įrenginys %1$s neatsakė. Niekas neišsiųsta.</string>
     <string name="approval_ask_paused">Šis kompiuteris kol kas negali prašyti įrenginio %1$s. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti.</string>
-    <string name="approval_ask_wait_left">Patvirtinkite naudodami Face ID arba piršto atspaudą. Liko %1$s.</string>
+    <string name="approval_ask_wait_left">Patvirtinkite veidu arba piršto atspaudu. Liko %1$s.</string>
     <string name="approval_asked_from_device">Prašymą atsiuntė įrenginys %1$s.</string>
     <string name="approval_biometry_face">atrakinimas veidu</string>
     <string name="approval_biometry_fingerprint">jūsų piršto atspaudas</string>

@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Refuzat pe {device}. Nu s-a trimis nimic.",
   "approval.ask_no_answer": "Niciun răspuns de la {device}. Nu s-a trimis nimic.",
   "approval.ask_paused": "Deocamdată, acest computer nu poate cere nimic de la {device}. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou.",
-  "approval.ask_wait_left": "Confirmați cu Face ID sau cu amprenta. Au rămas {time}.",
+  "approval.ask_wait_left": "Confirmați cu fața sau cu amprenta. Au rămas {time}.",
   "approval.asked_from_device": "Solicitarea vine de la {device}.",
   "approval.biometry.face": "deblocarea facială",
   "approval.biometry.fingerprint": "amprenta dvs.",

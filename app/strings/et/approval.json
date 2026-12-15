@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Seadmes {device} keelduti. Midagi ei saadetud.",
   "approval.ask_no_answer": "Seadmest {device} vastust ei tulnud. Midagi ei saadetud.",
   "approval.ask_paused": "See arvuti ei saa praegu seadmelt {device} küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.",
-  "approval.ask_wait_left": "Kinnita see Face ID või sõrmejäljega. {time} jäänud.",
+  "approval.ask_wait_left": "Kinnita see näo või sõrmejäljega. {time} jäänud.",
   "approval.asked_from_device": "Taotlus tuleb seadmest {device}.",
   "approval.biometry.face": "näoga avamise",
   "approval.biometry.fingerprint": "sõrmejälje",

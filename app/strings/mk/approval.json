@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Одбиено на {device}. Ништо не е испратено.",
   "approval.ask_no_answer": "Нема одговор од {device}. Ништо не е испратено.",
   "approval.ask_paused": "Овој компјутер засега не може да бара од {device}. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара.",
-  "approval.ask_wait_left": "Потврди со Face ID или со отпечаток од прст. Уште {time}.",
+  "approval.ask_wait_left": "Потврди со лице или со отпечаток од прст. Уште {time}.",
   "approval.asked_from_device": "Барањето доаѓа од {device}.",
   "approval.biometry.face": "отклучување со лице",
   "approval.biometry.fingerprint": "твојот отисок",

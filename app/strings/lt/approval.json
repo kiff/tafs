@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "Atmesta įrenginyje {device}. Niekas neišsiųsta.",
   "approval.ask_no_answer": "Įrenginys {device} neatsakė. Niekas neišsiųsta.",
   "approval.ask_paused": "Šis kompiuteris kol kas negali prašyti įrenginio {device}. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti.",
-  "approval.ask_wait_left": "Patvirtinkite naudodami Face ID arba piršto atspaudą. Liko {time}.",
+  "approval.ask_wait_left": "Patvirtinkite veidu arba piršto atspaudu. Liko {time}.",
   "approval.asked_from_device": "Prašymą atsiuntė įrenginys {device}.",
   "approval.biometry.face": "atrakinimas veidu",
   "approval.biometry.fingerprint": "jūsų piršto atspaudas",

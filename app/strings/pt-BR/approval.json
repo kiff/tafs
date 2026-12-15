@@ -2,7 +2,7 @@
   "approval.add_face_id_first": "Adicione primeiro o Face ID ou uma impressão digital nas Configurações: este {device} aprova com um deles.",
   "approval.approving": "Aprovando…",
   "approval.ask_paused": "Este computador não pode pedir nada a {device} por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo.",
-  "approval.ask_wait_left": "Confirme com o Face ID ou a sua digital. Faltam {time}.",
+  "approval.ask_wait_left": "Confirme com o rosto ou a digital. Faltam {time}.",
   "approval.biometry.screen_lock": "o seu bloqueio de tela",
   "approval.card_words_missing": "As palavras do KIFF para este Card estão faltando, então ele não pode ser aprovado. Nada foi aprovado.",
   "approval.device_can_not_approve_approve": "Este dispositivo não pode aprovar. Aprove em outro dispositivo conectado à sua conta.",

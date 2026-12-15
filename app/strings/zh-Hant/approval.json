@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "已在 {device} 上拒絕。未傳送任何內容。",
   "approval.ask_no_answer": "{device} 沒有回應。未傳送任何內容。",
   "approval.ask_paused": "這部電腦暫時無法向 {device} 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。",
-  "approval.ask_wait_left": "請使用 Face ID 或指紋確認。剩餘 {time}。",
+  "approval.ask_wait_left": "請使用臉部或指紋確認。剩餘 {time}。",
   "approval.asked_from_device": "此請求來自 {device}。",
   "approval.biometry.face": "臉部解鎖",
   "approval.biometry.fingerprint": "您的指紋",

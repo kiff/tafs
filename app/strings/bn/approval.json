@@ -14,7 +14,7 @@
   "approval.ask_declined_on": "{device}-এ প্রত্যাখ্যাত। কিছু পাঠানো হয়নি।",
   "approval.ask_no_answer": "{device} থেকে কোনো উত্তর আসেনি। কিছু পাঠানো হয়নি।",
   "approval.ask_paused": "এই কম্পিউটার এখন {device}-এর কাছে চাইতে পারবে না। ফোনে ডিভাইস খুলুন এবং এই কম্পিউটারকে আবার চাইতে দিন।",
-  "approval.ask_wait_left": "Face ID বা আপনার আঙুলের ছাপ দিয়ে নিশ্চিত করুন। {time} বাকি।",
+  "approval.ask_wait_left": "মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। {time} বাকি।",
   "approval.asked_from_device": "এটি {device} থেকে এসেছে।",
   "approval.biometry.face": "মুখ দিয়ে আনলক",
   "approval.biometry.fingerprint": "আপনার আঙুলের ছাপ",
