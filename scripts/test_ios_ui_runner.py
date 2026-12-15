@@ -125,6 +125,9 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             for bad in ("cloud-mac-ui", "cloud-mac-ci", "macos-26", "release-", "release-xyz0000000000000000", ""):
                 self.assertIsNone(regex.fullmatch(bad), (name, bad))
             self.assertIsNotNone(regex.fullmatch("release-" + "0123456789abcdef" * 2), name)
+            # Exactly the starter's 32 hex (openssl rand -hex 16): a shorter or longer label is refused.
+            for wrong in ("release-" + "0" * 16, "release-" + "0" * 31, "release-" + "0" * 33, "release-" + "0" * 64):
+                self.assertIsNone(regex.fullmatch(wrong), (name, wrong))
             self.assertIn('echo "runner=$LABEL"', check, name)
             self.assertIn('echo "runner=macos-26"', check, name)
 

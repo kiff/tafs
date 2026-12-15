@@ -113,7 +113,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
 - **Switched by a repository variable**, which only an admin can change and a pull request can't: `CLOUD_MAC` set to
   `on` for a release dispatch, or standing on while the Mac is our CI runner (above). With it unset, every job runs on
   `macos-26` exactly as before.
-- **A runner for one dispatch, by a one-time label.** The dispatch names `cloud_mac_label`: `release-` and 16 to 64
+- **A runner for one dispatch, by a one-time label.** The dispatch names `cloud_mac_label`: `release-` and 32
   random hex characters, made for that dispatch alone. A first job (`cloud-mac-label`) runs on every upload, whatever
   `CLOUD_MAC` says: it stops the run at once if a label given is malformed, or if `CLOUD_MAC` is on and none is given,
   and it decides the signing job's runner once (that label, or `macos-26` with `CLOUD_MAC` off). The signing job runs

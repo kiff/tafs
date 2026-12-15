@@ -1314,7 +1314,7 @@ jobs:
         # CLOUD_MAC on one is required, and the signing job goes only to it, never to a standing runner.
         run: |
           if [ -n "$LABEL" ] || [ "$CLOUD_MAC" = "on" ]; then
-            [[ "$LABEL" =~ ^release-[0-9a-f]{16,64}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 16 to 64 random hex characters, matching the runner registered for this dispatch (docs/mac-app.md)"; exit 1; }
+            [[ "$LABEL" =~ ^release-[0-9a-f]{32}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 32 random hex characters, matching the runner registered for this dispatch (docs/mac-app.md)"; exit 1; }
           fi
           if [ "$CLOUD_MAC" = "on" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
 
