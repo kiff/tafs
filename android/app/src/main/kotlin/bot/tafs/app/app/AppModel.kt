@@ -146,6 +146,19 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** How the app is fed: nothing yet, the sample, or the owner's KIFF account. */
 enum class Mode { signedOut, sample, kiff }
 
+/**
+ * The held call a computer's Approve once names ([exception], KIFF's id), as this phone holds it in Needs you from its own read
+ * of KIFF, and only one it may approve once from an ask: still held, approvable once, read whole, not expired at [now] and
+ * answerable here. A purchase, a sealed fill and Coach's install are approved only from their own card, so their ask offers
+ * Decline only, as one the phone doesn't hold does.
+ */
+fun AppState.heldAskable(exception: String, now: java.time.Instant): HeldCall? {
+  val call = held.firstOrNull { it.kiffId == exception } ?: return null
+  if (!call.approvableOnce || call.unreadable || call.isPurchase || call.needsRelease || call.install != null) return null
+  if (!canAnswer(call) || approvalKeyLost || now > call.expiresAt) return null
+  return call
+}
+
 /** A change of a connection's picked files: the connection being changed, and why a change didn't go through, by connection. */
 data class PickedFilesState(val changing: String? = null, val errors: Map<String, String> = emptyMap())
 
@@ -5884,6 +5897,7 @@ class AppModel(
         // a body that asks for any of them, or for anything else, gets no frame.
         is bot.tafs.app.kiff.AskAct.Switch -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
         is bot.tafs.app.kiff.AskAct.Live -> if (asksOnlyDrawn(ask)) versionFrame(act.taf, act.version) else null
+        is bot.tafs.app.kiff.AskAct.ApproveOnce -> bot.tafs.app.kiff.AskFrame.Held(act.exception)
         else -> null
       }
     } catch (e: CancellationException) {
@@ -5918,6 +5932,7 @@ class AppModel(
     // Signed only as drawn: an ask with no frame shown offers Decline only, and is never sent from here either.
     if (_askFrames.value[ask.id] == null) return false
     val tenant = kiffTenant ?: return false
+    if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
     val path = java.net.URI(ask.url).rawPath
     val body = ask.body.toByteArray()
     _askError.value = null
@@ -5944,6 +5959,22 @@ class AppModel(
     loadAsks()
     refresh()
     return true
+  }
+
+  /**
+   * A computer's ask to approve a held call once: the held call this phone drew ([AskFrame.Held]), answered as Needs you answers
+   * it ([answer]), the approval key signing KIFF's record behind the fingerprint, and naming the ask. Nothing of the computer's
+   * is sent or signed. A call no longer held or drawn sends nothing.
+   */
+  private suspend fun approveHeldAsk(ask: bot.tafs.app.kiff.Ask, act: bot.tafs.app.kiff.AskAct.ApproveOnce): Boolean {
+    if ((_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Held)?.exception != act.exception) return false
+    val call = _state.value.heldAskable(act.exception, clock()) ?: return false
+    _askError.value = null
+    val before = _state.value.lastError
+    val done = answer(call, Answer.ApproveOnce, ask = ask.id)
+    if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed
+    loadAsks()
+    return done
   }
 
   /** Declines [ask] (KIFF's `POST /v1/me/asks/{id}/decline`), signed by the approval key behind a fingerprint named [reason]. */
@@ -9401,9 +9432,11 @@ class AppModel(
     presigned: SignedAnswer? = null,
     shownPurchase: bot.tafs.app.model.PurchaseApproval? = null,
     back: Boolean = false,
+    /** A computer's ask this answer is for: named to KIFF on Approve once, which closes it (`Kiff-Ask`). */
+    ask: String? = null,
   ): Boolean =
     // A held call's answer that goes through ticks success; one that doesn't, a warning.
-    answerNow(call, answer, confirmed, installed, approvedWithCard, presigned, shownPurchase, back).also { done ->
+    answerNow(call, answer, confirmed, installed, approvedWithCard, presigned, shownPurchase, back, ask).also { done ->
       if (done) bot.tafs.app.design.Haptics.success() else bot.tafs.app.design.Haptics.warning()
     }
 
@@ -9416,6 +9449,7 @@ class AppModel(
     presigned: SignedAnswer?,
     shownPurchase: bot.tafs.app.model.PurchaseApproval?,
     back: Boolean = false,
+    ask: String? = null,
   ): Boolean {
     val before = _state.value
     // Only an approval goes back to the chat that asked: Approve once and Extra room. A refusal stays on Needs you.
@@ -9518,7 +9552,7 @@ class AppModel(
     if (kiffId != null) {
       try {
         when (answer) {
-          Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, release)
+          Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, release, ask)
           Answer.Refuse -> kiff.reject(kiffId, null, signed)
           is Answer.NextStep -> kiff.reject(kiffId, answer.step, signed)
           is Answer.Change -> kiff.reject(kiffId, null, signed, answer.note)

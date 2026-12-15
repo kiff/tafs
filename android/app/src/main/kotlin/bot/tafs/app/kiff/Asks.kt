@@ -53,6 +53,13 @@ sealed interface AskAct {
 
   /** Installing a taf's trial (`POST /v1/tafs/{taf}/trial/install`, tafs cloud). */
   data class TrialInstall(val taf: String) : AskAct
+
+  /**
+   * Approving a held call once (`POST /v1/me/card-exceptions/{id}/approve-once`, KIFF), for a computer that can't sign
+   * (design/2026-12-15-computer-asks-phone.md): the ask carries no body at all, since the answer's body is this phone's own
+   * signature over KIFF's record of the held call, read by its id. Never the computer's words.
+   */
+  data class ApproveOnce(val exception: String) : AskAct
 }
 
 /**
@@ -69,6 +76,12 @@ sealed interface AskFrame {
 
   /** A version's switch or live: its note, and the Cards its draft brings; with no draft, the taf's Cards don't change. */
   data class Version(val note: String?, val draft: AgentDraft?) : AskFrame
+
+  /**
+   * A held call's Approve once: KIFF's held call [exception], drawn as Needs you holds it from this phone's own read of KIFF,
+   * found there wherever it's drawn or approved (`heldAskable`), so a later read of the held calls draws it.
+   */
+  data class Held(val exception: String) : AskFrame
 }
 
 object Asks {
@@ -112,6 +125,10 @@ object Asks {
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "agent-drafts" && seg[3] == "confirm" -> AskAct.ConfirmDraft(seg[2])
       onKiff && seg.size == 2 && seg[0] == "me" && seg[1] == "mandates" -> AskAct.NewCard
       onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "mandates" && seg[3] == "extra-room" -> AskAct.ExtraRoom(seg[2])
+      // A held call's answer is the phone's own signature over KIFF's record: an ask for it carries zero bytes, and any body at
+      // all ({}, null, a space) is no such ask. Its reject, change-card and allow-draft are never asked.
+      onKiff && seg.size == 4 && seg[0] == "me" && seg[1] == "card-exceptions" && seg[3] == "approve-once" ->
+        if (ask.body.isEmpty()) AskAct.ApproveOnce(seg[2]) else null
       onTafs && seg.size == 4 && seg[0] == "tafs" && seg[2] == "trial" && seg[3] == "install" -> AskAct.TrialInstall(seg[1])
       onTafs && seg.size == 5 && seg[0] == "tafs" && seg[2] == "versions" -> {
         val n = seg[3].toIntOrNull()?.takeIf { it > 0 && seg[3] == it.toString() } ?: return null
