@@ -1887,6 +1887,10 @@
     <string name="may_do_hands_to_you">Geeft het aan jou</string>
     <string name="may_do_heading">Wat dit taf mag doen</string>
     <string name="may_do_kind_access">Geeft toegang</string>
+    <string name="may_do_kind_access_asks">Hij vraagt het je bij elke aanroep die iemand toegang kan geven.</string>
+    <string name="may_do_kind_access_closed">Aanroepen die iemand toegang kunnen geven, zijn gesloten: de Card opent ze niet.</string>
+    <string name="may_do_kind_access_else">Andere aanroepen: %1$s.</string>
+    <string name="may_do_kind_access_every">Elke aanroep van deze tool kan iemand toegang geven.</string>
     <string name="may_do_kind_asks_always">vraagt het je altijd</string>
     <string name="may_do_kind_asks_each">vraagt het je elke keer</string>
     <string name="may_do_kind_change">Wijzigt</string>
@@ -1904,9 +1908,12 @@
     <string name="may_do_kind_known">bekend</string>
     <string name="may_do_kind_known_why">Door KIFF gecontroleerd voor %1$s. Je kunt het strenger maken.</string>
     <string name="may_do_kind_open_on_card">Openen op de Card</string>
+    <string name="may_do_kind_opened_guard_limit">open, alleen met de dagelijkse veiligheidslimiet van KIFF</string>
     <string name="may_do_kind_opened_limits">open, binnen de limieten van de Card</string>
+    <string name="may_do_kind_opened_no_limit">open, zonder limiet op de Card</string>
     <string name="may_do_kind_read">Leest</string>
     <string name="may_do_kind_read_rule">altijd toegestaan</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); anders gesloten</string>
     <string name="may_do_kind_say_reads">Hij leest alleen</string>
     <string name="may_do_kind_tool_says">Hoe %1$s hem beschrijft</string>
     <string name="may_do_kind_unknown">onbekend</string>
@@ -1915,6 +1922,9 @@
         <item quantity="other">%1$s tools die KIFF niet kent</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. %1$s markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF weet niet wat deze tool doet en de Card opent hem niet, dus het taf kan hem niet gebruiken.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF weet niet wat deze tool doet.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF weet wat deze tool doet, maar nog niet of een aanroep iemand toegang kan geven, dus kan hij niet zeggen of hij het je vraagt.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer. %1$s markeert hem als alleen-lezen: als hij alleen leest, kun je dat aangeven wanneer je goedkeurt op je telefoon of iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF weet niet wat deze tool doet, dus vraagt hij het je elke keer.</string>
     <string name="may_do_kind_you_changed">door jou gewijzigd</string>

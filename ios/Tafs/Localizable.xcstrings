@@ -466160,6 +466160,1058 @@
         }
       }
     },
+    "may_do.kind.access_asks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسألك عند كل استدعاء قد يمنح أحدًا وصولًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiməsə giriş verə bilən hər çağırışda sizdən soruşur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пита ви за всяко извикване, което може да даде на някого достъп."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যে কল কাউকে অ্যাক্সেস দিতে পারে, তার প্রতিটির জন্য এটি আপনাকে জিজ্ঞেস করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et pregunta per cada crida que pot donar accés a algú."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeptá se vás u každého volání, které může někomu dát přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es fragt dich bei jedem Aufruf, der jemandem Zugang geben kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It asks you for each call that can give someone access."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te pregunta por cada llamada que puede dar acceso a alguien."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See küsib sinult iga kutse puhul, mis võib kellelegi juurdepääsu anda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il vous demande pour chaque appel qui peut donner un accès à quelqu'un."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הוא שואל אותך על כל קריאה שיכולה לתת למישהו גישה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो भी कॉल किसी को पहुँच दे सकता है, उसके लिए यह हर बार आपसे पूछता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pita vas za svaki poziv koji nekome može dati pristup."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minden olyan hívásnál megkérdez, amely valakinek hozzáférést adhat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցնում է ձեզ յուրաքանչյուր կանչի համար, որը կարող է որևէ մեկին մուտք տալ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia bertanya kepada Anda untuk setiap panggilan yang dapat memberi seseorang akses."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti chiede per ogni chiamata che può dare accesso a qualcuno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かにアクセス権を与える可能性がある呼び出しごとに確認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გეკითხებათ ყოველ გამოძახებაზე, რომელსაც შეუძლია ვინმეს წვდომა მისცეს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាសួរអ្នកសម្រាប់ការហៅនីមួយៗដែលអាចផ្ដល់សិទ្ធិចូលប្រើដល់នរណាម្នាក់។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누군가에게 접근 권한을 줄 수 있는 호출마다 묻습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ມັນຖາມທ່ານທຸກການເອີ້ນໃຊ້ທີ່ອາດໃຫ້ສິດເຂົ້າເຖິງແກ່ຜູ້ໃດຜູ້ໜຶ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jis klausia jūsų dėl kiekvieno iškvietimo, kuris gali kam nors suteikti prieigą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas jautā tev par katru izsaukumu, kas kādam var dot piekļuvi."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те прашува за секој повик што може некому да даде пристап."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэн нэгэнд хандалт олгож болох дуудлага бүрт танаас асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कसैलाई पहुँच दिन सक्ने हरेक कलमा यसले तपाईंलाई सोध्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hij vraagt het je bij elke aanroep die iemand toegang kan geven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyta Cię przy każdym wywołaniu, które może dać komuś dostęp."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunta-lhe em cada chamada que possa dar acesso a alguém."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunta a você em cada chamada que possa dar acesso a alguém."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vă întreabă la fiecare apel care poate da cuiva acces."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opýta sa vás pri každom volaní, ktoré môže niekomu dať prístup."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vpraša vas pri vsakem klicu, ki lahko komu da dostop."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ju pyet për çdo thirrje që mund t'i japë dikujt qasje."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pita vas za svaki poziv koji nekome može da da pristup."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถามคุณทุกครั้งที่มีการเรียกใช้ที่อาจให้สิทธิ์เข้าถึงแก่ผู้อื่น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kimdir birine elýeterlilik berip biljek her çagyryşda sizden soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birine erişim verebilecek her çağrıda size sorar."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو کال کسی کو رسائی دے سکتی ہے، اس کی ہر کال پر یہ آپ سے پوچھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nó hỏi bạn với mỗi lệnh gọi có thể cấp quyền truy cập cho ai đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次可能讓他人取得存取權的呼叫，都會詢問您。"
+          }
+        }
+      }
+    },
+    "may_do.kind.access_closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستدعاءات التي قد تمنح أحدًا وصولًا مغلقة: لا تفتحها Card."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiməsə giriş verə bilən çağırışlar bağlıdır: Card onları açmır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Извикванията, които могат да дадат на някого достъп, са затворени: Card не ги отваря."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যে কলগুলো কাউকে অ্যাক্সেস দিতে পারে সেগুলো বন্ধ: Card সেগুলো খোলে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les crides que poden donar accés a algú estan tancades: el Card no les obre."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volání, která mohou někomu dát přístup, jsou zavřená: Card je neotevírá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufrufe, die jemandem Zugang geben können, sind geschlossen: Die Card öffnet sie nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calls that can give someone access are closed: the Card doesn't open them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas que pueden dar acceso a alguien están cerradas: la Card no las abre."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kutsed, mis võivad kellelegi juurdepääsu anda, on suletud: Card ei ava neid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appels qui peuvent donner un accès à quelqu'un sont fermés : la Card ne les ouvre pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאות שיכולות לתת למישהו גישה סגורות: ה-Card לא פותח אותן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जो कॉल किसी को पहुँच दे सकते हैं, वे बंद हैं: Card उन्हें नहीं खोलता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozivi koji nekome mogu dati pristup zatvoreni su: Card ih ne otvara."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azok a hívások, amelyek valakinek hozzáférést adhatnak, zárva vannak: a Card nem nyitja meg őket."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կանչերը, որոնք կարող են որևէ մեկին մուտք տալ, փակ են. Card-ը չի բացում դրանք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan yang dapat memberi seseorang akses ditutup: Card tidak membukanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chiamate che possono dare accesso a qualcuno sono chiuse: la Card non le apre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰かにアクセス権を与える可能性がある呼び出しは閉じています。Cardがそれらを開いていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გამოძახებები, რომლებსაც შეუძლია ვინმეს წვდომა მისცეს, დახურულია: Card არ ხსნის მათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅដែលអាចផ្ដល់សិទ្ធិចូលប្រើដល់នរណាម្នាក់ត្រូវបានបិទ៖ Card មិនបើកវាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누군가에게 접근 권한을 줄 수 있는 호출은 닫혀 있습니다. Card가 이 호출을 열지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເອີ້ນໃຊ້ທີ່ອາດໃຫ້ສິດເຂົ້າເຖິງແກ່ຜູ້ໃດຜູ້ໜຶ່ງຖືກປິດ: Card ບໍ່ໄດ້ເປີດພວກມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iškvietimai, kurie gali kam nors suteikti prieigą, uždaryti: Card jų neatidaro."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izsaukumi, kas kādam var dot piekļuvi, ir slēgti: Card tos neatver."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повиците што можат некому да дадат пристап се затворени: Card не ги отвора."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэн нэгэнд хандалт олгож болох дуудлагууд хаалттай: Card тэдгээрийг нээдэггүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कसैलाई पहुँच दिन सक्ने कलहरू बन्द छन्: Card ले तिनलाई खोल्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanroepen die iemand toegang kunnen geven, zijn gesloten: de Card opent ze niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wywołania, które mogą dać komuś dostęp, są zamknięte: Card ich nie otwiera."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chamadas que podem dar acesso a alguém estão fechadas: o Card não as abre."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chamadas que podem dar acesso a alguém estão fechadas: o Card não as abre."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apelurile care pot da cuiva acces sunt închise: Cardul nu le deschide."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volania, ktoré môžu niekomu dať prístup, sú zatvorené: Card ich neotvára."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klici, ki lahko komu dajo dostop, so zaprti: Card jih ne odpre."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrjet që mund t'i japin dikujt qasje janë të mbyllura: Card nuk i hap."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozivi koji nekome mogu da daju pristup su zatvoreni: Card ih ne otvara."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเรียกใช้ที่อาจให้สิทธิ์เข้าถึงแก่ผู้อื่นถูกปิดอยู่ เพราะ Card ไม่ได้เปิดไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kimdir birine elýeterlilik berip biljek çagyryşlar ýapyk: Card olary açmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birine erişim verebilecek çağrılar kapalıdır: Card bunları açmıyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جو کالیں کسی کو رسائی دے سکتی ہیں وہ بند ہیں: Card انہیں نہیں کھولتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lệnh gọi có thể cấp quyền truy cập cho ai đó đã bị đóng: Card không mở chúng."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可能讓他人取得存取權的呼叫已關閉：Card 未開啟這些呼叫。"
+          }
+        }
+      }
+    },
+    "may_do.kind.access_else": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاستدعاءات الأخرى: %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digər çağırışlar: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другите извиквания: %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অন্য কল: %1$@।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altres crides: %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatní volání: %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Aufrufe: %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other calls: %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras llamadas: %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muud kutsed: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres appels : %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאות אחרות: %1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बाकी कॉल: %1$@।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostali pozivi: %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A többi hívás: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մյուս կանչերը՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan lain: %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altre chiamate: %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他の呼び出し: %1$@。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სხვა გამოძახებები: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅផ្សេងទៀត៖ %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 호출: %1$@."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເອີ້ນໃຊ້ອື່ນ: %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiti iškvietimai: %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citi izsaukumi: %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другите повици: %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бусад дуудлага: %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अन्य कलहरू: %1$@।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere aanroepen: %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inne wywołania: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outras chamadas: %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outras chamadas: %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celelalte apeluri: %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatné volania: %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drugi klici: %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrjet e tjera: %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostali pozivi: %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเรียกใช้อื่น: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beýleki çagyryşlar: %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer çağrılar: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باقی کالیں: %1$@۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lệnh gọi khác: %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他呼叫：%1$@。"
+          }
+        }
+      }
+    },
+    "may_do.kind.access_every": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل استدعاء لهذه الأداة قد يمنح أحدًا وصولًا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu alətin hər çağırışı kiməsə giriş verə bilər."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всяко извикване на този инструмент може да даде на някого достъп."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই টুলের প্রতিটি কল কাউকে অ্যাক্সেস দিতে পারে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada crida d'aquesta eina pot donar accés a algú."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každé volání tohoto nástroje může někomu dát přístup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Aufruf dieses Tools kann jemandem Zugang geben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every call of this tool can give someone access."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada llamada de esta herramienta puede dar acceso a alguien."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selle tööriista iga kutse võib kellelegi juurdepääsu anda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque appel de cet outil peut donner un accès à quelqu'un."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל קריאה של הכלי הזה יכולה לתת למישהו גישה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस टूल का हर कॉल किसी को पहुँच दे सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaki poziv ovog alata nekome može dati pristup."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek az eszköznek minden hívása adhat valakinek hozzáférést."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս գործիքի յուրաքանչյուր կանչ կարող է որևէ մեկին մուտք տալ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap panggilan alat ini dapat memberi seseorang akses."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni chiamata di questo strumento può dare accesso a qualcuno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このツールのすべての呼び出しは、誰かにアクセス権を与える可能性があります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ხელსაწყოს ყოველ გამოძახებას შეუძლია ვინმეს წვდომა მისცეს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅនីមួយៗរបស់ឧបករណ៍នេះអាចផ្ដល់សិទ្ធិចូលប្រើដល់នរណាម្នាក់។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 도구의 모든 호출은 누군가에게 접근 권한을 줄 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທຸກການເອີ້ນໃຊ້ຂອງເຄື່ອງມືນີ້ອາດໃຫ້ສິດເຂົ້າເຖິງແກ່ຜູ້ໃດຜູ້ໜຶ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiekvienas šio įrankio iškvietimas gali kam nors suteikti prieigą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katrs šī rīka izsaukums kādam var dot piekļuvi."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Секој повик на оваа алатка може некому да даде пристап."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хэрэгслийн дуудлага бүр хэн нэгэнд хандалт олгож болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणको हरेक कलले कसैलाई पहुँच दिन सक्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elke aanroep van deze tool kan iemand toegang geven."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każde wywołanie tego narzędzia może dać komuś dostęp."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada chamada desta ferramenta pode dar acesso a alguém."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada chamada desta ferramenta pode dar acesso a alguém."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiecare apel al acestui instrument poate da cuiva acces."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Každé volanie tohto nástroja môže niekomu dať prístup."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vsak klic tega orodja lahko komu da dostop."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çdo thirrje e këtij mjeti mund t'i japë dikujt qasje."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaki poziv ove alatke nekome može da da pristup."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเรียกใช้ทุกครั้งของเครื่องมือนี้อาจให้สิทธิ์เข้าถึงแก่ผู้อื่น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu guralyň her çagyryşy kimdir birine elýeterlilik berip biler."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aracın her çağrısı birine erişim verebilir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ٹول کی ہر کال کسی کو رسائی دے سکتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi lệnh gọi của công cụ này đều có thể cấp quyền truy cập cho ai đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這項工具的每次呼叫都可能讓他人取得存取權。"
+          }
+        }
+      }
+    },
     "may_do.kind.asks_always": {
       "extractionState": "manual",
       "localizations": {
@@ -470631,6 +471683,269 @@
         }
       }
     },
+    "may_do.kind.opened_guard_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتوح، مع حدّ الأمان اليومي لـ KIFF فقط"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açıqdır, yalnız KIFF-in gündəlik təhlükəsizlik limiti ilə"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, само с дневния лимит за безопасност на KIFF"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খোলা, শুধু KIFF-এর দৈনিক নিরাপত্তা সীমা"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obert, només amb el límit de seguretat diari de KIFF"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otevřeno, jen s denním bezpečnostním limitem KIFF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "offen, nur mit KIFFs täglichem Sicherheitslimit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, with only KIFF's daily safety limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abierto, solo con el límite de seguridad diario de KIFF"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avatud, ainult KIFFi päevase turvapiiranguga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ouvert, avec seulement la limite de sécurité quotidienne de KIFF"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתוח, רק עם מגבלת הבטיחות היומית של KIFF"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, केवल KIFF की दैनिक सुरक्षा सीमा"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, samo s KIFF-ovim dnevnim sigurnosnim ograničenjem"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nyitva, csak a KIFF napi biztonsági limitjével"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "բաց, միայն KIFF-ի օրական անվտանգության սահմանաչափով"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dibuka, hanya dengan batas keamanan harian KIFF"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aperto, solo con il limite di sicurezza giornaliero di KIFF"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いています（KIFFの日次安全上限のみ）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ღიაა, მხოლოდ KIFF-ის დღიური უსაფრთხოების ლიმიტით"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបើក មានតែដែនកំណត់សុវត្ថិភាពប្រចាំថ្ងៃរបស់ KIFF"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열림, KIFF의 일일 안전 한도만 적용"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດ, ມີພຽງຂີດຈຳກັດຄວາມປອດໄພປະຈຳວັນຂອງ KIFF"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atidaryta, tik su KIFF dienos saugos riba"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atvērts, tikai ar KIFF dienas drošības limitu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, само со дневниот безбедносен лимит на KIFF"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нээлттэй, зөвхөн KIFF-ийн өдрийн аюулгүй байдлын хязгаартай"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, KIFF को दैनिक सुरक्षा सीमा मात्र"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, alleen met de dagelijkse veiligheidslimiet van KIFF"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otwarte, tylko z dziennym limitem bezpieczeństwa KIFF"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, apenas com o limite de segurança diário do KIFF"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, só com o limite de segurança diário do KIFF"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deschis, doar cu limita zilnică de siguranță a KIFF"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvorené, len s denným bezpečnostným limitom KIFF"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odprto, samo z dnevno varnostno omejitvijo KIFF"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e hapur, vetëm me kufirin ditor të sigurisë së KIFF"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, samo sa KIFF-ovim dnevnim bezbednosnim ograničenjem"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ มีเพียงขีดจำกัดความปลอดภัยรายวันของ KIFF"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açyk, diňe KIFF-iň gündelik howpsuzlyk çägi bilen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açık, yalnızca KIFF'in günlük güvenlik sınırıyla"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کھلا، صرف KIFF کی روزانہ حفاظتی حد کے ساتھ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã mở, chỉ có giới hạn an toàn hằng ngày của KIFF"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟，僅有 KIFF 的每日安全上限"
+          }
+        }
+      }
+    },
     "may_do.kind.opened_limits": {
       "extractionState": "manual",
       "localizations": {
@@ -470890,6 +472205,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "已開啟，在 Card 的上限內"
+          }
+        }
+      }
+    },
+    "may_do.kind.opened_no_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتوح، دون حدّ في Card"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açıqdır, Card-da limit yoxdur"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, без лимит в Card"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খোলা, Card-এ কোনো সীমা নেই"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obert, sense límit al Card"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otevřeno, bez limitu na Cardu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "offen, ohne Limit auf der Card"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, with no limit on the Card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "abierto, sin límite en la Card"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avatud, ilma Cardi piiranguta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ouvert, sans limite sur la Card"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פתוח, ללא מגבלה ב-Card"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, Card पर कोई सीमा नहीं"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, bez ograničenja na Cardu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nyitva, a Card limitje nélkül"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "բաց, Card-ում սահմանաչափ չկա"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dibuka, tanpa batas di Card"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aperto, senza limiti sulla Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いています（Cardの上限なし）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ღიაა, Card-ზე ლიმიტის გარეშე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបើក គ្មានដែនកំណត់នៅលើ Card"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열림, Card의 한도 없음"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດ, ບໍ່ມີຂີດຈຳກັດໃນ Card"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atidaryta, be Card ribos"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "atvērts, bez Card limita"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "отворено, без лимит на Card"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "нээлттэй, Card дээр хязгааргүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खुला, Card मा कुनै सीमा छैन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "open, zonder limiet op de Card"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otwarte, bez limitu w Card"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, sem limite no Card"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aberto, sem limite no Card"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deschis, fără limită pe Card"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvorené, bez limitu na Card"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "odprto, brez omejitve na Card"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e hapur, pa kufi në Card"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "otvoreno, bez ograničenja na Card-u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ ไม่มีขีดจำกัดใน Card"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açyk, Card-da çäk ýok"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "açık, Card'da sınır yok"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کھلا، Card پر کوئی حد نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "đã mở, không có giới hạn trên Card"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟，Card 上沒有上限"
           }
         }
       }
@@ -471416,6 +472994,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "一律允許"
+          }
+        }
+      }
+    },
+    "may_do.kind.rule_when": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)؛ ومغلق في غير ذلك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); əks halda bağlıdır"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); иначе затворено"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); অন্যথায় বন্ধ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); tancat en altres casos"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); jinak zavřeno"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); sonst geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); otherwise closed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); cerrado en otro caso"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); muidu suletud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) ; fermé sinon"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); אחרת סגור"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); अन्यथा बंद"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); inače zatvoreno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); egyébként zárva"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@). այլապես փակ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); ditutup jika tidak"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); altrimenti chiuso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）。それ以外は閉じています"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); სხვა შემთხვევაში დახურულია"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) បើមិនដូច្នោះទេ បានបិទ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@). 그 외에는 닫힘"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); ນອກນັ້ນປິດ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); kitais atvejais uždaryta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); citādi slēgts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); инаку затворено"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); бусад тохиолдолд хаалттай"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); अन्यथा बन्द"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); anders gesloten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); w innych przypadkach zamknięte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); fechado nos outros casos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); fechado nos outros casos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); închis în rest"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); inak zatvorené"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); sicer zaprto"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); përndryshe e mbyllur"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); inače zatvoreno"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) นอกนั้นปิดอยู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); beýle bolmasa ýapyk"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); aksi hâlde kapalı"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)؛ ورنہ بند"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@); nếu không thì đã đóng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@（%2$@）；其他情況為已關閉"
           }
         }
       }
@@ -473062,6 +474903,795 @@
           "stringUnit": {
             "state": "translated",
             "value": "KIFF 不知道這項工具會做什麼，所以每次都會詢問您。%1$@ 將它標為唯讀：如果它只會讀取，您可以這樣表示。"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_why_closed_write": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF ما تفعله هذه الأداة، ولا تفتحها Card، لذا لا يستطيع taf استخدامها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilmir və Card onu açmır, buna görə taf ondan istifadə edə bilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае какво прави този инструмент, а Card не го отваря, затова taf не може да го използва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে না এই টুলটি কী করে, আর Card এটি খোলে না, তাই taf এটি ব্যবহার করতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sap què fa aquesta eina i el Card no l'obre, així que el taf no la pot fer servir."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF neví, co tento nástroj dělá, a Card ho neotevírá, takže ho taf nemůže použít."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß nicht, was dieses Tool tut, und die Card öffnet es nicht, deshalb kann der taf es nicht nutzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know what this tool does, and the Card doesn't open it, so the taf can't use it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sabe qué hace esta herramienta y la Card no la abre, así que el taf no puede usarla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tea, mida see tööriist teeb, ja Card ei ava seda, seega taf ei saa seda kasutada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne sait pas ce que fait cet outil, et la Card ne l'ouvre pas : le taf ne peut donc pas l'utiliser."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא יודע מה הכלי הזה עושה, וה-Card לא פותח אותו, ולכן ה-taf לא יכול להשתמש בו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF नहीं जानता कि यह टूल क्या करता है, और Card इसे नहीं खोलता, इसलिए taf इसका उपयोग नहीं कर सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna što ovaj alat radi, a Card ga ne otvara, pa ga taf ne može koristiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem tudja, mit csinál ez az eszköz, és a Card nem nyitja meg, ezért a taf nem használhatja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չգիտի, թե ինչ է անում այս գործիքը, և Card-ը չի բացում այն, ուստի taf-ը չի կարող այն օգտագործել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak tahu apa yang dilakukan alat ini, dan Card tidak membukanya, jadi taf tidak dapat menggunakannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non sa cosa fa questo strumento e la Card non lo apre, quindi il taf non può usarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握しておらず、Cardもこのツールを開いていないため、tafは使用できません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო, და Card არ ხსნის მას, ამიტომ taf-ს მისი გამოყენება არ შეუძლია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ ហើយ Card មិនបើកវាទេ ដូច្នេះ taf មិនអាចប្រើវាបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알지 못하고 Card가 이 도구를 열지 않아, taf가 사용할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ແລະ Card ບໍ່ໄດ້ເປີດມັນ ດັ່ງນັ້ນ taf ຈຶ່ງໃຊ້ມັນບໍ່ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino, ką daro šis įrankis, o Card jo neatidaro, todėl taf negali jo naudoti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina, ko šis rīks dara, un Card to neatver, tāpēc taf to nevar izmantot."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае што прави оваа алатка, а Card не ја отвора, па taf не може да ја користи."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй бөгөөд Card үүнийг нээдэггүй тул taf үүнийг ашиглах боломжгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन, र Card ले यसलाई खोल्दैन, त्यसैले taf ले यसलाई प्रयोग गर्न सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet niet wat deze tool doet en de Card opent hem niet, dus het taf kan hem niet gebruiken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie wie, co robi to narzędzie, a Card go nie otwiera, więc taf nie może go używać."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz e o Card não a abre, por isso o taf não a pode usar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz e o Card não a abre, então o taf não pode usá-la."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu știe ce face acest instrument, iar Cardul nu îl deschide, așa că taful nu îl poate folosi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nevie, čo tento nástroj robí, a Card ho neotvára, takže ho taf nemôže použiť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne ve, kaj to orodje počne, in Card ga ne odpre, zato ga taf ne more uporabiti."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e di çfarë bën ky mjet dhe Card nuk e hap, prandaj tafi nuk mund ta përdorë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna šta ova alatka radi, a Card je ne otvara, pa je taf ne može koristiti."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร และ Card ไม่ได้เปิดเครื่องมือนี้ taf จึงใช้งานไม่ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilmeýär we Card ony açmaýar, şonuň üçin taf ony ulanyp bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını bilmiyor ve Card bu aracı açmıyor, bu yüzden taf onu kullanamaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے، اور Card اسے نہیں کھولتا، اس لیے taf اسے استعمال نہیں کر سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết công cụ này làm gì, và Card không mở nó, nên taf không thể dùng nó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不知道這項工具會做什麼，且 Card 未開啟它，所以 taf 無法使用。"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_why_gate_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يعرف KIFF ما تفعله هذه الأداة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае какво прави този инструмент."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে না এই টুলটি কী করে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sap què fa aquesta eina."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF neví, co tento nástroj dělá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß nicht, was dieses Tool tut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF doesn't know what this tool does."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF no sabe qué hace esta herramienta."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ei tea, mida see tööriist teeb."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne sait pas ce que fait cet outil."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF לא יודע מה הכלי הזה עושה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF नहीं जानता कि यह टूल क्या करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna što ovaj alat radi."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF nem tudja, mit csinál ez az eszköz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը չգիտի, թե ինչ է անում այս գործիքը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tidak tahu apa yang dilakukan alat ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF non sa cosa fa questo strumento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握していません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა არ იცის, რას აკეთებს ეს ხელსაწყო."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF មិនដឹងថាឧបករណ៍នេះធ្វើអ្វីទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일을 알지 못합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ບໍ່ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nežino, ką daro šis įrankis."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nezina, ko šis rīks dara."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF не знае што прави оваа алатка."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet niet wat deze tool doet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nie wie, co robi to narzędzie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF não sabe o que esta ferramenta faz."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nu știe ce face acest instrument."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nevie, čo tento nástroj robí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne ve, kaj to orodje počne."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF nuk e di çfarë bën ky mjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ne zna šta ova alatka radi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ไม่ทราบว่าเครื่องมือนี้ทำอะไร"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını bilmiyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF نہیں جانتا کہ یہ ٹول کیا کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF không biết công cụ này làm gì."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 不知道這項工具會做什麼。"
+          }
+        }
+      }
+    },
+    "may_do.kind.unknown_why_hands_out": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرف KIFF ما تفعله هذه الأداة، لكنه لا يعرف بعد إن كان استدعاء ما قد يمنح أحدًا وصولًا، لذا لا يستطيع أن يقول إن كان سيسألك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu alətin nə etdiyini bilir, lakin çağırışın kiməsə giriş verə biləcəyini hələ bilmir, buna görə sizdən soruşub-soruşmayacağını deyə bilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF знае какво прави този инструмент, но още не знае дали извикване може да даде на някого достъп, затова не може да каже дали ще ви пита."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF জানে এই টুলটি কী করে, কিন্তু কোনো কল কাউকে অ্যাক্সেস দিতে পারে কি না তা এখনও জানে না, তাই এটি আপনাকে জিজ্ঞেস করবে কি না বলতে পারে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sap què fa aquesta eina, però encara no sap si una crida pot donar accés a algú, així que no pot dir si et preguntarà."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ví, co tento nástroj dělá, ale zatím neví, zda volání může někomu dát přístup, a proto nemůže říct, zda se vás zeptá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weiß, was dieses Tool tut, aber noch nicht, ob ein Aufruf jemandem Zugang geben kann, deshalb kann es nicht sagen, ob es dich fragt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF knows what this tool does, but not yet whether a call can give someone access, so it can't say whether it asks you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sabe qué hace esta herramienta, pero aún no si una llamada puede dar acceso a alguien, así que no puede decir si te preguntará."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF teab, mida see tööriist teeb, kuid veel mitte, kas kutse võib kellelegi juurdepääsu anda, seega ei saa ta öelda, kas see sinult küsib."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sait ce que fait cet outil, mais pas encore si un appel peut donner un accès à quelqu'un : il ne peut donc pas dire s'il vous demandera."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF יודע מה הכלי הזה עושה, אבל עדיין לא אם קריאה יכולה לתת למישהו גישה, ולכן הוא לא יכול לומר אם ישאל אותך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF जानता है कि यह टूल क्या करता है, लेकिन अभी नहीं जानता कि कोई कॉल किसी को पहुँच दे सकता है या नहीं, इसलिए यह नहीं बता सकता कि यह आपसे पूछेगा या नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zna što ovaj alat radi, ali još ne zna može li poziv nekome dati pristup, pa ne može reći hoće li vas pitati."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A KIFF tudja, mit csinál ez az eszköz, de azt még nem, hogy egy hívás adhat-e valakinek hozzáférést, ezért nem tudja megmondani, hogy megkérdez-e."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ը գիտի, թե ինչ է անում այս գործիքը, բայց դեռ չգիտի՝ կանչը կարող է որևէ մեկին մուտք տալ, թե ոչ, ուստի չի կարող ասել՝ կհարցնի ձեզ, թե ոչ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF tahu apa yang dilakukan alat ini, tetapi belum tahu apakah sebuah panggilan dapat memberi seseorang akses, jadi ia tidak dapat mengatakan apakah akan bertanya kepada Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF sa cosa fa questo strumento, ma non ancora se una chiamata può dare accesso a qualcuno, quindi non può dire se ti chiederà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFはこのツールの動作を把握していますが、呼び出しが誰かにアクセス権を与える可能性があるかはまだ分からないため、確認するかどうかを示せません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-მა იცის, რას აკეთებს ეს ხელსაწყო, მაგრამ ჯერ არ იცის, შეუძლია თუ არა გამოძახებას ვინმეს წვდომა მისცეს, ამიტომ ვერ გეტყვით, გკითხავთ თუ არა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ដឹងថាឧបករណ៍នេះធ្វើអ្វី ប៉ុន្តែមិនទាន់ដឹងថាការហៅអាចផ្ដល់សិទ្ធិចូលប្រើដល់នរណាម្នាក់ឬអត់ទេ ដូច្នេះវាមិនអាចប្រាប់ថាវានឹងសួរអ្នកឬអត់ទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF가 이 도구가 하는 일은 알지만, 호출이 누군가에게 접근 권한을 줄 수 있는지는 아직 알지 못해 물을지 여부를 말할 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ຮູ້ວ່າເຄື່ອງມືນີ້ເຮັດຫຍັງ ແຕ່ຍັງບໍ່ຮູ້ວ່າການເອີ້ນໃຊ້ອາດໃຫ້ສິດເຂົ້າເຖິງແກ່ຜູ້ໃດຜູ້ໜຶ່ງຫຼືບໍ່ ດັ່ງນັ້ນຈຶ່ງບອກບໍ່ໄດ້ວ່າຈະຖາມທ່ານຫຼືບໍ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF žino, ką daro šis įrankis, bet dar nežino, ar iškvietimas gali kam nors suteikti prieigą, todėl negali pasakyti, ar klaus jūsų."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zina, ko šis rīks dara, bet vēl nezina, vai izsaukums kādam var dot piekļuvi, tāpēc nevar pateikt, vai tas tev jautās."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF знае што прави оваа алатка, но сè уште не знае дали повик може некому да даде пристап, па не може да каже дали ќе те праша."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF энэ хэрэгсэл юу хийдгийг мэддэг ч дуудлага хэн нэгэнд хандалт олгож болох эсэхийг хараахан мэдэхгүй тул танаас асуух эсэхээ хэлж чадахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो उपकरणले के गर्छ भनेर KIFF लाई थाहा छ, तर कुनै कलले कसैलाई पहुँच दिन सक्छ कि सक्दैन भनेर अझै थाहा छैन, त्यसैले यसले तपाईंलाई सोध्छ कि सोध्दैन भन्न सक्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF weet wat deze tool doet, maar nog niet of een aanroep iemand toegang kan geven, dus kan hij niet zeggen of hij het je vraagt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF wie, co robi to narzędzie, ale jeszcze nie wie, czy wywołanie może dać komuś dostęp, więc nie może powiedzieć, czy Cię zapyta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF sabe o que esta ferramenta faz, mas ainda não sabe se uma chamada pode dar acesso a alguém, por isso não pode dizer se lhe vai perguntar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O KIFF sabe o que esta ferramenta faz, mas ainda não sabe se uma chamada pode dar acesso a alguém, então não pode dizer se vai perguntar a você."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF știe ce face acest instrument, dar încă nu știe dacă un apel poate da cuiva acces, așa că nu poate spune dacă vă va întreba."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF vie, čo tento nástroj robí, ale zatiaľ nevie, či volanie môže niekomu dať prístup, preto nemôže povedať, či sa vás opýta."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ve, kaj to orodje počne, ne ve pa še, ali lahko klic komu da dostop, zato ne more reči, ali vas bo vprašal."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF e di çfarë bën ky mjet, por ende nuk e di nëse një thirrje mund t'i japë dikujt qasje, prandaj nuk mund të thotë nëse do t'ju pyesë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF zna šta ova alatka radi, ali još ne zna da li poziv nekome može da da pristup, pa ne može da kaže da li će vas pitati."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF ทราบว่าเครื่องมือนี้ทำอะไร แต่ยังไม่ทราบว่าการเรียกใช้อาจให้สิทธิ์เข้าถึงแก่ผู้อื่นหรือไม่ จึงบอกไม่ได้ว่าจะถามคุณหรือไม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu guralyň näme edýänini bilýär, ýöne çagyryşyň kimdir birine elýeterlilik berip biljekdigini entek bilmeýär, şonuň üçin sizden soraljakdygyny aýdyp bilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF bu aracın ne yaptığını biliyor, ancak bir çağrının birine erişim verip veremeyeceğini henüz bilmiyor, bu yüzden size sorup sormayacağını söyleyemez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF جانتا ہے کہ یہ ٹول کیا کرتا ہے، لیکن ابھی یہ نہیں جانتا کہ کوئی کال کسی کو رسائی دے سکتی ہے یا نہیں، اس لیے یہ نہیں بتا سکتا کہ آپ سے پوچھے گا یا نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF biết công cụ này làm gì, nhưng chưa biết một lệnh gọi có thể cấp quyền truy cập cho ai đó hay không, nên không thể nói nó có hỏi bạn hay không."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF 知道這項工具會做什麼，但還不知道某次呼叫是否可能讓他人取得存取權，所以無法說明是否會詢問您。"
           }
         }
       }

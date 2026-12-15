@@ -2021,6 +2021,10 @@
     <string name="may_do_hands_to_you">Odovzdá to vám</string>
     <string name="may_do_heading">Čo tento taf smie robiť</string>
     <string name="may_do_kind_access">Dáva prístup</string>
+    <string name="may_do_kind_access_asks">Opýta sa vás pri každom volaní, ktoré môže niekomu dať prístup.</string>
+    <string name="may_do_kind_access_closed">Volania, ktoré môžu niekomu dať prístup, sú zatvorené: Card ich neotvára.</string>
+    <string name="may_do_kind_access_else">Ostatné volania: %1$s.</string>
+    <string name="may_do_kind_access_every">Každé volanie tohto nástroja môže niekomu dať prístup.</string>
     <string name="may_do_kind_asks_always">vždy sa vás opýta</string>
     <string name="may_do_kind_asks_each">zakaždým sa vás opýta</string>
     <string name="may_do_kind_change">Mení</string>
@@ -2038,9 +2042,12 @@
     <string name="may_do_kind_known">známe</string>
     <string name="may_do_kind_known_why">Skontrolované KIFF pre %1$s. Môžete to sprísniť.</string>
     <string name="may_do_kind_open_on_card">Otvoriť na Card</string>
+    <string name="may_do_kind_opened_guard_limit">otvorené, len s denným bezpečnostným limitom KIFF</string>
     <string name="may_do_kind_opened_limits">otvorené, v limitoch Card</string>
+    <string name="may_do_kind_opened_no_limit">otvorené, bez limitu na Card</string>
     <string name="may_do_kind_read">Číta</string>
     <string name="may_do_kind_read_rule">vždy povolené</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); inak zatvorené</string>
     <string name="may_do_kind_say_reads">Len číta</string>
     <string name="may_do_kind_tool_says">Ako ho opisuje %1$s</string>
     <string name="may_do_kind_unknown">neznáme</string>
@@ -2051,6 +2058,9 @@
         <item quantity="other">%1$s nástrojov, ktoré KIFF nepozná</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$s ho označuje ako len na čítanie: ak len číta, môžete to uviesť.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF nevie, čo tento nástroj robí, a Card ho neotvára, takže ho taf nemôže použiť.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF nevie, čo tento nástroj robí.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF vie, čo tento nástroj robí, ale zatiaľ nevie, či volanie môže niekomu dať prístup, preto nemôže povedať, či sa vás opýta.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta. %1$s ho označuje ako len na čítanie: ak len číta, môžete to uviesť pri schvaľovaní v telefóne alebo na iPade.</string>
     <string name="may_do_kind_unknown_why_write">KIFF nevie, čo tento nástroj robí, preto sa vás zakaždým opýta.</string>
     <string name="may_do_kind_you_changed">zmenené vami</string>

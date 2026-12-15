@@ -492,9 +492,8 @@ jobs:
   watch:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
-    # As test: the cloud Mac's cloud-mac-ci runner while CLOUD_MAC is on, else (and for a fork's pull request) macos-26.
-    # Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
+    # GitHub's macos-26, not the cloud Mac: its one runner takes one job at a time, so only test goes there.
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -584,11 +583,11 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    # As test: the cloud Mac's cloud-mac-ci runner while CLOUD_MAC is on (a host exists then), else GitHub's macos-26.
+    # GitHub's macos-26, not the cloud Mac: its one runner takes one job at a time, so only test goes there.
     # The iPad is on the
     # runtime ui-tests tests the iPhone on: on 9 Dec the newest runtime's own iPad (iPad Pro 13-inch (M5)) booted, but
     # Xcode 26.6 couldn't test on it and listed only a placeholder.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

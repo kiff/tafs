@@ -1,8 +1,8 @@
-"""Where ios.yml's jobs run. With CLOUD_MAC on, test, watch and ipad run on the cloud Mac's `cloud-mac-ci` runner, and
-ui-tests on `cloud-mac-ci` plus `ui-ax`, but only for what the cloud Mac's loop takes (a pull request from this repository's
-own branches, a push to main, a dispatch on main that uploads nothing); everything else, a fork's pull request and every
-job while CLOUD_MAC is off run on GitHub's `macos-26`. The screenshot jobs stay on `macos-26`, and the release keeps its
-one-time label. These tests pin that, so the routing can't drift silently."""
+"""Where ios.yml's jobs run. With CLOUD_MAC on, only test runs on the cloud Mac's `cloud-mac-ci` runner, and only for
+what the cloud Mac's loop takes (a pull request from this repository's own branches, a push to main, a dispatch on main
+that uploads nothing); everything else, a fork's pull request and every job while CLOUD_MAC is off run on GitHub's
+`macos-26`. watch, ipad, ui-tests and the screenshot jobs stay on `macos-26`: the cloud Mac has one runner and takes one
+job at a time. The release keeps its one-time label. These tests pin that, so the routing can't drift silently."""
 import os
 import re
 import subprocess
@@ -39,17 +39,23 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
     def test_no_job_asks_for_ui_ax(self):
         self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
 
-    def test_unit_watch_and_ipad_run_on_the_cloud_mac_only_for_what_its_loop_takes(self):
+    def test_unit_tests_run_on_the_cloud_mac_only_for_what_its_loop_takes(self):
         # A fork's pull request, a tag, another branch, a release dispatch's own tests and CLOUD_MAC off: macos-26.
-        for name in ("test", "watch", "ipad"):
-            self.assertEqual(runs_on(job(self.text, name)), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}", name)
+        self.assertEqual(runs_on(job(self.text, "test")), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}")
+
+    def test_watch_and_ipad_run_on_githubs_macs(self):
+        # 14 Dec: on the cloud Mac's one runner, a main push's test, ipad and watch took ~53 min in a row (run 49363364074).
+        for name in ("watch", "ipad"):
+            self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
+            comment = " ".join(l.strip().lstrip("#").strip() for l in job(self.text, name) if l.strip().startswith("#"))
+            self.assertIn("one job at a time", comment, name)
 
     def test_the_screenshot_jobs_run_on_githubs_macs(self):
         for name in ("screenshots", "watch-store-shots", "sdk-26", "ui-tests"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
     def test_no_other_job_asks_for_a_cloud_mac(self):
-        allowed = {runs_on(job(self.text, name)) for name in ("test", "watch", "ipad")}
+        allowed = {runs_on(job(self.text, "test"))}
         for line in self.text.splitlines():
             if line.strip().startswith("runs-on:") and "cloud-mac-ci" in line:
                 self.assertIn(line.strip(), allowed)

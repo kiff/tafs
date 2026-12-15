@@ -58,11 +58,14 @@ fun ToolKindsSection(
     // always allowed" (it runs on its own only within the Card's count).
     ToolKinds.groups(rows).forEach { (kind, these) ->
       Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(kind, these.first().gate), style = scaled(13, FontWeight.SemiBold, Theme.ink))
+        // The group's rule is what KIFF serves for its calls (its gate), and for an access gate what the tool's other calls get.
+        Text(ToolKinds.name(kind) + " · " + ToolKinds.rule(these.first()), style = scaled(13, FontWeight.SemiBold, Theme.ink),
+          modifier = Modifier.testTag("kinds.rule." + kind.wire + "." + these.first().gate.name))
+        ToolKinds.accessLines(these.first()).forEach { Text(it, style = scaled(12, color = Theme.soft)) }
         these.forEach { row ->
           val drafted = row
           val changeable = onPick != null && drafted.choices.size > 1
-          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown
+          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown || drafted.gateNotKnown
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
               // A tap opens this row alone, as before; a row that started open closes when another opens.
@@ -74,7 +77,7 @@ fun ToolKindsSection(
             when {
               picks[row.action] == ToolKind.read && drafted.readFloor -> Text(Words.MayDo.Kind.youSaidReads, style = scaled(12, color = Theme.blue))
               picks[row.action] != null -> Text(Words.MayDo.Kind.youChanged, style = scaled(12, color = Theme.blue))
-              drafted.notKnown -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
+              drafted.notKnown || drafted.gateNotKnown -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
               row.sureness == ToolKindRow.Sureness.known -> Text("✓ " + Words.MayDo.Kind.known, style = scaled(12, color = Theme.ok))
               row.sureness == ToolKindRow.Sureness.guessed -> Text("? " + Words.MayDo.Kind.guessed, style = scaled(12, color = Theme.amberText))
               else -> Unit
@@ -82,8 +85,8 @@ fun ToolKindsSection(
           }
           if (row.action in open && opens) {
             val why = when {
-              drafted.notKnown && drafted.readFloor -> Words.MayDo.Kind.unknownWhy(app)
-              drafted.notKnown -> Words.MayDo.Kind.unknownWhyWrite
+              // A tool KIFF doesn't know: why, by the gate KIFF serves for it (asks, closed, can't say yet, or none served).
+              drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app)
               row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
               row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
               else -> null

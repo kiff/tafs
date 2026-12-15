@@ -1180,7 +1180,9 @@ message and a line where a day starts, with none of its code). Coach's chat is t
 ## What I'm handling
 
 The taf's open work, beside its chat, so the person reads what it's on without opening Activity. It's one block of the
-chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no other block reads it.
+chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no other block reads it. With
+`TAFS_CHAT_HANDLING_TENANTS` set (tenant ids, `;` between them), only those accounts get it, as a test account does
+before everyone; on with no list, every account; off, none, whatever the list says.
 
 - **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since}]`.
   - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.

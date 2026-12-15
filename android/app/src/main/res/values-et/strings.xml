@@ -1887,6 +1887,10 @@
     <string name="may_do_hands_to_you">Annab sinu kätte</string>
     <string name="may_do_heading">Mida see taf teha tohib</string>
     <string name="may_do_kind_access">Annab ligipääsu</string>
+    <string name="may_do_kind_access_asks">See küsib sinult iga kutse puhul, mis võib kellelegi juurdepääsu anda.</string>
+    <string name="may_do_kind_access_closed">Kutsed, mis võivad kellelegi juurdepääsu anda, on suletud: Card ei ava neid.</string>
+    <string name="may_do_kind_access_else">Muud kutsed: %1$s.</string>
+    <string name="may_do_kind_access_every">Selle tööriista iga kutse võib kellelegi juurdepääsu anda.</string>
     <string name="may_do_kind_asks_always">küsib sinult alati</string>
     <string name="may_do_kind_asks_each">küsib sinult iga kord</string>
     <string name="may_do_kind_change">Muudab</string>
@@ -1904,9 +1908,12 @@
     <string name="may_do_kind_known">teada</string>
     <string name="may_do_kind_known_why">KIFF on kontrollinud %1$s jaoks. Saad selle rangemaks teha.</string>
     <string name="may_do_kind_open_on_card">Ava Cardil</string>
+    <string name="may_do_kind_opened_guard_limit">avatud, ainult KIFFi päevase turvapiiranguga</string>
     <string name="may_do_kind_opened_limits">avatud, Cardi piirides</string>
+    <string name="may_do_kind_opened_no_limit">avatud, ilma Cardi piiranguta</string>
     <string name="may_do_kind_read">Loeb</string>
     <string name="may_do_kind_read_rule">alati lubatud</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); muidu suletud</string>
     <string name="may_do_kind_say_reads">Ainult loeb</string>
     <string name="may_do_kind_tool_says">Kuidas %1$s seda kirjeldab</string>
     <string name="may_do_kind_unknown">teadmata</string>
@@ -1915,6 +1922,9 @@
         <item quantity="other">%1$s tööriista, mida KIFF ei tunne</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. %1$s märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF ei tea, mida see tööriist teeb, ja Card ei ava seda, seega taf ei saa seda kasutada.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF ei tea, mida see tööriist teeb.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF teab, mida see tööriist teeb, kuid veel mitte, kas kutse võib kellelegi juurdepääsu anda, seega ei saa ta öelda, kas see sinult küsib.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord. %1$s märgib selle kirjutuskaitstuks: kui see ainult loeb, saad seda öelda, kui kinnitad telefonis või iPadis.</string>
     <string name="may_do_kind_unknown_why_write">KIFF ei tea, mida see tööriist teeb, seega küsib see sinult iga kord.</string>
     <string name="may_do_kind_you_changed">sina muutsid</string>
