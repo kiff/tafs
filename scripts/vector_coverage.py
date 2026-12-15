@@ -62,6 +62,10 @@ NOT_FOR: dict[tuple[str, str], str] = {
        for c in ("macOS 12", "Windows", "Linux", "Chrome")},
     **{("asks-act.json", c): "which ask a phone draws: KIFF checks an ask against its own route list, and planque and tafs cloud "
        "take no part in drawing one" for c in ("planque", "tafs cloud", "KIFF")},
+    **{("asks-ask.json", c): "a phone never asks: it draws and signs a computer's ask by asks-act.json" for c in ("Android",)},
+    ("asks-ask.json", "Chrome"): "the extension is never a `phone` session: KIFF pairs no extension as one, so it sends no ask",
+    **{("asks-ask.json", c): "what a computer sends: KIFF checks an ask against its own route list, and planque and tafs cloud "
+       "take no part in sending one" for c in ("planque", "tafs cloud", "KIFF")},
     **{("coach-replay-refused.json", c): "what a Coach replay may never hold, read by tafs cloud's replay test and the agents "
        "service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay"
        for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux", "Android", "Chrome", "planque", "KIFF")},
