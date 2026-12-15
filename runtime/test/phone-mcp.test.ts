@@ -142,3 +142,65 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
     expect(w.detached).toEqual([{ tenant: TENANT, taf: "taf_desk", number: NUMBER }]);
   });
 });
+
+describe("the phone relay's route (POST /v1/phone/mcp)", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async function route() {
+    const { CONTROL_TRANSPORT_HEADER, handle } = await import("../src/cloud/handler.js");
+    const f = await import("./fakes.js");
+    const store = memoryCoach(() => NOW);
+    const tafs = f.memoryTafs();
+    tafs.held.set(`${TENANT}#taf_desk`, { id: "taf_desk", name: "Desk", job: "custom", kiffAgent: AGENT, nameClaim: "c", created: "2026-12-01T09:00:00Z", unscheduled: true });
+    const doorsHeld = new Map<string, unknown>();
+    const doorStore = {
+      get: async (k: string) => doorsHeld.get(k), put: async (k: string, v: unknown) => { doorsHeld.set(k, v); },
+      create: async (k: string, v: unknown) => (doorsHeld.has(k) ? false : (doorsHeld.set(k, v), true)), remove: async (k: string) => { doorsHeld.delete(k); },
+      bump: async () => true, swap: async (k: string, prev: unknown, next: unknown) => {
+        if (JSON.stringify(doorsHeld.get(k)) !== JSON.stringify(prev)) return false;
+        doorsHeld.set(k, next);
+        return true;
+      },
+    };
+    const claimed: string[] = [];
+    const OWNER = { tenant_id: TENANT, subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], time_zone: "UTC" };
+    const fetchFn = (async (url: string, init?: RequestInit) => {
+      const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
+      if (token === "ana" && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { [AGENT]: { use: true, oversee: false, manage: true } } }));
+      return token === "ana" ? new Response(JSON.stringify(OWNER)) : new Response("{}", { status: 401 });
+    }) as typeof fetch;
+    const deps = (connect = true) => ({
+      agents: f.fakeAgents(() => NOW).api, keys: f.memoryKeys(), accounts: f.memoryAccounts(), tafs, names: f.memoryNames(), slots: f.memorySlots(),
+      claims: f.memoryClaims(), removals: f.memoryRemovals(), archived: f.memoryArchived(),
+      push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+      apns: { send: async () => "sent" as const }, forward: async () => undefined, fetch: fetchFn, coach: store, now: () => NOW,
+      publicURL: "https://tafs.test", kiffBase: ISSUER, permitKeys: keys, controlTransport: async () => "transport",
+      doors: { store: doorStore, secrets: { get: async () => undefined, put: async () => undefined, remove: async () => undefined }, config: async () => ({ publicURL: "https://tafs.test", secretsPrefix: "p/" }) },
+      phone: { available: async () => [NUMBER] },
+      ...(connect ? { phoneConnect: { claim: async (n: string) => { claimed.push(n); }, release: async () => undefined } } : {}),
+    });
+    const post = (body: unknown, token: string | null, connect = true) => handle({
+      rawPath: "/v1/phone/mcp", body: JSON.stringify(body), requestContext: { http: { method: "POST" } },
+      headers: { host: "tafs.test", [CONTROL_TRANSPORT_HEADER]: "transport", ...(token ? { "kiff-permit": token } : {}) },
+    } as never, deps(connect) as never);
+    const get = (path: string, query = "") => handle({ rawPath: path, rawQueryString: query, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } } as never, deps() as never);
+    return { post, get, claimed };
+  }
+
+  it("claims the number the search offered and makes it the taf's door", async () => {
+    const r = await route();
+    expect((await r.get("/v1/tafs/taf_desk/phone/available", "country=CO&type=local")).statusCode).toBe(200);
+    const args = claimArgs();
+    const aud = "https://tafs.test/v1/phone/mcp";
+    const res = await r.post({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "phone_number_claim", arguments: args } }, permit("phone_number_claim", args, { aud }));
+    expect(JSON.parse(res.body).result.isError).toBe(false);
+    expect(r.claimed).toEqual([NUMBER]);
+    const doors = JSON.parse((await r.get("/v1/tafs/taf_desk/doors")).body);
+    expect(doors.doors.map((d: { kind: string; address: string }) => `${d.kind} ${d.address}`)).toContain(`phone ${NUMBER}`);
+  });
+
+  it("isn't there until the deployment can claim through Connect", async () => {
+    const r = await route();
+    const res = await r.post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, null, false);
+    expect(res.statusCode).toBe(404);
+  });
+});
