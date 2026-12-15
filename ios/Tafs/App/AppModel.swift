@@ -6341,6 +6341,7 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.questions = thread.questions
             chatStates[tafID]?.runFailed = thread.failed
             chatStates[tafID]?.results = thread.results
+            chatStates[tafID]?.handling = thread.handling
             chatStates[tafID]?.voiceAvailable = thread.voiceAvailable
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
             // run at work, or one that answered since, is past it.
@@ -6695,6 +6696,8 @@ final class AppModel: ObservableObject {
         var questionTaken: Set<String> = []
         /// What runs no person's chat started found, one card per run, as the thread has them (`results`).
         var results: [TafsCloud.RunResult] = []
+        /// The taf's running list, as the thread serves it (`handling`, `more`): nil draws nothing.
+        var handling: TafsCloud.Handling?
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
         /// the chat's last line. A later read with none clears it.
         var runFailed: TafsCloud.RunFailed?

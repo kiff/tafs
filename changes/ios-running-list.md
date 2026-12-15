@@ -1,0 +1,1 @@
+- **A taf's chat on iPhone and iPad shows what it's handling** (iPhone and iPad): when tafs cloud serves the running list, one block above the chat names each open case by its door and each paused run as a scheduled run, with tafs cloud's own state words, its time, and how many more; a list that can't be read draws nothing, never a failed chat ([docs/chat.md](../docs/chat.md)).

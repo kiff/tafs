@@ -1393,6 +1393,8 @@ final class TafsCloud {
         /// Whether Talk can be drawn on this taf's chat, as tafs cloud says (`voice.available`, docs/voice.md): false for a
         /// taf a call can't start on (voice off, Coach, no agent, not shared to use). Nil from a tafs cloud from before it.
         var voiceAvailable: Bool? = nil
+        /// The taf's running list (`handling`, `more`), only while its block's switch is on: nil draws nothing.
+        var handling: Handling? = nil
     }
 
     /// A run that ended without an answer, in tafs cloud's words (never the agent's).
@@ -1584,6 +1586,13 @@ final class TafsCloud {
             var failed: RunFailed.Lenient? = nil
             var results: [JSONValue]? = nil
             var voice: LenientVoice? = nil
+            /// The running list, its own block: one that can't be read is none, never a failed chat.
+            var handling: LenientHandling? = nil
+            var more: Handling.Count? = nil
+        }
+        struct LenientHandling: Decodable {
+            let served: Handling.Served?
+            init(from decoder: Decoder) throws { served = try? Handling.Served(from: decoder) }
         }
         /// `voice`: `{available: true}` or `{available: false, why}`. One sent but unreadable draws no Talk, as on Android;
         /// none sent (a tafs cloud from before it) leaves it to the account's answer.
@@ -1599,7 +1608,8 @@ final class TafsCloud {
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
                       loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
                       failed: r.failed?.failed,
-                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available)
+                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available,
+                      handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) })
     }
 
     /// What tafs cloud did with a message written to the run at work.

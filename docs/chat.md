@@ -1198,6 +1198,12 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **How the apps draw it:** the Mac and the iPhone/iPad draw it as one block above the chat, only when it's served and not
+  empty: `chat.handling.title`, each row's served `line` with what names it in the account's own words only (a case's
+  `door` as `chat.handling.case_from`; a run as `chat.handling.run`, since a schedule has no name that is words in every
+  language), its time, and `chat.handling.more`. A row without an id, a known kind or its line is left out, and a list
+  that can't be read is none. On the Mac a case's row opens its record, read only; on the iPhone/iPad a row opens nothing
+  yet. (iPhone/iPad: `TafsCloud.Handling`, `HandlingBlock`.)
 
 ## State lines
 
