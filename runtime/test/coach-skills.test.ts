@@ -199,7 +199,9 @@ describe("Coach's skills, as files", () => {
       // draft-the-card: 4320 from @91, for a changed Card keeping every opening it has, a money lookup's money too (the
       // Refunds desk's version 4 took the lookups' money off, 15 Dec). 4305 from @90, for the line that drafts no paying Card when no way is ticked (KIFF refuses a
       // Card with no way at its first purchase); the ways' own words were cut to make room for most of it.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4350, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
+      // draft-the-card at 4,365 (@93), 15 Dec: a pay's ways are asked where its limits are first asked (try 4 after the
+      // Upgrade asked the limits from the rules step and never reached "Ways first"): 11 tokens more.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4365, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -415,7 +417,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("first draft every tool of it that changes data or moves money to ask the owner each time");
     expect(body).toContain("The owner may open any of its writes as any other app's; money still asks each call.");
-    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below).");
+    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below);");
     expect(body).not.toContain("Never ask how many a day for those writes");
   });
 

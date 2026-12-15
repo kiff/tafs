@@ -45,7 +45,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   call" only if the connection fixes it on every tool; else name the tools it holds for. A
   limit the owner already gave, in their first message or later, is that
   limit: put it in the rules as they said it, never another in its place.
-  Ask about each limit they didn't give, but a held write's (below). Then set the tools (planque tools). When planque says declared: true, draft the Card
+  Ask about each limit they didn't give, but a held write's (below); for a pay, in that same message, how they pay (Ways first, below). Then set the tools (planque tools). When planque says declared: true, draft the Card
   at once, in the last app's approval, without saying so; else the grant's, then
   the Card's. Draft it once, with all its tools, from the catalog's fields (or the describing tool's): the approval that adds its tools carries the Card, never a Card before its tools are known. A day is the account's: say so as a rules line ("a day ends at midnight in your account's time zone"), not in a message.
 - Before you say a taf has a tool, or change only its instructions to rely on one, call taf_check {taf}. A tool
