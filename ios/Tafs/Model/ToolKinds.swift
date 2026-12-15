@@ -128,9 +128,8 @@ enum ToolKinds {
     static func groups(_ rows: [ToolKindRow]) -> [(kind: ToolKind, rows: [ToolKindRow])] {
         ToolKind.allCases.flatMap { kind -> [(kind: ToolKind, rows: [ToolKindRow])] in
             ToolKindRow.Gate.allCases.flatMap { gate -> [(kind: ToolKind, rows: [ToolKindRow])] in
-                // A pick on this approval isn't signed yet, so it stays under its class. A read KIFF marks the person's
-                // (`markedRead`) is signed a read: it goes under Reads, whose rule there is KIFF's limits line, as on Android.
-                let these = rows.filter { ($0.picked ? $0.toolClass : $0.kind) == kind && $0.gate == gate }
+                // A read the person said, picked here or marked by KIFF, stays under its class, never under Reads.
+                let these = rows.filter { ($0.picked || $0.markedRead ? $0.toolClass : $0.kind) == kind && $0.gate == gate }
                 var order: [String] = []
                 var byRule: [String: [ToolKindRow]] = [:]
                 for row in these {
