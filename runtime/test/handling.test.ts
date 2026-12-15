@@ -236,4 +236,16 @@ describe("handlingPage (the running list's full page)", () => {
     expect(second.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["need_you", ["n02", "n01", "n00"]], ["today", ["w4", "w3", "w2", "w1", "w0"]]]);
     expect(second.next).toBeUndefined();
   });
+
+  it("names the hold of a run waiting on the person, so Needs you opens at that hold's card", () => {
+    const held = { ...run("r-held", "PAUSED", 1), requirements: [
+      { call_id: "c1", tool: "t", input: {}, operation: "", expires: "2026-12-17T13:00:00Z", exception: "ex-done", answered: "2026-12-17T08:00:00Z" },
+      { call_id: "c2", tool: "t", input: {}, operation: "", expires: "2026-12-17T13:00:00Z", exception: "ex-open" },
+    ] };
+    const card = { ...run("r-card", "PAUSED", 2), requirements: [{ call_id: "c3", tool: "t", input: {}, operation: "", expires: "2026-12-17T13:00:00Z", kind: "card" }] };
+    const items = page({ cases: [], runs: [held, card] as never, caseRuns: new Set() }).groups.flatMap((g) => g.items);
+    expect(items.find((i) => i.item === "r-held")).toMatchObject({ open: { screen: "needs_you", taf: "taf_1", run: "r-held", hold: "ex-open" } });
+    // A card's answer is in the chat, not a hold: Needs you opens at the top.
+    expect(items.find((i) => i.item === "r-card")?.open).toEqual({ screen: "needs_you", taf: "taf_1", run: "r-card" });
+  });
 });
