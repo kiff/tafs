@@ -141,6 +141,7 @@ export const ar: Partial<Words> = {
   cr_not_counted_none: "غير محتسب: لا شيء",
   push_held_title: "taf يحتاجك",
   push_held_body: (action) => `${action} بانتظار ردّك. لا يُرسل أي شيء حتى توافق.`,
+  push_ask_body: "يطلب جهاز الكمبيوتر موافقتك. افتح tafs لترى الطلب.",
   push_a_call: "استدعاء",
   push_signed_out: (who, taf) => `سجّل ${who} خروج ${taf} · سجّل الدخول مرة أخرى`,
   push_a_provider: "مزوّد",

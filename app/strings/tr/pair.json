@@ -1,6 +1,7 @@
 {
   "pair.added": "Bu {device} eklendi.",
   "pair.added_passkey": "Bu {device} onayları kendisi imzalayamaz. Telefonunuzdan veya bir geçiş anahtarıyla onaylayın.",
+  "pair.already_connected": "Bu bilgisayar zaten hesabınıza bağlı.",
   "pair.check_code_lead": "Telefonunuz, {device} cihazınızın şu kodu gösterip göstermediğini soruyor:",
   "pair.code_expired": "Bu kodun süresi doldu.",
   "pair.device_name": "tafs, bu {device} üzerinde",

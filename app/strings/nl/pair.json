@@ -1,6 +1,7 @@
 {
   "pair.added": "Deze {device} is toegevoegd.",
   "pair.added_passkey": "Deze {device} kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon, of met een toegangssleutel.",
+  "pair.already_connected": "Deze computer is al met je account verbonden.",
   "pair.check_code_lead": "Je telefoon vraagt of je {device} deze code toont:",
   "pair.code_expired": "Deze code is verlopen.",
   "pair.device_name": "tafs op deze {device}",

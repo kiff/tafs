@@ -83,7 +83,13 @@
     <string name="approval_approving_asks_none_set_up">Odobritev zahteva %1$s, na tej napravi (%2$s) pa še nič od tega ni nastavljeno. Nastavite to v %3$s in se vrnite.</string>
     <string name="approval_approving_needs_none_set_up">Odobritev potrebuje %1$s, a nič od tega ni nastavljeno. Nastavite to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobritev potrebuje geslo in %1$s. Nastavite geslo v %2$s, nato dodajte %3$s.</string>
+    <string name="approval_ask_again">Prosite znova</string>
+    <string name="approval_ask_approved_on">Odobreno v napravi %1$s.</string>
     <string name="approval_ask_cant_approve_here">Te zahteve tukaj ni mogoče odobriti. Lahko jo zavrnete.</string>
+    <string name="approval_ask_declined_on">Zavrnjeno v napravi %1$s. Nič ni bilo poslano.</string>
+    <string name="approval_ask_no_answer">Naprava %1$s ni odgovorila. Nič ni bilo poslano.</string>
+    <string name="approval_ask_paused">Ta računalnik zaenkrat ne more prositi naprave %1$s. V telefonu odprite Naprave in temu računalniku znova dovolite prositi.</string>
+    <string name="approval_ask_wait_left">Potrdite z obrazom ali prstnim odtisom. Še %1$s.</string>
     <string name="approval_asked_from_device">Zahtevo pošilja naprava %1$s.</string>
     <string name="approval_biometry_face">odklepanje z obrazom</string>
     <string name="approval_biometry_fingerprint">vaš prstni odtis</string>
@@ -2223,6 +2229,7 @@
     <string name="overview_nothing_yet">Še nič</string>
     <string name="pair_added">Ta %1$s je dodan.</string>
     <string name="pair_added_passkey">Ta %1$s ne more sam podpisovati odobritev. Odobrite v telefonu ali s ključem za dostop.</string>
+    <string name="pair_already_connected">Ta računalnik je že povezan z vašim računom.</string>
     <string name="pair_check_code_lead">Telefon vas bo vprašal, ali vaš %1$s prikazuje to kodo:</string>
     <string name="pair_code_expired">Ta koda je potekla.</string>
     <string name="pair_device_name">tafs na tej napravi (%1$s)</string>

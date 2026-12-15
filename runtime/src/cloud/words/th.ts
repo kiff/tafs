@@ -601,6 +601,7 @@ export const th: Words = {
   from_pay: "หลังการซื้อ",
   push_held_title: "taf ต้องการคุณ",
   push_held_body: (action: string) => `${action} รอคำตอบของคุณ จะไม่มีการส่งอะไรจนกว่าคุณจะอนุมัติ`,
+  push_ask_body: "คอมพิวเตอร์ของคุณขอการอนุมัติจากคุณ เปิด tafs เพื่อดูรายละเอียด",
   push_a_call: "การเรียก",
   push_signed_out: (who: string, taf: string) => `${who} ให้ ${taf} ออกจากระบบ · เข้าสู่ระบบอีกครั้ง`,
   push_a_provider: "ผู้ให้บริการ",

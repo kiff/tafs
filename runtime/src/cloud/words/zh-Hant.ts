@@ -601,6 +601,7 @@ export const zhHant: Words = {
   from_pay: "購買之後",
   push_held_title: "有個 taf 需要您",
   push_held_body: (action: string) => `${action} 在等您回覆。在您核准之前不會傳送任何內容。`,
+  push_ask_body: "您的電腦正在請求您的核准。開啟 tafs 查看內容。",
   push_a_call: "一次呼叫",
   push_signed_out: (who: string, taf: string) => `${who} 已將 ${taf} 登出 · 請重新登入`,
   push_a_provider: "一個提供者",

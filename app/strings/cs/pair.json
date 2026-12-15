@@ -1,6 +1,7 @@
 {
   "pair.added": "Tento {device} je přidaný.",
   "pair.added_passkey": "Tento {device} nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.",
+  "pair.already_connected": "Tento počítač je už k vašemu účtu připojený.",
   "pair.check_code_lead": "Telefon se zeptá, jestli váš {device} ukazuje tento kód:",
   "pair.code_expired": "Platnost tohoto kódu vypršela.",
   "pair.device_name": "tafs na tomto zařízení ({device})",
