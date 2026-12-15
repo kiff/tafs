@@ -69,6 +69,25 @@ final class AsksTests: XCTestCase {
         XCTAssertNil(Asks.bodyFields(Ask(id: "a", body: "[1]")), "a body that isn't an object has no fields")
     }
 
+    /// A switch or going live is drawn only when every body field is one the phone knows, asking for nothing: a field tafs
+    /// cloud adds later is never signed unseen, even as false.
+    func testAVersionsBodyMayCarryOnlyItsKnownFieldsAskingForNothing() {
+        func ask(_ body: String) -> Ask { Ask(id: "a", body: body) }
+        XCTAssertTrue(Asks.asksOnlyTheAct(ask(""), known: ["check"]), "an empty body asks for nothing")
+        XCTAssertTrue(Asks.asksOnlyTheAct(ask(#"{"stop_blocking":false,"redraft":null}"#), known: ["stop_blocking", "redraft"]))
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"stop_blocking":true}"#), known: ["stop_blocking", "redraft"]), "asks for more")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"keep_cards":false}"#), known: ["stop_blocking", "redraft"]), "a key it doesn't know")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"check":false,"stop_blocking":false}"#), known: ["check"]), "a switch's key on live")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask("[]"), known: ["check"]), "not an object")
+    }
+
+    /// The computer's name is the only text from it: drawn with no direction mark, and a control character as a space.
+    func testTheComputersNameIsDrawnWithoutDirectionMarks() {
+        XCTAssertEqual(Ask(id: "a", computer: "dev_1", computerName: "Studio\u{202E} Mac").from, "Studio Mac")
+        XCTAssertEqual(Ask(id: "a", computer: "dev_1", computerName: "Studio\u{0007}Mac").from, "Studio Mac")
+        XCTAssertEqual(Ask(id: "a", computer: "dev\u{200F}_1", computerName: "\u{202E}").from, "dev_1", "no name left: KIFF's id, cleaned too")
+    }
+
     func testTheListIsReadOneAskAtATimeAndOnlyTheComputersNameIsDrawn() throws {
         let json = #"{"asks":[{"id":"a1","computer":"dev_1","computer_name":"Studio Mac","method":"POST"},{"status":"open"},{"id":"a2","computer":"dev_2","computer_name":7}]}"#
         let list = try JSONDecoder().decode(Ask.List.self, from: Data(json.utf8))

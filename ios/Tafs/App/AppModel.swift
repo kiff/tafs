@@ -3632,8 +3632,11 @@ final class AppModel: ObservableObject {
                 return .draft(draft)
             // A switch's `stop_blocking` or `redraft`, and going live's `check`, aren't drawn: a body that asks for any of
             // them, or for anything else, gets no frame.
-            case .switchTo(let taf, let n), .live(let taf, let n):
-                guard Asks.bodyFields(ask)?.values.allSatisfy({ Asks.asksNothing($0) }) == true else { return nil }
+            case .switchTo(let taf, let n):
+                guard Asks.asksOnlyTheAct(ask, known: ["stop_blocking", "redraft"]) else { return nil }
+                return try await askVersionFrame(taf: taf, n: n)
+            case .live(let taf, let n):
+                guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
                 return try await askVersionFrame(taf: taf, n: n)
             case .newCard, .extraRoom, .goBack, .trialInstall:
                 return nil

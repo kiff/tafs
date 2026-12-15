@@ -38,9 +38,10 @@ struct Ask: Decodable, Equatable, Identifiable {
     }
 
     /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
+    /// Through `KIFFMapping.visible`, as every other served name: no direction mark or control character drawn.
     var from: String {
-        let name = computerName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? computer : name
+        let name = KIFFMapping.visible(computerName).trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? KIFFMapping.visible(computer).trimmingCharacters(in: .whitespacesAndNewlines) : name
     }
 
     /// KIFF's list of the asks waiting on this phone, each read on its own: one that doesn't read is left out, never the list.
@@ -151,6 +152,14 @@ enum Asks {
     static func bodyFields(_ ask: Ask) -> [String: Any]? {
         if ask.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
         return (try? JSONSerialization.jsonObject(with: Data(ask.body.utf8))) as? [String: Any]
+    }
+
+    /// The body fields a version's switch or live may carry, each only asking for nothing: a switch's `stop_blocking` and
+    /// `redraft`, going live's `check`. A body with any other key isn't drawn, whatever its value, so a field tafs cloud adds
+    /// later is never signed unseen.
+    static func asksOnlyTheAct(_ ask: Ask, known: Set<String>) -> Bool {
+        guard let fields = bodyFields(ask) else { return false }
+        return fields.allSatisfy { known.contains($0.key) && asksNothing($0.value) }
     }
 
     /// A field that asks for nothing: absent, null or false (never a string "false").
