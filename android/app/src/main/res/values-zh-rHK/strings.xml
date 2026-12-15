@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">核准需要%1$s，而這部%2$s尚未設定。請在%3$s中設定，然後再回來。</string>
     <string name="approval_approving_needs_none_set_up">核准需要%1$s，但尚未設定。請在%2$s中設定。</string>
     <string name="approval_approving_needs_passcode_set_passcode">核准需要密碼和%1$s。請在%2$s中設定密碼，然後新增%3$s。</string>
+    <string name="approval_ask_again">再次請求</string>
+    <string name="approval_ask_approved_on">已在 %1$s 上核准。</string>
     <string name="approval_ask_cant_approve_here">無法在這裡核准此請求，但可以拒絕。</string>
+    <string name="approval_ask_declined_on">已在 %1$s 上拒絕。未傳送任何內容。</string>
+    <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
+    <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
+    <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
     <string name="approval_biometry_fingerprint">您的指紋</string>
@@ -2008,6 +2014,7 @@
     <string name="overview_nothing_yet">目前沒有內容</string>
     <string name="pair_added">這部%1$s已新增。</string>
     <string name="pair_added_passkey">這部%1$s無法自行簽署核准。請在您的手機上核准，或使用密碼金鑰。</string>
+    <string name="pair_already_connected">這部電腦已連結到您的帳號。</string>
     <string name="pair_check_code_lead">您的手機詢問，您的%1$s是否顯示此代碼：</string>
     <string name="pair_code_expired">此代碼已過期。</string>
     <string name="pair_device_name">這部%1$s上的 tafs</string>

@@ -1,6 +1,7 @@
 {
   "pair.added": "Ta {device} je dodan.",
   "pair.added_passkey": "Ta {device} ne more sam podpisovati odobritev. Odobrite v telefonu ali s ključem za dostop.",
+  "pair.already_connected": "Ta računalnik je že povezan z vašim računom.",
   "pair.check_code_lead": "Telefon vas bo vprašal, ali vaš {device} prikazuje to kodo:",
   "pair.code_expired": "Ta koda je potekla.",
   "pair.device_name": "tafs na tej napravi ({device})",

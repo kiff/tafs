@@ -82,7 +82,13 @@
     <string name="approval_approving_asks_none_set_up">Odobravanje traži sljedeće: %1$s, a na ovom uređaju (%2$s) ništa od toga još nije postavljeno. Postavite to u: %3$s, pa se vratite.</string>
     <string name="approval_approving_needs_none_set_up">Odobravanje traži sljedeće: %1$s, a ništa od toga nije postavljeno. Postavite to u: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru i sljedeće: %1$s. Postavite šifru u: %2$s, a zatim dodajte: %3$s.</string>
+    <string name="approval_ask_again">Zatražite ponovno</string>
+    <string name="approval_ask_approved_on">Odobreno na uređaju %1$s.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtjev ovdje nije moguće odobriti. Možete ga odbiti.</string>
+    <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslano.</string>
+    <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije poslano.</string>
+    <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s. Na telefonu otvorite Uređaje i dopustite ovom računalu da ponovno traži.</string>
+    <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
     <string name="approval_biometry_fingerprint">vaš otisak prsta</string>
@@ -2152,6 +2158,7 @@
     <string name="overview_nothing_yet">Još ništa</string>
     <string name="pair_added">Ovaj %1$s je dodan.</string>
     <string name="pair_added_passkey">Ovaj %1$s ne može sam potpisivati odobrenja. Odobravajte na telefonu ili pristupnim ključem.</string>
+    <string name="pair_already_connected">Ovo je računalo već povezano s vašim računom.</string>
     <string name="pair_check_code_lead">Vaš telefon pita prikazuje li vaš %1$s ovaj kôd:</string>
     <string name="pair_code_expired">Ovaj je kôd istekao.</string>
     <string name="pair_device_name">tafs (ovaj %1$s)</string>

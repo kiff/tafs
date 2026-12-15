@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, तपाईंका taf र तपाईं भएको पेज" },
   "settings_title": { "message": "सेटिङ" },
   "setup_taf": { "message": "यो साइटका लागि नयाँ taf सेट अप गर्नुहोस्" },
+  "steer_held": { "message": "सकिएपछि मात्र तपाईंको अर्को सन्देशका रूपमा जान्छ" },
+  "steer_reads_next": { "message": "$TAF$ ले यो आफ्नो अर्को चरणमा पढ्छ", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "पछाडि गयो" },
   "step_act_check": { "message": "एउटा बाकस चिन्ह लगाइयो" },
   "step_act_click": { "message": "क्लिक गरियो" },

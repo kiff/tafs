@@ -6341,6 +6341,8 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.questions = thread.questions
             chatStates[tafID]?.runFailed = thread.failed
             chatStates[tafID]?.results = thread.results
+            chatStates[tafID]?.handling = thread.handling
+            chatStates[tafID]?.runEnded = thread.ended
             chatStates[tafID]?.voiceAvailable = thread.voiceAvailable
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
             // run at work, or one that answered since, is past it.
@@ -6695,6 +6697,10 @@ final class AppModel: ObservableObject {
         var questionTaken: Set<String> = []
         /// What runs no person's chat started found, one card per run, as the thread has them (`results`).
         var results: [TafsCloud.RunResult] = []
+        /// The taf's running list, as the thread serves it (`handling`, `more`): nil draws nothing.
+        var handling: TafsCloud.Handling?
+        /// How the latest run ended with no answer, as the thread says (`ended`): tafs cloud's words, the chat's last line.
+        var runEnded: TafsCloud.RunEnded?
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
         /// the chat's last line. A later read with none clears it.
         var runFailed: TafsCloud.RunFailed?
@@ -7290,6 +7296,7 @@ final class AppModel: ObservableObject {
         timeline = timeline.filter { seen.insert($0.id).inserted }
         var shown = Self.withheldUntilWords(Self.heldAfterItsWords(timeline), now: clock())
         if let failed = runFailedLine(state, tafID: tafID, after: shown) { shown.append(failed) }
+        else if let ended = runEndedLine(state, tafID: tafID, after: shown) { shown.append(ended) }
         return shown
     }
 
@@ -7306,6 +7313,17 @@ final class AppModel: ObservableObject {
         if case .failed? = state.ended, state.endedRun == nil || state.endedRun == failed.run { return nil }
         return .message(TafsCloud.ChatMessage(at: last.addingTimeInterval(0.001), from: .taf, text: failed.words,
                                               session: "failed|" + failed.run))
+    }
+
+    /// A run that finished with no answer while a call wasn't sent or its outcome isn't known: tafs cloud's words (the
+    /// thread's `ended`), as the taf's last line (docs/chat.md). Not while the thread serves `failed`, the taf is at work, an
+    /// answer streams or a message is being sent, and never in a chat with nothing in it.
+    private func runEndedLine(_ state: ChatState, tafID: UUID, after shown: [ChatItem]) -> ChatItem? {
+        guard let ended = state.runEnded, state.runFailed == nil, state.working == nil, state.live == nil,
+              !chatSending.contains(tafID),
+              let last = (chats[tafID] ?? []).map(\.at).max() ?? shown.map(\.at).max() else { return nil }
+        return .message(TafsCloud.ChatMessage(at: last.addingTimeInterval(0.001), from: .taf, text: ended.words,
+                                              session: "ended|" + ended.run))
     }
 
     /// How long a held call's card waits in the chat for the taf's words that explain it (the

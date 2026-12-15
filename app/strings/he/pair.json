@@ -1,6 +1,7 @@
 {
   "pair.added": "ההתקן הזה ({device}) נוסף.",
   "pair.added_passkey": "ההתקן הזה ({device}) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון, או עם מפתח גישה.",
+  "pair.already_connected": "המחשב הזה כבר מחובר לחשבון שלך.",
   "pair.check_code_lead": "הטלפון שלך שואל אם ההתקן שלך ({device}) מציג את הקוד הזה:",
   "pair.code_expired": "תוקף הקוד הזה פג.",
   "pair.device_name": "tafs בהתקן הזה ({device})",

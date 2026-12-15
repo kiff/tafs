@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">การอนุมัติต้องใช้ %1$s และ%2$sเครื่องนี้ยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน %3$s แล้วกลับมา</string>
     <string name="approval_approving_needs_none_set_up">การอนุมัติต้องใช้ %1$s และยังไม่ได้ตั้งค่าไว้ ตั้งค่าใน %2$s</string>
     <string name="approval_approving_needs_passcode_set_passcode">การอนุมัติต้องมีรหัสผ่านและ %1$s ตั้งรหัสผ่านใน %2$s แล้วเพิ่ม %3$s</string>
+    <string name="approval_ask_again">ขออีกครั้ง</string>
+    <string name="approval_ask_approved_on">อนุมัติบน %1$s แล้ว</string>
     <string name="approval_ask_cant_approve_here">ไม่สามารถอนุมัติคำขอนี้ที่นี่ได้ แต่ปฏิเสธได้</string>
+    <string name="approval_ask_declined_on">ปฏิเสธบน %1$s แล้ว ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
+    <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
     <string name="approval_biometry_fingerprint">ลายนิ้วมือของคุณ</string>
@@ -2008,6 +2014,7 @@
     <string name="overview_nothing_yet">ยังไม่มีอะไร</string>
     <string name="pair_added">เพิ่ม%1$sเครื่องนี้แล้ว</string>
     <string name="pair_added_passkey">%1$sเครื่องนี้ลงนามการอนุมัติเองไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ หรือด้วยพาสคีย์</string>
+    <string name="pair_already_connected">คอมพิวเตอร์เครื่องนี้เชื่อมต่อกับบัญชีของคุณอยู่แล้ว</string>
     <string name="pair_check_code_lead">โทรศัพท์ของคุณถามว่า%1$sของคุณแสดงรหัสนี้หรือไม่:</string>
     <string name="pair_code_expired">รหัสนี้หมดอายุแล้ว</string>
     <string name="pair_device_name">tafs บน%1$sเครื่องนี้</string>

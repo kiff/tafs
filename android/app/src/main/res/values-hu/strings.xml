@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">A jóváhagyáshoz ez kell: %1$s, de ezen az eszközön (%2$s) még egyik sincs beállítva. Állítsd be itt: %3$s, majd gyere vissza.</string>
     <string name="approval_approving_needs_none_set_up">A jóváhagyáshoz ez kell: %1$s, de egyik sincs beállítva. Állítsd be itt: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
+    <string name="approval_ask_again">Kérd újra</string>
+    <string name="approval_ask_approved_on">Jóváhagyva ezen: %1$s.</string>
     <string name="approval_ask_cant_approve_here">Ez a kérés itt nem hagyható jóvá. Elutasíthatod.</string>
+    <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
+    <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
     <string name="approval_biometry_fingerprint">ujjlenyomatod</string>
@@ -2080,6 +2086,7 @@
     <string name="overview_nothing_yet">Még semmi</string>
     <string name="pair_added">Ez az eszköz (%1$s) hozzáadva.</string>
     <string name="pair_added_passkey">Ez az eszköz (%1$s) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon vagy jelkulccsal.</string>
+    <string name="pair_already_connected">Ez a számítógép már csatlakozik a fiókodhoz.</string>
     <string name="pair_check_code_lead">A telefonod megkérdezi, hogy az eszközöd (%1$s) ezt a kódot mutatja-e:</string>
     <string name="pair_code_expired">Ez a kód lejárt.</string>
     <string name="pair_device_name">tafs ezen az eszközön (%1$s)</string>

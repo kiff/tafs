@@ -1,6 +1,7 @@
 {
   "pair.added": "Šis {device} ir pievienots.",
   "pair.added_passkey": "Šis {device} pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī vai ar piekļuves atslēgu.",
+  "pair.already_connected": "Šis dators jau ir savienots ar tavu kontu.",
   "pair.check_code_lead": "Tavs tālrunis jautā, vai tavs {device} rāda šo kodu:",
   "pair.code_expired": "Šī koda derīgums beidzās.",
   "pair.device_name": "tafs šajā ierīcē ({device})",

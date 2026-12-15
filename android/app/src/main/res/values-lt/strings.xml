@@ -83,7 +83,13 @@
     <string name="approval_approving_asks_none_set_up">Tvirtinant reikia šio būdo: %1$s, bet šiame įrenginyje (%2$s) jis dar nenustatytas. Nustatykite jį (%3$s), tada grįžkite.</string>
     <string name="approval_approving_needs_none_set_up">Tvirtinant reikia šio būdo: %1$s, bet jis nenustatytas. Nustatykite jį (%2$s).</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tvirtinant reikia prieigos kodo ir šio būdo: %1$s. Nustatykite prieigos kodą (%2$s), tada pridėkite: %3$s.</string>
+    <string name="approval_ask_again">Prašyti dar kartą</string>
+    <string name="approval_ask_approved_on">Patvirtinta įrenginyje %1$s.</string>
     <string name="approval_ask_cant_approve_here">Šio prašymo čia patvirtinti negalima. Galite jo atsisakyti.</string>
+    <string name="approval_ask_declined_on">Atmesta įrenginyje %1$s. Niekas neišsiųsta.</string>
+    <string name="approval_ask_no_answer">Įrenginys %1$s neatsakė. Niekas neišsiųsta.</string>
+    <string name="approval_ask_paused">Šis kompiuteris kol kas negali prašyti įrenginio %1$s. Telefone atidarykite Įrenginiai ir leiskite šiam kompiuteriui vėl prašyti.</string>
+    <string name="approval_ask_wait_left">Patvirtinkite veidu arba piršto atspaudu. Liko %1$s.</string>
     <string name="approval_asked_from_device">Prašymą atsiuntė įrenginys %1$s.</string>
     <string name="approval_biometry_face">atrakinimas veidu</string>
     <string name="approval_biometry_fingerprint">jūsų piršto atspaudas</string>
@@ -2224,6 +2230,7 @@
     <string name="overview_nothing_yet">Kol kas nieko</string>
     <string name="pair_added">Šis įrenginys (%1$s) pridėtas.</string>
     <string name="pair_added_passkey">Šis įrenginys (%1$s) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone arba prieigos raktu.</string>
+    <string name="pair_already_connected">Šis kompiuteris jau prijungtas prie jūsų paskyros.</string>
     <string name="pair_check_code_lead">Telefonas paklaus, ar jūsų įrenginys (%1$s) rodo šį kodą:</string>
     <string name="pair_code_expired">Šis kodas nebegalioja.</string>
     <string name="pair_device_name">tafs šiame įrenginyje (%1$s)</string>

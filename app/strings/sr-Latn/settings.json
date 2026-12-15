@@ -59,7 +59,7 @@
   "settings.devices.pair_only_now_phone": "Dodajte samo telefon ili tablet koji upravo držite.",
   "settings.devices.pair_prompt": "Uparite uređaj {device}: može odobravati radnje",
   "settings.devices.pair_scanner_failed": "Skener nije bilo moguće otvoriti. {why}",
-  "settings.devices.pair_software_key": "Ovo računar odobrava samo preko vašeg telefona ili pristupnog ključa.",
+  "settings.devices.pair_software_key": "Ovaj računar odobrava samo preko vašeg telefona ili pristupnog ključa.",
   "settings.devices.pair_used": "Taj je kôd već upotrebljen. Prikažite novi na računaru.",
   "settings.devices.pair_yes": "Da, uparite ga",
   "settings.devices.passkey_add": "Dodajte pristupni ključ na ovaj telefon",

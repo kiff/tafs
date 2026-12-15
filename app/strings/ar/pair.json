@@ -1,6 +1,7 @@
 {
   "pair.added": "تمت إضافة هذا الجهاز ({device}).",
   "pair.added_passkey": "لا يستطيع هذا الجهاز ({device}) توقيع الموافقات بنفسه. وافق من هاتفك أو بمفتاح مرور.",
+  "pair.already_connected": "هذا الكمبيوتر مرتبط بحسابك بالفعل.",
   "pair.check_code_lead": "يسأل هاتفك هل يعرض جهازك ({device}) هذا الرمز:",
   "pair.code_expired": "انتهت صلاحية هذا الرمز.",
   "pair.device_name": "tafs على هذا الجهاز ({device})",

@@ -82,7 +82,13 @@
     <string name="approval_approving_asks_none_set_up">Aprobarea cere %1$s și niciuna nu este configurată încă pe acest dispozitiv (%2$s). Configurați-o în %3$s, apoi reveniți.</string>
     <string name="approval_approving_needs_none_set_up">Aprobarea are nevoie de %1$s și niciuna nu este configurată. Configurați-o în %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprobarea are nevoie de un cod de acces și de %1$s. Setați un cod de acces în %2$s, apoi adăugați %3$s.</string>
+    <string name="approval_ask_again">Cereți din nou</string>
+    <string name="approval_ask_approved_on">Aprobat pe %1$s.</string>
     <string name="approval_ask_cant_approve_here">Această solicitare nu poate fi aprobată aici. O puteți refuza.</string>
+    <string name="approval_ask_declined_on">Refuzat pe %1$s. Nu s-a trimis nimic.</string>
+    <string name="approval_ask_no_answer">Niciun răspuns de la %1$s. Nu s-a trimis nimic.</string>
+    <string name="approval_ask_paused">Deocamdată, acest computer nu poate cere nimic de la %1$s. Pe telefon, deschideți Dispozitive și permiteți acestui computer să ceară din nou.</string>
+    <string name="approval_ask_wait_left">Confirmați cu fața sau cu amprenta. Au rămas %1$s.</string>
     <string name="approval_asked_from_device">Solicitarea vine de la %1$s.</string>
     <string name="approval_biometry_face">deblocarea facială</string>
     <string name="approval_biometry_fingerprint">amprenta dvs.</string>
@@ -2152,6 +2158,7 @@
     <string name="overview_nothing_yet">Nimic deocamdată</string>
     <string name="pair_added">Acest dispozitiv (%1$s) a fost adăugat.</string>
     <string name="pair_added_passkey">Acest dispozitiv (%1$s) nu poate semna singur aprobările. Aprobați pe telefon sau cu o cheie de acces.</string>
+    <string name="pair_already_connected">Acest computer este deja conectat la contul dvs.</string>
     <string name="pair_check_code_lead">Telefonul vă întreabă dacă dispozitivul dvs. (%1$s) afișează acest cod:</string>
     <string name="pair_code_expired">Acest cod a expirat.</string>
     <string name="pair_device_name">tafs pe acest dispozitiv (%1$s)</string>

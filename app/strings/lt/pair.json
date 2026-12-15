@@ -1,6 +1,7 @@
 {
   "pair.added": "Šis įrenginys ({device}) pridėtas.",
   "pair.added_passkey": "Šis įrenginys ({device}) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone arba prieigos raktu.",
+  "pair.already_connected": "Šis kompiuteris jau prijungtas prie jūsų paskyros.",
   "pair.check_code_lead": "Telefonas paklaus, ar jūsų įrenginys ({device}) rodo šį kodą:",
   "pair.code_expired": "Šis kodas nebegalioja.",
   "pair.device_name": "tafs šiame įrenginyje ({device})",

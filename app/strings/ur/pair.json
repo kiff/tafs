@@ -1,6 +1,7 @@
 {
   "pair.added": "یہ {device} شامل ہو گیا۔",
   "pair.added_passkey": "یہ {device} خود منظوریوں پر دستخط نہیں کر سکتا۔ اپنے فون پر منظور کریں، یا پاس کی کے ساتھ۔",
+  "pair.already_connected": "یہ کمپیوٹر پہلے ہی آپ کے اکاؤنٹ سے جڑا ہے۔",
   "pair.check_code_lead": "آپ کا فون پوچھتا ہے کہ کیا آپ کا {device} یہ کوڈ دکھاتا ہے:",
   "pair.code_expired": "اس کوڈ کی مدت ختم ہو گئی۔",
   "pair.device_name": "اس {device} پر tafs",

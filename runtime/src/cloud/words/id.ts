@@ -601,6 +601,7 @@ export const id: Words = {
   from_pay: "Setelah pembelian",
   push_held_title: "Sebuah taf membutuhkan Anda",
   push_held_body: (action: string) => `${action} menunggu jawaban Anda. Tidak ada yang dikirim sampai Anda menyetujui.`,
+  push_ask_body: "Komputer Anda meminta persetujuan Anda. Buka tafs untuk melihatnya.",
   push_a_call: "Sebuah panggilan",
   push_signed_out: (who: string, taf: string) => `${who} mengeluarkan ${taf} dari akun · masuk lagi`,
   push_a_provider: "Sebuah penyedia",

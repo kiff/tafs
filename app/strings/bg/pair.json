@@ -1,6 +1,7 @@
 {
   "pair.added": "Този {device} е добавен.",
   "pair.added_passkey": "Този {device} не може сам да подписва одобрения. Одобрявайте от телефона си или с ключ за достъп.",
+  "pair.already_connected": "Този компютър вече е свързан с акаунта ви.",
   "pair.check_code_lead": "Телефонът ви пита дали вашият {device} показва този код:",
   "pair.code_expired": "Този код изтече.",
   "pair.device_name": "tafs на този {device}",

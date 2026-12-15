@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Zum Genehmigen wird %1$s abgefragt, und auf diesem %2$s ist noch nichts davon eingerichtet. Richte es unter %3$s ein und komm dann zurück.</string>
     <string name="approval_approving_needs_none_set_up">Zum Genehmigen brauchst du %1$s, und nichts davon ist eingerichtet. Richte es unter %2$s ein.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Zum Genehmigen brauchst du einen Code und %1$s. Lege unter %2$s einen Code fest und füge dann %3$s hinzu.</string>
+    <string name="approval_ask_again">Erneut fragen</string>
+    <string name="approval_ask_approved_on">Genehmigt auf %1$s.</string>
     <string name="approval_ask_cant_approve_here">Diese Anfrage lässt sich hier nicht genehmigen. Du kannst sie ablehnen.</string>
+    <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde gesendet.</string>
+    <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
+    <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen.</string>
+    <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
     <string name="approval_biometry_fingerprint">deinem Fingerabdruck</string>
@@ -2080,6 +2086,7 @@
     <string name="overview_nothing_yet">Noch nichts</string>
     <string name="pair_added">Dieser %1$s ist hinzugefügt.</string>
     <string name="pair_added_passkey">Dieser %1$s kann Genehmigungen nicht selbst signieren. Genehmige auf deinem Handy oder mit einem Passkey.</string>
+    <string name="pair_already_connected">Dieser Computer ist schon mit deinem Konto verbunden.</string>
     <string name="pair_check_code_lead">Dein Handy fragt, ob dein %1$s diesen Code zeigt:</string>
     <string name="pair_code_expired">Dieser Code ist abgelaufen.</string>
     <string name="pair_device_name">tafs auf diesem %1$s</string>

@@ -1,5 +1,6 @@
 {
   "pair.added_passkey": "Este {device} não pode assinar aprovações sozinho. Aprove no celular ou com uma chave de acesso.",
+  "pair.already_connected": "Este computador já está conectado à sua conta.",
   "pair.check_code_lead": "O seu celular pergunta se o seu {device} mostra este código:",
   "pair.from_sign_in": "Já usa o tafs no celular? Adicione este {device} com ele.",
   "pair.keychain_refused": "Este Mac não conseguiu guardar o login no porta-chaves (erro {code}), por isso não foi adicionado. Mostre um código novo e tente outra vez.",
