@@ -3239,6 +3239,11 @@ Account names the KIFF account, its id and who's signed in. A personal account i
 owner's email (`Account.personal`), so it shows the email once, as the account's name, with no
 "Signed in as" and no raw id; a named account shows all three. People & groups starts with the
 count alone for a personal account, else "Acme · 3 people".
+People & groups opens full screen (`PeopleGroupsSheet`, `fillMaxSize`), never a strip at the bottom. Under the count,
+when no group KIFF serves holds everyone (`everyone`), it lists the account's people as KIFF serves them
+(`peopleListed`, each by email), so an account with no group still shows who's on it. KIFF's default group lists
+them itself, so nobody shows twice. Tests: `PeopleTest.theAccountsPeopleAreListedWhenNoGroupHoldsEveryone`,
+`peopleAndGroupsOpensFullHeightAndDrawsTheListedPeople`.
 
 `ThemePreference` and `TafsTheme` apply the saved Light/Dark/System choice.
 **Sheets stay put after a fast fling.** Every sheet opens through `DriveSheet`, which keeps what a list inside it doesn't use
