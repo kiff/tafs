@@ -11524,7 +11524,11 @@ final class AppModel: ObservableObject {
                         if windowAvailable { reopened = try await openWindow(for: s.id, agent: windowAgent) }
                         guard gen == accountGeneration else { return }
                         useWindow(reopened, reconfirm: confirm)
+                        // No new window: the approval key under this Face ID, as on the first try; never the device key alone.
+                        let before = planque.signer
+                        if !reopened && sessionHasApprovalKey { planque.signer = { try signer.signApprovalConfirmed($0) } }
                         made = await makeAskedCall(ask, tenant: tenant, gen: gen)
+                        planque.signer = before
                     }
                     useWindow(false, reconfirm: confirm)
                     came = made

@@ -209,6 +209,27 @@ final class AsksModelTests: XCTestCase {
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path.hasSuffix("/approve-once") == true }, "nothing answered")
     }
 
+    /// A hold still in the phone's list but past its end reaches no Face ID either: the re-read checks the clock too.
+    func testApproveOnceRereadsAnExpiredHoldThatsStillListed() async throws {
+        let model = await kiffModel()
+        let soon = ISO8601DateFormatter().string(from: Date().addingTimeInterval(2))
+        let line = #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"\#(soon)","accounting_version":2}]}"#
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, line)
+        await model.refresh()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        await model.loadAsks()
+        guard case .held? = model.askFrames["a1"] else { return XCTFail("drawn while it was open") }
+        try await Task.sleep(nanoseconds: 3_000_000_000)
+        XCTAssertTrue(model.held.contains { $0.kiffID == "ce_1" }, "still listed")
+        StubProtocol.sent = []
+        let approved = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertFalse(approved)
+        XCTAssertEqual(model.askError, Words.Approval.askCantApproveHere)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path.hasSuffix("/approve-once") == true }, "nothing answered")
+    }
+
     /// Each hold a computer's ask must never draw for Approve once: Decline only.
     func testApproveOnceNeverDrawsAHoldThePhoneDoesntApproveWhole() {
         let now = Date()
