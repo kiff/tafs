@@ -632,13 +632,19 @@ things (`runtime/src/cloud/approval.ts`):
   notice said "a draft invoice for each one", the Card held 10 a day and 1 per order, and it was
   signed). Coach writes them so from `draft-the-card@41`.
   **A line saying one for each item that the rules don't give is refused** (`rules_unbacked`):
-  the reverse. A line of the agreed notice that says 1 for each item, read as `rules_unsaid` reads
-  it ("one invoice per order", "1 per order"), while the rules of the tools it names (or of every
-  tool, for a line that names none) give no total for each item (`per`), was agreed for a limit no
-  Card would hold (Eval 49439512708, billing: "10 draft invoices a day, one per order", the rules
-  and the Card 10 a day). A line kept in the instructions or by the connection says so itself and
-  isn't read. Coach hears the line, and the total to add by the tool's `resource_argument` (or,
-  with none, to keep the line in the instructions), shows the rules again, and drafts once agreed.
+  the reverse. A line of the agreed notice that says 1 for each of an item ("one invoice per
+  order", "1 invoice for each order"), in English, German, Dutch or Polish only (the words
+  `rules_unsaid` reads; a line in another language isn't read), ties the item word after the per
+  word to a tool that counts by it: a tool whose `resource_argument` names the item ("order" and
+  `order_id`). When that tool's rules give no total for each item by that same argument (`per`),
+  the line was agreed for a limit no Card would hold (Eval 49439512708, billing: "10 draft
+  invoices a day, one per order", the rules and the Card 10 a day). Only the tools the line names,
+  when it names any; another tool's total, or a total for each of something else, doesn't back it.
+  A time or a schedule ("one per hour", "one summary every Monday"), a price ("$1 per order") or an
+  item no tool counts by ("one per customer" with nothing counting by customer) ties to no tool
+  and is left as before; so is a line kept in the instructions or by the connection. Coach hears
+  the line and the total to add, `{quantity: "count", window: "lifetime", per: <the argument>,
+  limit: 1}` (or the line kept in the instructions), shows the rules again, and drafts once agreed.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again.

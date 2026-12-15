@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTool, type RulesAgreement, unpinnedConnection } from "./rules.js";
+import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, perItemUnbacked, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -1281,14 +1281,10 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     }
     // A line saying one for each item whose tool's rules give no total for each item: the owner agreed to a limit no Card
     // would hold (Eval 49439512708, billing: "one per order", and the Card held 10 a day). The rules come again first.
-    const unbacked = agreement.perItemUnbacked;
+    const unbacked = perItemUnbacked([grant, ...others], rules, agreement.perItemLines ?? []);
     if (unbacked) {
-      const { title, resource } = ruleTool([grant, ...others], unbacked.tool);
-      console.log(`approval rules: a line says one for each item and "${unbacked.tool}"'s rules give no total for each item`);
-      const how = resource
-        ? `add it to "${unbacked.tool}"'s rules as {quantity: "count", window: "lifetime", per: "${resource}", limit: 1} beside its day's total, and draft the same on its Card`
-        : `"${unbacked.tool}" has no resource_argument to count each item by, so write that line as kept in its instructions (kept: "instructions"), saying KIFF can't count it`;
-      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed says "${unbacked.text}", one for each item, but its rules give "${unbacked.tool}" no total for each item, so no Card would hold it. Show the rules again as a new notice with its confirm: ${how}. Once they tap agree, draft again.`, note: W.rulesFigures(title), code: "rules_unbacked" };
+      console.log(`approval rules: a line says one for each ${unbacked.resource} and "${unbacked.tool}"'s rules give no total for each`);
+      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed says "${unbacked.text}", one for each item "${unbacked.tool}" counts by its resource_argument "${unbacked.resource}", but its rules give "${unbacked.tool}" no total for each ${unbacked.resource}, so no Card would hold it. Show the rules again as a new notice with its confirm, with {quantity: "count", window: "lifetime", per: "${unbacked.resource}", limit: 1} in "${unbacked.tool}"'s rules beside its day's total, or that line kept in its instructions (kept: "instructions") if the owner means something else; once they tap agree, draft again with the same total on its Card.`, note: W.rulesFigures(unbacked.title), code: "rules_unbacked" };
     }
     return undefined;
   }

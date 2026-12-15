@@ -128,7 +128,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff; perItemLines?: PerItemLine[] }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -342,9 +342,9 @@ function limitsOf(given: unknown): AgreedLimit[] | undefined {
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
  */
 export function rulesAgreement(events: readonly Event[]): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked }>();
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemLines?: PerItemLine[] }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemLines?: PerItemLine[] } | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -354,7 +354,7 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), perItemUnbacked: perItemUnbackedOf(body, rules) });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), perItemLines: perItemLinesOf(body) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -365,12 +365,12 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, perItemUnbacked: notice.perItemUnbacked };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, perItemLines: notice.perItemLines };
   });
   if (!newest) return { state: "none" };
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.perItemUnbacked ? { perItemUnbacked: agreed.perItemUnbacked } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.perItemLines?.length ? { perItemLines: agreed.perItemLines } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -1145,46 +1145,76 @@ const alt = (words: readonly string[]) => words.map((w) => w.replace(/ /g, "\\s+
 const ONE_PER = Object.values(ONE_PER_WORDS).map(({ one, per }) =>
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${alt(one)})(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})(?![\\p{L}\\p{N}])`, "u"));
 
-/** "1" with its language's per word at most three words after it ("1 per order", "1 pro Bestellung"), read as ONE_PER reads "one". */
-const ONE_PER_DIGIT = Object.values(ONE_PER_WORDS).map(({ per }) =>
-  new RegExp(`(?<![\\p{L}\\p{N}.,])1(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})(?![\\p{L}\\p{N}])`, "u"));
+/**
+ * A line's "one … per <item>" or "1 … per <item>", in the languages ONE_PER reads, with the word after the per word kept
+ * (the item). A 1 next to a currency sign or inside a number ("$1 per order", "10 per", "1.5 per") is no such 1.
+ */
+const ONE_PER_ITEM = Object.values(ONE_PER_WORDS).flatMap(({ one, per }) => [
+  new RegExp(`(?<![\\p{L}\\p{N}])(?:${alt(one)})(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})\\s+([\\p{L}\\p{N}_'’-]+)`, "gu"),
+  new RegExp(`(?<![\\p{L}\\p{N}.,\\p{Sc}])1(?![.,]?\\p{N})(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})\\s+([\\p{L}\\p{N}_'’-]+)`, "gu"),
+]);
 
 /**
- * A line of an agreed notice that says one for each item ("one invoice per order", "1 per order"), as rulesUnsaid reads
- * such a line, while the rules of the tools it covers give no total for each item (`per`): so no Card would hold it, and
- * the owner agreed to a limit nothing keeps (Eval 49439512708, billing: "10 draft invoices a day, one per order", and the
- * Card held 10 a day). A line the notice keeps in the instructions or by the connection says so itself, and isn't read.
+ * A line of an agreed notice that says one for each item ("one invoice per order", "1 per order"): its words, the tools it
+ * names (none for a line that names none), and each item word after the per word. Approve ties an item to a tool by the
+ * tool's resource_argument (perItemUnbacked): a time ("one per hour"), a schedule ("one summary every Monday") or a word
+ * no tool counts by ties to none and is left as before. A line the notice keeps in the instructions or by the connection
+ * says so itself, and isn't read.
  */
-export interface PerItemUnbacked { text: string; tool: string }
+export interface PerItemLine { text: string; tools: string[]; items: string[] }
 
-function perItemUnbackedOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PerItemUnbacked | undefined {
+function perItemLinesOf(c: Record<string, unknown>): PerItemLine[] {
   const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
+  const out: PerItemLine[] = [];
   for (const line of lines) {
     if (line.kept === "instructions" || line.kept === "connection") continue;
     const text = typeof line.text === "string" ? line.text : "";
     const folded = text.normalize("NFC").toLowerCase();
-    if (![...ONE_PER, ...ONE_PER_DIGIT].some((re) => re.test(folded))) continue;
-    const named = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "").map(fold) : [];
-    const covered = named.length ? rules.filter((r) => named.includes(fold(r.tool))) : rules;
-    if (covered.some((r) => (r.limits ?? []).some((l) => !!l.per))) continue;
-    const tool = covered.find((r) => (r.limits ?? []).length > 0)?.tool ?? covered[0]?.tool ?? rules[0]?.tool;
-    if (tool) return { text, tool };
+    const items = [...new Set(ONE_PER_ITEM.flatMap((re) => [...folded.matchAll(re)].map((m) => m[1]!)))];
+    if (!items.length) continue;
+    const tools = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "").map(fold) : [];
+    out.push({ text, tools, items });
   }
-  return undefined;
+  return out;
 }
 
-/** The connection's tool for an agreed rule: its title, and the argument each item is counted by, when it has one. */
-export function ruleTool(grants: readonly ApprovalGrant[], tool: string): { title: string; resource?: string } {
-  for (const g of grants) {
-    const suffix = grantSuffix(g.id);
-    for (const t of g.request.tools ?? []) {
-      if (ruleOf(t, suffix, [{ tool, over: "refuse" }])) {
+/** A word as an item names it: lower-cased, a possessive and a plural ending off ("orders", "order's" → "order"). */
+function itemWord(w: string): string {
+  return w.toLowerCase().replace(/['’]s$/u, "").replace(/(?:es|s)$/u, "");
+}
+
+/** The words a resource_argument counts items by: "order_id" → order, "invoiceNumber" → invoice (ids and numbers aside). */
+function resourceWords(resource: string): string[] {
+  return resource.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !["id", "ids", "uid", "gid", "number", "num", "key", "ref"].includes(w)).map(itemWord);
+}
+
+/** A tool a line holds to one for each item, whose rule doesn't count each item by the tool's resource_argument. */
+export interface PerItemUnbacked { text: string; tool: string; title: string; resource: string }
+
+/**
+ * The first line that says one for each of an item a tool counts by (its resource_argument), where that tool's rule gives
+ * no total for each item by that argument (`per`): the owner agreed to a limit no Card would hold (Eval 49439512708,
+ * billing: "10 draft invoices a day, one per order", and the Card held 10 a day). Only the tools the line names, when it
+ * names any; each tool by its own argument, so another tool's total for each item never backs it.
+ */
+export function perItemUnbacked(grants: readonly ApprovalGrant[], rules: readonly AgreedRule[], lines: readonly PerItemLine[]): PerItemUnbacked | undefined {
+  for (const line of lines) {
+    const items = new Set(line.items.map(itemWord));
+    for (const g of grants) {
+      const suffix = grantSuffix(g.id);
+      for (const t of g.request.tools ?? []) {
         const resource = (t as { resource_argument?: unknown }).resource_argument;
-        return { title: t.title || t.name || t.tool || tool, ...(typeof resource === "string" && resource ? { resource } : {}) };
+        if (typeof resource !== "string" || !resource || !resourceWords(resource).some((w) => items.has(w))) continue;
+        const rule = ruleOf(t, suffix, rules);
+        if (!rule) continue;
+        if (line.tools.length && !line.tools.includes(fold(rule.tool))) continue;
+        if ((rule.limits ?? []).some((l) => fold(l.per) === fold(resource))) continue;
+        return { text: line.text, tool: rule.tool, title: t.title || t.name || t.tool || rule.tool, resource };
       }
     }
   }
-  return { title: tool };
+  return undefined;
 }
 
 /** Every number the text writes, read each way its separators allow. */
