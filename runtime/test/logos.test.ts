@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type dns from "node:dns";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, logoPath, nameFirstPageLogos, nameLogos, NAMED_MAX, NEW_A_DAY, pngOK, publicAddress, publicLookup, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
+import { fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, firstPageKey, logoPath, nameFirstPageLogos, nameLogos, NAMED_MAX, NEW_A_DAY, pngOK, publicAddress, publicLookup, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
 import { memoryCoach } from "./fakes.js";
+import { isAccountItem } from "../src/cloud/account.js";
 
 const NOW = new Date("2026-11-11T08:00:00Z");
 const URL_OK = "https://logos.composio.dev/api/stripe";
@@ -76,7 +77,7 @@ describe("logos", () => {
     const { store } = setup();
     const OLD = "https://logos.composio.dev/api/old";
     const NEW = "https://logos.composio.dev/api/new";
-    await store.put("logo#page#t_a", { icons: [URL_OK, OLD, "http://logos.composio.dev/api/plain", 7] }, new Date(NOW.getTime() + 3600_000));
+    await store.put("t_a#logo#page", { icons: [URL_OK, OLD, "http://logos.composio.dev/api/plain", 7] }, new Date(NOW.getTime() + 3600_000));
     let answer!: (icons: Array<string | undefined>) => void;
     const page = new Promise<Array<string | undefined>>((r) => { answer = r; });
     const named = nameFirstPageLogos(store, "t_a", page, NOW);
@@ -89,7 +90,14 @@ describe("logos", () => {
     const paths = await named;
     // Only the page's own logos are named, the one it added included; the page's icons are kept for the next open.
     expect(Object.fromEntries(paths)).toEqual({ [URL_OK]: logoPath(logoKey(URL_OK)), [NEW]: logoPath(logoKey(NEW)) });
-    expect(await store.get("logo#page#t_a")).toEqual({ icons: [URL_OK, NEW] });
+    expect(await store.get("t_a#logo#page")).toEqual({ icons: [URL_OK, NEW] });
+  });
+
+  // The kept icons are the account's: deleting the account deletes them, as every item under its prefix.
+  it("keeps the first page's icons under the account's prefix, so deleting the account deletes them", () => {
+    expect(firstPageKey("t_a")).toBe("t_a#logo#page");
+    expect(isAccountItem(firstPageKey("t_a"), "t_a")).toBe(true);
+    expect(isAccountItem(firstPageKey("t_a"), "t_b")).toBe(false);
   });
 
   it("keeps the first page's icons only when they change, and names the page's logos when nothing is kept or the read fails", async () => {
@@ -97,7 +105,7 @@ describe("logos", () => {
     const puts: string[] = [];
     const counted = { ...store, put: async (key: string, value: unknown, at: Date) => { puts.push(key); return store.put(key, value, at); } };
     expect(Object.fromEntries(await nameFirstPageLogos(counted, "t_a", Promise.resolve([URL_OK]), NOW))).toEqual({ [URL_OK]: logoPath(logoKey(URL_OK)) });
-    expect(puts).toEqual([`logo#src#${logoKey(URL_OK)}`, "logo#page#t_a"]);
+    expect(puts).toEqual([`logo#src#${logoKey(URL_OK)}`, "t_a#logo#page"]);
     puts.length = 0;
     await nameFirstPageLogos(counted, "t_a", Promise.resolve([URL_OK]), NOW);
     expect(puts).toEqual([]);

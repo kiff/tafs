@@ -315,7 +315,7 @@ no person's address reaches a third party (`logos.ts`).
   host name, only. The view carries `logo: "/v1/logos/{key}"`, a path, never a URL. On Connect apps' first page
   (no search, cursor or provider), the logos the account's last first page named are recorded while the catalog
   loads, and only an icon the page adds is recorded after it. The page's icons are kept for the next open (30 days),
-  written again only when they change. Each `logo` the page answers is still one of its own apps'.
+  written again only when they change, under the account's own prefix ([data.md](data.md)). Each `logo` the page answers is still one of its own apps'.
 - **Served:** `GET /v1/logos/{key}` serves only a recorded key, so a phone can never name what tafs cloud
   fetches. The first request fetches the source, then it's kept 30 days. A key the catalog stopped naming
   expires with its record, and its logo isn't served any more.

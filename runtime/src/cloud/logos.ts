@@ -98,8 +98,11 @@ function namable(urls: Array<string | undefined>): string[] {
   return [...new Set(urls.filter((u): u is string => typeof u === "string" && fetchable(u)))].slice(0, NAMED_MAX);
 }
 
-/** The logos an account's last unsearched first page named, so the next open records them while the catalog loads. */
-const pageKey = (tenant: string) => `logo#page#${tenant}`;
+/**
+ * The logos an account's last unsearched first page named, so the next open records them while the catalog loads. Under
+ * the account's prefix, so deleting the account deletes it (account.ts isAccountItem).
+ */
+export const firstPageKey = (tenant: string) => `${tenant}#logo#page`;
 
 /**
  * nameLogos for an account's unsearched first page, the one Connect apps opens on. Recording its logos waited for the
@@ -109,7 +112,7 @@ const pageKey = (tenant: string) => `logo#page#${tenant}`;
  */
 export async function nameFirstPageLogos(store: CoachStore | undefined, tenant: string, page: Promise<Array<string | undefined>>, now: Date): Promise<Map<string, string>> {
   if (!store) return nameLogos(store, await page, now);
-  const kept = store.get(pageKey(tenant)).then((v) => {
+  const kept = store.get(firstPageKey(tenant)).then((v) => {
     const icons = (v as { icons?: unknown } | undefined)?.icons;
     return Array.isArray(icons) ? namable(icons.filter((u): u is string => typeof u === "string")) : [];
   }).catch((): string[] => []);
@@ -123,7 +126,7 @@ export async function nameFirstPageLogos(store: CoachStore | undefined, tenant: 
     if (path) paths.set(url, path);
   }
   const same = icons.length === wanted.length && icons.every((u, i) => u === wanted[i]);
-  if (!same) await store.put(pageKey(tenant), { icons: wanted }, new Date(now.getTime() + KEPT_MS)).catch(() => undefined);
+  if (!same) await store.put(firstPageKey(tenant), { icons: wanted }, new Date(now.getTime() + KEPT_MS)).catch(() => undefined);
   return paths;
 }
 

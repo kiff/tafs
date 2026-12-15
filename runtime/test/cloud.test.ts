@@ -1843,7 +1843,7 @@ describe("tafs cloud", () => {
     const coach = memoryCoach(() => w.now);
     const STRIPE_ICON = "https://logos.example.com/stripe.png";
     const SLACK_ICON = "https://logos.example.com/slack.png";
-    await coach.put("logo#page#t_acme", { icons: [STRIPE_ICON] }, new Date(w.now.getTime() + 24 * 3600_000));
+    await coach.put("t_acme#logo#page", { icons: [STRIPE_ICON] }, new Date(w.now.getTime() + 24 * 3600_000));
     const src = (url: string) => `logo#src#${logoKey(url)}`;
     let timedOut = false;
     const recorded = new Promise<void>((resolve) => {
@@ -1871,11 +1871,11 @@ describe("tafs cloud", () => {
     // Each app the page lists has its logo, the one it added too; the page's icons are kept for the next open.
     expect(Object.fromEntries(first.apps.map((a) => [a.vendor, a.logo]))).toEqual({ Stripe: `/v1/logos/${logoKey(STRIPE_ICON)}`, Slack: `/v1/logos/${logoKey(SLACK_ICON)}` });
     expect(coach.held.has(src(SLACK_ICON))).toBe(true);
-    expect(await coach.get("logo#page#t_acme")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
     // A search names its own logos, and doesn't change what the first page keeps.
     const found = await get("q=stripe");
     expect(found.apps.map((a) => a.logo)).toEqual([`/v1/logos/${logoKey(STRIPE_ICON)}`]);
-    expect(await coach.get("logo#page#t_acme")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
   });
 
   it("keeps a scheduled taf's sign_in in step with its one hosted-browser connection, and names none for two or none", async () => {
