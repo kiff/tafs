@@ -612,7 +612,9 @@ iOS drops its own queue the same way, with the same words.
   all go through. A run with an answer says it in the answer, and a run whose calls all went through
   has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
   Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
-  the run's message; an older app ignores the field.
+  the run's message; an older app ignores the field. Android keeps each chat's `ended` as its latest thread
+  read served it and draws it as the chat's last line, only while no `failed`, no ended line of the run it
+  followed live, and nothing at work says otherwise; a read that serves none clears it.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its
   message again. If a call that acts went through before it stopped, the line names each
   one by its tool, what it acted on, and how much moved: "Refunds stopped part-way, after
