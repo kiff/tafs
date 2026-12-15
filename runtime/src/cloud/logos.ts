@@ -76,7 +76,7 @@ const recorded = new Map<string, number>();
 export async function nameLogos(store: CoachStore | undefined, urls: Array<string | undefined>, now: Date): Promise<Map<string, string>> {
   const paths = new Map<string, string>();
   if (!store) return paths;
-  const wanted = [...new Set(urls.filter((u): u is string => typeof u === "string" && fetchable(u)))].slice(0, NAMED_MAX);
+  const wanted = namable(urls);
   await Promise.all(wanted.map(async (url) => {
     const key = logoKey(url);
     const last = recorded.get(key);
@@ -90,6 +90,40 @@ export async function nameLogos(store: CoachStore | undefined, urls: Array<strin
     }
     paths.set(url, logoPath(key));
   }));
+  return paths;
+}
+
+/** The URLs a view may name: https only, each once, at most NAMED_MAX. */
+function namable(urls: Array<string | undefined>): string[] {
+  return [...new Set(urls.filter((u): u is string => typeof u === "string" && fetchable(u)))].slice(0, NAMED_MAX);
+}
+
+/** The logos an account's last unsearched first page named, so the next open records them while the catalog loads. */
+const pageKey = (tenant: string) => `logo#page#${tenant}`;
+
+/**
+ * nameLogos for an account's unsearched first page, the one Connect apps opens on. Recording its logos waited for the
+ * catalog, then added about 0.6 s at the median (the server's timing, 15 Dec). Now the logos the account's last such page
+ * named are recorded while the catalog loads; only an icon the page adds is recorded after it. Each path answered is one
+ * this page names, as nameLogos would answer it. The page's icons are kept for the next open, written only when they change.
+ */
+export async function nameFirstPageLogos(store: CoachStore | undefined, tenant: string, page: Promise<Array<string | undefined>>, now: Date): Promise<Map<string, string>> {
+  if (!store) return nameLogos(store, await page, now);
+  const kept = store.get(pageKey(tenant)).then((v) => {
+    const icons = (v as { icons?: unknown } | undefined)?.icons;
+    return Array.isArray(icons) ? namable(icons.filter((u): u is string => typeof u === "string")) : [];
+  }).catch((): string[] => []);
+  const early = kept.then((icons) => nameLogos(store, icons, now));
+  const wanted = namable(await page);
+  const [before, icons] = await Promise.all([early, kept]);
+  const after = await nameLogos(store, wanted.filter((u) => !before.has(u)), now);
+  const paths = new Map<string, string>();
+  for (const url of wanted) {
+    const path = before.get(url) ?? after.get(url);
+    if (path) paths.set(url, path);
+  }
+  const same = icons.length === wanted.length && icons.every((u, i) => u === wanted[i]);
+  if (!same) await store.put(pageKey(tenant), { icons: wanted }, new Date(now.getTime() + KEPT_MS)).catch(() => undefined);
   return paths;
 }
 

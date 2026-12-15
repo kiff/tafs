@@ -53,7 +53,7 @@ import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, list
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
-import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
+import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reencodeLogo } from "./logos.js";
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
@@ -16964,6 +16964,8 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const once: Deps = { ...deps, tafs: Object.create(deps.tafs, { list: { value: (tenant: string) => tenant === me.tenantID ? tafList() : deps.tafs.list(tenant) } }) as Tafs };
       // planque's grants and the Cards, read once with the phone's proof, for both removed_tafs and needed_by.
       const reads = shared(() => proofReads(event, me, once));
+      // The page Connect apps opens on: its logos are recorded while the catalog loads (logos.ts nameFirstPageLogos).
+      const firstPage = !(query.get("q") ?? "").trim() && !query.get("cursor") && !query.get("provider");
       const pageRead = timed("catalog", listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
         { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }));
       const signIns = timed("sign_ins", reads().then(async (got) => {
@@ -16975,7 +16977,9 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const [page, removed, logos, uses, needs, saved] = await Promise.all([
         pageRead,
         timed("removed", removedTafs(event, me, once, reads)),
-        timed("logos", pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
+        timed("logos", firstPage
+          ? nameFirstPageLogos(deps.coach, me.tenantID, pageRead.then((p) => p.apps.map((a) => a.icon)), new Date())
+          : pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
         timed("uses", connectionUses(event, me, once)),
         timed("needs", needContext(event, me, once, reads)),
         signIns,

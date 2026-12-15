@@ -1,0 +1,1 @@
+- **Connect apps opens faster: its logos are made ready while the app list loads** (tafs cloud). The first page's logos were recorded only once the list was back, which added about 0.6 s at the median. Now the logos from the account's last open are recorded while the list loads ([docs/api.md](../docs/api.md#logos)).
