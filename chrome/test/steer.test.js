@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Coach, steeringOf } from "../src/coach.js";
 import { steerRun, afterSteer, steerRefusal, settled } from "../src/steer.js";
+import { setWords } from "../src/paragraphs.js";
 
 const reply = (body, status = 200) => ({ ok: status < 300, status, json: async () => body });
 
@@ -113,4 +114,32 @@ test("the run written to is the one at work, never the steering's", async () => 
   assert.equal((await at({ working: { session: "s1", run: "run_2" }, steering: { run: "run_1", untaken: [] } })).run, "run_2");
   assert.equal((await at({ working: { session: "s1", run: "run_2" } })).run, "run_2");
   assert.equal((await at({ working: { session: "s1" }, steering: { run: "run_1", untaken: [] } })).run, null);
+});
+
+test("a steered or held line holding markup is drawn as text: the panel writes words through drawn (setWords), never as HTML", () => {
+  const markup = '<img src=x onerror="alert(1)">only Friday';
+  // setWords, on either screen, makes text and isolating spans only: a node here throws on any HTML sink.
+  const node = (tag) => {
+    const n = { tag, children: [], dir: "", append: (...k) => n.children.push(...k) };
+    Object.defineProperty(n, "textContent", { set: (v) => (n.children = v === "" ? [] : [{ text: String(v) }]) });
+    for (const sink of ["innerHTML", "outerHTML"]) Object.defineProperty(n, sink, { set: () => assert.fail("HTML sink: " + sink) });
+    n.insertAdjacentHTML = () => assert.fail("HTML sink: insertAdjacentHTML");
+    return n;
+  };
+  const doc = { createElement: (t) => node(t), createTextNode: (text) => ({ text: String(text) }) };
+  const texts = (n) => (n.tag ? n.children.flatMap(texts) : [n.text]);
+  for (const screen of ["ltr", "rtl"]) {
+    const el = node("div");
+    setWords(doc, el, markup, screen);
+    assert.deepEqual(texts(el), [markup]);
+    assert.ok(el.children.every((c) => !c.tag || c.tag === "span"));
+  }
+  const js = readFileSync(new URL("../sidepanel/panel.js", import.meta.url), "utf8");
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  const line = js.slice(js.indexOf("function steeredLine("), js.indexOf('$("coachBack").onclick'));
+  assert.match(line, /drawn\(box, words\);/);
+  assert.match(line, /note\.textContent = line;/);
+  const draw = js.slice(js.indexOf("function drawSteering("), js.indexOf("function steeredLine("));
+  assert.match(draw, /steeredLine\(words, t\("steer_reads_next", tafName\(\)\), "steered"\)/);
+  assert.match(draw, /steeredLine\(steering\.held, t\("steer_held"\), "held"\)/);
 });
