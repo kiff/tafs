@@ -292,4 +292,17 @@ final class ToolKindsTests: XCTestCase {
         let every = ToolKinds.rows(try cards(#"{"action":"c","tool_class":"irreversible","gate":"unknown","gate_why":"access"}"#))
         XCTAssertEqual(ToolKinds.accessLines(every[0]), [])
     }
+
+    /// A gate value this app doesn't know (one KIFF may add later) reads "not known", on a read and on a change alike: never
+    /// "always allowed" or the change rule, which a fallback to `none` would draw.
+    func testAGateValueThisAppDoesntKnowIsNotKnownOnAReadAndAChange() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"r","tool_class":"read","gate":"later"},{"action":"w","tool_class":"write","gate":"later"}"#))
+        XCTAssertEqual(rows.map(\.action), ["r", "w"])
+        for row in rows {
+            XCTAssertEqual(row.gate, .missing, row.action)
+            XCTAssertTrue(row.gateNotKnown, row.action)
+            XCTAssertEqual(ToolKinds.rule(row), Words.MayDo.Kind.unknown, row.action)
+            XCTAssertEqual(ToolKinds.unknownWhy(row, app: "Stripe"), Words.MayDo.Kind.unknownWhyGateMissing, row.action)
+        }
+    }
 }
