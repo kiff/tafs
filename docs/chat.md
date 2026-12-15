@@ -494,6 +494,11 @@ A message written while the taf works goes to the run at work
 (`POST /v1/tafs/{id}/steer`), which reads it at its next step, before its next turn. It
 shows under the answer: "It reads this at its next step", or "when it carries on" while
 the run waits on a held call. When the run reads it, the stream says `taken`.
+What the owner wrote comes before the step the taf had planned: every taf is told
+(`SHARED_INSTRUCTIONS`) to read the page again before its next browser act and plan it from
+the page as it is now and what they wrote, never sending the step it had planned unless both
+still call for it. That's words, which enforce nothing on their own; the Tafs Live pilot's
+measures check it.
 
 In Coach's chat, the message carries Coach's unread lines in front of the owner's words,
 as a new message does, and the thread shows only the owner's words. A message with files
