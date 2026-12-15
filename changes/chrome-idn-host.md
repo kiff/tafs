@@ -1,1 +1,2 @@
 - **Chrome:** a step's site in the side panel ("Opened …", "Stopped a move to …") shows as every app shows a link's host: a host in one script as its letters with its punycode beside, a host that mixes scripts as punycode alone ([chrome.md](docs/chrome.md)).
+- **Every taf:** when the owner writes while it works, the taf reads the page again before its next browser act and plans it from the page as it is now and what they wrote, never sending the step it had planned before unless both still call for it.
