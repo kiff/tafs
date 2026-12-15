@@ -684,7 +684,7 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
 }
 
 /** One case's thread: its messages as mail, the taf's proposal, and the actions allowed now. */
-/** The messages one read of a case serves: the newest 20 (the owner, 15 Dec: every list pages at 20). */
+/** The messages one read of a case serves: the newest 20 (every list pages at 20). */
 export const CASE_PAGE = 20;
 
 /**

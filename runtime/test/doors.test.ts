@@ -5412,7 +5412,7 @@ describe("a door's cases", () => {
       const sent = await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: draft.text_sha256 });
       expect(sent.body).toMatchObject({ state: "sent" });
       const after = (await one(w, row.id)).body;
-      // The owner, 15 Dec: every list pages at 20. A case serves its newest 20 messages, oldest first, and `older` to
+      // Every list pages at 20. A case serves its newest 20 messages, oldest first, and `older` to
       // read the 20 before them; the kept timeline is still 50.
       expect(after.messages).toHaveLength(20);
       expect(after.messages.at(-1)).toMatchObject({ dir: "out" });
