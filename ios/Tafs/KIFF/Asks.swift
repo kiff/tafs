@@ -172,5 +172,7 @@ enum Asks {
         (1...128).contains(text.count) && text.unicodeScalars.allSatisfy { segmentCharacters.contains($0) }
     }
 
-    private static let segmentCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-")
+    /// ASCII letters and digits, and `.`, `_`, `~` and `-`: the URL-safe characters a server never decodes.
+    private static let segmentCharacters = CharacterSet(charactersIn: "A"..."Z").union(CharacterSet(charactersIn: "a"..."z"))
+        .union(CharacterSet(charactersIn: "0"..."9")).union(CharacterSet(charactersIn: "._~-"))
 }
