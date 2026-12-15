@@ -5412,7 +5412,20 @@ describe("a door's cases", () => {
       const sent = await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: draft.text_sha256 });
       expect(sent.body).toMatchObject({ state: "sent" });
       const after = (await one(w, row.id)).body;
-      expect(after.messages).toHaveLength(50);
+      // The owner, 15 Dec: every list pages at 20. A case serves its newest 20 messages, oldest first, and `older` to
+      // read the 20 before them; the kept timeline is still 50.
+      expect(after.messages).toHaveLength(20);
+      expect(after.messages.at(-1)).toMatchObject({ dir: "out" });
+      expect(after.older).toEqual(expect.any(String));
+      const page2 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=${after.older}`, { token: "ana" })).body;
+      expect(page2.messages).toHaveLength(20);
+      expect(page2.messages.at(-1).at).toBe(NOW.toISOString());
+      const page3 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=${page2.older}`, { token: "ana" })).body;
+      expect(page3.messages).toHaveLength(10);
+      expect(page3).not.toHaveProperty("older");
+      // Every kept message once, across the three pages.
+      expect(new Set([...page3.messages, ...page2.messages, ...after.messages].map((m: { id?: string; at: string; text?: string }) => `${m.id}|${m.text}`)).size).toBe(50);
+      expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=not-ours`, { token: "ana" })).status).toBe(400);
       expect(after.messages_cut).toBe(1);
       expect((await cases(w)).cases[0].messages_cut).toBe(1);
       expect(after.messages_cut_line).toBe("Older messages no longer kept on this case: 1");
