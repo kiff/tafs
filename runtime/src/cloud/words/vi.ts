@@ -805,7 +805,7 @@ export const vi: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `Đang xử lý ${open} · ${`${needYou} đang chờ bạn`}` : `Đang xử lý ${open}`),
   handling_group_this_week: "Tuần này",
   handling_group_earlier: "Trước đó",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Yêu cầu ${n}`,
   case_nudge_ready: (who) => `Thư trả lời cho ${who} đã sẵn sàng. Chưa gửi.`,
   case_review: "Xem lại",

@@ -805,7 +805,7 @@ export const ro: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `Mă ocup de ${open} · ${`${needYou} vă așteaptă`}` : `Mă ocup de ${open}`),
   handling_group_this_week: "Săptămâna aceasta",
   handling_group_earlier: "Mai devreme",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Cazul ${n}`,
   case_nudge_ready: (who) => `Un răspuns pentru ${who} este gata. Încă netrimis.`,
   case_review: "Revizuiți",

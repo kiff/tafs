@@ -805,7 +805,7 @@ export const hu: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `Folyamatban: ${open} · ${`${needYou} rád vár`}` : `Folyamatban: ${open}`),
   handling_group_this_week: "Ezen a héten",
   handling_group_earlier: "Korábban",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `${n}. ügy`,
   case_nudge_ready: (who) => `Elkészült a válasz neki: ${who}. Még nincs elküldve.`,
   case_review: "Áttekintés",

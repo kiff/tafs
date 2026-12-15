@@ -808,7 +808,7 @@ export const ko: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `처리 중 ${open}건 · ${`${needYou}건 확인 필요`}` : `처리 중 ${open}건`),
   handling_group_this_week: "이번 주",
   handling_group_earlier: "이전",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `케이스 ${n}`,
   case_nudge_ready: (who) => `${who}님에게 보낼 답장이 준비됐습니다. 아직 보내지 않았습니다.`,
   case_review: "검토",

@@ -810,7 +810,7 @@ export const pt: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `A tratar: ${open} · ${(formNeedYou === "one" ? `${needYou} precisa de si` : `${needYou} precisam de si`)}` : `A tratar: ${open}`),
   handling_group_this_week: "Esta semana",
   handling_group_earlier: "Antes",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Caso ${n}`,
   case_nudge_ready: (who) => `Uma resposta a ${who} está pronta. Ainda não foi enviada.`,
   case_review: "Rever",

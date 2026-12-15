@@ -805,7 +805,7 @@ export const bg: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Занимавам се с ${open} · ${(formNeedYou === "one" ? `${needYou} ви чака` : `${needYou} ви чакат`)}` : `Занимавам се с ${open}`),
   handling_group_this_week: "Тази седмица",
   handling_group_earlier: "По-рано",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Случай ${n}`,
   case_nudge_ready: (who) => `Отговор до ${who} е готов. Още не е изпратен.`,
   case_review: "Преглед",

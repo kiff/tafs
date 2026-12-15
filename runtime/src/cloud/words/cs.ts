@@ -805,7 +805,7 @@ export const cs: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Věnuji se: ${open} · ${(formNeedYou === "few" ? `${needYou} čekají na vás` : `${needYou} čeká na vás`)}` : `Věnuji se: ${open}`),
   handling_group_this_week: "Tento týden",
   handling_group_earlier: "Dříve",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Případ ${n}`,
   case_nudge_ready: (who) => `Odpověď pro ${who} je připravená. Zatím neodeslaná.`,
   case_review: "Zkontrolovat",

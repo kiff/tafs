@@ -206,7 +206,7 @@ export const ur: Partial<Words> = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `میرے زیرِ انتظام: ${open} · ${`${needYou} کو آپ کی ضرورت ہے`}` : `میرے زیرِ انتظام: ${open}`),
   handling_group_this_week: "اس ہفتے",
   handling_group_earlier: "پہلے",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `کیس ${n}`,
   case_nudge_ready: (who) => `${who} کے لیے جواب تیار ہے۔ ابھی بھیجا نہیں گیا۔`,
   case_review: "جائزہ لیں",

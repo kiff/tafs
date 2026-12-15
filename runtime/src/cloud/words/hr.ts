@@ -805,7 +805,7 @@ export const hr: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `U tijeku: ${open} · ${(formNeedYou === "few" ? `${needYou} čekaju vas` : `${needYou} čeka vas`)}` : `U tijeku: ${open}`),
   handling_group_this_week: "Ovaj tjedan",
   handling_group_earlier: "Ranije",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Slučaj ${n}`,
   case_nudge_ready: (who) => `Odgovor za ${who} je spreman. Još nije poslan.`,
   case_review: "Pregledaj",

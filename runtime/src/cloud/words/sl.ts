@@ -805,7 +805,7 @@ export const sl: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `V teku: ${open} · ${(formNeedYou === "two" ? `${needYou} čakata na vas` : formNeedYou === "few" ? `${needYou} čakajo na vas` : `${needYou} čaka na vas`)}` : `V teku: ${open}`),
   handling_group_this_week: "Ta teden",
   handling_group_earlier: "Prej",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Primer ${n}`,
   case_nudge_ready: (who) => `Odgovor za ${who} je pripravljen. Še ni poslan.`,
   case_review: "Preglej",

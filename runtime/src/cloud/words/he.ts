@@ -206,7 +206,7 @@ export const he: Partial<Words> = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `בטיפולי: ${open} · ${(formNeedYou === "one" ? `${needYou} זקוק לך` : `${needYou} זקוקים לך`)}` : `בטיפולי: ${open}`),
   handling_group_this_week: "השבוע",
   handling_group_earlier: "מוקדם יותר",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `פנייה ${n}`,
   case_nudge_ready: (who) => `תשובה אל ${who} מוכנה. עוד לא נשלחה.`,
   case_review: "לבדיקה",

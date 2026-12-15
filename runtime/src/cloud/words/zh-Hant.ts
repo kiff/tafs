@@ -805,7 +805,7 @@ export const zhHant: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `正在處理 ${open} 項 · ${`${needYou} 項等您處理`}` : `正在處理 ${open} 項`),
   handling_group_this_week: "本週",
   handling_group_earlier: "更早",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `案件 ${n}`,
   case_nudge_ready: (who) => `給 ${who} 的回覆已準備好，尚未傳送。`,
   case_review: "檢視",

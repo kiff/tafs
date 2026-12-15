@@ -805,7 +805,7 @@ export const lt: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `Užsiimu: ${open} · ${`${needYou} laukia jūsų`}` : `Užsiimu: ${open}`),
   handling_group_this_week: "Šią savaitę",
   handling_group_earlier: "Anksčiau",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Atvejis ${n}`,
   case_nudge_ready: (who) => `Atsakymas, skirtas ${who}, paruoštas. Dar neišsiųstas.`,
   case_review: "Peržiūrėti",

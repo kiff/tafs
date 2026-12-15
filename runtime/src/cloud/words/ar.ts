@@ -208,7 +208,7 @@ export const ar: Partial<Words> = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `أتولّى: ${open} · ${(formNeedYou === "one" ? `واحد بانتظارك` : formNeedYou === "two" ? `اثنان بانتظارك` : `${needYou} بانتظارك`)}` : `أتولّى: ${open}`),
   handling_group_this_week: "هذا الأسبوع",
   handling_group_earlier: "سابقًا",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `الحالة ${n}`,
   case_nudge_ready: (who) => `ردّ إلى ${who} جاهز. لم يُرسَل بعد.`,
   case_review: "مراجعة",

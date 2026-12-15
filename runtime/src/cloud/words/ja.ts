@@ -811,7 +811,7 @@ export const ja: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `対応中 ${open} 件 · ${`${needYou} 件が要確認`}` : `対応中 ${open} 件`),
   handling_group_this_week: "今週",
   handling_group_earlier: "それ以前",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `案件 ${n}`,
   case_nudge_ready: (who) => `${who}さんへの返信の準備ができました。まだ送信していません。`,
   case_review: "確認する",

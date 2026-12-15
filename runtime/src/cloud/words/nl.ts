@@ -810,7 +810,7 @@ export const nl: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Bezig met ${open} · ${(formNeedYou === "one" ? `${needYou} wacht op jou` : `${needYou} wachten op jou`)}` : `Bezig met ${open}`),
   handling_group_this_week: "Deze week",
   handling_group_earlier: "Eerder",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Zaak ${n}`,
   case_nudge_ready: (who) => `Een antwoord aan ${who} staat klaar. Nog niet verzonden.`,
   case_review: "Bekijken",

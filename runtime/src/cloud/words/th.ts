@@ -805,7 +805,7 @@ export const th: Words = {
   handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `กำลังดูแล ${open} รายการ · ${`${needYou} รายการรอคุณอยู่`}` : `กำลังดูแล ${open} รายการ`),
   handling_group_this_week: "สัปดาห์นี้",
   handling_group_earlier: "ก่อนหน้านี้",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `เคส ${n}`,
   case_nudge_ready: (who) => `คำตอบถึง ${who} พร้อมแล้ว ยังไม่ได้ส่ง`,
   case_review: "ตรวจดู",

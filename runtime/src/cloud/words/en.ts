@@ -915,7 +915,7 @@ export const en = {
   handling_line: (open: number, needYou: number, _formOpen: Intl.LDMLPluralRule, formNeedYou: Intl.LDMLPluralRule) => (needYou > 0 ? `Handling ${open} · ${(formNeedYou === "one" ? `${needYou} needs you` : `${needYou} need you`)}` : `Handling ${open}`),
   handling_group_this_week: "This week",
   handling_group_earlier: "Earlier",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n: number) => `Case ${n}`,
   case_nudge_ready: (who: string) => `A reply to ${who} is ready. Not sent yet.`,
   case_review: "Review",

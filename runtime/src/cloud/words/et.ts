@@ -805,7 +805,7 @@ export const et: Words = {
   handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Tegelen: ${open} · ${(formNeedYou === "one" ? `${needYou} vajab sind` : `${needYou} vajavad sind`)}` : `Tegelen: ${open}`),
   handling_group_this_week: "Sel nädalal",
   handling_group_earlier: "Varem",
-  // The support mockup's lines (work#1148, the owner's yes 15 Dec): the running list's row, a case's thread, Activity's sections.
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
   case_handle: (n) => `Juhtum ${n}`,
   case_nudge_ready: (who) => `Vastus kasutajale ${who} on valmis. Pole veel saadetud.`,
   case_review: "Vaata üle",
