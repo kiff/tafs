@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach وtafs الخاصة بك والصفحة التي أنت عليها" },
   "settings_title": { "message": "الإعدادات" },
   "setup_taf": { "message": "إعداد taf جديد لهذا الموقع" },
+  "steer_held": { "message": "ينتظر حتى ينتهي، ثم يُرسل كرسالتك التالية" },
+  "steer_reads_next": { "message": "يقرأ $TAF$ هذا في خطوته التالية", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "تم الرجوع" },
   "step_act_check": { "message": "تم تحديد مربع" },
   "step_act_click": { "message": "تم النقر" },

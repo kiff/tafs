@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, вашите tafs и страницата на која сте" },
   "settings_title": { "message": "Поставки" },
   "setup_taf": { "message": "Поставете нов taf за овој сајт" },
+  "steer_held": { "message": "Чека додека не заврши, па оди како твојата следна порака" },
+  "steer_reads_next": { "message": "$TAF$ го чита ова на својот следен чекор", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Се врати назад" },
   "step_act_check": { "message": "Означено поле" },
   "step_act_click": { "message": "Кликнато" },

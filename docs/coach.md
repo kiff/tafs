@@ -910,6 +910,11 @@ Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud r
 limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
 The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
 with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
+Coach asks how the owner allows paying before it drafts any Card with a pay, offering a card just for this order through
+the shop's own system, then on the shop's page, ticked, and drafts nothing until they answer: a pay with no ways is refused
+at its first purchase (`draft-the-card@90`). Paying needs no page filling: planque fills the card at the pay step and the
+taf never types one, so a taf that only pays at a checkout gets no `browse_act`, and never after the owner picked paying
+only (`a-browser-taf@32`).
 The rules name every tool the draft covers, its reads and a browser's page tools (`browse_open`, `browse_act`) too, so a
 draft over a tool the rules left out is never offered (`rules_missing`); a tool the owner gave no limit for is refused past
 KIFF's count, which the notice says KIFF adds. A taf with no app has `rules: []`, and its confirm agrees to that notice

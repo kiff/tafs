@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach-ը, ձեր taf-երը և այն էջը, որում եք" },
   "settings_title": { "message": "Կարգավորումներ" },
   "setup_taf": { "message": "Կարգավորել նոր taf այս կայքի համար" },
+  "steer_held": { "message": "Սպասում է, մինչև ավարտվի, ապա գնում է որպես ձեր հաջորդ հաղորդագրությունը" },
+  "steer_reads_next": { "message": "$TAF$-ը սա կկարդա իր հաջորդ քայլին", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Վերադարձավ հետ" },
   "step_act_check": { "message": "Նշվեց վանդակ" },
   "step_act_click": { "message": "Սեղմվեց" },
