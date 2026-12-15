@@ -1,6 +1,7 @@
 {
   "pair.added": "{device} ini telah ditambahkan.",
   "pair.added_passkey": "{device} ini tidak dapat menandatangani persetujuan sendiri. Setujui di ponsel Anda, atau dengan kunci sandi.",
+  "pair.already_connected": "Komputer ini sudah terhubung ke akun Anda.",
   "pair.check_code_lead": "Ponsel Anda bertanya apakah {device} Anda menampilkan kode ini:",
   "pair.code_expired": "Kode ini sudah kedaluwarsa.",
   "pair.device_name": "tafs di {device} ini",

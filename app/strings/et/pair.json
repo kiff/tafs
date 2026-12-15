@@ -1,6 +1,7 @@
 {
   "pair.added": "See {device} on lisatud.",
   "pair.added_passkey": "See {device} ei saa kinnitusi ise allkirjastada. Kinnita telefonis või pääsuvõtmega.",
+  "pair.already_connected": "See arvuti on sinu kontoga juba ühendatud.",
   "pair.check_code_lead": "Telefon küsib, kas sinu {device} näitab seda koodi:",
   "pair.code_expired": "See kood aegus.",
   "pair.device_name": "tafs ({device})",

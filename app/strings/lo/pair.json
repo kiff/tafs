@@ -1,6 +1,7 @@
 {
   "pair.added": "{device} ນີ້ຖືກເພີ່ມແລ້ວ.",
   "pair.added_passkey": "{device} ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ ຫຼື ດ້ວຍ passkey.",
+  "pair.already_connected": "ຄອມພິວເຕີນີ້ເຊື່ອມຕໍ່ກັບບັນຊີຂອງທ່ານແລ້ວ.",
   "pair.check_code_lead": "ໂທລະສັບຂອງທ່ານຖາມວ່າ {device} ຂອງທ່ານສະແດງລະຫັດນີ້ບໍ:",
   "pair.code_expired": "ລະຫັດນີ້ໝົດອາຍຸແລ້ວ.",
   "pair.device_name": "tafs ໃນ {device} ນີ້",

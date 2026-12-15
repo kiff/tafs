@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Approving asks for %1$s, and none is set up on this %2$s yet. Set it up in %3$s, then come back.</string>
     <string name="approval_approving_needs_none_set_up">Approving needs %1$s, and none is set up. Set it up in %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Approving needs a passcode and %1$s. Set a passcode in %2$s, then add %3$s.</string>
+    <string name="approval_ask_again">Ask again</string>
+    <string name="approval_ask_approved_on">Approved on %1$s.</string>
     <string name="approval_ask_cant_approve_here">This request can\'t be approved here. You can decline it.</string>
+    <string name="approval_ask_declined_on">Declined on %1$s. Nothing was sent.</string>
+    <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
+    <string name="approval_ask_paused">This computer can\'t ask %1$s for now. On the phone, open Devices and let this computer ask again.</string>
+    <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
     <string name="approval_biometry_fingerprint">your fingerprint</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Nothing yet</string>
     <string name="pair_added">This %1$s is added.</string>
     <string name="pair_added_passkey">This %1$s can\'t sign approvals itself. Approve on your phone, or with a passkey.</string>
+    <string name="pair_already_connected">This computer is already connected to your account.</string>
     <string name="pair_check_code_lead">Your phone asks if your %1$s shows this code:</string>
     <string name="pair_code_expired">This code expired.</string>
     <string name="pair_device_name">tafs on this %1$s</string>

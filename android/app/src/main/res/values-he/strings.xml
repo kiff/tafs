@@ -82,7 +82,13 @@
     <string name="approval_approving_asks_none_set_up">האישור מבקש %1$s, ובהתקן הזה (%2$s) עדיין לא הוגדר אף אחד מהם. יש להגדיר ב%3$s ולחזור.</string>
     <string name="approval_approving_needs_none_set_up">האישור דורש %1$s, ולא הוגדר אף אחד מהם. יש להגדיר ב%2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
+    <string name="approval_ask_again">לבקש שוב</string>
+    <string name="approval_ask_approved_on">אושר ב-%1$s.</string>
     <string name="approval_ask_cant_approve_here">אי אפשר לאשר כאן את הבקשה הזו. אפשר לדחות אותה.</string>
+    <string name="approval_ask_declined_on">נדחה ב-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
+    <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
     <string name="approval_biometry_fingerprint">טביעת האצבע שלך</string>
@@ -2151,6 +2157,7 @@
     <string name="overview_nothing_yet">עדיין אין כלום</string>
     <string name="pair_added">ההתקן הזה (%1$s) נוסף.</string>
     <string name="pair_added_passkey">ההתקן הזה (%1$s) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון, או עם מפתח גישה.</string>
+    <string name="pair_already_connected">המחשב הזה כבר מחובר לחשבון שלך.</string>
     <string name="pair_check_code_lead">הטלפון שלך שואל אם ההתקן שלך (%1$s) מציג את הקוד הזה:</string>
     <string name="pair_code_expired">תוקף הקוד הזה פג.</string>
     <string name="pair_device_name">tafs בהתקן הזה (%1$s)</string>

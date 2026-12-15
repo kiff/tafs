@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд энэ %2$s дээр одоохондоо аль нь ч тохируулагдаагүй байна. %3$s хэсэгт тохируулаад буцаж ирнэ үү.</string>
     <string name="approval_approving_needs_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд аль нь ч тохируулагдаагүй байна. %2$s хэсэгт тохируулна уу.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Зөвшөөрөхөд нууц код болон %1$s шаардлагатай. %2$s хэсэгт нууц код тохируулаад, дараа нь %3$s-ийг нэмнэ үү.</string>
+    <string name="approval_ask_again">Дахин хүсэх</string>
+    <string name="approval_ask_approved_on">%1$s дээр зөвшөөрсөн.</string>
     <string name="approval_ask_cant_approve_here">Энэ хүсэлтийг энд зөвшөөрөх боломжгүй. Та үүнээс татгалзаж болно.</string>
+    <string name="approval_ask_declined_on">%1$s дээр татгалзсан. Юу ч илгээгдээгүй.</string>
+    <string name="approval_ask_no_answer">%1$s-аас хариу ирээгүй. Юу ч илгээгдээгүй.</string>
+    <string name="approval_ask_paused">Энэ компьютер одоогоор %1$s-аас хүсэх боломжгүй. Утсан дээрээ Төхөөрөмжүүдийг нээгээд энэ компьютерт дахин хүсэхийг зөвшөөрнө үү.</string>
+    <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
     <string name="approval_biometry_face">царайгаар түгжээ тайлах</string>
     <string name="approval_biometry_fingerprint">таны хурууны хээ</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Одоогоор юу ч алга</string>
     <string name="pair_added">Энэ %1$s нэмэгдлээ.</string>
     <string name="pair_added_passkey">Энэ %1$s зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ эсвэл нэвтрэх түлхүүрээр зөвшөөрнө үү.</string>
+    <string name="pair_already_connected">Энэ компьютер таны бүртгэлтэй аль хэдийн холбогдсон.</string>
     <string name="pair_check_code_lead">Таны утас таны %1$s энэ кодыг харуулж байгаа эсэхийг асууж байна:</string>
     <string name="pair_code_expired">Энэ кодын хугацаа дууссан.</string>
     <string name="pair_device_name">Энэ %1$s дээрх tafs</string>

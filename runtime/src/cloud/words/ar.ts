@@ -141,6 +141,7 @@ export const ar: Partial<Words> = {
   cr_not_counted_none: "غير محتسب: لا شيء",
   push_held_title: "taf يحتاجك",
   push_held_body: (action) => `${action} بانتظار ردّك. لا يُرسل أي شيء حتى توافق.`,
+  push_ask_body: "يطلب جهاز الكمبيوتر موافقتك. افتح tafs لترى الطلب.",
   push_a_call: "استدعاء",
   push_signed_out: (who, taf) => `سجّل ${who} خروج ${taf} · سجّل الدخول مرة أخرى`,
   push_a_provider: "مزوّد",
@@ -199,6 +200,9 @@ export const ar: Partial<Words> = {
   act_sending: "أُرسل؛ بانتظار رد التطبيق",
   act_unknown: "لم يُسجَّل رد التطبيق؛ تحقّق من سجلاته",
   act_today: "اليوم",
+  handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `أتولّى: ${open} · ${(formNeedYou === "one" ? `واحد بانتظارك` : formNeedYou === "two" ? `اثنان بانتظارك` : `${needYou} بانتظارك`)}` : `أتولّى: ${open}`),
+  handling_group_this_week: "هذا الأسبوع",
+  handling_group_earlier: "سابقًا",
   act_end: "لا شيء أقدم في هذا العرض",
   trial_title: (n) => `تجربة الإصدار ${n}`,
   trial_cardless: (n: number, days: number) => [

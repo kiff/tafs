@@ -1,0 +1,1 @@
+- **Serbian (Latin) says "Ovaj računar"** (all apps): Devices' line for a computer that approves only through your phone or a passkey read "Ovo računar", the wrong gender for računar. The words for a computer asking its phone to approve are in every language too, unused until each app takes them ([docs/languages.md](../docs/languages.md)).
