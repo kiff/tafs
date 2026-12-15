@@ -166,7 +166,6 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
 
-    /// The zip is named for the day of the tap that made it, else today.
     /// Ready with no usable size reads Ready, never a dangling separator, as Android, the Mac, Linux and Windows do.
     func testReadyWithNoSizeReadsReady() {
         let english = Words.Export.downloadReady(size: "")
@@ -179,6 +178,7 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(DownloadMyDataSection.size(nil), "")
     }
 
+    /// The zip is named for the day of the tap that made it, else today.
     func testTheZipIsNamedForTheTapsDay() {
         let noon = "2026-12-03T12:00:00Z"
         let expected = ISO8601DateFormatter.string(from: ISO8601DateFormatter().date(from: noon)!, timeZone: .current, formatOptions: [.withFullDate])
