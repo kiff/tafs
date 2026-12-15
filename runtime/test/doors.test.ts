@@ -4095,7 +4095,9 @@ describe("a door that answers any proven sender", () => {
       expect(sent.join("\n\n")).toBe(r.toLea[0]!.text);
       expect(r.toAna[0]!.text).not.toMatch(/for[\s_-]*owner/i);
       expect(r.work.requests[0].deliveries[0]).toMatchObject({ place: "door_reply", state: "sent", waits: true });
-      expect(r.work.requests[0].deliveries[0].line).toMatch(/^Replied at .+ · Waiting for you$/);
+      // The run's record says only what it did: the rest waits on the case and in Needs you, which follow the owner's
+      // answer, never on the run, whose line would stay "waiting" after the case closed (the record frames).
+      expect(r.work.requests[0].deliveries[0].line).toMatch(/^Replied at \d\d:\d\d$/);
     });
     it("strips the marker wherever and however it's written", async () => {
       for (const reply of ["Hello. tafs for owner Solo is €12.50.", "TAFS_FOR_OWNER Hello.\nTafs-For-Owner", "Hello.  TAFS FOR OWNER  "]) {
