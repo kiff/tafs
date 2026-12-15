@@ -1,1 +1,2 @@
 - Android: a taf's chat shows what it's handling above the thread (its open cases and paused scheduled runs), when tafs cloud serves the list.
+- Android: a taf's chat says how its latest run ended when the run gave no answer and an action's outcome isn't known, in tafs cloud's words, as Activity does.

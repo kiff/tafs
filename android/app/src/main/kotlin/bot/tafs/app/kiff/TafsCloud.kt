@@ -99,7 +99,24 @@ class TafsCloud(
     val voice: Boolean? = null,
     /** The taf's running list beside its chat, as served; null while tafs cloud serves none (its switch off), so nothing is drawn. */
     val handling: bot.tafs.app.model.Handling? = null,
+    /**
+     * The latest chat run ended with no answer while a call wasn't sent or its outcome isn't known (docs/chat.md): tafs cloud's
+     * words for it, as Activity says them. Null when it serves none, or one this app can't read.
+     */
+    val ended: RunEnded? = null,
   )
+
+  /** How a run that said nothing ended: its id, and tafs cloud's words, drawn as they come. */
+  data class RunEnded(val run: String, val words: String) {
+    companion object {
+      /** Read apart: no run, or words that are blank once their direction marks are gone, is none. */
+      fun read(e: kotlinx.serialization.json.JsonElement?): RunEnded? {
+        val o = e as? kotlinx.serialization.json.JsonObject ?: return null
+        fun text(k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(KiffMapping::visible)?.trim()?.takeIf { it.isNotEmpty() }
+        return RunEnded(text("run") ?: return null, text("words") ?: return null)
+      }
+    }
+  }
 
   /**
    * A run that ended without an answer, in tafs cloud's words (never the agent's). [retry]: tafs cloud says sending the run's
@@ -330,6 +347,7 @@ class TafsCloud(
       results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
       voice = wire.voice?.let { v -> ((v as? kotlinx.serialization.json.JsonObject)?.get("available") as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: false },
       handling = bot.tafs.app.model.Handling.read(wire.handling, wire.more),
+      ended = RunEnded.read(wire.ended),
     )
   }
 

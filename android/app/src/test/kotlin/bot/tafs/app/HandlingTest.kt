@@ -92,6 +92,32 @@ class HandlingTest {
     assertNull("served none: nothing kept, so nothing is drawn", m.handling.value["refunds-1"])
   }
 
+  /** A run that said nothing: its `ended` is read apart, and a thread read keeps it as served, and none once none is served. */
+  @Test fun aRunThatSaidNothingEndsWithTafsCloudsWordsKeptAsServed() = runTest {
+    val read = { json: String -> bot.tafs.app.kiff.TafsCloud.RunEnded.read(KiffClient.json.parseToJsonElement(json)) }
+    assertEquals(bot.tafs.app.kiff.TafsCloud.RunEnded("run2", "Ended at 11:23 · 1 action's outcome isn't known"),
+      read("""{"run":"run2","words":"Ended at 11:23 · 1 action's outcome isn't known"}"""))
+    assertNull("no run", read("""{"words":"Ended"}"""))
+    assertNull("words of only marks", read("""{"run":"r","words":"\u200f\u200e"}"""))
+    assertNull("not an object", read(""""Ended""""))
+    reads("""{"messages":[],"ended":{"run":"run2","words":"Ended at 11:23"}}""")
+    transport.answer("GET /v1/tafs/taf_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals("run2", m.runEnded.value["refunds-1"]?.run)
+    m.loadChat("refunds-1")
+    assertNull("served none: nothing kept", m.runEnded.value["refunds-1"])
+  }
+
+  /** The chat draws the ended line only while no failed run, no live end, and nothing at work says otherwise. */
+  @Test fun theEndedLineIsDrawnOnlyWhenNothingElseSaysHowTheRunEnded() {
+    val view = File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue(view.contains("val runEnded = LocalRunEnded.current[tafId]"))
+    assertTrue(view.contains("if (!thinking && state.chatFailed[tafId] == null && state.chatEnded[tafId] == null) runEnded?.let"))
+    val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
+    assertTrue(main.contains("LocalRunEnded provides model.runEnded.collectAsState().value"))
+  }
+
   /** The chat draws the block above its thread, and only from what's kept: never Coach's chat. */
   @Test fun theChatDrawsTheBlockAboveItsThreadFromTheKeptListOnly() {
     val view = File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()

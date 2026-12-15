@@ -1376,6 +1376,13 @@ class AppModel(
   private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
   val handling: StateFlow<Map<String, bot.tafs.app.model.Handling>> = _handling
 
+  /**
+   * How each chat's latest run ended when it said nothing while a call wasn't sent or its outcome isn't known, by chat, as its
+   * latest thread read served it (`ended`): absent when none is served. Apart from AppState.
+   */
+  private val _runEnded = MutableStateFlow<Map<String, bot.tafs.app.kiff.TafsCloud.RunEnded>>(emptyMap())
+  val runEnded: StateFlow<Map<String, bot.tafs.app.kiff.TafsCloud.RunEnded>> = _runEnded
+
   /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. Apart from AppState. */
   private val _reaskCards = MutableStateFlow<Map<String, AgentDraft>>(emptyMap())
   val reaskCards: StateFlow<Map<String, AgentDraft>> = _reaskCards
@@ -1937,6 +1944,7 @@ class AppModel(
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
@@ -2657,6 +2665,7 @@ class AppModel(
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     welcomeDecision?.cancel()
@@ -3785,6 +3794,7 @@ class AppModel(
     // Never from inside that stream's own reads: its end is about to come, with how the run ended.
     // The running list, as this read served it: none served (its switch off) leaves none drawn.
     if (tafId != COACH_CHAT) _handling.update { all -> thread.handling?.let { all + (tafId to it) } ?: (all - tafId) }
+    _runEnded.update { all -> thread.ended?.let { all + (tafId to it) } ?: (all - tafId) }
     if (tafId == COACH_CHAT) {
       readApprovals()
       followHandOvers()

@@ -119,6 +119,9 @@ import kotlinx.coroutines.launch
 /** The chat's widest column: about 75 characters of text. */
 private val Readable = bot.tafs.app.design.PageWidth.Reading
 
+/** Each chat's latest run that said nothing while a call wasn't sent or its outcome isn't known, as tafs cloud served it. */
+val LocalRunEnded = androidx.compose.runtime.compositionLocalOf { emptyMap<String, bot.tafs.app.kiff.TafsCloud.RunEnded>() }
+
 /** The row a run at work is drawn in: the dots, then its answer as it's written. */
 private const val WORKING = "working"
 
@@ -243,6 +246,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     if (!filesOn) emptyMap() else Chat.lastAnswers(items)
   }
   val thinking = state.thinking(tafId)
+  val runEnded = LocalRunEnded.current[tafId]
   // Someone without a key wrote through a door (docs/doors.md): the owner decides here.
   val showKnocks = state.mode == Mode.kiff && state.doorsOffered.isNotEmpty() && !isTrialChat(tafId) && tafId != COACH_CHAT && taf?.cloudId != null
   val knocks = if (showKnocks) state.doors[tafId]?.openKnocks.orEmpty() else emptyList()
@@ -561,6 +565,14 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         // How the latest run ended, when it says so here: stopped part-way (with Retry), stopped by the owner, or at a cap.
         if (!thinking) state.chatEnded[tafId]?.let { end ->
           item(key = "ended") { EndedLine(end, taf?.name ?: Words.Chat.itFallback, state, onRetry = { text -> pinOnSend(text); actions.sendChat(text, tafId, false) { unpin(); following = true } }) }
+        }
+        // A run that said nothing while a call wasn't sent or its outcome isn't known: tafs cloud's words for how it ended, as
+        // Activity says them, so the person's message never sits with nothing under it. Only while no failed run, no ended line of
+        // the live run, and nothing at work says otherwise.
+        if (!thinking && state.chatFailed[tafId] == null && state.chatEnded[tafId] == null) runEnded?.let { e ->
+          item(key = "run-ended." + e.run) {
+            Text(e.words, style = scaled(13, color = Theme.dim), modifier = Modifier.fillMaxWidth().testTag("chat.runEnded"))
+          }
         }
         // Room under a sent message at the top, so a short one reaches the top at once; it stays once the run ends, until the next.
         if (pinned != null || pinText != null) item(key = ROOM) {
