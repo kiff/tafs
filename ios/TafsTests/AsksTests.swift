@@ -206,6 +206,42 @@ final class AsksModelTests: XCTestCase {
         XCTAssertFalse(AppModel.askableHeld(call(), now: now.addingTimeInterval(601)), "past its end")
     }
 
+    /// A purchase is never a computer's to ask, readable or not, each clause on its own: the purchase as read, its case
+    /// alone, and one whose words don't read. The purchase is the contract's own (`contracts/purchase.json`, `approval`).
+    func testApproveOnceNeverDrawsAPurchaseEachClauseOnItsOwn() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/purchase.json")
+        let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let value = try XCTUnwrap((contract["approval"] as? [String: Any])?["value"] as? [String: Any])
+        let one: [String: Any] = ["id": "exc_7f3a", "proposal_id": "tc_1", "subject": "agent_shop", "action": "buy", "entity_id": "",
+                                  "status": "held", "breaches": [], "created_at": "2026-11-28T09:14:00Z", "accounting_version": 1,
+                                  "purchase": value]
+        let exception = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: JSONSerialization.data(withJSONObject: one))
+        let now = Date()
+        var read = KIFFMapping.held(exception, tafID: UUID())
+        read.expiresAt = now.addingTimeInterval(600)
+        // Everything but the purchase as askable, so each refusal below is the purchase's.
+        read.approvableOnce = true
+        read.needsRelease = nil
+        read.heldInstall = nil
+        read.partlyRead = nil
+        read.purchaseUnreadable = nil
+        XCTAssertNotNil(read.purchase, "the contract's purchase reads")
+        XCTAssertNotNil(read.purchaseBinding, "and its case")
+
+        var whole = read
+        XCTAssertFalse(AppModel.askableHeld(whole, now: now), "the purchase as read")
+        whole.purchaseBinding = nil
+        XCTAssertFalse(AppModel.askableHeld(whole, now: now), "the purchase alone")
+        var caseOnly = read
+        caseOnly.purchase = nil
+        XCTAssertFalse(AppModel.askableHeld(caseOnly, now: now), "its case alone")
+        var plain = read
+        plain.purchase = nil
+        plain.purchaseBinding = nil
+        XCTAssertTrue(AppModel.askableHeld(plain, now: now), "the same hold with no purchase: askable, so each refusal above is the purchase's")
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,

@@ -3656,7 +3656,8 @@ final class AppModel: ObservableObject {
     /// or one that can't be read, a sign-in fill (its release), a held install (its taf's card), one read only in part, one
     /// over a total, or one past its end: each is Decline only.
     nonisolated static func askableHeld(_ call: HeldCall, now: Date) -> Bool {
-        call.approvableOnce && call.purchase == nil && call.purchaseUnreadable != true && call.needsRelease != true
+        call.approvableOnce && call.purchase == nil && call.purchaseBinding == nil && call.purchaseUnreadable != true
+            && call.needsRelease != true
             && call.heldInstall != true && call.partlyRead != true && call.expiresAt > now
     }
 
