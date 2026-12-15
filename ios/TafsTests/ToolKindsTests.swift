@@ -249,14 +249,14 @@ final class ToolKindsTests: XCTestCase {
     }
 
     /// KIFF's "you said it only reads" mark (`gate_from: person_read`) is drawn only beside a `limits` gate for every call, with
-    /// no why, under the tool's class, never under Reads.
+    /// no why, under Reads (the Card signs it a read; the heading's rule is KIFF's limits line, never "always allowed").
     func testKIFFsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall() throws {
         let rows = ToolKinds.rows(try cards(#"{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_unknown":true,"gate":"limits","gate_from":"person_read"},{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"asks","gate_from":"person_read"},{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read"},{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads"},{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true},{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits"}"#))
         XCTAssertEqual(rows.filter(\.markedRead).map(\.action), ["marked"])
         let marked = try XCTUnwrap(rows.first)
         XCTAssertNil(ToolKinds.unknownWhy(marked, app: "Stripe"), "no why on a read KIFF counts")
         XCTAssertEqual(ToolKinds.rule(marked), Words.MayDo.Kind.openedLimits)
-        XCTAssertEqual(ToolKinds.groups([marked]).map(\.kind), [.irreversible], "under its class, never under Reads")
+        XCTAssertEqual(ToolKinds.groups([marked]).map(\.kind), [.read], "signed a read: under Reads, whose rule is KIFF's limits line")
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains(".disabled(row.markedRead || (row.sureness == .unmarked && !row.gateNotKnown))"), "nothing to pick or explain")
