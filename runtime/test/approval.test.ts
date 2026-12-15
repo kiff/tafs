@@ -3961,7 +3961,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
       // Another question on the same card is Coach's, as shown.
       "kinds.stationery": "Stationery" });
-    expect((await read("de"))["ways.shop_page"]).toBe("A card made for this order");
+    // A language with tafs cloud's words gets them; one with none yet (Khmer) keeps Coach's.
+    expect((await read("de"))["ways.shop_page"]).toBe("Die eigene Seite des Shops, wo du selbst bezahlst");
+    expect((await read("km"))["ways.shop_page"]).toBe("A card made for this order");
   });
 
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
