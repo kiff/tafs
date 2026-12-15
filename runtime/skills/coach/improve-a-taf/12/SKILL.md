@@ -56,7 +56,7 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
     add it first, read_only with setup_reads: true. Name each field only as it
     gives it (such as parameters.id), never from memory: a server's may differ. A taf has one connection per vendor: first planque grants {agent: the taf's own agent id}. When it has
     one to that vendor, add the tool to it: catalog {grant} to choose it, then
-    tools {grant, tools} with only the tools to add. The owner approves the
+    tools {grant, tools} with only the tools to add. A browser grant has no catalog: request its tools again (a-browser-taf). The owner approves the
     addition once, with no sign-in, and the taf's tools keep working
     meanwhile. Only for a vendor it has none to, planque request with agent
     set to the taf's own agent id (never name, which makes a new agent) and

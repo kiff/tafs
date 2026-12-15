@@ -1,6 +1,7 @@
 {
   "pair.added": "Dieser {device} ist hinzugefügt.",
   "pair.added_passkey": "Dieser {device} kann Genehmigungen nicht selbst signieren. Genehmige auf deinem Handy oder mit einem Passkey.",
+  "pair.already_connected": "Dieser Computer ist schon mit deinem Konto verbunden.",
   "pair.check_code_lead": "Dein Handy fragt, ob dein {device} diesen Code zeigt:",
   "pair.code_expired": "Dieser Code ist abgelaufen.",
   "pair.device_name": "tafs auf diesem {device}",

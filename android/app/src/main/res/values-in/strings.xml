@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">Persetujuan memerlukan %1$s, dan belum ada yang disiapkan di %2$s ini. Siapkan di %3$s, lalu kembali.</string>
     <string name="approval_approving_needs_none_set_up">Persetujuan memerlukan %1$s, dan belum ada yang disiapkan. Siapkan di %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Persetujuan memerlukan kode sandi dan %1$s. Atur kode sandi di %2$s, lalu tambahkan %3$s.</string>
+    <string name="approval_ask_again">Minta lagi</string>
+    <string name="approval_ask_approved_on">Disetujui di %1$s.</string>
     <string name="approval_ask_cant_approve_here">Permintaan ini tidak dapat disetujui di sini. Anda dapat menolaknya.</string>
+    <string name="approval_ask_declined_on">Ditolak di %1$s. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi.</string>
+    <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>
     <string name="approval_biometry_face">buka kunci dengan wajah</string>
     <string name="approval_biometry_fingerprint">sidik jari Anda</string>
@@ -1251,6 +1257,7 @@
     <string name="connect_other_connections_stay_connected_no">" Taf lain yang memakai %1$s tetap memiliki aksesnya. Jika tidak ada taf lain yang memakai akun yang sama di sana, proses masuk dicabut di %2$s; jika tidak, saat yang terakhir dihapus."</string>
     <string name="connect_picked_change">Pilih file yang dijangkaunya</string>
     <string name="connect_picked_changing">Memilih file…</string>
+    <string name="connect_picked_in_browser">Pilih file di browser Anda, lalu klik Selesai.</string>
     <string name="connect_picked_not_opened">Halaman untuk memilih file tidak terbuka. Tidak ada yang berubah.</string>
     <string name="connect_picked_nothing_picked">Tidak ada file yang dipilih. Tidak ada yang berubah.</string>
     <string name="connect_picked_reaches">Hanya menjangkau: %1$s</string>
@@ -2007,6 +2014,7 @@
     <string name="overview_nothing_yet">Belum ada apa-apa</string>
     <string name="pair_added">%1$s ini telah ditambahkan.</string>
     <string name="pair_added_passkey">%1$s ini tidak dapat menandatangani persetujuan sendiri. Setujui di ponsel Anda, atau dengan kunci sandi.</string>
+    <string name="pair_already_connected">Komputer ini sudah terhubung ke akun Anda.</string>
     <string name="pair_check_code_lead">Ponsel Anda bertanya apakah %1$s Anda menampilkan kode ini:</string>
     <string name="pair_code_expired">Kode ini sudah kedaluwarsa.</string>
     <string name="pair_device_name">tafs di %1$s ini</string>

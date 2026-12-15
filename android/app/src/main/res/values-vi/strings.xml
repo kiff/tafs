@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">Phê duyệt cần %1$s, và chưa có cái nào được thiết lập trên %2$s này. Hãy thiết lập trong %3$s, rồi quay lại.</string>
     <string name="approval_approving_needs_none_set_up">Phê duyệt cần %1$s, và chưa có cái nào được thiết lập. Hãy thiết lập trong %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Phê duyệt cần mật mã và %1$s. Hãy đặt mật mã trong %2$s, rồi thêm %3$s.</string>
+    <string name="approval_ask_again">Yêu cầu lại</string>
+    <string name="approval_ask_approved_on">Đã phê duyệt trên %1$s.</string>
     <string name="approval_ask_cant_approve_here">Không thể phê duyệt yêu cầu này tại đây. Bạn có thể từ chối.</string>
+    <string name="approval_ask_declined_on">Đã từ chối trên %1$s. Chưa gửi gì cả.</string>
+    <string name="approval_ask_no_answer">Không có phản hồi từ %1$s. Chưa gửi gì cả.</string>
+    <string name="approval_ask_paused">Máy tính này tạm thời không thể gửi yêu cầu đến %1$s. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
+    <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
     <string name="approval_biometry_fingerprint">vân tay của bạn</string>
@@ -1251,6 +1257,7 @@
     <string name="connect_other_connections_stay_connected_no">" Các taf khác dùng %1$s vẫn giữ quyền truy cập. Nếu không taf nào khác dùng cùng tài khoản đó, việc đăng nhập sẽ bị thu hồi tại %2$s; nếu không, nó bị thu hồi khi taf cuối cùng bị gỡ."</string>
     <string name="connect_picked_change">Chọn các tệp mà nó truy cập</string>
     <string name="connect_picked_changing">Đang chọn tệp…</string>
+    <string name="connect_picked_in_browser">Hãy chọn các tệp trong trình duyệt, rồi nhấn Xong.</string>
     <string name="connect_picked_not_opened">Trang chọn tệp đã không mở. Không có gì thay đổi.</string>
     <string name="connect_picked_nothing_picked">Chưa chọn tệp nào. Không có gì thay đổi.</string>
     <string name="connect_picked_reaches">Chỉ truy cập: %1$s</string>
@@ -2007,6 +2014,7 @@
     <string name="overview_nothing_yet">Chưa có gì</string>
     <string name="pair_added">%1$s này đã được thêm.</string>
     <string name="pair_added_passkey">%1$s này không thể tự ký các phê duyệt. Hãy phê duyệt trên điện thoại của bạn, hoặc bằng khóa truy cập.</string>
+    <string name="pair_already_connected">Máy tính này đã được kết nối với tài khoản của bạn.</string>
     <string name="pair_check_code_lead">Điện thoại của bạn hỏi liệu %1$s của bạn có hiển thị mã này không:</string>
     <string name="pair_code_expired">Mã này đã hết hạn.</string>
     <string name="pair_device_name">tafs trên %1$s này</string>

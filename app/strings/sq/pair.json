@@ -1,6 +1,7 @@
 {
   "pair.added": "Kjo pajisje ({device}) u shtua.",
   "pair.added_passkey": "Kjo pajisje ({device}) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj, ose me një çelës kalimi.",
+  "pair.already_connected": "Ky kompjuter është lidhur tashmë me llogarinë tuaj.",
   "pair.check_code_lead": "Telefoni juaj pyet nëse pajisja juaj ({device}) shfaq këtë kod:",
   "pair.code_expired": "Ky kod skadoi.",
   "pair.device_name": "tafs në këtë pajisje ({device})",

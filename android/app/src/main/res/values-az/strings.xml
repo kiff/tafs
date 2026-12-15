@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Təsdiq tələb edir: %1$s, bu cihazda (%2$s) isə hələ heç biri qurulmayıb. Burada qurun: %3$s, sonra qayıdın.</string>
     <string name="approval_approving_needs_none_set_up">Təsdiq tələb edir: %1$s, heç biri qurulmayıb. Burada qurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Təsdiq üçün parol və %1$s lazımdır. Parolu burada qurun: %2$s, sonra əlavə edin: %3$s.</string>
+    <string name="approval_ask_again">Yenidən istəyin</string>
+    <string name="approval_ask_approved_on">%1$s cihazında təsdiqləndi.</string>
     <string name="approval_ask_cant_approve_here">Bu sorğunu burada təsdiqləmək olmur. Onu rədd edə bilərsiniz.</string>
+    <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
+    <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
     <string name="approval_biometry_fingerprint">barmaq izinizi</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s istifadə edən digər taf-lar girişlərini saxlayır. Orada eyni hesabdan başqa taf istifadə etmirsə, %2$s saytında giriş ləğv edilir; əks halda sonuncu silinəndə."</string>
     <string name="connect_picked_change">Çatacağı faylları seçin</string>
     <string name="connect_picked_changing">Fayllar seçilir…</string>
+    <string name="connect_picked_in_browser">Faylları brauzerinizdə seçin, sonra Hazırdır düyməsinə klikləyin.</string>
     <string name="connect_picked_not_opened">Fayl seçmə səhifəsi açılmadı. Heç nə dəyişmədi.</string>
     <string name="connect_picked_nothing_picked">Heç bir fayl seçilmədi. Heç nə dəyişmədi.</string>
     <string name="connect_picked_reaches">Yalnız bunlara çatır: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Hələ heç nə</string>
     <string name="pair_added">Bu %1$s əlavə edildi.</string>
     <string name="pair_added_passkey">Bu %1$s təsdiqləri özü imzalaya bilmir. Telefonunuzda və ya giriş açarı ilə təsdiq edin.</string>
+    <string name="pair_already_connected">Bu kompüter artıq hesabınıza qoşulub.</string>
     <string name="pair_check_code_lead">Telefonunuz soruşur ki, %1$s bu kodu göstərir?</string>
     <string name="pair_code_expired">Bu kodun vaxtı bitdi.</string>
     <string name="pair_device_name">bu %1$s üzərində tafs</string>

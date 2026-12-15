@@ -133,6 +133,7 @@
   "connect.other_connections_stay_connected_no": " Taf lain yang memakai {vendor} tetap memiliki aksesnya. Jika tidak ada taf lain yang memakai akun yang sama di sana, proses masuk dicabut di {vendor_2}; jika tidak, saat yang terakhir dihapus.",
   "connect.picked.change": "Pilih file yang dijangkaunya",
   "connect.picked.changing": "Memilih file…",
+  "connect.picked.in_browser": "Pilih file di browser Anda, lalu klik Selesai.",
   "connect.picked.not_opened": "Halaman untuk memilih file tidak terbuka. Tidak ada yang berubah.",
   "connect.picked.nothing_picked": "Tidak ada file yang dipilih. Tidak ada yang berubah.",
   "connect.picked.reaches": "Hanya menjangkau: {files}",

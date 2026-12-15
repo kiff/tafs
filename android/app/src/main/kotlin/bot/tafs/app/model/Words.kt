@@ -104,7 +104,13 @@ object Words {
     fun approvingAsksNoneSetUp(either: String, device: String, kind: String): String = Res.s(R.string.approval_approving_asks_none_set_up, either, device, kind, Words.demonstrative(device))
     fun approvingNeedsNoneSetUp(either: String, kind: String): String = Res.s(R.string.approval_approving_needs_none_set_up, either, kind)
     fun approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String): String = Res.s(R.string.approval_approving_needs_passcode_set_passcode, either, kind, either2)
+    val askAgain: String get() = Res.s(R.string.approval_ask_again)
+    fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
+    fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
+    fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
+    fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
@@ -1340,6 +1346,7 @@ object Words {
     object Picked {
       val change: String get() = Res.s(R.string.connect_picked_change)
       val changing: String get() = Res.s(R.string.connect_picked_changing)
+      val inBrowser: String get() = Res.s(R.string.connect_picked_in_browser)
       val notOpened: String get() = Res.s(R.string.connect_picked_not_opened)
       val nothingPicked: String get() = Res.s(R.string.connect_picked_nothing_picked)
       fun reaches(files: String): String = Res.s(R.string.connect_picked_reaches, files)
@@ -2141,6 +2148,7 @@ object Words {
   object Pair {
     fun added(device: String): String = Res.s(R.string.pair_added, device, Words.demonstrative(device, capital = true))
     fun addedPasskey(device: String): String = Res.s(R.string.pair_added_passkey, device, Words.demonstrative(device, capital = true))
+    val alreadyConnected: String get() = Res.s(R.string.pair_already_connected)
     fun checkCodeLead(device: String): String = Res.s(R.string.pair_check_code_lead, device)
     val codeExpired: String get() = Res.s(R.string.pair_code_expired)
     fun deviceName(device: String): String = Res.s(R.string.pair_device_name, device, Words.demonstrative(device))

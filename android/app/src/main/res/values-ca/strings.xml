@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Aprovar demana %1$s, i en aquest dispositiu (%2$s) encara no n\'hi ha cap de configurat. Configura-ho a %3$s i torna.</string>
     <string name="approval_approving_needs_none_set_up">Aprovar necessita %1$s, i no n\'hi ha cap de configurat. Configura-ho a %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar necessita un codi d\'accés i %1$s. Configura un codi d\'accés a %2$s i després afegeix %3$s.</string>
+    <string name="approval_ask_again">Torna a demanar</string>
+    <string name="approval_ask_approved_on">Aprovat a %1$s.</string>
     <string name="approval_ask_cant_approve_here">Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.</string>
+    <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
+    <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
     <string name="approval_biometry_fingerprint">la teva empremta</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Els altres taf que fan servir %1$s conserven l\'accés. Si cap altre taf hi fa servir el mateix compte, l\'inici de sessió es revoca a %2$s; si no, quan s\'elimini l\'últim."</string>
     <string name="connect_picked_change">Tria a quins fitxers accedeix</string>
     <string name="connect_picked_changing">S\'estan triant fitxers…</string>
+    <string name="connect_picked_in_browser">Tria els fitxers al navegador i després fes clic a Fet.</string>
     <string name="connect_picked_not_opened">La pàgina per triar fitxers no s\'ha obert. No ha canviat res.</string>
     <string name="connect_picked_nothing_picked">No s\'ha triat cap fitxer. No ha canviat res.</string>
     <string name="connect_picked_reaches">Només hi accedeix: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Encara no hi ha res</string>
     <string name="pair_added">Aquest dispositiu (%1$s) s\'ha afegit.</string>
     <string name="pair_added_passkey">Aquest dispositiu (%1$s) no pot signar aprovacions ell sol. Aprova al telèfon o amb una clau d\'accés.</string>
+    <string name="pair_already_connected">Aquest ordinador ja està connectat al teu compte.</string>
     <string name="pair_check_code_lead">El teu telèfon pregunta si el teu dispositiu (%1$s) mostra aquest codi:</string>
     <string name="pair_code_expired">Aquest codi ha caducat.</string>
     <string name="pair_device_name">tafs en aquest dispositiu (%1$s)</string>

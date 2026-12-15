@@ -372,6 +372,7 @@ export const ptBR: Words = {
   from_schedule: "Seu agendamento",
   push_held_title: "Um taf precisa de você",
   push_held_body: (action) => `${action} aguarda sua resposta. Nada é enviado até aprovar.`,
+  push_ask_body: "Seu computador pede a sua aprovação. Abra o tafs para ver do que se trata.",
   push_signed_out: (who, taf) => `${who} encerrou a sessão de ${taf} · entre novamente`,
   push_refund_failed: (taf) => `Um reembolso enviado por ${taf} falhou no processador de pagamentos. Sua margem no Card voltou.`,
   push_refund_after_no: (taf) => `Um reembolso enviado por ${taf}, que disse não ter acontecido, foi feito no processador de pagamentos. Sua margem no Card voltou a ser ocupada. Verifique se o pedido não foi reembolsado duas vezes.`,
@@ -649,4 +650,5 @@ export const ptBR: Words = {
   door_link_unread: (channel: string) => `Não conseguimos verificar #${channel}, então seu taf pode não ouvi-lo.`,
   chrome_choice_ask_no_sale: "Quando o seu taf trabalha em um site, o navegador dele pede ao site que não venda nem compartilhe os seus dados. Os avisos de cookies quem responde é você.",
   step_chrome_offline: "Seu Chrome não está conectado agora. O painel lateral do tafs no Chrome mostra se ele está.",
+  handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `Cuidando de ${open} · ${(formNeedYou === "one" ? `${needYou} precisa de você` : `${needYou} precisam de você`)}` : `Cuidando de ${open}`),
 };

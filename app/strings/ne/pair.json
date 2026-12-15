@@ -1,6 +1,7 @@
 {
   "pair.added": "यो {device} थपियो।",
   "pair.added_passkey": "यो {device} ले आफैँ स्वीकृतिमा हस्ताक्षर गर्न सक्दैन। आफ्नो फोनमा वा पासकीले स्वीकृत गर्नुहोस्।",
+  "pair.already_connected": "यो कम्प्युटर तपाईंको खातासँग पहिल्यै जोडिएको छ।",
   "pair.check_code_lead": "तपाईंको फोनले तपाईंको {device} ले यो कोड देखाइरहेको छ कि भनेर सोध्दैछ:",
   "pair.code_expired": "यो कोडको समय सकियो।",
   "pair.device_name": "यो {device} मा tafs",

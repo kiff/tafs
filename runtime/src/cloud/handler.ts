@@ -15,7 +15,7 @@ import { type AgentDefinition, type AgentVersion, type Agents, type AISource, Ag
 import { noticeLimitLines } from "./limit_lines.js";
 import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
@@ -1826,7 +1826,7 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
   // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,
@@ -10969,6 +10969,8 @@ export class StreamTiming {
   private readonly began = Date.now();
   private last = this.began;
   private readonly steps: Array<[string, number]> = [];
+  /** The skills the run started with, as name@version: our own names, never the person's words. */
+  private started: readonly string[] = [];
   readonly cold = !streamedOnce;
   constructor(private readonly log: (line: string) => void = console.log) {
     streamedOnce = true;
@@ -10979,6 +10981,11 @@ export class StreamTiming {
     const t = Date.now();
     this.steps.push([step, t - this.last]);
     this.last = t;
+  }
+
+  /** The skills the run starts with (try 5, 15 Dec: which skill wrote a card is read from the run's line). */
+  skills(refs: readonly string[] | undefined): void {
+    this.started = refs ?? [];
   }
 
   /** The stream's body, as sent, timed: its first words and its end, then the log line. */
@@ -10997,6 +11004,7 @@ export class StreamTiming {
       line.first_words_ms = words ?? null;
       line.end_ms = Date.now() - this.began;
       line.whole = whole;
+      line.skills = this.started;
       this.log(JSON.stringify(line));
     }
   }
@@ -11121,6 +11129,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");
+        timing.skills(at.skills);
         const began = deps.now?.() ?? new Date();
         run = deps.agents.streamRun(me.tenantID, taf.id, input, at, ai, notify);
         first = await run.next();

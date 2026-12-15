@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Teised tafid, mis kasutavad teenust {vendor}, säilitavad oma juurdepääsu. Kui ükski teine taf ei kasuta seal sama kontot, tühistatakse sisselogimine teenuses {vendor_2}; vastasel juhul siis, kui viimane neist eemaldatakse.",
   "connect.picked.change": "Vali failid, millele see ligi pääseb",
   "connect.picked.changing": "Failide valimine…",
+  "connect.picked.in_browser": "Vali failid brauseris ja klõpsa siis Valmis.",
   "connect.picked.not_opened": "Failide valimise leht ei avanenud. Midagi ei muutunud.",
   "connect.picked.nothing_picked": "Ühtegi faili ei valitud. Midagi ei muutunud.",
   "connect.picked.reaches": "Pääseb ligi ainult: {files}",

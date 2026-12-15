@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Andere tafs, die {vendor} nutzen, behalten ihren Zugriff. Nutzt kein anderer taf dasselbe Konto dort, wird die Anmeldung bei {vendor_2} widerrufen; sonst, wenn der letzte entfernt wird.",
   "connect.picked.change": "Dateien auswählen, die es erreicht",
   "connect.picked.changing": "Dateien werden ausgewählt…",
+  "connect.picked.in_browser": "Wähle die Dateien in deinem Browser aus und klicke dann auf Erledigt.",
   "connect.picked.not_opened": "Die Seite zur Dateiauswahl hat sich nicht geöffnet. Nichts wurde geändert.",
   "connect.picked.nothing_picked": "Es wurden keine Dateien ausgewählt. Nichts wurde geändert.",
   "connect.picked.reaches": "Erreicht nur: {files}",

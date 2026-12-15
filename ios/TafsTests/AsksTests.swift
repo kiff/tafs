@@ -1,0 +1,280 @@
+import CryptoKit
+import XCTest
+@testable import Tafs
+
+/// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
+/// (vectors/asks-act.json, the cases Android's AsksTest reads too).
+final class AsksTests: XCTestCase {
+    private func vector() throws -> [String: Any] {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))
+        return try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func ask(_ c: [String: Any]) -> Ask {
+        Ask(id: "a", method: c["method"] as? String ?? "", url: c["url"] as? String ?? "", body: c["body"] as? String ?? "",
+            bodySha256: c["body_sha256"] as? String ?? "")
+    }
+
+    private func act(_ a: [String: Any]) -> AskAct? {
+        let text = { (key: String) in a[key] as? String ?? "" }
+        let n = (a["version"] as? NSNumber)?.intValue ?? -1
+        switch text("kind") {
+        case "confirm_draft": return .confirmDraft(draft: text("draft"))
+        case "new_card": return .newCard
+        case "extra_room": return .extraRoom(card: text("card"))
+        case "switch": return .switchTo(taf: text("taf"), version: n)
+        case "go_back": return .goBack(taf: text("taf"), version: n)
+        case "live": return .live(taf: text("taf"), version: n)
+        case "trial_install": return .trialInstall(taf: text("taf"))
+        case "approve_once": return .approveOnce(exception: text("exception"))
+        default: return nil
+        }
+    }
+
+    func testEveryAskTheVectorDrawsIsReadAsItsActOnItsOwnServicesHost() throws {
+        let v = try vector()
+        let kiff = try XCTUnwrap(URL(string: try XCTUnwrap(v["kiff"] as? String)))
+        let tafs = try XCTUnwrap(URL(string: try XCTUnwrap(v["tafs"] as? String)))
+        let kinds = try XCTUnwrap(v["act_kinds"] as? [String])
+        XCTAssertEqual(kinds.count, 7, "the seven acts a phone has a screen for")
+        let drawn = try XCTUnwrap(v["drawn"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(drawn.count, 10)
+        for c in drawn {
+            let want = try XCTUnwrap(act(try XCTUnwrap(c["act"] as? [String: Any])), "a kind this phone knows")
+            XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs), want, c["url"] as? String ?? "")
+            XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs)?.onKIFF, (c["url"] as? String ?? "").hasPrefix(kiff.absoluteString))
+        }
+        let never = try XCTUnwrap(v["never_drawn"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(never.count, 28)
+        for c in never {
+            XCTAssertNil(Asks.act(ask(c), kiff: kiff, tafs: tafs), "\(c["why"] as? String ?? ""): \(c["url"] as? String ?? "")")
+        }
+    }
+
+    /// A held call's Approve once (the design for approving from a computer, §1): KIFF's route with no body, as Android reads
+    /// it. The phone reads the held call itself, by its id, and signs its own answer.
+    func testApproveOnceIsKIFFsRouteWithNoBodyAndNothingElseOfTheHeldCall() {
+        let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        func ask(_ url: String, _ body: String = "", sha: String? = nil) -> Ask {
+            let hash = sha ?? SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined()
+            return Ask(id: "a", method: "POST", url: url, body: body, bodySha256: hash)
+        }
+        XCTAssertEqual(Asks.act(ask("https://api.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", sha: empty), kiff: kiff, tafs: tafs),
+                       .approveOnce(exception: "ce_1"))
+        XCTAssertTrue(AskAct.approveOnce(exception: "ce_1").onKIFF)
+        // Any body, even one whose hash matches, is the computer's words: never drawn.
+        for body in ["{}", "null", " ", "\n"] {
+            XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", body), kiff: kiff, tafs: tafs), body)
+        }
+        // The held call's other routes, its read, tafs cloud's host, an empty or dot id: never drawn.
+        for url in ["https://api.kiff.dev/v1/me/card-exceptions/ce_1/reject", "https://api.kiff.dev/v1/me/card-exceptions/ce_1/change-card",
+                    "https://api.kiff.dev/v1/me/card-exceptions/ce_1/allow-draft", "https://api.kiff.dev/v1/me/card-exceptions/ce_1",
+                    "https://cloud.tafs.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", "https://api.kiff.dev/v1/me/card-exceptions//approve-once",
+                    "https://api.kiff.dev/v1/me/card-exceptions/../approve-once", "https://api.kiff.dev/v2/me/card-exceptions/ce_1/approve-once"] {
+            XCTAssertNil(Asks.act(ask(url), kiff: kiff, tafs: tafs), url)
+        }
+    }
+
+    /// The alert for a computer's ask goes when the ask ends: only that ask's, only on tafs cloud's `answered: true`.
+    func testAnEndedAsksPushNamesTheAskWhoseAlertGoes() {
+        XCTAssertEqual(PushDelegate.endedComputerAsk(["answered": true, "computer_ask": "ask_1"]), "ask_1")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["open": "needs-you", "change": "computer_ask", "computer_ask": "ask_1"]), "the alert itself")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": true, "computer_ask": ""]), "no ask named")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": true, "hold_id": "ce_1"]), "a held call's own clear")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": false, "computer_ask": "ask_1"]), "not ended")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["change": "computer_ask", "ask_id": "ask_1"]), "the silent re-read push")
+    }
+
+    func testADeclineIsOneAsksOwnRoute() {
+        XCTAssertEqual(Asks.declinePath("ask_1"), "/v1/me/asks/ask_1/decline")
+        XCTAssertTrue(Asks.isDecline(Asks.declinePath("ask_1")))
+        XCTAssertFalse(Asks.isDecline("/v1/me/asks//decline"), "no id: not one ask")
+        XCTAssertFalse(Asks.isDecline("/v1/me/asks/decline"), "never the list")
+        XCTAssertEqual(Asks.declinePath("a/b"), "/v1/me/asks/a%2Fb/decline", "an id is one segment")
+    }
+
+    func testABodyFieldAsksForNothingOnlyWhenAbsentNullOrFalse() {
+        XCTAssertTrue(Asks.asksNothing(nil))
+        XCTAssertTrue(Asks.asksNothing(NSNull()))
+        XCTAssertTrue(Asks.asksNothing(false as NSNumber))
+        XCTAssertFalse(Asks.asksNothing(true as NSNumber))
+        XCTAssertFalse(Asks.asksNothing(0 as NSNumber), "a number isn't false")
+        XCTAssertFalse(Asks.asksNothing("false"), "a string isn't false")
+        XCTAssertEqual(Asks.bodyFields(Ask(id: "a", body: ""))?.count, 0, "an empty body asks for nothing")
+        XCTAssertNil(Asks.bodyFields(Ask(id: "a", body: "[1]")), "a body that isn't an object has no fields")
+    }
+
+    /// A switch or going live is drawn only when every body field is one the phone knows, asking for nothing: a field tafs
+    /// cloud adds later is never signed unseen, even as false.
+    func testAVersionsBodyMayCarryOnlyItsKnownFieldsAskingForNothing() {
+        func ask(_ body: String) -> Ask { Ask(id: "a", body: body) }
+        XCTAssertTrue(Asks.asksOnlyTheAct(ask(""), known: ["check"]), "an empty body asks for nothing")
+        XCTAssertTrue(Asks.asksOnlyTheAct(ask(#"{"stop_blocking":false,"redraft":null}"#), known: ["stop_blocking", "redraft"]))
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"stop_blocking":true}"#), known: ["stop_blocking", "redraft"]), "asks for more")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"keep_cards":false}"#), known: ["stop_blocking", "redraft"]), "a key it doesn't know")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask(#"{"check":false,"stop_blocking":false}"#), known: ["check"]), "a switch's key on live")
+        XCTAssertFalse(Asks.asksOnlyTheAct(ask("[]"), known: ["check"]), "not an object")
+    }
+
+    /// The computer's name is the only text from it: drawn with no direction mark, and a control character as a space.
+    func testTheComputersNameIsDrawnWithoutDirectionMarks() {
+        XCTAssertEqual(Ask(id: "a", computer: "dev_1", computerName: "Studio\u{202E} Mac").from, "Studio Mac")
+        XCTAssertEqual(Ask(id: "a", computer: "dev_1", computerName: "Studio\u{0007}Mac").from, "Studio Mac")
+        XCTAssertEqual(Ask(id: "a", computer: "dev\u{200F}_1", computerName: "\u{202E}").from, "dev_1", "no name left: KIFF's id, cleaned too")
+    }
+
+    func testTheListIsReadOneAskAtATimeAndOnlyTheComputersNameIsDrawn() throws {
+        let json = #"{"asks":[{"id":"a1","computer":"dev_1","computer_name":"Studio Mac","method":"POST"},{"status":"open"},{"id":"a2","computer":"dev_2","computer_name":7}]}"#
+        let list = try JSONDecoder().decode(Ask.List.self, from: Data(json.utf8))
+        XCTAssertEqual(list.asks.map(\.id), ["a1", "a2"], "an ask without an id is left out, never the list")
+        XCTAssertEqual(list.asks.map(\.from), ["Studio Mac", "dev_2"], "no name: KIFF's id for the computer")
+        XCTAssertEqual(try JSONDecoder().decode(Ask.List.self, from: Data(#"{"asks":"x"}"#.utf8)).asks, [])
+    }
+}
+
+/// A computer's asks read by the app: each with its frame, or none (Decline only), and read again on a push.
+@MainActor
+final class AsksModelTests: XCTestCase {
+    private func stubbedSession() -> URLSession {
+        StubProtocol.responses = [:]
+        StubProtocol.thenRespond = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return URLSession(configuration: config)
+    }
+
+    override func tearDown() {
+        Keychain.delete(AppModel.tokenAccount)
+        super.tearDown()
+    }
+
+    private func kiffModel() async -> AppModel {
+        let session = stubbedSession()
+        let model = AppModel(signer: StubSigner(),
+                             kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        await model.useSession("kiff_dev_x")
+        return model
+    }
+
+    private static func ask(_ id: String, url: String, body: String, sha: String) -> String {
+        let quoted = body.replacingOccurrences(of: "\"", with: "\\\"")
+        return #"{"id":"\#(id)","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"\#(url)","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2026-12-15T15:00:00Z"}"#
+    }
+
+    /// A computer's ask to approve a held call once is drawn from Needs you's own read of KIFF, by the hold's id; a hold this
+    /// phone doesn't have gets no frame, so Decline only.
+    func testApproveOnceIsDrawnFromThePhonesOwnHeldCallOrNotAtAll() async throws {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
+        await model.refresh()
+        XCTAssertEqual(model.held.compactMap(\.kiffID), ["ce_1"], "the phone's own read")
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        let other = Self.ask("a2", url: "https://api.test/v1/me/card-exceptions/ce_9/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine),\#(other)]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.askAct(model.asks[0]), .approveOnce(exception: "ce_1"))
+        guard case .held(let call)? = model.askFrames["a1"] else { return XCTFail("drawn from the phone's own held call") }
+        XCTAssertEqual(call.kiffID, "ce_1")
+        XCTAssertNil(model.askFrames["a2"], "a hold the phone doesn't have: no frame, Decline only")
+        XCTAssertEqual(ComputerAskCard.title(model: model)(.approveOnce(exception: "ce_1")), Words.NeedsYou.approveOnce)
+    }
+
+    /// Each hold a computer's ask must never draw for Approve once: Decline only.
+    func testApproveOnceNeverDrawsAHoldThePhoneDoesntApproveWhole() {
+        let now = Date()
+        func call(_ change: (inout HeldCall) -> Void = { _ in }) -> HeldCall {
+            var c = HeldCall(tafID: UUID(), proposed: ProposedAction(action: "send_reply", summary: "Send a reply"), reason: "Asks each time",
+                             heldAt: now, expiresAt: now.addingTimeInterval(600))
+            c.kiffID = "ce_1"
+            change(&c)
+            return c
+        }
+        XCTAssertTrue(AppModel.askableHeld(call(), now: now), "a plain held reply")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.approvableOnce = false }, now: now), "over a total")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.purchaseUnreadable = true }, now: now), "a purchase that can't be read")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.needsRelease = true }, now: now), "a sign-in fill")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.heldInstall = true }, now: now), "a held install")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.partlyRead = true }, now: now), "read only in part")
+        XCTAssertFalse(AppModel.askableHeld(call(), now: now.addingTimeInterval(601)), "past its end")
+    }
+
+    /// A purchase is never a computer's to ask, readable or not, each clause on its own: the purchase as read, its case
+    /// alone, and one whose words don't read. The purchase is the contract's own (`contracts/purchase.json`, `approval`).
+    func testApproveOnceNeverDrawsAPurchaseEachClauseOnItsOwn() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/purchase.json")
+        let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let value = try XCTUnwrap((contract["approval"] as? [String: Any])?["value"] as? [String: Any])
+        let one: [String: Any] = ["id": "exc_7f3a", "proposal_id": "tc_1", "subject": "agent_shop", "action": "buy", "entity_id": "",
+                                  "status": "held", "breaches": [], "created_at": "2026-11-28T09:14:00Z", "accounting_version": 1,
+                                  "purchase": value]
+        let exception = try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: JSONSerialization.data(withJSONObject: one))
+        let now = Date()
+        var read = KIFFMapping.held(exception, tafID: UUID())
+        read.expiresAt = now.addingTimeInterval(600)
+        // Everything but the purchase as askable, so each refusal below is the purchase's.
+        read.approvableOnce = true
+        read.needsRelease = nil
+        read.heldInstall = nil
+        read.partlyRead = nil
+        read.purchaseUnreadable = nil
+        XCTAssertNotNil(read.purchase, "the contract's purchase reads")
+        XCTAssertNotNil(read.purchaseBinding, "and its case")
+
+        var whole = read
+        XCTAssertFalse(AppModel.askableHeld(whole, now: now), "the purchase as read")
+        whole.purchaseBinding = nil
+        XCTAssertFalse(AppModel.askableHeld(whole, now: now), "the purchase alone")
+        var caseOnly = read
+        caseOnly.purchase = nil
+        XCTAssertFalse(AppModel.askableHeld(caseOnly, now: now), "its case alone")
+        var plain = read
+        plain.purchase = nil
+        plain.purchaseBinding = nil
+        XCTAssertTrue(AppModel.askableHeld(plain, now: now), "the same hold with no purchase: askable, so each refusal above is the purchase's")
+    }
+
+    func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
+        let model = await kiffModel()
+        let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
+                               sha: "7222843dc1c40134b70d43ce41cdc9828094b722b762389cc7f9d3efafa20652")
+        let trial = Self.ask("a2", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3","as":"trial"}"#,
+                             sha: "6fcd6dde227af6f96d3f9ce17a5e6d4242533f79cacf9945fe33d0a37799fa1f")
+        let card = Self.ask("a3", url: "https://api.test/v1/me/mandates", body: "{}",
+                            sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
+        guard case .draft(let draft)? = model.askFrames["a1"] else { return XCTFail("the confirm is drawn with its draft") }
+        XCTAssertEqual(draft.version, "3")
+        XCTAssertNil(model.askFrames["a2"], "a body that also asks for a trial isn't drawn")
+        XCTAssertNil(model.askFrames["a3"], "a new Card has no frame on this phone yet: Decline only")
+        XCTAssertNil(model.askFrames["a4"], "another host is no act at all")
+        XCTAssertEqual(model.askAct(model.asks[0]), .confirmDraft(draft: "d_1"))
+        XCTAssertNil(model.askAct(model.asks[3]))
+
+        // The draft moved on: the version the body names isn't drawn, so it isn't signed either.
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        let approved = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertFalse(approved, "an ask with no frame is never sent")
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/agent-drafts/d_1/confirm" })
+
+        // A push says an ask changed: the list is read again with this phone's own session.
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        await model.liveChange("computer_ask", cloudTafID: nil)
+        XCTAssertEqual(model.asks, [])
+    }
+}

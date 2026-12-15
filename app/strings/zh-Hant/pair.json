@@ -1,6 +1,7 @@
 {
   "pair.added": "這部{device}已新增。",
   "pair.added_passkey": "這部{device}無法自行簽署核准。請在您的手機上核准，或使用密碼金鑰。",
+  "pair.already_connected": "這部電腦已連結到您的帳號。",
   "pair.check_code_lead": "您的手機詢問，您的{device}是否顯示此代碼：",
   "pair.code_expired": "此代碼已過期。",
   "pair.device_name": "這部{device}上的 tafs",

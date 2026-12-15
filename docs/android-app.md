@@ -2378,8 +2378,25 @@ Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with ev
 - **Decline** is `POST /v1/me/asks/{id}/decline`, signed the same way. Both read the list again, and a failure shows in
   the app's words above the rows.
 
-Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and headers on both hosts) and `AsksModelTest`
-(the push, Approve, Decline, and an act with no screen never sent).
+- **A held call's Approve once** (the owner's P1, [design/2026-12-15-computer-asks-phone.md](../design/2026-12-15-computer-asks-phone.md)):
+  a computer that can't sign asks for `POST /v1/me/card-exceptions/{id}/approve-once` on KIFF's host with **no body at all**;
+  any body, `{}`, `null` or a space included, is no such ask (`AskAct.ApproveOnce`). Its frame names KIFF's held call
+  (`AskFrame.Held`), drawn from Needs you's own list, this phone's read of KIFF's record, never the computer's: "This comes
+  from {device}." first, then the call's taf, amount, summary, context, mail or KIFF's reason, browser step, the taf's line
+  and Details (`HeldAskFace`). The computer's name is the Devices list's, cleaned and capped at 64 (`askComputer`). It's drawn
+  only for a call still held, approvable once, read whole, not expired and answerable here (`heldAskable`); a purchase, a
+  sealed fill and Coach's install are approved only from their own card, so their ask offers Decline only. **Approve** is Needs
+  you's own answer (`answer`), its `kiff.answer.v1` signature over KIFF's record behind the fingerprint, with the ask's id in
+  `Kiff-Ask` (`KiffClient.approveOnce`), so KIFF closes the ask; Needs you's own Approve names no ask.
+- **The visible alert** (frame A1): tafs cloud's alert naming `computer_ask` (the ask's id) shows tafs cloud's words, which
+  name no item, and opens Needs you, where the ask is drawn first. It's tagged `ask:{id}`, so an `answered` push naming the same
+  `computer_ask` clears that alert and no other (`AlertPayload.parse`). The background `change: "computer_ask"` reads the asks
+  again, as before.
+
+Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and headers on both hosts), `AsksModelTest`
+(the push, Approve, Decline, and an act with no screen never sent), `AskApproveOnceTest` (the no-body rule, the routes never
+asked, the drawn held call and its answer naming the ask, a hold this phone doesn't hold never sent) and
+`ComputerAskAlertTest` (the alert's tag and its clear).
 
 ## How a taf uses websites, and sign-in health
 

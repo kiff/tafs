@@ -1414,6 +1414,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         // A saved sign-in in the cloud browser that needs the owner: planque's live sign-in view for it.
         onSiteSignIn = if (state.mode == Mode.kiff) ({ grant -> scope.launch { model.openSiteSignIn(grant) } }) else null,
         onSignInAgain = if (state.canManageCards) model::startReconnect else null,
+        // A connection that reaches only picked files: which files, changed behind two fingerprints with planque's page between.
+        onChangePicked = if (state.canManageCards) model::changePicked else null,
+        pickedFiles = model.pickedFiles.collectAsState().value,
         // "Your Chrome" 2: planque's action moves a connection to another paired Chrome, behind the fingerprint.
         onUseAnotherChrome = if (state.canManageCards) ({ g, c -> model.switchChrome(g, c) }) else null,
         onConnectedNow = { grant -> model.dismissConnectedNow(); showingConnectApps = false; model.improveInCoach(grant.request.agent) },

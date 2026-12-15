@@ -534,7 +534,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
      * agent does), then its end. `failing("streamRun")` refuses before it begins.
      */
     async *streamRun(tenant, agent, input, at = {}, ai, notify) {
-      calls.push(`streamRun ${agent} ${at.session ?? (at.live ? "live" : "new")}`);
+      calls.push(`streamRun ${agent} ${at.session ?? (at.live ? "live" : "new")}${at.skills?.length ? ` skills=${at.skills.join(",")}` : ""}`);
       failing("streamRun");
       startRules(at);
       if (!agents.has(k(tenant, agent))) throw gone();

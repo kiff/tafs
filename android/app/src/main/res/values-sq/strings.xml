@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Miratimi kërkon: %1$s, dhe në këtë pajisje (%2$s) ende nuk është konfiguruar asnjëra. Konfigurojeni te: %3$s, pastaj ktheheni.</string>
     <string name="approval_approving_needs_none_set_up">Miratimi kërkon: %1$s, dhe nuk është konfiguruar asnjëra. Konfigurojeni te: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Miratimi kërkon një kod pajisjeje dhe: %1$s. Vendosni një kod te: %2$s, pastaj shtoni: %3$s.</string>
+    <string name="approval_ask_again">Kërkoni përsëri</string>
+    <string name="approval_ask_approved_on">U miratua te pajisja %1$s.</string>
     <string name="approval_ask_cant_approve_here">Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.</string>
+    <string name="approval_ask_declined_on">U refuzua te pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
+    <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
     <string name="approval_biometry_fingerprint">gjurmën tuaj të gishtit</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Tafs-et e tjerë që përdorin %1$s e mbajnë qasjen e tyre. Nëse asnjë taf tjetër nuk përdor të njëjtën llogari aty, hyrja revokohet te %2$s; përndryshe, kur të hiqet i fundit."</string>
     <string name="connect_picked_change">Zgjidh skedarët ku ka qasje</string>
     <string name="connect_picked_changing">Po zgjidhen skedarët…</string>
+    <string name="connect_picked_in_browser">Zgjidh skedarët në shfletues, pastaj kliko U krye.</string>
     <string name="connect_picked_not_opened">Faqja për zgjedhjen e skedarëve nuk u hap. Asgjë nuk ndryshoi.</string>
     <string name="connect_picked_nothing_picked">Nuk u zgjodh asnjë skedar. Asgjë nuk ndryshoi.</string>
     <string name="connect_picked_reaches">Ka qasje vetëm te: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Ende asgjë</string>
     <string name="pair_added">Kjo pajisje (%1$s) u shtua.</string>
     <string name="pair_added_passkey">Kjo pajisje (%1$s) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj, ose me një çelës kalimi.</string>
+    <string name="pair_already_connected">Ky kompjuter është lidhur tashmë me llogarinë tuaj.</string>
     <string name="pair_check_code_lead">Telefoni juaj pyet nëse pajisja juaj (%1$s) shfaq këtë kod:</string>
     <string name="pair_code_expired">Ky kod skadoi.</string>
     <string name="pair_device_name">tafs në këtë pajisje (%1$s)</string>
