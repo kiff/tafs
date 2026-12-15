@@ -187,7 +187,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertEqual(ComputerAskCard.title(model: model)(.approveOnce(exception: "ce_1")), Words.NeedsYou.approveOnce)
     }
 
-    /// Each hold a computer's ask must never draw for Approve once: Decline only (qa-kiff's asks on P1).
+    /// Each hold a computer's ask must never draw for Approve once: Decline only.
     func testApproveOnceNeverDrawsAHoldThePhoneDoesntApproveWhole() {
         let now = Date()
         func call(_ change: (inout HeldCall) -> Void = { _ in }) -> HeldCall {
