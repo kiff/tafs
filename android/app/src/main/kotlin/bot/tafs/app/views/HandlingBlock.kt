@@ -158,13 +158,18 @@ private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDr
     horizontalArrangement = Arrangement.spacedBy(10.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
+    // The support frames' row (design/kiff-support-mockup, frame 2): its title (the served handle, else its door or run words),
+    // one grey line under it (the door) when the handle took the title, and its state as a pill at the end, all as served.
+    val title = item.handle ?: Handling.name(row) ?: row.line
+    Column(Modifier.weight(1f)) {
+      Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag(HANDLING_TITLE))
+      item.handle?.let { Handling.name(row) }?.let { Text(it, style = scaled(13, color = Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }
     val tone = if (row.state == Handling.State.waitingOnYou) Theme.amberText else Theme.dim
     Text(
       row.line, style = scaled(11, FontWeight.SemiBold, tone),
-      modifier = Modifier.clip(RoundedCornerShape(50)).background(tone.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 2.dp),
+      modifier = Modifier.clip(RoundedCornerShape(50)).background(tone.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 2.dp).testTag(HANDLING_PILL),
     )
-    Handling.name(row)?.let { Text(it, style = scaled(14, color = Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) }
-      ?: Spacer(Modifier.weight(1f))
     if (target != null) Caret(Directions.forward(rtl), style = scaled(15, color = Theme.dim))
   }
 }
@@ -180,3 +185,5 @@ internal const val HANDLING_LINE = "handling-line"
 internal const val HANDLING_PAGE = "handling-page"
 internal const val HANDLING_BACK = "handling-back"
 internal const val HANDLING_ROW = "handling-row-"
+internal const val HANDLING_TITLE = "handling-title"
+internal const val HANDLING_PILL = "handling-pill"

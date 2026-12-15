@@ -135,7 +135,7 @@ class HandlingPageModelTest {
     m.refresh()
     m.openHandlingPage("refunds-1")
     assertEquals(listOf("need_you"), m.handlingPages.value["refunds-1"]?.page?.groups?.map { it.group })
-    assertTrue("the first read has no cursor", transport.requestsTo(pageRoute).single().url.contains("limit=30") && !transport.requestsTo(pageRoute).single().url.contains("cursor="))
+    assertTrue("the first read has no cursor", transport.requestsTo(pageRoute).single().url.contains("limit=20") && !transport.requestsTo(pageRoute).single().url.contains("cursor="))
     m.moreHandling("refunds-1")
     assertTrue("the next read names the cursor, escaped", transport.requestsTo(pageRoute)[1].url.contains("cursor=cur%202"))
     assertEquals(listOf("need_you", "earlier"), m.handlingPages.value["refunds-1"]?.page?.groups?.map { it.group })

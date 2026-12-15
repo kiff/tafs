@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,8 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.views.HANDLING_BACK
 import bot.tafs.app.views.HANDLING_LINE
 import bot.tafs.app.views.HANDLING_PAGE
+import bot.tafs.app.views.HANDLING_PILL
+import bot.tafs.app.views.HANDLING_TITLE
 import bot.tafs.app.views.HANDLING_ROW
 import bot.tafs.app.views.HandlingBlock
 import bot.tafs.app.views.HandlingDraw
@@ -47,7 +50,7 @@ class HandlingScreenTest {
 
   private val page = HandlingPage.read(KiffClient.json.parseToJsonElement("""{"groups":[
     {"group":"need_you","title":"Needs you","items":[
-      {"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","door":"Email","open":{"screen":"case","taf":"cloud_1","case":"c1"}}]},
+      {"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","door":"Email","handle":"Case 12","open":{"screen":"case","taf":"cloud_1","case":"c1"}}]},
     {"group":"today","title":"Today","items":[
       {"item":"r1","kind":"run","state":"working","line":"Working on it","open":{"screen":"activity","taf":"cloud_1","run":"r1"}},
       {"item":"c9","kind":"case","state":"working","line":"Working on it","door":"Email","open":{"screen":"case","taf":"another_taf","case":"c9"}}]}]}"""))!!
@@ -111,6 +114,34 @@ class HandlingScreenTest {
     compose.onNodeWithTag(HANDLING_PAGE).assertDoesNotExist()
     compose.onNodeWithTag(HANDLING_LINE).assertIsDisplayed()
     assertEquals(listOf("open", "close"), taps)
+  }
+
+  // The support frames' row (frame 2): the served handle is its title, the door a grey line under it, the state a pill at the
+  // end. A row with no handle is titled by its door or run words, with no second line.
+  @Test fun aRowIsItsHandleThenItsDoorThenItsStateAsAPill() {
+    draw()
+    compose.onNodeWithTag(HANDLING_LINE).performClick()
+    compose.waitForIdle()
+    val titles = compose.onAllNodesWithTag(HANDLING_TITLE, useUnmergedTree = true).fetchSemanticsNodes().map { n ->
+      n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+    }
+    assertEquals(listOf("Case 12", "A scheduled run", "From Email"), titles)
+    // The door under the handle, once.
+    compose.onAllNodesWithText("From Email").assertCountEquals(2)
+    // Each row's state, as a pill, in tafs cloud's words.
+    val pills = compose.onAllNodesWithTag(HANDLING_PILL, useUnmergedTree = true).fetchSemanticsNodes().map { n ->
+      n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+    }
+    assertEquals(listOf("Needs you", "Working on it", "Working on it"), pills)
+  }
+
+  // A handle is read only as text: a number, or nothing, leaves the row's own words as its title.
+  @Test fun aRowsHandleIsReadOnlyAsText() {
+    val p = HandlingPage.read(KiffClient.json.parseToJsonElement("""{"groups":[{"group":"today","title":"Today","items":[
+      {"item":"a","kind":"case","state":"working","line":"Working on it","door":"Email","handle":12},
+      {"item":"b","kind":"case","state":"working","line":"Working on it","door":"Email","handle":"  "},
+      {"item":"c","kind":"case","state":"working","line":"Working on it","door":"Email","handle":"Case 3"}]}]}"""))!!
+    assertEquals(listOf(null, null, "Case 3"), p.groups.single().items.map { it.handle })
   }
 
   @Test fun nothingOpenIsNoLine() {

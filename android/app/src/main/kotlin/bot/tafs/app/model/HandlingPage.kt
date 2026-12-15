@@ -14,8 +14,11 @@ import kotlinx.serialization.json.intOrNull
 data class HandlingPage(val groups: List<Group>, val next: String?) {
   data class Group(val group: String, val title: String, val items: List<Item>)
 
-  /** A row as the chat's list reads it, and what a tap on it opens; null opens nothing (a target this build doesn't know). */
-  data class Item(val row: Handling.Row, val open: Open?)
+  /**
+   * A row as the chat's list reads it, what a tap on it opens (null opens nothing: a target this build doesn't know), and its
+   * handle when tafs cloud serves one ("Case 12", the support frames' row title); none, and the row's own words stand in.
+   */
+  data class Item(val row: Handling.Row, val open: Open?, val handle: String? = null)
 
   /** What a row opens: a case on the taf's Activity, or the taf's Activity at a run. */
   sealed interface Open {
@@ -49,7 +52,7 @@ data class HandlingPage(val groups: List<Group>, val next: String?) {
     private fun group(o: JsonObject): Group? {
       val id = Handling.text(o, "group") ?: return null
       val title = Handling.text(o, "title") ?: return null
-      val items = (o["items"] as? JsonArray).orEmpty().mapNotNull { r -> (r as? JsonObject)?.let { Handling.row(it)?.let { row -> Item(row, open(it["open"])) } } }
+      val items = (o["items"] as? JsonArray).orEmpty().mapNotNull { r -> (r as? JsonObject)?.let { Handling.row(it)?.let { row -> Item(row, open(it["open"]), Handling.text(it, "handle")) } } }
       return Group(id, title, items).takeIf { items.isNotEmpty() }
     }
 

@@ -1266,7 +1266,7 @@ class TafsCloud(
    * One page of a taf's running list (`GET /v1/tafs/{id}/handling`, work#1114): the head with no [cursor], else the page after
    * it. Null for an answer that isn't a page; a refusal (404 while the list is off) throws, as any read does.
    */
-  suspend fun handlingPage(id: String, cursor: String? = null, limit: Int = 30): bot.tafs.app.model.HandlingPage? {
+  suspend fun handlingPage(id: String, cursor: String? = null, limit: Int = 20): bot.tafs.app.model.HandlingPage? {
     val query = "?limit=$limit" + (cursor?.let { "&cursor=" + escaped(it) } ?: "")
     val bytes = send("GET", "/v1/tafs/${escaped(id)}/handling$query")
     return bot.tafs.app.model.HandlingPage.read(runCatching { KiffClient.json.parseToJsonElement(String(bytes)) }.getOrNull())
