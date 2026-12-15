@@ -18,16 +18,20 @@ const keys = async (kid: string) => {
 };
 
 let n = 0;
-/** KIFF's permit for exactly this call, from the owner's approval unless `approval` is null. */
-function permit(tool: string, args: unknown, over: { tenant?: string; approval?: string | null; exp?: number; aud?: string } = {}): string {
+/**
+ * KIFF's permit for exactly this call, from the owner's approval unless `approval` is null. A claim's carries the hold
+ * KIFF took on the line's credits unless `hold` is null.
+ */
+function permit(tool: string, args: unknown, over: { tenant?: string; approval?: string | null; hold?: string | null; exp?: number; aud?: string } = {}): string {
   const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
   const iat = Math.floor(NOW.getTime() / 1000);
   n += 1;
   const approval = over.approval === undefined ? `apr_${n}` : over.approval;
+  const hold = over.hold === undefined ? (tool === "phone_number_claim" ? `hold_${n}` : null) : over.hold;
   const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
   const c = enc({
     iss: ISSUER, aud: over.aud ?? AUD, sub: AGENT, iat, exp: over.exp ?? iat + 60, jti: `jti_${n}`,
-    authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: over.tenant ?? TENANT, tool, args_sha256: sha256(args), op: `op_${n}`, ...(approval ? { approval } : {}) }],
+    authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: over.tenant ?? TENANT, tool, args_sha256: sha256(args), op: `op_${n}`, ...(approval ? { approval } : {}), ...(hold ? { hold } : {}) }],
   });
   return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
 }
@@ -39,7 +43,9 @@ function world() {
   const detached: Array<{ tenant: string; taf: string; number: string }> = [];
   // What the search offered each account, and the numbers each holds as a door.
   const offers = new Map<string, { country: string; type: "local" | "toll_free" }>([[`${TENANT}#${NUMBER}`, { country: "CO", type: "local" }]]);
-  const doors = new Map<string, string>([[`${OTHER}#+576015559999`, "taf_other"]]);
+  const doors = new Map<string, string>([[`${OTHER}#+576015559999`, "taf_other"], [`${TENANT}#+576015557777`, "taf_sales"]]);
+  // A test can make the door's filing fail, as a store's outage would.
+  const fail = { attach: false };
   const cfg: PhoneMCPConfig = {
     audience: AUD, issuer: ISSUER, keys, store: memoryCoach(() => NOW), now: () => NOW,
     tafOf: async (tenant, agent) => (agent === AGENT && (tenant === TENANT || tenant === OTHER) ? { id: tenant === TENANT ? "taf_desk" : "taf_other" } : undefined),
@@ -52,7 +58,10 @@ function world() {
       async claim(number, token) { claimed.push({ number, token }); },
       async release(number) { released.push(number); },
     },
-    attach: async (tenant, taf, number) => { attached.push({ tenant, taf, number }); doors.set(`${tenant}#${number}`, taf); },
+    attach: async (tenant, taf, number) => {
+      if (fail.attach) throw new Error("the doors store is down");
+      attached.push({ tenant, taf, number }); doors.set(`${tenant}#${number}`, taf);
+    },
     detach: async (tenant, taf, number) => { detached.push({ tenant, taf, number }); doors.delete(`${tenant}#${number}`); },
   };
   // A null token sends no permit at all.
@@ -61,7 +70,7 @@ function world() {
     const result = (r.body as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
     return { isError: result.isError, text: result.content[0]!.text };
   };
-  return { cfg, call, claimed, released, attached, detached, offers, doors };
+  return { cfg, call, claimed, released, attached, detached, offers, doors, fail };
 }
 
 const claimArgs = (over: Record<string, unknown> = {}) => ({ country: "CO", type: "local", number: NUMBER, credits: 2000, ...over });
@@ -112,6 +121,34 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
     expect(w.claimed).toHaveLength(1);
   });
 
+  it("claims once per approval when two calls with it arrive together: one claim, the other refused", async () => {
+    const w = world();
+    const [a, b] = await Promise.all([
+      w.call("phone_number_claim", claimArgs(), permit("phone_number_claim", claimArgs(), { approval: "apr_race" })),
+      w.call("phone_number_claim", claimArgs(), permit("phone_number_claim", claimArgs(), { approval: "apr_race" })),
+    ]);
+    expect([a.isError, b.isError].sort()).toEqual([false, true]);
+    expect(w.claimed).toHaveLength(1);
+  });
+
+  it("claims only with the hold KIFF took on the line's credits: a claim's permit without one claims nothing", async () => {
+    const w = world();
+    const r = await w.call("phone_number_claim", claimArgs(), permit("phone_number_claim", claimArgs(), { hold: null }));
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain("hold");
+    expect(w.claimed).toEqual([]);
+  });
+
+  it("releases the number again when it can't be made the taf's door, so no line is held with no door", async () => {
+    const w = world();
+    w.fail.attach = true;
+    const r = await w.call("phone_number_claim", claimArgs());
+    expect(r.isError).toBe(true);
+    expect(w.claimed.map((c) => c.number)).toEqual([NUMBER]);
+    expect(w.released).toEqual([NUMBER]);
+    expect(w.attached).toEqual([]);
+  });
+
   it("claims only a number the search offered this account, at the line's own credits", async () => {
     const w = world();
     for (const args of [
@@ -134,6 +171,9 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
     const w = world();
     expect((await w.call("phone_number_release", { number: "+576015559999" })).isError).toBe(true);
     expect((await w.call("phone_number_release", { number: "+576015558888" })).isError).toBe(true);
+    expect(w.released).toEqual([]);
+    // Another taf's line on the same account: the permit's taf doesn't hold it.
+    expect((await w.call("phone_number_release", { number: "+576015557777" })).isError).toBe(true);
     expect(w.released).toEqual([]);
     await w.call("phone_number_claim", claimArgs());
     const r = await w.call("phone_number_release", { number: NUMBER });
