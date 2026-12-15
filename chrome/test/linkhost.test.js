@@ -39,6 +39,16 @@ test("punycode decodes as RFC 3492 says, and a label that isn't valid punycode i
   assert.equal(decodeLabel("xn--ab_c"), null);
 });
 
+test("an xn-- label that decodes to ASCII alone never shows as letters the host doesn't have", () => {
+  // xn--paypal- decodes to "paypal": shown as letters it would read as paypal.com, which it isn't.
+  assert.equal(decodeLabel("xn--paypal-"), "paypal");
+  assert.equal(hostShown("https://xn--paypal-.com/"), "xn--paypal-.com");
+  // Beside a real one-script label, the whole host still goes to punycode alone.
+  assert.equal(hostShown("https://xn--mgbh0fb.xn--paypal-.com/"), "xn--mgbh0fb.xn--paypal-.com");
+  // A plain ASCII label beside a real one is fine.
+  assert.equal(hostShown("https://xn--mgbh0fb.example/"), "مثال.example (xn--mgbh0fb.example)");
+});
+
 test("a step's address that can't be read is an empty line, never a throw", () => {
   assert.equal(hostShown(""), "");
   assert.equal(hostShown(undefined), "");

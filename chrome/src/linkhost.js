@@ -93,7 +93,11 @@ export function hostShown(url) {
     return "";
   }
   if (!host || !host.split(".").some((l) => l.startsWith("xn--"))) return host;
-  const letters = host.split(".").map(decodeLabel);
-  if (letters.some((l) => l === null || scriptOf(l) === null)) return host;
+  const labels = host.split(".");
+  const letters = labels.map(decodeLabel);
+  // An xn-- label must decode to at least one character past ASCII: one that decodes to ASCII alone (xn--paypal-, read as
+  // "paypal") would show letters the host doesn't have, so the host shows as punycode alone.
+  const ascii = (l, i) => labels[i].startsWith("xn--") && ![...l].some((c) => c.codePointAt(0) > 0x7f);
+  if (letters.some((l, i) => l === null || scriptOf(l) === null || ascii(l, i))) return host;
   return `${letters.join(".")} (${host})`;
 }
