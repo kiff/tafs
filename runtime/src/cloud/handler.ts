@@ -10969,6 +10969,8 @@ export class StreamTiming {
   private readonly began = Date.now();
   private last = this.began;
   private readonly steps: Array<[string, number]> = [];
+  /** The skills the run started with, as name@version: our own names, never the person's words. */
+  private started: readonly string[] = [];
   readonly cold = !streamedOnce;
   constructor(private readonly log: (line: string) => void = console.log) {
     streamedOnce = true;
@@ -10979,6 +10981,11 @@ export class StreamTiming {
     const t = Date.now();
     this.steps.push([step, t - this.last]);
     this.last = t;
+  }
+
+  /** The skills the run starts with (try 5, 15 Dec: which skill wrote a card is read from the run's line). */
+  skills(refs: readonly string[] | undefined): void {
+    this.started = refs ?? [];
   }
 
   /** The stream's body, as sent, timed: its first words and its end, then the log line. */
@@ -10997,6 +11004,7 @@ export class StreamTiming {
       line.first_words_ms = words ?? null;
       line.end_ms = Date.now() - this.began;
       line.whole = whole;
+      line.skills = this.started;
       this.log(JSON.stringify(line));
     }
   }
@@ -11121,6 +11129,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");
+        timing.skills(at.skills);
         const began = deps.now?.() ?? new Date();
         run = deps.agents.streamRun(me.tenantID, taf.id, input, at, ai, notify);
         first = await run.next();
