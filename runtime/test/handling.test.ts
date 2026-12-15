@@ -174,20 +174,20 @@ describe("handlingPage (the running list's full page)", () => {
     expect(vendor.groups.flatMap((g) => g.items)[0]).toMatchObject({ kind: "run", state: "waiting_on_them", open: { screen: "activity", taf: "taf_1", run: "r2" } });
   });
 
-  it("pages the rest with a cursor that a newer item never shifts, Needs you on the first page only", () => {
+  it("pages with a cursor that a newer item never shifts, Needs you first and counted in the page", () => {
     const cases: OpenCase[] = [
       { id: "n1", status: "waiting_on_you", at: "2026-12-17T09:30:00Z" },
       ...[1, 2, 3, 4, 5].map((i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-1${i}T09:00:00Z` })),
     ];
     const first = page({ cases, limit: 2 });
-    expect(first.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["need_you", ["n1"]], ["this_week", ["c5", "c4"]]]);
+    expect(first.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["need_you", ["n1"]], ["this_week", ["c5"]]]);
     expect(first.next).toEqual(expect.any(String));
     // A new item since the first page: the next page goes on where it was.
     const more = [...cases, { id: "c-new", status: "working" as const, at: "2026-12-17T09:59:00Z" }];
     const second = page({ cases: more, limit: 2, cursor: first.next });
-    expect(second.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["earlier", ["c3", "c2"]]]);
+    expect(second.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["this_week", ["c4"]], ["earlier", ["c3"]]]);
     const third = page({ cases: more, limit: 2, cursor: second.next });
-    expect(third.groups.map((g) => g.items.map((i) => i.item))).toEqual([["c1"]]);
+    expect(third.groups.map((g) => g.items.map((i) => i.item))).toEqual([["c2", "c1"]]);
     expect(third.next).toBeUndefined();
   });
 
@@ -209,9 +209,11 @@ describe("handlingPage (the running list's full page)", () => {
     expect(served).toHaveLength(3);
   });
 
-  it("keeps its limit between 1 and 50, and refuses a cursor it didn't make", () => {
+  it("keeps its limit between 1 and 20, and refuses a cursor it didn't make", () => {
     const cases: OpenCase[] = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-17T0${i % 10}:00:00Z` }));
-    expect(page({ cases, limit: 500 }).groups.flatMap((g) => g.items)).toHaveLength(50);
+    // The owner, 15 Dec: every list pages at 20.
+    expect(page({ cases, limit: 500 }).groups.flatMap((g) => g.items)).toHaveLength(20);
+    expect(page({ cases }).groups.flatMap((g) => g.items)).toHaveLength(20);
     expect(page({ cases, limit: 0 }).groups.flatMap((g) => g.items)).toHaveLength(1);
     expect(() => page({ cases, cursor: "not-ours" })).toThrow(HandlingCursorError);
   });
@@ -220,5 +222,18 @@ describe("handlingPage (the running list's full page)", () => {
     expect(handlingCountOf([
       { id: "c1", status: "waiting_on_you", at: at(1) }, { id: "c2", status: "working", at: at(2) }, { id: "c3", status: "handled", at: at(3) },
     ], [run("r1", "PAUSED", 4), run("r2", "RUNNING", 5)], new Set())).toEqual({ open: 3, need_you: 2 });
+  });
+
+  it("pages at 20 with what needs the person counted in the 20, first, and goes on with it on the next page", () => {
+    const cases: OpenCase[] = [
+      ...Array.from({ length: 23 }, (_, i) => ({ id: `n${String(i).padStart(2, "0")}`, status: "waiting_on_you" as const, at: `2026-12-17T09:${String(i).padStart(2, "0")}:00Z` })),
+      ...Array.from({ length: 5 }, (_, i) => ({ id: `w${i}`, status: "working" as const, at: `2026-12-17T08:0${i}:00Z` })),
+    ];
+    const first = page({ cases });
+    expect(first.groups.map((g) => [g.group, g.items.length])).toEqual([["need_you", 20]]);
+    expect(first.groups[0].items[0].item).toBe("n22");
+    const second = page({ cases, cursor: first.next });
+    expect(second.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["need_you", ["n02", "n01", "n00"]], ["today", ["w4", "w3", "w2", "w1", "w0"]]]);
+    expect(second.next).toBeUndefined();
   });
 });
