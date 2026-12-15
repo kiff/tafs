@@ -3,7 +3,9 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { payWayWords } from "./pay-way-words.js";
+import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
@@ -4512,6 +4514,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   const shown = components.slice(-CHAT.maxThread);
   await markConnected(me.tenantID, shown, deps, lang);
   retriedResults(shown, deps.now?.() ?? new Date(), lang);
+  waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
@@ -4816,6 +4819,24 @@ export function retriedResults(components: ThreadComponent[], now: Date, lang: L
     if (made) c.answer!.outcome = "taf_id" in made.answer!.outcome! ? { taf_id: made.answer!.outcome.taf_id } : { ...made.answer!.outcome! };
     else if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
+  }
+}
+
+/**
+ * A ways question's options (rules.ts waysQuestionOf) drawn in tafs cloud's words for their values (pay-way-words.ts),
+ * never the labels Coach wrote: what the owner reads beside a box is the way its tick signs. The card's other questions,
+ * and a language tafs has no words for yet, are left as shown.
+ */
+export function waysQuestionWords(components: ThreadComponent[], lang: Lang): void {
+  const words = payWayWords(lang);
+  if (!words) return;
+  for (const c of components) {
+    const card = c.component as Record<string, unknown> | null | undefined;
+    const question = card ? waysQuestionOf(card) : undefined;
+    if (!card || !question) continue;
+    c.component = { ...card, questions: (card.questions as Array<Record<string, unknown>>).map((q) => q.id !== question ? q : {
+      ...q, options: (q.options as Array<Record<string, unknown>>).map((o) => ({ ...o, label: words[o.value as Way] })),
+    }) };
   }
 }
 
