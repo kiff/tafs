@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} a las ${t.hm}` : t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("es", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -434,7 +434,7 @@ export const es: Words = {
   brief_hold_question: (taf) => `${taf} espera tu aprobación`,
   brief_hold_meanwhile: "No se hace nada hasta que respondas.",
   brief_step_meanwhile: "Su ejecución espera este paso.",
-  brief_by: (t) => (t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
+  brief_by: (t) => (t.rel ? `${t.day}, antes de las ${t.hm}` : t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
   brief_connection_question: (vendor) => `${vendor}: vuelve a iniciar sesión`,
   brief_sign_in_again: "Volver a iniciar sesión",
   brief_connection_meanwhile: (taf, vendor) => `${taf} no puede acceder a ${vendor} hasta entonces.`,

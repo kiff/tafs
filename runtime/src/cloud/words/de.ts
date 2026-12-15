@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} um ${t.hm}` : t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("de", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);

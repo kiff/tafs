@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { type Fetch, KIFF_API, KIFFError } from "./kiff.js";
 import { dayIn } from "./knob.js";
-import { timeIn } from "./work.js";
+import { dayOf, standing, timeIn } from "./work.js";
 import { connectionRefusalWords } from "./refusal.js";
 import { cardUnitExceptions, cardUnitNotice, collapsedCurrencyDecision, type CardUnitException } from "./card-unit.js";
 import { type Lang, wordsIn } from "./words/index.js";
@@ -309,7 +309,9 @@ export function activityEntry(c: ActivityCall, zone: string, now: Date, taf?: st
   const raw = hash(c.proposal_id).slice(0, 32);
   const id = `${raw.slice(0, 8)}-${raw.slice(8, 12)}-5${raw.slice(13, 16)}-8${raw.slice(17, 20)}-${raw.slice(20)}`;
   const day = dayIn(c.created_at, zone);
-  const dayTitle = day === dayIn(now.toISOString(), zone) ? w.act_today : new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone, weekday: "long", day: "numeric", month: "short" }).format(new Date(c.created_at));
+  // The day's title by the served date rule (work.ts dayOf): Today, Yesterday, a weekday within the week, else the date.
+  const titled = dayOf(new Date(c.created_at), zone, now, lang, "long").day;
+  const dayTitle = titled === undefined ? w.act_today : standing(titled, lang);
   const next = kind === "not_done" ? nextStep(c, taf, lang) : undefined;
   const amount = amountWords(c.amount, lang);
   return { id, at: c.created_at, kind, title: c.title || c.action_name, detail: details[kind], time: timeIn(c.created_at, zone, now, lang), day, day_title: dayTitle,

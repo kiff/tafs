@@ -109,26 +109,42 @@ export function skippedOf(fired: Fired[], zone: string, now: Date, lang: Lang = 
 /** A needs_you older than this no longer counts on the list: it stays on the taf's page. */
 const NEEDS_YOU_DAYS = 7;
 
-/** A time as the owner reads it: "14:20" today, "Fri 14:20" another day, in their zone. */
-export function timeIn(at: string | Date, zone: string, now: Date, lang: Lang = "en"): string {
-  const d = typeof at === "string" ? new Date(at) : at;
+/**
+ * The day a time falls on, as every app shows it (b-tc-activity-record, one served rule): nothing for today (the time
+ * alone), yesterday by name, the other days of the week either side by weekday, and any day further off by its date
+ * ("Sun 13 Dec"), with the year once it isn't this year. Days are counted in the account's zone. `style` is the
+ * weekday's length: "short" beside a time, "long" for a day's title.
+ */
+export function dayOf(at: Date, zone: string, now: Date, lang: Lang, style: "short" | "long"): { day?: string; rel?: true } {
   const tz = validZone(zone);
-  const hm = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
-  if (day(d) === day(now)) return hm;
-  // The weekday in the person's language ("Fri", "Fr.", "ven."): the time itself reads the same in all eight.
-  const wd = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: tz, weekday: "short" }).format(d);
-  return `${wd} ${hm}`;
+  const locale = lang === "en" ? "en-GB" : lang;
+  const ymd = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
+  const a = ymd(at), b = ymd(now);
+  const ago = Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+  if (ago === 0) return {};
+  if (ago === 1) return { day: new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-1, "day"), rel: true };
+  // Within the week either side, a weekday names one day; a week away it would name today's own weekday.
+  if (Math.abs(ago) < 7) return { day: new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: style }).format(at) };
+  return { day: new Intl.DateTimeFormat(locale, { timeZone: tz, weekday: style, day: "numeric", month: "short", ...(a.slice(0, 4) === b.slice(0, 4) ? {} : { year: "numeric" }) }).format(at) };
 }
 
-/** A time as a line says it in the person's language: hours and minutes, and the weekday when it isn't today. */
+/** A word that stands alone, as a title or at the start of a line: its first letter as a capital, where the script has one. */
+export function standing(word: string, lang: Lang): string {
+  return word.charAt(0).toLocaleUpperCase(lang) + word.slice(1);
+}
+
+/** A time as the owner reads it, standing alone: "14:20" today, "Yesterday 14:20", "Fri 14:20", "Sun 13 Dec 14:20". */
+export function timeIn(at: string | Date, zone: string, now: Date, lang: Lang = "en"): string {
+  const t = whenIn(at, zone, now, lang);
+  return t.day ? `${t.rel ? standing(t.day, lang) : t.day} ${t.hm}` : t.hm;
+}
+
+/** A time as a line says it in the person's language: hours and minutes, and its day (dayOf) when it isn't today. */
 export function whenIn(at: string | Date, zone: string, now: Date, lang: Lang = "en"): When {
   const d = typeof at === "string" ? new Date(at) : at;
   const tz = validZone(zone);
   const hm = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
-  const day = (x: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
-  if (day(d) === day(now)) return { hm };
-  return { hm, day: new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: tz, weekday: "short" }).format(d) };
+  return { hm, ...dayOf(d, tz, now, lang, "short") };
 }
 
 function validZone(zone: string): string {
