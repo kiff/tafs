@@ -25,7 +25,7 @@ import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, c
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
-import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
@@ -86,7 +86,7 @@ import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { UNSEEN, withoutMarks } from "./plain.js";
+import { plain, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
@@ -1410,7 +1410,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         lineForOldIPhones(event, components, messages);
         await spokenTurnsShown(event, messages, deps);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
-        return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
+        return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
       }
     }
     if (action === "conversation" && parts.length === 4) {
@@ -1703,7 +1703,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handling = await chatHandling(event, me, taf, doors, deps, work);
     const lines = await chatLines(event, me, taf, doors, deps, work);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1718,7 +1718,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -5663,7 +5663,7 @@ function parkedOnDrive(r: Run): boolean {
   return open.length > 0 && open.every((q) => q.kind === "event" && q.wait?.grant === DRIVE_WAIT_GRANT);
 }
 
-async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: Deps, lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ working: { session: string; run: string; parked?: true } | null; steering: Steering | null; capped?: Capped; stopped?: Stopped; failed?: Failed }> {
+async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: Deps, lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ working: { session: string; run: string; parked?: true } | null; steering: Steering | null; capped?: Capped; stopped?: Stopped; failed?: Failed; ended?: Ended }> {
   const none = { working: null, steering: null };
   const latest = [...picked].sort((a, b) => b.updated.localeCompare(a.updated))[0];
   if (!latest) return none;
@@ -5702,6 +5702,7 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
       ...(r.stop === "cost_cap" || r.stop === "turn_cap" ? { capped: { run, stop: r.stop } } : {}),
       ...(STOPS_TO_WORD.has(r.stop ?? "") ? { stopped: { run, stop: r.stop as Stopped["stop"] } } : {}),
       ...(r.status === "ERROR" ? { failed: failedOf(r, lang, me.timeZone ?? "UTC", deps.now?.() ?? new Date()) } : {}),
+      ...endedOf(r, read.events, lang, me.timeZone ?? "UTC", deps.now?.() ?? new Date()),
     };
   } catch {
     return none;
@@ -5747,6 +5748,28 @@ interface Failed {
   retry: boolean;
   /** The Try again button's words, only when `retry`. */
   retry_label?: string;
+}
+
+/** How a run that answered nothing ended, when a call it made didn't go through or its outcome isn't known (`ended`). */
+export interface Ended {
+  run: string;
+  /** Activity's own line for the run (work.ts, endedLine): "Ended at 11:23 · 1 action's outcome isn't known". */
+  words: string;
+}
+
+/**
+ * A run that ended done with no answer of its own, while a call it counted didn't go through or never answered: the
+ * thread says how it ended, in Activity's words, so a person who asked in the chat isn't left with nothing while an
+ * action may have happened. A run with an answer shows its own words; one whose every call went through still says
+ * nothing, as before (docs/chat.md, "done with nothing at all").
+ */
+function endedOf(r: Run, events: ReadonlyArray<{ run?: string; kind?: string; body?: unknown }>, lang: Lang, zone: string, now: Date): { ended?: Ended } {
+  if (r.status !== "COMPLETED" || (r.stop && r.stop !== "answered")) return {};
+  const answered = events.some((e) => e.run === r.id && (e.kind === "agent_message" || e.kind === "report") &&
+    plain(String((e.body as { text?: unknown } | undefined)?.text ?? "")) !== "");
+  if (answered) return {};
+  const words = endedLine(r, whenIn(r.updated, zone, now, lang), lang);
+  return words ? { ended: { run: r.id, words } } : {};
 }
 
 function failedOf(r: Run, lang: Lang, zone = "UTC", now = new Date()): Failed {
@@ -7961,7 +7984,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const [only, titles] = await Promise.all([ownChat(me, taf, open.session, deps, "trial"), titlesOf(event, me, taf, deps)]);
     const { messages, components, held, drives, sessions } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}) };
+    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
   }
   await needTaf(event, me, taf, deps);
   const token = bearer(event);
