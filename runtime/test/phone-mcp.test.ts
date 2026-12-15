@@ -55,8 +55,9 @@ function world() {
     attach: async (tenant, taf, number) => { attached.push({ tenant, taf, number }); doors.set(`${tenant}#${number}`, taf); },
     detach: async (tenant, taf, number) => { detached.push({ tenant, taf, number }); doors.delete(`${tenant}#${number}`); },
   };
-  const call = async (tool: string, args: unknown, token: string | undefined = permit(tool, args)) => {
-    const r = await servePhoneMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }), token === undefined ? {} : { "kiff-permit": token }, cfg);
+  // A null token sends no permit at all.
+  const call = async (tool: string, args: unknown, token: string | null = permit(tool, args)) => {
+    const r = await servePhoneMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }), token === null ? {} : { "kiff-permit": token }, cfg);
     const result = (r.body as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
     return { isError: result.isError, text: result.content[0]!.text };
   };
@@ -82,14 +83,15 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
   it("refuses a call KIFF didn't sign for exactly it: none, another audience, expired, or other arguments; nothing is claimed", async () => {
     const w = world();
     for (const token of [
-      undefined,
+      null,
       "not.a.permit",
       permit("phone_number_claim", claimArgs(), { aud: "https://elsewhere.test/mcp" }),
       permit("phone_number_claim", claimArgs(), { exp: Math.floor(NOW.getTime() / 1000) - 120 }),
       permit("phone_number_claim", claimArgs({ number: "+576015550001" })),
       permit("phone_number_release", claimArgs()),
     ]) {
-      expect((await w.call("phone_number_claim", claimArgs(), token)).isError).toBe(true);
+      const r = await w.call("phone_number_claim", claimArgs(), token);
+      expect(r.isError, `${String(token).slice(0, 20)}: ${r.text}`).toBe(true);
     }
     expect(w.claimed).toEqual([]);
   });
@@ -116,7 +118,7 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
       claimArgs({ number: "+576015550001" }),
       claimArgs({ credits: 1000 }),
       claimArgs({ credits: "2000" }),
-      claimArgs({ credits: undefined }),
+      (({ credits: _c, ...rest }) => rest)(claimArgs()),
       claimArgs({ type: "toll_free" }),
       claimArgs({ country: "EC" }),
     ]) {
