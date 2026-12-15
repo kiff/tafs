@@ -41,6 +41,11 @@ export interface Permit {
    * it as sent and checks only its form: it says which run asked, and authorizes nothing.
    */
   run?: string;
+  /**
+   * The hold KIFF took on the account's credits for this call, when it took one before sending it (a priced claim, the
+   * phone door's §0b). A tool that must be paid for before it runs refuses a permit without one.
+   */
+  hold?: string;
 }
 
 export interface Want {
@@ -75,7 +80,7 @@ export async function verifyPermit(token: string | undefined, want: Want, keys: 
   }
   const c = decode(c64) as {
     iss?: string; aud?: unknown; sub?: string; iat?: number; exp?: number; jti?: string; act?: { sub?: unknown };
-    authorization_details?: { type?: string; tenant?: string; tool?: string; args_sha256?: string; op?: string; approval?: unknown; run?: unknown }[];
+    authorization_details?: { type?: string; tenant?: string; tool?: string; args_sha256?: string; op?: string; approval?: unknown; run?: unknown; hold?: unknown }[];
   } | undefined;
   const d = c?.authorization_details;
   if (!c || typeof c.iat !== "number" || typeof c.exp !== "number" || !c.jti || !c.sub || !Array.isArray(d) || d.length !== 1) {
@@ -96,7 +101,8 @@ export async function verifyPermit(token: string | undefined, want: Want, keys: 
   const actor = typeof c.act?.sub === "string" && c.act.sub !== "" ? c.act.sub : undefined;
   const approval = typeof detail.approval === "string" && detail.approval !== "" ? detail.approval : undefined;
   const run = typeof detail.run === "string" && detail.run !== "" ? detail.run : undefined;
-  return { id: c.jti, subject: c.sub, tenant: detail.tenant, tool: detail.tool, op: detail.op, issuedAt: new Date(iat), expires: new Date(exp), ...(actor ? { actor } : {}), ...(approval ? { approval } : {}), ...(run ? { run } : {}) };
+  const hold = typeof detail.hold === "string" && detail.hold !== "" ? detail.hold : undefined;
+  return { id: c.jti, subject: c.sub, tenant: detail.tenant, tool: detail.tool, op: detail.op, issuedAt: new Date(iat), expires: new Date(exp), ...(actor ? { actor } : {}), ...(approval ? { approval } : {}), ...(run ? { run } : {}), ...(hold ? { hold } : {}) };
 }
 
 function decode(part: string): unknown {

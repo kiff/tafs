@@ -5,10 +5,12 @@
  * narrow role, and only on KIFF's permit for exactly that call:
  * - **Only KIFF reaches it:** a permit KIFF signed for this audience, this tool and these exact arguments, live now.
  * - **Never without the owner:** a permit a Card's room allowed, with no approval, is refused.
- * - **One approval, one claim:** a permit is used once, and so is the approval it was minted from. The approval is
- *   Connect's client token, so a retry of the same claim never claims a second number.
+ * - **One approval, one claim:** a permit is used once, and so is the approval it was minted from, taken in one step
+ *   before Connect is called, so two calls with it at once claim once. The approval is Connect's client token too.
+ * - **Paid before it's claimed:** a claim's permit names the hold KIFF took on the line's credits; without one, nothing
+ *   is claimed. A number that can't be made the taf's door is released again, so no line is held with no door.
  * - **An account touches only its own numbers:** a claim only of a number the search offered this account, at the
- *   line's own credits; a release only of a number this account holds as a door. Anything else is refused before
+ *   line's own credits; a release only of a number this taf holds as a door. Anything else is refused before
  *   Connect is called.
  * - **Words never pick a number:** the number is the signed call's, never one from a transcript or a chat.
  */
@@ -109,29 +111,35 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
   // Money, asked every call: only a permit minted from the owner's approval runs.
   if (!p.approval) return refused("a phone line is claimed or released only on the owner's approval");
   if (!(await cfg.store.once(`${p.tenant}#phone-jti#${p.id}`, new Date(p.expires.getTime() + 5 * 60_000)))) return refused("this permit was used already");
-  const approvalKey = `${p.tenant}#phone-approval#${p.approval}`;
-  if (await cfg.store.get(approvalKey)) return refused("this approval was used already");
+  if (tool.name === "phone_number_claim" && !p.hold) return refused("a phone line is claimed only once KIFF holds its credits");
   const taf = await cfg.tafOf(p.tenant, p.subject);
   if (!taf) return refused("only a taf holds a phone line");
   const { [OP_ARG]: op, ...a } = args as Record<string, unknown>;
   if (op !== undefined && op !== p.op) return refused(`the permit's operation is not this call's ${OP_ARG}`);
   const number = a.number;
   if (typeof number !== "string" || !NUMBER.test(number)) return refused("the number isn't one");
-  const used = () => cfg.store.put(approvalKey, { at: now.toISOString(), tool: tool.name, number }, new Date(now.getTime() + APPROVAL_KEPT_MS));
+  // The approval is used in one step, just before Connect: of two calls with it, one goes on.
+  const use = () => cfg.store.once(`${p.tenant}#phone-approval#${p.approval}`, new Date(now.getTime() + APPROVAL_KEPT_MS));
   if (tool.name === "phone_number_claim") {
     const offer = await cfg.offered(p.tenant, number);
     if (!offer || offer.country !== a.country || offer.type !== a.type) return refused("this number wasn't offered to this account for that line");
     const line = PHONE_LINES[`${offer.country}:${offer.type}`];
     if (!line || a.credits !== line.credits_a_month) return refused("the credits aren't this line's");
+    if (!(await use())) return refused("this approval was used already");
     await cfg.connect.claim(number, p.approval);
-    await used();
-    await cfg.attach(p.tenant, taf.id, number);
+    try {
+      await cfg.attach(p.tenant, taf.id, number);
+    } catch {
+      // Not the taf's door, so not held: the number goes back, and the hold with it (KIFF releases it on this error).
+      await cfg.connect.release(number);
+      return text(`Refused by tafs: ${number} couldn't be made this taf's door, so it was released again. No line is held.`, true);
+    }
     return text(JSON.stringify({ claimed: number, country: offer.country, type: offer.type, credits_a_month: line.credits_a_month, minutes_included: line.minutes_included }));
   }
   const door = await cfg.doorOf(p.tenant, number);
-  if (!door) return refused("this account holds no line on that number");
+  if (!door || door.taf !== taf.id) return refused("this taf holds no line on that number");
+  if (!(await use())) return refused("this approval was used already");
   await cfg.connect.release(number);
-  await used();
   await cfg.detach(p.tenant, door.taf, number);
   return text(JSON.stringify({ released: number }));
 }
