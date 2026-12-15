@@ -92,6 +92,7 @@
     "other": "PIN 錯誤。金鑰鎖定前還剩 {count} 次機會。"
   },
   "approval.security_key.wrong_pin_no_count": "PIN 錯誤。請再試一次。",
+  "approval.sent_to_device": "已傳送到 {device}。請在那裡核准。",
   "approval.set_a_screen_lock": "請在這部手機上設定螢幕鎖定以進行核准",
   "approval.settings_face_id_passcode_touch": "設定 → Face ID 與密碼（具備 Touch ID 的裝置為 Touch ID 與密碼）",
   "approval.settings_path.face_id": "設定 → Face ID 與密碼",

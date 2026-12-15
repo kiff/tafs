@@ -96,6 +96,7 @@
     "other": "PIN שגוי. נשארו {count} ניסיונות לפני שהמפתח ננעל."
   },
   "approval.security_key.wrong_pin_no_count": "PIN שגוי. יש לנסות שוב.",
+  "approval.sent_to_device": "הבקשה נשלחה אל {device}. יש לאשר שם.",
   "approval.set_a_screen_lock": "כדי לאשר יש להגדיר נעילת מסך בטלפון הזה",
   "approval.settings_face_id_passcode_touch": "הגדרות ← Face ID וקוד גישה (Touch ID וקוד גישה בהתקן עם Touch ID)",
   "approval.settings_path.face_id": "הגדרות ← Face ID וקוד גישה",

@@ -94,6 +94,7 @@
     "other": "Սխալ PIN։ Մնացել է {count} փորձ՝ մինչև բանալու կողպումը։"
   },
   "approval.security_key.wrong_pin_no_count": "Սխալ PIN։ Փորձեք նորից։",
+  "approval.sent_to_device": "Ուղարկվեց {device} սարքին։ Հաստատեք այնտեղ։",
   "approval.set_a_screen_lock": "Հաստատելու համար այս հեռախոսում կարգավորեք էկրանի կողպում",
   "approval.settings_face_id_passcode_touch": "Կարգավորումներ → Face ID և կոդ (Touch ID և կոդ՝ Touch ID ունեցող սարքում)",
   "approval.settings_path.face_id": "Կարգավորումներ → Face ID և կոդ",

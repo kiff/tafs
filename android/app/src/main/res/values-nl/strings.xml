@@ -167,6 +167,7 @@
         <item quantity="other">Verkeerde pincode. Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Verkeerde pincode. Probeer het opnieuw.</string>
+    <string name="approval_sent_to_device">Verstuurd naar %1$s. Keur het daar goed.</string>
     <string name="approval_set_a_screen_lock">Stel een schermvergrendeling in op deze telefoon om goed te keuren</string>
     <string name="approval_settings_face_id_passcode_touch">Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)</string>
     <string name="approval_settings_path_face_id">Instellingen → Face ID en toegangscode</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Dat bestand kon niet worden gelezen.</string>
     <string name="chat_file_uploading">Uploaden</string>
+    <string name="chat_handling_case_from">Via %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Nog %1$s</item>
+        <item quantity="other">Nog %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Een geplande run</string>
+    <string name="chat_handling_run_scheduled">Gepland: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Wacht op antwoord</string>
+    <string name="chat_handling_state_waiting_on_you">Wacht op jou</string>
+    <string name="chat_handling_state_working">Bezig</string>
+    <string name="chat_handling_title">Waar ik mee bezig ben</string>
     <string name="chat_held">Wacht tot het klaar is en gaat dan als je volgende bericht</string>
     <string name="chat_it_fallback">Het</string>
     <string name="chat_it_lower">het</string>
@@ -2084,6 +2096,8 @@
     <string name="pair_refused_title">Je telefoon heeft deze %1$s niet toegevoegd</string>
     <string name="pair_steps">Open tafs op je telefoon, dan %1$s, %2$s, %3$s. Scan deze code.</string>
     <string name="pair_title">Voeg deze %1$s toe met je telefoon</string>
+    <string name="pair_via_phone_lead">Deze %1$s doet al het andere. Als iets je akkoord nodig heeft, vraagt hij het aan je telefoon, en daar keur je goed met je vingerafdruk of gezicht.</string>
+    <string name="pair_via_phone_title">Goedkeuren op je telefoon</string>
     <string name="pair_view_only_add">Deze %1$s toevoegen</string>
     <string name="pair_view_only_lead">Deze %1$s toont je tafs, Wacht op jou en het Logboek. Hij kan niets goedkeuren tot je hem toevoegt met je telefoon.</string>
     <string name="pair_view_only_title">Alleen bekijken</string>

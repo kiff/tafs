@@ -167,6 +167,7 @@
         <item quantity="other">Wrong PIN. %1$s tries left before the key locks.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Wrong PIN. Try again.</string>
+    <string name="approval_sent_to_device">Sent to %1$s. Approve it there.</string>
     <string name="approval_set_a_screen_lock">Set a screen lock on this phone to approve</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID &amp; Passcode on a device with Touch ID)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">That file couldn\'t be read.</string>
     <string name="chat_file_uploading">Uploading</string>
+    <string name="chat_handling_case_from">From %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s more</item>
+        <item quantity="other">%1$s more</item>
+    </plurals>
+    <string name="chat_handling_run">A scheduled run</string>
+    <string name="chat_handling_run_scheduled">Scheduled: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Waiting for them</string>
+    <string name="chat_handling_state_waiting_on_you">Needs you</string>
+    <string name="chat_handling_state_working">Working on it</string>
+    <string name="chat_handling_title">What I\'m handling</string>
     <string name="chat_held">Waits until it\'s done, then goes as your next message</string>
     <string name="chat_it_fallback">It</string>
     <string name="chat_it_lower">it</string>
@@ -2084,6 +2096,8 @@
     <string name="pair_refused_title">Your phone didn\'t add this %1$s</string>
     <string name="pair_steps">On your phone, open tafs, then %1$s, %2$s, %3$s. Scan this code.</string>
     <string name="pair_title">Add this %1$s with your phone</string>
+    <string name="pair_via_phone_lead">This %1$s does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face.</string>
+    <string name="pair_via_phone_title">Approves on your phone</string>
     <string name="pair_view_only_add">Add this %1$s</string>
     <string name="pair_view_only_lead">This %1$s shows your tafs, Needs you and the Record. It can\'t approve until you add it with your phone.</string>
     <string name="pair_view_only_title">View only</string>

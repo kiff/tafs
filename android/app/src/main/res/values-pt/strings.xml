@@ -167,6 +167,7 @@
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errado. Tente novamente.</string>
+    <string name="approval_sent_to_device">Enviado para %1$s. Aprove lá.</string>
     <string name="approval_set_a_screen_lock">Defina um bloqueio de ecrã neste telefone para aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Definições → Face ID e código (Touch ID e código num dispositivo com Touch ID)</string>
     <string name="approval_settings_path_face_id">Definições → Face ID e código</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Não foi possível ler esse ficheiro.</string>
     <string name="chat_file_uploading">A carregar</string>
+    <string name="chat_handling_case_from">Por %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Mais %1$s</item>
+        <item quantity="other">Mais %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Uma execução agendada</string>
+    <string name="chat_handling_run_scheduled">Agendamento: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">A aguardar resposta</string>
+    <string name="chat_handling_state_waiting_on_you">Precisa de si</string>
+    <string name="chat_handling_state_working">Em curso</string>
+    <string name="chat_handling_title">O que estou a tratar</string>
     <string name="chat_held">Aguarda até terminar e depois segue como a sua próxima mensagem</string>
     <string name="chat_it_fallback">Ele</string>
     <string name="chat_it_lower">ele</string>
@@ -2084,6 +2096,8 @@
     <string name="pair_refused_title">O telemóvel não adicionou este %1$s</string>
     <string name="pair_steps">No telemóvel, abra o tafs e depois %1$s, %2$s, %3$s. Leia este código.</string>
     <string name="pair_title">Adicione este %1$s com o seu telemóvel</string>
+    <string name="pair_via_phone_lead">Este %1$s faz tudo o resto. Quando algo precisa da sua aprovação, pergunta ao seu telemóvel, e aprova lá com a impressão digital ou o rosto.</string>
+    <string name="pair_via_phone_title">Aprovação no telemóvel</string>
     <string name="pair_view_only_add">Adicionar este %1$s</string>
     <string name="pair_view_only_lead">Este %1$s mostra os seus tafs, Precisa de si e o Registo. Não pode aprovar até o adicionar com o seu telemóvel.</string>
     <string name="pair_view_only_title">Só ver</string>

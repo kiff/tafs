@@ -90,6 +90,7 @@
     "other": "Λάθος PIN. Απομένουν {count} προσπάθειες πριν κλειδώσει το κλειδί."
   },
   "approval.security_key.wrong_pin_no_count": "Λάθος PIN. Δοκίμασε ξανά.",
+  "approval.sent_to_device": "Στάλθηκε στη συσκευή {device}. Έγκρινέ το εκεί.",
   "approval.set_a_screen_lock": "Όρισε κλείδωμα οθόνης σε αυτό το τηλέφωνο για να εγκρίνεις",
   "approval.settings_face_id_passcode_touch": "Ρυθμίσεις → Face ID και κωδικός (Touch ID και κωδικός σε συσκευή με Touch ID)",
   "approval.settings_path.face_id": "Ρυθμίσεις → Face ID και κωδικός",

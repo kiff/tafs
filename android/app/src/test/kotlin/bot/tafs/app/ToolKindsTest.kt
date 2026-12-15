@@ -145,6 +145,17 @@ class ToolKindsTest {
       val why = case["why"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content?.let { word(it) }
       val drawnWhy = if (row.notKnown || row.gateNotKnown) ToolKinds.unknownWhy(row, "Stripe") else null
       assertEquals(name, why, drawnWhy)
+      // Where a case names them: KIFF's said-reads mark, whether "It only reads" is offered, and the kind its heading starts with.
+      if (case.containsKey("mark")) {
+        val mark = case["mark"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content
+        assertEquals(name, mark?.let { if (it == "may_do.kind.you_said_reads") Words.MayDo.Kind.youSaidReads else throw AssertionError("a mark this test doesn't draw: $it") },
+          if (row.saidReads) Words.MayDo.Kind.youSaidReads else null)
+      }
+      case["offers_read"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.booleanOrNull?.let { assertEquals(name, it, row.mayBeSaidToRead) }
+      case["group"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content?.let { group ->
+        val kind = ToolKind.entries.single { k -> "may_do.kind." + (if (k == ToolKind.write) "change" else k.wire) == group || (k == ToolKind.money && group == "may_do.category.money") }
+        assertEquals(name, kind, ToolKinds.groups(listOf(row)).single().first)
+      }
     }
   }
 
@@ -221,7 +232,7 @@ class ToolKindsTest {
     assertTrue(rows.single { it.action == "details" }.readFloor)
     assertTrue(!rows.single { it.action == "noFloor" }.readFloor)
     val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
-    assertTrue(section.contains("drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app)"))
+    assertTrue(section.contains("drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app, offersReads = changeable)"))
     // KIFF serves asks for an unknown tool it asks about: the read floor says "{app} marks it as read-only", else it just asks.
     val asks = ToolKinds.rows(cards(
       """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},""" +
@@ -229,6 +240,91 @@ class ToolKindsTest {
     ))
     assertEquals(Words.MayDo.Kind.unknownWhy("Stripe"), ToolKinds.unknownWhy(asks[0], "Stripe"))
     assertEquals(Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(asks[1], "Stripe"))
+  }
+
+  /**
+   * "It only reads" is offered only where the drafted kind is above a read. A Card that already signs the tool a read (KIFF's
+   * access shape, or handing out not read) offers no such pick, and its why is the change's: the access calls do ask.
+   */
+  @Test fun itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},""" +
+        """{"action":"signed","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,""" +
+        """"gate":"asks","gate_why":"access","gate_else":"limits"},""" +
+        """{"action":"handsOut","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,"gate":"unknown"}""",
+    ))
+    val (drafted, signed, handsOut) = rows
+    assertTrue(drafted.mayBeSaidToRead)
+    assertFalse("already signed a read: saying it again changes nothing", signed.mayBeSaidToRead)
+    assertFalse(handsOut.mayBeSaidToRead)
+    assertTrue("still a read floor: the class's choices stay", signed.readFloor)
+    assertEquals(Words.MayDo.Kind.unknownWhy("Stripe"), ToolKinds.unknownWhy(drafted, "Stripe"))
+    assertEquals("its why is the change's, never \"you can say so\"", Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(signed, "Stripe"))
+    assertEquals(Words.MayDo.Kind.unknownWhyHandsOut, ToolKinds.unknownWhy(handsOut, "Stripe"))
+    val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
+    assertTrue(section.contains("val label = if (k == ToolKind.read && drafted.mayBeSaidToRead) Words.MayDo.Kind.sayReads else ToolKinds.name(k)"))
+    assertTrue(section.contains("it.notKnown && it.mayBeSaidToRead && !it.saidReads"))
+    assertFalse("the offer never rests on the floor alone", section.contains("drafted.readFloor) Words.MayDo.Kind.sayReads"))
+    // On a card that can't change (a confirmed draft), nothing is on offer: it just asks each time, never "you can say so".
+    assertEquals(Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(drafted, "Stripe", offersReads = false))
+  }
+
+  /**
+   * Never a softer line than KIFF serves. An access gate's calls ask, or are closed, only where KIFF serves `asks` or `closed`: a
+   * gate it can't say yet, or one this app doesn't know, says neither, under a heading that reads not known. And a `gate_why` this
+   * app doesn't read says the gate covers only some calls in a way not drawn here: the row is not known.
+   */
+  @Test fun anAccessGateKiffCantSayYetAndAGateWhyNotReadHereNeverReadSofter() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"unknownElse","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits"},""" +
+        """{"action":"unknownEvery","tool_class":"irreversible","gate":"unknown","gate_why":"access"},""" +
+        """{"action":"otherValue","tool_class":"irreversible","gate":"wobbly","gate_why":"access","gate_else":"limits"},""" +
+        """{"action":"someCalls","tool_class":"irreversible","gate":"asks","gate_why":"amount"},""" +
+        """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"amount","gate_from":"person_read"}""",
+    ))
+    val (unknownElse, unknownEvery, otherValue, someCalls, marked) = rows
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(unknownElse))
+    assertEquals("no \"they ask\" under a gate KIFF can't say yet", listOf(Words.MayDo.Kind.accessElse(Words.MayDo.Kind.openedLimits)), ToolKinds.accessLines(unknownElse))
+    assertEquals(emptyList<String>(), ToolKinds.accessLines(unknownEvery))
+    assertEquals(listOf(Words.MayDo.Kind.accessElse(Words.MayDo.Kind.openedLimits)), ToolKinds.accessLines(otherValue))
+    assertEquals("a gate_why not read here: not known", ToolKindRow.Gate.missing, someCalls.gate)
+    assertTrue(someCalls.gateNotKnown)
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(someCalls))
+    assertEquals(Words.MayDo.Kind.unknownWhyGateMissing, ToolKinds.unknownWhy(someCalls, "Stripe"))
+    assertFalse("no said-reads mark beside a gate_why not read here", marked.saidReads)
+  }
+
+  /**
+   * KIFF's `gate_from: person_read` beside a limits gate for every call: the row says "you said it only reads", with no why and
+   * nothing to pick or take back. Read from that mark alone: none beside another gate, an access gate, or a value this app doesn't know.
+   */
+  @Test fun kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","kind_unknown":true,""" +
+        """"gate":"limits","gate_from":"person_read"},""" +
+        """{"action":"asks","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"asks","gate_from":"person_read"},""" +
+        """{"action":"access","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"access","gate_from":"person_read"},""" +
+        """{"action":"other","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":"person_reads"},""" +
+        """{"action":"quoted","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_from":true},""" +
+        """{"action":"unmarked","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits"}""",
+    ))
+    assertEquals(listOf("marked"), rows.filter { it.saidReads }.map { it.action })
+    val marked = rows.first()
+    assertEquals("no why on a read KIFF counts", null, ToolKinds.unknownWhy(marked, "Stripe"))
+    assertEquals(Words.MayDo.Kind.openedLimits, ToolKinds.rule(marked))
+    // Under its class, never under Reads: only the person's word makes it count as a read. An unmarked signed read stays a read.
+    assertEquals(ToolKind.irreversible, ToolKinds.groups(listOf(marked)).single().first)
+    assertEquals(ToolKind.read, ToolKinds.groups(listOf(rows.last())).single().first)
+    val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
+    // The mark comes first, in place of "not known"; the row opens to nothing and offers no pick.
+    assertTrue(section.contains("drafted.saidReads -> Text(Words.MayDo.Kind.youSaidReads"))
+    assertTrue(section.indexOf("drafted.saidReads -> Text(") < section.indexOf("drafted.notKnown || drafted.gateNotKnown -> Text("))
+    assertTrue(section.contains("val changeable = onPick != null && drafted.choices.size > 1 && !drafted.saidReads"))
+    assertTrue(section.contains("val opens = !drafted.saidReads &&"))
+    // From KIFF's mark and gate alone, never from the signed kind: the grant reader doesn't even read kind_from.
+    assertTrue(java.io.File("src/main/kotlin/bot/tafs/app/model/ToolKinds.kt").readText()
+      .contains("saidReads = g.gateFrom == \"person_read\" && gate == ToolKindRow.Gate.limits && !access)"))
+    assertFalse(java.io.File("src/main/kotlin/bot/tafs/app/kiff/Versions.kt").readText().contains("\"kind_from\""))
   }
 
   @Test fun aSignedKindBelowKiffsFloorIsDrawnAtTheClass() {

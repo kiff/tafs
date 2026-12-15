@@ -167,6 +167,7 @@
         <item quantity="other">Hibás PIN-kód. Még %1$s próbálkozás, mielőtt a kulcs zárolódik.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Hibás PIN-kód. Próbáld újra.</string>
+    <string name="approval_sent_to_device">Elküldve ide: %1$s. Ott hagyd jóvá.</string>
     <string name="approval_set_a_screen_lock">Állíts be képernyőzárat ezen a telefonon a jóváhagyáshoz</string>
     <string name="approval_settings_face_id_passcode_touch">Beállítások → Face ID és jelkód (Touch ID-s eszközön Touch ID és jelkód)</string>
     <string name="approval_settings_path_face_id">Beállítások → Face ID és jelkód</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ezt a fájlt nem sikerült beolvasni.</string>
     <string name="chat_file_uploading">Feltöltés</string>
+    <string name="chat_handling_case_from">Forrás: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Még %1$s</item>
+        <item quantity="other">Még %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ütemezett futás</string>
+    <string name="chat_handling_run_scheduled">Ütemezés: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Válaszra vár</string>
+    <string name="chat_handling_state_waiting_on_you">Rád vár</string>
+    <string name="chat_handling_state_working">Dolgozik rajta</string>
+    <string name="chat_handling_title">Amin dolgozom</string>
     <string name="chat_held">Megvárja, amíg végez, aztán a következő üzeneteként megy el</string>
     <string name="chat_it_fallback">Ez</string>
     <string name="chat_it_lower">ez</string>
@@ -2084,6 +2096,8 @@
     <string name="pair_refused_title">A telefonod nem adta hozzá ezt az eszközt (%1$s)</string>
     <string name="pair_steps">A telefonodon nyisd meg a tafst, majd: %1$s, %2$s, %3$s. Olvasd be ezt a kódot.</string>
     <string name="pair_title">Add hozzá ezt az eszközt (%1$s) a telefonoddal</string>
+    <string name="pair_via_phone_lead">Ez az eszköz (%1$s) minden mást elvégez. Ha valamihez a jóváhagyásod kell, megkérdezi a telefonodat, és ott ujjlenyomattal vagy arccal hagyod jóvá.</string>
+    <string name="pair_via_phone_title">A telefonodon hagyod jóvá</string>
     <string name="pair_view_only_add">Eszköz hozzáadása (%1$s)</string>
     <string name="pair_view_only_lead">Ez az eszköz (%1$s) mutatja a tafjaidat, a Rád vár részt és a Naplót. Jóváhagyni csak akkor tud, ha hozzáadod a telefonoddal.</string>
     <string name="pair_view_only_title">Csak megtekintés</string>

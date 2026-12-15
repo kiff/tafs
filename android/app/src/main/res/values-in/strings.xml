@@ -164,6 +164,7 @@
         <item quantity="other">PIN salah. Sisa %1$s percobaan sebelum kunci terkunci.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN salah. Coba lagi.</string>
+    <string name="approval_sent_to_device">Dikirim ke %1$s. Setujui di sana.</string>
     <string name="approval_set_a_screen_lock">Atur kunci layar di ponsel ini untuk menyetujui</string>
     <string name="approval_settings_face_id_passcode_touch">Pengaturan → Face ID &amp; Kode Sandi (Touch ID &amp; Kode Sandi di perangkat dengan Touch ID)</string>
     <string name="approval_settings_path_face_id">Pengaturan → Face ID &amp; Kode Sandi</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">File itu tidak dapat dibaca.</string>
     <string name="chat_file_uploading">Mengunggah</string>
+    <string name="chat_handling_case_from">Melalui %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">%1$s lagi</item>
+    </plurals>
+    <string name="chat_handling_run">Eksekusi terjadwal</string>
+    <string name="chat_handling_run_scheduled">Terjadwal: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Menunggu balasan</string>
+    <string name="chat_handling_state_waiting_on_you">Menunggu Anda</string>
+    <string name="chat_handling_state_working">Sedang dikerjakan</string>
+    <string name="chat_handling_title">Yang sedang saya tangani</string>
     <string name="chat_held">Menunggu sampai selesai, lalu dikirim sebagai pesan Anda berikutnya</string>
     <string name="chat_it_fallback">Ia</string>
     <string name="chat_it_lower">ia</string>
@@ -2013,6 +2024,8 @@
     <string name="pair_refused_title">Ponsel Anda tidak menambahkan %1$s ini</string>
     <string name="pair_steps">Di ponsel Anda, buka tafs, lalu %1$s, %2$s, %3$s. Pindai kode ini.</string>
     <string name="pair_title">Tambahkan %1$s ini dengan ponsel Anda</string>
+    <string name="pair_via_phone_lead">%1$s ini mengerjakan semua hal lainnya. Saat ada yang perlu persetujuan Anda, ia menanyakannya ke ponsel Anda, dan Anda menyetujuinya di sana dengan sidik jari atau wajah.</string>
+    <string name="pair_via_phone_title">Disetujui di ponsel Anda</string>
     <string name="pair_view_only_add">Tambahkan %1$s ini</string>
     <string name="pair_view_only_lead">%1$s ini menampilkan tafs Anda, Menunggu Anda, dan Catatan. Tidak dapat menyetujui sampai Anda menambahkannya dengan ponsel.</string>
     <string name="pair_view_only_title">Hanya lihat</string>

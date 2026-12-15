@@ -164,6 +164,7 @@
         <item quantity="other">PIN ຜິດ. ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ຜິດ. ລອງໃໝ່.</string>
+    <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
     <string name="approval_set_a_screen_lock">ຕັ້ງການລັອກໜ້າຈໍໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ</string>
     <string name="approval_settings_face_id_passcode_touch">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ (Touch ID ແລະ ລະຫັດຜ່ານໃນອຸປະກອນທີ່ມີ Touch ID)</string>
     <string name="approval_settings_path_face_id">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">ອ່ານໄຟລ໌ນັ້ນບໍ່ໄດ້.</string>
     <string name="chat_file_uploading">ກຳລັງອັບໂຫຼດ</string>
+    <string name="chat_handling_case_from">ທາງ %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">ອີກ %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">ການເຮັດວຽກຕາມຕາຕະລາງ</string>
+    <string name="chat_handling_run_scheduled">ຕາມຕາຕະລາງ: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">ລໍຖ້າການຕອບກັບ</string>
+    <string name="chat_handling_state_waiting_on_you">ຕ້ອງການທ່ານ</string>
+    <string name="chat_handling_state_working">ກຳລັງດຳເນີນການ</string>
+    <string name="chat_handling_title">ສິ່ງທີ່ກຳລັງຈັດການ</string>
     <string name="chat_held">ລໍຈົນມັນເຮັດແລ້ວ ແລ້ວສົ່ງເປັນຂໍ້ຄວາມຕໍ່ໄປຂອງທ່ານ</string>
     <string name="chat_it_fallback">ມັນ</string>
     <string name="chat_it_lower">ມັນ</string>
@@ -2013,6 +2024,8 @@
     <string name="pair_refused_title">ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ເພີ່ມ %1$s ນີ້</string>
     <string name="pair_steps">ໃນໂທລະສັບຂອງທ່ານ ເປີດ tafs ແລ້ວ %1$s, %2$s, %3$s. ສະແກນລະຫັດນີ້.</string>
     <string name="pair_title">ເພີ່ມ %1$s ນີ້ດ້ວຍໂທລະສັບຂອງທ່ານ</string>
+    <string name="pair_via_phone_lead">%1$s ນີ້ເຮັດທຸກຢ່າງອື່ນ. ເມື່ອມີສິ່ງໃດຕ້ອງການການອະນຸຍາດຈາກທ່ານ, ມັນຈະຖາມໂທລະສັບຂອງທ່ານ ແລະ ທ່ານອະນຸມັດຢູ່ທີ່ນັ້ນດ້ວຍລາຍນິ້ວມື ຫຼື ໃບໜ້າ.</string>
+    <string name="pair_via_phone_title">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ</string>
     <string name="pair_view_only_add">ເພີ່ມ %1$s ນີ້</string>
     <string name="pair_view_only_lead">%1$s ນີ້ສະແດງ taf ຂອງທ່ານ, «ຕ້ອງການທ່ານ» ແລະ «ບັນທຶກ». ມັນອະນຸມັດບໍ່ໄດ້ຈົນກວ່າທ່ານຈະເພີ່ມມັນດ້ວຍໂທລະສັບຂອງທ່ານ.</string>
     <string name="pair_view_only_title">ເບິ່ງໄດ້ຢ່າງດຽວ</string>

@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefonul nu a adăugat acest dispozitiv ({device})",
   "pair.steps": "Pe telefon, deschideți tafs, apoi {account}, {devices}, {pair}. Scanați acest cod.",
   "pair.title": "Adăugați acest dispozitiv ({device}) cu telefonul",
+  "pair.via_phone.lead": "Acest dispozitiv ({device}) face tot restul. Când ceva are nevoie de acordul dumneavoastră, întreabă telefonul, iar dumneavoastră aprobați acolo cu amprenta sau fața.",
+  "pair.via_phone.title": "Aprobare pe telefon",
   "pair.view_only.add": "Adăugați acest dispozitiv ({device})",
   "pair.view_only.lead": "Acest dispozitiv ({device}) afișează tafurile, Vă așteaptă și Jurnalul. Nu poate aproba până nu îl adăugați cu telefonul.",
   "pair.view_only.title": "Doar vizualizare",

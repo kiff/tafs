@@ -18,6 +18,8 @@
   "pair.refused_title": "Jūsų telefonas nepridėjo šio įrenginio ({device})",
   "pair.steps": "Telefone atidarykite tafs, tada {account}, {devices}, {pair}. Nuskaitykite šį kodą.",
   "pair.title": "Pridėkite šį įrenginį ({device}) telefonu",
+  "pair.via_phone.lead": "Šis įrenginys ({device}) atlieka visa kita. Kai kam nors reikia jūsų sutikimo, jis klausia jūsų telefono, o jūs ten patvirtinate pirštu arba veidu.",
+  "pair.via_phone.title": "Tvirtinama telefone",
   "pair.view_only.add": "Pridėti šį įrenginį ({device})",
   "pair.view_only.lead": "Šis įrenginys ({device}) rodo jūsų taf, „Laukia jūsų“ ir Žurnalą. Jis negali tvirtinti, kol nepridėsite jo telefonu.",
   "pair.view_only.title": "Tik peržiūra",

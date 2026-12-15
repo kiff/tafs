@@ -94,6 +94,7 @@
     "other": "Yanlış PIN. Anahtar kilitlenmeden önce {count} deneme hakkı kaldı."
   },
   "approval.security_key.wrong_pin_no_count": "Yanlış PIN. Tekrar deneyin.",
+  "approval.sent_to_device": "{device} cihazına gönderildi. Orada onaylayın.",
   "approval.set_a_screen_lock": "Onaylamak için bu telefonda bir ekran kilidi ayarlayın",
   "approval.settings_face_id_passcode_touch": "Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)",
   "approval.settings_path.face_id": "Ayarlar → Face ID ve Parola",

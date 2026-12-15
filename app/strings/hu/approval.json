@@ -94,6 +94,7 @@
     "other": "Hibás PIN-kód. Még {count} próbálkozás, mielőtt a kulcs zárolódik."
   },
   "approval.security_key.wrong_pin_no_count": "Hibás PIN-kód. Próbáld újra.",
+  "approval.sent_to_device": "Elküldve ide: {device}. Ott hagyd jóvá.",
   "approval.set_a_screen_lock": "Állíts be képernyőzárat ezen a telefonon a jóváhagyáshoz",
   "approval.settings_face_id_passcode_touch": "Beállítások → Face ID és jelkód (Touch ID-s eszközön Touch ID és jelkód)",
   "approval.settings_path.face_id": "Beállítások → Face ID és jelkód",

@@ -164,6 +164,7 @@
         <item quantity="other">PIN ខុស។ នៅសល់ការព្យាយាម %1$s មុនពេលសោចាក់សោ។</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ខុស។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="approval_sent_to_device">បានផ្ញើទៅ %1$s។ សូមអនុម័តនៅទីនោះ។</string>
     <string name="approval_set_a_screen_lock">កំណត់ការចាក់សោអេក្រង់នៅលើទូរសព្ទនេះដើម្បីអនុម័ត</string>
     <string name="approval_settings_face_id_passcode_touch">ការកំណត់ → Face ID និងលេខសម្ងាត់ (Touch ID និងលេខសម្ងាត់ នៅលើឧបករណ៍ដែលមាន Touch ID)</string>
     <string name="approval_settings_path_face_id">ការកំណត់ → Face ID និងលេខសម្ងាត់</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">មិនអាចអានឯកសារនោះបានទេ។</string>
     <string name="chat_file_uploading">កំពុងផ្ទុកឡើង</string>
+    <string name="chat_handling_case_from">តាម %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">%1$s ទៀត</item>
+    </plurals>
+    <string name="chat_handling_run">ការដំណើរការដែលបានកំណត់</string>
+    <string name="chat_handling_run_scheduled">កាលវិភាគ៖ %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">កំពុងរង់ចាំការឆ្លើយតប</string>
+    <string name="chat_handling_state_waiting_on_you">ត្រូវការអ្នក</string>
+    <string name="chat_handling_state_working">កំពុងធ្វើ</string>
+    <string name="chat_handling_title">អ្វីដែលខ្ញុំកំពុងដោះស្រាយ</string>
     <string name="chat_held">រង់ចាំរហូតដល់វាចប់ រួចទៅជាសារបន្ទាប់របស់អ្នក</string>
     <string name="chat_it_fallback">វា</string>
     <string name="chat_it_lower">វា</string>
@@ -2013,6 +2024,8 @@
     <string name="pair_refused_title">ទូរសព្ទរបស់អ្នកមិនបានបន្ថែម %1$s នេះទេ</string>
     <string name="pair_steps">នៅលើទូរសព្ទរបស់អ្នក សូមបើក tafs បន្ទាប់មក %1$s, %2$s, %3$s។ ស្កែនលេខកូដនេះ។</string>
     <string name="pair_title">បន្ថែម %1$s នេះដោយប្រើទូរសព្ទរបស់អ្នក</string>
+    <string name="pair_via_phone_lead">%1$s នេះធ្វើអ្វីៗផ្សេងទៀតទាំងអស់។ ពេលមានអ្វីត្រូវការការយល់ព្រមពីអ្នក វាសួរទូរសព្ទរបស់អ្នក ហើយអ្នកអនុម័តនៅទីនោះដោយស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។</string>
+    <string name="pair_via_phone_title">អនុម័តនៅលើទូរសព្ទរបស់អ្នក</string>
     <string name="pair_view_only_add">បន្ថែម %1$s នេះ</string>
     <string name="pair_view_only_lead">%1$s នេះបង្ហាញ taf របស់អ្នក «ត្រូវការអ្នក» និង «កំណត់ត្រា»។ វាមិនអាចអនុម័តបានទេ រហូតដល់អ្នកបន្ថែមវាដោយទូរសព្ទរបស់អ្នក។</string>
     <string name="pair_view_only_title">មើលតែប៉ុណ្ណោះ</string>

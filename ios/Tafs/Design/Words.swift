@@ -347,6 +347,8 @@ enum Words {
             /// Wrong PIN. Try again.
             static var wrongPinNoCount: String { Words.line("approval.security_key.wrong_pin_no_count") }
         }
+        /// Sent to {device}. Approve it there.
+        static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }
         /// Settings → Face ID & Passcode (Touch ID & Passcode on a device with Touch ID)
@@ -1242,6 +1244,24 @@ enum Words {
             static var unreadable: String { Words.line("chat.file.unreadable") }
             /// Uploading
             static var uploading: String { Words.line("chat.file.uploading") }
+        }
+        enum Handling {
+            /// From {door}
+            static func caseFrom(door: String) -> String { Words.line("chat.handling.case_from", door) }
+            /// {count} more
+            static func more(count: Int) -> String { Words.count("chat.handling.more", count) }
+            /// A scheduled run
+            static var run: String { Words.line("chat.handling.run") }
+            /// Scheduled: {job}
+            static func runScheduled(job: String) -> String { Words.line("chat.handling.run_scheduled", job) }
+            /// Waiting for them
+            static var stateWaitingOnThem: String { Words.line("chat.handling.state_waiting_on_them") }
+            /// Needs you
+            static var stateWaitingOnYou: String { Words.line("chat.handling.state_waiting_on_you") }
+            /// Working on it
+            static var stateWorking: String { Words.line("chat.handling.state_working") }
+            /// What I'm handling
+            static var title: String { Words.line("chat.handling.title") }
         }
         /// Waits until it's done, then goes as your next message
         static var held: String { Words.line("chat.held") }
@@ -4013,6 +4033,12 @@ enum Words {
         static func steps(account: String, devices: String, pair: String) -> String { Words.line("pair.steps", account, devices, pair) }
         /// Add this {device} with your phone
         static func title(device: String) -> String { Words.line("pair.title", device, Words.demonstrative(device)) }
+        enum ViaPhone {
+            /// This {device} does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face.
+            static func lead(device: String) -> String { Words.line("pair.via_phone.lead", device, Words.demonstrative(device, capital: true)) }
+            /// Approves on your phone
+            static var title: String { Words.line("pair.via_phone.title") }
+        }
         enum ViewOnly {
             /// Add this {device}
             static func add(device: String) -> String { Words.line("pair.view_only.add", device, Words.demonstrative(device)) }

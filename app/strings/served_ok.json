@@ -1,6 +1,14 @@
 {
   "about": "Keys added after served words began that the Words read let a served pack carry (served_check.py): a new key outside a held file is listed here or in held.json, never neither. Keys that were in app/strings before are served unless held.json holds them.",
   "keys": [
+    "chat.handling.case_from",
+    "chat.handling.more",
+    "chat.handling.run",
+    "chat.handling.run_scheduled",
+    "chat.handling.state_waiting_on_them",
+    "chat.handling.state_waiting_on_you",
+    "chat.handling.state_working",
+    "chat.handling.title",
     "chrome.shot_from_cloud",
     "extension.step_refused_site_refused_bot_check",
     "extension.step_refused_site_refused_captcha",

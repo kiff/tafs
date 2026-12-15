@@ -18,6 +18,8 @@
   "pair.refused_title": "See {device} jäi telefonis lisamata",
   "pair.steps": "Ava telefonis tafs, siis {account}, {devices}, {pair}. Skanni see kood.",
   "pair.title": "Lisa see {device} telefoniga",
+  "pair.via_phone.lead": "See {device} teeb kõike muud. Kui midagi vajab sinu nõusolekut, küsib see sinu telefonilt ja sa kinnitad seal sõrmejälje või näoga.",
+  "pair.via_phone.title": "Kinnitamine käib telefonis",
   "pair.view_only.add": "Lisa see {device}",
   "pair.view_only.lead": "See {device} näitab sinu tafisid, vaateid Vajab sind ja Logi. Kinnitada saab see alles siis, kui lisad selle telefoniga.",
   "pair.view_only.title": "Ainult vaatamiseks",

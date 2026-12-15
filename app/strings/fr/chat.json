@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Ce fichier n'a pas pu être lu.",
   "chat.file.uploading": "Envoi en cours",
+  "chat.handling.case_from": "Via {door}",
+  "chat.handling.more": {
+    "one": "{count} de plus",
+    "other": "{count} de plus"
+  },
+  "chat.handling.run": "Une exécution planifiée",
+  "chat.handling.run_scheduled": "Planning : {job}",
+  "chat.handling.state_waiting_on_them": "En attente de réponse",
+  "chat.handling.state_waiting_on_you": "Vous attend",
+  "chat.handling.state_working": "En cours",
+  "chat.handling.title": "Ce dont je m'occupe",
   "chat.held": "Attend la fin, puis part comme votre prochain message",
   "chat.it_fallback": "Il",
   "chat.it_lower": "il",

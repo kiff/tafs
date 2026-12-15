@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefonunuz bu {device} əlavə etmədi",
   "pair.steps": "Telefonunuzda tafs-ı açın, sonra {account}, {devices}, {pair} seçin. Bu kodu skan edin.",
   "pair.title": "Bu {device} telefonunuzla əlavə edin",
+  "pair.via_phone.lead": "Bu {device} qalan hər şeyi edir. Nəyəsə razılığınız lazım olanda telefonunuzdan soruşur, siz də orada barmaq iziniz və ya üzünüzlə təsdiq edirsiniz.",
+  "pair.via_phone.title": "Telefonunuzda təsdiqlənir",
   "pair.view_only.add": "Bu {device} əlavə edin",
   "pair.view_only.lead": "Bu {device} taf-larınızı, «Sizi gözləyir» bölməsini və Qeydləri göstərir. Onu telefonunuzla əlavə etməyincə təsdiq edə bilmir.",
   "pair.view_only.title": "Yalnız baxış",

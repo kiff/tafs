@@ -18,6 +18,8 @@
   "pair.refused_title": "Il telefono non ha aggiunto questo {device}",
   "pair.steps": "Sul telefono, apri tafs, poi {account}, {devices}, {pair}. Scansiona questo codice.",
   "pair.title": "Aggiungi questo {device} con il telefono",
+  "pair.via_phone.lead": "Questo {device} fa tutto il resto. Quando qualcosa richiede il tuo ok, lo chiede al tuo telefono, e lì approvi con l'impronta o il volto.",
+  "pair.via_phone.title": "Approvazione sul telefono",
   "pair.view_only.add": "Aggiungi questo {device}",
   "pair.view_only.lead": "Questo {device} mostra i tuoi tafs, Ti aspetta e il Registro. Non può approvare finché non lo aggiungi con il telefono.",
   "pair.view_only.title": "Solo lettura",
