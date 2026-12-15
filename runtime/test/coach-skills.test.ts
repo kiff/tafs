@@ -1280,7 +1280,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).not.toContain("no question, nothing each one does");
   });
 
-  // Try 4 (dev-android, 15 Dec): a paying taf's Card was drafted with no ways ("Buys: asks you each time · only these kinds
+  // Try 4 (15 Dec): a paying taf's Card was drafted with no ways ("Buys: asks you each time · only these kinds
   // of shop…", no "pays only:"), so KIFF refuses its first purchase as it refused try 3 (purchase_needs_way). The ways
   // question was one clause at the end of the pay's grant, and Coach never asked it (draft-the-card@90). It is now a step
   // of its own, before anything is drafted (draft-the-card@90).
@@ -1290,6 +1290,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("offer shop_system then card_on_page ticked");
     expect(body).toContain("never a choice. Draft nothing until they answer.");
     expect(body).toContain("and ways: the ones they picked, in their order}.");
+    // A Card with no way is refused at its first purchase, so ticking none drafts no paying Card.
+    expect(body).toContain("If they tick none, draft no paying Card: say a pay needs one way, and ask again.");
     // The ways come before the pay's grant is described, never at the end of it.
     expect(body.indexOf("**Ways first:**")).toBeLessThan(body.indexOf("A browser's pay (browse_pay_…) declares no amount"));
   });
