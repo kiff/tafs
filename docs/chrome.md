@@ -719,6 +719,12 @@ was done.
   page", as a read does; a find "Looked for something on the page"; a look "Looked at the page"; a view act as the act
   it is ("Clicked", "Chose an option", "Ticked a box"). A step the panel has no words of its own for reads "Worked on the
   page". Before this, such a step showed its op, and the step list once read "read_page" on the owner's screen.
+- **A step's site shows as every app shows a link's host** (`panel.js` `hostOf`, `src/linkhost.js`, as
+  [vectors/link-hosts.json](../vectors/link-hosts.json) says). "Opened …" and "Stopped a move to …" name an ASCII host as it is;
+  a host whose every label is in one script of the table shows as its letters with its punycode beside, "Opened
+  مثال.example (xn--mgbh0fb.example)"; a label that mixes scripts, or holds a character in no script, shows as punycode
+  alone, and so does an `xn--` label that decodes to ASCII alone (it would show letters the host doesn't have). Before this,
+  a non-ASCII host read as punycode alone everywhere.
 - **A run's new tab shows its blank page before the step's page goes into it** (`Runner.blankReady`, 10 s at most).
   Navigating a tab whose `about:blank` hadn't committed yet raced it: under load the blank page committed after the
   navigation began and aborted it (`net::ERR_ABORTED`), and the open waited 30 s, then answered `bad_url`. The end-to-end
