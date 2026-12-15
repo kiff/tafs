@@ -154,6 +154,7 @@
   "connect.other_connections_stay_connected_no": " Inne tafy, które używają {vendor}, zachowują dostęp. Jeśli żaden inny taf nie używa tego samego konta, logowanie zostanie cofnięte w {vendor_2}; w przeciwnym razie, gdy usuniesz ostatni.",
   "connect.picked.change": "Wybierz pliki, do których ma dostęp",
   "connect.picked.changing": "Wybieranie plików…",
+  "connect.picked.in_browser": "Wybierz pliki w przeglądarce, a potem kliknij Gotowe.",
   "connect.picked.not_opened": "Strona wyboru plików się nie otworzyła. Nic się nie zmieniło.",
   "connect.picked.nothing_picked": "Nie wybrano żadnych plików. Nic się nie zmieniło.",
   "connect.picked.reaches": "Ma dostęp tylko do: {files}",

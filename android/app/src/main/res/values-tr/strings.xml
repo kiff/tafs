@@ -1304,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s kullanan diğer tafs erişimini korur. Orada aynı hesabı kullanan başka taf yoksa oturum açma %2$s tarafında iptal edilir; aksi halde sonuncusu kaldırıldığında."</string>
     <string name="connect_picked_change">Erişeceği dosyaları seç</string>
     <string name="connect_picked_changing">Dosyalar seçiliyor…</string>
+    <string name="connect_picked_in_browser">Dosyaları tarayıcınızda seçin, sonra Tamam\'a tıklayın.</string>
     <string name="connect_picked_not_opened">Dosya seçme sayfası açılmadı. Hiçbir şey değişmedi.</string>
     <string name="connect_picked_nothing_picked">Hiç dosya seçilmedi. Hiçbir şey değişmedi.</string>
     <string name="connect_picked_reaches">Yalnızca şunlara erişir: %1$s</string>

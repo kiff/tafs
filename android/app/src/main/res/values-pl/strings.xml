@@ -1398,6 +1398,7 @@
     <string name="connect_other_connections_stay_connected_no">" Inne tafy, które używają %1$s, zachowują dostęp. Jeśli żaden inny taf nie używa tego samego konta, logowanie zostanie cofnięte w %2$s; w przeciwnym razie, gdy usuniesz ostatni."</string>
     <string name="connect_picked_change">Wybierz pliki, do których ma dostęp</string>
     <string name="connect_picked_changing">Wybieranie plików…</string>
+    <string name="connect_picked_in_browser">Wybierz pliki w przeglądarce, a potem kliknij Gotowe.</string>
     <string name="connect_picked_not_opened">Strona wyboru plików się nie otworzyła. Nic się nie zmieniło.</string>
     <string name="connect_picked_nothing_picked">Nie wybrano żadnych plików. Nic się nie zmieniło.</string>
     <string name="connect_picked_reaches">Ma dostęp tylko do: %1$s</string>

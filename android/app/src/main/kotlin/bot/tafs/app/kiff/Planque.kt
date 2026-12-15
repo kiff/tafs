@@ -206,6 +206,10 @@ data class Grant(
    * digest the owner's approve signs. None when nothing waits.
    */
   @SerialName("setup_reads_ask") val setupReadsAsk: SetupReadsAsk? = null,
+  /** The files an app that reaches only picked files may act on (`picked`), read leniently: see [picked]. */
+  @SerialName("picked") val pickedRead: JsonElement? = null,
+  /** A pick on planque's picker page waiting for this phone to sign it (`picking`), read leniently: see [picking]. */
+  @SerialName("picking") val pickingRead: JsonElement? = null,
 ) {
   /** How it is, in planque's words ("Working · last used 00:32"); read leniently, so a shape this build doesn't know is none. */
   val health: GrantHealth? get() = healthRead?.let { runCatching { KiffClient.json.decodeFromJsonElement(GrantHealth.serializer(), it) }.getOrNull() }
@@ -281,6 +285,49 @@ data class Grant(
 
   /** This grant as planque's answer to an approval left it. */
   fun marked(connected: Boolean): Grant = copy(connectedNow = connected)
+
+  /**
+   * The files it reaches, for an app that reaches only the files the owner picks (Google Sheets with `drive.file`), in the order
+   * planque keeps them. Read leniently: anything but a list is none, and an entry with no id is no file.
+   */
+  val picked: List<PickedFile> get() = PickedFile.list(pickedRead)
+
+  /** A pick made on planque's picker page and not signed yet; none when nothing waits or it isn't one this build reads. */
+  val picking: Picking? get() = (pickingRead as? JsonObject)?.let { o ->
+    Picking(PickedFile.list(o["files"]), runCatching { (o["change"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true" }.getOrDefault(false))
+  }
+
+  /** It reaches only the files the owner picked, and has some: its row lists them and offers to change them. */
+  val picksFiles: Boolean get() = picked.isNotEmpty()
+
+  /** The files picked for this sign-in, signed with its confirm (exactly these); none for any other sign-in. */
+  val pickedForSignIn: List<PickedFile>? get() = picking?.takeIf { !it.change && it.files.isNotEmpty() }?.files
+
+  /** The files a change of a connected grant's files picked, signed on their own; until then its old files stay. */
+  val pickedForChange: List<PickedFile>? get() = picking?.takeIf { it.change && it.files.isNotEmpty() }?.files
+
+  companion object {
+    /** Files as one line, by their titles, in planque's order: what a fingerprint's prompt and the row name. */
+    fun shownTitles(files: List<PickedFile>): String = files.joinToString(", ") { it.shownTitle }
+  }
+}
+
+/** A pick waiting for this phone to sign exactly its [files]: a new sign-in's, or a change of a connected grant's ([change]). */
+data class Picking(val files: List<PickedFile>, val change: Boolean)
+
+/** One file an app reaches: its id at the vendor, which a call names, and the title planque read with the connection's token. */
+data class PickedFile(val id: String, val title: String = "") {
+  /** The title as drawn, with no direction or control character; the id when no title is left. */
+  val shownTitle: String get() = KiffMapping.visible(title).trim().ifEmpty { id }
+
+  companion object {
+    /** planque's list of files, read leniently: anything but a list is none, an entry with no id (or not an object) is no file. */
+    fun list(e: JsonElement?): List<PickedFile> = (e as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { item ->
+      val o = item as? JsonObject ?: return@mapNotNull null
+      val id = (o["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+      PickedFile(id, (o["title"] as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty())
+    }
+  }
 }
 
 @Serializable
@@ -589,11 +636,13 @@ class PlanqueClient(
    * ended when the vendor's page took the screen, and a confirm signed in it is refused. planque's confirm is a routine route, which
    * the approval key always passes (kiff/tafs#494).
    */
-  suspend fun confirmWithApprovalKey(grantId: String, code: String, signApproval: suspend (built: () -> ByteArray) -> String): Grant {
+  suspend fun confirmWithApprovalKey(
+    grantId: String, code: String, picked: List<String>? = null, signApproval: suspend (built: () -> ByteArray) -> String,
+  ): Grant {
     val account = tenant ?: throw PlanqueError.NotSigning
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
     val uri = "/v1/accounts/${escaped(account)}/grants/${escaped(grantId)}/confirm"
-    val sentBody = body("confirm" to code)
+    val sentBody = confirmBody(code, picked)
     var signedAt = ""
     val signature = signApproval {
       signedAt = signingTime.next()
@@ -620,8 +669,45 @@ class PlanqueClient(
   }
 
   /** Confirms the vendor sign-in with the code it handed back to the app. Only the phone that approved can, within 15 minutes; then planque registers the tools in KIFF. */
-  suspend fun confirm(grantId: String, code: String): Grant =
-    decode(raw("POST", "grants/${escaped(grantId)}/confirm", body("confirm" to code)))
+  suspend fun confirm(grantId: String, code: String, picked: List<String>? = null): Grant =
+    decode(raw("POST", "grants/${escaped(grantId)}/confirm", confirmBody(code, picked)))
+
+  /**
+   * A confirm's body: the one-use [code], and for an app that reaches only the files the owner picks, `picked`, the ids of the
+   * files picked for this sign-in ([Grant.pickedForSignIn]), exactly those. planque connects only with exactly the files picked;
+   * for any other app it's left out.
+   */
+  private fun confirmBody(code: String, picked: List<String>?): ByteArray {
+    val fields = linkedMapOf<String, JsonElement>("confirm" to JsonPrimitive(code))
+    picked?.takeIf { it.isNotEmpty() }?.let { ids -> fields["picked"] = kotlinx.serialization.json.JsonArray(ids.map { JsonPrimitive(it) }) }
+    return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
+  }
+
+  /**
+   * Asks planque for its picker page, to change which files a connected grant reaches: a link to planque's own page
+   * (`/oauth/pick`), with its one-use key in the fragment, so it's never logged. Nothing changes until the files picked there are
+   * signed ([setPicked]). A link anywhere else is refused, never opened. [approval] signs it behind the person's fingerprint.
+   */
+  suspend fun askPicking(grantId: String, approval: (suspend (built: () -> ByteArray) -> String)? = null): String {
+    val answer = KiffClient.json.parseToJsonElement(String(raw("POST", "grants/${escaped(grantId)}/picking", "{}".toByteArray(), approval = approval)))
+    val link = runCatching { (answer.jsonObject["pick_url"] as? JsonPrimitive)?.takeIf { it.isString }?.content }.getOrNull()
+    if (link == null || !ownsPickLink(link)) throw PlanqueError.Server(502, Words.Connect.Picked.notOpened)
+    return link
+  }
+
+  /** Signs exactly the files a change picked ([Grant.pickedForChange]), which then replace the grant's. */
+  suspend fun setPicked(grantId: String, picked: List<String>, approval: (suspend (built: () -> ByteArray) -> String)? = null): Grant {
+    val sent = JsonObject(mapOf("picked" to kotlinx.serialization.json.JsonArray(picked.map { JsonPrimitive(it) })))
+    return decode(raw("POST", "grants/${escaped(grantId)}/picked", KiffClient.json.encodeToString(JsonObject.serializer(), sent).toByteArray(), approval = approval))
+  }
+
+  /** planque's own picker page: its scheme, host and port, the path `/oauth/pick`, no user info and no query. */
+  fun ownsPickLink(link: String): Boolean {
+    val url = runCatching { java.net.URI(link) }.getOrNull() ?: return false
+    val base = runCatching { java.net.URI(baseUrl) }.getOrNull() ?: return false
+    return url.scheme == base.scheme && url.host != null && url.host == base.host && url.port == base.port &&
+      url.rawUserInfo == null && url.rawQuery == null && url.rawPath == "/oauth/pick"
+  }
 
   /** The channels a Slack bot connection can see (at most 200, no message content), for a Slack door. A signed read. */
   /**

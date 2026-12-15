@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.app.AppState
+import bot.tafs.app.app.heldAskable
 import bot.tafs.app.app.Mode
 import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.Version
@@ -312,8 +313,12 @@ fun NeedsYouView(
       items(asked, key = { "ask-" + it.id }) { ask ->
         val act = askAct(ask)
         val frame = askFrame(ask)
-        val title = if (frame == null) null else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-        AskPanel(ask, title, if (title == null) null else frame, askError) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+        // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
+        val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
+        val title = if (frame == null) null
+          else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+          else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+        AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
       }
       items(state.held, key = { it.id }) { call -> HeldCallCard(call, state, onAnswer) }
       // A step a taf handed its owner in the hosted browser, in tafs cloud's words: Open asks planque for its live view.
@@ -788,6 +793,8 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
   is bot.tafs.app.kiff.AskAct.Live -> tafName(act.taf)?.let { Words.Version.Prompt.use(n = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.GoBack -> tafName(act.taf)?.let { Words.Version.goBackBody(version = act.version.toString(), taf = it) }
   is bot.tafs.app.kiff.AskAct.TrialInstall -> tafName(act.taf)?.let { Words.Version.startTrying }
+  // Titled by the held call's own summary, from this phone's read of KIFF (NeedsYouView's list), never by the ask.
+  is bot.tafs.app.kiff.AskAct.ApproveOnce -> null
 }
 
 /**
@@ -795,13 +802,22 @@ internal fun askTitle(act: bot.tafs.app.kiff.AskAct, tafName: (String) -> String
  * Approve sends the stored request behind the fingerprint; with no [title] (an act this phone has no screen for), only Decline.
  */
 @Composable
-internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.tafs.app.kiff.AskFrame?, failed: String?, answer: (Boolean, String) -> Unit) {
+internal fun AskPanel(
+  ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.tafs.app.kiff.AskFrame?, failed: String?,
+  /** A held call's ask: the held call this phone read from KIFF, which [frame] names. */
+  held: HeldCall? = null,
+  state: AppState? = null,
+  answer: (Boolean, String) -> Unit,
+) {
   val biometry = LocalBiometry.current
   // Pressed once, until the list moves on or the answer fails ([failed] changes): never sent twice.
   var sending by remember(ask.id, failed) { mutableStateOf(false) }
   val reason = title ?: Words.Coach.Approval.decline
   Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag(ASK_CARD + ask.id)) {
     Eyebrow(Words.NeedsYou.title, Theme.amberText)
+    val heldFrame = frame is bot.tafs.app.kiff.AskFrame.Held && held != null
+    // A held call's ask says first where it comes from (approval.asked_from_device, as on iPhone), then the call itself.
+    if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
@@ -814,9 +830,10 @@ internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.taf
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
         frame.draft?.let { DraftCardsView(it) }
       }
+      is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
       null -> {}
     }
-    Text(Words.Approval.askedFromDevice(device = ask.computerName.ifBlank { ask.computer }), style = scaled(14, color = Theme.soft))
+    if (!heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) ApprovalGate { PrimaryButton(Words.Approval.approveWith(biometry), { sending = true; answer(true, reason) }, Modifier.fillMaxWidth(), enabled = !sending) }
     OutlineButton(Words.Coach.Approval.decline, { sending = true; answer(false, reason) }, Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !sending)
   }
@@ -824,6 +841,52 @@ internal fun AskPanel(ask: bot.tafs.app.kiff.Ask, title: String?, frame: bot.taf
 
 /** The tag on what an ask shows before it's signed, with the ask's id after it. */
 const val ASK_FRAME = "ask-frame-"
+
+/** The computer an ask comes from, by the name in the Devices list: words a computer chose, so drawn cleaned and capped. */
+internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
+  bot.tafs.app.kiff.KiffMapping.visible(ask.computerName.ifBlank { ask.computer }).trim().take(ASK_COMPUTER_MAX)
+
+/** The most of a computer's name an ask draws. */
+internal const val ASK_COMPUTER_MAX = 64
+
+/**
+ * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record
+ * (its taf, amount, summary and context, the mail or KIFF's reason, a browser step, the taf's line and Details), and nothing
+ * of the computer's. A purchase, a sealed fill and Coach's install never get here: their ask offers Decline only.
+ */
+@Composable
+internal fun HeldAskFace(call: HeldCall, state: AppState?) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val taf = state?.holder(call.tafId)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+      if (taf != null) TafAvatar(taf, 32.dp)
+      Text(taf?.name ?: Words.NeedsYou.aTaf, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+    }
+    call.proposed.amount?.let { Text(it.formatted, style = scaled(32, FontWeight.Bold, Theme.ink, display = true)) }
+    if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
+    val mail = call.mail
+    val lines = call.reasonLines?.takeIf { it.isNotBlank() }
+    if (mail != null) HeldMailView(mail)
+    else if (lines != null) Text(
+      lines,
+      style = scaled(13, FontWeight.Medium, Theme.ink),
+      modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f)).padding(horizontal = 12.dp, vertical = 10.dp),
+    ) else if (call.reason.isNotBlank()) Text(
+      call.reason,
+      style = scaled(12, FontWeight.Medium, Theme.amberText),
+      modifier = Modifier.clip(CircleShape).background(Theme.amber.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 5.dp),
+    )
+    call.browser?.let { BrowserStepBlock(it) }
+    if (call.tafAbout != null || call.tafSays != null) {
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Eyebrow(Words.NeedsYou.tafSays)
+        call.tafAbout?.let { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+        call.tafSays?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+      }
+    }
+    call.details?.takeIf { it.isNotEmpty() }?.let { Details(it) }
+  }
+}
 
 /** What the owner does with a sign-in that needs them. */
 enum class SignInAnswer { SignIn, Later, Skip }

@@ -1304,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Andere tafs, die %1$s nutzen, behalten ihren Zugriff. Nutzt kein anderer taf dasselbe Konto dort, wird die Anmeldung bei %2$s widerrufen; sonst, wenn der letzte entfernt wird."</string>
     <string name="connect_picked_change">Dateien auswählen, die es erreicht</string>
     <string name="connect_picked_changing">Dateien werden ausgewählt…</string>
+    <string name="connect_picked_in_browser">Wähle die Dateien in deinem Browser aus und klicke dann auf Erledigt.</string>
     <string name="connect_picked_not_opened">Die Seite zur Dateiauswahl hat sich nicht geöffnet. Nichts wurde geändert.</string>
     <string name="connect_picked_nothing_picked">Es wurden keine Dateien ausgewählt. Nichts wurde geändert.</string>
     <string name="connect_picked_reaches">Erreicht nur: %1$s</string>
