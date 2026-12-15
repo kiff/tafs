@@ -1,5 +1,5 @@
 {
-  "about": "Which act a computer whose session KIFF calls `phone` (added with a phone, approving nothing itself) asks that phone to sign, and the ask it sends: KIFF's `POST /v1/me/asks`, `{method, url, body}`, signed by the computer's device key with nothing asked of the person (the ask grants nothing; the phone's signature does). `request` is the act's own request, as the computer would send it if it approved: its method, its path at the service that owns the route, and its body as text (`body_repeat`: `text` said `count` times). `ask` is what the computer sends for it: the same method, `url` the path on the owning service's host in plain https (KIFF's for a draft and a Card, tafs cloud's for a version and a trial), and the same body byte for byte; `body_sha256` is what KIFF stores beside it, which the phone checks (`asks-act.json`). Every ask here is one the phone draws by `asks-act.json`'s rules. A request in `never_asked` is never sent: a route KIFF doesn't list as askable or lists as never askable (kiff/cloud `api/internal/asks/askable.go`), a path with an escape, a query, a fragment, an empty, `.` or `..` step, an id the phone doesn't read (URL-safe, 1 to 128), a version not a positive whole number written plainly, a body over KIFF's 64 KB, or an ask past its 68 KB once the body is escaped in it.",
+  "about": "Which act a computer whose session KIFF calls `phone` (added with a phone, approving nothing itself) asks that phone to sign, and the ask it sends: KIFF's `POST /v1/me/asks`, `{method, url, body}`, signed by the computer's device key with nothing asked of the person (the ask grants nothing; the phone's signature does). `request` is the act's own request, as the computer would send it if it approved: its method, its path at the service that owns the route, and its body as text (`body_repeat`: `text` said `count` times). `ask` is what the computer sends for it: the same method, `url` the path on the owning service's host in plain https (KIFF's for a draft and a Card, tafs cloud's for a version and a trial), and the same body byte for byte; `body_sha256` is what KIFF stores beside it, which the phone checks (`asks-act.json`). Every ask here is one the phone draws by `asks-act.json`'s rules. A request in `never_asked` is never sent: a route KIFF doesn't list as askable or lists as never askable (kiff/cloud `api/internal/asks/askable.go`), a path with an escape, a query, a fragment, an empty, `.` or `..` step, an id the phone doesn't read (URL-safe, 1 to 128), a version not a positive whole number written plainly or past 2147483647, a body over KIFF's 64 KB, or an ask past its 68 KB once the body is escaped in it.",
   "source": "kiff/cloud api/internal/asks/askable.go, api/internal/handlers/asks.go; vectors/asks-act.json",
   "kiff": "https://api.kiff.dev",
   "tafs": "https://cloud.tafs.kiff.dev",
@@ -126,6 +126,20 @@
       "ask": {
         "method": "POST",
         "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/10/live",
+        "body": "{}"
+      },
+      "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "the highest version a phone reads: 2147483647",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/2147483647/live",
+        "body": "{}"
+      },
+      "ask": {
+        "method": "POST",
+        "url": "https://cloud.tafs.kiff.dev/v1/tafs/t_1/versions/2147483647/live",
         "body": "{}"
       },
       "body_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
@@ -497,6 +511,15 @@
         "body": "{}"
       },
       "why": "a version is a positive whole number"
+    },
+    {
+      "name": "a version past 2147483647",
+      "request": {
+        "method": "POST",
+        "path": "/v1/tafs/t_1/versions/2147483648/live",
+        "body": "{}"
+      },
+      "why": "the highest version a phone reads is 2147483647"
     },
     {
       "name": "an id the phone doesn't read",
