@@ -1,0 +1,2 @@
+- Android: a taf's chat shows what it's handling as one line in tafs cloud's words ("Handling 11 · 2 need you"), and a tap opens the full list: needs you, today, this week and earlier, each row opening its case or its run on the taf's Activity.
+- Android: scanning the QR of a computer that's already connected to the account says so, and adds nothing.
