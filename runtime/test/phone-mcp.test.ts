@@ -1,0 +1,142 @@
+import { generateKeyPairSync, sign } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { type PhoneMCPConfig, PHONE_TOOLS, servePhoneMCP } from "../src/cloud/phone-mcp.js";
+import { sha256 } from "../src/cloud/jcs.js";
+import { memoryCoach } from "./fakes.js";
+
+const ISSUER = "https://kiff.test";
+const AUD = "https://tafs.test/v1/phone/mcp";
+const NOW = new Date("2026-12-16T10:00:00Z");
+const TENANT = "t_acme";
+const OTHER = "t_other";
+const AGENT = "agt_desk";
+const NUMBER = "+576015550000";
+const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+const keys = async (kid: string) => {
+  if (kid !== "k1") throw new Error("unknown key");
+  return publicKey;
+};
+
+let n = 0;
+/** KIFF's permit for exactly this call, from the owner's approval unless `approval` is null. */
+function permit(tool: string, args: unknown, over: { tenant?: string; approval?: string | null; exp?: number; aud?: string } = {}): string {
+  const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const iat = Math.floor(NOW.getTime() / 1000);
+  n += 1;
+  const approval = over.approval === undefined ? `apr_${n}` : over.approval;
+  const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
+  const c = enc({
+    iss: ISSUER, aud: over.aud ?? AUD, sub: AGENT, iat, exp: over.exp ?? iat + 60, jti: `jti_${n}`,
+    authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: over.tenant ?? TENANT, tool, args_sha256: sha256(args), op: `op_${n}`, ...(approval ? { approval } : {}) }],
+  });
+  return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
+}
+
+function world() {
+  const claimed: Array<{ number: string; token: string }> = [];
+  const released: string[] = [];
+  const attached: Array<{ tenant: string; taf: string; number: string }> = [];
+  const detached: Array<{ tenant: string; taf: string; number: string }> = [];
+  // What the search offered each account, and the numbers each holds as a door.
+  const offers = new Map<string, { country: string; type: "local" | "toll_free" }>([[`${TENANT}#${NUMBER}`, { country: "CO", type: "local" }]]);
+  const doors = new Map<string, string>([[`${OTHER}#+576015559999`, "taf_other"]]);
+  const cfg: PhoneMCPConfig = {
+    audience: AUD, issuer: ISSUER, keys, store: memoryCoach(() => NOW), now: () => NOW,
+    tafOf: async (tenant, agent) => (agent === AGENT && (tenant === TENANT || tenant === OTHER) ? { id: tenant === TENANT ? "taf_desk" : "taf_other" } : undefined),
+    offered: async (tenant, number) => offers.get(`${tenant}#${number}`),
+    doorOf: async (tenant, number) => {
+      const taf = doors.get(`${tenant}#${number}`);
+      return taf ? { taf } : undefined;
+    },
+    connect: {
+      async claim(number, token) { claimed.push({ number, token }); },
+      async release(number) { released.push(number); },
+    },
+    attach: async (tenant, taf, number) => { attached.push({ tenant, taf, number }); doors.set(`${tenant}#${number}`, taf); },
+    detach: async (tenant, taf, number) => { detached.push({ tenant, taf, number }); doors.delete(`${tenant}#${number}`); },
+  };
+  const call = async (tool: string, args: unknown, token: string | undefined = permit(tool, args)) => {
+    const r = await servePhoneMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }), token === undefined ? {} : { "kiff-permit": token }, cfg);
+    const result = (r.body as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+    return { isError: result.isError, text: result.content[0]!.text };
+  };
+  return { cfg, call, claimed, released, attached, detached, offers, doors };
+}
+
+const claimArgs = (over: Record<string, unknown> = {}) => ({ country: "CO", type: "local", number: NUMBER, credits: 2000, ...over });
+
+describe("the phone relay: claim and release only on KIFF's signed approval (design §0b)", () => {
+  it("lists the two tools KIFF classes as money", () => {
+    expect(PHONE_TOOLS.map((t) => t.name).sort()).toEqual(["phone_number_claim", "phone_number_release"]);
+  });
+
+  it("claims a number on the owner's approval, with the approval as Connect's client token, and makes it the taf's door", async () => {
+    const w = world();
+    const token = permit("phone_number_claim", claimArgs(), { approval: "apr_ok" });
+    const r = await w.call("phone_number_claim", claimArgs(), token);
+    expect(r.isError).toBe(false);
+    expect(w.claimed).toEqual([{ number: NUMBER, token: "apr_ok" }]);
+    expect(w.attached).toEqual([{ tenant: TENANT, taf: "taf_desk", number: NUMBER }]);
+  });
+
+  it("refuses a call KIFF didn't sign for exactly it: none, another audience, expired, or other arguments; nothing is claimed", async () => {
+    const w = world();
+    for (const token of [
+      undefined,
+      "not.a.permit",
+      permit("phone_number_claim", claimArgs(), { aud: "https://elsewhere.test/mcp" }),
+      permit("phone_number_claim", claimArgs(), { exp: Math.floor(NOW.getTime() / 1000) - 120 }),
+      permit("phone_number_claim", claimArgs({ number: "+576015550001" })),
+      permit("phone_number_release", claimArgs()),
+    ]) {
+      expect((await w.call("phone_number_claim", claimArgs(), token)).isError).toBe(true);
+    }
+    expect(w.claimed).toEqual([]);
+  });
+
+  it("never runs without the owner's approval: a permit a Card's room allowed is refused", async () => {
+    const w = world();
+    const r = await w.call("phone_number_claim", claimArgs(), permit("phone_number_claim", claimArgs(), { approval: null }));
+    expect(r.isError).toBe(true);
+    expect(w.claimed).toEqual([]);
+  });
+
+  it("claims once per approval: a replayed permit, or the same approval in a new permit, claims and charges nothing more", async () => {
+    const w = world();
+    const token = permit("phone_number_claim", claimArgs(), { approval: "apr_once" });
+    expect((await w.call("phone_number_claim", claimArgs(), token)).isError).toBe(false);
+    expect((await w.call("phone_number_claim", claimArgs(), token)).isError).toBe(true);
+    expect((await w.call("phone_number_claim", claimArgs(), permit("phone_number_claim", claimArgs(), { approval: "apr_once" }))).isError).toBe(true);
+    expect(w.claimed).toHaveLength(1);
+  });
+
+  it("claims only a number the search offered this account, at the line's own credits", async () => {
+    const w = world();
+    for (const args of [
+      claimArgs({ number: "+576015550001" }),
+      claimArgs({ credits: 1000 }),
+      claimArgs({ credits: "2000" }),
+      claimArgs({ credits: undefined }),
+      claimArgs({ type: "toll_free" }),
+      claimArgs({ country: "EC" }),
+    ]) {
+      expect((await w.call("phone_number_claim", args)).isError, JSON.stringify(args)).toBe(true);
+    }
+    // Offered to another account: not this one's to claim.
+    w.offers.set(`${OTHER}#+576015550002`, { country: "CO", type: "local" });
+    expect((await w.call("phone_number_claim", claimArgs({ number: "+576015550002" }))).isError).toBe(true);
+    expect(w.claimed).toEqual([]);
+  });
+
+  it("releases only a number this account holds as a door, and never calls Connect for another's", async () => {
+    const w = world();
+    expect((await w.call("phone_number_release", { number: "+576015559999" })).isError).toBe(true);
+    expect((await w.call("phone_number_release", { number: "+576015558888" })).isError).toBe(true);
+    expect(w.released).toEqual([]);
+    await w.call("phone_number_claim", claimArgs());
+    const r = await w.call("phone_number_release", { number: NUMBER });
+    expect(r.isError).toBe(false);
+    expect(w.released).toEqual([NUMBER]);
+    expect(w.detached).toEqual([{ tenant: TENANT, taf: "taf_desk", number: NUMBER }]);
+  });
+});
