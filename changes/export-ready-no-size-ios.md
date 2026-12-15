@@ -1,0 +1,1 @@
+- **iPhone and iPad:** Download my data's Ready with no usable size now reads "Ready", where it read "Ready · " with nothing after, and a size below zero is left out, as on Android, the Mac, Linux and Windows ([docs/data.md](../docs/data.md)).

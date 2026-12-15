@@ -44,6 +44,10 @@ final class DownloadMyDataTests: XCTestCase {
         XCTAssertEqual(read(#"{"status":"ready","url":"https://@exports.test/z"}"#).status, .failed)
         XCTAssertEqual(read(#"{"status":"ready"}"#).status, .failed)
         XCTAssertNil(read(#"{"status":"ready","size":true,"url":"https://exports.test/z"}"#).size)
+        // A size below zero is left out too, and the answer still reads ready; zero is a size.
+        XCTAssertNil(read(#"{"status":"ready","size":-1,"url":"https://exports.test/z"}"#).size)
+        XCTAssertEqual(read(#"{"status":"ready","size":-1,"url":"https://exports.test/z"}"#).status, .ready)
+        XCTAssertEqual(read(#"{"status":"ready","size":0,"url":"https://exports.test/z"}"#).size, 0)
     }
 
     /// Off (404, `data_export_off`) reads as nil, so Settings keeps Export my chats; on, the state.
@@ -163,6 +167,18 @@ final class DownloadMyDataTests: XCTestCase {
     }
 
     /// The zip is named for the day of the tap that made it, else today.
+    /// Ready with no usable size reads Ready, never a dangling separator, as Android, the Mac, Linux and Windows do.
+    func testReadyWithNoSizeReadsReady() {
+        let english = Words.Export.downloadReady(size: "")
+        XCTAssertTrue(english.contains("\u{00B7}") || english.contains(" "), "the line has a separator to trim")
+        XCTAssertEqual(TafsCloud.DataExport.readyLine(size: ""), english.trimmingCharacters(in: CharacterSet(charactersIn: " \u{00A0}\u{00B7}")))
+        XCTAssertFalse(TafsCloud.DataExport.readyLine(size: "").hasSuffix("\u{00B7}"))
+        XCTAssertFalse(TafsCloud.DataExport.readyLine(size: "").isEmpty)
+        XCTAssertEqual(TafsCloud.DataExport.readyLine(size: "12.4 MB"), Words.Export.downloadReady(size: "12.4 MB"))
+        XCTAssertEqual(DownloadMyDataSection.size(-1), "", "a negative size gives no size")
+        XCTAssertEqual(DownloadMyDataSection.size(nil), "")
+    }
+
     func testTheZipIsNamedForTheTapsDay() {
         let noon = "2026-12-03T12:00:00Z"
         let expected = ISO8601DateFormatter.string(from: ISO8601DateFormatter().date(from: noon)!, timeZone: .current, formatOptions: [.withFullDate])
