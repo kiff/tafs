@@ -1,0 +1,176 @@
+import CryptoKit
+import Foundation
+
+/// An ask (design/add-this-mac.md): a computer the phone paired as `phone` can't approve, so it sends KIFF the exact request
+/// it would send, and the phone decides. The phone reads its open asks (`GET /v1/me/asks?for=me`); approving sends `method`
+/// on `url` with `body` itself, signed with its approval key behind Face ID, with the ask's id in `Kiff-Ask`; declining is
+/// `POST /v1/me/asks/{id}/decline`, signed the same way. Only the computer's name is drawn beside the act, never its words.
+/// As Android's `kiff/Asks.kt`, and every case of the shared `vectors/asks-act.json` (`AsksTests`).
+struct Ask: Decodable, Equatable, Identifiable {
+    let id: String
+    var status = ""
+    var computer = ""
+    var computerName = ""
+    var method = ""
+    var url = ""
+    var body = ""
+    var bodySha256 = ""
+    var expiresAt = ""
+
+    enum CodingKeys: String, CodingKey {
+        case id, status, computer, method, url, body
+        case computerName = "computer_name", bodySha256 = "body_sha256", expiresAt = "expires_at"
+    }
+
+    init(id: String, status: String = "", computer: String = "", computerName: String = "", method: String = "", url: String = "",
+         body: String = "", bodySha256: String = "", expiresAt: String = "") {
+        self.id = id; self.status = status; self.computer = computer; self.computerName = computerName; self.method = method
+        self.url = url; self.body = body; self.bodySha256 = bodySha256; self.expiresAt = expiresAt
+    }
+
+    /// Each field read on its own: one that isn't a string is empty, and an ask without an id isn't one.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func text(_ key: CodingKeys) -> String { ((try? c.decodeIfPresent(String.self, forKey: key)) ?? nil) ?? "" }
+        id = try c.decode(String.self, forKey: .id)
+        status = text(.status); computer = text(.computer); computerName = text(.computerName); method = text(.method)
+        url = text(.url); body = text(.body); bodySha256 = text(.bodySha256); expiresAt = text(.expiresAt)
+    }
+
+    /// The computer it comes from, as the person named it, else KIFF's id for it: the only words of the computer's drawn.
+    var from: String {
+        let name = computerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? computer : name
+    }
+
+    /// KIFF's list of the asks waiting on this phone, each read on its own: one that doesn't read is left out, never the list.
+    struct List: Decodable {
+        let asks: [Ask]
+        enum CodingKeys: String, CodingKey { case asks }
+        struct One: Decodable { let ask: Ask?; init(from decoder: Decoder) throws { ask = try? Ask(from: decoder) } }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            asks = (((try? c.decodeIfPresent([One].self, forKey: .asks)) ?? nil) ?? []).compactMap(\.ask)
+        }
+    }
+}
+
+/// The act an ask asks for, when the phone has an approval screen for it. Only these, on the host the phone already talks to
+/// for each: KIFF's for a Card and its room, tafs cloud's for a version and a trial. Anything else is never drawn and never
+/// signed, so a computer can't put a request in front of Face ID that the phone doesn't know how to show.
+enum AskAct: Equatable {
+    /// Confirming a Card Coach drafted (`POST /v1/me/agent-drafts/{id}/confirm`, KIFF).
+    case confirmDraft(draft: String)
+    /// A new Card (`POST /v1/me/mandates`, KIFF).
+    case newCard
+    /// More room on a Card for today (`POST /v1/me/mandates/{id}/extra-room`, KIFF).
+    case extraRoom(card: String)
+    /// Switching a taf to one of its versions (`POST /v1/tafs/{taf}/versions/{n}/switch`, tafs cloud).
+    case switchTo(taf: String, version: Int)
+    /// Going back from a version (`POST /v1/tafs/{taf}/versions/{n}/go-back`, tafs cloud).
+    case goBack(taf: String, version: Int)
+    /// Making a version live (`POST /v1/tafs/{taf}/versions/{n}/live`, tafs cloud).
+    case live(taf: String, version: Int)
+    /// Installing a taf's trial (`POST /v1/tafs/{taf}/trial/install`, tafs cloud).
+    case trialInstall(taf: String)
+
+    /// KIFF's own routes: sent to KIFF. The rest are tafs cloud's.
+    var onKIFF: Bool {
+        switch self {
+        case .confirmDraft, .newCard, .extraRoom: return true
+        case .switchTo, .goBack, .live, .trialInstall: return false
+        }
+    }
+}
+
+enum Asks {
+    /// The header a phone names the ask with, on the request it sends for it (KIFF's `auth.AskHeader`).
+    static let header = "Kiff-Ask"
+    /// What KIFF answers of the ask on that request (`auth.AskStatusHeader`): "changed" when it didn't match the stored one.
+    static let statusHeader = "Kiff-Ask-Status"
+    /// KIFF's route for the asks waiting on this phone.
+    static let forMePath = "/v1/me/asks?for=me"
+    /// The highest version a phone reads (the vector's 2147483647), whatever the width of an `Int` here.
+    static let highestVersion = Int(Int32.max)
+
+    /// The decline route for `id`: the phone's answer, signed with its approval key.
+    static func declinePath(_ id: String) -> String {
+        "/v1/me/asks/\(id.addingPercentEncoding(withAllowedCharacters: segmentCharacters) ?? "")/decline"
+    }
+
+    /// Whether `path` is an ask's decline (`/v1/me/asks/{id}/decline`, one ask, never the list).
+    static func isDecline(_ path: String) -> Bool {
+        let parts = path.components(separatedBy: "/")
+        return parts.count == 6 && path.hasPrefix("/v1/me/asks/") && parts[5] == "decline" && !parts[4].isEmpty
+    }
+
+    /// The act `ask` asks for, or nil when the phone won't draw it: not a POST; an address that isn't plain https on `kiff`'s or
+    /// `tafs`'s own host (no user info, no other port, no query or fragment); a route not in `AskAct`; one service's route on
+    /// the other's host; or a body whose SHA-256 isn't the one KIFF stored. Never a guess: an ask with no act is declined, never
+    /// signed.
+    static func act(_ ask: Ask, kiff: URL, tafs: URL) -> AskAct? {
+        guard ask.method == "POST", bodyMatches(ask), let parts = URLComponents(string: ask.url) else { return nil }
+        guard parts.scheme == "https", parts.user == nil, parts.password == nil, parts.percentEncodedQuery == nil,
+              parts.percentEncodedFragment == nil, parts.port == nil || parts.port == 443,
+              let host = parts.host?.lowercased() else { return nil }
+        let onKIFF = host == kiff.host?.lowercased()
+        let onTafs = host == tafs.host?.lowercased()
+        guard onKIFF || onTafs else { return nil }
+        // The path as written, never decoded: an encoded dot or slash a server might decode isn't drawn.
+        let path = parts.percentEncodedPath.components(separatedBy: "/")
+        guard path.count >= 3, path[0] == "", path[1] == "v1" else { return nil }
+        let seg = Array(path.dropFirst(2))
+        // Each part as the route writes it: URL-safe characters a server never decodes (no %), never a "." or ".." step.
+        guard seg.allSatisfy({ isSegment($0) && $0 != "." && $0 != ".." }) else { return nil }
+        if onKIFF {
+            if seg.count == 4, seg[0] == "me", seg[1] == "agent-drafts", seg[3] == "confirm" { return .confirmDraft(draft: seg[2]) }
+            if seg.count == 2, seg[0] == "me", seg[1] == "mandates" { return .newCard }
+            if seg.count == 4, seg[0] == "me", seg[1] == "mandates", seg[3] == "extra-room" { return .extraRoom(card: seg[2]) }
+            return nil
+        }
+        if seg.count == 4, seg[0] == "tafs", seg[2] == "trial", seg[3] == "install" { return .trialInstall(taf: seg[1]) }
+        guard seg.count == 5, seg[0] == "tafs", seg[2] == "versions", let n = version(seg[3]) else { return nil }
+        switch seg[4] {
+        case "switch": return .switchTo(taf: seg[1], version: n)
+        case "go-back": return .goBack(taf: seg[1], version: n)
+        case "live": return .live(taf: seg[1], version: n)
+        default: return nil
+        }
+    }
+
+    /// Whether `ask`'s body is the one KIFF stored: its SHA-256, hex, as `body_sha256` says.
+    static func bodyMatches(_ ask: Ask) -> Bool {
+        let want = ask.bodySha256.lowercased()
+        guard want.count == 64 else { return false }
+        let got = SHA256.hash(data: Data(ask.body.utf8)).map { String(format: "%02x", $0) }.joined()
+        return got == want
+    }
+
+    /// The stored body's fields, when it's a JSON object (an empty body reads as none); nil when it isn't one. The phone signs
+    /// these bytes, so a frame is drawn only when every field says what the frame shows.
+    static func bodyFields(_ ask: Ask) -> [String: Any]? {
+        if ask.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [:] }
+        return (try? JSONSerialization.jsonObject(with: Data(ask.body.utf8))) as? [String: Any]
+    }
+
+    /// A field that asks for nothing: absent, null or false (never a string "false").
+    static func asksNothing(_ value: Any?) -> Bool {
+        guard let value else { return true }
+        if value is NSNull { return true }
+        if let n = value as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() { return !n.boolValue }
+        return false
+    }
+
+    /// A version as the route writes it: digits only, no leading zero, from 1 to the highest a phone reads.
+    static func version(_ text: String) -> Int? {
+        guard !text.isEmpty, text.count <= 10, text.allSatisfy({ $0.isASCII && $0.isNumber }), !text.hasPrefix("0"),
+              let n = Int(text), n >= 1, n <= highestVersion else { return nil }
+        return n
+    }
+
+    private static func isSegment(_ text: String) -> Bool {
+        (1...128).contains(text.count) && text.unicodeScalars.allSatisfy { segmentCharacters.contains($0) }
+    }
+
+    private static let segmentCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._~-")
+}

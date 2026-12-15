@@ -1,0 +1,79 @@
+import XCTest
+@testable import Tafs
+
+/// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
+/// (vectors/asks-act.json, the cases Android's AsksTest reads too).
+final class AsksTests: XCTestCase {
+    private func vector() throws -> [String: Any] {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))
+        return try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func ask(_ c: [String: Any]) -> Ask {
+        Ask(id: "a", method: c["method"] as? String ?? "", url: c["url"] as? String ?? "", body: c["body"] as? String ?? "",
+            bodySha256: c["body_sha256"] as? String ?? "")
+    }
+
+    private func act(_ a: [String: Any]) -> AskAct? {
+        let text = { (key: String) in a[key] as? String ?? "" }
+        let n = (a["version"] as? NSNumber)?.intValue ?? -1
+        switch text("kind") {
+        case "confirm_draft": return .confirmDraft(draft: text("draft"))
+        case "new_card": return .newCard
+        case "extra_room": return .extraRoom(card: text("card"))
+        case "switch": return .switchTo(taf: text("taf"), version: n)
+        case "go_back": return .goBack(taf: text("taf"), version: n)
+        case "live": return .live(taf: text("taf"), version: n)
+        case "trial_install": return .trialInstall(taf: text("taf"))
+        default: return nil
+        }
+    }
+
+    func testEveryAskTheVectorDrawsIsReadAsItsActOnItsOwnServicesHost() throws {
+        let v = try vector()
+        let kiff = try XCTUnwrap(URL(string: try XCTUnwrap(v["kiff"] as? String)))
+        let tafs = try XCTUnwrap(URL(string: try XCTUnwrap(v["tafs"] as? String)))
+        let kinds = try XCTUnwrap(v["act_kinds"] as? [String])
+        XCTAssertEqual(kinds.count, 7, "the seven acts a phone has a screen for")
+        let drawn = try XCTUnwrap(v["drawn"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(drawn.count, 10)
+        for c in drawn {
+            let want = try XCTUnwrap(act(try XCTUnwrap(c["act"] as? [String: Any])), "a kind this phone knows")
+            XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs), want, c["url"] as? String ?? "")
+            XCTAssertEqual(Asks.act(ask(c), kiff: kiff, tafs: tafs)?.onKIFF, (c["url"] as? String ?? "").hasPrefix(kiff.absoluteString))
+        }
+        let never = try XCTUnwrap(v["never_drawn"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(never.count, 28)
+        for c in never {
+            XCTAssertNil(Asks.act(ask(c), kiff: kiff, tafs: tafs), "\(c["why"] as? String ?? ""): \(c["url"] as? String ?? "")")
+        }
+    }
+
+    func testADeclineIsOneAsksOwnRoute() {
+        XCTAssertEqual(Asks.declinePath("ask_1"), "/v1/me/asks/ask_1/decline")
+        XCTAssertTrue(Asks.isDecline(Asks.declinePath("ask_1")))
+        XCTAssertFalse(Asks.isDecline("/v1/me/asks//decline"), "no id: not one ask")
+        XCTAssertFalse(Asks.isDecline("/v1/me/asks/decline"), "never the list")
+        XCTAssertEqual(Asks.declinePath("a/b"), "/v1/me/asks/a%2Fb/decline", "an id is one segment")
+    }
+
+    func testABodyFieldAsksForNothingOnlyWhenAbsentNullOrFalse() {
+        XCTAssertTrue(Asks.asksNothing(nil))
+        XCTAssertTrue(Asks.asksNothing(NSNull()))
+        XCTAssertTrue(Asks.asksNothing(false as NSNumber))
+        XCTAssertFalse(Asks.asksNothing(true as NSNumber))
+        XCTAssertFalse(Asks.asksNothing(0 as NSNumber), "a number isn't false")
+        XCTAssertFalse(Asks.asksNothing("false"), "a string isn't false")
+        XCTAssertEqual(Asks.bodyFields(Ask(id: "a", body: ""))?.count, 0, "an empty body asks for nothing")
+        XCTAssertNil(Asks.bodyFields(Ask(id: "a", body: "[1]")), "a body that isn't an object has no fields")
+    }
+
+    func testTheListIsReadOneAskAtATimeAndOnlyTheComputersNameIsDrawn() throws {
+        let json = #"{"asks":[{"id":"a1","computer":"dev_1","computer_name":"Studio Mac","method":"POST"},{"status":"open"},{"id":"a2","computer":"dev_2","computer_name":7}]}"#
+        let list = try JSONDecoder().decode(Ask.List.self, from: Data(json.utf8))
+        XCTAssertEqual(list.asks.map(\.id), ["a1", "a2"], "an ask without an id is left out, never the list")
+        XCTAssertEqual(list.asks.map(\.from), ["Studio Mac", "dev_2"], "no name: KIFF's id for the computer")
+        XCTAssertEqual(try JSONDecoder().decode(Ask.List.self, from: Data(#"{"asks":"x"}"#.utf8)).asks, [])
+    }
+}
