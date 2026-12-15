@@ -23,6 +23,8 @@ export interface OpenCase {
   at: string;
   /** The door's channel in the person's language, as the case list words it ("email", "WhatsApp"): none when it can't be named. */
   channel?: string;
+  /** The case's handle in the person's language ("Case 12"): none until it has a number. */
+  handle?: string;
 }
 
 export interface HandlingItem {
@@ -40,6 +42,8 @@ export interface HandlingItem {
    * writer, the subject or an address; absent on a run, and on a case whose door can't be named.
    */
   door?: string;
+  /** A case's handle ("Case 12"), tafs cloud's words that name it with no writer's: none on a run, or a case without one. */
+  handle?: string;
 }
 
 /** The chat's line: every open item, those that need the person, and tafs cloud's words for both ("Handling 11 · 2 need you"). */
@@ -63,7 +67,7 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
   const items: HandlingItem[] = [
     ...cases.filter((c) => OPEN.has(c.status)).map((c) => {
       const state = c.status as HandlingItem["state"];
-      return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at, ...(c.channel ? { door: c.channel } : {}) };
+      return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at, ...(c.channel ? { door: c.channel } : {}), ...(c.handle ? { handle: c.handle } : {}) };
     }),
     ...runs.filter((r) => r.status === "PAUSED" && !caseRuns.has(r.id))
       .map((r) => {
@@ -80,7 +84,7 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
 /** Where a row of the full page opens: the case, or the taf's Activity at the run. */
 /**
  * Where a row opens. A run waiting on the person opens Needs you at its card, where its answer is: Activity is a record
- * with no buttons (the 14 Dec ruling). A run waiting on someone else has nothing for the person to do, so it opens its
+ * with no buttons. A run waiting on someone else has nothing for the person to do, so it opens its
  * record in Activity.
  */
 export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "needs_you"; taf: string; run: string; hold?: string } | { screen: "activity"; taf: string; run: string };
@@ -152,7 +156,7 @@ export function handlingPage(input: {
   const rows: HandlingRow[] = [
     ...input.cases.map((c) => ({
       item: c.id, kind: "case" as const, state: c.status, line: lineOf[c.status], since: c.at,
-      ...(c.channel ? { door: c.channel } : {}), open: { screen: "case" as const, taf, case: c.id },
+      ...(c.channel ? { door: c.channel } : {}), ...(c.handle ? { handle: c.handle } : {}), open: { screen: "case" as const, taf, case: c.id },
     })),
     ...input.runs.filter((r) => r.status === "PAUSED" && !input.caseRuns.has(r.id)).map((r) => {
       const state = pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const;

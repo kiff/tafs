@@ -1228,6 +1228,7 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
 
 - **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
+  a case's with its `handle` ("Case 12", tafs cloud's words that name it with no writer's; none until it has a number),
   each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run, hold?}`,
   Needs you at that run's card, where its answer is (`hold`: KIFF's id for the first held call it waits on, the id Needs
   you's held cards are keyed by; none for a card, whose answer is in the chat, and then Needs you opens at the top) (Activity is a record with no buttons); for a run waiting on

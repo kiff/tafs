@@ -13,6 +13,7 @@
             "line": "Needs you",
             "since": "2026-10-24T09:00:00.000Z",
             "door": "email",
+            "handle": "Case 1",
             "open": {
               "screen": "case",
               "taf": "taf-aaaa0000000000000000",

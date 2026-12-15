@@ -6730,7 +6730,7 @@ describe("the taf's running list", () => {
     const w = await heldCase();
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     const { handling } = await read(w, true);
-    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email" }]);
+    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email", handle: "Case 1" }]);
     expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
   });
 
@@ -6810,7 +6810,7 @@ describe("the running list's full page", () => {
     const { status, body } = await page(w, true);
     expect(status).toBe(200);
     expect(body).toEqual({ groups: [{ group: "need_you", title: "Needs you", items: [
-      { item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email", open: { screen: "case", taf: REFUNDS, case: id } },
+      { item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email", handle: "Case 1", open: { screen: "case", taf: REFUNDS, case: id } },
     ] }] });
     expect(JSON.stringify(body)).not.toMatch(/Ben|ben@|4471|refund order/i);
     contract("taf-handling", "GET /v1/tafs/{id}/handling, the running list's full page, first page: one email case waiting on the person, in the `need_you` group, its row opening the case. The case id, which differs by run, is written as a placeholder.", JSON.parse(JSON.stringify(body).replaceAll(id, "c-0000000000000000000000")));

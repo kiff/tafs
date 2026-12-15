@@ -635,8 +635,8 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
  * channel in the person's language, as the case's source line names it ("email", "WhatsApp"), none for one it can't
  * name. Activity's rows are unchanged: the channel is the running list's alone.
  */
-export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; channel?: string }>> {
-  return (await listed(ctx, owner, taf)).map(({ row, channel }) => ({ id: row.id, status: row.status, at: row.at, ...(channel ? { channel } : {}) }));
+export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; channel?: string; handle?: string }>> {
+  return (await listed(ctx, owner, taf)).map(({ row, channel }) => ({ id: row.id, status: row.status, at: row.at, ...(channel ? { channel } : {}), ...(row.handle ? { handle: row.handle } : {}) }));
 }
 
 async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
