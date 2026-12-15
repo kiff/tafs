@@ -1851,15 +1851,19 @@ describe("tafs cloud", () => {
       const look = () => coach.held.has(src(STRIPE_ICON)) ? resolve() : Date.now() - started > 2000 ? (timedOut = true, resolve()) : setTimeout(look, 5);
       look();
     });
-    const catalog = (q: string | null) => ({ entries: [
-      { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available", icon: STRIPE_ICON },
-      ...(q ? [] : [{ entry: "slack@1", vendor: "Slack", title: "Slack", how: "oauth", state: "available", icon: SLACK_ICON }]),
-    ] });
+    const NOTION_ICON = "https://logos.example.com/notion.png";
+    // The first page lists Stripe and Slack; a search, a later page and one provider's page each list something else.
+    const catalog = (asked: URLSearchParams) => ({ entries: asked.get("q")
+      ? [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available", icon: STRIPE_ICON }]
+      : asked.get("cursor") || asked.get("provider")
+        ? [{ entry: "connector:p:notion", vendor: "notion", title: "Notion", how: "oauth", state: "available", icon: NOTION_ICON }]
+        : [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available", icon: STRIPE_ICON },
+          { entry: "slack@1", vendor: "Slack", title: "Slack", how: "oauth", state: "available", icon: SLACK_ICON }] });
     const deps = { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) {
-        const q = new URL(url).searchParams.get("q");
-        if (!q) await recorded;
-        return new Response(JSON.stringify(catalog(q)), { status: 200 });
+        const asked = new URL(url).searchParams;
+        if (!asked.get("q") && !asked.get("cursor") && !asked.get("provider")) await recorded;
+        return new Response(JSON.stringify(catalog(asked)), { status: 200 });
       }
       if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
       return depsOf(w).fetch!(url, init);
@@ -1876,6 +1880,12 @@ describe("tafs cloud", () => {
     const found = await get("q=stripe");
     expect(found.apps.map((a) => a.logo)).toEqual([`/v1/logos/${logoKey(STRIPE_ICON)}`]);
     expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    // A later page and one provider's page name their own logos too, and leave what the first page keeps alone.
+    for (const query of ["cursor=cur_2&provider=p", "provider=p", "cursor=cur_2"]) {
+      const other = await get(query);
+      expect(other.apps.map((a) => a.logo)).toEqual([`/v1/logos/${logoKey(NOTION_ICON)}`]);
+      expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    }
   });
 
   it("keeps a scheduled taf's sign_in in step with its one hosted-browser connection, and names none for two or none", async () => {
