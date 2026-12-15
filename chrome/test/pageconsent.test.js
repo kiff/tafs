@@ -103,6 +103,13 @@ function latinDigits(text) {
   });
 }
 
+test("a count in Bengali or Nepali digits is read by its value, so a wrong one still fails", () => {
+  assert.equal(latinDigits("৩৫টি"), "35টি");
+  assert.equal(latinDigits("३५ वटा"), "35 वटा");
+  assert.equal(latinDigits("35"), "35");
+  assert.notDeepEqual(latinDigits("৩৬টি").match(/\d+/g), ["35"]);
+});
+
 test("the consent says how many languages' one-time codes are masked, the number the readers hold, in every language", () => {
   // The readers (src/mask.js, tafs cloud's page check) hold the fixture's labels less the languages whose native read is pending.
   const codes = JSON.parse(readFileSync(new URL("../../runtime/test/fixtures/one-time-codes.json", import.meta.url), "utf8"));
