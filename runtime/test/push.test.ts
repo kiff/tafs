@@ -7,7 +7,7 @@ import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
 import { apsFor } from "../src/cloud/levels.js";
 import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
-import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
+import { askEndedNotification, changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
 const T = Math.floor(NOW.getTime() / 1000);
@@ -482,6 +482,7 @@ describe("KIFF's alerts", () => {
     const apns = fakeAPNs();
     const ask = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: "ask-waiting:ask_1", ask: { id: "ask_1", phone: "dev_phone", subject: "u_bo" } });
     expect((await alert(ask, push, { apns })).body).toEqual({ sent: 2 });
+    expect(apns.sent).toHaveLength(2);
     for (const s of apns.sent) expect(s.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: "ask_1" } });
   });
 
@@ -501,11 +502,29 @@ describe("KIFF's alerts", () => {
     });
     expect((await alert(ended, push, { apns, forward, slots })).body).toEqual({ sent: 1 });
     expect(apns.sent.map((s) => s.token)).toEqual([TOKEN_C + "1"]);
-    expect(apns.sent[0]!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: "ask_1" }, collapseID: "ask_1" });
+    // Kept for an offline phone until the ask's own time ends, so its alert never outlives the cancel.
+    expect(apns.sent[0]!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: "ask_1" }, collapseID: "ask_1", expiresAt: new Date("2026-10-15T09:05:00Z") });
     expect(forward.tries).toBe(0);
     expect((await alert(ended, push, { apns, forward, slots })).body).toEqual({ duplicate: true });
     const blank = JSON.stringify({ tenant_id: "t_acme", outcome: "ask_ended", event_id: "ask-ended:x", ask: { id: "", phone: "dev_phone", subject: "u_bo" } });
     expect((await alert(blank, push, { apns })).status).toBe(400);
+  });
+
+  it("shows no alert for a computer's ask already past its time, and only wakes the phone to read its asks", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    const ask = (n: string, expires: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${n}`, ask: { id: n, phone: "dev_phone", subject: "u_bo", expires_at: expires } });
+    // Past (a minute ago), and at its very end (now): the silent push alone.
+    for (const [n, expires] of [["ask_1", "2026-10-15T08:59:00Z"], ["ask_2", NOW.toISOString()]] as const) {
+      expect((await alert(ask(n, expires), push, { apns })).body).toEqual({ sent: 1 });
+      expect(apns.sent.at(-1)!.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: n } });
+    }
+    // Still open: the alert, kept until the ask's end and no later.
+    expect((await alert(ask("ask_3", "2026-10-15T09:05:00Z"), push, { apns })).body).toEqual({ sent: 1 });
+    expect(apns.sent.at(-1)!.n.kind).toBe("alert");
+    expect(apns.sent.at(-1)!.n.expiresAt).toEqual(new Date("2026-10-15T09:05:00Z"));
+    // Its end, once the ask's time is over: nothing kept for an offline phone.
+    expect(askEndedNotification("ask_4", new Date("2026-10-15T08:59:00Z"), NOW).expiresAt).toBeUndefined();
   });
 
   it("tells only the phone a computer's ask waits on, once its row knows KIFF's id for it", async () => {

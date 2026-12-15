@@ -482,7 +482,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     if (!eventID || !askID || !subject) throw new PushError(400, "an ask names its event, its id and its person");
     const phone = typeof body.ask?.phone === "string" ? body.ask.phone : "";
     const expires = typeof body.ask?.expires_at === "string" ? new Date(body.ask.expires_at) : undefined;
-    build = outcome === ASK_ENDED ? () => askEndedNotification(askID) : (lang) => computerAskNotification(askID, expires, deps.now, lang);
+    build = outcome === ASK_ENDED ? () => askEndedNotification(askID, expires, deps.now) : (lang) => computerAskNotification(askID, expires, deps.now, lang);
     // The phone the ask waits on, when a row of the person's knows KIFF's id for it. Otherwise the person's phones whose
     // id isn't known yet: each reads its asks with its own session, and only the one the ask waits on finds it. A phone
     // known to be another device never hears of it.
@@ -772,6 +772,8 @@ export function watchAskNotification(askID: string): Notification {
 export function computerAskNotification(askID: string, expires?: Date, now?: Date, lang: Lang = "en"): Notification {
   const silent: Notification = { kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: askID } };
   const until = expires && !Number.isNaN(expires.getTime()) ? expires : undefined;
+  // An ask already past its time can't be answered: no alert a phone would show late, only the wake to read its asks.
+  if (until && now && until <= now) return silent;
   return {
     preference: "needs_you",
     kind: "alert",
@@ -784,14 +786,18 @@ export function computerAskNotification(askID: string, expires?: Date, now?: Dat
       ...(until ? { expires_at: until.toISOString() } : {}),
     },
     collapseID: askID.slice(0, 64),
-    expiresAt: until && (!now || until > now) ? until : undefined,
+    expiresAt: until,
     quietly: silent,
   };
 }
 
-/** The computer cancelled its ask: a silent push that takes the ask's alert away, naming only the ask. */
-export function askEndedNotification(askID: string): Notification {
-  return { kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: askID }, collapseID: askID.slice(0, 64) };
+/**
+ * The computer cancelled its ask: a silent push that takes the ask's alert away, naming only the ask. It's kept for a phone
+ * that's offline until the ask's own time ends, as long as its alert could still show.
+ */
+export function askEndedNotification(askID: string, expires?: Date, now?: Date): Notification {
+  const until = expires && !Number.isNaN(expires.getTime()) && (!now || expires > now) ? expires : undefined;
+  return { kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: askID }, collapseID: askID.slice(0, 64), ...(until ? { expiresAt: until } : {}) };
 }
 
 /**
