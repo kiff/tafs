@@ -18,8 +18,8 @@ final class HandlingTests: XCTestCase {
           {"kind":"case","state":"working","line":"No id"},
           {"item":"x","kind":"note","state":"working","line":"Unknown kind"},
           {"item":"c3","kind":"case","state":"working"},
-          {"item":"c4","kind":"case","state":"working","line":"‏‮"},
-          {"item":"c5","kind":"case","state":"working","line":"Wor‮king","door":"E​mail"},
+          {"item":"c4","kind":"case","state":"working","line":"\u200F\u202E"},
+          {"item":"c5","kind":"case","state":"working","line":"Wor\u202Eking","door":"E\u200Bmail"},
           7
         ]
         """#).rows
