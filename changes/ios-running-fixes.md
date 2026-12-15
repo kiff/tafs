@@ -1,0 +1,1 @@
+- iPhone and iPad: the running list's page asks for 20 at a time, as every list now pages; a page that can't be read, the first or a later one, says why with Try again; and a `true` in its count is never read as one.
