@@ -167,6 +167,7 @@
         <item quantity="other">Буруу PIN. Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Буруу PIN. Дахин оролдоно уу.</string>
+    <string name="approval_sent_to_device">%1$s руу илгээлээ. Тэнд зөвшөөрнө үү.</string>
     <string name="approval_set_a_screen_lock">Зөвшөөрөхийн тулд энэ утсан дээр дэлгэцийн түгжээ тохируулна уу</string>
     <string name="approval_settings_face_id_passcode_touch">Тохиргоо → Face ID ба нууц код (Touch ID-тай төхөөрөмж дээр Touch ID ба нууц код)</string>
     <string name="approval_settings_path_face_id">Тохиргоо → Face ID ба нууц код</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Таны утас энэ %1$s-ийг нэмсэнгүй</string>
     <string name="pair_steps">Утсан дээрээ tafs-ыг нээгээд %1$s, %2$s, %3$s-г сонгоно уу. Энэ кодыг скан хийнэ үү.</string>
     <string name="pair_title">Энэ %1$s-ийг утсаараа нэмэх</string>
+    <string name="pair_via_phone_lead">Энэ %1$s бусад бүхнийг хийнэ. Таны зөвшөөрөл шаардлагатай үед утаснаас тань асууж, та тэнд хурууны хээ эсвэл царайгаараа зөвшөөрнө.</string>
+    <string name="pair_via_phone_title">Утсаараа зөвшөөрнө</string>
     <string name="pair_view_only_add">Энэ %1$s-ийг нэмэх</string>
     <string name="pair_view_only_lead">Энэ %1$s таны taf-ууд, Таныг хүлээж байна болон Бүртгэлийг харуулна. Та утсаараа нэмэх хүртэл зөвшөөрч чадахгүй.</string>
     <string name="pair_view_only_title">Зөвхөн харах</string>

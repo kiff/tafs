@@ -43112,6 +43112,269 @@
         }
       }
     },
+    "approval.sent_to_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسل الطلب إلى %1$@. تتم الموافقة عليه هناك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazına göndərildi. Orada təsdiq edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изпратено до %1$@. Одобрете го там."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ পাঠানো হয়েছে। সেখানে অনুমোদন করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'ha enviat a %1$@. Aprova-ho allà."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesláno do zařízení %1$@. Schvalte to tam."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An %1$@ gesendet. Genehmige es dort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent to %1$@. Approve it there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado a %1$@. Apruébalo allí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saadetud seadmesse %1$@. Kinnita seal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé à l'appareil %1$@. Approuvez là-bas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הבקשה נשלחה אל %1$@. יש לאשר שם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर भेजा गया। वहाँ मंज़ूर करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslano na uređaj %1$@. Odobrite tamo."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elküldve ide: %1$@. Ott hagyd jóvá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ուղարկվեց %1$@ սարքին։ Հաստատեք այնտեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikirim ke %1$@. Setujui di sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato a %1$@. Approva lì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ に送信しました。そちらで承認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაიგზავნა მოწყობილობაზე: %1$@. დაამტკიცეთ იქ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានផ្ញើទៅ %1$@។ សូមអនុម័តនៅទីនោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@(으)로 보냈습니다. 그곳에서 승인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສົ່ງໄປຫາ %1$@ ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išsiųsta į įrenginį %1$@. Patvirtinkite ten."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nosūtīts uz ierīci %1$@. Apstiprini tur."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Испратено до %1$@. Одобри таму."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ руу илгээлээ. Тэнд зөвшөөрнө үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstuurd naar %1$@. Keur het daar goed."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano do urządzenia %1$@. Zatwierdź tam."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado para %1$@. Aprove lá."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado para %1$@. Aprove lá."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimis la %1$@. Aprobați acolo."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odoslané do zariadenia %1$@. Schváľte to tam."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslano v napravo %1$@. Odobrite tam."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U dërgua te pajisja %1$@. Miratojeni atje."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslato na uređaj %1$@. Odobrite tamo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งไปที่ %1$@ แล้ว อนุมัติที่นั่น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enjamyna iberildi. Şol ýerde tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazına gönderildi. Orada onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کو بھیج دیا گیا۔ وہیں منظور کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã gửi đến %1$@. Hãy phê duyệt ở đó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送到 %1$@。請在那裡核准。"
+          }
+        }
+      }
+    },
     "approval.set_a_screen_lock": {
       "extractionState": "manual",
       "localizations": {
@@ -515677,6 +515940,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "用您的手機新增這部%1$@"
+          }
+        }
+      }
+    },
+    "pair.via_phone.lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الجهاز (%1$@) يقوم بكل ما عدا ذلك. وعندما يحتاج أمر إلى موافقتك، يطلبها من هاتفك، وتتم الموافقة هناك ببصمة الإصبع أو الوجه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ qalan hər şeyi edir. Nəyəsə razılığınız lazım olanda telefonunuzdan soruşur, siz də orada barmaq iziniz və ya üzünüzlə təsdiq edirsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този %1$@ прави всичко останало. Когато нещо се нуждае от вашето одобрение, той пита телефона ви и вие одобрявате там с пръстов отпечатък или лице."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই %1$@ বাকি সব কাজ করে। কোনো কিছুতে আপনার সম্মতি লাগলে এটি আপনার ফোনে জিজ্ঞেস করে, আর আপনি সেখানে আঙুলের ছাপ বা মুখ দিয়ে অনুমোদন করেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest dispositiu (%1$@) fa tota la resta. Quan alguna cosa necessita el teu vistiplau, ho demana al telèfon, i allà ho aproves amb l'empremta o la cara."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ dělá všechno ostatní. Když něco potřebuje váš souhlas, zeptá se vašeho telefonu a vy to tam schválíte otiskem prstu nebo obličejem."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser %1$@ erledigt alles andere. Wenn etwas dein OK braucht, fragt er dein Handy, und du genehmigst dort mit Fingerabdruck oder Gesicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This %1$@ does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ hace todo lo demás. Cuando algo necesita tu visto bueno, se lo pregunta a tu teléfono, y lo apruebas allí con tu huella o tu cara."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %1$@ teeb kõike muud. Kui midagi vajab sinu nõusolekut, küsib see sinu telefonilt ja sa kinnitad seal sõrmejälje või näoga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ fait tout le reste. Quand quelque chose demande votre accord, il le demande à votre téléphone, et vous approuvez là-bas avec votre empreinte ou votre visage."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקן הזה (%1$@) עושה את כל השאר. כשמשהו צריך את האישור שלך, הוא שואל את הטלפון, ושם מאשרים בטביעת אצבע או בפנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह %1$@ बाकी सब करता है। जब किसी चीज़ के लिए आपकी मंज़ूरी चाहिए, तो यह आपके फ़ोन से पूछता है, और आप वहाँ अपने फ़िंगरप्रिंट या चेहरे से मंज़ूर करते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ radi sve ostalo. Kad nešto treba vaše odobrenje, pita vaš telefon, a vi tamo odobravate otiskom prsta ili licem."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez az eszköz (%1$@) minden mást elvégez. Ha valamihez a jóváhagyásod kell, megkérdezi a telefonodat, és ott ujjlenyomattal vagy arccal hagyod jóvá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս սարքը (%1$@) անում է մնացած ամեն ինչ։ Երբ ինչ-որ բանի համար ձեր համաձայնությունն է պետք, այն հարցնում է ձեր հեռախոսին, և դուք հաստատում եք այնտեղ մատնահետքով կամ դեմքով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ini mengerjakan semua hal lainnya. Saat ada yang perlu persetujuan Anda, ia menanyakannya ke ponsel Anda, dan Anda menyetujuinya di sana dengan sidik jari atau wajah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo %1$@ fa tutto il resto. Quando qualcosa richiede il tuo ok, lo chiede al tuo telefono, e lì approvi con l'impronta o il volto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この%1$@はそれ以外のすべてを行います。あなたの承認が必要なときはスマートフォンに確認が届き、そこで指紋か顔で承認します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მოწყობილობა (%1$@) ყველაფერ დანარჩენს აკეთებს. როცა რამეს თქვენი თანხმობა სჭირდება, ის თქვენს ტელეფონს ეკითხება, თქვენ კი იქ ადასტურებთ თითის ანაბეჭდით ან სახით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ នេះធ្វើអ្វីៗផ្សេងទៀតទាំងអស់។ ពេលមានអ្វីត្រូវការការយល់ព្រមពីអ្នក វាសួរទូរសព្ទរបស់អ្នក ហើយអ្នកអនុម័តនៅទីនោះដោយស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 %1$@은(는) 나머지 모든 일을 합니다. 승인이 필요한 일이 생기면 휴대폰에 묻고, 휴대폰에서 지문이나 얼굴로 승인합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ນີ້ເຮັດທຸກຢ່າງອື່ນ. ເມື່ອມີສິ່ງໃດຕ້ອງການການອະນຸຍາດຈາກທ່ານ, ມັນຈະຖາມໂທລະສັບຂອງທ່ານ ແລະ ທ່ານອະນຸມັດຢູ່ທີ່ນັ້ນດ້ວຍລາຍນິ້ວມື ຫຼື ໃບໜ້າ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis įrenginys (%1$@) atlieka visa kita. Kai kam nors reikia jūsų sutikimo, jis klausia jūsų telefono, o jūs ten patvirtinate pirštu arba veidu."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis %1$@ dara visu pārējo. Kad kaut kam vajadzīga tava piekrišana, tas jautā tavam tālrunim, un tu tur apstiprini ar pirksta nospiedumu vai seju."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој %1$@ прави сè друго. Кога нешто бара твое одобрение, го прашува телефонот, а ти таму одобруваш со отпечаток од прст или лице."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ %1$@ бусад бүхнийг хийнэ. Таны зөвшөөрөл шаардлагатай үед утаснаас тань асууж, та тэнд хурууны хээ эсвэл царайгаараа зөвшөөрнө."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो %1$@ ले बाँकी सबै काम गर्छ। कुनै कुरामा तपाईंको सहमति चाहिँदा यसले तपाईंको फोनलाई सोध्छ, र तपाईं त्यहाँ औँलाको छाप वा अनुहारले स्वीकृत गर्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze %1$@ doet al het andere. Als iets je akkoord nodig heeft, vraagt hij het aan je telefoon, en daar keur je goed met je vingerafdruk of gezicht."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten %1$@ robi całą resztę. Gdy coś wymaga Twojej zgody, pyta Twój telefon, a Ty zatwierdzasz tam odciskiem palca lub twarzą."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ faz tudo o resto. Quando algo precisa da sua aprovação, pergunta ao seu telemóvel, e aprova lá com a impressão digital ou o rosto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ faz todo o resto. Quando algo precisa da sua aprovação, ele pergunta ao seu celular, e você aprova lá com a digital ou o rosto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest dispozitiv (%1$@) face tot restul. Când ceva are nevoie de acordul dumneavoastră, întreabă telefonul, iar dumneavoastră aprobați acolo cu amprenta sau fața."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ robí všetko ostatné. Keď niečo potrebuje váš súhlas, opýta sa vášho telefónu a vy to tam schválite odtlačkom prsta alebo tvárou."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta %1$@ opravi vse drugo. Ko nekaj potrebuje vaše soglasje, vpraša vaš telefon, vi pa tam odobrite s prstnim odtisom ali obrazom."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo pajisje (%1$@) bën gjithçka tjetër. Kur diçka ka nevojë për miratimin tuaj, ajo pyet telefonin tuaj, dhe ju miratoni atje me gjurmën e gishtit ose fytyrën."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ radi sve ostalo. Kad nešto treba vaše odobrenje, pita vaš telefon, a vi tamo odobravate otiskom prsta ili licem."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@เครื่องนี้ทำทุกอย่างที่เหลือ เมื่อมีอะไรต้องให้คุณตกลง ก็จะถามโทรศัพท์ของคุณ แล้วคุณอนุมัติที่นั่นด้วยลายนิ้วมือหรือใบหน้า"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ galan ähli zady edýär. Bir zada siziň razylygyňyz gerek bolanda, ol telefonyňyzdan soraýar, siz hem şol ýerde barmak yzyňyz ýa-da ýüzüňiz bilen tassyklaýarsyňyz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ geri kalan her şeyi yapar. Bir şeyin onayınıza ihtiyacı olduğunda telefonunuza sorar, siz de orada parmak iziniz veya yüzünüzle onaylarsınız."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ %1$@ باقی سب کچھ کرتا ہے۔ جب کسی چیز کے لیے آپ کی منظوری درکار ہو تو یہ آپ کے فون سے پوچھتا ہے، اور آپ وہاں اپنے فنگر پرنٹ یا چہرے سے منظور کرتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ này làm mọi việc khác. Khi có việc cần bạn đồng ý, nó sẽ hỏi điện thoại của bạn, và bạn phê duyệt ở đó bằng vân tay hoặc khuôn mặt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部%1$@負責其他所有事。需要您同意時，它會詢問您的手機，您在手機上用指紋或臉部核准。"
+          }
+        }
+      }
+    },
+    "pair.via_phone.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الموافقة من هاتفك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda təsdiqlənir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрява се от телефона ви"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে অনুমোদন হয়"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'aprova al telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schvaluje se v telefonu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genehmigt über dein Handy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approves on your phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se aprueba en tu teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitamine käib telefonis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approbation sur votre téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אישור בטלפון שלך"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर मंज़ूरी"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobrava se na telefonu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A telefonodon hagyod jóvá"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվում է ձեր հեռախոսով"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di ponsel Anda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvazione sul telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで承認"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მტკიცდება თქვენს ტელეფონზე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អនុម័តនៅលើទូរសព្ទរបស់អ្នក"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 승인"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tvirtinama telefone"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināšana tālrunī"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрување на телефонот"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утсаараа зөвшөөрнө"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा स्वीकृति"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedkeuren op je telefoon"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzanie na telefonie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovação no telemóvel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovação no celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobare pe telefon"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schvaľuje sa v telefóne"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobritev v telefonu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miratimi në telefonin tuaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobrava se na telefonu"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบนโทรศัพท์ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzda tassyklanýar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan onaylanır"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر منظوری"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phê duyệt trên điện thoại của bạn"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您的手機上核准"
           }
         }
       }

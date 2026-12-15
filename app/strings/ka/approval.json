@@ -94,6 +94,7 @@
     "other": "არასწორი PIN. დარჩა {count} მცდელობა გასაღების ჩაკეტვამდე."
   },
   "approval.security_key.wrong_pin_no_count": "არასწორი PIN. სცადეთ ხელახლა.",
+  "approval.sent_to_device": "გაიგზავნა მოწყობილობაზე: {device}. დაამტკიცეთ იქ.",
   "approval.set_a_screen_lock": "დასამტკიცებლად ამ ტელეფონზე დააყენეთ ეკრანის ჩაკეტვა",
   "approval.settings_face_id_passcode_touch": "პარამეტრები → Face ID და პაროლი (Touch ID და პაროლი მოწყობილობაზე Touch ID-ით)",
   "approval.settings_path.face_id": "პარამეტრები → Face ID და პაროლი",

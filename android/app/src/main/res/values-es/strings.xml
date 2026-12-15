@@ -167,6 +167,7 @@
         <item quantity="other">PIN incorrecto. Quedan %1$s intentos antes de que la llave se bloquee.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecto. Vuelve a intentarlo.</string>
+    <string name="approval_sent_to_device">Enviado a %1$s. Apruébalo allí.</string>
     <string name="approval_set_a_screen_lock">Establece un bloqueo de pantalla en este teléfono para aprobar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustes → Face ID y código (Touch ID y código en un dispositivo con Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustes → Face ID y código</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Tu teléfono no ha añadido este %1$s</string>
     <string name="pair_steps">En tu teléfono, abre tafs y luego %1$s, %2$s, %3$s. Escanea este código.</string>
     <string name="pair_title">Añade este %1$s con tu teléfono</string>
+    <string name="pair_via_phone_lead">Este %1$s hace todo lo demás. Cuando algo necesita tu visto bueno, se lo pregunta a tu teléfono, y lo apruebas allí con tu huella o tu cara.</string>
+    <string name="pair_via_phone_title">Se aprueba en tu teléfono</string>
     <string name="pair_view_only_add">Añadir este %1$s</string>
     <string name="pair_view_only_lead">Este %1$s muestra tus tafs, Te necesita y el Registro. No puede aprobar hasta que lo añadas con tu teléfono.</string>
     <string name="pair_view_only_title">Solo ver</string>

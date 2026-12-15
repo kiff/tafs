@@ -167,6 +167,7 @@
         <item quantity="other">PIN incorrecte. Queden %1$s intents abans que la clau es bloquegi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecte. Torna-ho a provar.</string>
+    <string name="approval_sent_to_device">S\'ha enviat a %1$s. Aprova-ho allà.</string>
     <string name="approval_set_a_screen_lock">Configura un bloqueig de pantalla en aquest telèfon per aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustos → Face ID i codi</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">El teu telèfon no ha afegit aquest dispositiu (%1$s)</string>
     <string name="pair_steps">Al telèfon, obre tafs i després %1$s, %2$s, %3$s. Escaneja aquest codi.</string>
     <string name="pair_title">Afegeix aquest dispositiu (%1$s) amb el telèfon</string>
+    <string name="pair_via_phone_lead">Aquest dispositiu (%1$s) fa tota la resta. Quan alguna cosa necessita el teu vistiplau, ho demana al telèfon, i allà ho aproves amb l\'empremta o la cara.</string>
+    <string name="pair_via_phone_title">S\'aprova al telèfon</string>
     <string name="pair_view_only_add">Afegeix aquest dispositiu (%1$s)</string>
     <string name="pair_view_only_lead">Aquest dispositiu (%1$s) mostra els teus taf, «Et necessita» i el Registre. No pot aprovar fins que l\'afegeixis amb el telèfon.</string>
     <string name="pair_view_only_title">Només lectura</string>

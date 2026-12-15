@@ -167,6 +167,7 @@
         <item quantity="other">Vale PIN-kood. Enne võtme lukustumist on jäänud %1$s katset.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Vale PIN-kood. Proovi uuesti.</string>
+    <string name="approval_sent_to_device">Saadetud seadmesse %1$s. Kinnita seal.</string>
     <string name="approval_set_a_screen_lock">Kinnitamiseks sea sellele telefonile ekraanilukk</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID-ga seadmes Touch ID &amp; Passcode)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">See %1$s jäi telefonis lisamata</string>
     <string name="pair_steps">Ava telefonis tafs, siis %1$s, %2$s, %3$s. Skanni see kood.</string>
     <string name="pair_title">Lisa see %1$s telefoniga</string>
+    <string name="pair_via_phone_lead">See %1$s teeb kõike muud. Kui midagi vajab sinu nõusolekut, küsib see sinu telefonilt ja sa kinnitad seal sõrmejälje või näoga.</string>
+    <string name="pair_via_phone_title">Kinnitamine käib telefonis</string>
     <string name="pair_view_only_add">Lisa see %1$s</string>
     <string name="pair_view_only_lead">See %1$s näitab sinu tafisid, vaateid Vajab sind ja Logi. Kinnitada saab see alles siis, kui lisad selle telefoniga.</string>
     <string name="pair_view_only_title">Ainult vaatamiseks</string>

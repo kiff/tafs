@@ -167,6 +167,7 @@
         <item quantity="other">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Սխալ PIN։ Փորձեք նորից։</string>
+    <string name="approval_sent_to_device">Ուղարկվեց %1$s սարքին։ Հաստատեք այնտեղ։</string>
     <string name="approval_set_a_screen_lock">Հաստատելու համար այս հեռախոսում կարգավորեք էկրանի կողպում</string>
     <string name="approval_settings_face_id_passcode_touch">Կարգավորումներ → Face ID և կոդ (Touch ID և կոդ՝ Touch ID ունեցող սարքում)</string>
     <string name="approval_settings_path_face_id">Կարգավորումներ → Face ID և կոդ</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Ձեր հեռախոսը չավելացրեց այս սարքը (%1$s)</string>
     <string name="pair_steps">Ձեր հեռախոսում բացեք tafs-ը, ապա %1$s, %2$s, %3$s։ Սկանավորեք այս կոդը։</string>
     <string name="pair_title">Ավելացրեք այս սարքը (%1$s) ձեր հեռախոսով</string>
+    <string name="pair_via_phone_lead">Այս սարքը (%1$s) անում է մնացած ամեն ինչ։ Երբ ինչ-որ բանի համար ձեր համաձայնությունն է պետք, այն հարցնում է ձեր հեռախոսին, և դուք հաստատում եք այնտեղ մատնահետքով կամ դեմքով։</string>
+    <string name="pair_via_phone_title">Հաստատվում է ձեր հեռախոսով</string>
     <string name="pair_view_only_add">Ավելացրեք այս սարքը (%1$s)</string>
     <string name="pair_view_only_lead">Այս սարքը (%1$s) ցույց է տալիս ձեր taf-երը, «Սպասում է ձեզ»-ը և Գրանցամատյանը։ Այն չի կարող հաստատել, մինչև չավելացնեք այն ձեր հեռախոսով։</string>
     <string name="pair_view_only_title">Միայն դիտում</string>

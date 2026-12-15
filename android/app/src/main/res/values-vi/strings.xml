@@ -164,6 +164,7 @@
         <item quantity="other">PIN sai. Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN sai. Hãy thử lại.</string>
+    <string name="approval_sent_to_device">Đã gửi đến %1$s. Hãy phê duyệt ở đó.</string>
     <string name="approval_set_a_screen_lock">Hãy đặt khóa màn hình trên điện thoại này để phê duyệt</string>
     <string name="approval_settings_face_id_passcode_touch">Cài đặt → Face ID &amp; Mật mã (Touch ID &amp; Mật mã trên thiết bị có Touch ID)</string>
     <string name="approval_settings_path_face_id">Cài đặt → Face ID &amp; Mật mã</string>
@@ -2012,6 +2013,8 @@
     <string name="pair_refused_title">Điện thoại của bạn đã không thêm %1$s này</string>
     <string name="pair_steps">Trên điện thoại của bạn, mở tafs, rồi %1$s, %2$s, %3$s. Quét mã này.</string>
     <string name="pair_title">Thêm %1$s này bằng điện thoại của bạn</string>
+    <string name="pair_via_phone_lead">%1$s này làm mọi việc khác. Khi có việc cần bạn đồng ý, nó sẽ hỏi điện thoại của bạn, và bạn phê duyệt ở đó bằng vân tay hoặc khuôn mặt.</string>
+    <string name="pair_via_phone_title">Phê duyệt trên điện thoại của bạn</string>
     <string name="pair_view_only_add">Thêm %1$s này</string>
     <string name="pair_view_only_lead">%1$s này hiển thị các tafs của bạn, Đang chờ bạn và Sổ ghi. Nó không thể phê duyệt cho đến khi bạn thêm nó bằng điện thoại.</string>
     <string name="pair_view_only_title">Chỉ xem</string>

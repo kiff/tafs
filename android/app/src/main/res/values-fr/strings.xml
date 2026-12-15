@@ -167,6 +167,7 @@
         <item quantity="other">Code PIN incorrect. Encore %1$s essais avant que la clé ne se verrouille.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Code PIN incorrect. Réessayez.</string>
+    <string name="approval_sent_to_device">Envoyé à l\'appareil %1$s. Approuvez là-bas.</string>
     <string name="approval_set_a_screen_lock">Définissez un verrouillage d\'écran sur ce téléphone pour approuver</string>
     <string name="approval_settings_face_id_passcode_touch">Réglages → Face ID et code (Touch ID et code sur un appareil avec Touch ID)</string>
     <string name="approval_settings_path_face_id">Réglages → Face ID et code</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Votre téléphone n\'a pas ajouté %2$s</string>
     <string name="pair_steps">Sur votre téléphone, ouvrez tafs, puis %1$s, %2$s, %3$s. Scannez ce code.</string>
     <string name="pair_title">Ajouter %2$s avec votre téléphone</string>
+    <string name="pair_via_phone_lead">%2$s fait tout le reste. Quand quelque chose demande votre accord, il le demande à votre téléphone, et vous approuvez là-bas avec votre empreinte ou votre visage.</string>
+    <string name="pair_via_phone_title">Approbation sur votre téléphone</string>
     <string name="pair_view_only_add">Ajouter %2$s</string>
     <string name="pair_view_only_lead">%2$s affiche vos tafs, Vous attend et le Registre. Il ne peut pas approuver tant que vous ne l\'avez pas ajouté avec votre téléphone.</string>
     <string name="pair_view_only_title">Consultation seule</string>

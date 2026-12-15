@@ -94,6 +94,7 @@
     "other": "PIN errado. Restam {count} tentativas antes de a chave bloquear."
   },
   "approval.security_key.wrong_pin_no_count": "PIN errado. Tente novamente.",
+  "approval.sent_to_device": "Enviado para {device}. Aprove lá.",
   "approval.set_a_screen_lock": "Defina um bloqueio de ecrã neste telefone para aprovar",
   "approval.settings_face_id_passcode_touch": "Definições → Face ID e código (Touch ID e código num dispositivo com Touch ID)",
   "approval.settings_path.face_id": "Definições → Face ID e código",

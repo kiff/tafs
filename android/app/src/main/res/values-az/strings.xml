@@ -167,6 +167,7 @@
         <item quantity="other">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Yenidən cəhd edin.</string>
+    <string name="approval_sent_to_device">%1$s cihazına göndərildi. Orada təsdiq edin.</string>
     <string name="approval_set_a_screen_lock">Təsdiq etmək üçün bu telefonda ekran kilidi qurun</string>
     <string name="approval_settings_face_id_passcode_touch">Parametrlər → Face ID və parol (Touch ID olan cihazda Touch ID və parol)</string>
     <string name="approval_settings_path_face_id">Parametrlər → Face ID və parol</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Telefonunuz bu %1$s əlavə etmədi</string>
     <string name="pair_steps">Telefonunuzda tafs-ı açın, sonra %1$s, %2$s, %3$s seçin. Bu kodu skan edin.</string>
     <string name="pair_title">Bu %1$s telefonunuzla əlavə edin</string>
+    <string name="pair_via_phone_lead">Bu %1$s qalan hər şeyi edir. Nəyəsə razılığınız lazım olanda telefonunuzdan soruşur, siz də orada barmaq iziniz və ya üzünüzlə təsdiq edirsiniz.</string>
+    <string name="pair_via_phone_title">Telefonunuzda təsdiqlənir</string>
     <string name="pair_view_only_add">Bu %1$s əlavə edin</string>
     <string name="pair_view_only_lead">Bu %1$s taf-larınızı, «Sizi gözləyir» bölməsini və Qeydləri göstərir. Onu telefonunuzla əlavə etməyincə təsdiq edə bilmir.</string>
     <string name="pair_view_only_title">Yalnız baxış</string>

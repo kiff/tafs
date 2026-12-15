@@ -173,6 +173,7 @@
         <item quantity="other">Napačen PIN. Še %1$s poskusov, preden se ključ zaklene.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Napačen PIN. Poskusite znova.</string>
+    <string name="approval_sent_to_device">Poslano v napravo %1$s. Odobrite tam.</string>
     <string name="approval_set_a_screen_lock">Za odobravanje v tem telefonu nastavite zaklepanje zaslona</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavitve → Face ID in koda (Touch ID in koda na napravi s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavitve → Face ID in koda</string>
@@ -2228,6 +2229,8 @@
     <string name="pair_refused_title">Telefon te naprave (%1$s) ni dodal</string>
     <string name="pair_steps">V telefonu odprite tafs, nato %1$s, %2$s, %3$s. Skenirajte to kodo.</string>
     <string name="pair_title">Dodajte ta %1$s s telefonom</string>
+    <string name="pair_via_phone_lead">Ta %1$s opravi vse drugo. Ko nekaj potrebuje vaše soglasje, vpraša vaš telefon, vi pa tam odobrite s prstnim odtisom ali obrazom.</string>
+    <string name="pair_via_phone_title">Odobritev v telefonu</string>
     <string name="pair_view_only_add">Dodaj ta %1$s</string>
     <string name="pair_view_only_lead">Ta %1$s prikazuje vaše tafe, Čaka na vas in Dnevnik. Odobravati lahko šele, ko ga dodate s telefonom.</string>
     <string name="pair_view_only_title">Samo ogled</string>

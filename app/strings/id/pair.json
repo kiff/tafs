@@ -18,6 +18,8 @@
   "pair.refused_title": "Ponsel Anda tidak menambahkan {device} ini",
   "pair.steps": "Di ponsel Anda, buka tafs, lalu {account}, {devices}, {pair}. Pindai kode ini.",
   "pair.title": "Tambahkan {device} ini dengan ponsel Anda",
+  "pair.via_phone.lead": "{device} ini mengerjakan semua hal lainnya. Saat ada yang perlu persetujuan Anda, ia menanyakannya ke ponsel Anda, dan Anda menyetujuinya di sana dengan sidik jari atau wajah.",
+  "pair.via_phone.title": "Disetujui di ponsel Anda",
   "pair.view_only.add": "Tambahkan {device} ini",
   "pair.view_only.lead": "{device} ini menampilkan tafs Anda, Menunggu Anda, dan Catatan. Tidak dapat menyetujui sampai Anda menambahkannya dengan ponsel.",
   "pair.view_only.title": "Hanya lihat",

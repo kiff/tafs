@@ -167,6 +167,7 @@
         <item quantity="other">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Tekrar deneyin.</string>
+    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Orada onaylayın.</string>
     <string name="approval_set_a_screen_lock">Onaylamak için bu telefonda bir ekran kilidi ayarlayın</string>
     <string name="approval_settings_face_id_passcode_touch">Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)</string>
     <string name="approval_settings_path_face_id">Ayarlar → Face ID ve Parola</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Telefonunuz bu %1$s cihazını eklemedi</string>
     <string name="pair_steps">Telefonunuzda tafs\'ı açın, sonra %1$s, %2$s, %3$s. Bu kodu tarayın.</string>
     <string name="pair_title">Bu %1$s cihazını telefonunuzla ekleyin</string>
+    <string name="pair_via_phone_lead">Bu %1$s geri kalan her şeyi yapar. Bir şeyin onayınıza ihtiyacı olduğunda telefonunuza sorar, siz de orada parmak iziniz veya yüzünüzle onaylarsınız.</string>
+    <string name="pair_via_phone_title">Telefonunuzdan onaylanır</string>
     <string name="pair_view_only_add">Bu %1$s cihazını ekle</string>
     <string name="pair_view_only_lead">Bu %1$s, tafs\'larınızı, Sizi bekliyor\'u ve Kayıt\'ı gösterir. Telefonunuzla eklemediğiniz sürece onaylayamaz.</string>
     <string name="pair_view_only_title">Salt görüntüleme</string>

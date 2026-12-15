@@ -167,6 +167,7 @@
         <item quantity="other">Грешен ПИН код. Остават %1$s опита, преди ключът да се заключи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Грешен ПИН код. Опитайте отново.</string>
+    <string name="approval_sent_to_device">Изпратено до %1$s. Одобрете го там.</string>
     <string name="approval_set_a_screen_lock">Задайте заключване на екрана на този телефон, за да одобрявате</string>
     <string name="approval_settings_face_id_passcode_touch">Настройки → Face ID и код (Touch ID и код на устройство с Touch ID)</string>
     <string name="approval_settings_path_face_id">Настройки → Face ID и код</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Телефонът ви не добави този %1$s</string>
     <string name="pair_steps">На телефона си отворете tafs, после %1$s, %2$s, %3$s. Сканирайте този код.</string>
     <string name="pair_title">Добавяне на този %1$s с телефона ви</string>
+    <string name="pair_via_phone_lead">Този %1$s прави всичко останало. Когато нещо се нуждае от вашето одобрение, той пита телефона ви и вие одобрявате там с пръстов отпечатък или лице.</string>
+    <string name="pair_via_phone_title">Одобрява се от телефона ви</string>
     <string name="pair_view_only_add">Добавяне на този %1$s</string>
     <string name="pair_view_only_lead">Този %1$s показва вашите tafs, „Чака ви“ и Дневника. Не може да одобрява, докато не го добавите с телефона си.</string>
     <string name="pair_view_only_title">Само за преглед</string>

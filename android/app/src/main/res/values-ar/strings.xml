@@ -179,6 +179,7 @@
         <item quantity="other">رمز PIN خاطئ. تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">رمز PIN خاطئ. حاول مرة أخرى.</string>
+    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. تتم الموافقة عليه هناك.</string>
     <string name="approval_set_a_screen_lock">اضبط قفل الشاشة على هذا الهاتف لتوافق</string>
     <string name="approval_settings_face_id_passcode_touch">الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)</string>
     <string name="approval_settings_path_face_id">الإعدادات ← Face ID ورمز المرور</string>
@@ -2372,6 +2373,8 @@
     <string name="pair_refused_title">لم يضف هاتفك هذا الجهاز (%1$s)</string>
     <string name="pair_steps">على هاتفك افتح tafs، ثم %1$s، %2$s، %3$s. امسح هذا الرمز.</string>
     <string name="pair_title">أضف هذا الجهاز (%1$s) بواسطة هاتفك</string>
+    <string name="pair_via_phone_lead">هذا الجهاز (%1$s) يقوم بكل ما عدا ذلك. وعندما يحتاج أمر إلى موافقتك، يطلبها من هاتفك، وتتم الموافقة هناك ببصمة الإصبع أو الوجه.</string>
+    <string name="pair_via_phone_title">الموافقة من هاتفك</string>
     <string name="pair_view_only_add">إضافة هذا الجهاز (%1$s)</string>
     <string name="pair_view_only_lead">يعرض هذا الجهاز (%1$s) tafs لديك و«بانتظارك» و«السجل». لا يستطيع الموافقة حتى تضيفه بواسطة هاتفك.</string>
     <string name="pair_view_only_title">عرض فقط</string>

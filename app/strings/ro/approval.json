@@ -96,6 +96,7 @@
     "other": "PIN greșit. Au mai rămas {count} de încercări până se blochează cheia."
   },
   "approval.security_key.wrong_pin_no_count": "PIN greșit. Încercați din nou.",
+  "approval.sent_to_device": "Trimis la {device}. Aprobați acolo.",
   "approval.set_a_screen_lock": "Setați o blocare a ecranului pe acest telefon pentru a aproba",
   "approval.settings_face_id_passcode_touch": "Configurări → Face ID și cod de acces (Touch ID și cod de acces pe un dispozitiv cu Touch ID)",
   "approval.settings_path.face_id": "Configurări → Face ID și cod de acces",

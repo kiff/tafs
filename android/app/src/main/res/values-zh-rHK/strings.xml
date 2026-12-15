@@ -164,6 +164,7 @@
         <item quantity="other">PIN 錯誤。金鑰鎖定前還剩 %1$s 次機會。</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN 錯誤。請再試一次。</string>
+    <string name="approval_sent_to_device">已傳送到 %1$s。請在那裡核准。</string>
     <string name="approval_set_a_screen_lock">請在這部手機上設定螢幕鎖定以進行核准</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face ID 與密碼（具備 Touch ID 的裝置為 Touch ID 與密碼）</string>
     <string name="approval_settings_path_face_id">設定 → Face ID 與密碼</string>
@@ -2012,6 +2013,8 @@
     <string name="pair_refused_title">您的手機未新增這部%1$s</string>
     <string name="pair_steps">在您的手機上開啟 tafs，然後依序點選%1$s、%2$s、%3$s。掃描此代碼。</string>
     <string name="pair_title">用您的手機新增這部%1$s</string>
+    <string name="pair_via_phone_lead">這部%1$s負責其他所有事。需要您同意時，它會詢問您的手機，您在手機上用指紋或臉部核准。</string>
+    <string name="pair_via_phone_title">在您的手機上核准</string>
     <string name="pair_view_only_add">新增這部%1$s</string>
     <string name="pair_view_only_lead">這部%1$s會顯示您的 taf、「等您處理」和「紀錄」。在您用手機新增它之前，它無法核准。</string>
     <string name="pair_view_only_title">僅供檢視</string>

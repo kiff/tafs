@@ -18,6 +18,8 @@
   "pair.refused_title": "Your phone didn't add this {device}",
   "pair.steps": "On your phone, open tafs, then {account}, {devices}, {pair}. Scan this code.",
   "pair.title": "Add this {device} with your phone",
+  "pair.via_phone.lead": "This {device} does everything else. When something needs your OK, it asks your phone, and you approve there with your fingerprint or face.",
+  "pair.via_phone.title": "Approves on your phone",
   "pair.view_only.add": "Add this {device}",
   "pair.view_only.lead": "This {device} shows your tafs, Needs you and the Record. It can't approve until you add it with your phone.",
   "pair.view_only.title": "View only",

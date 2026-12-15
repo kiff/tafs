@@ -167,6 +167,7 @@
         <item quantity="other">Погрешен PIN. Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Погрешен PIN. Обиди се повторно.</string>
+    <string name="approval_sent_to_device">Испратено до %1$s. Одобри таму.</string>
     <string name="approval_set_a_screen_lock">Постави заклучување на екранот на овој телефон за да одобруваш</string>
     <string name="approval_settings_face_id_passcode_touch">Поставки → Face ID и лозинка (Touch ID и лозинка на уред со Touch ID)</string>
     <string name="approval_settings_path_face_id">Поставки → Face ID и лозинка</string>
@@ -2084,6 +2085,8 @@
     <string name="pair_refused_title">Твојот телефон не го додаде овој %1$s</string>
     <string name="pair_steps">На телефонот отвори tafs, па %1$s, %2$s, %3$s. Скенирај го овој код.</string>
     <string name="pair_title">Додај го овој %1$s со твојот телефон</string>
+    <string name="pair_via_phone_lead">Овој %1$s прави сè друго. Кога нешто бара твое одобрение, го прашува телефонот, а ти таму одобруваш со отпечаток од прст или лице.</string>
+    <string name="pair_via_phone_title">Одобрување на телефонот</string>
     <string name="pair_view_only_add">Додај го овој %1$s</string>
     <string name="pair_view_only_lead">Овој %1$s ги покажува твоите tafови, Те чека и Записот. Не може да одобрува додека не го додадеш со телефонот.</string>
     <string name="pair_view_only_title">Само преглед</string>

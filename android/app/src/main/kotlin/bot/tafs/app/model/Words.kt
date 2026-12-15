@@ -194,6 +194,7 @@ object Words {
       fun wrongPin(count: Int): String = Res.p(R.plurals.approval_security_key_wrong_pin, count, Res.number(count))
       val wrongPinNoCount: String get() = Res.s(R.string.approval_security_key_wrong_pin_no_count)
     }
+    fun sentToDevice(device: String): String = Res.s(R.string.approval_sent_to_device, device)
     val setAScreenLock: String get() = Res.s(R.string.approval_set_a_screen_lock)
     val settingsFaceIdPasscodeTouch: String get() = Res.s(R.string.approval_settings_face_id_passcode_touch)
     object SettingsPath {
@@ -2146,6 +2147,10 @@ object Words {
     fun refusedTitle(device: String): String = Res.s(R.string.pair_refused_title, device, Words.demonstrative(device))
     fun steps(account: String, devices: String, pair: String): String = Res.s(R.string.pair_steps, account, devices, pair)
     fun title(device: String): String = Res.s(R.string.pair_title, device, Words.demonstrative(device))
+    object ViaPhone {
+      fun lead(device: String): String = Res.s(R.string.pair_via_phone_lead, device, Words.demonstrative(device, capital = true))
+      val title: String get() = Res.s(R.string.pair_via_phone_title)
+    }
     object ViewOnly {
       fun add(device: String): String = Res.s(R.string.pair_view_only_add, device, Words.demonstrative(device))
       fun lead(device: String): String = Res.s(R.string.pair_view_only_lead, device, Words.demonstrative(device, capital = true))

@@ -173,6 +173,7 @@
         <item quantity="other">Neteisingas PIN. Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Neteisingas PIN. Bandykite dar kartą.</string>
+    <string name="approval_sent_to_device">Išsiųsta į įrenginį %1$s. Patvirtinkite ten.</string>
     <string name="approval_set_a_screen_lock">Nustatykite šio telefono ekrano užraktą, kad galėtumėte tvirtinti</string>
     <string name="approval_settings_face_id_passcode_touch">Nustatymai → Face ID ir kodas (Touch ID ir kodas įrenginyje su Touch ID)</string>
     <string name="approval_settings_path_face_id">Nustatymai → Face ID ir kodas</string>
@@ -2228,6 +2229,8 @@
     <string name="pair_refused_title">Jūsų telefonas nepridėjo šio įrenginio (%1$s)</string>
     <string name="pair_steps">Telefone atidarykite tafs, tada %1$s, %2$s, %3$s. Nuskaitykite šį kodą.</string>
     <string name="pair_title">Pridėkite šį įrenginį (%1$s) telefonu</string>
+    <string name="pair_via_phone_lead">Šis įrenginys (%1$s) atlieka visa kita. Kai kam nors reikia jūsų sutikimo, jis klausia jūsų telefono, o jūs ten patvirtinate pirštu arba veidu.</string>
+    <string name="pair_via_phone_title">Tvirtinama telefone</string>
     <string name="pair_view_only_add">Pridėti šį įrenginį (%1$s)</string>
     <string name="pair_view_only_lead">Šis įrenginys (%1$s) rodo jūsų taf, „Laukia jūsų“ ir Žurnalą. Jis negali tvirtinti, kol nepridėsite jo telefonu.</string>
     <string name="pair_view_only_title">Tik peržiūra</string>
