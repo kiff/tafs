@@ -24,6 +24,13 @@ export function line(s: string): string {
  */
 export const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
 
+/**
+ * INVISIBLE's characters that neither break words nor turn text around: the soft hyphen, U+061C, U+180E, U+2060 to U+2064,
+ * the deprecated shaping controls, U+FEFF and the tag block. A line cleaned its own way for its own use (a space for a
+ * zero-width space or a direction mark, say) takes these out too, with nothing in their place.
+ */
+export const UNSEEN = /[\u00ad\u061c\u180e\u2060-\u2064\u206a-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
+
 /** What a stranger's file name or subject loses on any door before a knock, case or prompt takes it: INVISIBLE's characters. */
 export const HIDDEN_IN_NAMES = INVISIBLE;
 

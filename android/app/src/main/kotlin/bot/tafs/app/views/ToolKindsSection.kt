@@ -46,7 +46,7 @@ fun ToolKindsSection(
   if (rows.isEmpty()) return
   // A tool KIFF doesn't know whose app marks it read-only starts open while it's unpicked and may still be picked: its why and its
   // choices show before any tap, with the drafted kind still chosen until the person picks. A tap closes it, as any open row.
-  val startsOpen = rows.filter { onPick != null && it.notKnown && it.readFloor && it.choices.size > 1 && picks[it.action] == null }.map { it.action }
+  val startsOpen = rows.filter { onPick != null && it.notKnown && it.mayBeSaidToRead && !it.saidReads && it.choices.size > 1 && picks[it.action] == null }.map { it.action }
   var open by rememberSaveable(rows.joinToString { it.action }) { mutableStateOf(ArrayList(startsOpen)) }
   Column(Modifier.padding(top = 6.dp).testTag("approval.kinds"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Eyebrow(Words.Taf.App.whatItMayDo)
@@ -64,8 +64,10 @@ fun ToolKindsSection(
         ToolKinds.accessLines(these.first()).forEach { Text(it, style = scaled(12, color = Theme.soft)) }
         these.forEach { row ->
           val drafted = row
-          val changeable = onPick != null && drafted.choices.size > 1
-          val opens = changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown || drafted.gateNotKnown
+          // A tool already signed "only reads" (KIFF's mark) has nothing to pick or take back, and no why: it doesn't open.
+          val changeable = onPick != null && drafted.choices.size > 1 && !drafted.saidReads
+          val opens = !drafted.saidReads &&
+            (changeable || row.sureness != ToolKindRow.Sureness.unmarked || drafted.notKnown || drafted.gateNotKnown)
           Row(
             Modifier.fillMaxWidth().heightIn(min = 36.dp)
               // A tap opens this row alone, as before; a row that started open closes when another opens.
@@ -75,6 +77,7 @@ fun ToolKindsSection(
           ) {
             Text(row.title, style = scaled(13, color = Theme.ink), modifier = Modifier.weight(1f))
             when {
+              drafted.saidReads -> Text(Words.MayDo.Kind.youSaidReads, style = scaled(12, color = Theme.blue), modifier = Modifier.testTag("kinds.saidReads." + row.action))
               picks[row.action] == ToolKind.read && drafted.readFloor -> Text(Words.MayDo.Kind.youSaidReads, style = scaled(12, color = Theme.blue))
               picks[row.action] != null -> Text(Words.MayDo.Kind.youChanged, style = scaled(12, color = Theme.blue))
               drafted.notKnown || drafted.gateNotKnown -> Text("? " + Words.MayDo.Kind.unknown, style = scaled(12, color = Theme.amberText))
@@ -86,7 +89,8 @@ fun ToolKindsSection(
           if (row.action in open && opens) {
             val why = when {
               // A tool KIFF doesn't know: why, by the gate KIFF serves for it (asks, closed, can't say yet, or none served).
-              drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app)
+              // "you can say so" only where this card offers the pick: a card that can't change just asks each time.
+              drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app, offersReads = changeable)
               row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
               row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
               else -> null
@@ -95,7 +99,7 @@ fun ToolKindsSection(
             // The change sheet (§3): the kinds this row may take, from KIFF's floor up; a kind it may not take isn't drawn.
             if (changeable) {
               drafted.choices.forEach { k ->
-                val label = if (k == ToolKind.read && drafted.readFloor) Words.MayDo.Kind.sayReads else ToolKinds.name(k)
+                val label = if (k == ToolKind.read && drafted.mayBeSaidToRead) Words.MayDo.Kind.sayReads else ToolKinds.name(k)
                 val chosen = (picks[row.action] ?: row.kind) == k
                 Text(
                   (if (chosen) "● " else "○ ") + label,

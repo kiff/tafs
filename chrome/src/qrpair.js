@@ -221,7 +221,7 @@ export async function readQRPairing({ fetchFn, api, pending, keyPair }) {
  */
 export function accountShown(account) {
   if (typeof account !== "string") return null;
-  const line = account.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  const line = account.replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/gu, "").trim();
   return line && line.length <= 80 ? line : null;
 }
 
