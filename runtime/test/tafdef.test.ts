@@ -277,6 +277,10 @@ describe("a section of the kiff skill", () => {
     // A stop said with a way through that KIFF never named: only KIFF's own next step.
     expect(CALL_INSTRUCTIONS).toContain("- Say only the next step KIFF's answer names.");
     expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("Never say a change to your Card, a setting or a new connection would let it through unless KIFF's answer says so.");
+    // A refused call is never told as waiting: only a held one waits for the owner.
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A held call waits for the owner's approval: say that.");
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A call refused because each call needs the owner's approval and your Card refuses rather than asks isn't waiting for anything: say that, as KIFF's answer does.");
+    expect(CALL_INSTRUCTIONS).not.toMatch(/held or refused because[\s\S]{0,60}waits/);
   });
 
   // The owner's "I'm running late for my 10 a.m.": the taf finds the meeting's mail itself, by the words given, then

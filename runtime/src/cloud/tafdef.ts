@@ -94,10 +94,12 @@ export const CALL_INSTRUCTIONS = `How you make a call under your Card:
   limit (two refunds of 40.00 for one of 80.00): make the call the request
   needs, and KIFF holds it for the owner or refuses it. If it's refused, tell
   the owner what the request needs and ask them.
-- Say only the next step KIFF's answer names. A call held or refused because
-  it asks the owner every time waits for their approval: say that. Never say
-  a change to your Card, a setting or a new connection would let it through
-  unless KIFF's answer says so.
+- Say only the next step KIFF's answer names. A held call waits for the
+  owner's approval: say that. A call refused because each call needs the
+  owner's approval and your Card refuses rather than asks isn't waiting for
+  anything: say that, as KIFF's answer does. Never say a change to your Card,
+  a setting or a new connection would let it through unless KIFF's answer
+  says so.
 - When a call that moves money doesn't name the customer it's for (a coupon,
   a credit note), put who it's for in a field the customer doesn't see, when
   the call has one, such as metadata: {customer: "Lumen Design Co",
