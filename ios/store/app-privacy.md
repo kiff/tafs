@@ -53,4 +53,8 @@ to you" once it's entered and read back from the store page.
   Info › Phone Number likely belongs here. The buyer's phone (`buying.buyer_phone`) is in the
   words only: no iPhone or Android screen asks for it today.
 - **Emails or Text Messages (User Content):** Play declares Emails, since the mail doors read
-  and send email. Apple has its own type for this, and "Other User Content" may not be enough.
+  and send email. The iPhone app does more than show a door's messages (`KnockCard`): the account
+  holder can answer a writer the taf couldn't help, and the text typed goes to tafs cloud, which
+  sends it as that door's email or message (`DoorsModel.answer(_:text:)` → `answerReply`). A held
+  reply is sent by its hash only, but its text was drawn from tafs cloud. So User Content › Emails
+  or Text Messages likely belongs here, for App Functionality, linked to the person.
