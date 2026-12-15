@@ -52,6 +52,9 @@ struct ToolKindRow: Equatable, Identifiable {
     /// The kind KIFF drafted (the Card's own, never the person's pick): KIFF's served gate describes this one, so its rule
     /// is read from it, as Android's. Nil reads `kind`.
     var drafted: ToolKind? = nil
+    /// The draft's own served gate, before any pick's preview: a pick said to only read is asked about from it (why it
+    /// asks), as the Mac's. Nil reads `gate`.
+    var draftGate: Gate? = nil
     var id: String { action }
 
     /// What KIFF does with the grant's calls, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here: none
@@ -79,7 +82,14 @@ enum ToolKinds {
     /// Every grant KIFF shows a class for, in the drafted Cards' order. A grant with no class (KIFF can't read the tables, or
     /// a Card of before this) isn't drawn here: its calls are gated on KIFF's floor all the same.
     /// `picks`: the kinds the person picked on this approval, by action, each kept only where it's one of the row's choices.
-    static func rows(_ cards: [KIFFClient.DraftCard], picks: [String: ToolKind] = [:]) -> [ToolKindRow] {
+    /// `preview`: KIFF's preview of the draft with the person's picks (`AppModel.kindPreviews`), once read. Each row's gate is
+    /// then the preview's grant for its action, so the rows say what the lines above them say; its kind, floor, offer and
+    /// KIFF's said-reads mark stay the draft's, since a preview marks a pick before it's signed. Nil, or an action it doesn't
+    /// carry, reads the draft's.
+    static func rows(_ cards: [KIFFClient.DraftCard], picks: [String: ToolKind] = [:],
+                     preview: [KIFFClient.DraftCard]? = nil) -> [ToolKindRow] {
+        var previewed: [String: KIFFClient.DraftCard.Grant] = [:]
+        for card in preview ?? [] { for g in card.grants ?? [] where previewed[g.action] == nil { previewed[g.action] = g } }
         var seen = Set<String>()
         var rows: [ToolKindRow] = []
         for card in cards {
@@ -95,20 +105,30 @@ enum ToolKinds {
                     : (g.kindUnknown ? .unknown : (floor < cls ? .guessed : .unmarked))
                 let these = choices(floor: floor, toolClass: cls)
                 let pick = picks[g.action].flatMap { these.contains($0) ? $0 : nil }
-                let access = g.gateWhy == "access"
-                // A `gate_why` this app doesn't know (anything but `access`) is no gate it can draw: "not known", as Android.
-                let gate = g.gateWhy == nil || access ? ToolKindRow.Gate.of(g.gate) : .missing
+                // The gate the sheet draws: the picks' preview's, once read, else the draft's.
+                let served = previewed[g.action] ?? g
+                let access = served.gateWhy == "access"
                 rows.append(ToolKindRow(action: g.action, title: title, kind: pick ?? signed, toolClass: cls, sureness: sureness,
-                                        choices: these, picked: pick != nil, gate: gate, gateWhen: g.gateWhen,
+                                        choices: these, picked: pick != nil, gate: gate(served), gateWhen: served.gateWhen,
                                         access: access,
                                         // No gate_else with an access gate: every call of the tool can give someone access.
-                                        gateElse: access ? g.gateElse.map { ToolKindRow.Gate.of($0) } : nil,
-                                        guardLimit: g.gateLimit == "guard",
-                                        markedRead: g.gateFrom == "person_read" && gate == .limits && !access,
-                                        drafted: signed))
+                                        gateElse: access ? served.gateElse.map { ToolKindRow.Gate.of($0) } : nil,
+                                        guardLimit: served.gateLimit == "guard",
+                                        markedRead: markedRead(g), drafted: signed, draftGate: gate(g)))
             }
         }
         return rows
+    }
+
+    /// KIFF's "you said it only reads" mark, from the draft as served: `gate_from: person_read` beside a `limits` gate for
+    /// every call (no access gate).
+    static func markedRead(_ g: KIFFClient.DraftCard.Grant) -> Bool {
+        g.gateFrom == "person_read" && gate(g) == .limits && g.gateWhy != "access"
+    }
+
+    /// A grant's served gate as drawn: a `gate_why` this app doesn't know (anything but `access`) is "not known", as Android.
+    static func gate(_ g: KIFFClient.DraftCard.Grant) -> ToolKindRow.Gate {
+        g.gateWhy == nil || g.gateWhy == "access" ? ToolKindRow.Gate.of(g.gate) : .missing
     }
 
     /// From the floor up to delete; money stays money. On a `read` floor above a read class, `read` or the class and
@@ -183,7 +203,8 @@ enum ToolKinds {
     /// closed that KIFF refuses it, unknown that KIFF can't yet say whether a call hands out access, and no gate served that it
     /// isn't known. A Card that counts it (limits, open) needs no why line.
     static func unknownWhy(_ row: ToolKindRow, app: String) -> String? {
-        switch row.gate {
+        // A pick said to only read is asked about from the draft's gate: the preview's `limits` for it says nothing of why.
+        switch row.saidReads ? row.draftGate ?? row.gate : row.gate {
         case .asks: return row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite
         case .closed: return Words.MayDo.Kind.unknownWhyClosedWrite
         case .unknown: return Words.MayDo.Kind.unknownWhyHandsOut
