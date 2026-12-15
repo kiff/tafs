@@ -6,10 +6,11 @@ its fields one app's code names and another's doesn't. Such a field is a gap: on
 never reads. A gap that's by design is in NOT_READ, with why, in the words of that app's maintainers. A gap named when the
 check began, and not closed yet, is in KNOWN (contract_readers_known.json). Anything else is new, and `--check` fails on it.
 
-A field is named when the app's code (its sources and tests, not its fixtures) holds it as a whole word, as written
+A field is named when the app's sources (not its tests or fixtures) hold it as a whole word, as written
 (`relevant_now`), in camel case (`relevantNow`) or in Pascal case (`RelevantNow`). A key of a map isn't a field: a key that
 the same contract also holds as a string value (an action's name, `"used": {"stripe_refund": …}` beside
-`"action": "stripe_refund"`), or any key under a map MAPS names, is never counted.
+`"action": "stripe_refund"`), or any key under a map MAPS names, is never counted. A test that names a field reads it for
+no one: a field one app names only in its tests is a gap there, and makes no gap in another app.
 
 Usage:
   python3 scripts/contract_readers.py                      # every repo at its origin/main, beside this one
@@ -29,17 +30,27 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import vector_coverage as vc  # noqa: E402
 
-# Each app: its repository, and where its code is (sources and tests). The rows of vector_coverage.CLIENTS that are apps.
+# Each app: its repository, and where its code is. The rows of vector_coverage.CLIENTS that are apps. Tests under these are left out (TEST).
 APPS = {
     "iPhone, iPad, Mac 13+": ("tafs", ["ios"]),
-    "macOS 12": ("tafs-macos", ["Sources", "Tests"]),
-    "Windows": ("tafs-windows", ["src", "tests"]),
-    "Linux": ("tafs-linux", ["crates", "tests"]),
+    "macOS 12": ("tafs-macos", ["Sources"]),
+    "Windows": ("tafs-windows", ["src"]),
+    "Linux": ("tafs-linux", ["crates"]),
     "Android": ("tafs", ["android"]),
-    "Chrome": ("tafs", ["chrome/src", "chrome/sidepanel", "chrome/test"]),
+    "Chrome": ("tafs", ["chrome/src", "chrome/sidepanel"]),
 }
 CODE = (".swift", ".kt", ".ts", ".js", ".mjs", ".cs", ".rs", ".py")
 SKIP = ("/node_modules/", "/build/", "/target/", "/bin/", "/obj/", "/.build/", "/shared/", "/.shared/") + vc.NOT_TESTS
+# A test file: under a tests folder (`tests`, `Tests`, `test`, `androidTest`, `e2e`, or one named `…Tests`, such as `TafsTests`
+# and `Tafs.Core.Tests`), or named as one (`…Test.kt`, `…Tests.swift`, `….test.js`, `…_test.rs`, `tests.rs`).
+TEST_DIR = re.compile(r"^(tests?|Tests|androidTest|e2e|.*Tests)$")
+TEST_FILE = re.compile(r"(Tests?\.(swift|kt|cs)|\.test\.(js|mjs|ts)|_test\.(rs|py)|^tests\.rs|^test_.*\.py)$")
+
+
+def is_test(path: str) -> bool:
+    """Whether a file is a test, by its folders or its name."""
+    *dirs, name = path.split("/")
+    return any(TEST_DIR.match(d) for d in dirs) or bool(TEST_FILE.search(name))
 
 # Keys that are a contract's notes, not its answer.
 NOTES = {"about", "_why", "source", "why_this_file"}
@@ -49,7 +60,17 @@ FIELD = re.compile(r"[a-z][a-z0-9_]{2,}")
 MAPS = {"used", "words", "by_language", "per_action", "languages", "arguments"}
 
 # By design, an app never reads this field of this contract: (contract, field, app) -> why.
-NOT_READ: dict[tuple[str, str, str], str] = {}
+IPHONE = "iPhone, iPad, Mac 13+"
+NOT_READ: dict[tuple[str, str, str], str] = {
+    **{("kiff-usage-plans.json", f, IPHONE): "Google Play's billing, never sold through Apple"
+       for f in ("google_product", "google_replacement", "google_solo_product")},
+    **{("taf-item.json", f, IPHONE): "a tool's input schema: the model calls the tool, the app never does"
+       for f in ("create_item", "list_items", "update_item")},
+    ("purchase.json", "enums", IPHONE): "the contract's own schema key, not part of the answer",
+    ("purchase.json", "examples", IPHONE): "the contract's own schema key, not part of the answer",
+    ("purchase.json", "seller", IPHONE): "the payment token's scope, made after the decision and never sent to a phone",
+    ("purchase.json", "name_key", IPHONE): "tafs cloud's merchant matching: the phone draws the case's words, never this key",
+}
 
 # Gaps named when this check began and not closed yet (contract_readers_known.json): each is its app's maintainers' to read,
 # or to move to NOT_READ with why. Closing one removes its row; the check fails on a row that's no longer a gap.
@@ -127,12 +148,28 @@ def code_texts(repo: pathlib.Path, commit: str, paths: list[str]) -> list[str]:
     """The app's code files at commit, under paths, read in one pass."""
     ls = subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "--name-only", commit, "--", *paths],
                         capture_output=True, text=True, check=True).stdout.splitlines()
-    files = [p for p in ls if p.endswith(CODE) and not any(s in "/" + p for s in SKIP)]
+    files = [p for p in ls if p.endswith(CODE) and not any(s in "/" + p for s in SKIP) and not is_test(p)]
     if not files:
         return []
-    batch = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input="".join(f"{commit}:{p}\n" for p in files),
-                           capture_output=True, text=True, errors="replace", check=True).stdout
-    return [batch]
+    batch = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input="".join(f"{commit}:{p}\n" for p in files).encode(),
+                           capture_output=True, check=True).stdout
+    out, at = [], 0
+    for p in files:
+        header_end = batch.index(b"\n", at)
+        size = int(batch[at:header_end].split()[2])
+        text = batch[header_end + 1:header_end + 1 + size].decode(errors="replace")
+        at = header_end + 1 + size + 1
+        out.append(without_tests(p, text))
+    return out
+
+
+def without_tests(path: str, text: str) -> str:
+    """A Rust file's code before its test module (`#[cfg(test)]`, which Rust keeps at the end of a file)."""
+    if path.endswith(".rs"):
+        cut = re.search(r"^\s*#\[cfg\(test\)\]", text, re.M)
+        if cut:
+            return text[:cut.start()]
+    return text
 
 
 def main() -> int:

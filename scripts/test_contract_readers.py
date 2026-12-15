@@ -56,6 +56,33 @@ class GapsTest(unittest.TestCase):
         self.assertEqual(got, [("x.json", "relevant_now", "C", ["A"])])
 
 
+class TestsReadForNoOneTest(unittest.TestCase):
+    def test_test_folders_and_test_files_are_left_out(self):
+        for p in ["ios/TafsTests/CasesTests.swift", "android/app/src/test/kotlin/bot/X.kt",
+                  "android/app/src/androidTest/kotlin/bot/X.kt", "tests/Tafs.Core.Tests/Kiff/AsksTests.cs",
+                  "Tests/taf/mac/Thing.swift", "crates/tafs-core/tests/vectors.rs", "crates/tafs-core/src/asks/tests.rs",
+                  "chrome/test/linkhost.test.js", "chrome/e2e/flow.mjs", "android/app/src/main/kotlin/bot/CaseTest.kt"]:
+            self.assertTrue(cr.is_test(p), p)
+
+    def test_sources_are_kept(self):
+        for p in ["ios/Tafs/Services/TafsCloud+Cases.swift", "android/app/src/main/kotlin/bot/tafs/app/AppModel.kt",
+                  "src/Tafs.Core/Kiff/Asks.cs", "Sources/taf/Contest.swift", "crates/tafs-core/src/asks.rs",
+                  "chrome/src/linkhost.js", "crates/tafs-core/src/testing_words.rs"]:
+            self.assertFalse(cr.is_test(p), p)
+
+    def test_a_rust_files_test_module_is_cut(self):
+        text = "fn draw(c: &Case) { c.since_line }\n\n#[cfg(test)]\nmod tests {\n    fn t() { start_language_line }\n}\n"
+        kept = cr.without_tests("crates/tafs-core/src/cases.rs", text)
+        self.assertIn("since_line", kept)
+        self.assertNotIn("start_language_line", kept)
+        self.assertEqual(cr.without_tests("ios/Tafs/Cases.swift", text), text)
+
+    def test_a_field_only_a_test_names_makes_no_gap(self):
+        named = {"A": cr.words([cr.without_tests("a.rs", "fn a() {}\n#[cfg(test)]\nmod t { drawn_from_relay }")]),
+                 "B": cr.words(["let x = 1"])}
+        self.assertEqual(cr.gaps({"x.json": {"drawn_from_relay"}}, {"x.json": ["A", "B"]}, named), [])
+
+
 class KnownTest(unittest.TestCase):
     def test_every_known_row_names_a_contract_field_and_an_app(self):
         for c, f, a in cr.KNOWN:
