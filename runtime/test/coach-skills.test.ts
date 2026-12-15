@@ -1308,6 +1308,16 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body.indexOf("**Ways first:**")).toBeLessThan(body.indexOf("A browser's pay (browse_pay_…) declares no amount"));
   });
 
+  // Try 4 again (15 Dec, 18:36Z, on draft-the-card@90): Coach asked the pay's other questions in one message (the kinds
+  // of shop, a limit, the delivery address) and drafted the paying Card without asking the ways. The ways are asked in
+  // that same message, one consent up front, and the browser skill's own pay step names them beside the currency.
+  it("asks how the owner pays in the same message as the pay's other questions, never after a draft", () => {
+    const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(card).toContain("in the same message as the pay's other questions (its kinds of shop, limits, delivery address, currency)");
+    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(browser).toContain("ask the currency and how they pay (draft-the-card's ways), in one message,");
+  });
+
   // Try 4: the owner picked "Pay a checkout only", and Coach then asked for a connection adding "Fill in and click on a
   // page" to redraft the paying Card. Paying needs no browse_act: planque's pay step fills the card at browse_pay
   // (planque internal/browserworker/pay.go), browse_act refuses every card field, and browse_pay needs only
