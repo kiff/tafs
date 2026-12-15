@@ -326,6 +326,16 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(ToolKinds.rows(draft, picks: ["t": .read]).map(\.gate), [.asks, .closed])
         XCTAssertEqual(ToolKinds.rows(draft, picks: ["t": .read], preview: []).map(\.gate), [.asks, .closed])
 
+        // An access gate, what the other calls get and the safety limit come from the preview too, never the draft.
+        let plain = try cards(#"{"action":"v","tool_class":"irreversible","gate":"asks"}"#)
+        let opened = try cards(#"{"action":"v","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits","gate_limit":"guard"}"#)
+        let v = ToolKinds.rows(plain, preview: opened)
+        XCTAssertTrue(v[0].access, "the preview's access gate")
+        XCTAssertEqual(v[0].gateElse, .limits, "the preview's gate_else")
+        XCTAssertTrue(v[0].guardLimit, "the preview's gate_limit")
+        let drafted = ToolKinds.rows(plain)
+        XCTAssertFalse(drafted[0].access || drafted[0].guardLimit || drafted[0].gateElse != nil, "the draft alone has none of them")
+
         // A preview marks the pick `person_read` before anything is signed: the row isn't marked, and its why (with the
         // pick's Cancel beside it) still says why it asks, from the draft's gate.
         let unknown = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_unknown":true,"gate":"asks"}"#)

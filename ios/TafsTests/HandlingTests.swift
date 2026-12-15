@@ -37,6 +37,13 @@ final class HandlingTests: XCTestCase {
         XCTAssertEqual(rows[4].door, "Email")
     }
 
+    /// A served line keeps no control character (each becomes a space) and no tag character (U+E0000–E007F, dropped).
+    func testAServedLineTurnsControlsIntoSpacesAndDropsTags() throws {
+        let rows = try served(#"[{"item":"c6","kind":"case","state":"working","line":"Wor\u0007king\uDB40\uDC41 now","door":"Em\uDB40\uDC7Fail"}]"#).rows
+        XCTAssertEqual(rows.map(\.line), ["Wor king now"])
+        XCTAssertEqual(rows.first?.door, "Email")
+    }
+
     func testAListThatIsntOneIsNone() {
         XCTAssertThrowsError(try served(#""no""#))
         XCTAssertThrowsError(try served(#"{"item":"c1"}"#))
