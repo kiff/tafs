@@ -388,7 +388,7 @@ describe("Coach's core", () => {
     expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (€5 is 500), and deliver_to: where purchases are delivered, as the owner gave it {line1, postal_code, city, country (FR), name, line2, region only if given}; none given for goods: ask, and draft nothing until they answer, never one from elsewhere}.");
     // The ways are the person's, in their order: Coach offers the default ticked, asking is a fixed line, never a way,
     // and "Allow this way from now on…" is the Card's one changed line to sign (contracts/payment-ways.json).
-    expect(body).toContain("offer shop_system then card_on_page ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice. Draft nothing until they answer.");
+    expect(body).toContain("offer shop_system then card_on_page ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
     expect(body).toContain("Answered \"Allow this way from now on…\" in a run: draft the Card again with that way after its ways, the one changed line, for them to sign.");
     // KIFF refuses a checkout delivered anywhere but the Card's address: the notice's rule carries it, and a line writes it.
     expect(body).toContain("The pay's rule carries the same ways and deliver_to, and a Card line naming the pay writes it as given.");
@@ -419,7 +419,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("first draft every tool of it that changes data or moves money to ask the owner each time");
     expect(body).toContain("The owner may open any of its writes as any other app's; money still asks each call.");
-    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below);");
+    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below).");
     expect(body).not.toContain("Never ask how many a day for those writes");
   });
 
@@ -1308,9 +1308,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // of its own, before anything is drafted (draft-the-card@93).
   it("a paying Card is never drafted without its ways: Coach asks them first, shop_system then card_on_page ticked", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("**Ways first:** this skill alone asks a pay's questions. Before drafting a pay's Card, ask once how they pay, first, in the same message");
+    expect(body).toContain("**Ways first:** this skill alone asks a pay's questions, in one message, how they pay first: shop_system");
     expect(body).toContain("offer shop_system then card_on_page ticked");
-    expect(body).toContain("never a choice. Draft nothing until they answer.");
+    expect(body).toContain("never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
     expect(body).toContain("purchase {ways: the ones they picked, in their order, mode:");
     // A Card with no way is refused at its first purchase, so ticking none drafts no paying Card.
     expect(body).toContain("If they tick none, draft no paying Card: say a pay needs one way, and ask again.");
@@ -1323,7 +1323,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // that same message, one consent up front, and the browser skill's own pay step names them beside the currency.
   it("asks how the owner pays in the same message as the pay's other questions, never after a draft", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(card).toContain("in the same message as the pay's other questions (its kinds of shop, limits, delivery address, currency)");
+    expect(card).toContain("this skill alone asks a pay's questions, in one message, how they pay first:");
+    expect(card).toContain("then its kinds of shop, limits, delivery address, currency.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain("its questions are draft-the-card's (Ways first), never asked here;");
   });
@@ -1336,7 +1337,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(card).toContain("this skill alone asks a pay's questions. Before drafting a pay's Card, ask once how they pay, first,");
+    expect(card).toContain("this skill alone asks a pay's questions, in one message, how they pay first:");
+    // One wording, where the limits are first asked: @90's, @92's and @93's are replaced, not stacked.
+    expect(card.split("how they pay").length - 1).toBe(1);
     expect(setup).toContain("A pay's questions are draft-the-card's, never here.");
     expect(setup).not.toContain("what it may change or pay");
     expect(browser).not.toContain("ask the currency");
@@ -1378,7 +1381,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     const firstAsk = card.indexOf("Ask about each limit they didn't give");
     expect(firstAsk).toBeGreaterThan(-1);
-    expect(card.slice(firstAsk, firstAsk + 400)).toContain("for a pay, in that same message, how they pay (Ways first, below)");
+    // @94: the one Ways first step itself follows the limits' ask, replacing @93's pointer to a later step.
+    expect(card.slice(firstAsk, firstAsk + 200)).toContain("**Ways first:** this skill alone asks a pay's questions");
   });
 
   it("a taf that only pays at a checkout asks for no page filling", () => {
