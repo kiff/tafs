@@ -1325,6 +1325,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // page" to redraft the paying Card. Paying needs no browse_act: planque's pay step fills the card at browse_pay
   // (planque internal/browserworker/pay.go), browse_act refuses every card field, and browse_pay needs only
   // browse_checkout (a-browser-taf@32).
+  // The products search on the desk test account (15 Dec): "find products under 20 euros" read as neither comparing nor
+  // picking, so Coach asked for Open and Read only and the taf's Activity got no product with its price. A job that
+  // reports products with their prices asks for the product read, whatever verb the owner used.
+  it("asks for the product read whenever the job reports products with their prices, a search too", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("browse_product only in the hosted browser, whenever the job reports products with their prices (finds, lists, compares or picks them):");
+  });
+
   it("a taf that only pays at a checkout asks for no page filling", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(body).toContain("browse_act only when the job fills in or clicks, never to pay.");
