@@ -1228,7 +1228,9 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
 
 - **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
-  each with `open`: `{screen: "case", taf, case}` or `{screen: "activity", taf, run}`.
+  each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run}`,
+  Needs you at that run's card, where its answer is (Activity is a record with no buttons); for a run waiting on
+  someone else, `{screen: "activity", taf, run}`, its record.
 - **Groups:** on the first page only, `need_you` holds every item waiting on the person, whatever its date. Then
   `today`, `this_week` and `earlier`, newest first: today is the calendar day in the account's time zone (the day a
   Card's day is), and the week starts on the first weekday of the person's locale (CLDR; Monday when it can't say).

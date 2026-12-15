@@ -78,7 +78,12 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
 }
 
 /** Where a row of the full page opens: the case, or the taf's Activity at the run. */
-export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "activity"; taf: string; run: string };
+/**
+ * Where a row opens. A run waiting on the person opens Needs you at its card, where its answer is: Activity is a record
+ * with no buttons (the 14 Dec ruling). A run waiting on someone else has nothing for the person to do, so it opens its
+ * record in Activity.
+ */
+export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "needs_you"; taf: string; run: string } | { screen: "activity"; taf: string; run: string };
 
 /** A row of the full page: the chat's item, with closed cases too, and where tapping it goes. */
 export interface HandlingRow extends Omit<HandlingItem, "state"> {
@@ -146,7 +151,8 @@ export function handlingPage(input: {
     })),
     ...input.runs.filter((r) => r.status === "PAUSED" && !input.caseRuns.has(r.id)).map((r) => {
       const state = pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const;
-      return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated, open: { screen: "activity" as const, taf, run: r.id } };
+      const open: HandlingOpen = state === "waiting_on_you" ? { screen: "needs_you", taf, run: r.id } : { screen: "activity", taf, run: r.id };
+      return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated, open };
     }),
   ];
   // By code unit, as the cursor's filter below compares: ids are base64url and mix case, and a locale's order would
