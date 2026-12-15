@@ -337,8 +337,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
     per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
     unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
-    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
-    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's `scheduled_line` on a plan KIFF
+    marks `scheduled` where a tap wouldn't buy (the App Store already holds the move at the renewal, a downgrade chosen
+    in the period, so Choose would ask for the same change again; a mark with no visible line is any card, as Android's
+    `cardSlot`); KIFF's billed-elsewhere line in the buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
     offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again

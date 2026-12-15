@@ -7,6 +7,32 @@ import XCTest
 /// draw by: `PlanCards.slot`, `PlanCards.priced`, `PlanCards.builds` and `PlanCards.adds`.
 @MainActor
 final class PlanCardsVectorTests: XCTestCase {
+    /// A plan the App Store has scheduled for the renewal (a downgrade chosen in the period) draws KIFF's `scheduled_line` in
+    /// the button's place: Current stays Current, a mark with no visible line is any card, and a plan a tap would buy keeps
+    /// Choose (as Android's `cardSlot`; the vector's own cases are Google Play's).
+    func testAPlanTheStoreScheduledDrawsKIFFsLineInTheButtonsPlace() throws {
+        func offering(_ plus: String) throws -> Offering {
+            try KIFFClient.decoder.decode(Offering.self, from: Data("""
+            {"channel":"apple","billed_by":"apple","words":{"per_month":"a month"},
+             "items":[{"id":"solo_max","kind":"plan","name":"Solo Max","line":"5000 credits","credits":5000,"product":"max","current":true,"scheduled":true,"scheduled_line":"Not this one"},
+                      {"id":"solo_plus","kind":"plan","name":"Solo Plus","line":"1500 credits","credits":1500,\(plus)}]}
+            """.utf8))
+        }
+        let line = "You'll move to Solo Plus at your next renewal, on 9 January 2027."
+        let priced = StoreProduct(id: "plus", displayName: "Solo Plus", displayPrice: "€1", subscription: .init(period: "month"))
+        let marked = try offering(#""scheduled":true,"scheduled_line":"\#(line)""#)
+        XCTAssertEqual(PlanCards.slot(marked.plans[1], in: marked, priced: nil), .scheduled)
+        XCTAssertEqual(marked.plans[1].scheduledLine, line)
+        XCTAssertEqual(PlanCards.slot(marked.plans[0], in: marked, priced: nil), .current, "Current stays Current, whatever it's marked")
+        for plus in [#""scheduled":true"#, #""scheduled":true,"scheduled_line":"  ""#, #""scheduled":true,"scheduled_line":"\u200f\u200e""#,
+                     #""scheduled_line":"\#(line)""#] {
+            let card = try offering(plus)
+            XCTAssertEqual(PlanCards.slot(card.plans[1], in: card, priced: nil), .notAvailable, plus)
+        }
+        let buyable = try offering(#""scheduled":true,"scheduled_line":"\#(line)","buy":true,"product":"plus""#)
+        XCTAssertEqual(PlanCards.slot(buyable.plans[1], in: buyable, priced: priced), .choose, "a plan a tap would buy keeps Choose")
+    }
+
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     }
