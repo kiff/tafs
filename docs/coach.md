@@ -536,7 +536,11 @@ things (`runtime/src/cloud/approval.ts`):
   the person "It only reads" (KIFF shows `kind_floor: read` only there). Coach never signs that kind: only the person
   does, in the approval, and KIFF still decides each call as irreversible, run on its own only within that count.
   Its rule's line says so: "{tool}: KIFF doesn't know what it does, so it asks you each time. If you say it only
-  reads, it runs up to {n} times {window} without asking." The `confirm` that agrees to them
+  reads, it runs up to {n} times {window} without asking." From `draft-the-card@89`, a rule's line says only the limits
+  its figures hold: a limit the owner gave ("1 per order") goes in the rule's figures first (a total with `per`, the
+  tool's `resource_argument`), or the line says it's kept in the instructions. tafs cloud's figure checks
+  (`rules_figures`, `rules_unsaid`) then hold the Card to those figures; nothing reads the line's words for a limit
+  (Eval 49439512708: "one per order" agreed, no `per` in the figures, a Card of 10 a day signed). The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
