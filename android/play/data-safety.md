@@ -25,7 +25,27 @@ None declared: "doesn't share user data with other companies".
 | Messages | Emails | Not given in the 15 Dec read | Yes |
 | Messages | Other in-app messages | App functionality | No |
 
-Not declared: Audio, Location.
+Not declared in the console: Audio (to enter, below), Location.
+
+## To enter in the console
+
+The apps collect this, and the form doesn't declare it yet. Each row moves up to "Collected"
+once it's entered in the console and read back from the store listing.
+
+| Category | Types | Purpose | Optional |
+| --- | --- | --- | --- |
+| Audio | Voice or sound recordings | App functionality | Yes |
+
+- **Audio:** a call on the phone sends the microphone to tafs' voice relay over `wss://` while
+  the call is open (`android/voice`, `VoiceSession`), after the person allows the microphone.
+  Calls are a choice, so it's optional. Whether it can be marked "processed ephemerally" is
+  confirmed before it's entered.
+- Dictation on the phone, and the phone's transcription of a watch recording, use the phone's
+  on-device recognizer only (`DeviceSpeech`, `VoiceInbox`): no audio leaves the phone.
+- Dictation on the watch uses the watch's system speech recognizer
+  (`SpeechRecognizer.createSpeechRecognizer`, `android/wear`, `Listener`), the watch's own
+  service, not tafs'. Whether Play counts that as collected is confirmed before entering; if it
+  does, it's the same Audio row.
 
 ## Security practices
 
