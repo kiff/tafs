@@ -1947,8 +1947,8 @@
     <string name="may_do_category_change">שינוי של משהו</string>
     <string name="may_do_category_data_leaving">יציאת נתונים</string>
     <string name="may_do_category_money">כסף</string>
-    <string name="may_do_category_read">קריאה או ניווט</string>
-    <string name="may_do_category_search">חיפוש או סינון</string>
+    <string name="may_do_category_read">קריאה או ניווט, כולל דפי תוצאות</string>
+    <string name="may_do_category_search">חיפוש בתיבה של האתר, או סינון</string>
     <string name="may_do_category_send">שליחה או פרסום</string>
     <string name="may_do_category_sign_in">כניסה או זהות</string>
     <string name="may_do_goes_ahead">ממשיך בלי לשאול</string>

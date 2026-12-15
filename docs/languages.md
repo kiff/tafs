@@ -1133,7 +1133,8 @@ impersonal "יש ל…" or "אפשר ל…", a noun ("עד לאישור שלך")
 imperative ("אשר", "נסה שוב") and a second-person verb ("שתאשר") mark the reader as a man, so a line never uses them
 (see "A line never guesses the person's gender" above). The legal and consent lines read this way too, since the owner's yes of
 14 Dec: the sign-in line that agrees to the Terms ("הכניסה מהווה הסכמה ל…"), the age lines ("יש להיות בגיל…"), the Terms tick, still the
-person's own yes ("…מקובלים עליי"), and the Chrome page consent. taf, Card, Coach, KIFF and Setup stay in Latin
+person's own yes ("…מקובלים עליי"), and the Chrome page consent. kiff.dev's Hebrew legal pages (the Terms and Privacy) read the
+same way since 15 Dec (kiff/cloud#669, #675): the impersonal or "שלך", never the plural "אתם", "לכם" or "שלכם". taf, Card, Coach, KIFF and Setup stay in Latin
 letters, and a Hebrew prefix joins one with a hyphen ("ה-taf", "ל-Coach", "ב-KIFF"); a value is a name that takes no
 prefix, so a line that would need one words around it ("ההתקן הזה ({device})", "{name} שלו"). A door is "דלת", a call "קריאה", a
 request "בקשה", a held call "קריאה מוחזקת", a receipt "קבלה", a brief "סיכום". Figures are Western digits (0–9), as the

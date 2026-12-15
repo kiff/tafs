@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">कुछ बदलना</string>
     <string name="may_do_category_data_leaving">डेटा का बाहर जाना</string>
     <string name="may_do_category_money">पैसा</string>
-    <string name="may_do_category_read">पढ़ना या नेविगेट करना</string>
-    <string name="may_do_category_search">खोजना या फ़िल्टर करना</string>
+    <string name="may_do_category_read">पढ़ना या नेविगेट करना, नतीजों के पेज भी</string>
+    <string name="may_do_category_search">साइट के बॉक्स में खोजना, या फ़िल्टर करना</string>
     <string name="may_do_category_send">भेजना या प्रकाशित करना</string>
     <string name="may_do_category_sign_in">साइन इन या पहचान</string>
     <string name="may_do_goes_ahead">बिना पूछे आगे बढ़ता है</string>

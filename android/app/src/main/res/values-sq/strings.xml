@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Ndryshim i diçkaje</string>
     <string name="may_do_category_data_leaving">Të dhëna që dalin</string>
     <string name="may_do_category_money">Para</string>
-    <string name="may_do_category_read">Lexim ose lundrim</string>
-    <string name="may_do_category_search">Kërkim ose filtrim</string>
+    <string name="may_do_category_read">Lexim ose lundrim, përfshirë faqet e rezultateve</string>
+    <string name="may_do_category_search">Kërkim në kutinë e sajtit ose filtrim</string>
     <string name="may_do_category_send">Dërgim ose publikim</string>
     <string name="may_do_category_sign_in">Hyrje ose identitet</string>
     <string name="may_do_goes_ahead">Vazhdon pa pyetur</string>
