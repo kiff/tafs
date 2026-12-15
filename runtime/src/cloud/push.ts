@@ -515,6 +515,9 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     // A held call that can wait goes in the account's brief, not on the phones now (`TAFS_BRIEF_HELD_WAIT`). Its answer
     // (a background push) still goes, so a phone that showed it earlier drops it.
     if (outcome === HELD && deps.heldWaits && await deps.heldWaits(tenant, body.hold).catch(() => false)) return { waiting_for_brief: holdID };
+    // A held call already past its time can't be answered: no phone shows it, late or at once. kiff/agents still had it.
+    const until = typeof body.hold?.expires_at === "string" ? new Date(body.hold.expires_at) : undefined;
+    if (outcome === HELD && until && !Number.isNaN(until.getTime()) && until <= deps.now) return { ignored: `${outcome}: past its time` };
     build = (lang) => (outcome === HELD ? heldNotification(body, holdID, deps.now, lang) : answeredNotification(holdID));
     // The people KIFF names, when it names them: it decides who may answer, and
     // leaves out whoever asked. Otherwise, as before, the phones of people who may answer.
