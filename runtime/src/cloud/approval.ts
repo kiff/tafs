@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
+import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, ruleTool, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -95,7 +95,7 @@ export interface ApprovalGrant {
  * a read that didn't come back) wait for the owner's tap, as before.
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
-  "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
+  "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "rules_unbacked", "money_cards", "money_rules",
   "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
@@ -105,7 +105,7 @@ export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "rule
  */
 export const SHOW_NOW = "Nothing is waiting for the owner now: this approval is over, and there is no card for them to tap until you show one. Show the rules' confirm in this turn, before you end it, and never end a turn saying you're waiting for their approval with no card on screen.";
 
-const AGREE_FIRST_CODES: ReadonlySet<string> = new Set(["rules_unagreed", "rules_required", "rules_unsaid"]);
+const AGREE_FIRST_CODES: ReadonlySet<string> = new Set(["rules_unagreed", "rules_required", "rules_unsaid", "rules_unbacked"]);
 
 /**
  * What a refusal Coach redrafts on adds, so the redraft mends only what was named: the redraft under Eval 43690861487's
@@ -1278,6 +1278,17 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     if (unsaid.length > 0) {
       console.log(`approval rules: figures the notice's words don't say: ${unsaid.join("; ")}`);
       return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed doesn't say every limit its rules give, so the owner never read them: ${unsaid.join("; ")}. Show the rules again as a new notice with its confirm, one line per limit with its figure in digits as the Card holds it ("up to 10 a day", "1 per order, ever", "€5 each"), in the owner's language; once they tap agree, draft again with the same Cards, changing nothing in the draft.`, note: W.rulesUnsaid, code: "rules_unsaid" };
+    }
+    // A line saying one for each item whose tool's rules give no total for each item: the owner agreed to a limit no Card
+    // would hold (Eval 49439512708, billing: "one per order", and the Card held 10 a day). The rules come again first.
+    const unbacked = agreement.perItemUnbacked;
+    if (unbacked) {
+      const { title, resource } = ruleTool([grant, ...others], unbacked.tool);
+      console.log(`approval rules: a line says one for each item and "${unbacked.tool}"'s rules give no total for each item`);
+      const how = resource
+        ? `add it to "${unbacked.tool}"'s rules as {quantity: "count", window: "lifetime", per: "${resource}", limit: 1} beside its day's total, and draft the same on its Card`
+        : `"${unbacked.tool}" has no resource_argument to count each item by, so write that line as kept in its instructions (kept: "instructions"), saying KIFF can't count it`;
+      return { outcome: "answered", answer: `failed: the rules notice "${agreement.notice}" the owner agreed says "${unbacked.text}", one for each item, but its rules give "${unbacked.tool}" no total for each item, so no Card would hold it. Show the rules again as a new notice with its confirm: ${how}. Once they tap agree, draft again.`, note: W.rulesFigures(title), code: "rules_unbacked" };
     }
     return undefined;
   }

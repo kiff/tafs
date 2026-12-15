@@ -128,7 +128,7 @@ function cutAddress(a: CardAddress | undefined, line: string): string {
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -342,9 +342,9 @@ function limitsOf(given: unknown): AgreedLimit[] | undefined {
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
  */
 export function rulesAgreement(events: readonly Event[]): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff }>();
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff; perItemUnbacked?: PerItemUnbacked } | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -354,7 +354,7 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules) });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules), perItemUnbacked: perItemUnbackedOf(body, rules) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -365,12 +365,12 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff, perItemUnbacked: notice.perItemUnbacked };
   });
   if (!newest) return { state: "none" };
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}) };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}), ...(agreed.perItemUnbacked ? { perItemUnbacked: agreed.perItemUnbacked } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
@@ -1144,6 +1144,48 @@ const ONE_PER_WORDS: Record<string, { one: string[]; per: string[] }> = {
 const alt = (words: readonly string[]) => words.map((w) => w.replace(/ /g, "\\s+")).sort((a, b) => b.length - a.length).join("|");
 const ONE_PER = Object.values(ONE_PER_WORDS).map(({ one, per }) =>
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${alt(one)})(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})(?![\\p{L}\\p{N}])`, "u"));
+
+/** "1" with its language's per word at most three words after it ("1 per order", "1 pro Bestellung"), read as ONE_PER reads "one". */
+const ONE_PER_DIGIT = Object.values(ONE_PER_WORDS).map(({ per }) =>
+  new RegExp(`(?<![\\p{L}\\p{N}.,])1(?:\\s+[\\p{L}\\p{N}'’-]+){0,3}?\\s+(?:${alt(per)})(?![\\p{L}\\p{N}])`, "u"));
+
+/**
+ * A line of an agreed notice that says one for each item ("one invoice per order", "1 per order"), as rulesUnsaid reads
+ * such a line, while the rules of the tools it covers give no total for each item (`per`): so no Card would hold it, and
+ * the owner agreed to a limit nothing keeps (Eval 49439512708, billing: "10 draft invoices a day, one per order", and the
+ * Card held 10 a day). A line the notice keeps in the instructions or by the connection says so itself, and isn't read.
+ */
+export interface PerItemUnbacked { text: string; tool: string }
+
+function perItemUnbackedOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PerItemUnbacked | undefined {
+  const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
+  for (const line of lines) {
+    if (line.kept === "instructions" || line.kept === "connection") continue;
+    const text = typeof line.text === "string" ? line.text : "";
+    const folded = text.normalize("NFC").toLowerCase();
+    if (![...ONE_PER, ...ONE_PER_DIGIT].some((re) => re.test(folded))) continue;
+    const named = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "").map(fold) : [];
+    const covered = named.length ? rules.filter((r) => named.includes(fold(r.tool))) : rules;
+    if (covered.some((r) => (r.limits ?? []).some((l) => !!l.per))) continue;
+    const tool = covered.find((r) => (r.limits ?? []).length > 0)?.tool ?? covered[0]?.tool ?? rules[0]?.tool;
+    if (tool) return { text, tool };
+  }
+  return undefined;
+}
+
+/** The connection's tool for an agreed rule: its title, and the argument each item is counted by, when it has one. */
+export function ruleTool(grants: readonly ApprovalGrant[], tool: string): { title: string; resource?: string } {
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      if (ruleOf(t, suffix, [{ tool, over: "refuse" }])) {
+        const resource = (t as { resource_argument?: unknown }).resource_argument;
+        return { title: t.title || t.name || t.tool || tool, ...(typeof resource === "string" && resource ? { resource } : {}) };
+      }
+    }
+  }
+  return { title: tool };
+}
 
 /** Every number the text writes, read each way its separators allow. */
 function numbersIn(text: string): Set<number> {

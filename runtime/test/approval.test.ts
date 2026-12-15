@@ -4557,6 +4557,75 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const RUN2 = [WRITE, { tool: "list_orders", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }, { tool: "get_order", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }];
     const SAID = "Invoices makes up to 10 draft invoices a day. Reading orders is open (KIFF adds its own count).";
 
+    // Eval 49439512708 (billing): the notice said "10 draft invoices a day, one per order", the rules gave create_invoice
+    // only its 10 a day, and the Card held 10 a day: signed, and the owner agreed to a limit nothing keeps. A line saying
+    // one for each item, on a tool whose rules give no total for each item, is refused: the rules come again first.
+    describe("a line saying one for each item that the rules don't give (rules_unbacked)", () => {
+      const SAYS = "Up to 10 draft invoices a day, one per order, always as a draft; past that it is refused.";
+      const PER_ORDER = { tool: "create_invoice", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }, { quantity: "count", window: "lifetime", limit: 1, per: "order_id" }] };
+
+      it("is refused, and Coach hears the total to add by the tool's resource_argument", async () => {
+        const { s, rules, tap } = await setUp("refuse", TOOLS);
+        setCards(s);
+        rules("rules-1", RUN2, true, SAYS);
+        const r = await tap();
+        expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Create a draft invoice") });
+        expect(String(r.answer)).toMatch(/^failed: the rules notice "rules-1" the owner agreed says "Up to 10 draft invoices a day, one per order, always as a draft; past that it is refused\.", one for each item, but its rules give "create_invoice" no total for each item, so no Card would hold it\./);
+        expect(String(r.answer)).toContain(`{quantity: "count", window: "lifetime", per: "order_id", limit: 1}`);
+        expect(String(r.answer)).toContain(`${AGREE_FIRST} ${SHOW_NOW}`);
+        expect(s.checks).toEqual([]);
+      });
+
+      it("reads 1 in digits, and the line's own tools", async () => {
+        for (const lines of [undefined, [{ text: "Up to 10 draft invoices a day, 1 per order.", tools: ["create_invoice"] }]]) {
+          const { s, rules, tap } = await setUp("refuse", TOOLS);
+          setCards(s);
+          rules("rules-1", RUN2, true, "Up to 10 draft invoices a day, 1 per order.", lines);
+          expect(await tap(), JSON.stringify(lines)).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Create a draft invoice") });
+        }
+      });
+
+      it("isn't read on a line the notice keeps in the instructions, or with no word for one each", async () => {
+        const kept = await setUp("refuse", TOOLS);
+        setCards(kept.s);
+        kept.rules("rules-1", RUN2, true, "Up to 10 draft invoices a day.", [
+          { text: "Up to 10 draft invoices a day.", tools: ["create_invoice"] },
+          { text: "One per order: KIFF can't count it, so the taf keeps to it.", tools: ["create_invoice"], kept: "instructions" }]);
+        expect(await kept.tap()).toMatchObject({ outcome: "sign" });
+        // "A draft invoice for each one" names no limit of 1 per item, as rulesUnsaid reads it.
+        const plain = await setUp("refuse", TOOLS);
+        setCards(plain.s);
+        plain.rules("rules-1", RUN2, true, "Up to 10 draft invoices a day, a draft invoice for each one.");
+        expect(await plain.tap()).toMatchObject({ outcome: "sign" });
+      });
+
+      it("with the total for each item in the rules, the Card's own figures decide as before", async () => {
+        // The rules give 1 per order and the Card doesn't: rules_figures, as before this check.
+        const missing = await setUp("refuse", TOOLS);
+        setCards(missing.s);
+        missing.rules("rules-1", [PER_ORDER, RUN2[1], RUN2[2]], true, SAYS);
+        const r = await missing.tap();
+        expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Create a draft invoice") });
+        expect(String(r.answer)).toContain("1 as a total for each order_id, per lifetime on count");
+        // The rules and the Card both give it: signed.
+        const held = await setUp("refuse", TOOLS);
+        held.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+          { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "create_invoice_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10 }, { quantity: "count", window: "lifetime", limit: 1, per: "order_id" }] },
+          { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_orders_k3" }, { action: "get_order_k3" }], aggregates: [KIFFS] }] };
+        held.rules("rules-1", [PER_ORDER, RUN2[1], RUN2[2]], true, SAYS);
+        expect(await held.tap()).toMatchObject({ outcome: "sign" });
+      });
+
+      it("on a tool with no resource_argument, Coach hears to keep the line in the instructions", async () => {
+        const bare = TOOLS.map(({ resource_argument: _, ...t }) => t);
+        const { s, rules, tap } = await setUp("refuse", bare);
+        setCards(s);
+        rules("rules-1", RUN2, true, SAYS);
+        const r = await tap();
+        expect(String(r.answer)).toContain(`has no resource_argument to count each item by, so write that line as kept in its instructions (kept: "instructions")`);
+      });
+    });
+
     it("run 2's shape is signed with a notice that says KIFF's count once, or not at all", async () => {
       for (const text of [SAID, "Invoices makes up to 10 draft invoices a day."]) {
         const ok = await setUp("refuse", TOOLS);
