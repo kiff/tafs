@@ -20,6 +20,7 @@ import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletion
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
+import { stepPushLine } from "./step-push-words.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
@@ -16040,10 +16041,8 @@ export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string
         // Past a day, only the reminder is said: a step first seen late isn't announced twice.
         const key = `${tenant}#yourstep#${step.handoff}#${reminder ? "remind" : "start"}`;
         if (!(await store.once(key, new Date(now.getTime() + FAILING_KEPT_MS)))) continue;
-        await tellPhones(deps, tenant, (lang) => yourStepNotification(taf, step.handoff, (() => {
-          const w = wordsIn(lang);
-          return reminder ? w.your_step_reminder(step.what) : w.your_step_line(step.what);
-        })()));
+        // A fixed line: the step's own words are the taf's, so they never go through the push service (stepPushLine).
+        await tellPhones(deps, tenant, (lang) => yourStepNotification(taf, step.handoff, stepPushLine(lang, reminder)));
         told.push({ tenant, taf: taf.id, handoff: step.handoff, reminder });
       }
     }
