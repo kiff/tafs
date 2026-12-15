@@ -49,7 +49,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   instruction says so): it's stripped wherever and however it's written, the rest goes to the writer, and their message
   waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones). desk@ (Email me) gets
   one mail for the case once the reply went, "… is waiting for you": what waits for them on top, then what was sent. The
-  request reads "Replied at … · Waiting for you". A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
+  run's request reads "Replied at …" alone, with `waits: true`: what still waits is the case's and Needs you's, which
+  follow the owner's answer, so the run's record never reads "waiting" after the case closed. A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
   who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
   their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
   when all of these hold; anything else is a knock, held for the owner as above:
