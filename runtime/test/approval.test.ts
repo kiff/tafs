@@ -3828,6 +3828,16 @@ describe("the chat's read checks a Card signed with its tools or key too, before
   }
 });
 
+/** The owner ticks `ways` on a ways question: a questions card whose one question offers the four ways (buy-route.ts). */
+function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: { options?: string[]; by?: string } = {}): void {
+  const id = `ways-${ways.join("-")}`;
+  const options = (card.options ?? ["shop_system", "card_on_page", "chrome_ready", "shop_page"]).map((value) => ({ value, label: value }));
+  w.agents.show(w.stored, { type: "questions", id, questions: [{ id: "ways", text: "How do you pay?", multi: true, options }] });
+  const list = w.agents.events.get(w.stored.session)!;
+  list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered",
+    body: { id, type: "questions", answer: { ways: { values: ways } }, ...(card.by ? { answered_by: card.by } : {}) } });
+}
+
 describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge" },
@@ -3843,7 +3853,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const w = await world(s, { draft: "drf_1" });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day.
-    const rules = (id: string, list: unknown, agree = true, text = "Refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[]) => {
+    // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
+    // asked and ticked first, as Coach's skill has it; `asked` ticks others, and null asks nothing.
+    const rules = (id: string, list: unknown, agree = true, text = "Refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[], asked?: string[] | null) => {
+      const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
+      if (ways) waysTicked(w, ways);
       w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) });
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
@@ -3921,6 +3935,40 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(r).toMatchObject({ outcome: "answered" });
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
+    }
+  });
+
+  // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
+  // asking. A pay's ways are the ones the owner ticked on the ways question in this conversation, in that order: ways Coach
+  // wrote itself, another card's answer, an answer tafs cloud gave, or a ways question missing a way are never theirs.
+  it("a checkout pay's ways are the ones the owner ticked on the ways question, never Coach's own", async () => {
+    const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const payRule = (ways: string[]) => [{ tool: "browse_pay", over: "ask", ways }];
+    const text = "Every purchase asks you first.";
+    const card = (ways: string[]) => [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways } }],
+      aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+    const run = async (ways: string[], asked: (w: Awaited<ReturnType<typeof world>>) => void) => {
+      const t = await setUp("owner", payTools);
+      t.s.drafts.drf_1!.cards = card(ways);
+      asked(t.w);
+      t.rules("rules-1", payRule(ways), true, text, undefined, null);
+      return t;
+    };
+    const signed = await run(["shop_system", "card_on_page"], (w) => waysTicked(w, ["shop_system", "card_on_page"]));
+    expect(await signed.tap()).toMatchObject({ outcome: "sign" });
+    for (const [name, ways, asked] of [
+      ["never asked (Coach's own)", ["shop_page"], () => {}],
+      ["asked, and the owner ticked others", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
+      ["in another order", ["card_on_page", "shop_system"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
+      ["a question missing a way", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { options: ["shop_page", "chrome_ready"] })],
+      ["an answer tafs cloud gave", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { by: "tafs" })],
+    ] as const) {
+      const t = await run([...ways], asked as (w: Awaited<ReturnType<typeof world>>) => void);
+      const r = await t.tap();
+      expect(r, name).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer), name).toContain(`failed: "Pay a checkout" pays a checkout, and the ways on its rule aren't the ones the owner ticked on the ways question in this conversation, so no paying Card is drafted. Ask the owner how they pay`);
+      expect(t.s.checks, name).toEqual([]);
     }
   });
 
@@ -4571,6 +4619,27 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         setCards(ok.s);
         ok.rules("rules-1", RUN2, true, text);
         expect(await ok.tap(), text).toMatchObject({ outcome: "sign" });
+      }
+    });
+
+    // The 14 Dec ruling (a guard is never drawn as a count, only a limit the owner set), and the desk account's replay
+    // (15 Dec, draft-the-card@83): three rules read "KIFF adds a count of 10,000 a day". A notice that writes KIFF's own count
+    // as a figure, on a tool whose owner never set it, is refused before anything is signed, whatever skill wrote it.
+    it("a notice that writes KIFF's own count as a limit is refused: a guard is never drawn as a count", async () => {
+      const reads = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
+      for (const [name, rules, text, lines] of [
+        ["in the text", reads, "Invoices makes up to 10 draft invoices a day. Reading orders: KIFF adds a count of 10,000 a day.", undefined],
+        ["Coach's 10,000 on a read, said", RUN2, "Invoices makes up to 10 draft invoices a day. Reads orders: KIFF adds a count of 10000 a day.", undefined],
+        ["on a line", reads, "Invoices makes up to 10 draft invoices a day.", [{ text: "Invoices makes up to 10 draft invoices a day.", kept: "card" },
+          { text: "Reads orders: KIFF adds a count of 10 000 a day", kept: "kiff", tools: ["list_orders"] }]],
+      ] as const) {
+        const off = await setUp("refuse", TOOLS);
+        setCards(off.s);
+        off.rules("rules-1", rules, true, text, lines as unknown[] | undefined);
+        const r = await off.tap();
+        expect(r, name).toMatchObject({ outcome: "answered" });
+        expect(String(r.answer), name).toContain("failed: the rules notice the owner agreed writes KIFF's own count");
+        expect(off.s.checks, name).toEqual([]);
       }
     });
 
