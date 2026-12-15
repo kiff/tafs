@@ -1304,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Gli altri taf che usano %1$s mantengono il loro accesso. Se nessun altro taf usa lo stesso account, il login viene revocato presso %2$s; altrimenti, quando viene rimosso l\'ultimo."</string>
     <string name="connect_picked_change">Scegli a quali file accede</string>
     <string name="connect_picked_changing">Scelta dei file…</string>
+    <string name="connect_picked_in_browser">Scegli i file nel browser, poi fai clic su Fatto.</string>
     <string name="connect_picked_not_opened">La pagina per scegliere i file non si è aperta. Non è cambiato nulla.</string>
     <string name="connect_picked_nothing_picked">Nessun file scelto. Non è cambiato nulla.</string>
     <string name="connect_picked_reaches">Accede solo a: %1$s</string>

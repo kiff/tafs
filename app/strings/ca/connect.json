@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Els altres taf que fan servir {vendor} conserven l'accés. Si cap altre taf hi fa servir el mateix compte, l'inici de sessió es revoca a {vendor_2}; si no, quan s'elimini l'últim.",
   "connect.picked.change": "Tria a quins fitxers accedeix",
   "connect.picked.changing": "S'estan triant fitxers…",
+  "connect.picked.in_browser": "Tria els fitxers al navegador i després fes clic a Fet.",
   "connect.picked.not_opened": "La pàgina per triar fitxers no s'ha obert. No ha canviat res.",
   "connect.picked.nothing_picked": "No s'ha triat cap fitxer. No ha canviat res.",
   "connect.picked.reaches": "Només hi accedeix: {files}",

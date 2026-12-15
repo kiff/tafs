@@ -2504,6 +2504,8 @@ enum Words {
             static var change: String { Words.line("connect.picked.change") }
             /// Choosing files…
             static var changing: String { Words.line("connect.picked.changing") }
+            /// Pick the files in your browser, then click Done.
+            static var inBrowser: String { Words.line("connect.picked.in_browser") }
             /// The page to pick files didn't open. Nothing changed.
             static var notOpened: String { Words.line("connect.picked.not_opened") }
             /// No files were picked. Nothing changed.

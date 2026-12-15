@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " {vendor} istifadə edən digər taf-lar girişlərini saxlayır. Orada eyni hesabdan başqa taf istifadə etmirsə, {vendor_2} saytında giriş ləğv edilir; əks halda sonuncu silinəndə.",
   "connect.picked.change": "Çatacağı faylları seçin",
   "connect.picked.changing": "Fayllar seçilir…",
+  "connect.picked.in_browser": "Faylları brauzerinizdə seçin, sonra Hazırdır düyməsinə klikləyin.",
   "connect.picked.not_opened": "Fayl seçmə səhifəsi açılmadı. Heç nə dəyişmədi.",
   "connect.picked.nothing_picked": "Heç bir fayl seçilmədi. Heç nə dəyişmədi.",
   "connect.picked.reaches": "Yalnız bunlara çatır: {files}",
