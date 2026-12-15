@@ -74,6 +74,139 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
   return { handling: items.slice(0, HANDLING_MAX), more: Math.max(0, items.length - HANDLING_MAX) };
 }
 
+/** Where a row of the full page opens: the case, or the taf's Activity at the run. */
+export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "activity"; taf: string; run: string };
+
+/** A row of the full page: the chat's item, with closed cases too, and where tapping it goes. */
+export interface HandlingRow extends Omit<HandlingItem, "state"> {
+  state: HandlingItem["state"] | "handled" | "closed";
+  open: HandlingOpen;
+}
+
+export type HandlingGroupID = "need_you" | "today" | "this_week" | "earlier";
+export interface HandlingGroup { group: HandlingGroupID; title: string; items: HandlingRow[] }
+export interface HandlingPage { groups: HandlingGroup[]; next?: string }
+
+/** The most rows one page of the full page serves, and how many when the app names none. */
+export const HANDLING_PAGE_MAX = 50;
+export const HANDLING_PAGE_DEFAULT = 30;
+
+/** A cursor tafs cloud didn't make: the route answers 400. */
+export class HandlingCursorError extends Error {}
+
+/** The chat's line: every open item, and those that need the person. */
+export function handlingCountOf(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "status" | "updated" | "requirements">[], caseRuns: ReadonlySet<string>): { open: number; need_you: number } {
+  const items = openItems(cases, runs, caseRuns);
+  return { open: items.length, need_you: items.filter((i) => i.state === "waiting_on_you").length };
+}
+
+/** The open cases and the runs paused on the person or the other side, a run listed once (as its case when one stands for it). */
+function openItems(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "status" | "updated" | "requirements">[], caseRuns: ReadonlySet<string>) {
+  return [
+    ...cases.filter((c) => OPEN.has(c.status)).map((c) => ({ state: c.status as HandlingItem["state"] })),
+    ...runs.filter((r) => r.status === "PAUSED" && !caseRuns.has(r.id)).map((r) => ({ state: pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const })),
+  ];
+}
+
+/**
+ * The running list's full page (the owner's yes on work#1114): the items that need the person first, on the first page
+ * only, then every other, closed cases included, newest first, in tafs cloud's groups: today and this week in the
+ * account's time zone (the day a Card's day is), the week starting on the person's locale's first day (CLDR), and the
+ * rest earlier. The cursor is a keyset on (since, item), so a newer item never shifts a later page. The apps draw the
+ * titles and never count a week themselves. Each row opens its item.
+ */
+export function handlingPage(input: {
+  taf: string;
+  cases: readonly OpenCase[];
+  runs: readonly Pick<Run, "id" | "status" | "updated" | "requirements">[];
+  caseRuns: ReadonlySet<string>;
+  w: Words;
+  titles: Record<HandlingGroupID, string>;
+  now: Date;
+  zone: string;
+  lang: string;
+  cursor?: string;
+  limit?: number;
+}): HandlingPage {
+  const { taf, w } = input;
+  const lineOf: Record<HandlingRow["state"], string> = {
+    waiting_on_you: w.case_state_waiting_on_you,
+    working: w.case_state_working,
+    waiting_on_them: w.case_state_waiting_on_them,
+    handled: w.case_state_handled,
+    closed: w.case_state_closed,
+  };
+  const rows: HandlingRow[] = [
+    ...input.cases.map((c) => ({
+      item: c.id, kind: "case" as const, state: c.status, line: lineOf[c.status], since: c.at,
+      ...(c.channel ? { door: c.channel } : {}), open: { screen: "case" as const, taf, case: c.id },
+    })),
+    ...input.runs.filter((r) => r.status === "PAUSED" && !input.caseRuns.has(r.id)).map((r) => {
+      const state = pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const;
+      return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated, open: { screen: "activity" as const, taf, run: r.id } };
+    }),
+  ];
+  const newest = (a: HandlingRow, b: HandlingRow) => b.since.localeCompare(a.since) || b.item.localeCompare(a.item);
+  const after = input.cursor === undefined ? undefined : readCursor(input.cursor);
+  const limit = Math.min(HANDLING_PAGE_MAX, Math.max(1, Math.trunc(input.limit ?? HANDLING_PAGE_DEFAULT) || 1));
+  const rest = rows.filter((r) => r.state !== "waiting_on_you").sort(newest)
+    .filter((r) => !after || r.since < after.since || (r.since === after.since && r.item < after.item));
+  const shown = rest.slice(0, limit);
+  const groups: HandlingGroup[] = [];
+  if (!after) {
+    const needs = rows.filter((r) => r.state === "waiting_on_you").sort(newest);
+    if (needs.length) groups.push({ group: "need_you", title: input.titles.need_you, items: needs });
+  }
+  const dayOf = calendar(input.now, input.zone, input.lang);
+  for (const r of shown) {
+    const g = dayOf(r.since);
+    const last = groups.at(-1);
+    if (last?.group === g) last.items.push(r);
+    else groups.push({ group: g, title: input.titles[g], items: [r] });
+  }
+  const end = shown.at(-1);
+  return { groups, ...(end && rest.length > limit ? { next: makeCursor(end) } : {}) };
+}
+
+function makeCursor(r: HandlingRow): string {
+  return Buffer.from(JSON.stringify({ s: r.since, i: r.item })).toString("base64url");
+}
+
+function readCursor(c: string): { since: string; item: string } {
+  try {
+    const v = JSON.parse(Buffer.from(c, "base64url").toString("utf8")) as { s?: unknown; i?: unknown };
+    if (typeof v.s === "string" && typeof v.i === "string" && !Number.isNaN(Date.parse(v.s))) return { since: v.s, item: v.i };
+  } catch { /* below */ }
+  throw new HandlingCursorError("not a cursor of this list");
+}
+
+/** Which group a moment falls in: today, this week (before today) or earlier, in zone, the week starting on lang's first day. */
+function calendar(now: Date, zone: string, lang: string): (at: string) => "today" | "this_week" | "earlier" {
+  const day = (d: Date) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" })
+      .formatToParts(d).map((x) => [x.type, x.value]));
+    return { n: Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)) / 86_400_000, weekday: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday!) + 1 };
+  };
+  const today = day(now);
+  const first = firstDayOf(lang);
+  const weekStart = today.n - ((today.weekday - first + 7) % 7);
+  return (at) => {
+    const n = day(new Date(at)).n;
+    if (n >= today.n) return "today";
+    return n >= weekStart ? "this_week" : "earlier";
+  };
+}
+
+/** The first day of the week in lang's locale, 1 (Monday) to 7 (Sunday), from CLDR; Monday when the runtime can't say. */
+function firstDayOf(lang: string): number {
+  try {
+    const l = new Intl.Locale(lang) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+    const d = l.getWeekInfo?.().firstDay ?? l.weekInfo?.firstDay;
+    if (d && d >= 1 && d <= 7) return d;
+  } catch { /* below */ }
+  return 1;
+}
+
 /**
  * Who gets the list, from tafs cloud's settings: the switch (TAFS_CHAT_HANDLING, "on") and the accounts
  * (TAFS_CHAT_HANDLING_TENANTS, ";" between tenant ids), the same pattern as voice's TAFS_VOICE_TENANTS. With the switch
