@@ -42,6 +42,19 @@ describe("handlingOf (what I'm handling)", () => {
     expect(got.handling[0]!.item).toBe(`c${HANDLING_MAX + 2}`);
   });
 
+  it("counts every open item for the chat's line, never only the HANDLING_MAX it lists", () => {
+    const cases: OpenCase[] = [
+      ...Array.from({ length: HANDLING_MAX + 7 }, (_, i) => ({ id: `c${i}`, status: "working" as const, at: at(i % 60) })),
+      ...Array.from({ length: 4 }, (_, i) => ({ id: `n${i}`, status: "waiting_on_you" as const, at: at(i) })),
+      { id: "c-closed", status: "closed", at: at(59) },
+    ];
+    const runs = [run("r-paused", "PAUSED", 5), run("r-running", "RUNNING", 6)];
+    const listed = handlingOf(cases, runs, new Set(), w);
+    expect(listed.handling).toHaveLength(HANDLING_MAX);
+    expect(listed.more).toBe(HANDLING_MAX + 7 + 4 + 1 - HANDLING_MAX);
+    expect(handlingCountOf(cases, runs, new Set())).toEqual({ open: HANDLING_MAX + 7 + 4 + 1, need_you: 5 });
+  });
+
   it("carries a case's door as the case list names it, and never on a run or a case whose door has no name", () => {
     const got = handlingOf([
       { id: "c-mail", status: "working", at: at(3), channel: "email" },
