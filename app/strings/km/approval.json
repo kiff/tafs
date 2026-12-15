@@ -92,6 +92,7 @@
     "other": "PIN ខុស។ នៅសល់ការព្យាយាម {count} មុនពេលសោចាក់សោ។"
   },
   "approval.security_key.wrong_pin_no_count": "PIN ខុស។ សូមព្យាយាមម្តងទៀត។",
+  "approval.sent_to_device": "បានផ្ញើទៅ {device}។ សូមអនុម័តនៅទីនោះ។",
   "approval.set_a_screen_lock": "កំណត់ការចាក់សោអេក្រង់នៅលើទូរសព្ទនេះដើម្បីអនុម័ត",
   "approval.settings_face_id_passcode_touch": "ការកំណត់ → Face ID និងលេខសម្ងាត់ (Touch ID និងលេខសម្ងាត់ នៅលើឧបករណ៍ដែលមាន Touch ID)",
   "approval.settings_path.face_id": "ការកំណត់ → Face ID និងលេខសម្ងាត់",

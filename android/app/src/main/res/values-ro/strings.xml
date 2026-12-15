@@ -170,6 +170,7 @@
         <item quantity="other">PIN greșit. Au mai rămas %1$s de încercări până se blochează cheia.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN greșit. Încercați din nou.</string>
+    <string name="approval_sent_to_device">Trimis la %1$s. Aprobați acolo.</string>
     <string name="approval_set_a_screen_lock">Setați o blocare a ecranului pe acest telefon pentru a aproba</string>
     <string name="approval_settings_face_id_passcode_touch">Configurări → Face ID și cod de acces (Touch ID și cod de acces pe un dispozitiv cu Touch ID)</string>
     <string name="approval_settings_path_face_id">Configurări → Face ID și cod de acces</string>
@@ -684,6 +685,18 @@
     </plurals>
     <string name="chat_file_unreadable">Fișierul nu a putut fi citit.</string>
     <string name="chat_file_uploading">Se încarcă</string>
+    <string name="chat_handling_case_from">Prin %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Încă %1$s</item>
+        <item quantity="few">Încă %1$s</item>
+        <item quantity="other">Încă %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">O rulare programată</string>
+    <string name="chat_handling_run_scheduled">Program: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Așteaptă răspuns</string>
+    <string name="chat_handling_state_waiting_on_you">Vă așteaptă</string>
+    <string name="chat_handling_state_working">Lucrează la asta</string>
+    <string name="chat_handling_title">De ce mă ocup</string>
     <string name="chat_held">Așteaptă să termine, apoi pleacă drept următorul dvs. mesaj</string>
     <string name="chat_it_fallback">El</string>
     <string name="chat_it_lower">el</string>
@@ -839,6 +852,7 @@
     <string name="chrome_replace_title">Înlocuiește</string>
     <string name="chrome_replace_unpairs">%1$s este dezasociat de îndată ce acesta este asociat.</string>
     <string name="chrome_shot_failed">Imaginea nu a putut fi încărcată.</string>
+    <string name="chrome_shot_from_cloud">În browserul din cloud</string>
     <string name="chrome_shot_kept">Păstrată 30 de zile, apoi ștearsă.</string>
     <string name="chrome_shot_none">Pentru acest pas nu este păstrată nicio imagine.</string>
     <string name="chrome_shot_open">Vezi pagina de dinainte de acest pas</string>
@@ -2154,6 +2168,8 @@
     <string name="pair_refused_title">Telefonul nu a adăugat acest dispozitiv (%1$s)</string>
     <string name="pair_steps">Pe telefon, deschideți tafs, apoi %1$s, %2$s, %3$s. Scanați acest cod.</string>
     <string name="pair_title">Adăugați acest dispozitiv (%1$s) cu telefonul</string>
+    <string name="pair_via_phone_lead">Acest dispozitiv (%1$s) face tot restul. Când ceva are nevoie de acordul dumneavoastră, întreabă telefonul, iar dumneavoastră aprobați acolo cu amprenta sau fața.</string>
+    <string name="pair_via_phone_title">Aprobare pe telefon</string>
     <string name="pair_view_only_add">Adăugați acest dispozitiv (%1$s)</string>
     <string name="pair_view_only_lead">Acest dispozitiv (%1$s) afișează tafurile, Vă așteaptă și Jurnalul. Nu poate aproba până nu îl adăugați cu telefonul.</string>
     <string name="pair_view_only_title">Doar vizualizare</string>

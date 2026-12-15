@@ -61,6 +61,7 @@
   "chrome.replace_title": "Substitueix",
   "chrome.replace_unpairs": "{name} es desvincula tan bon punt aquest quedi vinculat.",
   "chrome.shot_failed": "No s'ha pogut carregar la imatge.",
+  "chrome.shot_from_cloud": "Al navegador al núvol",
   "chrome.shot_kept": "Es conserva 30 dies i després s'esborra.",
   "chrome.shot_none": "No hi ha cap imatge guardada d'aquest pas.",
   "chrome.shot_open": "Mostra la pàgina abans d'aquest pas",

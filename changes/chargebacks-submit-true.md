@@ -1,0 +1,1 @@
+- **The Chargebacks taf says a dispute's evidence was submitted only when it was** (tafs cloud). Evidence saved on a dispute without being sent to the bank, or a call waiting for your approval, is now said as that, never as submitted ([docs/tafs.md](../docs/tafs.md)).

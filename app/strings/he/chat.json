@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "לא ניתן היה לקרוא את הקובץ הזה.",
   "chat.file.uploading": "מעלה",
+  "chat.handling.case_from": "דרך {door}",
+  "chat.handling.more": {
+    "one": "עוד {count}",
+    "two": "עוד {count}",
+    "other": "עוד {count}"
+  },
+  "chat.handling.run": "ריצה מתוזמנת",
+  "chat.handling.run_scheduled": "תזמון: {job}",
+  "chat.handling.state_waiting_on_them": "ממתין לתשובה",
+  "chat.handling.state_waiting_on_you": "זקוק לך",
+  "chat.handling.state_working": "עובד על זה",
+  "chat.handling.title": "מה שבטיפולי",
   "chat.held": "ממתין עד שיסיים, ואז יישלח כהודעה הבאה שלך",
   "chat.it_fallback": "הוא",
   "chat.it_lower": "הוא",

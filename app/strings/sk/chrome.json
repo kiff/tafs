@@ -61,6 +61,7 @@
   "chrome.replace_title": "Nahrádza",
   "chrome.replace_unpairs": "{name} sa odpáruje, keď sa spáruje tento.",
   "chrome.shot_failed": "Obrázok sa nepodarilo načítať.",
+  "chrome.shot_from_cloud": "V cloudovom prehliadači",
   "chrome.shot_kept": "Uchovaný 30 dní, potom odstránený.",
   "chrome.shot_none": "K tomuto kroku nie je uložený žiadny obrázok.",
   "chrome.shot_open": "Zobraziť stránku pred týmto krokom",

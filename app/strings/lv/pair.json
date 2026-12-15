@@ -18,6 +18,8 @@
   "pair.refused_title": "Tavs tālrunis nepievienoja šo ierīci ({device})",
   "pair.steps": "Savā tālrunī atver tafs, tad {account}, {devices}, {pair}. Skenē šo kodu.",
   "pair.title": "Pievieno šo ierīci ({device}) ar savu tālruni",
+  "pair.via_phone.lead": "Šis {device} dara visu pārējo. Kad kaut kam vajadzīga tava piekrišana, tas jautā tavam tālrunim, un tu tur apstiprini ar pirksta nospiedumu vai seju.",
+  "pair.via_phone.title": "Apstiprināšana tālrunī",
   "pair.view_only.add": "Pievienot šo ierīci ({device})",
   "pair.view_only.lead": "Šis {device} rāda tavus taf, sadaļu “Gaida tevi” un Žurnālu. Tas nevar apstiprināt, kamēr tu to nepievieno ar savu tālruni.",
   "pair.view_only.title": "Tikai skatīšanās",

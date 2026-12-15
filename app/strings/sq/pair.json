@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefoni juaj nuk e shtoi këtë pajisje ({device})",
   "pair.steps": "Në telefonin tuaj, hapni tafs, pastaj {account}, {devices}, {pair}. Skanoni këtë kod.",
   "pair.title": "Shtoni këtë pajisje ({device}) me telefonin tuaj",
+  "pair.via_phone.lead": "Kjo pajisje ({device}) bën gjithçka tjetër. Kur diçka ka nevojë për miratimin tuaj, ajo pyet telefonin tuaj, dhe ju miratoni atje me gjurmën e gishtit ose fytyrën.",
+  "pair.via_phone.title": "Miratimi në telefonin tuaj",
   "pair.view_only.add": "Shtoni këtë pajisje ({device})",
   "pair.view_only.lead": "Kjo pajisje ({device}) shfaq tafs-et tuaj, Ju pret dhe Regjistrin. Nuk mund të miratojë derisa ta shtoni me telefonin tuaj.",
   "pair.view_only.title": "Vetëm shikim",

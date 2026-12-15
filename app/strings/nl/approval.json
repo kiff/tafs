@@ -94,6 +94,7 @@
     "other": "Verkeerde pincode. Nog {count} pogingen voordat de sleutel vergrendelt."
   },
   "approval.security_key.wrong_pin_no_count": "Verkeerde pincode. Probeer het opnieuw.",
+  "approval.sent_to_device": "Verstuurd naar {device}. Keur het daar goed.",
   "approval.set_a_screen_lock": "Stel een schermvergrendeling in op deze telefoon om goed te keuren",
   "approval.settings_face_id_passcode_touch": "Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)",
   "approval.settings_path.face_id": "Instellingen → Face ID en toegangscode",

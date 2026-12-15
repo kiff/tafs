@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "Tu datoteku nije bilo moguće pročitati.",
   "chat.file.uploading": "Učitavanje",
+  "chat.handling.case_from": "Izvor: {door}",
+  "chat.handling.more": {
+    "one": "Još: {count}",
+    "few": "Još: {count}",
+    "other": "Još: {count}"
+  },
+  "chat.handling.run": "Zakazano izvršavanje",
+  "chat.handling.run_scheduled": "Raspored: {job}",
+  "chat.handling.state_waiting_on_them": "Čeka odgovor",
+  "chat.handling.state_waiting_on_you": "Čeka vas",
+  "chat.handling.state_working": "Radi na tome",
+  "chat.handling.title": "Čime se bavim",
   "chat.held": "Čeka dok ne završi, zatim ide kao vaša sledeća poruka",
   "chat.it_fallback": "On",
   "chat.it_lower": "on",

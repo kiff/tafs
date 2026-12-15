@@ -164,6 +164,7 @@
         <item quantity="other">PINが違います。キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PINが違います。もう一度お試しください。</string>
+    <string name="approval_sent_to_device">%1$s に送信しました。そちらで承認してください。</string>
     <string name="approval_set_a_screen_lock">承認するには、このスマートフォンに画面ロックを設定してください</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face IDとパスコード（Touch ID搭載デバイスではTouch IDとパスコード）</string>
     <string name="approval_settings_path_face_id">設定 → Face IDとパスコード</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">そのファイルを読み込めませんでした。</string>
     <string name="chat_file_uploading">アップロード中</string>
+    <string name="chat_handling_case_from">%1$sから</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">ほか %1$s 件</item>
+    </plurals>
+    <string name="chat_handling_run">予定された実行</string>
+    <string name="chat_handling_run_scheduled">スケジュール: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">返信待ち</string>
+    <string name="chat_handling_state_waiting_on_you">要確認</string>
+    <string name="chat_handling_state_working">作業中</string>
+    <string name="chat_handling_title">対応中の件</string>
     <string name="chat_held">完了を待って、次のメッセージとして送信します</string>
     <string name="chat_it_fallback">このtaf</string>
     <string name="chat_it_lower">このtaf</string>
@@ -773,6 +784,7 @@
     <string name="chrome_replace_title">置き換え先</string>
     <string name="chrome_replace_unpairs">このChromeがペアリングされると、%1$sのペアリングは解除されます。</string>
     <string name="chrome_shot_failed">画像を読み込めませんでした。</string>
+    <string name="chrome_shot_from_cloud">クラウドブラウザで</string>
     <string name="chrome_shot_kept">30日間保存され、その後削除されます。</string>
     <string name="chrome_shot_none">このステップの画像は保存されていません。</string>
     <string name="chrome_shot_open">このステップの前のページを見る</string>
@@ -2012,6 +2024,8 @@
     <string name="pair_refused_title">スマートフォンでこの%1$sが追加されませんでした</string>
     <string name="pair_steps">スマートフォンでtafsを開き、%1$s、%2$s、%3$sの順に進んで、このコードをスキャンしてください。</string>
     <string name="pair_title">スマートフォンでこの%1$sを追加</string>
+    <string name="pair_via_phone_lead">この%1$sはそれ以外のすべてを行います。あなたの承認が必要なときはスマートフォンに確認が届き、そこで指紋か顔で承認します。</string>
+    <string name="pair_via_phone_title">スマートフォンで承認</string>
     <string name="pair_view_only_add">この%1$sを追加</string>
     <string name="pair_view_only_lead">この%1$sには、tafs、要確認、記録が表示されます。スマートフォンで追加するまで承認はできません。</string>
     <string name="pair_view_only_title">表示のみ</string>

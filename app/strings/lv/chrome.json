@@ -61,6 +61,7 @@
   "chrome.replace_title": "Aizstāj",
   "chrome.replace_unpairs": "{name} tiek atvienots, kad šis ir savienots pārī.",
   "chrome.shot_failed": "Attēlu neizdevās ielādēt.",
+  "chrome.shot_from_cloud": "Mākoņpārlūkā",
   "chrome.shot_kept": "Glabā 30 dienas, pēc tam izdzēš.",
   "chrome.shot_none": "Šim solim attēls netiek glabāts.",
   "chrome.shot_open": "Skatīt lapu pirms šī soļa",

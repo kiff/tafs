@@ -94,6 +94,7 @@
     "other": "ভুল PIN। কী লক হওয়ার আগে আর {count}টি চেষ্টা বাকি।"
   },
   "approval.security_key.wrong_pin_no_count": "ভুল PIN। আবার চেষ্টা করুন।",
+  "approval.sent_to_device": "{device}-এ পাঠানো হয়েছে। সেখানে অনুমোদন করুন।",
   "approval.set_a_screen_lock": "অনুমোদন করতে এই ফোনে একটি স্ক্রিন লক সেট করুন",
   "approval.settings_face_id_passcode_touch": "সেটিংস → Face ID ও পাসকোড (Touch ID আছে এমন ডিভাইসে Touch ID ও পাসকোড)",
   "approval.settings_path.face_id": "সেটিংস → Face ID ও পাসকোড",

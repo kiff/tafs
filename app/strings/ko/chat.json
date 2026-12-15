@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "그 파일을 읽지 못했습니다.",
   "chat.file.uploading": "업로드하는 중",
+  "chat.handling.case_from": "{door}에서",
+  "chat.handling.more": {
+    "other": "{count}건 더"
+  },
+  "chat.handling.run": "예약 실행",
+  "chat.handling.run_scheduled": "예약: {job}",
+  "chat.handling.state_waiting_on_them": "답장 대기 중",
+  "chat.handling.state_waiting_on_you": "확인 필요",
+  "chat.handling.state_working": "작업 중",
+  "chat.handling.title": "처리 중인 일",
   "chat.held": "작업이 끝날 때까지 기다렸다가 다음 메시지로 보냅니다",
   "chat.it_fallback": "이 taf",
   "chat.it_lower": "이 taf",

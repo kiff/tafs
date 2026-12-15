@@ -61,6 +61,7 @@
   "chrome.replace_title": "Nahrazuje",
   "chrome.replace_unpairs": "{name} se odpáruje, jakmile se spáruje tento.",
   "chrome.shot_failed": "Obrázek se nepodařilo načíst.",
+  "chrome.shot_from_cloud": "V cloudovém prohlížeči",
   "chrome.shot_kept": "Uchováno 30 dní, poté smazáno.",
   "chrome.shot_none": "K tomuto kroku není uložen žádný obrázek.",
   "chrome.shot_open": "Zobrazit stránku před tímto krokem",

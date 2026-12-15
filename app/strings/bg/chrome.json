@@ -61,6 +61,7 @@
   "chrome.replace_title": "Замества",
   "chrome.replace_unpairs": "{name} се разкача, щом този бъде свързан.",
   "chrome.shot_failed": "Картината не можа да се зареди.",
+  "chrome.shot_from_cloud": "В облачния браузър",
   "chrome.shot_kept": "Пази се 30 дни, после се изтрива.",
   "chrome.shot_none": "За тази стъпка не е запазена картина.",
   "chrome.shot_open": "Виж страницата преди тази стъпка",

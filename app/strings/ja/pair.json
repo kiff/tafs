@@ -18,6 +18,8 @@
   "pair.refused_title": "スマートフォンでこの{device}が追加されませんでした",
   "pair.steps": "スマートフォンでtafsを開き、{account}、{devices}、{pair}の順に進んで、このコードをスキャンしてください。",
   "pair.title": "スマートフォンでこの{device}を追加",
+  "pair.via_phone.lead": "この{device}はそれ以外のすべてを行います。あなたの承認が必要なときはスマートフォンに確認が届き、そこで指紋か顔で承認します。",
+  "pair.via_phone.title": "スマートフォンで承認",
   "pair.view_only.add": "この{device}を追加",
   "pair.view_only.lead": "この{device}には、tafs、要確認、記録が表示されます。スマートフォンで追加するまで承認はできません。",
   "pair.view_only.title": "表示のみ",

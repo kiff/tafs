@@ -96,6 +96,7 @@
     "other": "Pogrešan PIN. Preostalo je {count} pokušaja prije zaključavanja ključa."
   },
   "approval.security_key.wrong_pin_no_count": "Pogrešan PIN. Pokušajte ponovno.",
+  "approval.sent_to_device": "Poslano na uređaj {device}. Odobrite tamo.",
   "approval.set_a_screen_lock": "Postavite zaključavanje zaslona na ovom telefonu da biste odobravali",
   "approval.settings_face_id_passcode_touch": "Postavke → Face ID i šifra (Touch ID i šifra na uređaju s Touch ID-jem)",
   "approval.settings_path.face_id": "Postavke → Face ID i šifra",

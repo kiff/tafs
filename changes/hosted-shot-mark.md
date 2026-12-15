@@ -1,0 +1,1 @@
+- **iPhone, iPad and Android:** a step picture in a taf's Activity that the cloud browser took now says "In the cloud browser" under its row and in its sheet; a picture from your own Chrome has no line ([docs/ios-app.md](../docs/ios-app.md), "Chrome step pictures"; [docs/android-app.md](../docs/android-app.md)).

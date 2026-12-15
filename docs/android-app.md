@@ -2660,6 +2660,11 @@ The bytes are shown only when they're the kind planque says (a Chrome's WebP; fr
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.
 
+**Which browser took it.** planque's list marks a picture the cloud browser took with `hosted: true` (absent on a paired
+Chrome's). `ChromeShotRef.hosted` reads only `true` as the cloud browser's, and a mark that doesn't read never drops the
+picture. The receipt's row and `ChromeShotSheet` then say "In the cloud browser" (`chrome.shot_from_cloud`, `shotMark`);
+a paired Chrome's picture has no line. Test: `ChromeScreenshotTest.theCloudBrowsersPicturesAreMarkedAndAChromesAreNot`.
+
 A Record line's receipt (`ReceiptSheet`) opens it: the receipt asks planque for the pictures kept for the line's operation,
 KIFF's `proposal_id` (`GET /v1/accounts/{tenant}/chromes/screenshots?op=…`, device-signed with the query covered;
 `AppModel.chromeShots`), which answers step ids and times, oldest first, at most 20, without bytes. One **See the page before

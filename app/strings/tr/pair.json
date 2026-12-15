@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefonunuz bu {device} cihazını eklemedi",
   "pair.steps": "Telefonunuzda tafs'ı açın, sonra {account}, {devices}, {pair}. Bu kodu tarayın.",
   "pair.title": "Bu {device} cihazını telefonunuzla ekleyin",
+  "pair.via_phone.lead": "Bu {device} geri kalan her şeyi yapar. Bir şeyin onayınıza ihtiyacı olduğunda telefonunuza sorar, siz de orada parmak iziniz veya yüzünüzle onaylarsınız.",
+  "pair.via_phone.title": "Telefonunuzdan onaylanır",
   "pair.view_only.add": "Bu {device} cihazını ekle",
   "pair.view_only.lead": "Bu {device}, tafs'larınızı, Sizi bekliyor'u ve Kayıt'ı gösterir. Telefonunuzla eklemediğiniz sürece onaylayamaz.",
   "pair.view_only.title": "Salt görüntüleme",

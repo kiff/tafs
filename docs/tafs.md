@@ -34,6 +34,10 @@ and default schedule:
 | Deploys | Ships approved changes and rolls back failed ones within the Card | every 15 minutes |
 | Chargebacks | Answers disputes with evidence, or accepts small ones, within the Card | every 4 hours |
 
+Chargebacks sends a dispute's evidence to the bank with Stripe's `submit: true`. A call without it only saves the
+evidence on the dispute, and the taf's report says a dispute's evidence was submitted only where its call carried
+`submit: true` and came back done. Evidence saved, held for the owner or refused is said as that.
+
 A job gives the taf its instructions, what each scheduled run is asked to do (its
 kickoff) and, for a starter job, its default schedule. What the owner says about the work
 when it is made goes into the taf's instructions too, as their notes (at most 2,000

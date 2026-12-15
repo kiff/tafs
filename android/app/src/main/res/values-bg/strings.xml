@@ -167,6 +167,7 @@
         <item quantity="other">Грешен ПИН код. Остават %1$s опита, преди ключът да се заключи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Грешен ПИН код. Опитайте отново.</string>
+    <string name="approval_sent_to_device">Изпратено до %1$s. Одобрете го там.</string>
     <string name="approval_set_a_screen_lock">Задайте заключване на екрана на този телефон, за да одобрявате</string>
     <string name="approval_settings_face_id_passcode_touch">Настройки → Face ID и код (Touch ID и код на устройство с Touch ID)</string>
     <string name="approval_settings_path_face_id">Настройки → Face ID и код</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Този файл не можа да бъде прочетен.</string>
     <string name="chat_file_uploading">Качване</string>
+    <string name="chat_handling_case_from">Чрез %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Още %1$s</item>
+        <item quantity="other">Още %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Планирано изпълнение</string>
+    <string name="chat_handling_run_scheduled">График: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Чака отговор</string>
+    <string name="chat_handling_state_waiting_on_you">Чака ви</string>
+    <string name="chat_handling_state_working">Работи по това</string>
+    <string name="chat_handling_title">С какво се занимавам</string>
     <string name="chat_held">Изчаква да приключи, след това заминава като следващото ви съобщение</string>
     <string name="chat_it_fallback">Той</string>
     <string name="chat_it_lower">той</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Замества</string>
     <string name="chrome_replace_unpairs">%1$s се разкача, щом този бъде свързан.</string>
     <string name="chrome_shot_failed">Картината не можа да се зареди.</string>
+    <string name="chrome_shot_from_cloud">В облачния браузър</string>
     <string name="chrome_shot_kept">Пази се 30 дни, после се изтрива.</string>
     <string name="chrome_shot_none">За тази стъпка не е запазена картина.</string>
     <string name="chrome_shot_open">Виж страницата преди тази стъпка</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Телефонът ви не добави този %1$s</string>
     <string name="pair_steps">На телефона си отворете tafs, после %1$s, %2$s, %3$s. Сканирайте този код.</string>
     <string name="pair_title">Добавяне на този %1$s с телефона ви</string>
+    <string name="pair_via_phone_lead">Този %1$s прави всичко останало. Когато нещо се нуждае от вашето одобрение, той пита телефона ви и вие одобрявате там с пръстов отпечатък или лице.</string>
+    <string name="pair_via_phone_title">Одобрява се от телефона ви</string>
     <string name="pair_view_only_add">Добавяне на този %1$s</string>
     <string name="pair_view_only_lead">Този %1$s показва вашите tafs, „Чака ви“ и Дневника. Не може да одобрява, докато не го добавите с телефона си.</string>
     <string name="pair_view_only_title">Само за преглед</string>
