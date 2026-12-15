@@ -3938,6 +3938,32 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
+  // in the reader's language where tafs has them, so a label can't describe another way than the one its tick signs. A
+  // language with no words for the ways yet keeps the card as Coach showed it.
+  it("draws the ways question's options in tafs cloud's words for their values, never Coach's", async () => {
+    const t = await setUp("owner");
+    t.w.agents.show(t.w.stored, { type: "questions", id: "pay", questions: [
+      { id: "ways", text: "How do you pay?", multi: true, options: [
+        { value: "shop_page", label: "A card made for this order" }, { value: "chrome_ready", label: "Paid for you" },
+        { value: "shop_system", label: "x" }, { value: "card_on_page", label: "y" }] },
+      { id: "kinds", text: "Which shops?", options: [{ value: "stationery", label: "Stationery" }] }] });
+    const read = async (lang: string) => {
+      const r = await t.w.call("GET", CHAT, undefined, { "accept-language": lang });
+      const card = (r.body.components as Array<{ component: { id?: string; questions?: Array<{ id: string; options: Array<{ value: string; label: string }> }> } }>)
+        .find((c) => c.component.id === "pay")!.component;
+      return Object.fromEntries(card.questions!.flatMap((q) => q.options.map((o) => [`${q.id}.${o.value}`, o.label])));
+    };
+    expect(await read("en")).toEqual({
+      "ways.shop_page": "The shop's own page, where you pay yourself",
+      "ways.chrome_ready": "Your Chrome, where you pay yourself",
+      "ways.shop_system": "A card made just for this order, through the shop's own system",
+      "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
+      // Another question on the same card is Coach's, as shown.
+      "kinds.stationery": "Stationery" });
+    expect((await read("de"))["ways.shop_page"]).toBe("A card made for this order");
+  });
+
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
   // asking. A pay's ways are the ones the owner ticked on the ways question in this conversation, in that order: ways Coach
   // wrote itself, another card's answer, an answer tafs cloud gave, or a ways question missing a way are never theirs.
