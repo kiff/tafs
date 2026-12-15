@@ -1,0 +1,1 @@
+- **Coach asks how a browser taf pays.** When a taf in the hosted browser pays at checkouts, Coach asks how the owner wants each purchase paid in the same message as the shops, the limits and the delivery address, and drafts nothing until they answer.

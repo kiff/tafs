@@ -199,7 +199,9 @@ describe("Coach's skills, as files", () => {
       // draft-the-card: 4320 from @91, for a changed Card keeping every opening it has, a money lookup's money too (the
       // Refunds desk's version 4 took the lookups' money off, 15 Dec). 4305 from @90, for the line that drafts no paying Card when no way is ticked (KIFF refuses a
       // Card with no way at its first purchase); the ways' own words were cut to make room for most of it.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4350, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
+      // a-browser-taf at 3,360 (@35), 15 Dec: the ways a pay is made are written out where Coach asks how they pay, since
+      // draft-the-card isn't loaded yet at that turn (try 4 after the Upgrade, the desk test account): 80 tokens more.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4350, "name-the-tools": 2160, "a-browser-taf": 3360, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -1321,7 +1323,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(card).toContain("in the same message as the pay's other questions (its kinds of shop, limits, delivery address, currency)");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("ask the currency and how they pay (draft-the-card's ways), in one message,");
+    expect(browser).toContain("ask the currency and how they pay in the same message as the pay's other questions (its kinds of shop, limits, delivery address):");
   });
 
   // Try 4: the owner picked "Pay a checkout only", and Coach then asked for a connection adding "Fill in and click on a
