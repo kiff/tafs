@@ -305,4 +305,46 @@ final class ToolKindsTests: XCTestCase {
             XCTAssertEqual(ToolKinds.unknownWhy(row, app: "Stripe"), Words.MayDo.Kind.unknownWhyGateMissing, row.action)
         }
     }
+
+    /// With the picks' preview read, a row's gate is the preview's grant for its action; the kind, floor, offer and KIFF's
+    /// said-reads mark stay the draft's (the Mac's rule, tafs-macos's ToolKinds.rows).
+    func testWithThePicksPreviewARowsGateIsThePreviewsAndItsMarkStaysTheDrafts() throws {
+        let draft = try cards(#"{"action":"t","title":"Refund","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","gate":"asks"},{"action":"u","tool_class":"money","gate":"closed"}"#)
+        let preview = try cards(#"{"action":"t","tool_class":"write","kind_floor":"write","kind":"read","gate":"unknown","gate_when":"later","gate_from":"person_read"}"#)
+        let r = ToolKinds.rows(draft, picks: ["t": .read], preview: preview)
+        XCTAssertEqual(r.map(\.action), ["t", "u"])
+        XCTAssertEqual(r[0].gate, .unknown)
+        XCTAssertTrue(r[0].gateNotKnown, "the preview's unknown gate reads not known, never the draft's asks")
+        XCTAssertEqual(r[0].gateWhen, "later")
+        XCTAssertEqual(r[0].toolClass, .irreversible)
+        XCTAssertEqual(r[0].choices.first, .read)
+        XCTAssertEqual(r[0].drafted, .irreversible)
+        XCTAssertTrue(r[0].picked && r[0].kind == .read, "the pick stays the person's")
+        XCTAssertEqual(r[0].title, "Refund")
+        // An action the preview doesn't carry keeps the draft's gate; with no preview, every gate is the draft's.
+        XCTAssertEqual(r[1].gate, .closed)
+        XCTAssertEqual(ToolKinds.rows(draft, picks: ["t": .read]).map(\.gate), [.asks, .closed])
+        XCTAssertEqual(ToolKinds.rows(draft, picks: ["t": .read], preview: []).map(\.gate), [.asks, .closed])
+
+        // A preview marks the pick `person_read` before anything is signed: the row isn't marked, and its why (with the
+        // pick's Cancel beside it) still says why it asks, from the draft's gate.
+        let unknown = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_unknown":true,"gate":"asks"}"#)
+        let said = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","kind_from":"person","gate":"limits","gate_from":"person_read"}"#)
+        let picked = ToolKinds.rows(unknown, picks: ["t": .read], preview: said)
+        XCTAssertEqual(picked[0].gate, .limits)
+        XCTAssertFalse(picked[0].markedRead, "the mark is the draft's: nothing is signed yet")
+        XCTAssertTrue(picked[0].saidReads, "the pick is a said read")
+        XCTAssertEqual(picked[0].draftGate, .asks)
+        XCTAssertEqual(ToolKinds.unknownWhy(picked[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
+
+        // A pick that isn't a read keeps the preview's why: picked as a change, the preview closes it.
+        let closed = try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"irreversible","kind_from":"person","gate":"closed"}"#)
+        let pw = ToolKinds.rows(unknown, picks: ["t": .irreversible], preview: closed)
+        XCTAssertEqual(pw[0].gate, .closed)
+        XCTAssertFalse(pw[0].saidReads, "a change is no said read")
+        XCTAssertEqual(ToolKinds.unknownWhy(pw[0], app: "Stripe"), Words.MayDo.Kind.unknownWhyClosedWrite)
+
+        // Signed as a read (the draft itself says person_read): the mark shows, from the draft.
+        XCTAssertTrue(ToolKinds.rows(said)[0].markedRead, "a draft's own mark still shows")
+    }
 }
