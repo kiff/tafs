@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
+import { isAccountItem } from "../src/cloud/account.js";
 import { describe, expect, it } from "vitest";
-import { CHAT_LINES_DONE_KEPT_MS, CHAT_LINES_MAX, chatLinesAccess, type KeptLine, lineID, linesFor, linesOf, seenFrom, servedLines } from "../src/cloud/chatlines.js";
+import { CHAT_LINES_DONE_KEPT_MS, CHAT_LINES_MAX, chatLinesAccess, chatLinesKey, type KeptLine, keepLines, lineID, linesFor, linesOf, readLines, seenFrom, servedLines } from "../src/cloud/chatlines.js";
+import { memoryCoach } from "./fakes.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 const TAF = "agt_refunds";
@@ -126,6 +128,36 @@ describe("the state lines, from a read that partly failed", () => {
     const runs = [{ id: "r1", status: "PAUSED" as const, updated: at(7) }];
     expect(seenFrom({ caseRuns: new Set(["r1"]), runs })).toEqual({ caseRuns: new Set(["r1"]), runs });
     expect(linesOf(TAF, [], seenFrom({ caseRuns: new Set(), runs }), NOW).lines).toHaveLength(1);
+  });
+});
+
+describe("the state lines, as kept", () => {
+  it("keeps them under the account's prefix, so deleting the account erases them", () => {
+    expect(isAccountItem(chatLinesKey("t_acme", TAF), "t_acme")).toBe(true);
+    expect(isAccountItem(chatLinesKey("t_acme", TAF), "t_other")).toBe(false);
+  });
+
+  it("serves no kept line whose state, kind or fields aren't ones tafs cloud writes", async () => {
+    const store = memoryCoach(() => NOW);
+    const good: KeptLine = { id: lineID(TAF, "c1"), kind: "needs_you", item: "c1", item_kind: "case", state: "waiting_on_you", at: at(7) };
+    const bad = [
+      { ...good, id: "ln_x1", item: "c2", state: "SECRET state from somewhere" },
+      { ...good, id: "ln_x2", item: "c3", kind: "send" },
+      { ...good, id: "ln_x3", item: "c4", item_kind: "email" },
+      { ...good, id: "ln_x4", item: "c5", at: "not a time" },
+      { ...good, id: 7, item: "c6" },
+    ];
+    await store.put(chatLinesKey("t_acme", TAF), { version: 3, lines: [good, ...bad] }, new Date(NOW.getTime() + 86_400_000));
+    expect(await readLines(store, "t_acme", TAF)).toEqual({ version: 3, lines: [good] });
+  });
+
+  it("writes back in one conditional write on the version read, and leaves what's kept alone when nothing changed", async () => {
+    const store = memoryCoach(() => NOW);
+    const seen = { cases: [{ id: "c1", status: "waiting_on_you" as const, at: at(7) }], caseRuns: none };
+    await keepLines(store, "t_acme", TAF, seen, NOW);
+    expect((await readLines(store, "t_acme", TAF)).version).toBe(1);
+    await keepLines(store, "t_acme", TAF, seen, NOW);
+    expect((await readLines(store, "t_acme", TAF)).version).toBe(1);
   });
 });
 
