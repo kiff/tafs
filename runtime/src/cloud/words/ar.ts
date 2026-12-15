@@ -200,6 +200,9 @@ export const ar: Partial<Words> = {
   act_sending: "أُرسل؛ بانتظار رد التطبيق",
   act_unknown: "لم يُسجَّل رد التطبيق؛ تحقّق من سجلاته",
   act_today: "اليوم",
+  handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `أتولّى: ${open} · ${(formNeedYou === "one" ? `واحد بانتظارك` : formNeedYou === "two" ? `اثنان بانتظارك` : `${needYou} بانتظارك`)}` : `أتولّى: ${open}`),
+  handling_group_this_week: "هذا الأسبوع",
+  handling_group_earlier: "سابقًا",
   act_end: "لا شيء أقدم في هذا العرض",
   trial_title: (n) => `تجربة الإصدار ${n}`,
   trial_cardless: (n: number, days: number) => [
