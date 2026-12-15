@@ -14,6 +14,10 @@ struct CaseRowCard: View {
                 if let subject = row.subject, !subject.isEmpty {
                     Text(subject).scaledFont(13).foregroundColor(Theme.soft).lineLimit(1)
                 }
+                // How long it has waited, in tafs cloud's words ("Since 24 Oct"), as every app draws it.
+                if let since = row.sinceLine {
+                    Text(since).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim).lineLimit(1)
+                }
             }
         }
         .buttonStyle(.drivablePlain)
@@ -44,11 +48,15 @@ struct CaseThreadView: View {
             if let subject = view.subject, !subject.isEmpty {
                 Text(subject).scaledFont(14).foregroundColor(Theme.soft)
             }
+            if let since = view.sinceLine {
+                Text(since).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim).accessibilityIdentifier("case-since")
+            }
             ForEach(Array(view.messages.enumerated()), id: \.offset) { _, m in CaseMessageCard(message: m) }
             // The taf's own one-line reason: its words, under its label, plain; never the app's voice, never deciding a button.
             if let reason = view.proposal?.reason, reason.shown {
                 Panel {
-                    Text(reason.label).scaledFont(12, weight: .semibold).foregroundColor(Theme.soft)
+                    // tafs cloud's heading, its short form on a phone ("Note from Refunds · not sent"); else the label.
+                    Text(reason.heading).scaledFont(12, weight: .semibold).foregroundColor(Theme.soft)
                     Text(reason.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityIdentifier("case-reason")
@@ -66,6 +74,10 @@ struct CaseThreadView: View {
             }
             if let draft = view.proposal?.draft {
                 Panel(stroke: Theme.amber.opacity(0.45)) {
+                    // Where it would go, in tafs cloud's short words ("Not sent yet").
+                    if let heading = draft.heading {
+                        Text(heading).scaledFont(12, weight: .semibold).foregroundColor(Theme.amberText).accessibilityIdentifier("case-draft-line")
+                    }
                     if !draft.subject.isEmpty {
                         Text(draft.subject).scaledFont(13, weight: .medium).foregroundColor(Theme.soft)
                     }
@@ -155,6 +167,10 @@ struct CaseMessageCard: View {
         Panel {
             Text(message.name.flatMap { $0.isEmpty ? nil : $0 } ?? message.from)
                 .scaledFont(13, weight: .semibold).foregroundColor(Theme.ink).lineLimit(1)
+            // A reply sent: whose it was, in tafs cloud's words ("Sent by Refunds", "Sent by a person").
+            if message.dir == "out", let by = TafsCloud.DoorCase.served(message.byLine) {
+                Text(by).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim).accessibilityIdentifier("case-sent-by")
+            }
             if let text = message.text, !text.isEmpty {
                 Text(text).scaledFont(14).foregroundColor(Theme.ink).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             }
