@@ -13,6 +13,7 @@ import { firstRunSteps, chosenWords } from "../src/firstrun.js";
 import { kiffErrorWords } from "../src/kiff.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 import { openServed, askServed, sayServed } from "../src/served.js";
+import { steerRun, afterSteer } from "../src/steer.js";
 
 // The words' language: the catalog served, which is English for a language the extension doesn't ship (direction.js).
 const WORDS = wordsLanguage(chrome.i18n.getMessage);
@@ -883,6 +884,10 @@ $("coachSendAlone").onclick = () => sendCoach(true);
 let tafs = [];
 let tafId = null;
 let tafWorking = false;
+// The run at work in the shown taf's chat, as its last read named it: a message typed meanwhile is written to it (steer.js).
+let tafRun = null;
+// The taf's question waiting in its chat, as its last read had it: a message typed meanwhile is its answer, never a write.
+let tafQuestion = null;
 let tafSentAt = 0;
 let tafIdle = 0;
 let tafTimer = null;
@@ -972,6 +977,10 @@ async function readTaf() {
     $("tafPhone").hidden = !r.thread.waitsOnPhone;
     // A failed turn ends the turn: no working line under it, whatever the chat still says.
     tafWorking = !!r.thread.working && !turnFailed(r.thread);
+    tafRun = tafWorking ? r.thread.run || null : null;
+    tafQuestion = question;
+    // What the person wrote to the run at work: each line it hasn't read yet, then what tafs cloud holds until it's done.
+    drawSteering(list, r.thread.steering);
     if (tafPending && tafPending.taf === id && !stillPending(tafPending, r.thread.messages)) {
       if (lapsed(tafPending, r.thread.messages)) tafLapsed = id;
       tafPending = null;
@@ -1115,6 +1124,9 @@ async function sendTaf(to, words, files) {
   showPending($("tafThread"), said);
   $("tafThread").append(workingLine(t("working", tafName())));
   toEnd();
+  // While the taf works, words alone go to its run at work, read at its next step, as the phones write them.
+  const run = steerRun({ working: tafWorking, run: tafRun, files, question: tafQuestion });
+  if (run && (await steerTaf(to, run, words))) return;
   const r = await send({ type: "taf_send", taf: to, words, attachments: files, clientID: crypto.randomUUID(), tabId: activeTab, windowId: panelWindow }).catch(() => ({ error: "failed" }));
   if (r.error) {
     tafPending = null;
@@ -1136,6 +1148,51 @@ async function sendTaf(to, words, files) {
   // Sent: those words are gone from the taf they went to, and from nowhere else (the chat may have switched meanwhile).
   if (tafId !== to) drafts.delete(to);
   readTaf();
+}
+
+/**
+ * Writes [words] to taf [to]'s run at work ([run]), once (steer.js). True when that settled the message: written, held, or
+ * refused with the words back in the box. False when an older tafs cloud took nothing, so it goes as a new message instead.
+ */
+async function steerTaf(to, run, words) {
+  const r = await send({ type: "taf_steer", taf: to, run, words, clientID: crypto.randomUUID() }).catch(() => ({ error: "failed" }));
+  const next = afterSteer(r);
+  if (next === "send") return false;
+  // No message id comes back for a write: the thread's `steering` shows it from the next read, so the pending copy goes now.
+  tafPending = null;
+  if (next !== "done" && tafId === to) {
+    for (const el of $("tafThread").querySelectorAll(".pending, .working")) el.remove();
+    if (!$("tafWords").value) $("tafWords").value = words;
+    // A full hold says so in tafs cloud's own words, shown as they are; anything else is the panel's own line.
+    $("tafNote").textContent = next === "full" && r.words ? r.words : t("taf_error", tafName());
+  } else if (next !== "done" && !drafts.get(to)) drafts.set(to, words);
+  if (next === "done") tafSentAt = Date.now();
+  readTaf();
+  return true;
+}
+
+/**
+ * What the person wrote to the run at work, under the chat (docs/chat.md, "Writing while the taf works"): each message it
+ * hasn't read yet, as theirs, with "‹taf› reads this at its next step", then what tafs cloud holds for the chat until the taf
+ * is done, dimmed, with "Waits until it's done, then goes as your next message".
+ */
+function drawSteering(list, steering) {
+  if (!steering) return;
+  for (const words of steering.untaken || []) list.append(steeredLine(words, t("steer_reads_next", tafName()), "steered"));
+  if (steering.held) list.append(steeredLine(steering.held, t("steer_held"), "held"));
+}
+
+function steeredLine(words, line, kind) {
+  const li = document.createElement("li");
+  li.className = "owner " + kind;
+  const box = document.createElement("div");
+  box.className = "words";
+  drawn(box, words);
+  const note = document.createElement("div");
+  note.className = "steer-note";
+  note.textContent = line;
+  li.append(box, note);
+  return li;
 }
 
 $("coachBack").onclick = () => showCoach(false);

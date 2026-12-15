@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tavi taf un lapa, kurā esi" },
   "settings_title": { "message": "Iestatījumi" },
   "setup_taf": { "message": "Iestatīt jaunu taf šai vietnei" },
+  "steer_held": { "message": "Gaida, līdz darbs ir pabeigts, tad tiek nosūtīts kā tava nākamā ziņa" },
+  "steer_reads_next": { "message": "$TAF$ to izlasīs nākamajā solī", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Atgriezās" },
   "step_act_check": { "message": "Atzīmēta rūtiņa" },
   "step_act_click": { "message": "Noklikšķināts" },
