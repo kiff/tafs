@@ -452,6 +452,8 @@ fun RootView(model: AppModel) {
         },
         bot.tafs.app.views.LocalYourStepActions provides remember(model) { bot.tafs.app.views.YourStepActions(answer = model::answerYourStep) },
         bot.tafs.app.views.LocalDataExportWhy provides model.dataExportWhy.collectAsState().value,
+        bot.tafs.app.views.LocalHandling provides bot.tafs.app.views.HandlingDraw(model.handling.collectAsState().value, model::openCase),
+        bot.tafs.app.views.LocalRunEnded provides model.runEnded.collectAsState().value,
         bot.tafs.app.views.LocalKindPicking provides bot.tafs.app.model.KindPicking(model.kindPicks.collectAsState().value, model.kindPreviews.collectAsState().value, model::pickKind, model.reaskCards.collectAsState().value, model::loadReask),
         bot.tafs.app.views.LocalAllowHold provides (if (state.mode == Mode.kiff && state.canManageCards) model::openAllow else null),
         bot.tafs.app.views.LocalFillRefusal provides model::fillRefusal,

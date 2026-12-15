@@ -612,7 +612,9 @@ iOS drops its own queue the same way, with the same words.
   all go through. A run with an answer says it in the answer, and a run whose calls all went through
   has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
   Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
-  the run's message; an older app ignores the field.
+  the run's message; an older app ignores the field. Android keeps each chat's `ended` as its latest thread
+  read served it and draws it as the chat's last line, only while no `failed`, no ended line of the run it
+  followed live, and nothing at work says otherwise; a read that serves none clears it.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its
   message again. If a call that acts went through before it stopped, the line names each
   one by its tool, what it acted on, and how much moved: "Refunds stopped part-way, after
@@ -1211,6 +1213,13 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **How the apps draw it (Mac and Android; the iPhone follows):** a block above the thread, drawn only when a list is
+  served, so with the switch off there's none. Each row shows its `line` as served, then a case's door ("From email", only
+  once `door` is served) or "A scheduled run", and when it last moved; `more` shows as "N more". A case's row opens the case;
+  a run's opens nothing. A row with no id, no line or an unknown kind is left out, and the rest still draw. Direction marks
+  are dropped from what's shown, and a line of only marks is none. The block is capped in height and scrolls on its own, so
+  the thread stays in view. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it,
+  and drops all of them on an account change.
 
 ## State lines
 

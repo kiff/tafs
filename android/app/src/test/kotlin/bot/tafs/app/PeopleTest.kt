@@ -185,4 +185,24 @@ class PeopleTest {
       lines,
     )
   }
+
+  // The owner's test (15 Dec): People & groups opened as a thin strip, "1 person" and "No groups yet", with no row for the
+  // person. The account's people are listed when no group holds everyone, so nobody shows twice.
+  @Test fun theAccountsPeopleAreListedWhenNoGroupHoldsEveryone() {
+    val me = Person("u_me", role = "admin", status = "active", email = "desk@example.com", you = true)
+    val ana = Person("u_ana", role = "member", status = "active", email = "ana@example.com")
+    val none = bot.tafs.app.app.AppState(people = listOf(me, ana))
+    assertEquals(listOf(me, ana), bot.tafs.app.views.peopleListed(none))
+    val other = none.copy(groups = listOf(Group("g_sup", "support", members = listOf(GroupMember("u_ana", "member")))))
+    assertEquals("a group that isn't everyone lists them still", listOf(me, ana), bot.tafs.app.views.peopleListed(other))
+    val everyone = none.copy(groups = listOf(Group("g_all", "Everyone", everyone = true, members = listOf(GroupMember("u_me", "manager"), GroupMember("u_ana", "member")))))
+    assertTrue("KIFF's default group already lists everyone", bot.tafs.app.views.peopleListed(everyone).isEmpty())
+  }
+
+  @Test fun peopleAndGroupsOpensFullHeightAndDrawsTheListedPeople() {
+    val src = java.io.File("src/main/kotlin/bot/tafs/app/views/PeopleViews.kt").readText()
+    val sheet = src.substringAfter("fun PeopleGroupsSheet(").substringBefore("\n/** Whether this person may add someone")
+    assertTrue("opens at full height, never a strip", sheet.contains("Column(Modifier.fillMaxSize().navigationBarsPadding())"))
+    assertTrue("draws the account's people", sheet.contains("peopleListed(state)"))
+  }
 }

@@ -1,0 +1,5 @@
+Nieuw:
+• Mensen en groepen opent schermvullend en toont de mensen van het account, ook voordat er een groep is.
+• Als een run van een taf zonder een woord eindigt terwijl iets niet is verstuurd of de uitkomst niet bekend is, zegt de chat nu hoe die is geëindigd.
+• Een afbeelding van een stap die in de cloudbrowser is gemaakt, zegt dat.
+• Nadat je de tools van Coach hebt goedgekeurd, of hebt gekozen wat een tool mag doen, lezen Coach en de goedkeuring ze opnieuw bij KIFF.

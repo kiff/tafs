@@ -13,12 +13,13 @@ extension TafsCloud {
         var url: URL? = nil
 
         /// Read leniently: an unknown status is none, and ready counts only with an https link (else it reads failed,
-        /// so the person can start again rather than wait on a link that won't come).
+        /// so the person can start again rather than wait on a link that won't come). A size that's a boolean or below
+        /// zero is left out, as Android's: the line then reads "Ready" with no size.
         static func read(_ data: Data) -> DataExport {
             guard let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return DataExport(status: .none) }
             let status = (o["status"] as? String).flatMap(Status.init(rawValue:)) ?? .none
             let at = o["at"] as? String
-            let size = (o["size"] as? NSNumber).flatMap { CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0.intValue }
+            let size = (o["size"] as? NSNumber).flatMap { CFGetTypeID($0) == CFBooleanGetTypeID() ? nil : $0.intValue }.flatMap { $0 >= 0 ? $0 : nil }
             guard status == .ready else { return DataExport(status: status, at: at) }
             // https to a host, and no user or password in the link: tafs cloud refuses one too; nothing here sends one on.
             guard let s = o["url"] as? String, let url = URL(string: s), url.scheme == "https", url.host != nil,
@@ -26,6 +27,14 @@ extension TafsCloud {
                 return DataExport(status: .failed, at: at)
             }
             return DataExport(status: .ready, at: at, size: size, url: url)
+        }
+
+        /// The ready line: "Ready · {size}" with the size as the phone draws it, or, with no usable size, the same line
+        /// with the size left out and its separator trimmed, so it reads "Ready" as on Android, the Mac, Linux and Windows,
+        /// never a dangling "·".
+        static func readyLine(size: String) -> String {
+            guard !size.isEmpty else { return Words.Export.downloadReady(size: "").trimmingCharacters(in: CharacterSet(charactersIn: " \u{00A0}\u{00B7}")) }
+            return Words.Export.downloadReady(size: size)
         }
     }
 
