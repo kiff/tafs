@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { chatHandlingAccess, HANDLING_MAX, handlingFor, handlingOf, type OpenCase } from "../src/cloud/handling.js";
+import { chatHandlingAccess, HANDLING_MAX, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage, type OpenCase } from "../src/cloud/handling.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 import type { RunStatus } from "../src/cloud/agents.js";
 
@@ -108,3 +108,82 @@ describe("a paused run in the running list", () => {
 });
 
 
+
+describe("handlingPage (the running list's full page)", () => {
+  const titles = { need_you: "Needs you", today: "Today", this_week: "This week", earlier: "Earlier" };
+  // Thursday 17 Dec 2026, 11:00 in Paris.
+  const now = new Date("2026-12-17T10:00:00Z");
+  const page = (input: Partial<Parameters<typeof handlingPage>[0]>) =>
+    handlingPage({ taf: "taf_1", cases: [], runs: [], caseRuns: new Set(), w, titles, now, zone: "Europe/Paris", lang: "fr", ...input });
+
+  it("groups Needs you first, then Today, This week and Earlier, each newest first, by the account's day and the locale's week", () => {
+    const cases: OpenCase[] = [
+      { id: "c-old-needs", status: "waiting_on_you", at: "2026-11-30T09:00:00Z" },
+      { id: "c-today-late", status: "working", at: "2026-12-17T09:00:00Z" },
+      // 00:30 on the 17th in Paris: today, though it's the 16th in UTC.
+      { id: "c-today-early", status: "handled", at: "2026-12-16T23:30:00Z" },
+      // 23:30 on the 16th in Paris: this week.
+      { id: "c-wed", status: "waiting_on_them", at: "2026-12-16T22:30:00Z" },
+      // Sunday the 13th: this week where it starts on Sunday (en), earlier where it starts on Monday (fr).
+      { id: "c-sun", status: "closed", at: "2026-12-13T11:00:00Z" },
+      { id: "c-nov", status: "handled", at: "2026-11-02T09:00:00Z" },
+    ];
+    const fr = page({ cases, lang: "fr" });
+    expect(fr.groups.map((g) => [g.group, g.title, g.items.map((i) => i.item)])).toEqual([
+      ["need_you", "Needs you", ["c-old-needs"]],
+      ["today", "Today", ["c-today-late", "c-today-early"]],
+      ["this_week", "This week", ["c-wed"]],
+      ["earlier", "Earlier", ["c-sun", "c-nov"]],
+    ]);
+    expect(fr.next).toBeUndefined();
+    const en = page({ cases, lang: "en" });
+    expect(en.groups.find((g) => g.group === "this_week")!.items.map((i) => i.item)).toEqual(["c-wed", "c-sun"]);
+  });
+
+  it("lists closed cases with their own lines, and every row opens its item: a case, or the taf's Activity at a run", () => {
+    const got = page({
+      cases: [{ id: "c1", status: "handled", at: "2026-12-17T08:00:00Z", channel: "email" }, { id: "c2", status: "closed", at: "2026-12-17T07:00:00Z" }],
+      runs: [run("r1", "PAUSED", 1), run("r-run", "RUNNING", 2), run("r-case", "PAUSED", 3)],
+      caseRuns: new Set(["r-case"]),
+    });
+    const items = got.groups.flatMap((g) => g.items);
+    expect(items.map((i) => [i.item, i.state, i.line])).toEqual([
+      ["r1", "waiting_on_you", "Needs you"],
+      ["c1", "handled", "Handled"],
+      ["c2", "closed", "Closed"],
+    ]);
+    expect(items[1]).toMatchObject({ kind: "case", door: "email", open: { screen: "case", taf: "taf_1", case: "c1" } });
+    expect(items[0]).toMatchObject({ kind: "run", open: { screen: "activity", taf: "taf_1", run: "r1" } });
+    expect(items[0]).not.toHaveProperty("door");
+  });
+
+  it("pages the rest with a cursor that a newer item never shifts, Needs you on the first page only", () => {
+    const cases: OpenCase[] = [
+      { id: "n1", status: "waiting_on_you", at: "2026-12-17T09:30:00Z" },
+      ...[1, 2, 3, 4, 5].map((i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-1${i}T09:00:00Z` })),
+    ];
+    const first = page({ cases, limit: 2 });
+    expect(first.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["need_you", ["n1"]], ["this_week", ["c5", "c4"]]]);
+    expect(first.next).toEqual(expect.any(String));
+    // A new item since the first page: the next page goes on where it was.
+    const more = [...cases, { id: "c-new", status: "working" as const, at: "2026-12-17T09:59:00Z" }];
+    const second = page({ cases: more, limit: 2, cursor: first.next });
+    expect(second.groups.map((g) => [g.group, g.items.map((i) => i.item)])).toEqual([["earlier", ["c3", "c2"]]]);
+    const third = page({ cases: more, limit: 2, cursor: second.next });
+    expect(third.groups.map((g) => g.items.map((i) => i.item))).toEqual([["c1"]]);
+    expect(third.next).toBeUndefined();
+  });
+
+  it("keeps its limit between 1 and 50, and refuses a cursor it didn't make", () => {
+    const cases: OpenCase[] = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-17T0${i % 10}:00:00Z` }));
+    expect(page({ cases, limit: 500 }).groups.flatMap((g) => g.items)).toHaveLength(50);
+    expect(page({ cases, limit: 0 }).groups.flatMap((g) => g.items)).toHaveLength(1);
+    expect(() => page({ cases, cursor: "not-ours" })).toThrow(HandlingCursorError);
+  });
+
+  it("counts what the chat's line says: every open item, and those that need the person", () => {
+    expect(handlingCountOf([
+      { id: "c1", status: "waiting_on_you", at: at(1) }, { id: "c2", status: "working", at: at(2) }, { id: "c3", status: "handled", at: at(3) },
+    ], [run("r1", "PAUSED", 4), run("r2", "RUNNING", 5)], new Set())).toEqual({ open: 3, need_you: 2 });
+  });
+});
