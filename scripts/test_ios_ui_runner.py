@@ -92,29 +92,41 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         self.assertNotIn("startswith(\"iPad\")\n              if ipads:\n                  break", steps)
 
     def test_the_release_stays_on_the_cloud_mac(self):
-        # The release needs Xcode 27 and the signing keychain.
-        release = runs_on(job(self.text, "testflight"))
-        self.assertIn("vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label", release)
+        # The release needs Xcode 27 and the signing keychain: with CLOUD_MAC on, its one-time label, as cloud-mac-label
+        # decided it (the test below).
+        self.assertEqual(runs_on(job(self.text, "testflight")), "runs-on: ${{ needs.cloud-mac-label.outputs.runner }}")
 
     def test_a_signing_job_runs_only_on_a_one_time_release_label(self):
-        # The signing secrets must never reach a standing runner (cloud-mac-ci, cloud-mac-ui): in both workflows that sign,
-        # testflight takes its runner from the dispatch's label only behind cloud-mac-label, a job of its own that refuses
-        # any label but release-<random hex>, and testflight doesn't run when it fails.
+        # The signing secrets must never reach a standing runner (cloud-mac-ci, cloud-mac-ui). In both workflows that
+        # sign, cloud-mac-label decides testflight's runner once: it runs on every upload, checks any label given and
+        # requires one with CLOUD_MAC on, and testflight runs only when it succeeded, on its output alone. CLOUD_MAC can
+        # change while a release runs, so testflight reads neither it nor the label itself.
         with open(os.path.join(os.path.dirname(WORKFLOW), "mac-testflight.yml"), encoding="utf-8") as f:
             mac = f.read()
         for name, text in (("ios.yml", self.text), ("mac-testflight.yml", mac)):
             release = job(text, "testflight")
-            self.assertIn("inputs.cloud_mac_label", runs_on(release), name)
+            self.assertEqual(runs_on(release), "runs-on: ${{ needs.cloud-mac-label.outputs.runner }}", name)
+            body = "\n".join(release)
+            self.assertNotIn("vars.CLOUD_MAC", body, name)
+            self.assertNotIn("inputs.cloud_mac_label", body, name)
             needs = next(l.strip() for l in release if l.strip().startswith("needs:"))
             self.assertIn("cloud-mac-label", needs, name)
-            self.assertIn("needs.cloud-mac-label.result != 'failure'", "\n".join(release), name)
-            check = "\n".join(job(text, "cloud-mac-label"))
+            self.assertIn("needs.cloud-mac-label.result == 'success'", body, name)
+            self.assertNotIn("needs.cloud-mac-label.result != 'failure'", body, name)
+            label = job(text, "cloud-mac-label")
+            check = "\n".join(label)
+            # Never skipped for an upload: its condition doesn't hang on the variable.
+            cond = next((l.strip() for l in label if l.strip().startswith("if:")), "")
+            self.assertNotIn("vars.CLOUD_MAC", cond, name)
+            self.assertIn('[ -n "$LABEL" ] || [ "$CLOUD_MAC" = "on" ]', check, name)
             pattern = re.search(r'\[\[ "\$LABEL" =~ (\S+) \]\]', check)
             self.assertIsNotNone(pattern, name)
-            regex = re.compile(pattern.group(1).replace("[0-9a-f]", "[0-9a-f]"))
-            for label in ("cloud-mac-ui", "cloud-mac-ci", "macos-26", "release-", "release-xyz0000000000000000", ""):
-                self.assertIsNone(regex.fullmatch(label), (name, label))
+            regex = re.compile(pattern.group(1))
+            for bad in ("cloud-mac-ui", "cloud-mac-ci", "macos-26", "release-", "release-xyz0000000000000000", ""):
+                self.assertIsNone(regex.fullmatch(bad), (name, bad))
             self.assertIsNotNone(regex.fullmatch("release-" + "0123456789abcdef" * 2), name)
+            self.assertIn('echo "runner=$LABEL"', check, name)
+            self.assertIn('echo "runner=macos-26"', check, name)
 
     def test_the_comment_says_why_it_moved(self):
         lines = job(self.text, "ui-tests")

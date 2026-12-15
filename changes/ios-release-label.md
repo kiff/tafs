@@ -1,0 +1,1 @@
+- The iPhone's and the Mac's App Store uploads decide their runner once, in the job that checks the one-time label, so a setting changed while a release runs can't send the signing job anywhere else.

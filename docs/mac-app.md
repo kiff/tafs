@@ -114,8 +114,11 @@ per-job CI user has none (`testmanagerd` can't be reached).
   `on` for a release dispatch, or standing on while the Mac is our CI runner (above). With it unset, every job runs on
   `macos-26` exactly as before.
 - **A runner for one dispatch, by a one-time label.** The dispatch names `cloud_mac_label`: `release-` and 16 to 64
-  random hex characters, made for that dispatch alone. `runs-on` is that label, and a first job (`cloud-mac-label`)
-  stops the run at once if it's missing or malformed. The runner is registered with that label, for one job, only once
+  random hex characters, made for that dispatch alone. A first job (`cloud-mac-label`) runs on every upload, whatever
+  `CLOUD_MAC` says: it stops the run at once if a label given is malformed, or if `CLOUD_MAC` is on and none is given,
+  and it decides the signing job's runner once (that label, or `macos-26` with `CLOUD_MAC` off). The signing job runs
+  only when it succeeded, on its output alone, so `CLOUD_MAC` turned on or off while a release runs can't send it to a
+  standing runner (`cloud-mac-ci`, `cloud-mac-ui`). The runner is registered with that label, for one job, only once
   the upload job is queued, so it's online for seconds; afterwards, which job it ran is checked against the run. This
   is a repository runner: until an organization runner group pinned to these two workflows at `main` exists, nothing
   else limits which workflow can name the label, and the signing secrets still reach only `main` and `v*` tags (the
