@@ -177,7 +177,9 @@ object ToolKinds {
   fun groups(rows: List<ToolKindRow>): List<Pair<ToolKind, List<ToolKindRow>>> =
     ToolKind.entries.flatMap { k ->
       ToolKindRow.Gate.entries.flatMap { gate ->
-        rows.filter { it.kind == k && it.gate == gate }
+        // A read KIFF marks the person said sits under its class, never under Reads: KIFF classes it by its class, and only
+        // the person's word makes it count as a read.
+        rows.filter { (if (it.saidReads) it.toolClass else it.kind) == k && it.gate == gate }
           .groupBy { listOf(it.gateWhen, it.access, it.gateElse, it.guardLimit) }.values
           .map { k to it }
       }

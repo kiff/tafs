@@ -274,6 +274,9 @@ class ToolKindsTest {
     val marked = rows.first()
     assertEquals("no why on a read KIFF counts", null, ToolKinds.unknownWhy(marked, "Stripe"))
     assertEquals(Words.MayDo.Kind.openedLimits, ToolKinds.rule(marked))
+    // Under its class, never under Reads: only the person's word makes it count as a read. An unmarked signed read stays a read.
+    assertEquals(ToolKind.irreversible, ToolKinds.groups(listOf(marked)).single().first)
+    assertEquals(ToolKind.read, ToolKinds.groups(listOf(rows.last())).single().first)
     val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
     // The mark comes first, in place of "not known"; the row opens to nothing and offers no pick.
     assertTrue(section.contains("drafted.saidReads -> Text(Words.MayDo.Kind.youSaidReads"))

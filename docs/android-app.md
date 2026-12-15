@@ -1710,7 +1710,8 @@ it as read-only: if it only reads, you can say so" only on a read floor whose dr
 the tool a read offers no "It only reads" pick, since saying it again would change nothing: its why is the change's, and
 the read choice is drawn as "Reads". **Already signed "only reads":** where KIFF serves `gate_from: person_read` beside a
 `limits` gate for every call (no `gate_why`), the row says **you said it only reads** in place of "not known", with no
-why and nothing to pick or take back (`ToolKindRow.saidReads`). It's read from that mark alone, never from `kind` and
+why and nothing to pick or take back (`ToolKindRow.saidReads`). It sits under its class, never under Reads: KIFF
+classes the tool by its class, and only the person's word makes it count as a read. It's read from that mark alone, never from `kind` and
 `kind_from`: with no mark, or a mark beside any other gate or a value this app doesn't know, the row is drawn as its gate
 says (`ToolKindsTest.kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall`,
 `itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead`). A signed `kind` below `kind_floor`, which KIFF refuses, is drawn
