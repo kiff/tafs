@@ -1,3 +1,4 @@
+import { type PhoneNumbers, proposeNumbers } from "./doors/phone.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
@@ -324,6 +325,8 @@ export type AgentsAPI = Pick<Agents,
 
 export interface Deps {
   agents: AgentsAPI;
+  /** The phone door's number search (Connect): set where the deployment offers phone lines. */
+  phone?: PhoneNumbers;
   /**
    * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
    * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
@@ -1450,6 +1453,15 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
+  if (action === "phone" && parts.length === 5 && parts[4] === "available" && method === "GET") {
+    // A phone line to propose (Coach's, the phone door): off unless the deployment searches an instance, and only for
+    // those who manage the taf. The line is priced in credits, never in money.
+    if (!deps.phone || !await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
+    const q = new URLSearchParams(event.rawQueryString ?? "");
+    const out = await proposeNumbers(deps.phone, q.get("country") ?? "", q.get("type") ?? "");
+    if (!out) throw new HTTPError(400, "no such line: Colombia (local or toll-free) or Ecuador (local)");
+    return out;
+  }
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
   if (parts.length === 4 && action === "halt") return haltRoute(event, method, me, taf, deps);

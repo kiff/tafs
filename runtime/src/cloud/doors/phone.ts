@@ -76,3 +76,27 @@ export function callArrival(c: ReceivedCall): Arrival {
     at: c.at || new Date().toISOString(),
   };
 }
+
+/** The lines KIFF offers, by country and type: what a month of the line uses in credits, the minutes it includes, and
+ * the credits a minute past them. No money figure is ever shown: the line is priced in credits, as voice minutes are. */
+export const PHONE_LINES: Readonly<Record<string, { credits_a_month: number; minutes_included: number; credits_a_minute: number }>> = {
+  "CO:local": { credits_a_month: 2000, minutes_included: 300, credits_a_minute: 20 },
+  "EC:local": { credits_a_month: 4000, minutes_included: 300, credits_a_minute: 20 },
+  "CO:toll_free": { credits_a_month: 5000, minutes_included: 250, credits_a_minute: 20 },
+};
+
+/** The most numbers a search shows. */
+export const PHONE_SHOWN = 5;
+
+/** Numbers that could be claimed, from the instance (Connect's SearchAvailablePhoneNumbers), in E.164. */
+export interface PhoneNumbers {
+  available(country: string, type: "local" | "toll_free"): Promise<string[]>;
+}
+
+/** The numbers to propose for a country and type KIFF prices; undefined for a line it doesn't offer. */
+export async function proposeNumbers(p: PhoneNumbers, country: string, type: string): Promise<{ numbers: Array<{ number: string; country: string; type: string }>; line: (typeof PHONE_LINES)[string] } | undefined> {
+  const line = PHONE_LINES[`${country}:${type}`];
+  if (line === undefined || (type !== "local" && type !== "toll_free")) return undefined;
+  const found = (await p.available(country, type)).filter((n) => /^\+[1-9]\d{6,14}$/.test(n)).slice(0, PHONE_SHOWN);
+  return { numbers: found.map((number) => ({ number, country, type })), line };
+}

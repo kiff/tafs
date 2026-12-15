@@ -600,6 +600,7 @@ A number claimed for a taf is a door too. Its calls are taken by the mail provid
 - **Every call knocks.** A caller's number can't be proven, so the door holds no keys and pairs no one: the knock shows "…4567" (or "withheld") and the transcript, and nothing starts a run until the owner hands it on with Do it. A voicemail with no words heard still knocks, so a person calls back.
 - **Once per call:** a call told twice is `seen`.
 - **No answer goes back by phone:** a reply on this door isn't sent (`this door can't answer`). Answering by email to an address the caller gave comes with the desk taf.
+- **A line to propose** (`GET /v1/tafs/{id}/phone/available?country=CO|EC&type=local|toll_free`, for those who manage the taf): at most 5 numbers the instance has, and the line's price in credits, never money: Colombia local 2,000 credits a month with 300 minutes included, Ecuador local 4,000 with 300, Colombia toll-free 5,000 with 250, then 20 credits a minute. Ecuador's toll-free isn't offered. It's off (404) until the deployment searches an instance, which comes with the owner's yes on the line's credits.
 - **It isn't offered among the doors a person adds.** A phone door is made only by claiming a number, on a Card, which comes next. It's served only where the mail provider is a named one (`email_api_base`, chutchut), since Resend reads no calls.
 
 ## Live calls (design, not built)

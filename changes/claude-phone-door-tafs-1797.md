@@ -1,1 +1,2 @@
 - **A phone number can be a taf's door.** A voicemail left on it knocks on the taf with its transcript and the caller's last 4 digits, never their full number; it starts nothing until the owner hands it on.
+- **A phone line can be looked for, priced in credits.** The numbers a taf could take in Colombia or Ecuador are listed with the line's monthly credits and its included minutes, for those who manage the taf; it's off until phone lines are offered.
