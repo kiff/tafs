@@ -1813,8 +1813,8 @@
     <string name="may_do_category_change">何かを変更</string>
     <string name="may_do_category_data_leaving">データの外部送信</string>
     <string name="may_do_category_money">お金</string>
-    <string name="may_do_category_read">閲覧・移動</string>
-    <string name="may_do_category_search">検索・絞り込み</string>
+    <string name="may_do_category_read">閲覧・移動（結果ページを含む）</string>
+    <string name="may_do_category_search">サイトの検索欄での検索・絞り込み</string>
     <string name="may_do_category_send">送信・公開</string>
     <string name="may_do_category_sign_in">サインイン・本人確認</string>
     <string name="may_do_goes_ahead">確認せずに進めます</string>

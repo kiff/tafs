@@ -2014,8 +2014,8 @@
     <string name="may_do_category_change">Zmena niečoho</string>
     <string name="may_do_category_data_leaving">Dáta odchádzajúce von</string>
     <string name="may_do_category_money">Peniaze</string>
-    <string name="may_do_category_read">Čítanie alebo prechádzanie</string>
-    <string name="may_do_category_search">Hľadanie alebo filtrovanie</string>
+    <string name="may_do_category_read">Čítanie alebo prechádzanie vrátane stránok s výsledkami</string>
+    <string name="may_do_category_search">Hľadanie v poli webu alebo filtrovanie</string>
     <string name="may_do_category_send">Odoslanie alebo zverejnenie</string>
     <string name="may_do_category_sign_in">Prihlásenie alebo identita</string>
     <string name="may_do_goes_ahead">Pokračuje bez pýtania</string>

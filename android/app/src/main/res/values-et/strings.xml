@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Millegi muutmine</string>
     <string name="may_do_category_data_leaving">Andmete väljaminek</string>
     <string name="may_do_category_money">Raha</string>
-    <string name="may_do_category_read">Lugemine või liikumine</string>
-    <string name="may_do_category_search">Otsing või filtreerimine</string>
+    <string name="may_do_category_read">Lugemine või liikumine, ka tulemuste lehed</string>
+    <string name="may_do_category_search">Otsing saidi otsingukastis või filtreerimine</string>
     <string name="may_do_category_send">Saatmine või avaldamine</string>
     <string name="may_do_category_sign_in">Sisselogimine või identiteet</string>
     <string name="may_do_goes_ahead">Tegutseb küsimata</string>

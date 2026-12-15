@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Canviar alguna cosa</string>
     <string name="may_do_category_data_leaving">Dades que surten</string>
     <string name="may_do_category_money">Diners</string>
-    <string name="may_do_category_read">Llegir o navegar</string>
-    <string name="may_do_category_search">Cercar o filtrar</string>
+    <string name="may_do_category_read">Llegir o navegar, pàgines de resultats incloses</string>
+    <string name="may_do_category_search">Cercar al quadre del lloc, o filtrar</string>
     <string name="may_do_category_send">Enviar o publicar</string>
     <string name="may_do_category_sign_in">Inici de sessió o identitat</string>
     <string name="may_do_goes_ahead">Continua sense preguntar</string>

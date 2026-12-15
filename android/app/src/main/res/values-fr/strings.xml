@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Modifier quelque chose</string>
     <string name="may_do_category_data_leaving">Données qui sortent</string>
     <string name="may_do_category_money">Argent</string>
-    <string name="may_do_category_read">Lire ou naviguer</string>
-    <string name="may_do_category_search">Rechercher ou filtrer</string>
+    <string name="may_do_category_read">Lire ou naviguer, pages de résultats comprises</string>
+    <string name="may_do_category_search">Rechercher dans le champ du site, ou filtrer</string>
     <string name="may_do_category_send">Envoyer ou publier</string>
     <string name="may_do_category_sign_in">Connexion ou identité</string>
     <string name="may_do_goes_ahead">Agit sans demander</string>

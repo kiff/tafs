@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">کچھ بدلنا</string>
     <string name="may_do_category_data_leaving">ڈیٹا کا باہر جانا</string>
     <string name="may_do_category_money">پیسہ</string>
-    <string name="may_do_category_read">پڑھنا یا نیویگیٹ کرنا</string>
-    <string name="may_do_category_search">تلاش کرنا یا فلٹر کرنا</string>
+    <string name="may_do_category_read">پڑھنا یا نیویگیٹ کرنا، نتائج کے صفحات سمیت</string>
+    <string name="may_do_category_search">سائٹ کے باکس میں تلاش کرنا، یا فلٹر کرنا</string>
     <string name="may_do_category_send">بھیجنا یا شائع کرنا</string>
     <string name="may_do_category_sign_in">سائن اِن یا شناخت</string>
     <string name="may_do_goes_ahead">پوچھے بغیر آگے بڑھتا ہے</string>

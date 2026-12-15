@@ -3606,9 +3606,9 @@ enum Words {
             static var dataLeaving: String { Words.line("may_do.category.data_leaving") }
             /// Money
             static var money: String { Words.line("may_do.category.money") }
-            /// Read or navigate
+            /// Read or navigate, results pages included
             static var read: String { Words.line("may_do.category.read") }
-            /// Search or filter
+            /// Search in a site's box, or filter
             static var search: String { Words.line("may_do.category.search") }
             /// Send or publish
             static var send: String { Words.line("may_do.category.send") }
