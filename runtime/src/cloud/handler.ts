@@ -1,4 +1,5 @@
 import { type PhoneNumbers, proposeNumbers } from "./doors/phone.js";
+import { servePhoneMCP } from "./phone-mcp.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
@@ -327,6 +328,11 @@ export interface Deps {
   agents: AgentsAPI;
   /** The phone door's number search (Connect): set where the deployment offers phone lines. */
   phone?: PhoneNumbers;
+  /**
+   * The phone relay's Connect calls, with tafs cloud's own narrow role (design §0b): set only once that role exists.
+   * Without it, POST /v1/phone/mcp isn't there.
+   */
+  phoneConnect?: { claim(number: string, clientToken: string): Promise<void>; release(number: string): Promise<void> };
   /**
    * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
    * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
@@ -869,6 +875,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
     if (event.rawPath === "/v1/items/mcp") return await itemsMCPRoute(event, deps);
+    if (event.rawPath === "/v1/phone/mcp") return await phoneMCPRoute(event, deps);
     // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
     if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
@@ -1460,6 +1467,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const q = new URLSearchParams(event.rawQueryString ?? "");
     const out = await proposeNumbers(deps.phone, q.get("country") ?? "", q.get("type") ?? "");
     if (!out) throw new HTTPError(400, "no such line: Colombia (local or toll-free) or Ecuador (local)");
+    // What was offered this account, for a day: the relay claims only a number offered here, for that line.
+    if (deps.coach) {
+      const until = new Date((deps.now?.() ?? new Date()).getTime() + 24 * 3600_000);
+      for (const n of out.numbers) await deps.coach.put(phoneOfferKey(me.tenantID, n.number), { country: n.country, type: n.type }, until);
+    }
     return out;
   }
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
@@ -15085,6 +15097,50 @@ export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps[
     wakes: versions.flatMap((k) => k.wakes ?? []),
     sources: taf.work?.sources?.length ?? 0,
   }, () => false);
+}
+
+const phoneOfferKey = (tenant: string, number: string) => `${tenant}#phone-offer#${number}`;
+
+/**
+ * POST /v1/phone/mcp: the phone relay (phone-mcp.ts, design §0b), reached only through KIFF's gateway, each call with
+ * KIFF's permit from the owner's approval. Off until the deployment can claim through Connect with its own role.
+ */
+async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  await fromGateway(event, deps);
+  if (!deps.phoneConnect || !deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const headers: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(event.headers ?? {})) headers[k.toLowerCase()] = v;
+  const coach = deps.coach;
+  const store = deps.doors.store;
+  const now = deps.now ?? (() => new Date());
+  const r = await servePhoneMCP(rawBody(event), headers, {
+    audience: `${self}/v1/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: coach, now,
+    tafOf: async (tenant, agent) => {
+      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing);
+      return taf ? { id: taf.id } : undefined;
+    },
+    offered: async (tenant, number) => (await coach.get(phoneOfferKey(tenant, number))) as { country: string; type: "local" | "toll_free" } | undefined,
+    doorOf: async (tenant, number) => {
+      const at = (await store.get(doorKeys.route(`phone:${number}`))) as { tenant?: string; taf?: string } | undefined;
+      return at?.tenant === tenant && at.taf ? { taf: at.taf } : undefined;
+    },
+    connect: deps.phoneConnect,
+    attach: async (tenant, taf, number) => {
+      const id = `phone-${number.replace(/\D/g, "")}`;
+      await changeDoors(store, tenant, taf, (ds) => ds.some((d) => d.id === id) ? ds
+        : [...ds, { id, kind: "phone", app: "phone", open: true, address: number, route: `phone:${number}`, keys: [], created: now().toISOString() }]);
+      await store.put(doorKeys.route(`phone:${number}`), { tenant, taf, door: id });
+    },
+    detach: async (tenant, taf, number) => {
+      await changeDoors(store, tenant, taf, (ds) => ds.filter((d) => d.route !== `phone:${number}`));
+      await store.remove(doorKeys.route(`phone:${number}`));
+    },
+  });
+  return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
 }
 
 /**
