@@ -37,12 +37,17 @@ struct Offering: Decodable, Equatable {
         /// What choosing it does from the plan the account is on ("upgrade", "downgrade"), with KIFF's line for it.
         var change: String? = nil
         var changeNote: String? = nil
+        /// KIFF's mark: the store has scheduled the account's move to this plan at its renewal (a downgrade chosen in the
+        /// period), so there's nothing to choose, which would ask the App Store for the same change again.
+        var scheduled = false
+        /// KIFF's line for a `scheduled` plan, drawn in the button's place as sent ("You'll move to … on …").
+        var scheduledLine: String? = nil
         /// A pack bought once (the First month pack).
         var once = false
 
         enum CodingKeys: String, CodingKey {
-            case id, kind, name, line, credits, who, badge, included, product, current, featured, buy, change, once
-            case barPercent = "bar_pct", changeNote = "change_note"
+            case id, kind, name, line, credits, who, badge, included, product, current, featured, buy, change, once, scheduled
+            case barPercent = "bar_pct", changeNote = "change_note", scheduledLine = "scheduled_line"
         }
 
         init(id: String, kind: Kind, name: String, line: String, credits: Int) {
@@ -74,6 +79,8 @@ struct Offering: Decodable, Equatable {
             change = Offering.text(c, .change)
             changeNote = Offering.text(c, .changeNote)
             once = Offering.flag(c, .once)
+            scheduled = Offering.flag(c, .scheduled)
+            scheduledLine = Offering.text(c, .scheduledLine)
         }
     }
 

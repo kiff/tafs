@@ -61,6 +61,7 @@
   "chrome.replace_title": "Menggantikan",
   "chrome.replace_unpairs": "{name} dilepas setelah yang ini dipasangkan.",
   "chrome.shot_failed": "Gambar tidak dapat dimuat.",
+  "chrome.shot_from_cloud": "Di browser cloud",
   "chrome.shot_kept": "Disimpan 30 hari, lalu dihapus.",
   "chrome.shot_none": "Tidak ada gambar yang disimpan untuk langkah ini.",
   "chrome.shot_open": "Lihat halaman sebelum langkah ini",

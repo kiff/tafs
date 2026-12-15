@@ -61,6 +61,7 @@
   "chrome.replace_title": "ანაცვლებს",
   "chrome.replace_unpairs": "ამის დაწყვილებისთანავე {name} გაუქმდება.",
   "chrome.shot_failed": "სურათის ჩატვირთვა ვერ მოხერხდა.",
+  "chrome.shot_from_cloud": "ღრუბლოვან ბრაუზერში",
   "chrome.shot_kept": "ინახება 30 დღე, შემდეგ წაიშლება.",
   "chrome.shot_none": "ამ ნაბიჯისთვის სურათი არ არის შენახული.",
   "chrome.shot_open": "იხილე გვერდი ამ ნაბიჯამდე",

@@ -1063,9 +1063,20 @@ fun chromeSites(connections: List<ChromeConnection>?): String =
 @Serializable
 private data class ChromeList(val chromes: List<Chrome> = emptyList())
 
-/** One picture kept for an operation's Chrome step, as planque lists it: the step, when it was taken, its hash. No bytes. */
+/**
+ * One picture kept for an operation's step, as planque lists it: the step, when it was taken, its hash, and whether the cloud
+ * browser took it (planque's `hosted`, only there as `true`). No bytes.
+ */
 @Serializable
-data class ChromeShotRef(val step: String, @SerialName("taken_at") val takenAt: String? = null, val sha256: String? = null)
+data class ChromeShotRef(
+  val step: String,
+  @SerialName("taken_at") val takenAt: String? = null,
+  val sha256: String? = null,
+  @SerialName("hosted") val hostedField: JsonElement? = null,
+) {
+  /** The cloud browser's picture: planque's `hosted` is `true`. Absent, or anything else, is the person's own Chrome's. */
+  val hosted: Boolean get() = (hostedField as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+}
 
 @Serializable
 private data class ChromeShotList(val shots: List<ChromeShotRef> = emptyList())
@@ -1076,7 +1087,7 @@ private data class ChromeShotList(val shots: List<ChromeShotRef> = emptyList())
  * before they're shown. A Chrome's picture is WebP; a hosted browser's step (planque's `hosted: true`) is a JPEG, named
  * `image/jpeg`. Neither is ever taken for the other.
  */
-class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val image: ByteArray) {
+class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val image: ByteArray, val hosted: Boolean = false) {
   companion object {
     /** The most a picture may weigh: planque keeps none over 120 KB. */
     const val LARGEST = 120 * 1024
@@ -1099,7 +1110,7 @@ class ChromeScreenshot(val step: String, val takenAt: java.time.Instant, val ima
       val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
       if (hash != sha) return null
       val at = text("taken_at")?.let { runCatching { java.time.OffsetDateTime.parse(it).toInstant() }.getOrNull() } ?: return null
-      return ChromeScreenshot(step, at, bytes)
+      return ChromeScreenshot(step, at, bytes, hosted)
     }
   }
 }

@@ -61,6 +61,7 @@
   "chrome.replace_title": "Zëvendëson",
   "chrome.replace_unpairs": "{name} çiftohet përsëri vetëm kur ky të çiftohet.",
   "chrome.shot_failed": "Imazhi nuk u ngarkua dot.",
+  "chrome.shot_from_cloud": "Në shfletuesin në re",
   "chrome.shot_kept": "Ruhet 30 ditë, pastaj fshihet.",
   "chrome.shot_none": "Për këtë hap nuk është ruajtur asnjë imazh.",
   "chrome.shot_open": "Shiko faqen para këtij hapi",

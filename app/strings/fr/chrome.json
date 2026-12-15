@@ -61,6 +61,7 @@
   "chrome.replace_title": "Remplace",
   "chrome.replace_unpairs": "{name} est dissocié dès que celui-ci est associé.",
   "chrome.shot_failed": "L'image n'a pas pu être chargée.",
+  "chrome.shot_from_cloud": "Dans le navigateur cloud",
   "chrome.shot_kept": "Conservée 30 jours, puis supprimée.",
   "chrome.shot_none": "Aucune image n'est conservée pour cette étape.",
   "chrome.shot_open": "Voir la page avant cette étape",

@@ -208,6 +208,8 @@ export function placesInstructions(ps: VendorPlace[]): string | undefined {
       "For each thing you acted on, say where it stands as the app's own answer gave it: its status, in the app's word. " +
       "If the answer gave no status, say so; never your own summary of how it went. " +
       `Write the heading on its own line every time, even when there is nothing to hand. ` +
+      "What it acts on is only what went through: a call KIFF refused, or holds for the owner's approval, changed nothing for it, " +
+      "so that item stays out of the hand-off and your result says it above. " +
       `When there is nothing for it to act on, write "${NOTHING_TO_HAND}" as the section's first line, in those words, then why in one line. ` +
       `When there is something, never write "${NOTHING_TO_HAND}" in it: start with what it acts on. ` +
       "tafs cloud hands it over and decides how far it goes; you call nothing for it.");

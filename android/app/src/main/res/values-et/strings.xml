@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">Asendab</string>
     <string name="chrome_replace_unpairs">%1$s eraldatakse, kui see on seotud.</string>
     <string name="chrome_shot_failed">Pilti ei õnnestunud laadida.</string>
+    <string name="chrome_shot_from_cloud">Pilvebrauseris</string>
     <string name="chrome_shot_kept">Säilitatakse 30 päeva, seejärel kustutatakse.</string>
     <string name="chrome_shot_none">Selle sammu kohta pole pilti salvestatud.</string>
     <string name="chrome_shot_open">Vaata lehte enne seda sammu</string>

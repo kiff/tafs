@@ -44,13 +44,15 @@ struct PlanCards: View {
     /// billed-elsewhere line where another store bills the plan and KIFF sent it; the App Store hasn't priced it (with a
     /// period) for this account; or, for any other card `Offering.draw` draws none for, not available here.
     enum Slot: String {
-        case choose, current
+        case choose, current, scheduled
         case billedElsewhere = "billed_elsewhere", notPriced = "not_priced", notAvailable = "not_available"
     }
 
     static func slot(_ plan: Offering.Item, in offering: Offering, priced: StoreProduct?) -> Slot {
         switch offering.draw(plan) {
         case .current: return .current
+        // KIFF's mark with its line, where a tap wouldn't buy (Android's `cardSlot`); a mark with no line is any card.
+        case .none where plan.scheduled && plan.scheduledLine != nil: return .scheduled
         case .none: return offering.billedByAnother && offering.billedElsewhere != nil ? .billedElsewhere : .notAvailable
         case .choose: return priced == nil ? .notPriced : .choose
         }
@@ -128,6 +130,11 @@ struct PlanCards: View {
         if slot == .current {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
+        } else if slot == .scheduled {
+            // KIFF's line where the store already holds the move: no Choose, which would ask for the same change again.
+            Text(verbatim: plan.scheduledLine ?? "").scaledFont(13).foregroundColor(Theme.soft)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plans.scheduled.\(plan.id)")
         } else if slot == .billedElsewhere || slot == .notAvailable {
             // KIFF's own line in the button's place where it sent one (another store bills the plan); else the app's own,
             // so a card is never blank.

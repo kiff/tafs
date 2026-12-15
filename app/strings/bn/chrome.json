@@ -61,6 +61,7 @@
   "chrome.replace_title": "প্রতিস্থাপন করে",
   "chrome.replace_unpairs": "এটি জোড়া হলে {name}-এর জোড়া ভেঙে যাবে।",
   "chrome.shot_failed": "ছবিটি লোড করা যায়নি।",
+  "chrome.shot_from_cloud": "ক্লাউড ব্রাউজারে",
   "chrome.shot_kept": "৩০ দিন রাখা হয়, তারপর মুছে ফেলা হয়।",
   "chrome.shot_none": "এই ধাপের কোনো ছবি রাখা নেই।",
   "chrome.shot_open": "এই ধাপের আগের পৃষ্ঠাটি দেখুন",
