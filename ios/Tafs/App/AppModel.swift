@@ -1601,8 +1601,10 @@ final class AppModel: ObservableObject {
               Self.chromeKIFFDevice(read) != nil else { return .proofFailed }
         let claimed: PlanqueClient.ChromePairingClaimed
         do {
-            claimed = try await planque.claimChromePairing(lookup: code.lookup, phoneKey: ChromePairing.base64URL(phoneKey),
-                                                           phoneProof: unclaimed.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+            claimed = try await routineInWindow(Words.Chrome.pair) {
+                try await planque.claimChromePairing(lookup: code.lookup, phoneKey: ChromePairing.base64URL(phoneKey),
+                                                     phoneProof: unclaimed.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+            }
         } catch {
             return failed(error)
         }
@@ -1638,7 +1640,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            let opened = try await planque.openChromePairing()
+            let opened = try await routineInWindow(Words.Chrome.pair) { try await planque.openChromePairing() }
             return ChromePairingInProgress(pairing: opened.pairing, lookup: opened.lookup, secret: ChromePairing.newSecret())
         } catch {
             chromesError = Words.Chrome.pairNotStarted(why: "\(error.localizedDescription)")
@@ -1744,7 +1746,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.confirmChromePairing(p.pairing, confirmation)
+            _ = try await routineInWindow { try await planque.confirmChromePairing(p.pairing, confirmation) }
         } catch {
             chromesError = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             return false
@@ -1878,7 +1880,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            try await planque.switchChrome(grant: grant.id, to: chrome.id, sitesSignature: signature)
+            try await routineInWindow { try await planque.switchChrome(grant: grant.id, to: chrome.id, sitesSignature: signature) }
         } catch {
             chromesError = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             return false
@@ -3883,7 +3885,9 @@ final class AppModel: ObservableObject {
         defer { planque.signer = nil }
         let trigger: String
         do {
-            trigger = try await planque.subscribe(grantID: grant.id, account: account, slug: PlanqueClient.slackMessageTrigger, channels: [channel.id])
+            trigger = try await routineInWindow {
+                try await planque.subscribe(grantID: grant.id, account: account, slug: PlanqueClient.slackMessageTrigger, channels: [channel.id])
+            }
         } catch {
             lastError = Words.Door.slackDidNotSubscribe(`where`: "\(where_)", why: "\(error.localizedDescription)")
             return false
@@ -3952,7 +3956,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.giveKey(grant, key: key, words: words)
+            _ = try await routineInWindow { try await planque.giveKey(grant, key: key, words: words) }
         } catch {
             lastError = Words.Connect.keyNotGiven(why: "\(error.localizedDescription)")
             return false
@@ -4081,11 +4085,15 @@ final class AppModel: ObservableObject {
                 }
                 guard gen == accountGeneration else { return false }
                 planque.tenant = tenant
-                let subscription = try await planque.subscribe(grantID: approval.grant, account: account,
-                    slug: approval.event, config: approval.config, signedBy: { [self] bytes in
-                        guard gen == accountGeneration else { throw CancellationError() }
-                        return try signer.signConfirmed(bytes)
-                    })
+                // The client's own signer, not a per-call one, so the window holds (planque's routine route).
+                planque.signer = { [self] bytes in
+                    guard gen == accountGeneration else { throw CancellationError() }
+                    return try signer.signConfirmed(bytes)
+                }
+                defer { planque.signer = nil }
+                let subscription = try await routineInWindow {
+                    try await planque.subscribe(grantID: approval.grant, account: account, slug: approval.event, config: approval.config)
+                }
                 guard gen == accountGeneration else { return false }
                 receipt = EventSubscriptionReceipt(version: version, approval: approval, subscription: subscription)
                 eventSubscriptionReceipts[tafID, default: [:]][item.id] = receipt
@@ -5609,7 +5617,7 @@ final class AppModel: ObservableObject {
         kiff.setupSigner = { try signer.signConfirmed($0) }
         defer { kiff.setupSigner = nil; planque.signer = nil }
         do {
-            try await planque.eraseAccount()
+            try await routineInWindow { try await planque.eraseAccount() }
         } catch {
             deleteAccountError = Words.Settings.DeleteAccount.connectionsLeft(why: "\(error.localizedDescription)")
             return false
@@ -12025,6 +12033,58 @@ final class AppModel: ObservableObject {
         windowClosing = Task { [weak self] in await self?.closeWindow() }
     }
 
+    /// One of planque's routine routes (its `s.signed`: a door's subscription, a key, the picker, a Chrome's pairing or
+    /// switch, Sign in again, Watch the run, the account's erase) outside a connect step. With `PLANQUE_WINDOW_REQUIRED`
+    /// on, planque takes those only with the approval key, or with the device key inside an open approval window. Call it
+    /// after the step's own Face ID (`signer.sign(_:reason:grants: true)`), or give `reason` and it takes that Face ID
+    /// itself. The window held is used; else that Face ID opens one for this call, closed after it. A phone that can't
+    /// hold one (a drive, no approval key here, a KIFF without windows) signs the call with its approval key under the
+    /// same Face ID. Never the device key alone. A window that ended before planque read the call: one more Face ID, one
+    /// new window, the call once more; KIFF opening none then stops, with nothing sent again.
+    func routineInWindow<T>(_ reason: String? = nil, _ call: () async throws -> T) async throws -> T {
+        let signer = self.signer
+        if let reason { _ = try await signer.sign(Data("tafs.routine.v1|\(kiff.tenant ?? "")".utf8), reason: reason, grants: true) }
+        guard windowAvailable else {
+            // No window to hold: the approval key signs this one call, under the Face ID just taken.
+            guard sessionHasApprovalKey else { throw PlanqueClient.PlanqueError.windowRequired }
+            let before = planque.signer
+            planque.signer = { try signer.signApprovalConfirmed($0) }
+            defer { planque.signer = before }
+            return try await call()
+        }
+        let held = kiff.window != nil
+        if !held {
+            kiff.setupSigner = { try signer.signConfirmed($0) }
+            defer { kiff.setupSigner = nil }
+            guard try await openWindow() else {
+                // A KIFF without windows: the approval key, as with no window.
+                let before = planque.signer
+                planque.signer = { try signer.signApprovalConfirmed($0) }
+                defer { planque.signer = before }
+                return try await call()
+            }
+        }
+        let reconfirm: @MainActor () async throws -> Void = { _ = try await signer.sign(Data("tafs.routine.v1|\(self.kiff.tenant ?? "")".utf8),
+                                                                                         reason: reason ?? Words.Approval.approve, grants: true) }
+        useWindow(true, reconfirm: reconfirm)
+        defer {
+            useWindow(false, reconfirm: {})
+            if !held { Task { [weak self] in await self?.closeWindow() } }
+        }
+        do {
+            return try await call()
+        } catch PlanqueClient.PlanqueError.windowRequired {
+            kiff.window = nil
+            useWindow(false, reconfirm: {})
+            try await reconfirm()
+            kiff.setupSigner = { try signer.signConfirmed($0) }
+            defer { kiff.setupSigner = nil }
+            guard try await openWindow() else { throw PlanqueClient.PlanqueError.windowRequired }
+            useWindow(true, reconfirm: reconfirm)
+            return try await call()
+        }
+    }
+
     /// Closes the held window at KIFF, signed by the device key. Forgotten here whether or not KIFF
     /// heard: a window it still holds ends at its own time, and the next approval asks again.
     func closeWindow() async {
@@ -12107,7 +12167,7 @@ final class AppModel: ObservableObject {
         let link: URL
         planque.signer = { try signer.signConfirmed($0) }
         do {
-            link = try await planque.askPicking(grantID: grant.id)
+            link = try await routineInWindow { try await planque.askPicking(grantID: grant.id) }
         } catch {
             planque.signer = nil
             pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
@@ -12138,7 +12198,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.setPicked(grantID: grant.id, picked: ids)
+            _ = try await routineInWindow { try await planque.setPicked(grantID: grant.id, picked: ids) }
         } catch {
             pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             await refreshConnections()
