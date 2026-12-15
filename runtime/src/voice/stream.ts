@@ -118,10 +118,14 @@ export function heldMailOf(mail: unknown, car: boolean): HeldMail | null {
   };
 }
 
+/** What a running tool does, from its class as KIFF lists it: a read reads; any other class acts. */
+export type RunToolStatus = "reading" | "writing";
+
 /** What the call hears of a run, in order. */
 export type RunEvent =
   | { event: "session"; data: { session: string; run: string } }
   | { event: "status"; data: { kind: "state" | "activity"; words: string } }
+  | { event: "acting"; data: { status: RunToolStatus } }
   | { event: "step"; data: { failed: boolean } }
   | { event: "held"; data: { card: string; mail: HeldMail | null } }
   | { event: "first_sentence"; data: { text: string } }
@@ -146,6 +150,8 @@ export async function* runEvents(stream: AsyncIterable<StreamEvent>, car: boolea
         if (data.words) yield { event: "status", data: { kind: "state", words: forModel(data.words, car, 120) } };
         break;
       case "activity": {
+        // Only from the tool's class as KIFF lists it, never its words: a read is reading, every other class writing.
+        if (typeof data.class === "string" && data.class) yield { event: "acting", data: { status: data.class === "read" ? "reading" : "writing" } };
         const w = data.step || data.words;
         if (w) yield { event: "status", data: { kind: "activity", words: forModel(w, car, 120) } };
         break;

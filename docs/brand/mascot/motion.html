@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot motion</title>
+<style>
+  :root { --bg: #14151c; --fg: #dddde4; --tile-dark: #11131a; --tile-light: #ffffff; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px -apple-system, system-ui, sans-serif;
+         display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 16px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .cell { text-align: center; }
+  canvas { width: 200px; height: 200px; border-radius: 14px; display: block; margin-bottom: 6px; }
+  .dark canvas { background: var(--tile-dark); }
+  .light canvas { background: var(--tile-light); }
+  #rate { opacity: .7; }
+</style>
+</head>
+<body>
+<h2 style="margin:0;font-weight:600">The mascot's body motion</h2>
+<p style="margin:0;max-width:640px;text-align:center">Each state's still, moved by code at the screen's own rate, as
+vectors/mascot-motion.json's body says (scripts/mascot_body.py holds the same functions).</p>
+<div class="row dark" id="dark"></div>
+<div class="row light" id="light"></div>
+<div id="rate"></div>
+<script>
+// The same functions as scripts/mascot_body.py: [dx, dy, sx, sy, rot] at s seconds, dx and dy in the still's widths.
+const U = 1024, bump = q => Math.sin(q * Math.PI);
+const M = {
+  idle: [[478, 857], s => { const b = Math.sin(s * 2 * Math.PI / 3.2); return [0, -8 * (1 - Math.cos(s * 2 * Math.PI / 3.2)) / U, 1 + 0.015 * b, 1 - 0.015 * b, 0.02 * Math.sin(s * 2 * Math.PI / 6.4)]; }],
+  calling: [[461, 857], s => { const h = bump((s % 1.2) / 1.2); return [0, -26 * h / U, 1 - 0.03 * h, 1 + 0.03 * h, 0.05 * Math.sin(s * 2 * Math.PI / 2.4)]; }],
+  working: [[461, 858], s => { const w = Math.sin(s * 2 * Math.PI / 0.7); return [8 * w / U, 0, 1, 1, 0.07 * w]; }],
+  needs_you: [[511, 857], s => { const p = (s % 1.6) / 1.6; let dy = 0, sx = 1, sy = 1, k;
+    if (p < 0.12) { k = bump(p / 0.12); sx = 1 + 0.06 * k; sy = 1 - 0.06 * k; }
+    else if (p < 0.5) { k = bump((p - 0.12) / 0.38); dy = -60 * k / U; sx = 1 - 0.03 * k; sy = 1 + 0.03 * k; }
+    else if (p < 0.6) { k = bump((p - 0.5) / 0.1); sx = 1 + 0.05 * k; sy = 1 - 0.05 * k; }
+    return [0, dy, sx, sy, 0]; }],
+  success: [[511, 933], s => { const p = (s % 2) / 2; let dy = 0, sx = 1, sy = 1, rot = 0, k;
+    if (p < 0.1) { k = bump(p / 0.1); sx = 1 + 0.08 * k; sy = 1 - 0.08 * k; }
+    else if (p < 0.55) { const q = (p - 0.1) / 0.45; k = bump(q); dy = -120 * k / U; sx = 1 - 0.05 * k; sy = 1 + 0.05 * k; rot = 0.12 * Math.sin(q * 2 * Math.PI); }
+    else if (p < 0.68) { k = bump((p - 0.55) / 0.13); sx = 1 + 0.1 * k; sy = 1 - 0.1 * k; }
+    return [0, dy, sx, sy, rot]; }],
+};
+const names = {idle: "Idle", calling: "Calling", working: "Working", needs_you: "Needs you", success: "Success"};
+const D = 512; // the canvas, and the still's drawn width d
+const tiles = [];
+for (const [key, [pivot, fn]] of Object.entries(M)) {
+  const img = new Image();
+  img.src = "body/" + key.replace("_", "-") + ".png";
+  for (const row of ["dark", "light"]) {
+    const cell = document.createElement("div"); cell.className = "cell";
+    const c = document.createElement("canvas"); c.width = D; c.height = D;
+    cell.append(c, names[key]); document.getElementById(row).append(cell);
+    tiles.push({ctx: c.getContext("2d"), img, px: pivot[0] / U * D, py: pivot[1] / U * D, fn});
+  }
+}
+let last = performance.now(), frames = 0, acc = 0;
+const rate = document.getElementById("rate");
+function draw(t) {
+  for (const {ctx, img, px, py, fn} of tiles) {
+    const [dx, dy, sx, sy, rot] = fn(t / 1000);
+    ctx.clearRect(0, 0, D, D);
+    ctx.save();
+    ctx.translate(px + dx * D, py + dy * D);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    if (img.complete) ctx.drawImage(img, -px, -py, D, D);
+    ctx.restore();
+  }
+  frames++; acc += t - last; last = t;
+  if (acc > 1000) { rate.textContent = Math.round(frames * 1000 / acc) + " frames a second, as this screen draws"; frames = 0; acc = 0; }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

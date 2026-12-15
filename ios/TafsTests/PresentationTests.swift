@@ -67,13 +67,23 @@ final class PresentationTests: XCTestCase {
         await model.refreshPeople()
         let data = Data(#"{"id":"exc-example","kind":"card_unit","taf":"depl_1","name":"Rae","title":"Rae needs a USD limit","words":"Its Card only allows EUR. Add a USD limit?","history":"Tried 4 times since 2 Nov","action_title":"Add a USD limit to this action","dismiss_title":"Dismiss","can_approve_once":false,"coach_text":"Add a USD limit to this action for Rae. Read its Card first and ask me to approve."}"#.utf8)
         let ask = try JSONDecoder().decode(TafsCloud.CardUnitException.self, from: data)
-        let before = StubProtocol.sent.count
+        // Only writes count: a Card change is a write, and a read that lands late (Setup's, from the refresh above) is none.
+        // Counting every request failed on a slow runner (13 vs 12).
+        let writes = { StubProtocol.sent.filter { ($0.httpMethod ?? "GET") != "GET" }.count }
+        let before = writes()
         model.discussCardUnit(ask)
         XCTAssertTrue(model.coachOpen)
         XCTAssertEqual(model.setupImproving?.id, "depl_1")
         XCTAssertEqual(model.setupDraft, ask.coach_text)
-        XCTAssertEqual(StubProtocol.sent.count, before, "opening the request signs and sends no Card change")
+        // The plant: a late setup read, as the slow runner had, changes nothing here.
+        StubProtocol.sent.append(URLRequest(url: URL(string: "https://tafs.example/v1/tafs/depl_1/setup")!))
+        XCTAssertEqual(writes(), before, "opening the request signs and sends no Card change")
         XCTAssertTrue(model.manages(id))
+        // And a write would be counted: the check isn't blind.
+        var change = URLRequest(url: URL(string: "https://tafs.example/v1/tafs/depl_1/card")!)
+        change.httpMethod = "POST"
+        StubProtocol.sent.append(change)
+        XCTAssertEqual(writes(), before + 1)
     }
 
     func testCurrencyExceptionsNeverBecomeApprovableHoldsAndDismissUsesKiffsCurrentVersion() async throws {

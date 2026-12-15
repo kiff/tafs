@@ -451,6 +451,8 @@ fun RootView(model: AppModel) {
           bot.tafs.app.views.CardUnitActions(discuss = model::discussCardUnit, dismiss = model::dismissCardUnit)
         },
         bot.tafs.app.views.LocalYourStepActions provides remember(model) { bot.tafs.app.views.YourStepActions(answer = model::answerYourStep) },
+        bot.tafs.app.views.LocalDataExportWhy provides model.dataExportWhy.collectAsState().value,
+        bot.tafs.app.views.LocalKindPicking provides bot.tafs.app.model.KindPicking(model.kindPicks.collectAsState().value, model.kindPreviews.collectAsState().value, model::pickKind, model.reaskCards.collectAsState().value, model::loadReask),
         bot.tafs.app.views.LocalAllowHold provides (if (state.mode == Mode.kiff && state.canManageCards) model::openAllow else null),
         bot.tafs.app.views.LocalFillRefusal provides model::fillRefusal,
         bot.tafs.app.views.LocalApprovePurchase provides (if (state.mode == Mode.kiff) ({ call, shown -> model.answer(call, bot.tafs.app.model.Answer.ApproveOnce, shownPurchase = shown) }) else null),
@@ -622,6 +624,15 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var deletingAccount by rememberSaveable { mutableStateOf(false) }
   var showingDevices by rememberSaveable { mutableStateOf(false) }
   var showingChromes by rememberSaveable { mutableStateOf(false) }
+  // Account › Saved sign-ins (design/saved-signins-mockup): this phone's store, and how many it keeps, read as Account opens.
+  var showingSavedSignIns by rememberSaveable { mutableStateOf(false) }
+  val savedSignInsContext = androidx.compose.ui.platform.LocalContext.current
+  val savedSignIns = remember { bot.tafs.app.kiff.SavedSignIns.of(savedSignInsContext) }
+  var savedSignInsCount by remember { mutableStateOf(0) }
+  LaunchedEffect(showingSettings) {
+    // Read only where the row shows (sealed fill on): with the switch off, Account never reads this phone's saved sign-ins.
+    if (showingSettings && model.sealedReleaseOn) savedSignInsCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { savedSignIns.list().size }
+  }
   var showingBrand by rememberSaveable { mutableStateOf(false) }
   // Files (docs/android-app.md, Files), over tafs cloud's routes.
   val files = remember { bot.tafs.app.files.FilesModel(model.filesStore, bot.tafs.app.model.ErrorWords::of) }
@@ -914,6 +925,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         if (taf == null && state.tafs.isEmpty()) return@LaunchedEffect
         tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = taf?.id
         if (AlertPayload.opensActivity(open)) openOnActivity = taf?.id
+        // Back to the chat that asked, after an approval on Needs you: the taf's page on its chat.
+        if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }
         // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
         if (AlertPayload.opensVersions(open)) versionsTaf = taf?.id
       }
@@ -940,7 +953,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       AppRoute.AccountApps -> { showingSettings = false; showingConnectApps = true }
       // Requests are a part of Plan & usage, for the account whose plan asks.
       AppRoute.AccountUsage, AppRoute.AccountUsageRequests -> { showingSettings = false; usageOpen = true }
-      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme -> { settingsFocus = route; showingSettings = true }
+      AppRoute.AccountAlerts, AppRoute.AccountTimeZone, AppRoute.AccountLanguage, AppRoute.AccountTheme, AppRoute.AccountVoice -> { settingsFocus = route; showingSettings = true }
       AppRoute.AccountDelete -> { showingSettings = false; deletingAccount = true }
       AppRoute.Taf, AppRoute.TafActivity, AppRoute.TafCard, AppRoute.TafSetup, AppRoute.TafSetupStartsWhen, AppRoute.TafSetupResultsGoTo,
       AppRoute.TafWorkflow, AppRoute.TafMemory, AppRoute.TafShare -> toTaf()
@@ -965,6 +978,21 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // Whether Coach is on screen, for the badge: its own chat waiting on the person isn't counted while it's open.
   LaunchedEffect(coachOpen) { model.coachShown(coachOpen) }
   // Coach asked for from another screen (a hold's "Change the limit in Coach mode"): it opens here, on the Tafs tab.
+  // Home again after a checklist step's screen (the plan, an app, Coach, Needs you, Chrome, the computer, the watch): tafs cloud's
+  // steps are read again, so a step done there is ticked at once, as Windows and Linux read them each time Home is shown. Only on the
+  // way back to Home, and only while the checklist has a step to do.
+  val homeShown = tab == Tab.Tafs && !(usageOpen || showingConnectApps || coachOpen || state.coachRequested || showingChromes ||
+    showingDevices || showingSettings || galleryOpen)
+  var homeWasLeft by remember { mutableStateOf(false) }
+  LaunchedEffect(homeShown) {
+    if (!homeShown) {
+      homeWasLeft = true
+    } else {
+      val read = bot.tafs.app.views.readsReadyOnReturn(homeWasLeft, planAndReady.readySteps, planAndReady.readyHidden)
+      homeWasLeft = false
+      if (read) model.reloadReady()
+    }
+  }
   LaunchedEffect(state.coachRequested) {
     if (state.coachRequested) {
       tab = Tab.Tafs
@@ -1039,6 +1067,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
+  val asks by model.asks.collectAsState()
+  val askFrames by model.askFrames.collectAsState()
+  val askError by model.askError.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1111,8 +1142,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               onReadyStep = { step ->
                 when (step) {
                   "plan" -> { usageOnPlans = true; usageOpen = true }
-                  // Android asks once; the alerts screen says why first, unless notifications are already allowed.
-                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlerts() } else alertsIntroOpen = true
+                  // Android asks once; the alerts screen says why first, unless notifications are already allowed. Then no screen
+                  // shows, so the step works in place and the phone says "Alerts are on." once tafs cloud's steps are read again.
+                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlertsFromReady() } else alertsIntroOpen = true
                   "app" -> showingConnectApps = true
                   "job" -> model.openCoachEmpty()
                   "card" -> tab = Tab.NeedsYou
@@ -1122,6 +1154,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
                 }
               },
               onReadyHide = model::hideReady,
+              readyWorking = if (state.turningOnAlerts) "alerts" else null,
             )
           }
           val detail: @Composable (String) -> Unit = { id ->
@@ -1197,8 +1230,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           }
         }
         // "Your brief" in Needs you's place once tafs cloud sends one (Missions design v2.1); Needs you, as today, otherwise.
-        Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer) }) {
-          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
+        // Approved on Needs you: back to the chat that asked (back = true), once tafs cloud names it.
+        Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }) {
+          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnActivity = id }) else null,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
@@ -1216,6 +1250,12 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             refusals = refusals,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
+            asks = asks,
+            askAct = model::askAct,
+            askFrame = { askFrames[it.id] },
+            askError = askError,
+            // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
+            onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false
@@ -1231,7 +1271,18 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           onConnectApps = { showingConnectApps = true },
         )
       }
+      // Back in the chat that asked after an approval: "{n} more need you" at its top, once. A tap opens Needs you.
+      val more = model.moreNeedYou.collectAsState().value
+      if (more != null && tab == Tab.Tafs && (openTaf != null || coachOpen)) {
+        bot.tafs.app.views.MoreNeedYouPill(
+          more,
+          onOpen = { model.moreNeedYouSeen(); coachOpen = false; tab = Tab.NeedsYou; showingSettings = false },
+          modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+        )
+      }
     }
+    // The pill goes when its chat closes.
+    LaunchedEffect(openTaf, coachOpen) { if (openTaf == null && !coachOpen) model.moreNeedYouSeen() }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide)) {
     if (showingSettings) {
       SettingsSheet(
@@ -1272,6 +1323,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onFocused = { settingsFocus = null },
         onFiles = { showingSettings = false; filesFromAccount = true; files.show() },
         onChromes = { showingSettings = false; showingChromes = true },
+        // Only while sealed fill is on and planque offers Chromes: what this phone keeps is for filling in a paired Chrome.
+        savedSignIns = savedSignInsCount.takeIf { model.sealedReleaseOn && state.chromes != null },
+        onSavedSignIns = { showingSettings = false; showingSavedSignIns = true },
         onBrand = { showingSettings = false; showingBrand = true },
         onLoadBrand = { scope.launch { model.loadBrand() } },
         onLoadChromes = { scope.launch { model.refreshChromes() } },
@@ -1296,6 +1350,15 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         busy = state.turningOnAlerts,
         onTurnOn = { alertsIntroOpen = false; scope.launch { model.turnOnAlerts() } },
         onNotNow = { alertsIntroOpen = false },
+      )
+    }
+    if (showingSavedSignIns) {
+      val app = savedSignInsContext.applicationContext as TafsApplication
+      bot.tafs.app.views.SavedSignInsSheet(
+        savedSignIns,
+        // Save's own prompt: a strong biometric only, in this screen's words, so the values' key opens for its 5 s.
+        askToSave = { site -> app.authenticator.authenticateStrong(bot.tafs.app.model.Words.Settings.SavedSignins.prompt, bot.tafs.app.model.Words.Settings.SavedSignins.promptSub(site = site.removePrefix("https://"))) },
+        onClose = { showingSavedSignIns = false; showingSettings = true },
       )
     }
     if (showingChromes) {

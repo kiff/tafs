@@ -38,6 +38,7 @@ final class WatchInboxMarksTests: XCTestCase {
         XCTAssertEqual(reply, WatchReply(.ok, marks: WatchInboxMarks(read: ["ce_1"], dismissed: ["ce_2"])))
         XCTAssertTrue(WatchRequest.Kind.inboxMarks.isRead)
         XCTAssertFalse(WatchRequest.Kind.inboxMark.isRead, "a mark is a write: never sent twice by the route")
+        XCTAssertFalse(WatchRequest.Kind.voiceStart.isRead, "a call's start is never sent twice: two starts could start two calls")
     }
 
     /// A mark names 1 to 100 ids tafs cloud takes; anything else is refused before tafs cloud is asked.

@@ -16,6 +16,12 @@ struct YourStepCard: View {
                 if !step.words.title.isEmpty { Eyebrow(text: step.words.title) }
                 if onTaf == nil, let name = step.taf?.name, !name.isEmpty {
                     Text(name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    // Where it was asked, when tafs cloud named the chat: Done goes back there.
+                    // "Asked in" in the mockup's blue (design/approve-back-to-chat-mockup, frame 1), as the Mac's.
+                    if !step.session.isEmpty {
+                        Text(Words.NeedsYou.askedInChat(taf: name)).scaledFont(12).foregroundColor(Theme.blue)
+                            .accessibilityIdentifier("yourStep.askedIn")
+                    }
                 }
                 Text(step.what).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)

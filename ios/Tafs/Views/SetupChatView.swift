@@ -632,6 +632,8 @@ struct SetupChatView: View {
             .onChange(of: model.setupChat) { _ in drawn = [] }
             .onChange(of: model.setupFresh) { _ in drawn = [] }
         }
+        // Back here after an approval made elsewhere: how many more need the person.
+        .overlay(alignment: .top) { MoreNeedYouPill() }
     }
 
     private static let bottom = "bottom"
@@ -1869,7 +1871,11 @@ struct SetupApproval: View {
 
     private func card(_ state: AppModel.CardState, _ grant: PlanqueClient.Grant?) -> some View {
         // A taf with no app draws tafs cloud's checked words, never KIFF's draft as a Card (it has none).
-        let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] }
+        // planque asks again for Setup's reads on a connection already signed in (a re-ask): its read Card as KIFF previews it
+        // stands where a draft's would, with "It only reads" where KIFF offers it. As Android's.
+        let reask = model.reask(for: component)
+        let reaskCard = reask.flatMap { r in grant.flatMap { model.reaskCards[$0.id] }.flatMap { $0.version == r.digest ? $0 : nil } }
+        let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] } ?? reaskCard
         let connected = grant?.connected ?? false
         // Connected first (contract 5): signed in, and Setup reads what the vendor offers.
         let listed = grant?.listed ?? false
@@ -1912,6 +1918,10 @@ struct SetupApproval: View {
                     Text(grant.text).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         // An open approval's terms are the person's to read: blanked for a drive (docs/drive.md).
                         .driveTerms(grant.vendor)
+                    // The whole web in the owner's Chrome (work#924's frame 1): the fences named before Face ID.
+                    if grant.asksFullScope {
+                        FullScopeAsk(grant: grant, taf: grant.agentName ?? "")
+                    }
                     // The exact terms, for the owner who wants them (kiff/tafs#138, item 52).
                     if let terms = grant.terms, !terms.isEmpty {
                         DisclosureGroup {
@@ -2000,14 +2010,29 @@ struct SetupApproval: View {
                     } else {
                         Eyebrow(text: draft.cardTitle)
                     }
-                    ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
+                    // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
+                    let picksKey = AppModel.kindPicksKey(draft)
+                    let shown = model.kindPreviews[picksKey] ?? draft
+                    ForEach(Array(shown.lines.enumerated()), id: \.offset) { _, line in
                         Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(next ? Theme.dim : Theme.ink)
+                    }
+                    // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
+                    ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),
+                                     app: grant.map { model.appName($0) } ?? "",
+                                     picks: Binding(get: { model.kindPicks[picksKey] ?? [:] }, set: { model.pickKinds($0, for: draft) }))
+                    if let why = model.kindPickWhy[picksKey] {
+                        Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.no)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("kinds.why")
                     }
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.raised)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            } else if let reask, let grant, draft == nil, !replaced, !answered {
+                // The re-ask's Card isn't read yet, so Approve waits; it's read from KIFF's preview.
+                Text(Words.Coach.readingKiffWords).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                    .task(id: reask.digest) { await model.loadReask(grant) }
             } else if !component.isNoApp, let id = component.draft, draft == nil, !replaced, !answered {
                 // The Card isn't read yet, so Approve waits. Said, never a blank: KIFF's reason with
                 // Try again when it wouldn't give it, as on Android. It's read again while the card waits.
@@ -2061,7 +2086,8 @@ struct SetupApproval: View {
                             if byKey {
                                 givingKey = true
                             } else {
-                                Task { await model.approve(component, shown: grant?.digest, shownDraft: draft?.version) }
+                                // A re-ask shows its own digest: tafs cloud's connect step signs that, never the grant's.
+                                Task { await model.approve(component, shown: reask?.digest ?? grant?.digest, shownDraft: reask == nil ? draft?.version : nil) }
                             }
                         }
                         .buttonStyle(PrimaryButtonStyle())

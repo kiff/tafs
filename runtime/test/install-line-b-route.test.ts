@@ -212,6 +212,28 @@ describe("Install line B", () => {
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ code: "go_back_used" });
   });
 
+  // Add this Mac: the phone sends a computer's Go back with the ask's id. It's always signed and checked, whatever
+  // TAFS_SIGNED_VERSION says, and KIFF is given the ask with the signature, once.
+  it("signs and checks an asked Go back, giving KIFF its ask, and refuses it unsigned", async () => {
+    const w = await world();
+    await w.go();
+    await w.install();
+    const token = ((w.pushed.at(-1) as { payload: { go_back: string } }).payload).go_back;
+    const asked: Array<Record<string, unknown>> = [];
+    const f = w.deps.fetch!;
+    w.deps.fetch = (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) asked.push(JSON.parse(String(init?.body)));
+      return f(url, init);
+    }) as typeof fetch;
+    delete process.env.TAFS_SIGNED_VERSION;
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, { "kiff-ask": "ask_01" })).body).toMatchObject({ code: "signature_required" });
+    expect(asked).toEqual([]);
+    expect(w.live()).toBe(2);
+    const back = await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, { ...SIGNED, "kiff-ask": "ask_01" });
+    expect(back).toMatchObject({ status: 200, body: { live: 1, went_back: true } });
+    expect(asked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${JOB}/versions/1/go-back`, ask: "ask_01" })]);
+  });
+
   it("says each refusal in the person's words, and names a version live already as a refused Go back", async () => {
     const w = await world();
     await w.go();

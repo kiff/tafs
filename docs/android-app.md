@@ -472,6 +472,8 @@ person checked Publishing overview's "Changes not yet submitted for review" hold
     names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
     own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
     releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
+    The phone's `release` and the watch's `wear-release` both read it (`play/test_release_jobs.py`); the watch's counts a read
+    for the phone's `versionCode` or its own, so a pull request that raises both commits both halves on the one read.
     No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
     pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
     after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
@@ -705,7 +707,7 @@ words, covering held calls, "Did this happen?" calls, currency requests and tafs
 tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
 Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
 the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf's fill and click that KIFF refused because it's closed on its Card** (Home's `refusals`, contract `contracts/home-refusals.json`) is a card of its own, as design/refusal-actions-mockup's frame 4 draws it (`RefusalPanel`): Needs you above it, then tafs cloud's `words.title`, `words.body` and `words.add`, every word tafs cloud's. Its one button opens Coach on that taf with `ask.message` written in its box (`askCoachAbout`), for the owner to send: Coach drafts the Card's change and the owner signs it there; the card changes nothing itself. One with another kind or action, or without the words or ask its button needs, is left out, and so is a repeat of an id (`EachRefusal`). The list is kept apart from `AppState` (`AppModel.refusals`), set with each Home read and emptied when the account changes, so another session's cards are never shown. There's no Not now yet: tafs cloud sends no word or route for one, and a card hidden only on the phone would leave tafs cloud's count saying something waits. A refusal, or a cloud sign-in, alone still keeps Needs you from saying nothing waits (`RefusalCardsTest`, `RefusalCardScreenshot`; [screenshot](screenshots/android/refusal-card.png)). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
-Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
+Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). **A held call's time left** (B10, design/hold-you-cant-miss-mockup): a held call's alert (one that opens Needs you, not a brief or urgent card) carries KIFF's answer-by time as tafs cloud sends it (`expires_at`), and its notification counts down to it with Android's own chronometer (`setUsesChronometer` with `setChronometerCountDown`, `setWhen` at that time), the same on the locked version, which still says only **A taf needs you** (`Alert.Show.countsDownTo`, `HoldCountdownTest`). The phone sets no time of its own: an alert with no `expires_at` has no countdown. At that time the notification goes, as before (`setTimeoutAfter`); saying that the call ran out waits for tafs cloud's own alert. An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
@@ -1409,7 +1411,10 @@ with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `
 a kind the app doesn't know, a `change` it can't read, or none, asks for the fingerprint and signs, as above. tafs cloud works
 the change out again at `…/live`. If it moved meanwhile (a Card revoked, say) and tafs cloud answers 403 `signature_required`,
 the app asks the fingerprint once and sends the install once more, signed; backed out, nothing more is sent and the switch is
-dropped. It never sends it again unsigned, and any other refusal is said as for any install. Signing out or switching accounts
+dropped. The same holds for a switch whose Card KIFF confirmed already: its fingerprint is only presence and `…/live` goes
+unsigned, so where tafs cloud finds no Card to go by and answers `signature_required`, the install is sent once more, signed by
+the approval key (`VersionsTest`). It never sends it again unsigned, and any other refusal is said as for any install; tafs
+cloud's own words show for `signature_required`, `critical_key_required` and `view_only` (`ErrorWords.CLOUD_WORDED`). Signing out or switching accounts
 answers an open tap with Cancel. Coach's held install, and a
 version whose Card KIFF still has to confirm, keep their fingerprints. **A view-only session** (KIFF's `approval_mode: view`)
 installs nothing, on a tap or signed: Versions offers it no Install and says `approval.view_only` instead, and the model begins
@@ -1655,6 +1660,83 @@ the taf's name, what to do, and why. Needs you counts each once, as tafs cloud d
 - **The vector:** `YourStepTest` pins KIFF's `kiff.handoff.v1` message and its sha256, and checks
   KIFF's vector signature verifies with the key derived from its seed, and for no other answer,
   hand-off, account or version.
+- **Where it was asked:** when tafs cloud names the chat (`your_steps[].session`, read leniently: only
+  text counts), the panel says "Asked in {taf}'s chat", and **Done** goes back there (next section).
+  Skip stays on Needs you.
+
+## Back to the chat that asked
+
+An approval made on **Needs you** opens the chat that asked, at the request
+(`design/approve-back-to-chat-mockup`), as the iPhone and the Mac do:
+
+- **A held call:** tafs cloud names the chat when the run goes on (`chat: {taf, session}` on
+  `holds/{id}/continue`, read leniently into `AskingChat`: missing, empty or of another shape is
+  none). Only the held call's own taf's chat, or Coach's (`setup`), opens (`AppModel.backTo`);
+  another taf's chat never does. **Approve once** and **Extra room** go back; a refusal, a failure, or
+  no chat named stays on Needs you. Approved on the chat's own card, nothing moves: only Needs you
+  and the brief's holds pass `back = true` to `AppModel.answer`.
+- **A step:** **Done** goes back to the chat it was asked in, when tafs cloud named one.
+- **Where it opens:** a taf's page on its chat (the `chat:` destination, `AlertPayload.chat`), or
+  Coach on that chat for someone who may use Coach. A taf this phone doesn't list opens nothing.
+- **"{n} more need you"** (`MoreNeedYouPill`): at that chat's top, once, while others wait. A tap
+  opens Needs you; it goes when tapped or when the chat closes. Its count is a `StateFlow` beside
+  `AppState`, which is at its size limit.
+- **Tests:** `BackToChatTest`: the chat opened, a refusal, the chat's own card, another taf's chat
+  and four shapes of none, Done and Skip, `backTo`, and the step's `session`.
+
+## What this taf may do, by kind
+
+Coach's setup approval draws, under KIFF's drafted Card, each tool of the job grouped by the kind it signs
+(`design/coach-tool-kinds.md` §2; `ToolKindsSection`, `model/ToolKinds.kt`): reads (always allowed) and changes (on their
+own, for this job). Each row says what KIFF does with its calls on its Card, as KIFF serves it on the grant (`gate`, from
+kiff/cloud `handlers/card_gate.go`), never worked out on the phone and never from its kind alone (`ToolKinds.rule`): `none`
+draws the kind's own rule (reads, changes); `closed` **closed**; `asks` **asks you every time** for money, **asks you each
+time** otherwise; `limits` **open, within the Card's limits**, or `opened_guard_limit` when its only count is KIFF's own daily
+safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, KIFF's own words for the values an opening holds
+for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
+say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
+get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). A gate
+KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
+stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
+softer line, and says why (`unknown_why_hands_out`, `unknown_why_gate_missing`); a tool KIFF doesn't know says why by its gate
+(`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). Every app draws the same, from the shared
+`vectors/card-gate.json`, which `ToolKindsTest` reads case by case. A heading never holds two rules: rows group by kind and by
+everything KIFF serves for them, so a refund that asks and a lookup that's closed are two headings (the Refunds desk's Card of
+14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
+grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
+sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
+it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark
+says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
+`kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
+reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
+`KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
+doesn't know whose app marks it read-only) starts open while it's unpicked on a card that may still change, so its why and
+"It only reads" show before any tap, with the drafted kind still chosen until the person picks; a tap closes it
+(`ReadPickOpenTest`). A pick stays in the row's drafted
+group with "you changed it" or "you said it only reads" (no ✓, never under "Reads · always allowed"), and "? {n} tools KIFF
+doesn't know" sits at the top. Each pick reads the draft again with the picks written in (`KiffClient.draftPicked`,
+`?kind=<action>:<kind>`), and the approval draws KIFF's Cards from that read, its "You said…" lines included, under the line
+"KIFF doesn't know {tool}. You're saying it only reads…" for each such pick. The setup confirm carries `kinds` and each Card's
+`kinds_said` from that read, under the same fingerprint (`AppModel.kindsToConfirm`); with picks but no read for exactly them,
+or a read without the digests, it refuses before the fingerprint and asks to read the Card again. Picks are kept by draft id
+and version, so a changed Card asks again, and go at sign-out. `ToolKindsTest` and `KindConfirmTest` pin it.
+
+**Setup's reads asked again** (planque's re-ask on a connection already signed in, `Grant.setupReadsAsk`: every Setup read on it,
+in KIFF's names, and the digest the owner signs). Coach's approval for that connected grant, with no draft, draws Setup's read
+Card from KIFF's `GET /v1/me/setup-reads/preview?grant=…&tool=…` (`KiffClient.setupReadsPreview`, `AppModel.loadReask`), read as
+a one-Card draft keyed `reask:<grant>@<digest>`, so a new re-ask asks again, and the same kinds section and change sheet as a
+draft: "It only reads" only where KIFF's answer gives a tool `kind_floor: read` above its class. A pick reads the preview again
+with `kind=<tool>:read`. The card's Approve asks tafs cloud as any approval card does, with `shown_digest` the re-ask's digest
+and no draft; tafs cloud answers its `connect` step at that digest (`tafs.connect.v1|<tenant>|<grant>|<digest>`, planque's body
+`{digest}`), which the phone checks as it checks every step (`AppModel.approveCoach`). Before anything is signed, the phone refuses
+when Setup's read Card isn't read at that digest or a pick has no preview read for exactly it. It then sends planque's
+`POST …/grants/{grant}/approve` itself, with `{"digest", "kinds"?, "kinds_said"?}` and nothing else (`PlanqueClient.approveReask`),
+signed as a `planque.request.v1` by the approval key behind its own fingerprint (`signCritical`, the message built inside it: no
+demo signature on a debug phone with no lock),
+with or without picks, whatever key tafs cloud's hint names: never the device's signing key, never a tap inside a window.
+Connect apps reaches the same through `AppModel.connect`. planque sends the body on to KIFF, which alone judges the kinds; a
+refusal reads "{app} is connected: the reads Coach makes while it sets up weren't approved again." `SetupReadsReaskTest`,
+`SetupReadsReaskModelTest` and `PlanqueTest`'s re-ask cases pin it.
 
 ## A taf's question
 
@@ -2246,6 +2328,34 @@ implementation of §5.2 must give literally: the P-256 keys of private keys 1 an
 the first alone `LTJFF6`; RFC 4648's base32 vectors; what is read, the signed
 request, the window, each refusal) and `PairComputerTest` (the sheet).
 
+### A computer's asks
+
+A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
+Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+`change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`).
+
+- **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
+  body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch,
+  go-back or live, or a trial's install. Each is titled in the words the phone already shows for that act, with "This comes
+  from {device}." under it (`askTitle`, `AskPanel`). Anything else, or a taf this phone doesn't know, says it can't be
+  approved here ("This request can't be approved here. You can decline it."), and offers only Decline.
+- **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
+  already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
+  stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
+  as the version sheet does (`DraftCardsView`). A version's switch or live shows its note and the Cards its draft brings, or
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Extra room, going back and a trial have no frame here yet, and an ask whose frame
+  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
+  signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
+  `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.
+- **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,
+  never in an approval window, with the ask's id in `Kiff-Ask` (`KiffClient.answerAsk`, `TafsCloud.answerAsk`). A new Card
+  and extra room are signed by the approval key wherever they come from.
+- **Decline** is `POST /v1/me/asks/{id}/decline`, signed the same way. Both read the list again, and a failure shows in
+  the app's words above the rows.
+
+Tests: `AsksTest` (the drawn and never-drawn vectors, the stored bytes and headers on both hosts) and `AsksModelTest`
+(the push, Approve, Decline, and an act with no screen never sent).
+
 ## How a taf uses websites, and sign-in health
 
 Browser batch 2 on Android (contract: [api.md](api.md), "How a taf uses websites: the two ways, and sign-in health"). Every
@@ -2430,6 +2540,77 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   `ChromePairingTest` also checks the re-pair: what's carried (only this phone's verified signature for the old Chrome),
   the pick's start (same profile id, else the one alike, never two), and the carried connections inside the signed bytes
   (the vector's `signed_bytes_with_carried`).
+
+### Sealed fill v2: the seal (built, off)
+
+The phone's half of release v2 (docs/chrome.md, "Release v2 and the seal"), built step by step behind `SealedRelease.ENABLED`
+(off). Nothing seals outside its tests yet: the saved sign-ins and the card come next.
+
+- **The seal** (`ChromeSeal`): RFC 9180 HPKE in base mode, DHKEM(P-256, HKDF-SHA256), HKDF-SHA256, AES-128-GCM, info
+  `tafs-chrome/seal/v1`, from the platform's ECDH, HMAC-SHA256 and AES-GCM. A value is padded to one 256-byte bucket (its
+  length in 2 bytes, the value, zeros); a value over 254 UTF-8 bytes is refused, never cut. The extension's key is taken only
+  as a P-256 point on the curve. Every seal takes a fresh ephemeral key, and a release whose seals share an `enc` seals
+  nothing. The AAD binds the release's seal context, the saved detail's origin, the field, its part and its place.
+- **Release v2** (`SealedReleaseV2`): 1 or 2 fields with distinct refs and parts; the seal context is the body with each
+  field as `{field_ref, part}`, and the signed bytes carry each field's `seal_sha256`, the digest of the seal the phone made.
+- **The pin** (`ChromePins`): at both confirms (two prompts and one touch), the signing key the extension proved with the
+  typed code is pinned under the `chrome_id` planque's confirm answers, with the newest seal key `created` taken from it. planque
+  mints a new id for every confirm, so a confirm naming a Chrome already pinned moves no pin and the pairing doesn't complete. A
+  re-pairing forgets the pin of the Chrome it replaces, and an unpair forgets its own. Its preferences file, `tafs_chrome_pins.xml`, is out of cloud backup, device transfer and the older full
+  backup, so a new phone pairs again. A Chrome paired before the pin has none and needs one new pairing before anything is
+  sealed to it.
+- **The extension's encryption key** (`ChromeSealKey`): taken only when a key is pinned for that Chrome, the key names the
+  record's and the release's Chrome, its `tafs-chrome/seal-key/v1` signature verifies under the pinned key (never a key from
+  planque's record), it's no older than the newest taken, and it's a P-256 point. Each refusal has its reason, checked before
+  the fingerprint.
+- **The exact origin** (`SavedOrigin`): a saved sign-in is for one `https://host[:port]`, the host in ASCII after IDNA and in
+  lower case, port 443 left out. A release's origin must be that exactly: another port, a subdomain, the parent or a lookalike
+  name in other letters is another origin, and nothing is sealed for it. A name holding one of UTS #46's deviation letters (sharp
+  s, final sigma, the zero-width joiner and non-joiner) is no origin at all: Java's IDNA 2003 maps them where a browser keeps
+  them, so `faß.de` could otherwise match `fass.de`.
+- **The saved sign-ins** (`SavedSignIns`): each is `{id, origin, saved}` and one ciphertext holding both parts, as bytes, never
+  strings. `saved` is when it was saved (epoch ms, 0 for one kept before the date was), outside the ciphertext and its AAD.
+  One per site: saving for an origin that has one replaces it in the same write, once the new one is sealed, so a save that
+  fails keeps the old one.
+  The key is AES-256-GCM in the Keystore that one strong biometric unlocks for 5 s (`UNLOCK_SECONDS`), so the fill's own
+  approval touch opens it and no second prompt is asked. It's made invalid by a new enrolment, which removes every saved sign-in,
+  and it's in StrongBox where the phone has one. The values are read only by `open`, which takes an `ApprovalUnlock` that only
+  the fill's approval prompt makes, on its success and for that fill (step 4; nothing makes one yet). The bytes are wiped once
+  sealed, on a cancel and on a failure. Saving wipes the arrays it's given, refuses a part over 254 bytes (no seal could carry
+  it) and an origin that isn't exact. Each ciphertext is bound to its entry's id and origin (GCM's AAD), so an entry moved to
+  another site's in the file opens nothing. A key made invalid on a save removes every entry, and a key made new drops what the
+  old one sealed, so none is left to fail as locked. Its file, `tafs_saved_signins.xml`, is out of every backup.
+- **The release** (`SealedFillV2.release`): every check comes first, with no touch: the hold's fields, the block, a paired Chrome,
+  not expired, an exact https origin, a live connection of this phone's own signature, not a sensitive site, the Chrome's
+  encryption key under its pin, and a saved sign-in for exactly that origin. Then one touch, through the approval key's
+  `signCritical` (never the demo path). Only in its success, inside the signer's plain (not suspending) `built`, the
+  `ApprovalUnlock` for this release's nonce is made, the saved sign-in opened, both parts sealed into this release, the values
+  wiped whatever happens, and the signed bytes built with each seal's digest. A store that won't open then signs nothing. The
+  card that draws it (frames 7 to 9) comes next.
+- **Account › Saved sign-ins** (`SavedSignInsSheet`, the validated saved sign-ins design): a row under Chrome, only while
+  `SealedRelease.ENABLED` is on and planque offers Chromes, with how many are saved and never which sites. The sheet lists each
+  by its site and the day it was saved, never a username. Add takes the site as typed (`SavedOrigin.typed`: no scheme means
+  `https://`; `http://` stays refused), says the one address it's for and that saving replaces one already saved for it, and
+  asks for the app's own strong-only prompt in its own words (`BiometricAuthenticator.authenticateStrong`, "Save this
+  sign-in", never the screen lock) before `save` seals it in the key's 5 s. The password field is never shown again, only
+  filled, and the sheet's window is secure while Add is open. Remove asks first and takes no touch. As the sheet opens,
+  `clearIfKeyGone` reads the key with no touch (the Keystore says invalid before it asks for authentication): a key made
+  invalid, or gone while entries remain, clears them all, and the sheet says so once in amber. Its words are
+  `settings.saved_signins.*`, held.
+- **Tests** (`ChromeSealTest`): RFC 9180's A.3.1 (DeriveKeyPair and the seal), and `vectors/chrome-seal.json` and
+  `chrome-release.json` `v2` byte for byte (the AAD, each seal from its seed, the digests, the seal context and the signed
+  bytes); the vector's test key opens a seal made with a fresh key, and not at another place; the bucket's edge (254 and 255
+  bytes, two-byte letters); keys off the curve, compressed or of another form; and the vector's seals made elsewhere.
+  `ChromeSealKeyTest`: the vector's `extension_key` (its signed bytes, taken under its signing key, and its `must_not_seal`),
+  and each refusal (not pinned, another Chrome, another signer, older, off the curve). `ChromePinsKeptTest`: the file kept and
+  read back, and its exclusion from every backup. `ChromesTest`: both confirms pin the proven key, a confirm naming a pinned
+  Chrome pins nothing, and a re-pairing and an unpair forget theirs. `SavedOriginTest`: another port, a subdomain, a punycode
+  lookalike, the deviation letters, and what isn't a bare https origin. `SavedSignInsTest`: the key's settings, one ciphertext
+  and no value in the file, wiping, the exact origin, one per site, the part's most, a locked key, a new enrolment, an edited origin, a key made invalid or new, and a source
+  check that
+  only `open` decrypts, and only the release makes an `ApprovalUnlock`. `SealedFillV2Test`: the release opened by the extension's
+  key at each field, every refusal with no touch and no decrypt, no touch opening nothing, a store that won't open signing nothing,
+  a nonce and seals per release, and the unlock made only in the touch's success, never kept, with the values wiped.
 
 ### A held step in Chrome
 
@@ -2828,6 +3009,14 @@ from the **Play images** workflow (`play-images.yml`, by hand, on main only), fo
 `phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
 `wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
 is left as Play has it. It never touches a track or a release.
+
+**A kind can be sent as none** (`CLEARED` in `play_images.py`): **apply** then deletes Play's images of that kind in every
+listing language and puts none up, **plan** says per language how many would go ("would be removed"), the folder stays
+here, neither checked nor sent, and the removal is in the digest. **Nothing is cleared now.** On 14 Dec the Wear OS
+screenshots were cleared after Play rejected Wear 0.4.15, and Play refused the commit: "Cannot opt-in to Android Wear
+without screenshots" (403). A listing with the Wear OS form factor must keep at least one Wear screenshot, so while a Wear
+build is live (0.4.12) the listing sends `wear-screenshots/`, the five frames per language of 0.4.12's own screens, in
+place of whatever Play holds (the 14 Dec send replaced eight uploaded by hand), and the digest covers them.
 
 **The listing's text**, for a language that has it here: `listing/<locale>/title.txt` (at most 30 characters),
 `short_description.txt` (80) and `full_description.txt` (4,000), UTF-8, one final newline not counted. It's how a listing

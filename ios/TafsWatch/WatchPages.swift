@@ -95,7 +95,7 @@ struct WatchPagesView: View {
     @ViewBuilder private func pageView(_ shown: WatchPage) -> some View {
         switch shown {
         case .coach:
-            CoachHome(needsYou: needsYou, coach: coach, inbox: inbox, openInbox: { page = .inbox }, openMenu: { menu = true })
+            CoachHome(needsYou: needsYou, coach: coach, inbox: inbox, openInbox: { page = .inbox }, openMenu: { menu = true }, tafs: tafs)
         case .inbox:
             InboxScreen(inbox: inbox, needsYou: needsYou)
         case .brief:
@@ -118,6 +118,8 @@ struct CoachHome: View {
     @ObservedObject var inbox: InboxModel
     let openInbox: () -> Void
     let openMenu: () -> Void
+    /// Your tafs, for the tafs talked to first (frame 0): the pinned ones, or those talked to lately. Behind `WatchTalkSwitch`.
+    var tafs: TafsModel? = nil
     @State private var asking = false
     /// The watch's own recording, behind `WatchVoice.on` (row 44, A): its text then opens Check before sending.
     @State private var recording = false
@@ -126,6 +128,8 @@ struct CoachHome: View {
         NavigationStack {
             ScrollViewReader { proxy in
             List {
+                // Talk first (frames 0 and 0b): the pinned tafs, each with Talk, over Ask Coach.
+                if WatchTalkSwitch.on, let tafs { WatchTalkFirst(tafs: tafs) }
                 // W4: Ask Coach as one conversation, oldest first, so the newest turn sits just over the microphone. A header
                 // where a day starts and every time in the account's zone, as a taf's chat and Wear OS read (row 44, C).
                 // The thread's stored copy first (the owner's call 1, behind `WatchThreads.on`), then this visit's turns.
@@ -168,6 +172,8 @@ struct CoachHome: View {
         .sheet(isPresented: $asking) {
             CoachAsk(model: coach)
         }
+        // Talk first: Your tafs, read for the pinned tafs' rows (behind `WatchTalkSwitch`).
+        .task { if WatchTalkSwitch.on, let tafs { await WatchTalkFirst.load(tafs) } }
         // The demo's words, as if just dictated (`WatchDemo.asked`): Check before sending opens with them.
         .task {
             if let words = WatchDemo.asked, coach.turns.isEmpty, !coach.reviewing {
@@ -366,5 +372,57 @@ struct WatchMenu: View {
             .navigationTitle(Words.Watch.menu)
         }
         .task { await tafs.load() }
+    }
+}
+
+/// The tafs talked to first, at the top of Coach's home (`design/watch-talk-mockup`, frames 0 and 0b): the pinned ones in
+/// their order, each with Talk; with none pinned, up to two talked to lately and how to pin. With neither, nothing: Coach's
+/// home as before. One call at a time, the phone starting it, as Talk on a taf's page.
+struct WatchTalkFirst: View {
+    @ObservedObject var tafs: TafsModel
+    @StateObject private var talk: WatchTalk
+    @AppStorage(WatchPins.pinsKey) private var pins = ""
+    @AppStorage(WatchPins.latelyKey) private var lately = ""
+
+    init(tafs: TafsModel) {
+        self.tafs = tafs
+        _talk = StateObject(wrappedValue: WatchTalk(phone: tafs.phone))
+    }
+
+    /// Coach's home opens first, so it reads Your tafs too, once there's something pinned or talked to lately.
+    static func load(_ tafs: TafsModel, defaults: UserDefaults = .standard) async {
+        let some = !WatchPins.split(defaults.string(forKey: WatchPins.pinsKey) ?? "").isEmpty
+            || !WatchPins.split(defaults.string(forKey: WatchPins.latelyKey) ?? "").isEmpty
+        guard some else { return }
+        if case .loaded = tafs.state {} else { await tafs.load() }
+    }
+
+    @ViewBuilder var body: some View {
+        if case .loaded(let all) = tafs.state {
+            let first = WatchPins.first(tafs: all, pins: WatchPins.split(pins), lately: WatchPins.split(lately))
+            if !first.tafs.isEmpty {
+                Section {
+                    ForEach(first.tafs) { taf in
+                        NavigationLink {
+                            WatchCallScreen(talk: talk, taf: taf)
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image("mascot-calling").resizable().scaledToFit().frame(width: 30, height: 30).accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(taf.name).font(.headline).lineLimit(1)
+                                    Text(Words.Watch.callTile).font(.footnote).foregroundStyle(WatchLook.send)
+                                }
+                            }
+                        }
+                        .accessibilityLabel(Words.Voice.Bubble.label(taf: taf.name))
+                        .accessibilityIdentifier("watch.talk-first.row")
+                    }
+                } header: {
+                    Text(first.pinned ? Words.Watch.pinned : Words.Watch.talkedLately)
+                } footer: {
+                    if !first.pinned { Text(Words.Watch.pinHint) }
+                }
+            }
+        }
     }
 }

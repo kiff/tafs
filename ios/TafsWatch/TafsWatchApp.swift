@@ -122,6 +122,8 @@ struct TafsWatchApp: App {
         Self.listening = true
         let (inbox, tafs, coach, needsYou) = (self.inbox, self.tafs, self.coach, self.needsYou)
         WatchAccountMark.shared.onWipe {
+            // A call on the wrist ends first: its ticket and session were the account's that's gone.
+            WatchTalk.endOpen()
             inbox.clear()
             tafs.cache.clear()
             // A message kept for later goes unsent: it was another account's words.

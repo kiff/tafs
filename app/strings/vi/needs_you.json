@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Phê duyệt lại trong trình duyệt",
   "needs_you.approve_once": "Phê duyệt một lần",
   "needs_you.approve_once_with": "Phê duyệt một lần bằng {biometry}",
+  "needs_you.asked_in_chat": "Được yêu cầu trong cuộc trò chuyện với {taf}",
+  "needs_you.asked_in_coach": "Được yêu cầu trong Coach",
   "needs_you.asks_lapses": "{taf} hỏi: {what}. {reason}. Hết hạn lúc {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Yêu cầu này đã thay đổi. Hãy đọc lại trước khi bỏ qua.",
   "needs_you.card_unit.dismiss_prompt": "Bỏ qua {title}",
@@ -62,6 +64,9 @@
   "needs_you.mail.signature": "Chữ ký của bạn được thêm bên dưới",
   "needs_you.mail.subject": "Tiêu đề",
   "needs_you.mail.to": "Đến",
+  "needs_you.more_need_you": {
+    "other": "Còn {count} mục cần bạn"
+  },
   "needs_you.no_gives_card_room_back": "Từ chối trả lại hạn mức cho Card của nó. Trả lời cần {biometry}.",
   "needs_you.nothing": "Không có gì đang chờ bạn.",
   "needs_you.nothing_sent": "Không có gì được gửi cho đến khi bạn phê duyệt.",

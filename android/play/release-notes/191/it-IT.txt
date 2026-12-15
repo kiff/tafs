@@ -1,0 +1,3 @@
+Corretto:
+• «Scarica i miei dati» apre il link solo se è un semplice indirizzo https, senza nome utente né password.
+• In italiano, francese, portoghese e altre lingue, le frasi su un'approvazione non andata a buon fine, sulla disconnessione o su un accesso annullato non presumono più se sei uomo o donna.

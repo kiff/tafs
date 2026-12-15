@@ -1,13 +1,34 @@
 {
   "commerce.approve_on_your_phone": "اپنے فون پر منظور کریں",
+  "commerce.ask_about_it": "اس کے بارے میں پوچھیں",
   "commerce.compare.delivery": "ڈیلیوری",
   "commerce.compare.price": "قیمت",
   "commerce.compare.returns": "واپسی",
   "commerce.compare.shop": "دکان",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} دن",
+    "other": "{min}–{count} دن"
+  },
+  "commerce.delivery.free": "مفت ڈیلیوری",
+  "commerce.delivery.from_days": {
+    "one": "{count} دن یا زیادہ",
+    "other": "{count} دن یا زیادہ"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} دن",
+    "other": "{count} دن"
+  },
+  "commerce.delivery.rate": "ڈیلیوری: {price}",
+  "commerce.delivery.same_day": "اسی دن",
+  "commerce.delivery.within_days": {
+    "one": "زیادہ سے زیادہ {count} دن",
+    "other": "زیادہ سے زیادہ {count} دن"
+  },
   "commerce.found": "نتائج: {count}",
+  "commerce.lowest_found": "سب سے سستا ملا",
   "commerce.no_answer": "وقت پر جواب نہیں دیا",
   "commerce.not_stated": "دکان نے نہیں بتایا",
-  "commerce.pay_in_chrome.body": "ادائیگی کا صفحہ آپ کے Chrome میں کھلا اور بھرا ہوا ہے۔ وہاں آپ دکان کی شرائط دیکھیں گے اور اپنے کارڈ سے ادائیگی کریں گے۔ آپ کے ادائیگی کرتے ہی taf آگے بڑھتا ہے۔",
+  "commerce.pay_in_chrome.body": "ادائیگی کا صفحہ آپ کے Chrome میں کھلا اور بھرا ہوا ہے۔ وہاں دکان کی شرائط نظر آئیں گی اور ادائیگی آپ کے اپنے کارڈ سے ہوگی۔ ادائیگی ہوتے ہی taf آگے بڑھتا ہے۔",
   "commerce.pay_in_chrome.go": "Chrome پر جائیں",
   "commerce.pay_in_chrome.title": "Chrome میں {shop} پر ادائیگی کریں",
   "commerce.photo_choose": "تصویر منتخب کریں…",
@@ -16,9 +37,24 @@
   "commerce.picked_how": "جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔",
   "commerce.price_from": "{price} سے شروع",
   "commerce.price_was": "پہلے {price}، دکان کے مطابق",
+  "commerce.prices_as_of": "قیمتیں بتاریخ",
+  "commerce.products": "مصنوعات",
   "commerce.rank": "نمبر {rank}",
+  "commerce.returns.days": {
+    "one": "واپسی: {count} دن",
+    "other": "واپسی: {count} دن"
+  },
+  "commerce.returns.free_days": {
+    "one": "مفت واپسی: {count} دن",
+    "other": "مفت واپسی: {count} دن"
+  },
+  "commerce.returns.free_unlimited": "مفت واپسی: کسی بھی وقت",
+  "commerce.returns.not_permitted": "واپسی نہیں",
+  "commerce.returns.unlimited": "واپسی: کسی بھی وقت",
+  "commerce.search_again": "دوبارہ تلاش کریں",
   "commerce.seller_unstated": "دکان نے نہیں بتایا کہ اسے کون بیچتا ہے",
   "commerce.shop_late": "{shop} نے وقت پر جواب نہیں دیا، اس لیے یہ اس فہرست میں نہیں ہے۔",
+  "commerce.shops_picked_from": "وہ دکانیں جن سے چنا گیا",
   "commerce.show_more": "مزید {count} دکھائیں",
   "commerce.still_checking": "ابھی جانچ جاری ہے: {shops}…",
   "commerce.unit.item": "عدد",

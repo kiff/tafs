@@ -159,9 +159,12 @@ export function personal(field) {
   return !!field && field.personal === true;
 }
 
-/** Whether a press sends a line: Enter, or a value typed key by key that carries a line break. */
-function enters(act) {
-  return (act.kind === "press" && act.value === "Enter") || (act.kind === "fill" && act.keys === true && /[\r\n]/.test(act.value || ""));
+/** Whether a press sends a line: Enter, or a value typed key by key that carries a line break into a one-line field. In a
+ * textarea a line break typed key by key is text, as the page types it (page.js `typedEnter`: only an `input` takes it as
+ * Enter, and `typeInto` sends its key as "\n", never "Enter"), so it sends nothing there. */
+function enters(act, field) {
+  if (act.kind === "press") return act.value === "Enter";
+  return act.kind === "fill" && act.keys === true && /[\r\n]/.test(act.value || "") && !(field && field.kind === "textarea");
 }
 
 /**
@@ -171,10 +174,37 @@ function enters(act) {
  */
 export function submitting(page, act) {
   if (!act || !act.ref) return false;
-  if (enters(act)) return true;
+  const field = (page.fields || []).find((f) => f.ref === act.ref);
+  if (enters(act, field)) return true;
   if (act.kind === "click") return (page.controls || []).some((c) => c.ref === act.ref && c.submits === true);
-  if (act.kind === "fill") return personal((page.fields || []).find((f) => f.ref === act.ref));
+  if (act.kind === "fill") return personal(field);
   return false;
+}
+
+/**
+ * The kind of write [act] is on [page] under the owner's full scope, as planque's `stepAct` reads it, from the page's structure
+ * alone: `sign_in`, `submit`, or "" for an act that writes nothing. A click on anything but a link, Enter, an arrow key, any fill,
+ * a select and a check submit, or sign in on a page with a password field: a page's own script reads a field as it changes and a
+ * key as it's pressed, with no submit, so none of them can be shown to send nothing (an arrow on a list the page drives picks as
+ * a select does). A fill into a personal field submits, and one into a password field signs in. A link, Escape, a scroll and back
+ * write nothing (a link's page is read and fenced before anything runs on it). The extension reads no file field, so it never
+ * uploads; the phone's sealed fill, which the runner checks itself, is a sign-in.
+ */
+export function writeKind(page, act) {
+  if (!act || typeof act.ref !== "string" || !act.ref) return "";
+  const fields = page.fields || [];
+  const field = fields.find((f) => f.ref === act.ref);
+  const submits = () => (fields.some((f) => f.kind === "password") ? "sign_in" : "submit");
+  if (act.kind === "press") return act.value === "Escape" ? "" : submits();
+  if (act.kind === "click") return (page.links || []).some((l) => l.ref === act.ref) ? "" : submits();
+  if (act.kind === "fill") {
+    if (!field) return "submit";
+    if (field.kind === "password") return "sign_in";
+    if (enters(act, field)) return submits();
+    return personal(field) ? "submit" : submits();
+  }
+  if (act.kind === "select" || act.kind === "check") return submits();
+  return "";
 }
 
 /** The same words: spaces folded, case kept (planque's `sameWords`). */
@@ -234,11 +264,11 @@ export function mismatch(page, act) {
   const submits = act.submits === true;
   const field = (page.fields || []).find((f) => f.ref === act.ref);
   if (field) {
-    const sends = enters(act) || (act.kind === "fill" && personal(field));
+    const sends = enters(act, field) || (act.kind === "fill" && personal(field));
     if (act.to !== undefined) return off(act.ref + " is a field: to goes with a link");
     if (sends && !submits) return off(act.ref + " (" + JSON.stringify(field.label) + ") sends what's in it: say submits: true");
     if (!sends && submits) return off(act.ref + " is a field: submits goes with a control, Enter, or a personal field's fill");
-    const form = formOff(act, field, enters(act));
+    const form = formOff(act, field, enters(act, field));
     if (form) return form;
     return label("field", field.label);
   }

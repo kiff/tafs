@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
       - name: The gate's own tests
         working-directory: .
-        run: python3 -W error -m unittest scripts/test_android_changes.py
+        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py
       - id: diff
         working-directory: .
         env:
@@ -149,6 +149,7 @@ jobs:
           python3 play/play_internal.py --wear --check
           python3 -m unittest play/test_play_internal.py
           python3 -m unittest play/test_console_read.py
+          python3 -m unittest play/test_release_jobs.py
           python3 -m unittest play/test_play_status.py
           python3 -m unittest play/test_play_prices.py
           python3 -m unittest play/test_play_images.py
@@ -348,8 +349,10 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: android
-          # The release build is started on its own emulator (release-start), from the APK release-build built.
+          # The release build is started on its own emulator (release-start), from the APK release-build built. The device
+          # settles first (ci/settle-emulator.sh, which never fails the step); the tests' own result is the step's.
           script: >-
+            sh ci/settle-emulator.sh;
             ./gradlew :app:connectedDebugAndroidTest --stacktrace
             -Pandroid.testInstrumentationRunnerArguments.numShards=2
             -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.shard }}
@@ -375,7 +378,9 @@ jobs:
   # A draft skips the shards, and this with them.
   ui:
     needs: ui-shard
-    if: always() && needs.ui-shard.result != 'skipped'
+    # A run cancelled as a whole (a newer push, a duplicate run) posts no `ui` check; a shard that fails, times out or is
+    # cancelled on its own still fails it.
+    if: always() && !cancelled() && needs.ui-shard.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Nothing is checked out here, so the workflow's android/ working directory doesn't exist: the job's own.
@@ -613,6 +618,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # To read the merged pull request's console read (play/console_read.py), and nothing else, as the phone's release does.
+      pull-requests: read
+      issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -672,10 +680,26 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
+      # The console read before the merge, as the phone's release reads it: the release pull request's "Play Console clear for
+      # versionCode N" names the phone's versionCode when the pull request raises both, or the watch's when it raises only the
+      # watch's, so either counts. Without it, a merge that raises the watch's version commits nothing and the watch half waits.
+      - id: console
+        name: The console read before the merge
+        if: vars.WEAR_UPLOAD == 'on' && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PLAY_CONSOLE_READERS: ${{ vars.PLAY_CONSOLE_READERS }}
+        run: |
+          phone=$(grep -oE '^ *versionCode = [0-9]+$' app/build.gradle.kts | grep -oE '[0-9]+')
+          watch=$(grep -oE '^ *versionCode = [0-9_]+$' wear/build.gradle.kts | grep -oE '[0-9_]+' | tr -d _)
+          clear=$(python3 play/console_read.py "$GITHUB_SHA" "$phone")
+          [ "$clear" = yes ] || clear=$(python3 play/console_read.py "$GITHUB_SHA" "$watch")
+          echo "clear=$clear" >> "$GITHUB_OUTPUT"
       - name: To Play's Wear OS internal track
         if: vars.WEAR_UPLOAD == 'on'
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
-          # Only a run started by hand with console_clear ticked: never a merge's run, never a default.
-          PLAY_CONSOLE_CLEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.console_clear && 'yes' || '' }}
+          # A run started by hand with console_clear ticked, or a merge's run with a valid console read before the merge.
+          # Never a default.
+          PLAY_CONSOLE_CLEAR: ${{ ((github.event_name == 'workflow_dispatch' && inputs.console_clear) || (github.event_name == 'push' && steps.console.outputs.clear == 'yes')) && 'yes' || '' }}
         run: python3 play/play_internal.py --wear --upload wear/build/outputs/bundle/release/wear-release.aab

@@ -1,0 +1,1 @@
+- **A scheduled taf's question waits until the job's next run.** A question a taf asks in a run its schedule started now waits until that schedule's next run, not a fixed day; any other question still waits a day ([chat.md](docs/chat.md)).

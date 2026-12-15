@@ -135,6 +135,42 @@ describe("Download my data: the job", () => {
     expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", AGENTS_EXPORT_CREATE.export.id);
   });
 
+  it("answers failed, never ready, for a download link that isn't https or carries a user or password", async () => {
+    for (const url of ["http://files.example/x.zip", "https://user:pw@files.example/x.zip", "https://user@files.example/x.zip", "https://:pw@files.example/x.zip", "ftp://files.example/x.zip", "not a link", ""]) {
+      const t = setup();
+      t.exportDownload.mockResolvedValue({ url, url_expires: "2026-12-07T22:11:00Z" });
+      await startDataExport(ana, new Map(), t.deps);
+      await runDataExport(t.invoked[0] as never, t.deps);
+      expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "failed", at: TAP });
+      expect(t.logs).toContainEqual({ event: "data_export_link_refused" });
+    }
+  });
+
+  it("keeps a download 24 hours from the tap, then answers none, by the clock and by the store", async () => {
+    const t = setup();
+    await startDataExport(ana, new Map(), t.deps);
+    await runDataExport(t.invoked[0] as never, t.deps);
+    t.later(24 * 3600_000 - 60_000);
+    expect((await dataExportStatus(ana, t.deps)).status).toBe("ready");
+    // The status says none at 24 hours even if the store still answers the record.
+    const kept = await t.store.get(jobKey("t_acme", "u_ana"));
+    t.later(60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeUndefined();
+    await t.store.put(jobKey("t_acme", "u_ana"), kept, new Date(Date.parse(TAP) + 48 * 3600_000));
+    expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "none" });
+    expect(t.exportDownload).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the record of a tap whose job never ran 24 hours too", async () => {
+    const t = setup();
+    await startDataExport(ana, new Map(), t.deps);
+    t.later(24 * 3600_000 - 60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeDefined();
+    t.later(60_000);
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).toBeUndefined();
+    expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "none" });
+  });
+
   it("gives the download only to its own person's session", async () => {
     const t = setup();
     await startDataExport(ana, new Map(), t.deps);

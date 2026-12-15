@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Approva di nuovo nel browser",
   "needs_you.approve_once": "Approva una volta",
   "needs_you.approve_once_with": "Approva una volta con {biometry}",
+  "needs_you.asked_in_chat": "Chiesto nella chat di {taf}",
+  "needs_you.asked_in_coach": "Chiesto in Coach",
   "needs_you.asks_lapses": "{taf} chiede: {what}. {reason}. Scade alle {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Questa richiesta è cambiata. Rileggila prima di ignorarla.",
   "needs_you.card_unit.dismiss_prompt": "Ignora {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "La tua firma viene aggiunta sotto",
   "needs_you.mail.subject": "Oggetto",
   "needs_you.mail.to": "A",
+  "needs_you.more_need_you": {
+    "one": "Ancora {count} ti aspetta",
+    "other": "Ancora {count} ti aspettano"
+  },
   "needs_you.no_gives_card_room_back": "No restituisce il margine alla sua Card. Per rispondere serve {biometry}.",
   "needs_you.nothing": "Niente ti aspetta.",
   "needs_you.nothing_sent": "Non viene inviato nulla finché non approvi.",

@@ -203,7 +203,7 @@ class PlayStore(unittest.TestCase):
                 {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}]},
             "/tracks/wear:production/releases": {"releases": [
                 {"releaseName": "400000017 (0.4.12)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED"}]},
-            "/edits/edit_9/countryavailability/production": {"countries": [{"countryCode": c} for c in ("FR", "DE", "PT")], "restOfWorld": False},
+            "/edits/edit_9/countryAvailability/production": {"countries": [{"countryCode": c} for c in ("FR", "DE", "PT")], "restOfWorld": False},
         }
         test = self
 
@@ -257,10 +257,17 @@ class PlayStore(unittest.TestCase):
 
     def test_the_countries_edit_is_deleted_unsaved(self):
         p.store("t")
-        self.assertEqual(self.calls[2:], [("POST", "/edits"), ("GET", "/edits/edit_9/countryavailability/production"), ("DELETE", "/edits/edit_9")])
+        self.assertEqual(self.calls[2:], [("POST", "/edits"), ("GET", "/edits/edit_9/countryAvailability/production"), ("DELETE", "/edits/edit_9")])
+
+    def test_the_countries_path_has_plays_own_case(self):
+        # Play's path is case-sensitive: "countryAvailability", as its API names the resource. The lowercase path answered
+        # 404, so stores.json was never written; the allow-list refuses it, so it can't come back unnoticed.
+        allowed = lambda path: any(m == "GET" and shape.match(path) for m, shape in p.ALLOWED)
+        self.assertTrue(allowed("/edits/edit_9/countryAvailability/production"))
+        self.assertFalse(allowed("/edits/edit_9/countryavailability/production"))
 
     def test_countries_that_arent_a_plain_list_stop_the_read(self):
-        self.answers["/edits/edit_9/countryavailability/production"] = {"countries": [], "restOfWorld": True}
+        self.answers["/edits/edit_9/countryAvailability/production"] = {"countries": [], "restOfWorld": True}
         with self.assertRaises(SystemExit):
             p.store("t")
         self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))
@@ -268,7 +275,7 @@ class PlayStore(unittest.TestCase):
     def test_a_live_phone_in_no_country_stops_the_read(self):
         # Each refusal on its own: no country (or none that's a plain code) is never a live phone's count.
         for got in ({"countries": [], "restOfWorld": False}, {"countries": [{"countryCode": "fr"}, {}], "restOfWorld": False}):
-            self.answers["/edits/edit_9/countryavailability/production"] = got
+            self.answers["/edits/edit_9/countryAvailability/production"] = got
             with self.assertRaises(SystemExit):
                 p.store("t")
             self.assertEqual(self.calls[-1], ("DELETE", "/edits/edit_9"))

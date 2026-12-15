@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "अपने ऐप के साइन-इन सील करके रखें",
   "connect.reading_asks": "वह क्या माँगता है यह पढ़ा जा रहा है…",
   "connect.reading_request": "अनुरोध पढ़ा जा रहा है…",
+  "connect.reask_not_approved": "{app} कनेक्ट है: सेट अप करते समय Coach जो रीड करता है, उन्हें फिर से मंज़ूरी नहीं मिली। {why}",
   "connect.reconnect_in_coach": "इसे Coach में फिर जोड़ें।",
   "connect.replace_key": "कुंजी बदलें",
   "connect.request_does_not_match_what": "यह अनुरोध उससे मेल नहीं खाता जो वह दिखाता है, इसलिए मंज़ूर नहीं किया जा सकता।",

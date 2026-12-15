@@ -7,6 +7,7 @@
   "version.install_body_cardless": "A versão {version} passa a ser a versão em produção. Este chat é excluído.",
   "version.installing": "Instalando…",
   "version.installing_number": "Instalando a versão {version}",
+  "version.not_a_trial.confirmed": "O KIFF não iniciou uma experiência: emitiu estes Cards como sendo do próprio taf. Verifique a aba Card, ou instale a versão que você tinha.",
   "version.stop_and_install": "Parar e instalar",
   "version.tap_narrow": "O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.",
   "version.tap_words": "Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.",

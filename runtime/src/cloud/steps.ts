@@ -46,6 +46,9 @@ export function stepWords(tool: string, titles: ToolTitles = new Map(), lang: La
 }
 
 /** A run's steps: it remembers which vendor each grant is with, from the requests it saw. */
+/** The planque actions that connect, sign in or read an app; any other is a lookup (Steps.isLookup). */
+const CONNECTING = new Set(["request", "status", "catalog", "tools", "read"]);
+
 export class Steps {
   private vendors = new Map<string, string>();
   private asked = new Map<string, string>(); // call id → vendor, for a request whose grant id comes in its result
@@ -58,6 +61,9 @@ export class Steps {
   private apps = new Map<string, string>(); // grant id → the app's name as planque answered it ("Google Sheets")
   private keyApps = new Set<string>(); // apps planque's answers this run listed with a key path (how: key), folded
   private keyRequests = new Set<string>(); // call ids of connection requests by a key (api)
+  private newConnections = new Set<string>(); // call ids of `request` calls: each asks for a connection of its own
+  private connectedKeys = new Set<string>(); // grant ids this run's answers showed signed in or connected
+  private lookups = new Set<string>(); // call ids of planque lookups: none connects, signs in or reads an app
 
   constructor(private readonly titles: ToolTitles = new Map(), private readonly lang: Lang = "en") {}
 
@@ -87,6 +93,8 @@ export class Steps {
         const asked = reuse ? ofGrant(reuse) : entry ? this.entryNames.get(entrySlug(entry)) ?? "" : vendorName(i.server ?? api);
         if (callID) this.connections.set(callID, i.action === "request" ? asked : grant);
         if (callID && i.action === "read") this.reads.add(callID);
+        if (callID && i.action === "request") this.newConnections.add(callID);
+        if (callID && !CONNECTING.has(String(i.action))) this.lookups.add(callID);
         const target = i.action === "request" ? i.server ?? api ?? entry ?? reuse : i.grant;
         // Setting a grant's tools that went through is Coach's corrected ask for that grant, whatever planque answers
         // (pending: the owner's approval comes next): an earlier refused tools call on it is past (14 Nov, 13:13 UTC:
@@ -159,6 +167,18 @@ export class Steps {
   }
 
   /**
+   * Whether a read Coach makes as itself while it sets up was refused because KIFF holds it closed on Coach's reader Card
+   * until the owner approves it again (KIFF's mandate_category_closed). The connection works: Coach asks for the read again
+   * and shows that approval, which is the person's way forward, so the read is never "Coach couldn't connect" or "sign in
+   * again" under its own card (the Refunds desk, 14 Dec: a Stripe field read on a new sign-in).
+   */
+  closedRead(callID: unknown, text: unknown): boolean {
+    if (typeof callID !== "string" || !this.reads.has(callID)) return false;
+    const said = typeof text === "string" ? text : JSON.stringify(text ?? "");
+    return /\bmandate_category_closed\b/.test(said);
+  }
+
+  /**
    * A refused connection call's two lines for the person, in tafs cloud's words: the server's reason, scrubbed
    * for the person (`shownWhy`), and what to do next. With what it connects (`key`: the request's server or
    * description, or the grant), so two apps whose names aren't known stay apart. Undefined for a call that isn't
@@ -210,6 +230,74 @@ export class Steps {
     const key = this.targets.get(callID);
     if (!vendor && !key) return undefined;
     return { vendor, ...(key ? { key } : {}) };
+  }
+
+  /**
+   * Keeps the grants an answer shows signed in or connected, each by its own entry (`{"id": "grt_…", "status": "signed_in"}`,
+   * `listed` or `connected`), so a later refusal of a call on one of them isn't said as a connection that failed
+   * (connectedBefore). An answer that lists other grants beside it (an expired one) marks only those whose own status says
+   * so, and an answer with no id marks the call's own grant (`c.key`) only when its own status does. By grant, never by the
+   * app's name: a second grant of the same app hasn't signed in.
+   */
+  markConnected(c: { key?: string }, text: unknown): void {
+    const ok = (v: unknown) => v === "signed_in" || v === "listed" || v === "connected";
+    let doc: unknown;
+    try {
+      doc = typeof text === "string" ? JSON.parse(text) : text;
+    } catch {
+      return;
+    }
+    if (doc && typeof doc === "object" && !Array.isArray(doc) && c.key && /^grt_/.test(c.key)) {
+      const top = doc as Record<string, unknown>;
+      if (top.id === undefined && ok(top.status)) this.connectedKeys.add(c.key);
+    }
+    const walk = (v: unknown, depth: number): void => {
+      if (depth > 6 || !v || typeof v !== "object") return;
+      if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); return; }
+      const o = v as Record<string, unknown>;
+      if (typeof o.id === "string" && /^grt_[A-Za-z0-9_-]{1,64}$/.test(o.id) && ok(o.status)) this.connectedKeys.add(o.id);
+      for (const x of Object.values(o)) walk(x, depth + 1);
+    };
+    walk(doc, 0);
+  }
+
+  /**
+   * Whether a refused connection call on a grant (its status, tools, catalog or a read; never a request) is on an app this run's
+   * answers already showed signed in or connected, and its refusal
+   * isn't one whose own line is true after that (the app doesn't allow it, tafs doesn't serve the step, a draft, Coach's
+   * reads not set up). Then "Coach couldn't connect" and "sign in again" would stand under a sign-in that worked (the OPPO
+   * test, 5 Dec: "Coach couldn't connect" after a good sign-in): the call ends not made, and its reason is kept for Coach,
+   * which tries again or says what happened.
+   */
+  connectedBefore(callID: unknown, text?: unknown, code?: unknown): boolean {
+    // A request, a reuse of a connected grant's sign-in included, asks for a connection of its own: its refusal is the person's.
+    if (typeof callID !== "string" || !this.connections.has(callID) || this.newConnections.has(callID)) return false;
+    const key = this.targets.get(callID);
+    if (key === undefined || !this.connectedKeys.has(key) || this.readsNotSetUp(callID, text)) return false;
+    const kind = refusalKind(text, code);
+    return kind !== "cant" && kind !== "not_served" && kind !== "draft";
+  }
+
+  /**
+   * Whether a refused planque call is a lookup: an action other than a request, a grant's status, its catalog, its tools or
+   * a read: search, events, guide, describe (a key API's operations), grants, and withdraw (taking back tools the owner
+   * declined). None of them signs in or connects an app, and tafs cloud keeps no app or grant for them, so their refusal
+   * is Coach's to handle, never the person's:
+   * "Coach couldn't connect the app yet" and "sign in again" would stand over a connection nothing was wrong with (the
+   * Refunds desk test, 13 Dec: three such steps in red after the owner's approval of a reused Stripe sign-in).
+   */
+  isLookup(callID: unknown): boolean {
+    return typeof callID === "string" && this.lookups.has(callID);
+  }
+
+  /** Whether a call is a connection call (planque) of this run. */
+  isConnection(callID: string): boolean {
+    return this.connections.has(callID);
+  }
+
+  /** What a connection call connects: a request's server, description, entry or reused grant, or the grant it's on. */
+  targetOf(callID: string): string | undefined {
+    return this.targets.get(callID);
   }
 
   /** What a connection request was for, once it went through: earlier refusals for the same are past. */
@@ -418,6 +506,8 @@ export const CONNECTION_TOOL = "planque";
  * (customer zero, 2 Dec: "1 step, 1 failed" on the result card sent with `taf.job`, sent again right after).
  */
 export const OWN_CARD_TOOL = "show";
+/** KIFF's read of a taf's live Cards: a read for Coach, which makes and sends nothing. */
+export const CARD_READ_TOOL = "kiff_card";
 
 export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
   return steps.map((s) => {

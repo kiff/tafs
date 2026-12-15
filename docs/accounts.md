@@ -109,7 +109,9 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   saying the AI already reads the text of those websites.
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
-  the next yes at 3 a manager gives takes its place. A browser connection that sends pictures (`look` on its grant in
+  the next yes at 3 a manager gives takes its place. Its holder is among the people a manager's read checks against
+  the account's (at most every 10 minutes), even one who consents for no taf, so one who leaves stops it. A browser
+  connection that sends pictures (`look` on its grant in
   planque's hosted browser, `shots` in the owner's Chrome, whose screenshots the AI may also see) is approved only
   while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is signed. planque
   pictures only under a signed grant that carries one, behind its own switch.
@@ -533,8 +535,9 @@ the spend limit, which the samples here leave out:
   balance, and the Credits panel stays.
 
 **Waiting, in words** (samples):
-- Solo: "Your tafs are waiting: this period's credits and your packs are used. A pack lets them go
-  on, or they go on when the period starts again on 1 Dec."
+- Solo: "Your tafs are waiting: this period's credits are used, and none are left in packs. A pack
+  lets them go on, or they go on when the period starts again on 1 Dec." It never says "your packs" to someone who may
+  never have bought one: KIFF's balance can't tell.
 - Company, to someone who may raise it: "Your tafs are waiting: the spend limit is reached. Raise it
   to let them go on, or they go on when the period starts again on 1 Dec."
 - Company, to anyone else: "Your tafs are waiting: the spend limit is reached. An admin of this

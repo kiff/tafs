@@ -5,7 +5,7 @@ import { LABEL, sign, verify, newKeyPair, publicSPKI, b64u, hmac, sha256, concat
 import { profileId } from "../src/store.js";
 import { Nonces, checkStep, clockOffset, result, hello, checkWelcome, checkRelease, checkAllowances, MAX_AHEAD_MS, MAX_OFFSET_MS, SKEW_MS, SKEW_KNOWN_MS } from "../src/protocol.js";
 import { parseCode, groupCode, offer, checkConfirmation, extensionProof, oneTouchProof, postOffer, readCarried, ALPHABET, hex } from "../src/pairing.js";
-import { checkSites } from "../src/protocol.js";
+import { checkSites, checkFullSites, signedSitesOf } from "../src/protocol.js";
 import { Relay, readConnections, MAX_RESULT_BYTES, cutPages } from "../src/relay.js";
 
 const pub = async (k) => b64u(await publicSPKI(k.publicKey));
@@ -20,6 +20,27 @@ const NOW = 1_800_000_000_000;
 function step(extra = {}) {
   return { id: "op_1", nonce: "n1", exp: NOW + 10_000, chrome_id: "chr_1", run: "run_1", grant: "g_1", sites: ["shop.example"], op: "read", ...extra };
 }
+
+test("an act's picture mark counts only inside what planque signed: one beside the step, or added after signing, never", async () => {
+  const p = await planque();
+  const nonces = new Nonces(() => NOW);
+  const ctx = { planqueKey: p.key, chromeId: "chr_1", nonces, now: NOW };
+  const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+  // Signed with it: the runner is handed the signed body, mark included.
+  const marked = { ...act, nonce: "n_marked", shots: true };
+  const ok = await checkStep({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) }, ctx);
+  assert.equal(ok.why, null);
+  assert.equal(ok.step.shots, true);
+  // Beside the step, in the message: the runner gets the signed body, which has none.
+  const plain = { ...act, nonce: "n_beside" };
+  const beside = await checkStep({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true }, ctx);
+  assert.equal(beside.why, null);
+  assert.equal(beside.step.shots, undefined, "a mark outside the signed step never reaches the runner");
+  // Added to the step after planque signed it: the signature no longer holds.
+  const later = { ...act, nonce: "n_later" };
+  const sig = await sign(p.keys.privateKey, LABEL.step, later);
+  assert.equal((await checkStep({ type: "step", step: { ...later, shots: true }, sig }, ctx)).why, "not signed by planque");
+});
 
 test("a step runs only when planque signed it for this Chrome, unexpired and new", async () => {
   const p = await planque();
@@ -367,6 +388,51 @@ test("a step for a carried connection runs on the sites the pairing carried, and
   assert.equal(await checkSites({ grant: "grt_new", sites: ["new.example"], sites_signed: { sites: ["new.example"], sig: "", carried: true } }, pairing), false, "carried: true without a carried grant");
 });
 
+test("a full-scope grant's named sites are the phone's v2 signature's, with their kinds of write, and nothing widens them", async () => {
+  const phone = await newKeyPair();
+  const pairing = { chromeId: "chr_2", phoneKey: await pub(phone), carried: CARRIED };
+  const named = [{ site: "mail.google.com", acts: [] }, { site: "shop.example", acts: ["sign_in", "submit"] }];
+  const v2 = async (grant, sites, { scope = "full", label = LABEL.sitesV2, chrome = "chr_2" } = {}) => ({
+    v: 2, scope, sites, sig: await sign(phone.privateKey, label, { chrome_id: chrome, grant, scope, sites }),
+  });
+  const signed = await v2("grt_full", named);
+  const step = (extra) => ({ grant: "grt_full", sites: ["mail.google.com", "shop.example"], sites_signed: signed, ...extra });
+  assert.deepEqual(await checkFullSites(step(), pairing), named, "the named sites, each with its kinds");
+  assert.equal(await checkSites(step(), pairing), true);
+  assert.deepEqual(await checkFullSites(step({ sites: [] }), pairing), named, "a step may name no site: any public one opens");
+  const pq = await planque();
+  const checked = async (extra) => {
+    const s = { chrome_id: "chr_2", id: "st_1", nonce: "n_" + Math.random(), op: "open", exp: NOW + 30_000, sites: [], ...extra };
+    return (await checkStep({ step: s, sig: await sign(pq.keys.privateKey, LABEL.step, s) }, { planqueKey: pq.key, chromeId: "chr_2", nonces: new Nonces(), now: NOW })).why;
+  };
+  assert.equal(await checked({ sites_signed: signed }), null, "checkStep takes no sites under the full scope");
+  assert.equal(await checked({ sites_signed: { sites: [], sig: "" } }), "no sites", "and still wants them for a listed grant");
+  const refused = {
+    "a site beyond them": step({ sites: ["evil.example"] }),
+    "another grant": step({ grant: "grt_other" }),
+    "a kind added": step({ sites_signed: { ...signed, sites: [named[0], { site: "shop.example", acts: ["sign_in", "submit", "upload"] }] } }),
+    "a site added": step({ sites_signed: { ...signed, sites: [...named, { site: "bank.example", acts: [] }] } }),
+    "signed under v1's label": step({ sites_signed: await v2("grt_full", named, { label: LABEL.sites }) }),
+    "signed for another Chrome": step({ sites_signed: await v2("grt_full", named, { chrome: "chr_9" }) }),
+    "a scope that isn't full": step({ sites_signed: await v2("grt_full", named, { scope: "listed" }) }),
+    "a site with no acts": step({ sites_signed: await v2("grt_full", [{ site: "shop.example" }]) }),
+    "a named site with an extra key": step({ sites_signed: await v2("grt_full", [{ site: "shop.example", acts: [], any: true }]) }),
+    "a site twice": step({ sites: [], sites_signed: await v2("grt_full", [named[1], named[1]]) }),
+    "no signature": step({ sites_signed: { ...signed, sig: "" } }),
+  };
+  for (const [why, s] of Object.entries(refused)) {
+    assert.equal(await checkFullSites(s, pairing), null, why);
+    assert.equal(await checkSites(s, pairing), false, why);
+  }
+  // A carried pairing never stands for a full grant's proof.
+  const carriedPairing = { ...pairing, carried: [{ grant: "grt_full", sites: ["mail.google.com", "shop.example"] }] };
+  assert.equal(await checkSites(step({ sites_signed: { ...signed, sig: "" } }), carriedPairing), false, "a carried list doesn't stand for v2");
+  assert.equal(await checkFullSites(step(), { ...pairing, phoneKey: "" }), null, "no phone key");
+  // The connections list reads a full grant's named sites too, and only under a good signature.
+  assert.deepEqual((await signedSitesOf(["grt_full"], [{ grant: "grt_full", sites_signed: signed }], pairing)).sort(), ["mail.google.com", "shop.example"]);
+  assert.deepEqual(await signedSitesOf(["grt_full"], [{ grant: "grt_full", sites_signed: { ...signed, sig: "" } }], pairing), []);
+});
+
 test("what the phone signs once for two requests is the same lines KIFF and planque build, the hashes sorted", () => {
   const text = (m) => new TextDecoder().decode(m);
   assert.equal(text(requestsMessage("tenant-1", "2026-11-22T21:30:00Z", "bb".repeat(32), "aa".repeat(32))), ["kiff.requests.v1", "tenant-1", "2026-11-22T21:30:00Z", "aa".repeat(32), "bb".repeat(32)].join("\n"));
@@ -466,6 +532,29 @@ test("the relay takes steps only after both ends proved themselves", async () =>
   assert.equal(handled.length, 1, "an unsigned step never reaches the runner");
   assert.equal(ws.sent.length, sent, "and gets no answer: nothing signed over its id and nonce");
   relay.close();
+});
+
+// The relay hands the runner what planque signed, and nothing else: a picture mark beside the step reaches no runner.
+test("the relay hands the runner planque's signed step as it is: a picture mark beside it never gets there", async () => {
+  const p = await planque();
+  const { relay, handled, ws } = await relayWith(p);
+  try {
+    await handshake(p, ws);
+    const act = step({ op: "act", read_id: "rd_1", act: { kind: "click", ref: "c1" } });
+    // Beside the signed step, in the message: it never reaches the runner.
+    const plain = { ...act, nonce: "n_beside" };
+    await ws.deliver({ type: "step", step: plain, sig: await sign(p.keys.privateKey, LABEL.step, plain), shots: true });
+    assert.equal(handled.length, 1, "the signed act still runs");
+    assert.equal(handled[0].shots, undefined, "no mark: the runner takes no picture");
+    assert.deepEqual(handled[0], plain, "the signed body, field for field");
+    // Signed with it: the mark is planque's, and the runner gets it.
+    const marked = { ...act, nonce: "n_marked", shots: true };
+    await ws.deliver({ type: "step", step: marked, sig: await sign(p.keys.privateKey, LABEL.step, marked) });
+    assert.equal(handled.length, 2);
+    assert.equal(handled[1].shots, true);
+  } finally {
+    relay.close(); // a failed assertion still stops its keepalive, so the run ends
+  }
 });
 
 // The security read: a forged step was answered with a signed bad_step over the id and nonce it chose.

@@ -423,3 +423,73 @@ struct PairChromeView: View {
         }
     }
 }
+
+/// The phones' approval of a paired Chrome's full scope (work#924's frame 1), on the approval card of a grant that asks for the
+/// whole web in the owner's Chrome (`asksFullScope`): what it opens, what stays closed and what still waits. A full ask names no
+/// sites, so the card's own approve, with Face ID, signs v2 over none (`ChromePairing.fullSignature`); sites come later.
+struct FullScopeAsk: View {
+    let grant: PlanqueClient.Grant
+    /// The taf the grant is for, as the card names it.
+    let taf: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(Words.ChromeFull.askTitle(taf: taf)).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chrome-full.title")
+            Text(Words.ChromeFull.askBody).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            Eyebrow(text: Words.ChromeFull.neverHeading)
+            row("xmark", Theme.no, Words.ChromeFull.neverList)
+            row("exclamationmark", Theme.amberText, Words.ChromeFull.namedOnly)
+            Eyebrow(text: Words.ChromeFull.waitsHeading)
+            row("questionmark", Theme.amberText, Words.ChromeFull.waitsActs)
+            row("questionmark", Theme.amberText, Words.ChromeFull.waitsLink)
+            // A full ask names no sites (planque builds `chrome_named` from the ask's own list, empty here): the Card's
+            // sites come later, one site change at a time, and its page lists them (`FullScopeSites`).
+        }
+        .accessibilityIdentifier("chrome-full.ask")
+    }
+
+    private func row(_ symbol: String, _ tone: Color, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol).scaledFont(11, weight: .bold).foregroundColor(tone).accessibilityHidden(true)
+            Text(text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// A named site's kinds of write in the app's words, in the frames' order: forms, sign-in, uploads, joined by `Words.list`.
+    static func kinds(_ acts: [String]) -> String {
+        // Joined as the lines' language joins a list (ar, ja and zh join differently).
+        Words.list([("submit", Words.ChromeFull.kindForms), ("sign_in", Words.ChromeFull.kindSignIn), ("upload", Words.ChromeFull.kindUploads)]
+            .filter { acts.contains($0.0) }.map(\.1))
+    }
+}
+
+/// A connection in the owner's Chrome with the full scope, on its page (work#924's frame 3): the sites its Card names with the
+/// kinds of write each may take, as planque lists them (`chrome_named`), then any other site, which it may read but never write to
+/// without the owner.
+struct FullScopeSites: View {
+    let grant: PlanqueClient.Grant
+
+    var body: some View {
+        Section {
+            ForEach(grant.chromeNamed ?? [], id: \.site) { site in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.site).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                    if !site.acts.isEmpty {
+                        Text(FullScopeAsk.kinds(site.acts)).scaledFont(13).foregroundColor(Theme.dim)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Words.ChromeFull.anyOther).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                Text(Words.ChromeFull.anyOtherBody).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        } header: {
+            Text(Words.ChromeFull.sitesHeading)
+        }
+        .accessibilityIdentifier("chrome-full.sites")
+    }
+}

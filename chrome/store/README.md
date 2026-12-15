@@ -54,9 +54,17 @@ package, `8f391012…` installed), but the name doesn't (`7115c37c…`, `chrome/
 line is known from the zip.
 
 **At each release:**
-1. Run `package.py` and take its `build name` line.
-2. Add `<build name> <version>` to planque's `deploy/chrome-builds.txt`, in a planque PR with two reviews, before the store
-   publishes the version.
+1. Merge the version change. `.github/workflows/chrome-builds-line.yml` then packs the merged commit twice, checks the two
+   zips are the same bytes, and opens planque's pull request adding the `builds line` the packing printed to
+   `deploy/chrome-builds.txt` (`builds_pr.py`). That pull request keeps its Security read and two reviews, and planque's CI
+   packs the same commit again before it can merge. A release never lists itself. Opening it takes a token that can write
+   branches and pull requests in kiff/planque, kept as this repository's `PLANQUE_BUILDS_TOKEN` secret. Without it, the run
+   prints the line and opens nothing, and the line is added by hand the same way. A run that stopped partway is re-run
+   (Re-run jobs, which keeps its commit): it finishes on the same branch, and a branch that already has its pull request opens
+   nothing. A branch with no pull request is finished only when it holds what a stopped run leaves, nothing or this one line
+   added to the list; anything else fails the run, for a person to read the branch and delete it.
+2. A version is listed for the commit that first set it. A change to the extension needs a new version to be listed: code
+   that changes under the same version is never a build planque pairs.
 3. Once the store's package is out, check that it names the same build. Download it from the store's update endpoint
    (`clients2.google.com/service/update2/crx`, the listing's id), take `manifest.json` from the CRX, and run `build_name` on
    it. A store change that alters the name is caught here, before an owner's pairing is refused for it.

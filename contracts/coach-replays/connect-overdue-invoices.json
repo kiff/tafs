@@ -26,7 +26,7 @@
       ]
     },
     {
-      "text": "First Stripe, where your invoices are.",
+      "text": "I can't tell yet how many credits it will use. After its first week, you'll see what it really uses. First Stripe, where your invoices are.",
       "calls": [
         {
           "tool": "planque",

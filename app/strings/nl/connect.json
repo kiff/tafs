@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "De logins van je apps verzegeld houden",
   "connect.reading_asks": "Lezen waar het om vraagt…",
   "connect.reading_request": "Het verzoek lezen…",
+  "connect.reask_not_approved": "{app} is gekoppeld: wat Coach leest tijdens het instellen werd niet opnieuw goedgekeurd. {why}",
   "connect.reconnect_in_coach": "Koppel het opnieuw in Coach.",
   "connect.replace_key": "De sleutel vervangen",
   "connect.request_does_not_match_what": "Dit verzoek komt niet overeen met wat het toont, dus het kan niet worden goedgekeurd.",

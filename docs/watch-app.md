@@ -619,7 +619,43 @@ Apple Watch before the iOS PR.
 the relay's `ask` and `asks`, the watch's microphone-first home and result card, Hear, the complication. The entry by
 the Action button comes after, if verified.
 
-## The illustration
+## Talk (phone near)
+
+From `design/watch-talk-mockup` (owner-validated 12 Dec, frames 4, 5, 9 and 10), as Wear OS's:
+
+- **Off for now** (`WatchTalkSwitch.on = false`): until the voice DPIA names the watch (flow 5's amendment and record
+  row A14, signed by the owner), the watch draws no Talk and the phone answers `voice_start` with not yet. It turns on
+  in one build, the same day as Wear OS's.
+
+- **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot-calling`, the approved
+  still, byte for byte), never on a halted taf.
+- **How a call starts:** the watch asks the phone (`voice_start`, the taf's id, under the watch's account mark). The
+  phone starts the call with its own session, only for a taf it lists and only with consent A in force, and answers
+  with that call's `call`, `url`, `ticket`, `voice_session` and `max_seconds` (`WatchVoiceCall`), never its own session
+  or key. Then the watch asks for the microphone, and dials tafs cloud's relay itself (`VoiceSession`, shared with the
+  iPhone, with the watch's own audio session: `.voiceChat`, no voice-processing switch).
+- **What the watch keeps:** nothing. The ticket and the call's session live in memory for that call and go at End;
+  `WatchTalkTests` pins that `WatchTalk.swift` writes nothing down or logs.
+- **A call that can't start:** the phone's own words (no minutes, consent not given, Talk off), or why the phone
+  couldn't be asked, and nothing is recorded. Leaving the call screen ends the call.
+- **Not built yet:** the watch's own sign-in for calls with the phone away (it waits on its own security read and the
+  owner's yes), the Smart Stack widget and complication of pinned tafs, the link line ("On the watch's Wi-Fi"), and
+  "Tell me when I can call". Their words come as one watch Talk set, shared with Wear OS.
+
+## Talk first (behind `WatchTalkSwitch`)
+
+`design/watch-talk-mockup`, frames 0, 0b and 0d; the owner's (b) of 13 Dec: talking to a taf comes first, and pins live on the
+watch. Off with `WatchTalkSwitch` until a call has worked on a real Apple Watch.
+
+- **Coach's home** (`WatchTalkFirst`) lists, above the conversation, the pinned tafs in their order, each with Talk; with none
+  pinned, up to two tafs talked to lately from this watch, under "Talked to lately", with how to pin. With neither, Coach's
+  home is as before. A halted taf isn't listed. A tap opens the call, as Talk on the taf's page does.
+- **Pin and Unpin** are on the taf's page (`WatchPinButton`), four at most: the oldest pin goes.
+- **Kept on the watch only** (`WatchPins`), as tafs cloud's ids, never a name or anything said: the pins and the last four
+  tafs a call was started for. Both go at sign-out and with the account's change (`WatchAccountMark.clearAllStored`).
+- CarPlay doesn't show the watch's pins: the car lists the tafs the phone talked to lately.
+
+
 
 Needs you with nothing waiting shows the approved board 11 (`AllClearArt`): a calm check in a green
 circle above "Nothing waiting". It's drawn in code with shapes and one symbol, and holds no letter,

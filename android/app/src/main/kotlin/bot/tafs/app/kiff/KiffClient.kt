@@ -492,6 +492,40 @@ class KiffClient(
     return call<DevicesBody>("GET", "/v1/me/devices").devices
   }
 
+  // MARK: A computer's asks (design/add-this-mac.md)
+
+  /**
+   * The asks waiting on this phone, each with the computer's name: KIFF lists only this phone's, and none for a phone that
+   * approves nothing. What the phone draws of one is [Asks.act]'s, never the ask's own words.
+   */
+  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me").asks
+
+  /**
+   * KIFF's lines for a Card as [body] would issue it, issuing nothing (`POST /v1/me/mandates/preview`): a computer's ask for a
+   * new Card is drawn with these, the lines the phone then signs.
+   */
+  suspend fun previewCard(body: ByteArray): List<String> =
+    json.decodeFromString<CardPreview>(String(sendJson("POST", "/v1/me/mandates/preview", null, inWindow = false, raw = body))).lines
+
+  /** Declines [id]: the phone's answer, signed with its approval key behind the fingerprint (KIFF refuses it otherwise). */
+  suspend fun declineAsk(id: String) {
+    send("POST", Asks.declinePath(id), mapOf<String, String>())
+  }
+
+  /**
+   * Answers a computer's ask on KIFF's own route ([path], from [Asks.act]): the stored request sent by this phone, its body byte
+   * for byte as KIFF stored it, signed with the approval key behind the fingerprint, never in an approval window, and naming
+   * the ask (`Kiff-Ask`). What KIFF says of the ask (`Kiff-Ask-Status`: "changed" when the request didn't match, so it ran as
+   * signed and the ask stays open), or null when it said nothing.
+   */
+  suspend fun answerAsk(path: String, body: ByteArray, ask: String): String? {
+    var status: String? = null
+    sendJson("POST", path, null, inWindow = false, raw = body, extra = mapOf(Asks.HEADER to ask), answered = { h ->
+      status = h.entries.firstOrNull { it.key.equals(Asks.STATUS_HEADER, ignoreCase = true) }?.value
+    })
+    return status
+  }
+
   // MARK: Held calls and activity
 
   /** The calls KIFF holds for the owner's answer. */
@@ -620,6 +654,48 @@ class KiffClient(
   private fun worded(draft: AgentDraft): AgentDraft {
     if (!draft.signed && draft.opensUnworded) throw bot.tafs.app.model.OwnWords(Words.Approval.cardWordsMissing)
     return draft
+  }
+
+  /**
+   * The draft with the person's kinds written in (`GET …/agent-drafts/{id}?kind=<action>:<kind>`, once for each): its Cards'
+   * "You said…" lines and each Card's `kinds_said` are what a confirm with these picks is held to. Read as [draft] is.
+   */
+  suspend fun draftPicked(id: String, kinds: Map<String, String>): AgentDraft {
+    val query = kinds.entries.sortedBy { it.key }.joinToString("&") { (a, k) -> "kind=" + java.net.URLEncoder.encode("$a:$k", "UTF-8") }
+    val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}?$query", null, true, null)
+    val text = if (bytes.isEmpty()) "{}" else String(bytes)
+    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
+    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+  }
+
+  /**
+   * Setup's read Card for planque's re-ask of [grant]'s reads, as KIFF would issue it on the owner's approve, with [kinds] (the
+   * person's "It only reads") written in: `GET /v1/me/setup-reads/preview`. Read as a one-Card draft keyed `reask:<grant>` at the
+   * re-ask's digest, so a new re-ask is a new key and asks again. KIFF issues nothing for it.
+   */
+  suspend fun setupReadsPreview(grant: String, ask: SetupReadsAsk, kinds: Map<String, String>? = null): AgentDraft {
+    fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+    val query = (listOf("grant=" + enc(grant)) + ask.tools.sorted().map { "tool=" + enc(it) } +
+      kinds.orEmpty().entries.sortedBy { it.key }.map { (a, k) -> "kind=" + enc("$a:$k") }).joinToString("&")
+    val bytes = send("GET", "/v1/me/setup-reads/preview?$query", null, true, null)
+    val text = if (bytes.isEmpty()) "{}" else String(bytes)
+    val card = json.decodeFromString<DraftCard>(text)
+    val raw = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()
+    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)).copy(rawCards = raw?.let { kotlinx.serialization.json.JsonArray(listOf(it)) }))
+  }
+
+  /**
+   * As [confirmDraft], with the person's [kinds] by tool and [kindsSaid], each Card's digest of the lines they read for them
+   * ([draftPicked]). KIFF issues each pick as the person's kind; one that lowers a kind takes the approval key.
+   */
+  suspend fun confirmDraft(id: String, version: String, kinds: Map<String, String>, kindsSaid: Map<String, String>): AgentDraft {
+    val body = buildJsonObject {
+      put("version", version)
+      put("kinds", buildJsonObject { kinds.forEach { (a, k) -> put(a, k) } })
+      put("kinds_said", buildJsonObject { kindsSaid.forEach { (c, d) -> put(c, d) } })
+    }
+    val bytes = sendJson("POST", "/v1/me/agent-drafts/${escaped(id)}/confirm", body)
+    return json.decodeFromString(if (bytes.isEmpty()) "{}" else String(bytes))
   }
 
   /**
@@ -1003,6 +1079,11 @@ class KiffClient(
     inWindow: Boolean = true,
     // Another session's token than this client's (a stopped sign-in's, ended at KIFF).
     bearer: String? = null,
+    // A body sent byte for byte as given, never encoded again (a computer's ask: KIFF matches its SHA-256), in place of [body].
+    raw: ByteArray? = null,
+    // Headers this one request adds (`Kiff-Ask`), and what the answer's headers say back.
+    extra: Map<String, String> = emptyMap(),
+    answered: ((Map<String, String>) -> Unit)? = null,
   ): ByteArray {
     val url = (if (gateway) gatewayUrl else baseUrl) + path
     val uri = try { URI.create(url) } catch (_: IllegalArgumentException) { throw KiffError.Server(0, Words.Error.badPath) }
@@ -1011,7 +1092,7 @@ class KiffClient(
       "User-Agent" to "tafs-android",
       "Accept-Language" to acceptLanguage(),
     )
-    val payload = body?.let { json.encodeToString(JsonObject.serializer(), it).toByteArray() }
+    val payload = raw ?: body?.let { json.encodeToString(JsonObject.serializer(), it).toByteArray() }
     if (payload != null) headers["Content-Type"] = "application/json"
 
     // The gateway takes a control-server connection from a phone only signed (kiff/tafs#206).
@@ -1045,6 +1126,7 @@ class KiffClient(
       headers["Authorization"] = "Bearer $sent"
     }
 
+    headers.putAll(extra)
     val response = transport.send(HttpRequest(method, url, headers, payload))
     val status = response.status
     if (status !in 200..299) bot.tafs.app.drive.DriveDiagnostics.failed(method, path, status)
@@ -1059,7 +1141,7 @@ class KiffClient(
         if (refused == WINDOW_REQUIRED && window?.id == held) window = null
         // The app's own words: KIFF's `detail` is for the log, never the person.
         if (approvalSigner == null) throw KiffError.WindowRefused(refused, if (refused == WINDOW_REQUIRED) Words.Error.approvalWindowEnded else Words.Error.needsConfirmationFirst)
-        return sendJson(method, path, body, authorized, signedBy, gateway, inWindow = false)
+        return sendJson(method, path, body, authorized, signedBy, gateway, inWindow = false, raw = raw, extra = extra, answered = answered)
       }
       if (status == 403 && (fields["error"] == "approval_key_required" || fields["reason"] == "approval_key_required")) {
         approvalKeyRequired?.invoke()
@@ -1068,6 +1150,7 @@ class KiffClient(
       if (status == 409 && path == "/v1/me/device/approval-key") throw KiffError.ApprovalKeyExists(fields["fingerprint"])
       throw KiffError.Server(status, fields["error"] ?: Words.Error.kiffAnswered(status = status.toString()), fields["reason"], fields["code"], fields["words"] ?: fields["message"])
     }
+    answered?.invoke(response.headers)
     return response.body
   }
 
@@ -1081,6 +1164,8 @@ class KiffClient(
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
   companion object {
+    /** The key prefix of a re-ask's Setup read Card, read as a draft: `reask:<grant>`. */
+    const val REASK = "reask:"
     /**
      * KIFF's held list, leniency only inside it: each call is read on its own, and one that doesn't read is left out and counted.
      * `arguments` that aren't an object are read apart, so that call is still listed (Refuse only), never left out.
@@ -1114,6 +1199,13 @@ class KiffClient(
      */
     val SIGNED_SETUP_PATHS = setOf("/v1/me/agent-drafts", "/v1/me/alert-targets", "/v1/keys", "/v1/me/time-zone", "/v1/me/delete", USAGE_LIMIT, PAIRINGS)
 
+    /** A new Card (`/v1/me/mandates`) or more room on one (`/v1/me/mandates/{id}/extra-room`): what gives a taf authority. */
+    fun isCardGrant(path: String): Boolean {
+      if (path == "/v1/me/mandates") return true
+      val parts = path.split("/")
+      return parts.size == 6 && path.startsWith("/v1/me/mandates/") && parts[4].isNotEmpty() && parts[5] == "extra-room"
+    }
+
     /** The account's passkeys: registering one, or removing one by id after it, is signed by the approval key. */
     const val PASSKEYS = "/v1/me/passkeys"
 
@@ -1139,6 +1231,10 @@ class KiffClient(
      */
     fun signsSetup(path: String): Boolean {
       if (path in SIGNED_SETUP_PATHS) return true
+      // Declining a computer's ask (design/add-this-mac.md): the phone's answer, signed.
+      if (Asks.isDecline(path)) return true
+      // A new Card, and more room on one: KIFF takes them only signed by the approval key (a computer asks the phone for them).
+      if (isCardGrant(path)) return true
       if (isDevice(path)) return true
       // Registering one of the account's passkeys, or removing one.
       if (path == PASSKEYS || isPasskey(path)) return true
@@ -1176,6 +1272,10 @@ class KiffClient(
       if (method != "POST") return false
       // Opening an approval window stands for a fingerprint: only the approval key opens one (kiff/tafs#494).
       if (path == WINDOW) return true
+      // A computer's ask is answered by the phone's approval key, behind the fingerprint: KIFF takes a decline only so.
+      if (Asks.isDecline(path)) return true
+      // A new Card, and more room on one, give a taf authority: the approval key.
+      if (isCardGrant(path)) return true
       // "Did this happen?": No gives the Card its room back, and KIFF takes either answer only from the approval key.
       // "Not sure" decides nothing: the device key takes it.
       if (path.startsWith("$DID_THIS_HAPPEN/") && path.length > DID_THIS_HAPPEN.length + 1 && !path.endsWith("/check")) return true
@@ -1314,3 +1414,7 @@ class KiffClient(
       MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
   }
 }
+
+/** KIFF's preview of a Card it would issue: its lines (`POST /v1/me/mandates/preview`). */
+@Serializable
+internal data class CardPreview(val lines: List<String> = emptyList())

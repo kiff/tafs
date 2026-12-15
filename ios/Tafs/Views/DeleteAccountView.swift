@@ -63,5 +63,8 @@ struct DeleteAccountView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() }.disabled(deleting).keyboardShortcut(.cancelAction) } }
             .onAppear { model.deleteAccountError = nil }
         }
+        // While it deletes, the sheet stays: a step that fails says so here, never on a sheet already swiped away (as on
+        // Android and Windows).
+        .interactiveDismissDisabled(deleting)
     }
 }

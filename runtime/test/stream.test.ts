@@ -194,6 +194,20 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("Miro las últimas ejecuciones de Reembolsos…");
   });
 
+  it("puts a tool's class on its activity only when it's one of KIFF's five, never a word the stream made up", async () => {
+    const w = world();
+    const classes = ["read", "write", "irreversible", "delete", "money", "reading", "safe", "READ", ""];
+    classes.forEach((c, i) => w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: `c${i}`, tool: "get_charge", class: c } },
+      { event: "delta", data: { kind: "tool_result", call_id: `c${i}`, result: { text: "ok" } } },
+    ));
+    w.agents.streamed.push({ event: "delta", data: { kind: "tool_call", call_id: "cn", tool: "get_charge", class: 3 } });
+    const r = await stream(w, PATH, { token: "ana", body: { text: "¿Cómo va?" } });
+    const sent = r.events.filter((e) => e.event === "activity" && typeof e.data.call_id === "string").map((e) => [e.data.call_id, e.data.class]);
+    expect(sent).toEqual([["c0", "read"], ["c1", "write"], ["c2", "irreversible"], ["c3", "delete"], ["c4", "money"],
+      ["c5", undefined], ["c6", undefined], ["c7", undefined], ["c8", undefined], ["cn", undefined]]);
+  });
+
   it("sends held words as the answer with the line at thinking first, at once, so they never show twice", async () => {
     const w = world();
     w.agents.streamed.push(
@@ -236,6 +250,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     ]);
     // r2's text: its call came, and the run wrote nothing after it, so it was the run's last words.
     expect([...got].sort()).toEqual(["r1.2", "r1.5"]);
+  });
+
+  // Read after their runs ended (12 Dec, the owner's Chrome session), when a call's own events are gone: run 4 kept its
+  // calls as `called` lines (kiff/agents' view has them), and run 8's Ask Coach card was shown by a call to the taf's
+  // own tool, which leaves only a gap in the run's seqs. Each run's first words were a note; its last reached the chat.
+  it("leaves a note out of a run read after its end, from its calls' lines or the gap where its card's call was", () => {
+    const ev = (run: string, seq: number, kind: string, text?: string) => ({ run, seq, kind, body: text === undefined ? { tool: "browse_read_hrmp" } : { text } });
+    const run4 = [ev("r4", 1, "owner_message", "Quote the last section."), ev("r4", 2, "usage"), ev("r4", 6, "called"), ev("r4", 8, "called"), ev("r4", 9, "usage"),
+      ev("r4", 12, "call_ref"), ev("r4", 13, "called"), ev("r4", 18, "called"), ev("r4", 19, "usage"), ev("r4", 20, "agent_message", "Offset was too far; try earlier."),
+      ev("r4", 23, "call_ref"), ev("r4", 24, "called"), ev("r4", 25, "usage"), ev("r4", 29, "called"), ev("r4", 31, "agent_message", "I read the article through to the end.")];
+    expect([...preToolLines(run4)]).toEqual(["r4.20"]);
+    const run8 = [ev("r8", 1, "owner_message", "Open bbc.com"), ev("r8", 2, "usage"), ev("r8", 3, "agent_message", "This job covers only its three sites."),
+      ev("r8", 6, "component"), ev("r8", 7, "usage"), ev("r8", 8, "agent_message", "I can't open the BBC: ask Coach to add it.")];
+    expect([...preToolLines(run8)]).toEqual(["r8.3"]);
+    // A card right after the message, with nothing between, had no call between: the words before it stay.
+    expect([...preToolLines([ev("r9", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r9", 2, "component")])]).toEqual([]);
+    // Ended with the card, after a gap: the note before it is the run's message, as after any call.
+    expect([...preToolLines([ev("r10", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r10", 4, "component")])]).toEqual(["r10.1"]);
   });
 
   // Coach's self-talk reached the person before an approval card ("Wait — the owner wrote in English…", "…so I'm
@@ -392,6 +424,198 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.events.map((e) => e.event).slice(-2)).toEqual(["step", "end"]);
     expect(r.raw).not.toContain("names a tool twice");
     expect(r.raw).not.toContain("The connection service is down");
+  });
+
+  // The Refunds desk, 14 Dec: on a new Stripe sign-in, Coach's field read was refused as closed on its reader Card until the
+  // owner approves it again, and Coach showed that approval. "Coach couldn't connect Stripe yet" and "sign in again" stood under it.
+  it("ends a setup read KIFF holds closed as not made, never red, while its own approval card is the way forward", async () => {
+    const w = world();
+    const closed = "Refused by KIFF (blocked: mandate_category_closed). Nothing was sent to the tool.\nThis read is closed on your reader Card until the owner approves it again. Ask for it again with reads_again {grant, setup_reads: [this tool]}, then show {type: \"approval\", grant}.";
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "read", grant: "grt_Stripe123456", tool: "stripe_api_details_squ0", arguments: {} } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: closed, is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "reads_again", grant: "grt_Stripe123456", setup_reads: ["stripe_api_details_squ0"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"id\":\"grt_Stripe123456\",\"status\":\"reads_pending\"}" } } },
+      // Control: a read refused for another reason, on a grant this run never saw connected, still says so.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "read", grant: "grt_Other1234567", tool: "list_x", arguments: {} } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund charges up to 50 euros" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.find((s) => s.call_id === "c1")).toEqual({ call_id: "c1", status: "not_made" });
+    expect(steps.find((s) => s.call_id === "c3")).toMatchObject({ call_id: "c3", failed: true, why: "Coach couldn't connect the app yet" });
+    expect(r.raw).not.toMatch(/couldn't connect Stripe|sign in to Stripe again/);
+  });
+
+  // The OPPO test, 5 Dec, step 2: a sign-in that worked, then "Coach couldn't connect" in red with "sign in again". An answer that
+  // showed the app signed in clears refusals before it; one refused after it, on the same app, ended red as well.
+  it("never says Coach couldn't connect an app this run's answers already showed signed in, while a true line still shows", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_1" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"id\":\"grt_1\",\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "tools", grant: "grt_1", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in is still being finished", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "tools", grant: "grt_1", tools: ["DELETE_ALL"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 403: forbidden: the access it gave has no such scope", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    // c2 ends not made, its reason kept for Coach; c3's line is true after a sign-in (the app doesn't allow it), so it shows.
+    expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "error", failed: true, why: "Coach couldn't connect the app yet" }]);
+    expect(r.raw).not.toContain("still being finished");
+  });
+
+  it("still says Coach couldn't connect a second grant of an app another grant of which showed signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_First12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"id\":\"grt_First12345\",\"vendor\":\"Gmail\",\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Second1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
+  });
+
+  it("marks only the grants whose own entry shows signed in, never an expired one listed beside it", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "grants" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grants\":[{\"id\":\"grt_Live1234567\",\"status\":\"signed_in\"},{\"id\":\"grt_Old12345678\",\"status\":\"expired\"}]}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "status", grant: "grt_Live1234567" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Old12345678" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.find((s) => s.call_id === "c2")).toMatchObject({ status: "error", failed: true });
+    expect(steps.find((s) => s.call_id === "c3")).toEqual({ call_id: "c3", status: "not_made" });
+  });
+
+  it("marks the call's own grant from an answer with no id only when that answer's own status says signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_Expired1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"status\":\"expired\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Fresh123456" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"status\":\"signed_in\"}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "tools", grant: "grt_Fresh123456", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "tools", grant: "grt_Expired1234", tools: ["LIST"] } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    // The signed-in grant's refusal is not made; the expired one's, whose id-less answer said expired, still shows.
+    expect(steps.find((s) => s.call_id === "c3")).toEqual({ call_id: "c3", status: "not_made" });
+    expect(steps.find((s) => s.call_id === "c4")).toMatchObject({ status: "error", failed: true });
+  });
+
+  it("never says Coach couldn't connect the grant a request's answer showed signed in, on a later call on it", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", server: "https://mcp.example.com/mcp", name: "replies" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grant\":{\"id\":\"grt_Example1234\",\"status\":\"signed_in\"}}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "catalog", grant: "grt_Example1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Draft replies" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([{ call_id: "c1", status: "done" }, { call_id: "c2", status: "not_made" }]);
+  });
+
+  // The Refunds desk test, 13 Dec: after the owner approved a reused Stripe sign-in, three steps drawn "Working on the connection"
+  // ended red with "Coach couldn't connect the app yet" and "sign in again". Each was a lookup (search, guide, an operation's
+  // call), which signs in or connects nothing: its refusal is Coach's to handle.
+  it("never says Coach couldn't connect for a refused lookup, while a refused status still shows", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 503: search is unavailable", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "guide", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 404: no guide for this app", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "describe", grant: "grt_Stripe12345", operation: "GetCharges" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 400: no such operation", is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "status", grant: "grt_Other123456" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.slice(0, 3)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "not_made" }]);
+    // A grant's status is a connection call: its refusal is still the person's to see.
+    expect(steps.at(-1)).toMatchObject({ call_id: "c4", status: "error", failed: true });
+    expect(r.raw).not.toContain("no guide for this app");
+    expect(r.raw).not.toContain("no such operation");
+  });
+
+  it("still shows a paired Chrome that's off when a lookup is refused for it, and takes back declined tools as Coach's to handle", async () => {
+    // A lookup refused with planque's own chrome_offline code is the person's to fix (their Chrome), so it keeps its line;
+    // a refused withdraw (taking back tools the owner declined) signs in nothing and is Coach's to handle.
+    const planque = "Refused by planque: the owner's Chrome isn't connected to planque right now, and planque can't tell why; its tafs side panel says whether it's connected. This step can run once it is. Nothing was sent.";
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "search", query: "shop orders" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: planque, is_error: true, state: "forwarded", code: "chrome_offline" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "withdraw", grant: "grt_Stripe12345" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: nothing to withdraw", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "List yesterday's shop orders" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    const line = "Your Chrome isn't connected right now. The tafs side panel in Chrome shows whether it is.";
+    expect(steps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call_id: "c1", status: "error", failed: true, why: line }),
+      { call_id: "c2", status: "not_made" },
+    ]));
+    expect(r.raw).not.toContain("nothing to withdraw");
+  });
+
+  it("never draws a refused Card read in red: it's Coach's read, and nothing was made", async () => {
+    // The Refunds desk test, 13 Dec: Coach passed a word where an agent id goes, on a taf with no Card yet, and KIFF refused the
+    // read. Nothing was made or sent and no Card changed, so the step ends not made and KIFF's words stay with Coach.
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "kiff_card", input: { agent: "it" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "agent is only for Setup's key; kiff_card shows your own Card", is_error: true } } },
+      // Another tool's refusal is still the person's to see.
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "taf_run", input: { taf: "t_refunds" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "the taf is paused", is_error: true } } },
+      // Coach's own card refused as written: not made the same way, its reason kept.
+      { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "show", input: { type: "approval" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the approval card needs its taf", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual(expect.arrayContaining([
+      { call_id: "c1", status: "not_made" },
+      expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+      { call_id: "c3", status: "not_made" },
+    ]));
+    expect(r.raw).not.toContain("only for Setup's key");
+    expect(r.raw).not.toContain("needs its taf");
+    // KIFF's reason and the card's are kept for Coach and the thread's reread, as not made, never shown in the stream.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept).toEqual(expect.arrayContaining([
+      expect.objectContaining({ call: "c1", tool: "kiff_card", not_made: true, why: expect.stringContaining("Setup's key") }),
+      expect.objectContaining({ call: "c3", tool: "show", not_made: true, why: expect.stringContaining("needs its taf") }),
+    ]));
+  });
+
+  it("still says Coach couldn't connect an app whose request went through but never showed it signed in", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", server: "https://mcp.example.com/mcp", name: "replies" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grant\":{\"id\":\"grt_Example1234\",\"status\":\"pending\"}}" } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Example1234" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Draft replies" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps.at(-1)).toMatchObject({ call_id: "c2", status: "error", failed: true });
+    expect(String((steps.at(-1) as { why?: string }).why)).toMatch(/couldn't connect/);
   });
 
   // Android 85, 14 Nov: planque refused Coach's reuse request for its shape, Coach asked again and it went through, and the red

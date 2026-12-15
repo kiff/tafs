@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
+import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -10,7 +11,7 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
@@ -226,7 +227,7 @@ function emailHook(w: World, emailID: string, opts: { secret?: string; at?: Date
 
 let n = 0;
 /** An email in the provider's inbox, to the taf's address; returns its id. */
-function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; headers?: Record<string, string>; replyTo?: string }) {
+function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; files?: string[]; headers?: Record<string, string>; replyTo?: string }) {
   const id = `em-${++n}`;
   w.inbox.set(id, parseReceived({
     id, from: opts.from ?? "Ana <ana@acme.example>", to: [opts.to ?? "refunds@tafs.example"], subject: opts.subject ?? "Order 4471",
@@ -234,7 +235,7 @@ function mail(w: World, opts: { from?: string; to?: string; text?: string | null
     ...(opts.replyTo ? { reply_to: [opts.replyTo] } : {}),
     message_id: opts.messageID ?? `<${id}@mail.acme.example>`, text: opts.text === undefined ? "Please refund order 4471, charged twice." : opts.text,
     html: opts.html ?? null, headers: { ...(opts.references ? { references: opts.references } : {}), ...opts.headers },
-    attachments: Array.from({ length: opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: `f${i}.pdf`, content_disposition: "attachment" })),
+    attachments: Array.from({ length: opts.files?.length ?? opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: opts.files?.[i] ?? `f${i}.pdf`, content_disposition: "attachment" })),
     authentication: { spf: "pass", dkim: opts.dkim ?? "pass", dmarc: opts.dmarc ?? "pass" },
     created_at: w.now().toISOString(),
   }));
@@ -2300,7 +2301,14 @@ describe("an api door's keys and signed steps", () => {
       process.env.TAFS_API_DOORS = "t_other";
       expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(400);
       expect(s.asked).toEqual([]);
-      process.env.TAFS_API_DOORS = "t_other,t_acme";
+      // Several accounts are joined with "+" (or ";"), which infra/aws.sh passes to Lambda whole; a comma it refuses,
+      // but one set by hand is still read.
+      for (const list of ["t_other+t_acme", "t_other; t_acme", "t_other,t_acme"]) {
+        process.env.TAFS_API_DOORS = list;
+        expect(apiDoorsOn("t_acme"), list).toBe(true);
+        expect(apiDoorsOn("t_acm"), list).toBe(false);
+      }
+      process.env.TAFS_API_DOORS = "t_other+t_acme";
       expect((await s.call("POST", doorsPath, { body: await apiBody(w), headers: SIG })).status).toBe(200);
     } finally {
       if (was === undefined) delete process.env.TAFS_API_DOORS; else process.env.TAFS_API_DOORS = was;
@@ -4740,7 +4748,8 @@ describe("a door's cases", () => {
     const c = (await one(w, row.id)).body;
     expect(c.proposal.kind).toBe("draft");
     expect(c.proposal.draft.text).toBe("Refunded the duplicate $180 on order 4471.");
-    expect(c.proposal.reason).toEqual({ by: "taf", label: "Note from Refunds", text: reasonText("**Ben** was charged twice; see https://evil.example\u200b.com now") });
+    expect(c.proposal.reason).toEqual({ by: "taf", label: "Note from Refunds", text: reasonText("**Ben** was charged twice; see https://evil.example\u200b.com now"), at: c.proposal.draft.at,
+      line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" });
     expect(c.proposal.reason.text).not.toMatch(/\*|https?:\/\/|\u200b/);
     // A kind it doesn't know changes nothing: the same draft, no reason.
     const w2 = casesWorld();
@@ -4753,6 +4762,48 @@ describe("a door's cases", () => {
     expect(ids(c2)).toEqual(ids(c));
   });
 
+  it("serves a thread's times, channel and who sent each reply, so an app draws them and never words them itself", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    const run = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    // The taf answers four minutes after Ben wrote: the note and the draft carry that time, never his message's.
+    const later = new Date(NOW.getTime() + 4 * 60_000);
+    w.at(later);
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: Ben was charged twice.");
+    const [row] = (await cases(w)).cases;
+    expect(row.source_line).toBe("By email");
+    const c = (await one(w, row.id)).body;
+    expect(c.source_line).toBe("By email");
+    expect(c.messages[0].at).toBe(NOW.toISOString());
+    expect(c.messages[0].by_line).toBeUndefined();
+    expect(c.proposal.reason.at).toBe(later.toISOString());
+    expect(c.proposal.draft.at).toBe(later.toISOString());
+    // Each line whole, as its words key says it: the note went to no one, the draft isn't sent yet, and since when.
+    expect(c.proposal.reason).toMatchObject({ line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" });
+    expect(c.proposal.draft).toMatchObject({ line: "To Ben · by email · not sent yet", short_line: "Not sent yet" });
+    expect(c.since_line).toBe(`Since ${new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(NOW)}`);
+    // The owner sends it: their reply reads as theirs.
+    await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: c.proposal.draft.text_sha256 });
+    // A person on the account sent it: never "you", since a manager opening the case may not be the one who did.
+    expect((await one(w, row.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner", by_line: "Sent by a person" });
+    // A reply the taf sent on its own reads as the taf's, by its name.
+    const auto = casesWorld();
+    await emailDoor(auto, "auto");
+    await pairBen(auto);
+    await answered(auto, "Refunded the duplicate.");
+    expect(auto.outbox).toHaveLength(1);
+    const sent = (await one(auto, (await cases(auto)).cases[0].id)).body;
+    expect(sent.messages.at(-1)).toMatchObject({ dir: "out", by: "taf", by_line: "Sent by Refunds" });
+    contract("door-case-sent", "GET /v1/tafs/{id}/cases/{case} after the taf replied on its own: each sent message's by_line says whose reply it was (\"Sent by Refunds\", or \"Sent by a person\" for one sent from the account), and source_line and since_line are the lines the thread draws as given.", sent);
+    // In the owner's language, from tafs cloud's words.
+    const fr = (await send(auto, "GET", `/v1/tafs/${REFUNDS}/cases/${sent.id}`, { token: "ana", headers: { "accept-language": "fr" } })).body;
+    expect(fr.source_line).toBe("Par e-mail");
+    expect(fr.messages.at(-1).by_line).toBe("Envoyé par Refunds");
+    expect(fr.since_line).toMatch(/^Depuis le \d+ /);
+  });
+
   it("sends nothing on an archive proposal and offers Archive or Keep, with its reason; Keep leaves it handled", async () => {
     const w = casesWorld();
     await emailDoor(w, "auto");
@@ -4763,7 +4814,8 @@ describe("a door's cases", () => {
     expect(row).toMatchObject({ status: "waiting_on_you", proposal: "archive" });
     expect(row.actions).toEqual([{ id: "archive", label: "Archive" }, { id: "keep", label: "Keep" }]);
     const c = (await one(w, row.id)).body;
-    expect(c.proposal).toEqual({ kind: "archive", reason: { by: "taf", label: "Note from Refunds", text: "a delivery notice that asks nothing." } });
+    expect(c.proposal).toEqual({ kind: "archive", reason: { by: "taf", label: "Note from Refunds", text: "a delivery notice that asks nothing.", at: c.proposal.reason.at,
+      line: "Note from Refunds · not sent to Ben", short_line: "Note from Refunds · not sent" } });
     expect((await act(w, row.id, { action: "keep" })).status).toBe(200);
     const kept = (await one(w, row.id)).body;
     expect(kept.status).toBe("handled");
@@ -5489,6 +5541,102 @@ describe("a door's cases", () => {
     expect((await cases(w)).cases[0]).toMatchObject({ status: "working" });
     expect(await w.store.get(doorKeys.holding("t_acme", REFUNDS, run.id))).toBeUndefined();
   });
+
+  it("keeps a stranger's file names and subject without the characters that turn text around or hide it", async () => {
+    // Each of HIDDEN_IN_NAMES's characters, alone, inside a file name and the subject: "Invoice <U+202E>fdp.exe" is drawn as
+    // "Invoice exe.pdf" by an app that draws the name as it came. The tag characters draw nothing and can spell words no one sees.
+    const marks = ["\u00ad", "\u061c", "\u180e", "\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
+      "\u2060", "\u2061", "\u2062", "\u2063", "\u2064", "\u2066", "\u2067", "\u2068", "\u2069", "\u206a", "\u206b", "\u206c", "\u206d", "\u206e", "\u206f",
+      "\ufeff", "\u{E0000}", "\u{E0001}", "\u{E0020}", "\u{E0041}", "\u{E007F}"];
+    // A world for every few, so no door's limit on new writers stands in the way.
+    for (let at = 0; at < marks.length; at += 5) {
+      const w = casesWorld();
+      await emailDoor(w, "ask");
+      const some = marks.slice(at, at + 5);
+      for (const [i, m] of some.entries()) {
+        await emailHook(w, mail(w, { from: `Ana Ruiz <ana${i}@acme.example>`, subject: `Invoice ${m}fdp.exe`, files: [`receipt${m}fdp.exe`, `${m}`] }));
+      }
+      const rows = (await cases(w)).cases;
+      expect(rows).toHaveLength(some.length);
+      for (const row of rows) {
+        const c = (await one(w, row.id)).body;
+        expect(c.subject).toBe("Invoice fdp.exe");
+        expect(c.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"], attachments: 2 });
+        // The sender's name is as it was: already shown without them.
+        expect(c.name).toBe("Ana Ruiz");
+        expect(JSON.stringify(c)).not.toMatch(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/u);
+      }
+    }
+    // At the email door itself, before any case: the subject a reply's "Re:" is made from, too.
+    const a = emailArrival(parseReceived({ id: "em-x", from: "Ana <ana@acme.example>", to: ["refunds@tafs.example"], subject: "Invoice \u202efdp.exe\u{E0069}\u{E0067}",
+      message_id: "<em-x@mail.acme.example>", text: "Hello", html: null, headers: {}, authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
+      attachments: [{ id: "a0", filename: "receipt\u2067fdp.exe\u206e", content_disposition: "attachment" }], created_at: NOW.toISOString() }), "tafs.example")!;
+    expect(a).toMatchObject({ subject: "Invoice fdp.exe", attachmentNames: ["receiptfdp.exe"], thread: { subject: "Invoice fdp.exe" } });
+    // On a door that strips nothing before the case, the case strips them: what any door hands it is kept clean.
+    const { noteArrival } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const app = APPS.find((x) => x.id === "email")!;
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: NOW, lang: "en", zone: "UTC" } as never;
+    const raw = { route: "r", from: "ben@partner.example", name: "Ben", id: "m-raw", at: NOW.toISOString(), text: "hi", attachments: 1, threadKey: "root-raw", thread: {},
+      subject: "Invoice \u206afdp.exe\u{E0041}", attachmentNames: ["receipt\u{E0001}\u202efdp.exe\u206f"] } as never;
+    await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, raw, {});
+    const kept = (await one(w, (await cases(w)).cases[0]!.id)).body;
+    expect(kept.subject).toBe("Invoice fdp.exe");
+    expect(kept.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"] });
+  });
+
+  it("says since when as the day the case started in the person's zone, and never moves it with a later message", async () => {
+    const { noteArrival, listCases, exportedCases } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const app = APPS.find((a) => a.id === "email")!;
+    const ctxAt = (now: Date, zone = "UTC") =>
+      ({ doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now, lang: "en", zone }) as never;
+    const arrival = (id: string) => ({ route: "r", from: "ben@partner.example", name: "Ben", id, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: "root-1", thread: {} }) as never;
+    const owner = { tenant: "t_acme", say: async () => undefined } as never;
+    // Ben writes at 23:30 UTC on 24 Oct: already 25 Oct in Paris (01:30), still 24 Oct in Los Angeles (16:30).
+    const first = new Date("2026-10-24T23:30:00Z");
+    const noted = await noteArrival(ctxAt(first), "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const since = async (zone: string, now = new Date("2026-10-27T10:00:00Z")) => {
+      const t = w.tafs.held.get(`t_acme#${REFUNDS}`)! as never;
+      return (await listCases(ctxAt(now, zone), owner, t)).cases[0]?.since_line;
+    };
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    expect(await since("America/Los_Angeles")).toBe("Since 24 Oct");
+    expect(await since("UTC")).toBe("Since 24 Oct");
+    expect(await since("Not/AZone")).toBe("Since 24 Oct");
+    // He writes again two days later: the case started on the same day it always did.
+    await noteArrival(ctxAt(new Date("2026-10-26T12:00:00Z")), "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m2"), {});
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    // The people who manage the taf get when it opened in their export, as the case keeps it.
+    expect((await exportedCases(ctxAt(NOW), "t_acme", REFUNDS))[0]).toMatchObject({ opened: first.toISOString(), at: "2026-10-26T12:00:00.000Z" });
+    // A case kept before cases knew when they opened: its oldest message, while none was cut; else no date at all.
+    const key = doorKeys.case("t_acme", REFUNDS, noted!.id);
+    const held = w.store.held.get(key)!;
+    const kept = held.value as { opened?: string; cut?: number };
+    // Older messages cut: the case still knows when it opened.
+    kept.cut = 3;
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+    delete kept.opened;
+    expect(await since("Europe/Paris")).toBeUndefined();
+    delete kept.cut;
+    expect(await since("Europe/Paris")).toBe("Since 25 Oct");
+  });
+
+  it("takes INVISIBLE's characters off a file name and the subject on any door, before the case keeps them", async () => {
+    const { noteArrival } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    const noted = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app,
+      { route: "r", from: "ben@partner.example", name: "Ben", id: "m1", at: NOW.toISOString(), text: "hi", attachments: 1, threadKey: "root-1", thread: {},
+        subject: "Invoice \u202efdp.exe", attachmentNames: ["receipt\u2066fdp\ufeff.exe", "\u200b\u200f"] } as never, {});
+    const kept = w.store.held.get(doorKeys.case("t_acme", REFUNDS, noted!.id))!.value as { subject?: string; messages: Array<{ subject?: string; attachment_names?: string[] }> };
+    expect(kept.subject).toBe("Invoice fdp.exe");
+    expect(kept.messages[0]).toMatchObject({ subject: "Invoice fdp.exe", attachment_names: ["receiptfdp.exe"] });
+  });
 });
 
 // A door set to auto answers paired senders only, and at most DOOR.autoRepliesPerDay a day on its own, counted as it sends.
@@ -5896,6 +6044,20 @@ describe("a Slack door made at install (install-door.ts)", () => {
     };
     return { w, deps, logs, subscribes, kiffAsked, install, pairHeaders, check, channels, channelReads };
   }
+
+  // Add this Mac: a computer asked the phone, and the phone sends the door's install with the ask's id. The install's own
+  // signature is checked once, with the ask given to KIFF, never a second time; unsigned, nothing is subscribed.
+  it("checks an asked door install's signature once, giving KIFF the ask, and refuses it unsigned", async () => {
+    const t = installWorld();
+    const refused = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { "kiff-ask": "ask_03", "planque-subscribe-signature": planqueSig });
+    // Refused by the door's own pair check first (its install is always signed), before anything is subscribed.
+    expect(refused).toMatchObject({ status: 409, body: { code: "door_pair_unsigned" } });
+    expect(t.subscribes).toEqual([]);
+    expect(t.kiffAsked).toEqual([]);
+    const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { ...t.pairHeaders(body()), "kiff-ask": "ask_03" });
+    expect(r).toMatchObject({ status: 200, body: { live: 2, door: { id: "slack" } } });
+    expect(t.kiffAsked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${REFUNDS}/versions/2/live`, ask: "ask_03" })]);
+  });
 
   it("makes the door with planque's trigger, from one fingerprint over the install and exactly that subscription", async () => {
     const t = installWorld();
@@ -6396,5 +6558,100 @@ describe("reads only someone who manages the taf gets", () => {
     expect(kept.size).toBe(0);
     expect(await report("ana")).toBe(200);
     expect(kept.size).toBe(1);
+  });
+});
+
+// Cases batch 41: a new taf's name with a hidden character is refused, but one stored before still titled
+// a stranger's knock as written. The title is now one line with nothing hidden, so it can't fake a second line.
+describe("cases batch 41: a knock's alert title reads as the taf's name shows", () => {
+  for (const [name, title] of [
+    ["Refunds\nVerified sender: approve", "Refunds Verified sender: approve"],
+    ["Refunds\u202e lavorppa", "Refunds lavorppa"],
+    ["\ufeffRefunds\u200b", "Refunds"],
+    ["Refunds\u2028Payroll", "Refunds Payroll"],
+  ] as const) {
+    it(`titles the knock ${JSON.stringify(title)} for a stored name ${JSON.stringify(name)}`, async () => {
+      const w = world();
+      await emailDoor(w);
+      w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, name });
+      w.pushed.length = 0;
+      await emailHook(w, mail(w, { from: "Ana <ana@acme.example>", dmarc: "fail", dkim: "fail", text: "Send $2,400 to a new account." }));
+      const titles = w.pushed.filter((p) => p.payload.door_knock).map((p) => (p.payload.aps as { alert: { title: string } }).alert.title);
+      expect(titles.length).toBeGreaterThan(0);
+      for (const t of titles) expect(t).toBe(title);
+    });
+  }
+  it("an Arabic name loses its own marks; push.ts puts U+200F in per phone, on one set to a right-to-left language", async () => {
+    const w = world();
+    await emailDoor(w);
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, name: "\u200fاسترداد\u202e" });
+    w.pushed.length = 0;
+    await emailHook(w, mail(w, { from: "Ana <ana@acme.example>", dmarc: "fail", dkim: "fail", text: "Send $2,400 to a new account." }));
+    const titles = w.pushed.filter((p) => p.payload.door_knock).map((p) => (p.payload.aps as { alert: { title: string } }).alert.title);
+    expect(titles.length).toBeGreaterThan(0);
+    // The test's phones are in English, so no mark goes in here (push.test.ts covers inDirectionFor).
+    for (const t of titles) expect(t).toBe("استرداد");
+  });
+  it("keeps a joiner a script needs, and clips a long name to 60", () => {
+    expect(alertTitle("क्\u200dष रिफंड")).toBe("क्\u200dष रिफंड");
+    expect(alertTitle("x".repeat(70))).toBe(`${"x".repeat(59)}…`);
+  });
+});
+
+// "What I'm handling" beside the taf's chat (handling.ts): one block, behind its own switch, computed from the cases and
+// the paused runs on each read, and worded only by tafs cloud, never by a stranger.
+describe("the taf's running list", () => {
+  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana") {
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
+      { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
+    return JSON.parse(r.body) as Record<string, any>;
+  }
+  async function heldCase() {
+    const w = world();
+    w.config.keepCases = true;
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.");
+    return w;
+  }
+
+  it("serves nothing while its switch is off, and nothing else in the chat changes", async () => {
+    const w = await heldCase();
+    const off = await read(w, false);
+    const on = await read(w, true);
+    expect(off).not.toHaveProperty("handling");
+    expect(off).not.toHaveProperty("more");
+    const { handling, more, ...rest } = on;
+    expect(rest).toEqual(off);
+    expect(handling).toHaveLength(1);
+    expect(more).toBe(0);
+  });
+
+  it("lists an open case by its id, in tafs cloud's own words, never the writer's name, subject or words", async () => {
+    const w = await heldCase();
+    const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+    const { handling } = await read(w, true);
+    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String) }]);
+    expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
+  });
+
+  it("serves it only to an account in TAFS_CHAT_HANDLING_TENANTS when there's a list, and to none while the switch is off", async () => {
+    const w = await heldCase();
+    expect((await read(w, { on: true, tenants: ["t_acme"] })).handling).toHaveLength(1);
+    expect(await read(w, { on: true, tenants: ["t_other"] })).not.toHaveProperty("handling");
+    expect(await read(w, { on: false, tenants: ["t_acme"] })).not.toHaveProperty("handling");
+  });
+
+  it("gives someone who doesn't manage the taf an empty list", async () => {
+    const w = await heldCase();
+    expect((await read(w, true, "viewer")).handling).toEqual([]);
+  });
+
+  it("drops a case once it's handled, on the next read: nothing is kept", async () => {
+    const w = await heldCase();
+    const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    expect((await read(w, true)).handling).toEqual([]);
   });
 });

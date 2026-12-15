@@ -25,6 +25,12 @@
   let prints = new Map();
   // What the last read saw each marked submit would send, by its ref (`expectOf`): held only here.
   let expects = new Map();
+  // The one-line fields the last read saw Enter send nothing from (no form, a disabled default button, or a form with no button
+  // and another field that blocks Enter): they carry no form mark, so their Enter has no submit hold. If the page changes while a
+  // step runs so that Enter there would now send, nothing is pressed and the step is refused (form_mismatch).
+  let quietEnter = new WeakSet();
+  /** Ends the last quiet Enter's hold on a `form.submit()` the page made in it (`quietHold`), or null. */
+  let quietSendDone = null;
   let current = null; // {read_id, href}
   let dialog = null; // the last dialog the page raised since the last read
 
@@ -462,8 +468,10 @@
       if (sealedNow(el)) field.sealed = true;
       if (unusable(el)) field.disabled = true;
       if (personalField(el)) field.personal = true;
-      // Enter in a one-line field sends its form as its default button would (`enter`).
-      if (el.tagName === "INPUT" && el.form) {
+      // Enter in a one-line field sends its form as its default button would (`enter`), and a form with no button only when
+      // nothing else in it blocks Enter (`enterSubmits`): where Enter sends nothing, the field says no form.
+      if (el.tagName === "INPUT" && !(el.form && enterSubmits(el.form, el))) quietEnter.add(el);
+      if (el.tagName === "INPUT" && el.form && enterSubmits(el.form, el)) {
         if (!marks.has(el.form)) {
           const button = defaultButton(el.form);
           const sent = formSends(button, el.form);
@@ -802,17 +810,30 @@
     }
   }
 
+  /** Whether link [el] writes by its markup or address (`writingLink`); an address that can't be read is a write, to be safe. */
+  function writesByMarkup(el) {
+    try {
+      return writingLink(el, new URL(el.href));
+    } catch {
+      return true;
+    }
+  }
+
   function linksOf(controls) {
     const out = [];
     for (const el of document.querySelectorAll("a[href]")) {
       if (out.length >= MAX_LINKS) break;
       if (!visible(el)) continue;
       if (el.matches(CONTROLS)) continue; // already a control
-      if (actsAsControl(el)) {
+      // A link whose markup or address says it writes (`writingLink`: a download, a ping, Rails' or htmx's verb, a token in its
+      // query) is a control that submits, never a link: a click on it sends, so the guard, the send fence and the full scope's
+      // named-site check read it as a write, as planque's structured read does.
+      const writes = writesByMarkup(el);
+      if (writes || actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
         const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
-        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
+        const control = { ref, label: M.maskText(named), submits: writes || submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
@@ -1182,6 +1203,7 @@
     refs = new Map();
     prints = new Map();
     expects = new Map();
+    quietEnter = new WeakSet();
     const text = M.maskText(maskSealed(bodyText(!!(opts && opts.withoutEditable))).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim());
     const start = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, text.length) : 0;
     // A window never ends inside a surrogate pair (an emoji): it stops one short, and the next starts with the whole character.
@@ -1298,12 +1320,91 @@
       // As the browser's own Enter: its form's default button submits it (its formmethod and formaction count), and a
       // disabled one submits nothing.
       const button = defaultButton(el.form);
-      if (button && button.disabled) return;
+      if (!enterSubmits(el.form, el)) return;
       if (el.form.target) el.form.target = "_self";
       // A default button's own formtarget wins over its form's target: it goes in this tab too.
       if (button && button.formTarget) button.formTarget = "_self";
       el.form.requestSubmit(button || undefined);
     }
+  }
+
+  /**
+   * The fields that block implicit submission, as the HTML standard lists them: a form with no button is sent on Enter only
+   * when no other such field is in it. Chromium counts fewer (no date or time kinds), so this errs on sending less.
+   */
+  const BLOCKS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "date", "month", "week", "time", "datetime-local", "number"]);
+
+  /** The fields Enter sends a form with no button from, as Chromium does: the text-like kinds, never a date or time one. */
+  const SENDS_ENTER = new Set(["text", "search", "url", "tel", "email", "password", "number"]);
+
+  /**
+   * Whether Enter on [el] sends [form]: a form with a submit button is sent by its first (nothing when that one is disabled,
+   * by itself or by its fieldset, as Chromium), and one with none only when [el] is a text-like field Enter sends from (`SENDS_ENTER`) and the form's only field
+   * that blocks implicit submission (`BLOCKS_ENTER`), a field that names it by form= from outside counted. A newsletter form
+   * with a name and an email and no button sends nothing on Enter, nor does Enter on a tick box, a radio or a date there.
+   */
+  function enterSubmits(form, el) {
+    // The browser's default button is the first that sends the form: a disabled one (its own attribute, or a disabled
+    // fieldset around it) sends nothing on Enter, even with an enabled button after it.
+    const button = defaultButton(form);
+    if (button) return !button.matches(":disabled");
+    if (!el || el.tagName !== "INPUT" || !SENDS_ENTER.has(el.type)) return false;
+    return Array.from(FORM_GETS.elements.call(form)).filter((f) => f.tagName === "INPUT" && BLOCKS_ENTER.has(f.type)).length <= 1;
+  }
+
+  /** Whether Enter on [el], which the last read saw send nothing (`quietEnter`), would now send its form: never let go unheld. */
+  function enterTurnedOn(el) {
+    return quietEnter.has(el) && el.matches("input") && !!el.form && enterSubmits(el.form, el);
+  }
+
+  /**
+   * While a step on a field the read saw Enter send nothing from (`quietEnter`) types and presses Enter: every submit on the page
+   * is stopped before anything goes (capture phase, on the window), whoever makes it, Enter or the page's own key listeners, and
+   * the step is refused (`stopped`). Such a field carries no form mark, so nothing else holds its form. Null for any other field.
+   */
+  function quietHold(el) {
+    if (!quietEnter.has(el)) return null;
+    const state = { stopped: false, stop: null };
+    const stopAll = (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.stopped = true;
+    };
+    // A form the page sends with its own `form.submit()` fires no submit event, and its navigation starts only after the step has
+    // answered: every navigation of this page then (a GET's carries no formData, a POST's does) is stopped here, until the next
+    // step starts (`quietSendDone`) or a second has passed. A form aimed at another frame or window (its `target`, or the page's
+    // `<base target>`) navigates that one, whose navigations this page can't see: while the step types and presses Enter, every
+    // form here is aimed at this page, and set back as the step ends. The step's answer is then what went out: nothing.
+    const stopSent = (e) => {
+      if (!e.cancelable) return;
+      e.preventDefault();
+      state.stopped = true;
+    };
+    const nav = typeof navigation === "object" && navigation ? navigation : null;
+    const aimed = [];
+    for (const f of Array.from(document.forms)) {
+      aimed.push([f, f.getAttribute("target")]);
+      f.setAttribute("target", "_self");
+    }
+    window.addEventListener("submit", stopAll, true);
+    if (nav) nav.addEventListener("navigate", stopSent);
+    if (quietSendDone) quietSendDone();
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      if (nav) nav.removeEventListener("navigate", stopSent);
+      if (quietSendDone === done) quietSendDone = null;
+    };
+    state.stop = () => {
+      window.removeEventListener("submit", stopAll, true);
+      for (const [f, target] of aimed) {
+        if (target === null) f.removeAttribute("target");
+        else f.setAttribute("target", target);
+      }
+      quietSendDone = done;
+      timer = setTimeout(done, 1000);
+    };
+    return state;
   }
 
   /** Types `value` into `el` one character at a time, each with its key events, as a person typing it would. */
@@ -1312,10 +1413,12 @@
     const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
     setter.call(el, "");
     el.dispatchEvent(new Event("input", { bubbles: true }));
-    for (const ch of value) {
+    let sofar = "";
+    for (const ch of keysOf(value)) {
       const at = { key: ch, bubbles: true, cancelable: true, composed: true };
       el.dispatchEvent(new KeyboardEvent("keydown", at));
-      setter.call(el, el.value + ch);
+      sofar += ch;
+      setter.call(el, nextTyped(el, sofar, ch));
       el.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch, inputType: "insertText" }));
       el.dispatchEvent(new KeyboardEvent("keyup", at));
     }
@@ -1361,6 +1464,15 @@
     return (sites || []).some((s) => typeof s === "string" && (host === s || host.endsWith("." + s)));
   }
 
+  /** Whether the pattern [source] finds [host]; a pattern this page can't read finds every host, so it's refused, never let by. */
+  function matches(source, host) {
+    try {
+      return new RegExp(source).test(host);
+    } catch {
+      return true;
+    }
+  }
+
   /**
    * Why the run's fence would refuse [url], with the very code the service worker's `refuseURL` gives (sites.js), in its order,
    * or null: `fence` is {granted, allowed, sensitive, labels, never, local} (runner.js `fenceOf`). Not https, or user info: `bad_url`;
@@ -1378,6 +1490,14 @@
     if ([...host].some((c) => c.charCodeAt(0) > 0x7f)) return "bad_url";
     if (host === "localhost" || !host.includes(".") || (fence.local || []).some((s) => host.endsWith(s))) return "address_private";
     if (within(host, fence.never)) return "site_blocked";
+    if (fence.full) {
+      // The owner's full scope (`refuseURL` with `full`): never a sign-in, console or our own page; a named-only site (a person's
+      // mail, files or messages, health, government, sensitive, or a host with one of their labels) only where the Card names it.
+      if (within(host, fence.neverFull)) return "site_blocked";
+      const namedOnly = within(host, fence.namedOnly) || matches(fence.labels, host) || matches(fence.namedLabels, host);
+      if (namedOnly && !within(host, fence.granted)) return "site_not_named";
+      return null;
+    }
     if (!within(host, fence.granted)) return "site_not_listed";
     let labelled = false;
     try {
@@ -1407,6 +1527,8 @@
   function act(a, readId, opts) {
     // The outline that showed where the taf would act (runner.js, before each act) goes as the act starts.
     unoutline();
+    // A quiet Enter's hold on the page's own `form.submit()` (`quietHold`) ends as the next step starts.
+    if (quietSendDone) quietSendDone();
     if (!current || current.read_id !== readId || current.href !== location.href) return { ok: false, code: "page_changed" };
     if (dialog) return { ok: false, code: "dialog_open" };
     // A scroll of the page itself names no ref (gap 7): by most of a screen, so what was at the bottom stays in view.
@@ -1447,6 +1569,13 @@
       const got = expectedFor(a, readId);
       if (!got.expected) return { ok: false, code: got.code };
       expected = got.expected;
+    }
+    // A form the page's own constraints refuse (a date before its min, a number over its max, a required field left empty, a
+    // value past its maxlength or short of its minlength) is never sent: the browser stops its submit. The act says so
+    // (form_invalid) rather than come back done with nothing sent.
+    if (a.kind === "click" && el.form && formSubmits(el) && !passesValidation(el.form, el, null)) return { ok: false, code: "form_invalid" };
+    if (typedEnter(el, a) && el.form && enterSubmits(el.form, el) && !passesValidation(el.form, defaultButton(el.form), el, String(a.value).replace(/[\r\n]+$/, ""))) {
+      return { ok: false, code: "form_invalid" };
     }
     const watch = expected ? watchSubmit(a.form, expected) : null;
     try {
@@ -1534,6 +1663,73 @@
   }
 
   /**
+   * Whether [form] submitted by [submitter] passes the browser's own validation, read without an event: each field's `validity`,
+   * as an interactive submit reads it, and nothing when the form says `novalidate` or its submitter `formnovalidate`. [typing], the
+   * field the act itself types into before its Enter, isn't set yet: it's read as [text] will leave it, on a copy of the field
+   * that isn't on the page (its type, bounds, pattern and required go with it; a message the page's script set doesn't).
+   */
+  function passesValidation(form, submitter, typing, text) {
+    if (form.noValidate || (submitter && submitter.formNoValidate)) return true;
+    for (const f of Array.from(FORM_GETS.elements.call(form))) {
+      if (!f.willValidate) continue;
+      if (f === typing) {
+        const copy = f.cloneNode(false);
+        copy.value = stepValue(f, text, true);
+        if (!copy.validity.valid || !fitsLength(copy)) return false;
+        continue;
+      }
+      if (!f.validity.valid || !fitsLength(f)) return false;
+    }
+    return true;
+  }
+
+  /** The fields a `maxlength` or `minlength` holds, as the HTML standard lists them. */
+  const LENGTH_TYPES = new Set(["text", "search", "url", "tel", "email", "password"]);
+
+  /** The fields whose value the browser cleans of line breaks and nothing else: what they hold plus a key is what was typed. */
+  const APPEND_TYPES = new Set(["text", "search", "tel", "password"]);
+
+  /**
+   * What [el] is set to at the next key of a typing, [sofar] being all typed so far and [ch] that key. A text field or a textarea
+   * holds what it has plus the key, so a page that rewrote it as it went (capitals, spaces in a card number) keeps its rewrite.
+   * Any other field cleans each value it is given: a number or a date reads a part typed on the way ("1.", "-") as empty, and an
+   * email or a web address drops a space at its end, which the next key would then leave out of the middle ("ana lee" as
+   * "analee"). A person's own typing lives in the field's edit box, which no script reaches, so such a field gets all that's
+   * typed so far, and the whole of it at the last key.
+   */
+  function nextTyped(el, sofar, ch) {
+    return el.tagName === "TEXTAREA" || APPEND_TYPES.has(el.type) ? el.value + ch : sofar;
+  }
+
+  /** [text] as the keys a person presses for it: a line break is one Enter, whether it's written CR LF, CR or LF. */
+  function keysOf(text) {
+    return text.replace(/\r\n?/g, "\n");
+  }
+
+  /**
+   * Whether typing [text] into [el] key by key ends where one set of the whole of it would, as the browser cleans each, on a
+   * field of the same kind that isn't on the page. Where it wouldn't, what the keys leave isn't the text the person approved
+   * (a character lost on the way), and nothing is typed.
+   */
+  function typesWhole(el, text) {
+    return stepValue(el, text, true) === stepValue(el, text, false);
+  }
+
+  /**
+   * Whether [f]'s value is within its `maxlength` and `minlength`. The browser checks those only on a value a person typed
+   * (`tooLong`, `tooShort`), never on one a script set, so `validity` passes a value set by a fill that a person couldn't
+   * type (past `maxlength`) or that the browser would stop at the submit (short of `minlength`): read here instead. An
+   * empty value is `required`'s to refuse, not `minlength`'s.
+   */
+  function fitsLength(f) {
+    const held = f.tagName === "TEXTAREA" || (f.tagName === "INPUT" && LENGTH_TYPES.has(f.type));
+    if (!held) return true;
+    const n = f.value.length;
+    if (f.maxLength >= 0 && n > f.maxLength) return false;
+    return !(f.minLength > 0 && n > 0 && n < f.minLength);
+  }
+
+  /**
    * What a fill of [text] sets [el] to before any page script runs, done the same way on a field of the same kind that isn't on
    * the page: in one go as `setValue` sets it, or one character at a time as `typeInto` types it ([typed]). The browser cleans
    * each value it's given (a date, a number, a textarea's line breaks), so only the same steps give the same value.
@@ -1550,7 +1746,11 @@
       return probe.value;
     }
     setter.call(probe, "");
-    for (const ch of text) setter.call(probe, probe.value + ch);
+    let sofar = "";
+    for (const ch of keysOf(text)) {
+      sofar += ch;
+      setter.call(probe, nextTyped(probe, sofar, ch));
+    }
     return probe.value;
   }
 
@@ -1622,10 +1822,33 @@
           const text = String(a.value).replace(/[\r\n]+$/, "");
           if (/[\r\n]/.test(text)) return { ok: false, code: "bad_step" };
           if (enterPays(el, true)) return { ok: false, code: "payment_step" };
-          typeInto(el, text);
-          enter(el);
-        } else if (a.keys === true) typeInto(el, String(a.value));
-        else setValue(el, String(a.value));
+          // Typed key by key, the field must end with the text approved, as one set of it would leave it; else nothing is typed.
+          if (!typesWhole(el, text)) return { ok: false, code: "bad_step" };
+          // A field the read saw Enter send nothing from has no submit hold: no submit may go while its step runs, from Enter or
+          // from the page's own listeners on the keys (`quietHold`), and if the page changed as the text went in (it opened a
+          // disabled button, or dropped a field) so that Enter would now send, nothing is pressed.
+          const quiet = quietHold(el);
+          try {
+            typeInto(el, text);
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+            // The text is in and the page's own listeners have run on it: the browser judges its Enter on the field as it stands
+            // now, a message the page's script set on it (`setCustomValidity`) included, whether set when the page opened or as
+            // the text went in. The check before the typing can't see that; one the browser stops is said, with nothing sent.
+            if (el.form && enterSubmits(el.form, el) && !passesValidation(el.form, defaultButton(el.form), null)) {
+              TYPED.set(el, stepValue(el, text, true));
+              return { ok: false, code: "form_invalid" };
+            }
+            enter(el);
+            // The page's own Enter listeners run inside the key: one that opened the button, or submitted the form itself, is
+            // stopped above, and said here.
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+          } finally {
+            if (quiet) quiet.stop();
+          }
+        } else if (a.keys === true) {
+          if (!typesWhole(el, String(a.value))) return { ok: false, code: "bad_step" };
+          typeInto(el, String(a.value));
+        } else setValue(el, String(a.value));
         // What the step typed, as the field's kind cleans it, not what the page's listeners left: a page that rewrote it isn't
         // the taf's (`actPinsHold`, `typedByTaf`).
         TYPED.set(el, typedEnter(el, a) ? stepValue(el, String(a.value).replace(/[\r\n]+$/, ""), true) : stepValue(el, String(a.value), a.keys === true));
@@ -1633,8 +1856,17 @@
       case "press": {
         if (!KEYS.has(a.value)) return { ok: false, code: "bad_step" };
         if (a.value === "Enter" && enterPays(el)) return { ok: false, code: "payment_step" };
-        if (a.value === "Enter") enter(el);
-        else key(el, a.value);
+        if (a.value === "Enter" && enterTurnedOn(el)) return { ok: false, code: "form_mismatch" };
+        if (a.value === "Enter") {
+          // As a typed Enter's: on a field the read saw Enter send nothing from, no submit goes while the key runs.
+          const quiet = quietHold(el);
+          try {
+            enter(el);
+            if (quiet && (quiet.stopped || enterTurnedOn(el))) return { ok: false, code: "form_mismatch" };
+          } finally {
+            if (quiet) quiet.stop();
+          }
+        } else key(el, a.value);
         break;
       }
       case "scroll":
@@ -1685,6 +1917,9 @@
   // touches that field (docs/chrome.md, "When you use its tab").
   let told = false;
   let lastTyped = null;
+  // While the run's send fence is held after an act (runner.js `keepOrLift`), and when the person last pressed, clicked or typed.
+  let fenceHeld = false;
+  let personAt = -Infinity;
   function typedInto(e) {
     if (e.type !== "keydown" && e.type !== "paste") return null;
     const el = e.composedPath()[0];
@@ -1694,6 +1929,7 @@
     if (!e.isTrusted) return;
     // A press on the floating bar is the person answering the run, not using the page: its buttons say so themselves.
     if (e.composedPath().some(ourBar)) return;
+    personAt = performance.now();
     const el = typedInto(e);
     // What the person typed into, or pressed on (a box, a radio, a select or a label), is theirs now: no step's pin holds it.
     if (el) unpin(el);
@@ -1709,8 +1945,11 @@
       const had = named.get(el);
       if (had && had.ref[0] === "f") info.field = had.ref;
     }
-    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s.
-    if (told && (!el || el === lastTyped)) return;
+    // When it was, as Chrome times the sends it stops: a send the held fence stopped from then on is theirs, never the act's.
+    info.at = performance.timeOrigin + e.timeStamp;
+    // Each new field typed into is told at once, so none is missed; the rest at most every 2 s. Under a held fence, every input
+    // is told at once: it's what lifts the fence.
+    if (told && !fenceHeld && (!el || el === lastTyped)) return;
     told = true;
     if (el) lastTyped = el;
     try {
@@ -1723,6 +1962,42 @@
   // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
   // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
   for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+
+  // The person's own submit under a held fence (their Enter in a form, or their click on its button, as their key or press
+  // says, within a second of it) would meet the fence before their touch reaches the worker, and be stopped. It waits here
+  // instead: not sent, and no page listener told, until the worker has lifted the fence; then the form is submitted again
+  // with their button, page listeners and all. A submit with no input of theirs just before it (the page's own script, a
+  // taf's act) is left to the fence. Chrome marks every submit trusted, whoever started it, so only their key or press says.
+  addEventListener(
+    "submit",
+    (e) => {
+      if (!fenceHeld || !e.isTrusted || performance.now() - personAt > 1000) return;
+      const form = e.target;
+      if (!form || form.localName !== "form") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      fenceHeld = false;
+      const by = e.submitter && e.submitter.form === form ? e.submitter : undefined;
+      const again = () => {
+        try {
+          form.requestSubmit(by);
+        } catch {
+          form.requestSubmit();
+        }
+      };
+      try {
+        chrome.runtime.sendMessage({ type: "owner_input", held: true, at: performance.timeOrigin + e.timeStamp }, () => again());
+      } catch {
+        again();
+      }
+    },
+    { capture: true },
+  );
+  /** The worker says whether the run's fence is held on this tab (runner.js `keepOrLift`, `dropHeld`). */
+  function setHeld(on) {
+    fenceHeld = on === true;
+    return fenceHeld;
+  }
 
   // The floating bar is bar.js's own element (docs/chrome.md, "While a taf works"): looked through, and a press on it isn't
   // the person using the page. Known by identity (bar.js holds it in this isolated world), never by its name: a page can make
@@ -2568,11 +2843,13 @@
     return rel.includes("nofollow") && [...el.attributes].some((a) => a.name.startsWith("data-"));
   }
 
-  /** The elements `aria-controls` names, or null when it names none or one isn't on the page. */
+  /** The elements `aria-controls` names, or null when it names none or one isn't on the page.
+   *  An id is looked up in the element's own root first: inside a shadow root, the document can't see it. */
   function controlled(el) {
     const ids = (el.getAttribute("aria-controls") || "").trim().split(/\s+/).filter(Boolean);
     if (!ids.length) return null;
-    const els = ids.map((id) => document.getElementById(id));
+    const at = el.getRootNode();
+    const els = ids.map((id) => (at.getElementById && at.getElementById(id)) || document.getElementById(id));
     return els.every(Boolean) ? els : null;
   }
 
@@ -2924,7 +3201,7 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, formRequest, fillSealed, keepMarks: (m) => !!keepMarks(m), kindOf, pageKind, listen, maskForShot, shotCovers, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct, setHeld,
     viewWords: { refused: REFUSED_WORDS },
     actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

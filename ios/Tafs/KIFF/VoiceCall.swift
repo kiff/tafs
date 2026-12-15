@@ -156,6 +156,12 @@ enum RelayEvent: Equatable {
     case flush
     /// The call is over, for tafs cloud's reason: hangup, quiet, time, day, credits, consent, signed_out or error.
     case ended(String)
+    /// The voice asks whether to go on (`true`), or the ask is answered (`false`); sent only to an app whose hello reads it.
+    case nudge(Bool)
+    /// The credits pay for under 2 more minutes: the seconds left, which the app counts down itself.
+    case lowCredit(leftSeconds: Int, creditsPerMinute: Int?)
+    /// The included minutes left this month, in seconds, when the whole minute changes and at 0.
+    case minutes(includedSecondsLeft: Int)
 }
 
 /// The socket's own rules, as the contract writes them: what the app sends, and how its audio goes.
@@ -192,15 +198,49 @@ enum VoiceRelay {
             return card.isEmpty ? nil : .held(card)
         case "flush": return .flush
         case "ended": return .ended(s("reason"))
+        case "nudge":
+            guard let on = o["on"] as? Bool else { return nil }
+            return .nudge(on)
+        case "low_credit":
+            guard let left = (o["left_seconds"] as? NSNumber)?.intValue, left >= 0 else { return nil }
+            return .lowCredit(leftSeconds: left, creditsPerMinute: (o["credits_per_minute"] as? NSNumber)?.intValue)
+        case "minutes":
+            guard let left = (o["included_seconds_left"] as? NSNumber)?.intValue, left >= 0 else { return nil }
+            return .minutes(includedSecondsLeft: left)
         default: return nil
         }
     }
 
+    /// The types this build reads. Any other type, in a well-formed message, is one the relay added after this build: it's
+    /// left alone, so a new message can never end a call on an older app.
+    static let knownTypes: Set<String> = ["state", "words", "note", "sent", "cancelled", "held", "flush", "ended", "nudge", "low_credit", "minutes"]
+
+    /// The types this build reads that the relay sends only on asking (the hello's `reads`): a relay never sends them to
+    /// an app that doesn't list them.
+    static let reads = ["nudge", "minutes", "low_credit"]
+
+    /// A well-formed message (a JSON object with a type) of a type this build doesn't read.
+    static func isNewType(_ text: String) -> Bool {
+        guard let data = text.data(using: .utf8), let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let type = o["type"] as? String, !type.isEmpty else { return false }
+        return !knownTypes.contains(type)
+    }
+
     /// The first message: the start's one-time ticket and the call's session.
-    static func hello(_ start: VoiceStart) -> String { message(["type": "hello", "ticket": start.ticket, "voice_session": start.voiceSession]) }
+    static func hello(_ start: VoiceStart) -> String {
+        message(["type": "hello", "ticket": start.ticket, "voice_session": start.voiceSession, "reads": reads])
+    }
+
+    /// The nudge answered on screen: Keep going, or no more nudges this call (then 3 minutes of complete quiet end it).
+    static var keepGoing: String { message(["type": "keep_going"]) }
+    static var remindersOff: String { message(["type": "reminders_off"]) }
 
     /// The person's tap: cancels a send in its window, or stops the run.
     static var stop: String { message(["type": "stop"]) }
+
+    /// Mute or Unmute (docs/voice.md): the relay is told each time it changes, with a JSON boolean, and while muted the
+    /// microphone's frames go as silence, never as none, so quiet ends a muted call only after its own limit.
+    static func mute(_ on: Bool) -> String { message(["type": "mute", "on": on]) }
 
     /// The person's hang-up.
     static var hangup: String { message(["type": "hangup"]) }
@@ -220,6 +260,13 @@ enum VoiceRelay {
         /// The taf's voice while it spoke, 0 to 32768: its level as the relay sent it (`voice_`) and as the speaker was
         /// given it, raised and limited (`loud_`), each as RMS and peak. The same call's before and after, at one volume.
         var voiceRMS = 0, voicePeak = 0, loudRMS = 0, loudPeak = 0
+        /// On an iPad, why its own echo-cancelled input wasn't taken (`pad_ec`): 0 it was, 1 an iPadOS before 18.2, 2 not
+        /// available on this iPad and route, 3 the session refused it. None off an iPad, so the key isn't sent.
+        var padEC: Int?
+        /// Which input the microphone was on (`in_port`: 0 the phone's, 1 Bluetooth hands-free, 2 the car, 3 another, 4 none)
+        /// and how many times the route changed during the call (`route_changes`). None where the audio doesn't say.
+        var inPort: Int?
+        var routeChanges: Int?
     }
 
     /// The `mic` message: the counts, each a whole number from 0 to 2^31 − 1, so the relay's `ended` line says whether
@@ -232,6 +279,9 @@ enum VoiceRelay {
                                 "played": n(c.played), "play_dropped": n(c.playDropped),
                                 "voice_rms": n(c.voiceRMS), "voice_peak": n(c.voicePeak),
                                 "loud_rms": n(c.loudRMS), "loud_peak": n(c.loudPeak)]
+            .merging(c.padEC.map { ["pad_ec": n($0)] } ?? [:]) { a, _ in a }
+            .merging(c.inPort.map { ["in_port": n($0)] } ?? [:]) { a, _ in a }
+            .merging(c.routeChanges.map { ["route_changes": n($0)] } ?? [:]) { a, _ in a }
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -249,7 +299,7 @@ enum VoiceRelay {
     /// A frame from the relay that the speaker may play: whole 16-bit PCM of at most 16 KB.
     static func playable(_ pcm: Data) -> Bool { !pcm.isEmpty && pcm.count <= maxFrameBytes && pcm.count % 2 == 0 }
 
-    private static func message(_ o: [String: String]) -> String {
+    private static func message(_ o: [String: Any]) -> String {
         guard let data = try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys]) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -274,6 +324,12 @@ struct VoiceCallState: Equatable {
     var includedSecondsLeft: Int? = nil
     var creditsPerMinute: Int? = nil
     var languageLine: String? = nil
+    /// The voice is asking whether to go on (the relay's `nudge`), until it's answered.
+    var nudging = false
+    /// No more nudges this call: the person said so on screen.
+    var remindersOff = false
+    /// When the credits run out, from the relay's `low_credit` (its seconds left, counted from when it came).
+    var creditsEndAt: Date? = nil
 
     static func of(_ start: VoiceStart) -> VoiceCallState {
         let line = start.languageLine?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -304,6 +360,12 @@ struct VoiceCallState: Equatable {
             next.phase = .ended
             next.ended = reason
             next.windowMs = 0
+            next.nudging = false
+        case .nudge(let on): next.nudging = on && !next.remindersOff
+        case .lowCredit(let left, let rate):
+            next.creditsEndAt = Date().addingTimeInterval(TimeInterval(left))
+            if let rate { next.creditsPerMinute = rate }
+        case .minutes(let left): next.includedSecondsLeft = left
         }
         return next
     }

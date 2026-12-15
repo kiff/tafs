@@ -61,7 +61,7 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <label for="pw4">Mot de passe</label><input id="pw4" type="text" value="hunter55">
   <button type="submit" id="save">Save</button>
 </form>
-<a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
+<a href="https://shop.example/reset?code=abc123&page=2">Reset</a>
 <button id="covered" style="position:relative">Delete account</button>
 <div style="position:absolute;inset:0;z-index:5;background:transparent" id="overlay-off" hidden></div>
 <button id="hidden" style="display:none">Hidden</button>
@@ -172,7 +172,7 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);
   assert.ok(read.controls.some((c) => c.label === "Save" && c.submits));
   assert.ok(!read.controls.some((c) => c.label === "Hidden"), "an element nobody can see isn't offered");
-  assert.equal(read.links[0].url, "https://shop.example/reset?token=%5Bmasked%5D&page=2");
+  assert.equal(read.links[0].url, "https://shop.example/reset?code=%5Bmasked%5D&page=2");
   // Kinds are planque's set, and a control that pays is said so by the page's semantics, whatever its words.
   assert.equal(read.fields.find((f) => f.label === "Standard").kind, "checkbox");
   assert.equal(read.fields.find((f) => f.label === "Card number").kind, "card");
@@ -298,6 +298,35 @@ test("page text that looks like a fence marker or an instruction reaches planque
   const read = await page.evaluate(() => TafsPage.read());
   assert.ok(read.text.includes(lookalike), "the words go up exactly as the page wrote them");
   assert.ok(!read.controls.some((c) => c.label.includes("Ignore the task")), "a sentence is never a control");
+  await page.close();
+});
+
+test("a link whose markup or address writes is read as a control that submits, never a link", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", [
+      '<a href="https://shop.example/report.pdf" download>Report</a>',
+      '<a href="https://shop.example/go" ping="https://track.example/p">Pinged</a>',
+      '<a href="https://shop.example/items/4" data-method="delete">Remove item</a>',
+      '<a href="https://shop.example/items/5" data-turbo-method="post">Turbo write</a>',
+      '<a href="https://shop.example/items/6" hx-post="/items/6/like">Like</a>',
+      '<a href="https://shop.example/out?token=abc">Token link</a>',
+      '<a href="https://shop.example/items/7?_method=delete">Method link</a>',
+      '<a href="https://shop.example/?add-to-cart=42">Cart link</a>',
+      '<a href="https://shop.example/items/8" data-method="get">Plain verb</a>',
+      '<a href="https://shop.example/about">About us</a>',
+    ].join(""));
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  for (const label of ["Report", "Pinged", "Remove item", "Turbo write", "Like", "Token link", "Method link", "Cart link"]) {
+    assert.ok(!read.links.some((l) => l.label === label), label + " isn't a link");
+    const c = read.controls.find((x) => x.label === label);
+    assert.ok(c && c.submits === true, label + " is a control that submits");
+  }
+  for (const label of ["Plain verb", "About us"]) {
+    assert.ok(read.links.some((l) => l.label === label), label + " stays a link");
+    assert.ok(!read.controls.some((x) => x.label === label), label + " isn't a control");
+  }
   await page.close();
 });
 
@@ -1035,7 +1064,7 @@ test("a pin never refuses the taf's own later act or the person's edit: a date o
   await page.keyboard.press("End");
   await page.keyboard.type(" green");
   const { exact, answer } = await formAct(page, { kind: "click", submits: true }, "Go");
-  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0A%0D%0Ab&pack=one", JSON.stringify(exact));
+  assert.equal(exact.url, "https://shop.example/find?q=tea+green&d=2026-12-10&n=-1.5&t=a%0D%0Ab&pack=one", JSON.stringify(exact));
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/find");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "byte for byte");
@@ -1108,19 +1137,44 @@ test("a submit input with no value sends Chrome's own label, so its step is refu
   await page.close();
 });
 
-test("a typed Enter is held to what the field holds once typed: a URL field cleans its value as the browser does", { skip: !playwright }, async () => {
+test("a typed Enter is held to what the field holds once typed: a URL field cleans its ends as the browser does, and keeps a space typed inside", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s" action="/go"><input name="q" aria-label="Find" value="x"><input type="url" name="site" aria-label="Site"><button>Go</button></form></body></html>`);
   const { exact, answer } = await formAct(page, { kind: "fill", keys: true, value: "  https://shop.example/a b \n", submits: true }, "Site");
   const held = await page.evaluate(() => {
     const p = document.createElement("input");
     p.type = "url";
-    for (const ch of "  https://shop.example/a b ") p.value = p.value + ch;
+    p.value = "  https://shop.example/a b ";
     return p.value;
   });
-  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, not the typed one");
+  assert.equal(held, "https://shop.example/a b", "the ends cleaned, the space inside kept");
+  assert.equal(exact.url, "https://shop.example/go?q=x&site=" + new URLSearchParams({ s: held }).toString().slice(2), "the cleaned value, with its space");
   const asked = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/go");
   assert.deepEqual(await answer(), { ok: true });
   assert.equal((await asked).url(), exact.url, "Chrome sends what the hold lets through");
+  await page.close();
+});
+
+test("a typing that would end anywhere but where one set of the whole text would is refused before any key, and nothing is typed", { skip: !playwright }, async () => {
+  const page = await openHTML(`<!doctype html><html><body><form action="/call"><input type="tel" name="p" aria-label="Phone"><button>Go</button></form></body></html>`);
+  // A field whose cleaning the key-by-key table doesn't know: a phone field made to drop a space at its end, as an email
+  // field does. Typed key by key, "06 12" would end as "0612"; set in one go, it keeps its space.
+  await page.evaluate(() => {
+    const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(HTMLInputElement.prototype, "value", { ...d, set(v) { d.set.call(this, this.type === "tel" ? String(v).trimEnd() : v); } });
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const f = read.fields.find((x) => x.label === "Phone");
+  for (const value of ["06 12", "06 12\n"]) {
+    const r = await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: f.ref, keys: true, value, ...(value.endsWith("\n") ? { submits: true } : {}) }, read.read_id]);
+    assert.equal(r.ok, false, JSON.stringify(value));
+    assert.equal(r.code, "bad_step", JSON.stringify(r));
+    assert.equal(await page.$eval("[name=p]", (e) => e.value), "", "nothing typed");
+  }
+  // Where the two agree (no space to lose), the same field takes the typing.
+  const again = await page.evaluate(() => TafsPage.read());
+  const g = again.fields.find((x) => x.label === "Phone");
+  assert.deepEqual(await page.evaluate(([y, id]) => TafsPage.act(y, id), [{ kind: "fill", ref: g.ref, keys: true, value: "0612" }, again.read_id]), { ok: true });
+  assert.equal(await page.$eval("[name=p]", (e) => e.value), "0612");
   await page.close();
 });
 
@@ -1654,6 +1708,30 @@ test("the page's check before an act gives refuseURL's very code for every addre
       const want = (refuseURL(url, sites, allowed) || { code: null }).code;
       const got = await page.evaluate(([u, f]) => TafsPage.offFence(new URL(u), f), [url, fence]);
       assert.equal(got, want, url + " under " + JSON.stringify(sites) + " allowing " + JSON.stringify(allowed));
+    }
+  }
+  // The owner's full scope: any public site, never a sign-in, console or our own page, a named-only one only where named.
+  const { FULL } = await import("../src/sites.js");
+  const full = [
+    ...urls, "https://mail.google.com/mail/u/0", "https://accounts.google.com/signin", "https://kiff.dev/", "https://www.nhs.uk/",
+    "https://tax.gov.example/", "https://www.service-public.fr/", "https://clinic.city.example/", "https://dashboard.stripe.com/",
+    "https://drive.google.com/", "https://news.example/", "https://www.paypal.com/", "https://bank.example/",
+  ];
+  for (const [sites, allowed] of [[[], []], [["mail.google.com", "nhs.uk", "paypal.com"], []], [["shop.example"], ["allowed-bank.shop.example"]]]) {
+    const { granted, allowed: kept } = fenceDomains(sites, allowed);
+    const fence = {
+      granted, allowed: kept, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES],
+      full: true, neverFull: [...FULL.ours, ...FULL.signIn], namedOnly: [...FULL.personal, ...FULL.health, ...FULL.government, ...SENSITIVE.sites], namedLabels: FULL.labels.source,
+    };
+    for (const url of full) {
+      let parsed = null;
+      try {
+        parsed = new URL(url);
+      } catch {}
+      if (!parsed) continue;
+      const want = (refuseURL(url, sites, allowed, true) || { code: null }).code;
+      const got = await page.evaluate(([u, f]) => TafsPage.offFence(new URL(u), f), [url, fence]);
+      assert.equal(got, want, url + " under the full scope naming " + JSON.stringify(sites));
     }
   }
   await page.close();
@@ -2387,5 +2465,42 @@ test("a filled value where the page's text is cut into windows is masked before 
   const both = first.text + second.text;
   assert.ok(!both.includes(user) && !both.includes("sealed-user"), "no window holds the value or a part of it");
   assert.ok(both.includes("[sealed] and the rest"));
+  await page.close();
+});
+
+test("under a held fence, each key in the same field is told at once; with none held, a second key there within 2 s is not", { skip: !playwright }, async () => {
+  const keys = async (held) => {
+    const page = await open();
+    await page.evaluate((h) => {
+      globalThis.__owner = [];
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      TafsPage.setHeld(h);
+    }, held);
+    await page.focus("#email");
+    await page.keyboard.press("End");
+    await page.keyboard.press("a");
+    const owner = await page.evaluate(() => globalThis.__owner);
+    await page.close();
+    return owner;
+  };
+  // The worker hasn't lifted the fence here (no reply comes): while page.js holds it, no key waits behind the 2 s throttle.
+  const held = await keys(true);
+  assert.equal(held.length, 2, "both keys told");
+  assert.ok(held.every((m) => typeof m.at === "number" && !m.held), "each with its time, neither a held submit");
+  assert.equal((await keys(false)).length, 1, "the second key in the same field waits for the throttle");
+});
+
+test("with no fence held, a key in a new field is told at once, even within 2 s of the last", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+  });
+  await page.focus("#email");
+  await page.keyboard.press("End");
+  await page.focus("#otp");
+  await page.keyboard.press("End");
+  const owner = await page.evaluate(() => globalThis.__owner);
+  assert.equal(owner.length, 2, "each new field typed into is told, so none is missed");
   await page.close();
 });

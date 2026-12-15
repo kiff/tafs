@@ -21,6 +21,8 @@ final class TafPageModel: ObservableObject {
     @Published private(set) var state: State = .asking
     /// Halt this taf, sent from its settings, and what the phone said came of it.
     @Published private(set) var halt: WatchAnswer?
+    /// Talk with this taf from the wrist (phone near): the phone starts the call, the watch carries it.
+    let talk: WatchTalk
     private let phone: PhoneAsking
     private let clock: () -> Date
     private let lock: WristLock
@@ -32,6 +34,7 @@ final class TafPageModel: ObservableObject {
         self.phone = phone
         self.clock = clock
         self.lock = lock
+        self.talk = WatchTalk(phone: phone, clock: clock)
     }
 
     /// The name on the page: the phone's once read, Your tafs' before.
@@ -127,6 +130,10 @@ struct TafPageScreen: View {
                     Text(page.state)
                         .font(.footnote)
                         .foregroundStyle(page.halted ? WatchLook.danger : Color.secondary)
+                    // Talk, as on the phone's chat: a call the phone refuses says why in its own words (frames 9, 10).
+                    if WatchTalkSwitch.on, !page.halted { WatchTalkButton(talk: model.talk, taf: model.taf) }
+                    // Pin keeps this taf first on Coach's home, with Talk (frame 0d); on this watch only.
+                    if WatchTalkSwitch.on, !page.halted { WatchPinButton(taf: model.taf.id) }
                 }
                 Section(Words.Watch.whatItDoes) {
                     Text(page.job).font(.footnote)
@@ -221,5 +228,21 @@ struct TafSettingsScreen: View {
         } message: {
             Text(Words.Halt.Explain.runningOne)
         }
+    }
+}
+
+/// Pin and Unpin on a taf's page (frame 0d): this taf first on Coach's home, with Talk. Kept on this watch only, by id.
+struct WatchPinButton: View {
+    let taf: String
+    @AppStorage(WatchPins.pinsKey) private var pins = ""
+
+    var body: some View {
+        let pinned = WatchPins.split(pins).contains(taf)
+        Button {
+            pins = WatchPins.joined(WatchPins.toggled(taf, in: WatchPins.split(pins)))
+        } label: {
+            Label(pinned ? Words.Watch.unpin : Words.Watch.pinToCall, systemImage: pinned ? "pin.slash" : "pin")
+        }
+        .accessibilityIdentifier("watch.taf.pin")
     }
 }

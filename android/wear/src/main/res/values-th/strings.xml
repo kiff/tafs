@@ -48,6 +48,18 @@
     <string name="taf_halt_title">ระงับ</string>
     <string name="taf_pause">หยุดชั่วคราว</string>
     <string name="taf_state_halted">ระงับแล้ว</string>
+    <string name="voice_bubble_label">คุยกับ %1$s</string>
+    <string name="voice_bubble_talk">คุย</string>
+    <string name="voice_call_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="voice_call_end_call">วางสาย</string>
+    <string name="voice_call_ended">การโทรสิ้นสุดแล้ว</string>
+    <string name="voice_call_ended_credits">การโทรสิ้นสุดแล้ว: นาทีเสียงและเครดิตของคุณหมดแล้ว</string>
+    <string name="voice_call_ended_limit">การโทรถึงขีดจำกัดเวลาแล้ว</string>
+    <string name="voice_call_listening">กำลังฟัง…</string>
+    <string name="voice_call_mic_refused">tafs ใช้ไมโครโฟนไม่ได้ หากต้องการคุยกับ taf ของคุณ ให้อนุญาตในการตั้งค่าอุปกรณ์</string>
+    <string name="voice_call_speaking">กำลังพูด…</string>
+    <string name="voice_call_thinking">กำลังคิด…</string>
+    <string name="voice_minutes_out">วันนี้ไม่มีนาทีเสียงเหลือแล้ว</string>
     <string name="watch_all_chats">แชตทั้งหมด</string>
     <string name="watch_all_your_tafs">taf ทั้งหมดของคุณ</string>
     <string name="watch_already_answered">ตอบไปแล้ว หรือสิ้นสุดแล้ว</string>
@@ -60,6 +72,7 @@
     <string name="watch_ask_text_only">tafs ได้รับถ้อยคำของคุณเป็นข้อความ ไม่เคยได้รับเสียงของคุณ</string>
     <string name="watch_asking_phone">กำลังถามโทรศัพท์ของคุณ…</string>
     <string name="watch_calendar_today">ปฏิทินวันนี้</string>
+    <string name="watch_call_tile">คุย</string>
     <string name="watch_check_phone">ตรวจสอบการเชื่อมต่อของโทรศัพท์</string>
     <string name="watch_check_phone_sub">อนุมัติการเรียกที่นั่น ในรอคุณอยู่</string>
     <string name="watch_check_phone_title">ตรวจสอบโทรศัพท์ของคุณ</string>
@@ -97,6 +110,7 @@
     <string name="watch_mic_needed">หากต้องการถามด้วยเสียง ให้อนุญาตไมโครโฟนสำหรับ tafs บนนาฬิกาเรือนนี้</string>
     <string name="watch_more_on_phone">ที่เหลืออยู่บนโทรศัพท์ของคุณ</string>
     <string name="watch_needs_lock">หากต้องการส่ง ปฏิเสธ หรือระงับจากนาฬิกาเรือนนี้ ให้ตั้งการล็อกหน้าจอและปลดล็อก</string>
+    <string name="watch_needs_phone_tafs">tafs บนนาฬิกานี้ต้องใช้ tafs บนโทรศัพท์ของคุณ</string>
     <plurals name="watch_needs_you_count">
         <item quantity="other">%1$s เรื่องต้องการคุณ</item>
     </plurals>
@@ -113,8 +127,12 @@
     <string name="watch_phone_link_failed">คุยกับโทรศัพท์ของคุณไม่ได้ ลองอีกครั้ง</string>
     <string name="watch_phone_no_answer">โทรศัพท์ของคุณไม่ตอบทันเวลา ลองอีกครั้ง</string>
     <string name="watch_phone_no_app">tafs ไม่ได้อยู่บนโทรศัพท์ของคุณ ติดตั้งที่นั่น แล้วลองอีกครั้ง</string>
+    <string name="watch_phone_not_near_call">โทรศัพท์ของคุณไม่ได้อยู่ใกล้ จึงยังคุยกับ %1$s ตอนนี้ไม่ได้</string>
     <string name="watch_phone_not_reachable">โทรศัพท์ของคุณอยู่นอกระยะ ขยับเข้ามาใกล้ขึ้น แล้วลองอีกครั้ง</string>
     <string name="watch_phone_update_app">อัปเดต tafs บนโทรศัพท์ของคุณ แล้วลองอีกครั้ง</string>
+    <string name="watch_pin_hint">หากต้องการเก็บ taf ไว้ที่นี่ ให้แตะ “ปักหมุด” ในหน้าของ taf นั้น</string>
+    <string name="watch_pin_to_call">ปักหมุด</string>
+    <string name="watch_pinned">ปักหมุดแล้ว</string>
     <string name="watch_play">เล่น</string>
     <string name="watch_qr_needs_me_today">วันนี้มีอะไรต้องการฉัน</string>
     <string name="watch_qr_not_now">ไม่ใช่ตอนนี้</string>
@@ -138,6 +156,7 @@
     <string name="watch_resume_on_phone">ทำต่อบนโทรศัพท์ของคุณ</string>
     <string name="watch_retry">ลองอีกครั้ง</string>
     <string name="watch_review">ตรวจสอบก่อนส่ง</string>
+    <string name="watch_sample_tag">ตัวอย่าง</string>
     <string name="watch_seconds_left">เหลือ %1$s วิ</string>
     <string name="watch_sending">กำลังส่ง…</string>
     <string name="watch_sent">ส่งแล้ว</string>
@@ -153,12 +172,18 @@
     <string name="watch_signed_out_here">ออกจากระบบบนนาฬิกาเรือนนี้แล้ว โทรศัพท์ของคุณยังเข้าสู่ระบบอยู่</string>
     <string name="watch_stopped_at_limit">หยุดที่ขีดจำกัด %1$s สิ่งที่ได้ยินอยู่ด้านล่าง</string>
     <string name="watch_swipe_settings">ปัดซ้ายเพื่อดูการตั้งค่าของมัน</string>
+    <string name="watch_talk_line">เสียงของคุณจะถูกส่งผ่าน tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป</string>
+    <string name="watch_talk_needs_lock">หากต้องการคุยจากนาฬิกาเรือนนี้ ให้ตั้งการล็อกหน้าจอ</string>
+    <string name="watch_talked_lately">คุยล่าสุด</string>
     <string name="watch_tap_start">แตะเริ่ม แล้วพูด ถ้อยคำของคุณจะแสดงที่นี่ขณะที่คุณพูด</string>
     <string name="watch_timing">ฟัง %1$s ms · ใบเสร็จ %2$s ms · ผลลัพธ์ %3$s ms</string>
     <string name="watch_transcribing">กำลังแปลงเป็นข้อความบนโทรศัพท์ของคุณ…</string>
     <string name="watch_trust">นาฬิกาเรือนนี้ไม่เก็บรหัสผ่านหรือกุญแจ และไม่อนุมัติอะไร: สิ่งที่ต้องการการตอบตกลงของคุณจะรอที่โทรศัพท์ของคุณ taf ของคุณทำเฉพาะสิ่งที่ Card ของมันอนุญาต</string>
     <string name="watch_type">พิมพ์</string>
     <string name="watch_type_hint">เขียนถึง Coach…</string>
+    <string name="watch_unlock_to_call">ปลดล็อกเพื่อคุย</string>
+    <string name="watch_unpin">เลิกปักหมุด</string>
+    <string name="watch_unpin_hint">หากต้องการเลิกปักหมุด ให้เปิดหน้าของ taf นั้น</string>
     <string name="watch_update_phone">อัปเดต tafs บนโทรศัพท์ของคุณ แล้วลองอีกครั้ง</string>
     <string name="watch_view_on_phone">ดูบนโทรศัพท์</string>
     <string name="watch_view_only_phone">โทรศัพท์เครื่องนี้ดูได้อย่างเดียว คุณจึงถามจากนาฬิกาไม่ได้ เข้าสู่ระบบบนโทรศัพท์ที่อนุมัติได้</string>

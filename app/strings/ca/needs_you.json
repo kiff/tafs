@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Torna a aprovar al navegador",
   "needs_you.approve_once": "Aprova una vegada",
   "needs_you.approve_once_with": "Aprova una vegada amb {biometry}",
+  "needs_you.asked_in_chat": "Demanat al xat de {taf}",
+  "needs_you.asked_in_coach": "Demanat a Coach",
   "needs_you.asks_lapses": "{taf} pregunta: {what}. {reason}. Caduca a les {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Aquesta sol·licitud ha canviat. Torna-la a llegir abans de descartar-la.",
   "needs_you.card_unit.dismiss_prompt": "Descarta {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "La teva signatura s'afegeix a sota",
   "needs_you.mail.subject": "Assumpte",
   "needs_you.mail.to": "Per a",
+  "needs_you.more_need_you": {
+    "one": "Encara {count} et necessita",
+    "other": "Encara {count} et necessiten"
+  },
   "needs_you.no_gives_card_room_back": "«No» retorna el marge al seu Card. Respondre demana {biometry}.",
   "needs_you.nothing": "Res no et necessita.",
   "needs_you.nothing_sent": "No s'envia res fins que ho aprovis.",

@@ -1,10 +1,27 @@
 {
   "commerce.approve_on_your_phone": "Setujui di ponsel Anda",
+  "commerce.ask_about_it": "Tanyakan tentang ini",
   "commerce.compare.delivery": "Pengiriman",
   "commerce.compare.price": "Harga",
   "commerce.compare.returns": "Pengembalian",
   "commerce.compare.shop": "Toko",
+  "commerce.delivery.days_range": {
+    "other": "{min}–{count} hari"
+  },
+  "commerce.delivery.free": "Pengiriman gratis",
+  "commerce.delivery.from_days": {
+    "other": "{count} hari atau lebih"
+  },
+  "commerce.delivery.in_days": {
+    "other": "{count} hari"
+  },
+  "commerce.delivery.rate": "Pengiriman: {price}",
+  "commerce.delivery.same_day": "Hari yang sama",
+  "commerce.delivery.within_days": {
+    "other": "Hingga {count} hari"
+  },
   "commerce.found": "{count} hasil",
+  "commerce.lowest_found": "Termurah yang ditemukan",
   "commerce.no_answer": "Tidak menjawab tepat waktu",
   "commerce.not_stated": "Tidak disebutkan oleh toko",
   "commerce.pay_in_chrome.body": "Halaman pembayaran sudah terbuka dan terisi di Chrome Anda. Di sana Anda akan melihat ketentuan toko dan membayar dengan kartu Anda sendiri. taf melanjutkan begitu Anda sudah membayar.",
@@ -16,9 +33,22 @@
   "commerce.picked_how": "Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih.",
   "commerce.price_from": "mulai {price}",
   "commerce.price_was": "Sebelumnya {price}, kata toko",
+  "commerce.prices_as_of": "Harga per",
+  "commerce.products": "Produk",
   "commerce.rank": "No. {rank}",
+  "commerce.returns.days": {
+    "other": "Pengembalian: {count} hari"
+  },
+  "commerce.returns.free_days": {
+    "other": "Pengembalian gratis: {count} hari"
+  },
+  "commerce.returns.free_unlimited": "Pengembalian gratis: kapan saja",
+  "commerce.returns.not_permitted": "Tidak bisa dikembalikan",
+  "commerce.returns.unlimited": "Pengembalian: kapan saja",
+  "commerce.search_again": "Cari lagi",
   "commerce.seller_unstated": "Toko tidak menyebutkan siapa penjualnya",
   "commerce.shop_late": "{shop} tidak menjawab tepat waktu, jadi tidak ada di daftar ini.",
+  "commerce.shops_picked_from": "Toko yang dibandingkan",
   "commerce.show_more": "Tampilkan {count} lagi",
   "commerce.still_checking": "Masih memeriksa {shops}…",
   "commerce.unit.item": "buah",

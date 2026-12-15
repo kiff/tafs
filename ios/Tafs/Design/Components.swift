@@ -111,20 +111,48 @@ struct Eyebrow: View {
         // the monospaced face's wide spaces split "기억하는 것" into "기억하는   것" (the ko preview), and tracking cuts
         // Arabic's joined letters apart (the ar preview: "بـانـتـظـار ك").
         let ideographic = Eyebrow.ideographic(text)
-        Text(text.uppercased())
+        Text(Eyebrow.caps(text, locale: Words.locale))
             .tracking(ideographic ? 0 : 0.7)
             .scaledFont(12, design: ideographic ? .default : .monospaced, relativeTo: .caption)
             .foregroundColor(color)
     }
 
-    /// Whether a line is written in Hangul, kana, Han or Arabic script, which a monospaced face and letter-spacing only pull apart
-    /// (Arabic's letters join, so spacing them breaks the word).
+    /// The line in capitals by the app's language's own rules, not the device's and not Swift's locale-free ones: Turkish
+    /// and Azerbaijani capitalise "i" as "İ" ("KİM", "İSTİFADƏ"), never "I". Georgian letters stay as written (Mkhedruli,
+    /// never Mtavruli, which Georgian text isn't written in); a Latin name among them (KIFF, Card) still goes to capitals.
+    nonisolated static func caps(_ text: String, locale: Locale) -> String {
+        var out = ""
+        var run = ""
+        for character in text {
+            if isGeorgian(character) {
+                out += run.uppercased(with: locale)
+                run = ""
+                out.append(character)
+            } else {
+                run.append(character)
+            }
+        }
+        return out + run.uppercased(with: locale)
+    }
+
+    /// Georgian script: Mkhedruli and Asomtavruli (U+10A0–10FF), Mtavruli (U+1C90–1CBF), Nuskhuri (U+2D00–2D2F).
+    nonisolated static func isGeorgian(_ character: Character) -> Bool {
+        guard let scalar = character.unicodeScalars.first?.value else { return false }
+        return (0x10A0...0x10FF).contains(scalar) || (0x1C90...0x1CBF).contains(scalar) || (0x2D00...0x2D2F).contains(scalar)
+    }
+
+    /// Whether a line is written in Hangul, kana, Han or Arabic script, or in Devanagari, Bengali, Thai, Lao or Khmer, which a
+    /// monospaced face and letter-spacing only pull apart (Arabic's letters join, so spacing them breaks the word; headstrokes and
+    /// stacked marks break the same way). The same ranges on every app.
     static func ideographic(_ text: String) -> Bool {
         text.unicodeScalars.contains { s in
             (0x1100...0x11FF).contains(s.value) || (0x3040...0x30FF).contains(s.value) || (0x3130...0x318F).contains(s.value)
                 || (0x3400...0x4DBF).contains(s.value) || (0x4E00...0x9FFF).contains(s.value) || (0xAC00...0xD7AF).contains(s.value)
                 || (0x0600...0x06FF).contains(s.value) || (0x0750...0x077F).contains(s.value) || (0x08A0...0x08FF).contains(s.value)
                 || (0xFB50...0xFDFF).contains(s.value) || (0xFE70...0xFEFF).contains(s.value)
+                // Devanagari, Bengali, Thai, Lao and Khmer: headstrokes and stacked marks break the same way.
+                || (0x0900...0x097F).contains(s.value) || (0x0980...0x09FF).contains(s.value) || (0x0E00...0x0E7F).contains(s.value)
+                || (0x0E80...0x0EFF).contains(s.value) || (0x1780...0x17FF).contains(s.value)
         }
     }
 }
@@ -177,29 +205,35 @@ struct PrimaryLook: ButtonStyle {
 /// The app's outlined button. Drivable, as `PrimaryButtonStyle`.
 struct OutlineButtonStyle: PrimitiveButtonStyle {
     var color: Color = Theme.ink
+    /// Room on each side of the label, inside the outline: none for a full-width button; a button sized to its label
+    /// (`.fixedSize()`) needs some, or its words touch the outline (the mockups' quiet pill, 12).
+    var inset: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
-        DriveButton(inner: OutlineLook(color: color)).makeBody(configuration: configuration)
+        DriveButton(inner: OutlineLook(color: color, inset: inset)).makeBody(configuration: configuration)
     }
 }
 
 /// How the outlined button looks.
 struct OutlineLook: ButtonStyle {
     var color: Color = Theme.ink
+    var inset: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
-        StyledLabel(configuration: configuration, color: color)
+        StyledLabel(configuration: configuration, color: color, inset: inset)
     }
 
     private struct StyledLabel: View {
         let configuration: Configuration
         let color: Color
+        let inset: CGFloat
         @Environment(\.isEnabled) private var isEnabled
         @State private var hovered = false
 
         var body: some View {
             configuration.label
                 .scaledFont(15, weight: .medium)
+                .padding(.horizontal, inset)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundColor(color)
                 .background(Theme.ink.opacity(Hover.outlineOpacity(pressed: configuration.isPressed, hovered: hovered && isEnabled)))

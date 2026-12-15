@@ -137,6 +137,13 @@ data class GrantAction(val id: String = "", val words: String = "", val how: Str
   companion object { val KNOWN = setOf("approve", "key", "delete") }
 }
 
+/**
+ * planque's re-ask of Setup's reads on a connection already signed in: every Setup read on it, in KIFF's names, sorted, and the
+ * digest that binds the account, the connection, those tools and the re-ask's id. The owner's approve signs [digest].
+ */
+@Serializable
+data class SetupReadsAsk(val tools: List<String> = emptyList(), val digest: String = "")
+
 /** A connection planque keeps for the account, or one waiting for the owner. */
 @Serializable
 data class Grant(
@@ -194,6 +201,11 @@ data class Grant(
   @SerialName("used_by") val usedBy: List<String>? = null,
   @SerialName("health") val healthRead: JsonElement? = null,
   @SerialName("actions") val actionsRead: JsonElement? = null,
+  /**
+   * A re-ask of Setup's reads on this connection, already signed in: the tools Setup reads on it, in KIFF's names, and the
+   * digest the owner's approve signs. None when nothing waits.
+   */
+  @SerialName("setup_reads_ask") val setupReadsAsk: SetupReadsAsk? = null,
 ) {
   /** How it is, in planque's words ("Working · last used 00:32"); read leniently, so a shape this build doesn't know is none. */
   val health: GrantHealth? get() = healthRead?.let { runCatching { KiffClient.json.decodeFromJsonElement(GrantHealth.serializer(), it) }.getOrNull() }
@@ -435,6 +447,32 @@ class PlanqueClient(
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
     return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body))
+  }
+
+  /**
+   * Approves the re-ask of Setup's reads on [grant]: the body is its digest and, where the person said a tool only reads, the
+   * [kinds] and each Card's [kindsSaid] from KIFF's preview for exactly them, and nothing else. Signed by [approveReask]'s
+   * `approval`, the approval key behind its own fingerprint, as a `planque.request.v1`, with or without kinds, never inside an
+   * approval window (KIFF refuses a window for a pick that lowers a kind, and a re-ask grants authority either way).
+   */
+  internal fun reaskBody(ask: SetupReadsAsk, kinds: Map<String, String>?, kindsSaid: Map<String, String>?): ByteArray {
+    val fields = buildMap {
+      put("digest", kotlinx.serialization.json.JsonPrimitive(ask.digest))
+      if (!kinds.isNullOrEmpty()) {
+        // The two go together: planque and KIFF refuse one without the other.
+        require(!kindsSaid.isNullOrEmpty()) { "kinds go with kinds_said" }
+        put("kinds", JsonObject(kinds.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+        put("kinds_said", JsonObject(kindsSaid.toSortedMap().mapValues { kotlinx.serialization.json.JsonPrimitive(it.value) }))
+      }
+    }
+    return KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
+  }
+
+  suspend fun approveReask(grant: Grant, kinds: Map<String, String>?, kindsSaid: Map<String, String>?, approval: suspend (built: () -> ByteArray) -> String): Approved {
+    val ask = grant.setupReadsAsk ?: throw PlanqueError.DigestMismatch
+    val body = reaskBody(ask, kinds, kindsSaid)
+    // Always the approval key behind its own fingerprint, with or without picks: a v1, never a tap inside a window.
+    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, approval = approval))
   }
 
   /**
@@ -712,7 +750,11 @@ class PlanqueClient(
    * is the one `kiff.requests.v1` signature over the pairing and KIFF's device, and the confirm carries what the extension
    * rebuilds it from (`tenant`, `signed_at`, `kiff_request_sha256`), which planque relays beside it.
    */
-  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null) {
+  /**
+   * Confirms pairing [id]; the answer's `chrome_id`, which the phone pins the proven key under ([ChromePins]), or empty when
+   * planque sent none.
+   */
+  suspend fun confirmChromePairing(id: String, c: ChromePairing.Confirmation, phoneSig: String, together: ChromeTogether? = null, replaces: String? = null): String {
     val fields = linkedMapOf<String, JsonElement>(
       "chrome_key_sha256" to JsonPrimitive(c.chromeKeySha256), "name" to JsonPrimitive(c.name), "phone_key" to JsonPrimitive(c.phoneKey),
       "phone_proof" to JsonPrimitive(c.phoneProof), "phone_sig" to JsonPrimitive(phoneSig),
@@ -731,7 +773,10 @@ class PlanqueClient(
       fields["kiff_request_sha256"] = JsonPrimitive(it.kiffRequestSha256)
     }
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(fields)).toByteArray()
-    raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    val answer = raw("POST", "chromes/pairings/${escaped(id)}/confirm", body)
+    return runCatching {
+      KiffClient.json.parseToJsonElement(String(answer)).let { it as JsonObject }["chrome_id"]?.let { (it as JsonPrimitive).content }
+    }.getOrNull().orEmpty()
   }
 
   /**
@@ -827,19 +872,30 @@ class PlanqueClient(
 
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
-  private suspend fun raw(method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap()): ByteArray {
+  private suspend fun raw(
+    method: String, path: String, body: ByteArray?, override: ((ByteArray) -> String)? = null, headers: Map<String, String> = emptyMap(),
+    /**
+     * Signs with the approval key behind its own fingerprint, as KIFF's approvalSigner does: the message is built inside it, so the
+     * signed time is when the person confirmed. A `planque.request.v1`, never inside a window.
+     */
+    approval: (suspend (built: () -> ByteArray) -> String)? = null,
+  ): ByteArray {
     val account = tenant
     val sign = override ?: signer
-    if (account == null || sign == null) throw PlanqueError.NotSigning
+    if (account == null || (sign == null && approval == null)) throw PlanqueError.NotSigning
     // The account itself when path is empty (erasing it), else one of its routes.
     val uri = "/v1/accounts/${escaped(account)}" + if (path.isEmpty()) "" else "/$path"
-    val signedAt = signingTime.next()
+    var signedAt = signingTime.next()
     // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one.
-    val held = window.takeIf { override == null }
+    val held = window.takeIf { override == null && approval == null }
     val message = messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), signedAt, held)
     // planque asks KIFF whether this device signed: never a key alone. One read while the account changed is kept only if the
     // account is still this request's: kept otherwise, it would name the last account's device to the next.
     val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
+    // Signed only once the device is known: a call that can't be sent signs nothing.
+    val signature = if (approval != null) {
+      approval { signingTime.next().also { signedAt = it }.let { at -> messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), at, null) } }
+    } else sign!!(message)
     val sent = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -847,7 +903,7 @@ class PlanqueClient(
       "Accept-Language" to KiffClient.screenLanguage(),
       // The person's time zone, as tafs cloud gets it: the times in planque's words are in it ("last used 00:32").
       "X-Time-Zone" to java.time.ZoneId.systemDefault().id,
-      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=${sign(message)},w=$held,d=$device" else "t=$signedAt,v1=${sign(message)},d=$device",
+      "Planque-Device-Signature" to if (held != null) "t=$signedAt,v2=$signature,w=$held,d=$device" else "t=$signedAt,v1=$signature,d=$device",
     )
     if (body != null) sent["Content-Type"] = "application/json"
     sent.putAll(headers)

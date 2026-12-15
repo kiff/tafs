@@ -27,6 +27,7 @@ import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.YourStep
+import bot.tafs.app.model.Words
 import kotlinx.coroutines.launch
 
 /** What a step's buttons do: answer it at KIFF, Done or Skip it; and open its link, where tafs cloud sent one. */
@@ -49,6 +50,8 @@ fun YourStepPanel(step: YourStep, state: AppState) {
     Eyebrow(listOfNotNull(step.words.title.ifBlank { null }, step.taf?.name?.ifBlank { null }).joinToString(" · "), color = Theme.amberText)
     Text(step.what, style = scaled(16, FontWeight.SemiBold, Theme.ink))
     if (step.why.isNotBlank()) Text(step.why, style = scaled(14, color = Theme.soft))
+    // Where it was asked, when tafs cloud names the chat: Done goes back there.
+    step.taf?.name?.takeIf { it.isNotBlank() && step.session.isNotEmpty() }?.let { Text(Words.NeedsYou.askedInChat(it), style = scaled(12, color = Theme.blue)) }
     step.open?.let { o ->
       OutlineButton(o.words, { val open = actions?.open; if (open != null) open(o.link) else runCatching { uri.openUri(o.link) } }, Modifier.fillMaxWidth())
       // Where it really goes, as tafs cloud read the link.

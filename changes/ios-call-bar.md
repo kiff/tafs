@@ -1,0 +1,2 @@
+- iPhone and iPad: a call can be made small to a bar over the taf's chat, with the call's time, Mute and End call, and the chat fills as the call sends; Mute keeps the call going while the voice hears nothing ([docs/voice.md](docs/voice.md)).
+- iPhone and iPad: Connect apps opens with one titled Browsers: the Chrome row has its own Pair a Chrome button (Manage once one is paired), and each site the tafs used sits once under the cloud browser, the first 6 then "and {count} more" ([docs/ios-app.md](docs/ios-app.md)).

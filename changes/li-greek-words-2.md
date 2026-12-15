@@ -1,0 +1,1 @@
+- **Greek:** the watch's Pin, Pinned, Unpin and their hints, the screen lock Talk needs, "Talked to lately", and Needs you's "Extra room" are in Greek, so Greek has every line English has in the car, Needs you and the watch.

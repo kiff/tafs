@@ -149,6 +149,7 @@
   "connect.prompt.keep_sealed": "Jaga proses masuk aplikasi Anda tetap tersegel",
   "connect.reading_asks": "Membaca apa yang diminta…",
   "connect.reading_request": "Membaca permintaan…",
+  "connect.reask_not_approved": "{app} terhubung: pembacaan yang dilakukan Coach saat mengatur tidak disetujui lagi. {why}",
   "connect.reconnect_in_coach": "Hubungkan lagi di Coach.",
   "connect.replace_key": "Ganti kunci",
   "connect.request_does_not_match_what": "Permintaan ini tidak cocok dengan yang ditampilkan, jadi tidak dapat disetujui.",

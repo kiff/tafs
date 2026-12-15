@@ -1,0 +1,1 @@
+- **Two more of Coach's real asks replayed with no model** (tafs cloud): "make a mission for Refunds", gathered with the person's goal in their words after reading the account, since a taf is in one mission at most; and "add Invoices to it too", which moves one taf into the mission by the names the chat gave ([contracts/coach-replays](../contracts/coach-replays)).

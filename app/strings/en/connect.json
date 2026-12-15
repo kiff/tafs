@@ -156,6 +156,7 @@
   "connect.prompt.keep_sealed": "Keep your apps' sign-ins sealed",
   "connect.reading_asks": "Reading what it asks for…",
   "connect.reading_request": "Reading the request…",
+  "connect.reask_not_approved": "{app} is connected: the reads Coach makes while it sets up weren't approved again. {why}",
   "connect.reconnect_in_coach": "Reconnect it in Coach.",
   "connect.replace_key": "Replace the key",
   "connect.request_does_not_match_what": "This request doesn't match what it shows, so it can't be approved.",

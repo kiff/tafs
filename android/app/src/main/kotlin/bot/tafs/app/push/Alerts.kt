@@ -122,6 +122,11 @@ sealed interface Alert {
     val goBack: GoBack? = null,
     /** The one button a credits warning offers beside its tap (Add a pack, Raise the limit), in tafs cloud's words: [Action]. */
     val action: Action? = null,
+    /**
+     * A held call's answer-by time, KIFF's `expires_at` as tafs cloud sends it: its notification counts down to it, locked too
+     * (B10). Only an alert that opens Needs you has one; the phone computes no time of its own.
+     */
+    val countsDownTo: Instant? = null,
   ) : Alert {
     /**
      * What this alert says on a locked phone, or a locked watch it bridges to: only that a taf needs you (`alert.needs_you`, iOS's
@@ -181,7 +186,10 @@ object AlertPayload {
   private val BRIEF_KINDS = setOf("brief", "urgent")
 
   /** The changes tafs cloud tells the phones of; one of a newer kind is ignored, and the next return to the app reads it. */
-  val CHANGES = setOf("taf", "halted", "resumed", "knock")
+  /** A computer's ask came for this phone, or one was answered or ended (design/add-this-mac.md): Needs you reads KIFF's asks again. */
+  const val COMPUTER_ASK = "computer_ask"
+
+  val CHANGES = setOf("taf", "halted", "resumed", "knock", COMPUTER_ASK)
 
   /** An ask from the Wear OS watch changed: the phone passes it to the watch, and shows nothing itself. */
   const val WATCH_ASK = "watch_ask"
@@ -211,9 +219,17 @@ object AlertPayload {
   /** Where a door's knock goes: its taf, on Activity, where its knocks are answered. */
   fun knock(cloudId: String) = "$KNOCK:$cloudId"
 
+  private const val CHAT = "chat"
+
+  /** Where an approval made on Needs you goes back to (design/approve-back-to-chat-mockup): its taf, on its chat. */
+  fun chat(cloudId: String) = "$CHAT:$cloudId"
+
+  /** Whether a destination opens its taf on its chat: going back after an approval does. */
+  fun opensChat(open: String?): Boolean = open?.startsWith("$CHAT:") == true
+
   /** The taf a destination opens, by its id in tafs cloud; null for any other destination. */
   fun tafOf(open: String?): String? =
-    open?.let { o -> listOf("$TAF:", "$KNOCK:", "$GO_BACK:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
+    open?.let { o -> listOf("$TAF:", "$KNOCK:", "$GO_BACK:", "$CHAT:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
 
   /**
    * Where the Wear OS watch's Open on phone goes (docs/watch-wear.md): `tafs://open/needs-you` opens Needs you, and
@@ -320,7 +336,7 @@ object AlertPayload {
         // A door's alerts with nothing else to name them are one per taf: the latest replaces the one before.
         val tagged = tag.ifEmpty { if (briefKind == "brief") BRIEF else tafOf(open)?.let(::taf) ?: "alert" }
         val loud = data["level"] != "quiet"
-        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), action = actionOf(data, open))
+        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), countsDownTo = expires.takeIf { open == NEEDS_YOU && briefKind == null }, action = actionOf(data, open))
       }
       // The brief's alert, or an urgent one (Missions design v2.1): the brief, whose urgent card leads it, unless it names where it
       // opens. Urgency is tafs cloud's: its `level` says whether it sounds, as any alert's does.

@@ -9,6 +9,8 @@ import { checkStep, Nonces, result } from "../src/protocol.js";
 import { handMessage } from "../src/hand.js";
 import { signLook } from "../src/look.js";
 import { extensionProof, oneTouchProof, readCarried, hex } from "../src/pairing.js";
+import { Runner } from "../src/runner.js";
+import { problems as relayProblems, signed as relaySigned } from "../../scripts/chrome_relay_vector.mjs";
 
 const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-pairing.json", import.meta.url), "utf8"));
 
@@ -38,6 +40,7 @@ const s = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json",
 test("a grant's sites and a sensitive allowance sign the vectors' bytes", () => {
   assert.equal(b64u(signingBytes(LABEL.sites, { chrome_id: g.chrome_id, grant: g.grant, sites: g.sites })), g.sites_signed_bytes);
   assert.equal(b64u(signingBytes(LABEL.sensitive, { chrome_id: g.chrome_id, grant: g.grant, site: g.site })), g.sensitive_signed_bytes);
+  assert.equal(b64u(signingBytes(LABEL.sitesV2, { chrome_id: g.chrome_id, grant: g.grant, scope: "full", sites: g.full_sites })), g.full_sites_signed_bytes, "v2, the full scope");
 });
 
 test("the sensitive list is the vectors' list, and reads each sample host the same", async () => {
@@ -102,8 +105,46 @@ test("every step planque signs is taken by checkStep, and its ops are exactly th
   const src = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("async dispatch(run, step)"));
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((x) => x[1]);
-  // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref), and none other.
+  // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref; act has two: one planque
+  // lets the extension picture, one it doesn't), and none other.
   assert.deepEqual([...new Set(relay.steps.map((m) => m.body.op))].sort(), [...ops].sort());
+});
+
+test("scripts/chrome_relay_vector.mjs finds every message in the file signed under the key it names", async () => {
+  assert.deepEqual(await relayProblems(relay), []);
+  const broken = structuredClone(relay);
+  broken.steps.find((m) => m.body.shots === true).body.shots = false;
+  assert.match((await relayProblems(broken)).join("\n"), /doesn't verify under the planque key/);
+  // A wire that no longer carries what was signed: planque checks the wire, so the check must too.
+  const stale = structuredClone(relay);
+  stale.steps.find((m) => m.body.op === "act").wire.step.act.value = "other";
+  stale.look_uploads[0].wire.sha256 = "0".repeat(64);
+  assert.deepEqual((await relayProblems(stale)).filter((l) => l.includes("doesn't carry")).length, 2);
+  // A look's upload can't be signed again without its sealed image, which the script can't make.
+  const bare = structuredClone(relay);
+  bare.look_uploads.push({ name: "look upload, no wire", label: LABEL.look, body: relay.look_uploads[0].body });
+  await assert.rejects(relaySigned(bare), /sealed image/);
+  // One whose wire keeps its chrome_id, sha256 and sig but has lost its sealed image: refused, and reported.
+  const imageless = structuredClone(relay);
+  delete imageless.look_uploads[0].wire.image;
+  await assert.rejects(relaySigned(imageless), /sealed image/);
+  assert.deepEqual(await relayProblems(imageless), [`look_uploads "${relay.look_uploads[0].name}": the wire has no sealed image`]);
+  // Signed again, the file is whole: every message verifies under the new keys and travels as signed.
+  assert.deepEqual(await relayProblems(await relaySigned(relay)), []);
+});
+
+test("planque's signed shots: the pictured act is the one step with shots: true, and the runner pictures it and no other step", async () => {
+  const acts = relay.steps.filter((m) => m.body.op === "act");
+  assert.deepEqual(acts.map((m) => m.body.shots), [undefined, true], "one act planque doesn't let the extension picture, one it does");
+  assert.deepEqual(relay.steps.filter((m) => "shots" in m.body).map((m) => m.body.id), [acts[1].body.id], "no other step names it");
+  for (const m of relay.steps) {
+    const checked = await checkStep(m.wire, { planqueKey: relay.planque_key, chromeId: relay.chrome_id, nonces: new Nonces(() => relay.now), now: relay.now });
+    const taken = [];
+    // The runner's own pictureOf, with a camera that notes each picture taken and no page fields to cover.
+    const self = { shots: { capture: async () => (taken.push(m.body.id), { png: new Uint8Array([1]) }), send: async () => {} }, coverFields: async () => [] };
+    await Runner.prototype.pictureOf.call(self, { tab: 1, windowId: 1 }, checked.step, null);
+    assert.deepEqual(taken, m.body.shots === true ? [m.body.id] : [], m.name);
+  }
 });
 
 test("a look's upload signs the vector's bytes, and its picture answer names the same SHA-256", async () => {
@@ -135,5 +176,27 @@ test("the extension's answers sign exactly the vector's bodies: a page, a refusa
     assert.equal(type, "hand_result", m.name);
     assert.equal(b64u(signingBytes(LABEL.hand, body)), m.signing_bytes, m.name);
     assert.equal(await verify(key.publicKey, LABEL.hand, body, sig), true, m.name);
+  }
+});
+
+// vectors/chrome-full-scope.json: where a run with the owner's full scope may go, the same lists planque holds.
+test("the full scope's lists are the vectors', and a full run reads each sample host as they say", async () => {
+  const { FULL, refuseURL, NAMED_ONLY_LABELS_URLS } = await import("../src/sites.js");
+  const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-full-scope.json", import.meta.url), "utf8"));
+  assert.deepEqual([...FULL.ours], v.ours);
+  assert.deepEqual([...FULL.signIn], v.sign_in);
+  assert.deepEqual([...FULL.personal], v.personal);
+  assert.deepEqual([...FULL.health], v.health);
+  assert.deepEqual([...FULL.government], v.government);
+  assert.equal(FULL.labels.source, v.labels);
+  const want = { opens: null, never: "site_blocked", named_only: "site_not_named" };
+  for (const [host, says] of Object.entries(v.hosts)) {
+    const url = "https://" + host + "/";
+    assert.equal((refuseURL(url, [], [], true) || { code: null }).code, want[says], host + " with no site named");
+    // Named, a named-only site opens; nothing lifts never.
+    assert.equal((refuseURL(url, [host], [], true) || { code: null }).code, says === "never" ? "site_blocked" : null, host + " named");
+    // Chrome's fence holds the labels as patterns over the address: each finds what the labels find.
+    const labelled = FULL.labels.test(host);
+    assert.equal(NAMED_ONLY_LABELS_URLS.some((p) => new RegExp(p).test(url)), labelled, host + ": the fence's patterns and the labels agree");
   }
 });

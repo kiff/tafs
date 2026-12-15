@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
+import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runCredits, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { paySource } from "../src/cloud/payoutcome.js";
 import { handoffSource, retrySource } from "../src/cloud/runsource.js";
@@ -165,6 +165,30 @@ describe("a run, in words", () => {
   });
 });
 
+describe("a run's credits, as a person asks about them", () => {
+  it("never counts a run a trial started, even when KIFF's record counts it", () => {
+    const r = run({ trigger: "trial", counted: true, credits: 6 });
+    expect(runWords(r)).toBe("A trial of a new version · not counted");
+    expect(runCredits(r)).toEqual({ credits: 0, counted: false, words: "A trial of a new version · not counted" });
+    expect(opens(r, NOW)).toBe(false);
+  });
+
+  it("shows no credits on a run that wasn't counted, whatever KIFF says it would have used", () => {
+    const v = tafCreditsView(kiffCredits(), { items: [run({ run: "f1", counted: false, free: "failed", credits: 5 })] }, tafs[0]!, NOW);
+    expect(v.items[0]).toMatchObject({ credits: 0, counted: false, why: "failed", words: "Its schedule · failed on our side, not counted" });
+    expect(runCredits(run({ counted: false, free: "failed", credits: 5 }))).toMatchObject({ credits: 0, counted: false });
+  });
+
+  it("says a run Coach made while setting up wasn't counted because it was Coach's", () => {
+    const v = tafCreditsView(kiffCredits(), { items: [run({ run: "s1", counted: false, free: "setup", credits: 0 })] }, tafs[0]!, NOW);
+    expect(v.items[0]).toMatchObject({ credits: 0, counted: false, why: "coach" });
+  });
+
+  it("keeps a run's request open when KIFF's keep date can't be read", () => {
+    expect(opens(run({ kept_until: "soon" }), NOW)).toBe(true);
+  });
+});
+
 /** KIFF as the routes read it: who the token is, what they may use, and the credits reads. */
 function kiff(opts: { credits?: object; status?: number; accessStatus?: number; runs?: object; asked?: string[]; me?: object; days?: object; daysStatus?: number } = {}) {
   return (async (url: string, init?: RequestInit) => {
@@ -265,6 +289,19 @@ describe("GET /v1/usage/credits", () => {
 });
 
 describe("GET /v1/usage/credits/tafs/{id}", () => {
+  it("has no page for Setup's own taf, whose runs are Coach's line, and still answers an ordinary taf on the same agent", async () => {
+    const SETUP = "taf-5e7a000000000000aaaa";
+    const deps = world(kiff());
+    // Setup's taf on an agent the person may see, so only the Setup check refuses it.
+    deps.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: "setup", kiffAgent: "agt-refunds", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
+    const r = await get(deps, `/v1/usage/credits/tafs/${SETUP}`);
+    expect(r.status).toBe(404);
+    expect(JSON.stringify(r.body)).not.toContain("Setup ·");
+    // The screen doesn't name it either: its runs are on Coach's line.
+    expect(JSON.stringify((await get(deps, "/v1/usage/credits")).body)).not.toContain(SETUP);
+    expect((await get(deps, `/v1/usage/credits/tafs/${REFUNDS}`)).status).toBe(200);
+  });
+
   it("answers one taf's runs, asking KIFF for that taf's, with the page after", async () => {
     const asked: string[] = [];
     const r = await get(world(kiff({ asked, runs: { items: [run()], next: "c2" } })), `/v1/usage/credits/tafs/${REFUNDS}`, "after=c1&period=previous");

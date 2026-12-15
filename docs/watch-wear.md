@@ -443,12 +443,133 @@ they are; otherwise each screen is still drawn:
 cd android && ./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Screenshots' -PwearScreenshots
 ```
 
+## Talk from the wrist
+
+A call to a taf from the watch, phone near (design/watch-talk-mockup, frames 4, 5, 9 and 10), as the Apple Watch's. It's **on**
+from Android 187: `WatchLink.TALK` (`watchlink`) is `true`, since the voice impact assessment's flow 5 names the watch. Turned
+off, the watch draws no Talk and the phone starts no call for a watch, whatever the watch asks (`WatchTalkLinkTest`,
+`WatchTalkPhoneTest`, `WatchTalkTest`).
+
+- **What it plays:** the taf's voice as media speech (`AndroidVoiceAudio`'s `mediaPlayback`: `USAGE_MEDIA`, outside call mode), not through the watch's call path, which is band-limited and sounded boxed on its speaker. The watch has no echo canceller (`processed` 0), so its echo is held by `EchoGate` either way. The phone keeps the call path (`WatchPlaybackTest`).
+- **Its voice:** the watch's mic is raised toward a speech level before it goes to the relay (`AndroidVoiceAudio`'s
+  `micLift`, docs/voice.md), for a voice that reached the relay too quietly to start a turn at arm's length (a peak near 3,000 of 32,767).
+- **Where:** Talk on a taf's page, under its name and state, with the Calling face (`mascot_calling`, the phone's approved still,
+  byte for byte), never on a halted taf.
+- **Talk first** (design/watch-talk-mockup, frames 0 to 0e; the owner's option B, 13 Dec): the first screen opens on the pinned
+  tafs, up to four in the order they were pinned, each one tap from a call, above Ask Coach. With none pinned, the two tafs called
+  last from this watch show under "Talked to lately", with "To keep a taf here, tap Pin on its page."; with neither, the screen is
+  as before. A pinned taf that's gone or halted isn't drawn. Locked, or with no screen lock, no taf's name shows, only "Unlock to
+  talk". **Pin** and **Unpin** sit under Talk on a taf's page; a fifth pin isn't offered. The pins and the last calls are taf ids
+  only, kept on this watch alone (`PinnedTafs`, never on the phone or tafs cloud), and cleared at sign-out, on the watch or the phone, with the app open or closed (`TalkTile.forgetAccount`; `PinnedTafsTest`,
+  `TalkFirstTest`).
+- **The Talk tile** (`TalkTileService`, `TalkTile.kt`): the same rows as Talk first, up to four, each a tap from its call, under
+  "Talk". Its names are kept encrypted (`watch-talk-tile.bin`, AES-GCM under the watch's Keystore key, as the count and the Inbox
+  are): each taf's id and name only, written only while the watch has a screen lock and is unlocked. They're forgotten, and the tile
+  is drawn again in the same step, when the screen goes off on a locked watch (`WatchApplication`'s screen-off receiver,
+  `TalkTileService.locked`; an app can't hear the lock itself, whose listener is for system apps alone), when
+  a tile is asked for while it's locked or has no screen lock, and at sign-out on the watch or the phone. Locked, the tile shows tafs's name and "Unlock to
+  talk"; unlocked with nothing pinned or called, tafs's name. A tap opens the app, which calls only after checking again that the
+  watch is unlocked and the taf is still this account's and not halted (`TalkTile.mayCall`); otherwise the app opens as it is.
+  Each tap carries a one-time token kept with the names (random, encrypted, written only unlocked), which the app claims before any
+  call (`TalkTileNames.claim`, compared in constant time) and then changes: another app's intent naming a taf has no token, so it
+  only opens the app, and the same tap never calls twice.
+  A watch that locks after its screen goes off (off the wrist, a grace period), or whose app Android has ended, clears them at
+  the next tile request, which checks the lock itself; and the drawn names end 2 minutes after they were drawn whatever happens,
+  the tile asking to be drawn again as often, so an unlocked watch shows them again. `TalkTileTest` pins it.
+- **How a call starts:** Talk asks for the microphone first, so the phone never starts a call the watch can't carry. Then the
+  watch asks the phone (`voice-start`, the phone's taf id, under the account mark; a start without the phone's own mark is
+  answered signed out). The phone starts the call with its own session and language (`VoiceCalls.startForWatch`), as its own
+  Talk does: tafs cloud checks the switch, consent A, the taf, the minutes and that no other call is open. The phone opens
+  nothing itself, and answers `voice_call` with only `call`, `url`, `ticket`, `voice_session` and `max_seconds`. A start is an
+  act: never retried (`PhoneRoute.isRead`). It goes only to a phone that is near (the Data Layer's `isNearby`, looked up at that
+  moment, `PhoneRoute.needsNear`), never to one reached through the cloud's relay of the link, so the call's ticket and session
+  never leave the watch and the phone's direct link. With no phone near, nothing is sent and the watch says "Your phone isn't
+  in reach. Bring it closer, then try again." (DPIA 5 amendment 1, section 2a). The phone holds the same line on its side: it
+  starts a call only for a watch that is near it (`isNearby` for the node the start came from, read by `WearRelayService`), and
+  a start from any other answers Open on phone with nothing started (`aStartFromAWatchThatIsntNearStartsNothing`).
+- **A call that can't start for want of consent A:** tafs cloud answers the phone's start with `consent_a`, and the phone tells the
+  watch where it's given: `failed` carries `open: "account/voice"` (an app/routes.json route, set from that code alone, never from
+  words). The call screen then offers "Open on phone", which opens Account's Voice on the phone and its consent sheet once its
+  read is in (`WatchTalkPhoneTest`, `WatchTalkTest`, `WatchTalkLinkTest`). A watch from before it ignores the field.
+- **The call:** the watch dials tafs cloud's relay itself, on its own Wi-Fi or mobile data or through the phone's, with the
+  phone's own call session (`:voice`: `VoiceSession`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`). Its screen shows the taf's
+  name, the Calling face, what the call is doing in the phone's words for it, where the voice goes ("Your voice goes through
+  tafs cloud to Microsoft Azure in the EU.", `watch.talk_line`, true on both routes), and End.
+- **What can't start, and why:** tafs cloud's own line as the phone passed it on (no minutes, consent A not given, another call
+  open), the microphone refused, sign in on your phone, update your phone, or why the phone couldn't be reached. Nothing is
+  recorded.
+- **Its end:** End, Back, leaving the screen or a sign-out hangs up; an End while the phone is asked never opens the call it
+  started. A withdrawal of consent A ends the account's open call in tafs cloud, and the relay ends it at its next check,
+  whichever device carries it.
+- **What the watch keeps:** nothing. The ticket and the call's session live in memory, in the call, and go at its end; nothing
+  of it is written down or logged.
+- **The watch's own connection:** the Wear app now has `INTERNET`, for the relay alone. Everything else still goes through the
+  phone.
+- **Not built yet:** the watch's own sign-in for calls with the phone away, a pinned taf on the watch face (the complication is still Ask), a Pinned page to reorder them, the
+  route line ("On the watch's Wi-Fi") and "Tell me when I can call".
+
+## The sample on the watch (0.4.16)
+
+While the phone shows the sample (signed out, browsing the sample tafs), the watch shows it too, so a reviewer who doesn't sign
+in can reach what the listing shows for the watch. Built from the validated frames (`design/wear-review-ready-mockup` in the
+team's design repository), with three rules so the sample never acts on an account and never stays after a sign-in:
+
+- **The phone answers five reads from the sample, and nothing else** (`WatchRelay.answerForWatch`): Needs you, the tafs, the
+  brief, a taf's page and Account, each read from the sample's own state. Every id in them is `sample:`-prefixed
+  (`WatchLink.SAMPLE_PREFIX`), and the answer carries `sample: true` (`WatchLink.SAMPLE_KEY`) and never an account mark. Every
+  other request in the sample, each act among them, is answered signed out and nothing is done.
+- **A request naming a sample id is never acted on, whatever the phone shows** (`WatchLink.namesSample`, checked first in
+  `WatchRelay.answer`): signed in included, with or without a mark, it's answered signed out (or refused by the link itself,
+  for an id a field doesn't take), and nothing reaches tafs cloud or KIFF. A watch still drawing the sample after the phone
+  signed in holds no mark, so this is what stops an act from it.
+- **On the watch, a sample answer is a sign-out first** (`WatchModel.heard`): everything of an account goes and the mark with
+  it, then the sample is drawn. Nothing of it is kept: no cache, Inbox, kept message, thread or tile (`WatchModel.keeps`).
+  The first answer of an account afterwards is a first mark, which wipes again, so nothing of the sample stands after
+  sign-in, and a restart in the sample draws nothing from storage.
+- **In the sample, only its reads leave the watch** (`WatchModel.ask`): every act (Refuse, Halt, Ask, Coach, Talk), a chat, the
+  calendar and an Inbox mark stays on the watch and says "Sign in to tafs on your phone first." (`watch.sign_in_on_phone`), with
+  Open on phone opening tafs there.
+- **Every page says "Sample"** (`watch.sample_tag`, `sampleTag()`) while the phone answers from it.
+- **The first screens with no tafs to answer:** with no phone near, the watch first says "tafs on this watch needs tafs on your
+  phone." (`watch.needs_phone_tafs`), then why, then Try again. With a phone that has no tafs, Open on phone opens tafs's Play
+  page there (`WatchActivity.PLAY_PAGE`, a target fixed on the watch, never one from a reply).
+- **An older watch** (0.4.15 or before) paired with a phone in the sample doesn't know `sample` and draws it untagged. It can't act on
+  it: any act naming a sample id is refused on the phone.
+
+Tests: `WatchLinkTest` (the key and the prefix), `WatchSampleTest` on the phone (the five reads, every act signed out in the sample,
+a signed-in phone refusing any request naming a sample id), and `WatchSampleTest` and `WatchSampleScreensTest` on the watch (the wipe,
+nothing kept, sample then sign-in, a restart, acts staying on the watch, the tag, both first screens).
+
 ## Versions
 
 The watch shares the phone's package, and Play needs every `versionCode` on the listing to be unique across the phone's and
 the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Versions). **The watch has its own band: it
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own
 (`0.x` until it's on Play).
+
+**400,000,020 (0.4.15)** opens on the pinned tafs (Talk first), adds the Talk tile, plays the taf's voice as media speech
+(clearer on the watch's speaker), and plays the call's own tone and typing. It ships with the phone's Android 189 (1.89.0), to
+`wear:internal` first. Its notes lead with Talk first and the tile.
+Play's review rejected it for production on 14 Dec (Wear app quality: the reviewer couldn't reach what the listing shows
+for the watch). A phone showing the sample answers the watch `signed_out`, as 0.4.12's does, so a reviewer who doesn't sign in
+sees none of the listing's watch screens. On 14 Dec, the listing's two Wear bullets (the tile, and Ask tafs on the
+watch face) come out of every `listing/<locale>/full_description.txt` while the phone's 1.90.0 is sent again without the
+watch, though both are true of the live 0.4.12. They go back with 0.4.16, the build that shows the watch the sample.
+
+**400,000,021 (0.4.16)** shows the watch the phone's sample, tagged "Sample", read only, and says what tafs on the watch needs
+on its first screens (The sample on the watch, above). It ships with the phone's Android 193 (1.93.0).
+The Wear OS screenshots stay on the listing, since Play won't save one with the Wear OS form factor and no Wear
+screenshots (its 403 "Cannot opt-in to Android Wear without screenshots" at the commit, 14 Dec). The send carries the
+repository's five frames per language (`android/play/wear-screenshots/`), 0.4.12's own screens, in place of the eight
+uploaded by hand before (docs/android-app.md, "The listing's images and text").
+
+**400,000,019 (0.4.14)** hears the wearer at arm's length: the call's microphone gets the phone's automatic gain and a lift
+(`micLift`), as `CallAudioTest` holds. It ships with the phone's Android 188 (1.88.0), to `wear:internal` first. Its notes
+lead with that; the other lines are 0.4.13's, all still true.
+
+**400,000,018 (0.4.13)** turns Talk from the wrist on (Talk from the wrist, above), with the phone's own check that a call
+starts only for a watch near it. It ships with the phone's Android 187 (1.87.0), to `wear:internal` first. Its notes lead with
+Talk; the other lines are 0.4.12's, all still true.
 
 **400,000,017 (0.4.12)** answers Play's round-screen rejection of 0.4.0 (26 Nov, Wear app quality) in full: lists 8 % in
 from the sides, an Inbox line's Dismiss in its own row, and the screenshot test holding the face's sides and top at the default
@@ -607,9 +728,10 @@ taf's name, what it wants, an amount, a reason, an id or the account mark:
 
 The watch holds **no keys, no session and no KIFF client**. It sends the phone a request over the Data Layer, the phone
 reads or signs with its own session and keys, and the watch draws the answer in the phone's words. A lost watch can read
-and stop things, never approve.
+and stop things, never approve. The one exception is a call from the wrist (Talk, below): for that call only, the
+watch holds in memory the call's own ticket and voice session the phone started it with, never the phone's session or keys.
 
-The watch may ask fourteen things (`WatchRequest`), each a path under `/tafs/watch/v1/`:
+The watch may ask nineteen things (`WatchRequest`), each a path under `/tafs/watch/v1/`:
 
 | Path | What the phone does |
 | --- | --- |
@@ -627,6 +749,11 @@ The watch may ask fourteen things (`WatchRequest`), each a path under `/tafs/wat
 | `transcribe` | Turns the recording the watch just sent over its channel (`voice/{id}`) into text with the phone's **on-device** recognizer, in the app's language, and deletes it: `transcribed` with the text, or `no_offline_speech` (below, "When the watch's recognizer gives up") |
 | `inbox-marks` | The Inbox's lines read and dismissed on any of the person's watches (row 21), by id alone: tafs cloud's `GET /v1/watch/inbox` with the phone's session (`inbox_marks`, a dismissed id never also read) |
 | `inbox-mark` | Marks Inbox lines `read` or `dismissed`, 1 to 100 ids in all of `A-Za-z0-9_-`, checked on both ends as tafs cloud checks them: `POST /v1/watch/inbox`, answering the marks as they stand. Ids only and nothing signed: a mark changes no one's power |
+| `taf-chat` | The last turns of the person's own chat with one taf (`taf_id`), as the phone shows them: read only, kept nowhere on the watch |
+| `ask-full` | Read more on a taf's answer: the whole answer to the watch's ask `ask_id`, read from tafs cloud only on the tap, shown and never kept |
+| `line-full` | Read more on a cut line of a taf's chat: the taf and the message's own id, answered whole, shown and never kept |
+| `sign-in-ask` | Sign in again, from a watch signed out on itself: the phone asks its person "Sign this watch in as you?" behind its own lock; the request alone signs nothing in |
+| `voice-start` | Talk from the wrist (below): starts a call to the phone's taf `taf_id` with the phone's own session, under the account mark, and answers that call's ticket alone (`voice_call`) |
 
 **Delivery: kept and pushed** (`WatchResults`, `WatchResultsWork`, `KeptResults`, `AskResultService`, `WatchModel.start`;
 `WatchKeptTest`, `WatchKeptPhoneTest`). The watch opens on what it keeps and is told what changed; the phone is never a wait:

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, emptyRead, newLoads, noteLoad, pageLoads, refusedOf, refusedOfLoads } from "../src/refused.js";
+import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, PASSIVE_PATHS, emptyRead, newLoads, noteLoad, pageLoads, refusedOf, refusedOfLoads } from "../src/refused.js";
 
 const V = JSON.parse(readFileSync(new URL("../../vectors/page-refused.json", import.meta.url), "utf8"));
 
@@ -12,10 +12,11 @@ test("the challenge hosts and paths are the vector's, entry for entry", () => {
   assert.deepEqual(CAPTCHA_HOSTS, V.hosts.captcha);
   assert.deepEqual(BOT_CHECK_HOSTS, V.hosts.bot_check);
   assert.deepEqual(CHALLENGE_PATHS, V.paths);
+  assert.deepEqual(PASSIVE_PATHS, V.passive_paths);
 });
 
 test("each page of the vector is refused as it says, or not at all", () => {
-  assert.ok(V.cases.length >= 37);
+  assert.ok(V.cases.length >= 40);
   for (const c of V.cases) assert.equal(refusedOf(c.page.status, c.page.loads, c.page.empty), c.expect.refused, c.name);
 });
 

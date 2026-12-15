@@ -1,6 +1,6 @@
 import http from "node:http";
 import { VoiceCall, type EndReason, type Timing, type ToApp } from "./engine.js";
-import { audioIn, heard, liveSession, liveURL, type LiveConfig } from "./live.js";
+import { audioIn, heard, liveSession, liveURL, operatorFor, type LiveConfig } from "./live.js";
 import { fromFar, responses, toFar, type LiveEvent } from "./responses.js";
 import { acceptUpgrade, openSocket, type Frame, type Socket } from "./ws.js";
 import { CallLink, endReasonOf, redeem, REDEEM_MS, Refused, UPSTREAM_MS, type Endpoints, type Redeemed } from "./tafs.js";
@@ -42,6 +42,14 @@ export function audioFrames(pcm: Buffer): Buffer[] {
 }
 /** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
 export const NO_ACK_MS = 30_000;
+/**
+ * An app that has sent nothing, not even a ping's answer, for this long is gone (an app left with the call on, a dropped
+ * network, a socket that never closed): the call ends, counted only to when the app was last heard. Two checks' time.
+ */
+export const APP_QUIET_MS = 30_000;
+
+/** The voice's facts (the call's length, the credits' minutes left) are renewed at most this often. */
+export const FACTS_EVERY_MS = 60_000;
 
 /** Voice Live's token counts over a call, from each response's usage: text, audio and cached input; text and audio output. */
 interface Tokens { in_text: number; in_audio: number; in_cached: number; out_text: number; out_audio: number }
@@ -64,10 +72,15 @@ export function addUsage(t: Tokens, ev: LiveEvent): void {
  * and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the player dropped
  * (`play_dropped`), so a call's end tells "the relay sent no voice" from "the app didn't play it"; and the voice's level
  * while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played it after its own gain
- * (`loud_rms`, `loud_peak`), so a call the person found too quiet says whether the voice came quiet or was played quiet.
+ * (`loud_rms`, `loud_peak`), so a call the person found too quiet says whether the voice came quiet or was played quiet;
+ * and, on the iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too old, 2 not
+ * available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key), so a call on the raw microphone says why;
+ * and the input the tap is on (`in_port`: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none) and how many
+ * times the audio route changed during the call (`route_changes`), so a car call with no buffers says which input it
+ * listened to; absent from an app before the keys.
  */
 export const MIC_KEYS = ["buffers", "converted", "failed", "bytes", "channels", "rate", "sent", "send_failed", "processed", "peak", "played", "play_dropped",
-  "voice_rms", "voice_peak", "loud_rms", "loud_peak"] as const;
+  "voice_rms", "voice_peak", "loud_rms", "loud_peak", "pad_ec", "in_port", "route_changes"] as const;
 /** How often an app's `mic` message is kept: one a second at most, whatever the app sends. */
 export const MIC_EVERY_MS = 1000;
 
@@ -112,7 +125,7 @@ export interface RelayDeps {
   /** Codes and counts only. */
   log?(fields: Record<string, string | number>): void;
   /** Tests only: shorter waits. */
-  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number; upstreamMs?: number };
+  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number; appQuietMs?: number; upstreamMs?: number };
 }
 
 /** Voice Live over Node's own WebSocket client; the token goes in a header, never in the URL. */
@@ -141,13 +154,21 @@ export const openVoiceLive: OpenVoice = (url, token, on) =>
     };
   });
 
-function parseHello(f: Frame): { ticket: string; voice_session: string } | null {
+/**
+ * The relay's messages an app gets only when its hello lists them in `reads`: every app installed before them ends the
+ * call on a type it doesn't know, so they never reach an app that didn't say it reads them. The voice still says what
+ * they show. A name the relay doesn't send this way is ignored.
+ */
+export const OPT_IN_TO_APP: ReadonlySet<string> = new Set(["nudge", "minutes", "low_credit", "status"]);
+
+function parseHello(f: Frame): { ticket: string; voice_session: string; reads: Set<string> } | null {
   if (f.kind !== "text" || f.text.length > 8192) return null;
   try {
     const j = JSON.parse(f.text) as Record<string, unknown>;
     if (j.type !== "hello" || typeof j.ticket !== "string" || typeof j.voice_session !== "string") return null;
     if (!j.ticket || j.ticket.length > 512 || !j.voice_session || j.voice_session.length > 4096) return null;
-    return { ticket: j.ticket, voice_session: j.voice_session };
+    const reads = new Set(Array.isArray(j.reads) ? j.reads.filter((x): x is string => typeof x === "string" && OPT_IN_TO_APP.has(x)) : []);
+    return { ticket: j.ticket, voice_session: j.voice_session, reads };
   } catch {
     return null;
   }
@@ -177,8 +198,16 @@ export class RelayCall {
   private mic: Record<string, number> = {};
   private micAt = 0;
   private timers: NodeJS.Timeout[] = [];
+  private endTimer?: NodeJS.Timeout;
+  /** The call's hold, in seconds from its open: the first hold's, then as each check says (an extend makes it longer). */
+  private holdSeconds = 0;
+  /** The time between checks, in ms, set at the call's open. */
+  private checkEvery = 15_000;
+  private factsAt = Date.now();
   private ended = false;
   private hello = false;
+  /** The opt-in messages the app's hello said it reads (OPT_IN_TO_APP). */
+  private reads = new Set<string>();
   /** Frees the wait for Voice Live's session, also when the call ends first. */
   private ready: () => void = () => undefined;
 
@@ -192,6 +221,8 @@ export class RelayCall {
     this.d.log?.({ ...(this.call ? { call: this.call.call } : {}), ...fields });
   }
   private toApp(m: ToApp) {
+    // An app that didn't list it in its hello would end the call on it (OPT_IN_TO_APP).
+    if (OPT_IN_TO_APP.has(m.type) && !this.reads.has(m.type)) return;
     if (!this.app.closed) this.app.sendText(JSON.stringify(m));
   }
   /** Before a call exists: the socket closes, and nothing reaches Azure. */
@@ -203,7 +234,17 @@ export class RelayCall {
     this.app.close(1008);
   }
   private seconds(): number {
-    return this.openedAt ? Math.min(this.call?.max_seconds ?? 0, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
+    return this.openedAt ? Math.min(this.holdSeconds, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
+  }
+  /**
+   * The seconds to report: the call's, but once the app has missed a ping (nothing from it for a check and a half: a check's
+   * ping goes unanswered, with room for a late timer), only up to when it was last heard, so a call whose app is gone isn't
+   * counted, or charged, past it. An app quiet of its own (muted, before it speaks) still answers each ping.
+   */
+  private counted(): number {
+    const seconds = this.seconds();
+    if (!this.openedAt || Date.now() - this.app.heardAt < this.checkEvery * 1.5) return seconds;
+    return Math.min(seconds, Math.max(0, Math.ceil((this.app.heardAt - this.openedAt) / 1000)));
   }
 
   onFrame(f: Frame): void {
@@ -212,6 +253,7 @@ export class RelayCall {
       const h = parseHello(f);
       if (!h) return this.refuse("hello_shape");
       this.hello = true;
+      this.reads = h.reads;
       void this.begin(h.ticket, h.voice_session);
       return;
     }
@@ -248,6 +290,8 @@ export class RelayCall {
     } catch { /* not a message */ }
     if (type === "stop") this.engine.appStop();
     else if (type === "hangup") void this.end("hangup");
+    else if (type === "keep_going") this.engine.appKeepGoing();
+    else if (type === "reminders_off") this.engine.appRemindersOff();
   }
 
   onClose(): void {
@@ -293,7 +337,7 @@ export class RelayCall {
       // The call ended while Voice Live was opening: its socket closes here, never left open.
       if (this.ended) return void voice.close();
       this.voice = voice;
-      this.voice.send(liveSession(this.d.live, call.lang, { name: call.name, zone: call.zone, now: new Date() }));
+      this.voice.send(liveSession(this.d.live, call.lang, { name: call.name, zone: call.zone, now: new Date(), ...(call.car ? { car: true } : {}) }));
       await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
     } catch (err) {
       // A fixed code, never an error's own text.
@@ -314,8 +358,13 @@ export class RelayCall {
       log: (code) => this.log({ event: code }),
       timing: this.d.timing,
     });
-    this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
-    this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
+    // The call lasts while its hold does: each check sets how long that is now (an extend makes it longer).
+    this.holdSeconds = call.max_seconds;
+    this.until(call.max_seconds, call.max_reason);
+    this.checkEvery = this.d.timing?.checkMs ?? call.check_every_seconds * 1000;
+    this.timers.push(setInterval(() => void this.check(), this.checkEvery));
+    // A ping at the open, so an app that sends nothing at first is heard from the open, not from its hello.
+    this.app.ping();
     this.log({ event: "open", max_seconds: call.max_seconds });
     if (this.muted) this.engine.appMute(true);
     await this.engine.start();
@@ -337,13 +386,30 @@ export class RelayCall {
 
   private async check() {
     if (this.ended || !this.link) return;
+    // An app that stopped answering ends the call, counted to when it was last heard (counted).
+    if (Date.now() - this.app.heardAt >= (this.d.timing?.appQuietMs ?? APP_QUIET_MS)) {
+      this.log({ event: "app_quiet" });
+      return void this.end("error");
+    }
+    this.app.ping();
     // A check still on its way (one that hangs) isn't sent again; the call ends once 30 s pass with no acknowledgement.
     if (this.checking) return void (this.unacknowledged() && this.end("error"));
     this.checking = true;
     try {
-      const { left_seconds } = await this.link.check(this.seconds());
+      const seconds = this.counted();
+      const answer = await this.link.check(seconds);
+      const { more, credits_per_minute } = answer;
       this.ackedAt = Date.now();
-      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? (this.call?.max_reason ?? "time") : "day");
+      // A tafs cloud that extends holds says `more`: only credits end its calls, and its hold is what it says now. One
+      // that doesn't ends them as it said, never past the first hold.
+      const reason: EndReason = more === undefined ? (this.call?.max_reason ?? "time") : "credits";
+      const left_seconds = more === undefined ? Math.min(answer.left_seconds, this.holdSeconds - seconds) : answer.left_seconds;
+      if (more !== undefined) this.holdSeconds = Math.max(this.holdSeconds, seconds + left_seconds);
+      if (left_seconds <= 0) return void this.end(reason);
+      this.until(left_seconds, reason);
+      this.engine?.credits(left_seconds, more ?? true, credits_per_minute);
+      if (answer.included_seconds_left !== undefined) this.engine?.included(answer.included_seconds_left);
+      this.facts(seconds, left_seconds, more ?? true, credits_per_minute);
     } catch (err) {
       if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
       // A check that didn't reach tafs cloud is tried again at the next one; the call ends when a check fails 30 s
@@ -354,6 +420,24 @@ export class RelayCall {
     }
   }
 
+  /** The call ends in seconds from now, with reason: the one timer for the hold's end, set again at each check. */
+  private until(seconds: number, reason: EndReason) {
+    clearTimeout(this.endTimer);
+    this.endTimer = setTimeout(() => void this.end(reason), Math.max(0, seconds) * 1000);
+    this.timers.push(this.endTimer);
+  }
+
+  /**
+   * The voice's facts, renewed with its instructions at most once a minute: the call's length so far, and, once no more
+   * can be held, the minutes left and the rate. Data for the voice, never a rule: the floors are the engine's.
+   */
+  private facts(seconds: number, left: number, more: boolean, rate?: number) {
+    if (!this.voice || !this.call || Date.now() - this.factsAt < FACTS_EVERY_MS) return;
+    this.factsAt = Date.now();
+    this.voice.send({ type: "session.update", session: { instructions: operatorFor({ name: this.call.name, zone: this.call.zone, now: new Date(), allToTaf: this.d.live.allToTaf,
+      callSeconds: seconds, ...(more ? {} : { leftSeconds: left }), ...(rate ? { perMinute: rate } : {}) }) } });
+  }
+
   /** The call ends once, whatever ended it. */
   async end(reason: EndReason): Promise<void> {
     if (this.ended) return;
@@ -361,13 +445,13 @@ export class RelayCall {
     this.timers.forEach((t) => clearTimeout(t));
     this.ready();
     this.engine?.close();
-    const seconds = this.seconds();
+    const seconds = this.counted();
     this.toApp({ type: "ended", reason });
     this.app.close(1000);
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic });
+    this.log({ event: "ended", reason, seconds, ...this.tokens, ...this.heard, ...this.mic, ...this.engine?.answers(), ...this.engine?.cutIns(), all_to_taf: this.d.live.allToTaf ? 1 : 0 });
     await this.link?.end(reason, seconds);
   }
 }

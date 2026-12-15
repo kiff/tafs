@@ -1,0 +1,1 @@
+- **A rules notice always shows every rule (Coach).** Coach gives each rule its own line, and the notice is written from them, one row a rule, so no rule is ever left off the notice you agree to. [docs/coach.md](../docs/coach.md)

@@ -8,7 +8,7 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
 /**
- * The watch's one palette (docs/watch-wear.md, Version 2, Colour). Colour by meaning (W7, the owner's Galaxy Watch 5 test: "every
+ * The watch's one palette (docs/watch-wear.md, Version 2, Colour). Colour by meaning (W7, a Galaxy Watch 5 test: "every
  * button is purple"): Send and the person's own words orange, Coach blue, what's held and waits for you amber, done and sent
  * green, delete, halt, refuse and sign out red. A button that means nothing in particular is grey. Nothing is Material's purple.
  */

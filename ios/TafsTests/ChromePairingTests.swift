@@ -176,6 +176,29 @@ final class ChromePairingTests: XCTestCase {
                           try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: g.sites), "another site list is other bytes")
     }
 
+    /// The Card-limits statement, v2: label ‖ 0x00 ‖ JCS of `{chrome_id, grant, scope: "full", sites: [{site, acts}]}`, over the v1
+    /// vector's Chrome and grant. The expected bytes were made apart from the app (JCS by sorted keys), the way that reproduces the
+    /// v1 vector. The sites and their kinds are sorted whatever order they come in.
+    func testTheCardLimitsStatementSignsTheNamedSitesAndTheirKinds() throws {
+        let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
+        func bytes(_ sites: [ChromePairing.NamedSite]) throws -> String {
+            ChromePairing.base64URL(try ChromePairing.fullSitesBytes(chromeID: g.chromeId, grant: g.grant, sites: sites))
+        }
+        let two = [ChromePairing.NamedSite(site: "shop.example", acts: ["upload", "submit"]),
+                   ChromePairing.NamedSite(site: "paypal.com", acts: ["submit", "sign_in"])]
+        XCTAssertEqual(try bytes(two), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6WyJzaWduX2luIiwic3VibWl0Il0sInNpdGUiOiJwYXlwYWwuY29tIn0seyJhY3RzIjpbInN1Ym1pdCIsInVwbG9hZCJdLCJzaXRlIjoic2hvcC5leGFtcGxlIn1dfQ")
+        XCTAssertEqual(try bytes([]), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119", "a job that only reads names no site")
+        // Nothing the extension couldn't read exactly is signed.
+        // A site named with no kind is named to read only: it opens and reads, and every write there is held.
+        XCTAssertEqual(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["submit"]), ChromePairing.NamedSite(site: "mail.example", acts: [])]),
+                       "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W3siYWN0cyI6W10sInNpdGUiOiJtYWlsLmV4YW1wbGUifSx7ImFjdHMiOlsic3VibWl0Il0sInNpdGUiOiJzaG9wLmV4YW1wbGUifV19", "a read-only site signs as an empty list of kinds")
+        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["pay"])]), "an unknown kind")
+        XCTAssertThrowsError(try bytes([ChromePairing.NamedSite(site: "shop.example", acts: ["submit", "submit"])]), "a kind twice")
+        XCTAssertThrowsError(try bytes(two + [ChromePairing.NamedSite(site: "shop.example", acts: ["submit"])]), "a site twice")
+        XCTAssertNotEqual(try bytes(two), ChromePairing.base64URL(try ChromePairing.sitesBytes(chromeID: g.chromeId, grant: g.grant, sites: ["paypal.com", "shop.example"])),
+                          "v2 is never v1's bytes: an extension that knows only v1 refuses it")
+    }
+
     /// `chrome_sites_sig`: the phone signs exactly the extension's bytes for the grant's sites (vectors/chrome-grant.json), and
     /// sends the signature as raw r‖s that the extension's check accepts.
     func testAnExtensionGrantIsApprovedWithTheSignatureOverItsSites() throws {
@@ -216,6 +239,51 @@ final class ChromePairingTests: XCTestCase {
         }
         XCTAssertEqual(try keys(.init(digest: "d", kiffProfile: nil)), ["digest"])
         XCTAssertEqual(try keys(.init(digest: "d", kiffProfile: nil, chromeSitesSig: "sig")), ["digest", "chrome_sites_sig"])
+    }
+
+    /// The owner's Chrome with the full scope: a grant on offer as full with no site list asks for it and is approved with the
+    /// v2 signature and `chrome_scope: "full"`. A full ask names no sites (planque builds `chrome_named` from the ask's own
+    /// list), so the signature is over none, the vector's bytes; a later site change names them, and the list reads each
+    /// site's kinds. A grant with sites, or one not on offer, asks for nothing more and signs v1 as before.
+    func testAFullScopeGrantIsReadAndSignedOverItsNamedSites() throws {
+        let g: GrantVectors = try repoFile("vectors/chrome-grant.json")
+        func grant(sites: [String], offered: String?, named: String = "") throws -> PlanqueClient.Grant {
+            let sitesJSON = "[" + sites.map { "\"\($0)\"" }.joined(separator: ",") + "]"
+            let offer = offered.map { ",\"chrome_scope_offered\":\"\($0)\"" } ?? ""
+            let json = "{\"id\":\"\(g.grant)\",\"status\":\"pending\",\"text\":\"\",\"digest\":\"d\",\"events\":[]\(offer)\(named),"
+                + "\"request\":{\"server\":\"s\",\"agent\":\"a\",\"tools\":[],\"browser\":{\"driver\":\"extension\",\"chrome\":\"\(g.chromeId)\",\"sites\":\(sitesJSON)}}}"
+            return try JSONDecoder().decode(PlanqueClient.Grant.self, from: Data(json.utf8))
+        }
+        let full = try grant(sites: [], offered: "full")
+        XCTAssertTrue(full.asksFullScope)
+        // After site changes, the list is read with each site's kinds; no kinds is read only.
+        let named = #","chrome_scope":"full","chrome_named":[{"site":"paypal.com","acts":["submit","sign_in"]},{"site":"mail.example"}]"#
+        let later = try grant(sites: [], offered: "full", named: named)
+        XCTAssertEqual(later.chromeNamed?.last, PlanqueClient.Grant.ChromeNamed(site: "mail.example", acts: []), "no kinds is read only")
+        XCTAssertEqual(later.chromeScope, "full")
+        XCTAssertFalse(try grant(sites: ["shop.example"], offered: "full").asksFullScope, "a grant with sites signs v1")
+        XCTAssertFalse(try grant(sites: [], offered: nil).asksFullScope, "not on offer")
+        let key = P256.Signing.PrivateKey()
+        var signed: [Data] = []
+        let sig = try XCTUnwrap(try ChromePairing.fullSignature(of: full) { message in
+            signed.append(message)
+            return try key.signature(for: message).derRepresentation.base64EncodedString()
+        })
+        let want = try ChromePairing.fullSitesBytes(chromeID: g.chromeId, grant: g.grant, sites: [])
+        XCTAssertEqual(signed, [want], "the one message signed is the v2 statement, over no site")
+        XCTAssertEqual(ChromePairing.base64URL(want), "dGFmcy1jaHJvbWUvc2l0ZXMvdjIAeyJjaHJvbWVfaWQiOiJjaHJfMDFIWlg1IiwiZ3JhbnQiOiJnXzdRMk0iLCJzY29wZSI6ImZ1bGwiLCJzaXRlcyI6W119",
+                       "the vector's bytes for a job that names no site")
+        XCTAssertTrue(ChromePairing.base64URL(signed[0]).hasPrefix("dGFmcy1jaHJvbWUvc2l0ZXMvdjIA"), "under tafs-chrome/sites/v2")
+        XCTAssertTrue(key.publicKey.isValidSignature(try P256.Signing.ECDSASignature(rawRepresentation: try XCTUnwrap(ChromePairing.base64URLDecoded(sig))), for: want))
+        XCTAssertNil(try ChromePairing.fullSignature(of: try grant(sites: ["shop.example"], offered: "full")) { _ in XCTFail("nothing signed"); return "" })
+        // A full ask that lists named sites anyway is refused: the sheet shows none, so none is signed.
+        let askNamed = try grant(sites: [], offered: "full", named: #","chrome_named":[{"site":"paypal.com","acts":["submit"]}]"#)
+        XCTAssertThrowsError(try ChromePairing.fullSignature(of: askNamed) { _ in XCTFail("nothing signed"); return "" })
+        // The approve body carries the scope only when the phone sets it; tafs cloud's own body never names it (it'd be refused).
+        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(PlanqueClient.ApproveBody(digest: "d", kiffProfile: nil, chromeSitesSig: sig, chromeScope: "full"))) as? [String: Any]
+        XCTAssertEqual(object?["chrome_scope"] as? String, "full")
+        let asked = try JSONDecoder().decode(TafsCloud.ApprovalDecision.Ask.Planque.self, from: Data(#"{"grant":"g","body":{"digest":"d","chrome_scope":"full"}}"#.utf8))
+        XCTAssertTrue(asked.extraFields, "tafs cloud can't set the scope: such a body is refused, never signed")
     }
 
     /// A browser grant's limits are read from planque's request, and a grant without them reads as before.

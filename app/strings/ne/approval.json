@@ -8,6 +8,8 @@
   "approval.approving_asks_none_set_up": "स्वीकृत गर्न {either} चाहिन्छ, र यो {device} मा अहिलेसम्म कुनै सेट गरिएको छैन। {kind} मा सेट गरेर फर्कनुहोस्।",
   "approval.approving_needs_none_set_up": "स्वीकृत गर्न {either} चाहिन्छ, र कुनै सेट गरिएको छैन। {kind} मा सेट गर्नुहोस्।",
   "approval.approving_needs_passcode_set_passcode": "स्वीकृत गर्न पासकोड र {either} चाहिन्छ। {kind} मा पासकोड सेट गर्नुहोस्, त्यसपछि {either_2} थप्नुहोस्।",
+  "approval.ask_cant_approve_here": "यो अनुरोध यहाँ स्वीकृत गर्न सकिँदैन। तपाईं यसलाई अस्वीकार गर्न सक्नुहुन्छ।",
+  "approval.asked_from_device": "यो {device} बाट आएको हो।",
   "approval.biometry.face": "अनुहारले अनलक",
   "approval.biometry.fingerprint": "तपाईंको फिंगरप्रिन्ट",
   "approval.biometry.screen_lock": "तपाईंको स्क्रिन लक",

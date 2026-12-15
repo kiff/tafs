@@ -1,0 +1,230 @@
+package bot.tafs.app.model
+
+import bot.tafs.app.kiff.DraftCard
+
+/** A tool's kind as KIFF ranks them (kiff/cloud mandate/kind.go), least strict first. */
+enum class ToolKind(val wire: String) {
+  read("read"), write("write"), irreversible("irreversible"), delete("delete"), money("money");
+
+  companion object {
+    fun of(wire: String?): ToolKind? = entries.firstOrNull { it.wire == wire }
+  }
+}
+
+/**
+ * One tool of a drafted Card, by the kind it signs (design/coach-tool-kinds.md §2): the grant's own kind, else the tool's class;
+ * how sure KIFF is of it; and the kinds the person may pick, from KIFF's `kind_floor` up. As the iPhone's `ToolKindRow`.
+ */
+data class ToolKindRow(
+  val action: String,
+  val title: String,
+  val kind: ToolKind,
+  val toolClass: ToolKind,
+  val sureness: Sureness,
+  val choices: List<ToolKind>,
+  /** KIFF says it doesn't know what the tool does (`kind_unknown`). */
+  val unknown: Boolean = false,
+  /** What KIFF does with the grant's calls on its Card, as KIFF serves it (`gate`); [Gate.missing] when it serves none. */
+  val gate: Gate = Gate.missing,
+  /** KIFF's own words for the values an opening holds for (`gate_when`), drawn as served; null when it holds for every call. */
+  val gateWhen: String? = null,
+  /** Only the calls that may hand out access get [gate] (`gate_why: access`); the tool's other calls get [gateElse]. */
+  val access: Boolean = false,
+  /** What the tool's other calls get when [access] (`gate_else`); null otherwise. */
+  val gateElse: Gate? = null,
+  /** The only count of all calls that [Gate.limits] rests on is KIFF's daily safety limit (`gate_limit: guard`), not the owner's. */
+  val guardLimit: Boolean = false,
+) {
+  /**
+   * What KIFF does with the grant's calls on its Card, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here:
+   * none for a read or a change, closed where the Card doesn't open the call's class, asks, limits within a count of all the Card's
+   * calls, open for an opened delete nothing counts, and unknown while KIFF can't yet say whether a call hands out access.
+   * [missing] is a grant KIFF served no gate for: drawn as not known, never a softer line.
+   */
+  enum class Gate(val wire: String?) {
+    none("none"), asks("asks"), limits("limits"), open("open"), closed("closed"), unknown("unknown"), missing(null);
+
+    companion object {
+      /** The served value, or [missing] for none or one this app doesn't know. */
+      fun of(wire: String?): Gate = entries.firstOrNull { it.wire != null && it.wire == wire } ?: missing
+    }
+  }
+
+  /**
+   * Known only when KIFF says review covers the tool (`kind_known`); guessed when its floor is below its class (KIFF guessed from
+   * the name and lets the person lower it); else unmarked: a floor at the class alone doesn't say anything was reviewed.
+   */
+  enum class Sureness { known, guessed, unmarked }
+
+  /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
+  val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
+
+  /** "not known" is drawn wherever KIFF says so; the "{app} marks it as read-only" line only on a read floor. */
+  val notKnown: Boolean get() = unknown
+
+  /**
+   * KIFF served no gate for its calls, can't say yet whether a call hands out access, or served `none` on a kind that isn't a
+   * read or a change (a signed kind below KIFF's floor drawn at the class): the row reads "not known" and says why.
+   */
+  val gateNotKnown: Boolean get() = gate == Gate.unknown || gate == Gate.missing ||
+    (gate == Gate.none && kind != ToolKind.read && kind != ToolKind.write)
+}
+
+/**
+ * The person's picks on the change sheet, by draft, and how to make one. Kept by the model, so the setup approval's confirm can
+ * carry them. [ON] is the sheet's switch: on since KIFF's setup confirm takes the person's kinds and holds them to the lines they
+ * read (design/coach-tool-kinds.md §4); turned off, the approval shows the kinds and offers no pick.
+ */
+data class KindPicking(
+  val picks: Map<String, Map<String, ToolKind>> = emptyMap(),
+  /** The draft read with each key's picks written in, and the picks it was read for: KIFF's "You said…" lines come from it. */
+  val previews: Map<String, Pair<Map<String, ToolKind>, bot.tafs.app.kiff.AgentDraft>> = emptyMap(),
+  val pick: (draft: String, rows: List<ToolKindRow>, action: String, kind: ToolKind) -> Unit = { _, _, _, _ -> },
+  /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. */
+  val reasks: Map<String, bot.tafs.app.kiff.AgentDraft> = emptyMap(),
+  /** Reads [reasks] for a grant's re-ask. */
+  val loadReask: (grant: String) -> Unit = {},
+) {
+  companion object {
+    const val ON = true
+  }
+}
+
+/**
+ * What a taf may do, by kind: each tool of the drafted Cards, grouped. Never worked out from names here: KIFF serves the class and
+ * the floor, and checks them again at issue and on every call. As the iPhone's `ToolKinds`.
+ */
+object ToolKinds {
+  /** The key a draft's picks are kept by: its id and version, so a changed Card asks again. */
+  fun pickKey(draft: bot.tafs.app.kiff.AgentDraft): String = draft.id + "@" + draft.version
+
+  /** Every grant KIFF shows a class for, in the drafted Cards' order, each action once. A grant with no class isn't drawn. */
+  fun rows(cards: List<DraftCard>): List<ToolKindRow> {
+    val seen = mutableSetOf<String>()
+    val rows = mutableListOf<ToolKindRow>()
+    for (card in cards) for (g in card.grants.orEmpty()) {
+      val cls = ToolKind.of(g.toolClass) ?: continue
+      if (!seen.add(g.action)) continue
+      val floor = ToolKind.of(g.kindFloor) ?: cls
+      // A signed kind below KIFF's floor is one KIFF refuses: drawn at the class instead.
+      val kind = ToolKind.of(g.kind)?.takeIf { it >= floor } ?: cls
+      val sureness = when {
+        g.kindKnown -> ToolKindRow.Sureness.known
+        floor < cls -> ToolKindRow.Sureness.guessed
+        else -> ToolKindRow.Sureness.unmarked
+      }
+      val access = g.gateWhy == "access"
+      rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls), g.kindUnknown,
+        gate = ToolKindRow.Gate.of(g.gate), gateWhen = g.gateWhen, access = access,
+        // No gate_else with an access gate: every call of the tool can give someone access (KIFF's HandsOutEvery).
+        gateElse = if (access) g.gateElse?.let { ToolKindRow.Gate.of(it) } else null, guardLimit = g.gateLimit == "guard")
+    }
+    return rows
+  }
+
+  /**
+   * From the floor up to delete; money stays money. A read floor (a tool KIFF doesn't know that its app marks read-only) offers
+   * "it only reads" or the tool's own class and stricter, never a change in between: KIFF refuses `write` there (`kindBelowFloor`).
+   */
+  fun choices(floor: ToolKind, toolClass: ToolKind): List<ToolKind> = when {
+    toolClass == ToolKind.money || floor == ToolKind.money -> listOf(ToolKind.money)
+    floor == ToolKind.read && toolClass > ToolKind.read -> listOf(ToolKind.read) + ToolKind.entries.filter { it >= toolClass && it <= ToolKind.delete }
+    else -> ToolKind.entries.filter { it >= floor && it <= ToolKind.delete }
+  }
+
+  /**
+   * The person's picks after picking [kind] for [action] on the change sheet (design/coach-tool-kinds.md §3): only a kind the row
+   * offers ([ToolKindRow.choices]); picking the drafted kind again takes the pick back. Null when the row doesn't offer it, or
+   * there's no such row: nothing changes, and nothing is ever picked for a tool KIFF didn't class.
+   */
+  fun pick(rows: List<ToolKindRow>, picks: Map<String, ToolKind>, action: String, kind: ToolKind): Map<String, ToolKind>? {
+    val row = rows.firstOrNull { it.action == action } ?: return null
+    if (kind !in row.choices) return null
+    return if (kind == row.kind) picks - action else picks + (action to kind)
+  }
+
+  /** The rows with each picked kind in place of the drafted one (what the confirm would carry); the screen still groups by the drafted kind. */
+  fun withPicks(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<ToolKindRow> =
+    rows.map { r -> picks[r.action]?.takeIf { it in r.choices }?.let { r.copy(kind = it) } ?: r }
+
+  /**
+   * The picks that lower a kind below what Coach drafted: each one is said on its own line before the fingerprint, and goes to KIFF
+   * signed as the person's (`kind_from: person`). A stricter pick lowers nothing.
+   */
+  fun lowered(rows: List<ToolKindRow>, picks: Map<String, ToolKind>): List<Pair<ToolKindRow, ToolKind>> =
+    rows.mapNotNull { r -> picks[r.action]?.takeIf { it in r.choices && it < r.kind }?.let { r to it } }
+
+  /**
+   * The rows by kind, reads first and money last, and within a kind by what KIFF serves for their calls (its gate, the values it
+   * holds for, and for an access gate what the other calls get), so one heading never holds two rules: a refund that asks and a
+   * lookup that's closed are two headings, and so are two asks that hold for different values.
+   */
+  fun groups(rows: List<ToolKindRow>): List<Pair<ToolKind, List<ToolKindRow>>> =
+    ToolKind.entries.flatMap { k ->
+      ToolKindRow.Gate.entries.flatMap { gate ->
+        rows.filter { it.kind == k && it.gate == gate }
+          .groupBy { listOf(it.gateWhen, it.access, it.gateElse, it.guardLimit) }.values
+          .map { k to it }
+      }
+    }
+
+  /** A kind's name on the screen. */
+  fun name(kind: ToolKind): String = when (kind) {
+    ToolKind.read -> Words.MayDo.Kind.read
+    ToolKind.write -> Words.MayDo.Kind.change
+    ToolKind.irreversible -> Words.MayDo.Kind.irreversible
+    ToolKind.delete -> Words.MayDo.Kind.delete
+    ToolKind.money -> Words.MayDo.Category.money
+  }
+
+  /**
+   * How a group's calls run, from the gate KIFF serves for them (kiff/cloud handlers/card_gate.go), never from the kind alone: a
+   * money lookup its Card doesn't open is closed, never "asks you every time". With `gate_when`, the rule holds only for the
+   * values KIFF names in its own words, and every other call is closed. A gate KIFF didn't serve, or can't say yet, reads
+   * "not known", never a softer line.
+   */
+  fun rule(row: ToolKindRow): String {
+    val rule = ruleOf(row.gate, row.kind, row.guardLimit)
+    return row.gateWhen?.let { Words.MayDo.Kind.ruleWhen(rule = rule, `when` = it) } ?: rule
+  }
+
+  /** One gate's rule, for the row's own gate or for what its tool's other calls get. */
+  private fun ruleOf(gate: ToolKindRow.Gate, kind: ToolKind, guardLimit: Boolean): String = when (gate) {
+    ToolKindRow.Gate.none -> when (kind) {
+      ToolKind.read -> Words.MayDo.Kind.readRule
+      ToolKind.write -> Words.MayDo.Kind.changeRule
+      else -> Words.MayDo.Kind.unknown
+    }
+    ToolKindRow.Gate.closed -> Words.MayDo.Kind.closed
+    ToolKindRow.Gate.asks -> if (kind == ToolKind.money) Words.MayDo.Kind.asksAlways else Words.MayDo.Kind.asksEach
+    ToolKindRow.Gate.limits -> if (guardLimit) Words.MayDo.Kind.openedGuardLimit else Words.MayDo.Kind.openedLimits
+    ToolKindRow.Gate.open -> Words.MayDo.Kind.openedNoLimit
+    ToolKindRow.Gate.unknown, ToolKindRow.Gate.missing -> Words.MayDo.Kind.unknown
+  }
+
+  /**
+   * For an access gate, the lines under the row: the calls that can give someone access ask, or are closed, and then what the
+   * tool's other calls get; or, when every call of the tool can give someone access, that alone. Empty otherwise.
+   */
+  fun accessLines(row: ToolKindRow): List<String> {
+    if (!row.access) return emptyList()
+    val other = row.gateElse ?: return listOf(Words.MayDo.Kind.accessEvery)
+    val first = if (row.gate == ToolKindRow.Gate.closed) Words.MayDo.Kind.accessClosed else Words.MayDo.Kind.accessAsks
+    return listOf(first, Words.MayDo.Kind.accessElse(ruleOf(other, row.kind, row.guardLimit)))
+  }
+
+  /**
+   * Why a tool KIFF doesn't know runs as its gate says, under the row: asks says it asks each time, closed that KIFF refuses it,
+   * unknown that KIFF can't yet say whether a call hands out access, and no gate served that it isn't known. A Card that signs it
+   * a read and counts it (limits, open) needs no why line.
+   */
+  fun unknownWhy(row: ToolKindRow, app: String): String? = when (row.gate) {
+    ToolKindRow.Gate.asks -> if (row.readFloor) Words.MayDo.Kind.unknownWhy(app) else Words.MayDo.Kind.unknownWhyWrite
+    ToolKindRow.Gate.closed -> Words.MayDo.Kind.unknownWhyClosedWrite
+    ToolKindRow.Gate.unknown -> Words.MayDo.Kind.unknownWhyHandsOut
+    ToolKindRow.Gate.missing -> Words.MayDo.Kind.unknownWhyGateMissing
+    // `none` on a read or a change needs no why; on a stricter kind its rule reads "not known", as a gate not served.
+    ToolKindRow.Gate.none -> if (row.gateNotKnown) Words.MayDo.Kind.unknownWhyGateMissing else null
+    ToolKindRow.Gate.limits, ToolKindRow.Gate.open -> null
+  }
+}

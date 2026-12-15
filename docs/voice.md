@@ -66,8 +66,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   only where that taf's chat read says a call would start (`VoiceUi.talkableOn`). That word is the chat read's `voice`
   (`{available, why}`), which tafs cloud sends on every chat read, Coach's too (`runtime/src/cloud/voice.ts`, `voiceFlag`):
   `available` is false when calls are off for the account (`off`), on Coach (`coach`), for a taf with no KIFF agent a call can
-  take (`no_agent`), for a taf not shared with the person to use (`not_shared`), or once today's voice minutes are used
-  (`day_used`). The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
+  take (`no_agent`), or for a taf not shared with the person to use (`not_shared`). A day's calls no longer take Talk away
+  (row 25), so `day_used` comes only from a tafs cloud from before it. The app reads `available` only and draws no words for `why`: Talk simply isn't drawn. A chat read with no
   `voice`, or a chat not read yet, draws no Talk either, as on Linux and Windows.
   A `voice` the app can't read draws no Talk. Consent A comes first: without the yes, the first tap shows only consent A;
   Allow sends the yes, then Android's microphone prompt comes (where the permission isn't given yet), then the call.
@@ -82,7 +82,13 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen, dark in either theme, with the taf's name, the
   mascot Calling, what the relay says it's doing right under it (connecting, listening, thinking, speaking), then the words as
   heard and the voice's note, labelled "The voice's note · not sent to your taf" (`voice.call.note_label`, upright, then the
-  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. Tapping the mascot is the stop. About
+  note in italic, as the mockup draws it), and under those, small, the minutes and language lines. On Android the hello lists
+  `reads: ["nudge", "minutes", "low_credit"]`, and the screen draws them: while the voice's nudge is on, "Still there?" with
+  Keep going (`keep_going`) and "Don't ask again this call" (`reminders_off`), the bar saying "Still there?" too; credits low
+  (`low_credit`, said once), the line counts its seconds down, whole minutes rounded down (as on the iPhone), with the credits a minute, and
+  "under a minute left" at the end, in place of the minutes line, the bar's in ink beside an amber dot in place of the
+  time; `minutes` moves the minutes line as the call uses them; and muted, "Muted · the taf can't hear you"
+  (`views/VoiceViews.kt`, `lowCreditLine`). The relay decides when to nudge and when to end; the screen only answers. Tapping the mascot is the stop. About
   voice opens tafs cloud's consent A words over the call, only where they can be drawn whole (else the app's short line), and Close puts them away with the call going on. One End call ends
   the call and goes back to the chat, where the results are (`VoiceCalls.leave`); so does Back. No call runs unseen: the app
   leaving the screen (home, another app, the screen off), or leaving the taf's chat inside the app (Back to Home, another
@@ -98,24 +104,38 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   so the socket has 30 s to open, its handshake up to 25 s, and a first socket that fails before it opens is dialled once
   more after 1 s; the call screen says it's connecting all that time, and the ticket (60 s, used only by the hello) still
   holds. Once open, the hello goes first with the ticket and session; the microphone streams only after it. An opened
-  socket that goes ends the call, with no redial. A text the contract doesn't name ends the call; audio that isn't whole
+  socket that goes ends the call, with no redial. On Android, a message of a type the app doesn't read yet (a JSON object whose
+  `type` is a string it doesn't know) is left as it is and the call goes on, so a type the relay adds later never hangs up an older
+  app; text that isn't such a message, or a known type in the wrong shape, ends the call. Audio that isn't whole
   16-bit PCM of at most 16 KB is dropped. A failure is logged as `voice_socket_failed` with three numbers only: the
   handshake's status (0 when the relay never answered), whether the socket had opened, and the milliseconds since
   dialling, never the response, its text or the address. Every end closes the socket, stops the microphone and the
   speaker, and lets go of the ticket and session.
 - **Audio** (`kiff/AndroidVoiceAudio.kt`): 16-bit PCM, mono, 24 kHz both ways, in communication mode with the phone's echo
-  cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. The voice is raised to
+  cancelling and noise suppression where it has them. It goes to a car's hands-free or a Bluetooth headset when one is connected, else a wired or USB headset, else the loudspeaker, named as the call's device (`AndroidVoiceAudio.callDevice`, `setCommunicationDevice`; Bluetooth SCO on Android 11). A device that joins or leaves during the call (a car's hands-free, a headset taken off) picks the call's device again by the same order (`followDevice`), and the `mic` message says which input the mic was on (`in_port`, read from the recorder: 0 the phone's own, 1 Bluetooth, 2 a car's own audio, 3 another, 4 none) and how many times it changed (`route_changes`). It holds audio focus (`AUDIOFOCUS_GAIN_TRANSIENT`) while it runs, so music or the radio lowers or pauses and comes back after; the watch holds it too. The voice is raised to
   a speaker's level before it plays (`kiff/VoiceLoudness.kt`, the same rule as iPhone and iPad's): toward −16 dBFS RMS by at most
   +12 dB, never lowered, held under −1 dBFS by a soft limiter above −3 dBFS, following speech frames only, so a pause
-  doesn't pump it, and ramped across each frame from the last one's, so it never steps. It keeps the voice's level as it came
-  and as it played (the `mic` message's four level counts), but Android sends no `mic` message yet, so they aren't sent.
-  Nothing is kept.
+  doesn't pump it, and ramped across each frame from the last one's, so it never steps. Nothing is kept.
+  The call's communication mode needs `MODIFY_AUDIO_SETTINGS`, which both apps' manifests ask for: without it the system
+  refuses the mode, and the call runs without the platform's call processing or call volume (`CallAudioTest`).
+  **On the watch only** (`micLift`), the person's voice is raised the same way before it goes to the relay, with the platform's
+  gain control where the watch has it: at arm's length the watch's mic was too quiet for the voice's turn detection (peaks near
+  3,000 of 32,767, no speech detected), while the phone's is heard at that distance as it is.
+- **The call's counts** (`mic`, every 5 s while the call is open, `VoiceRelay.mic`): whole numbers only, in the contract's keys.
+  The microphone's buffers, bytes and failed reads (what it read, Mute or not); `peak`, the loudest sample sent, as
+  iPhone's is, so nothing of what the microphone hears while muted is measured, since only silence goes; `converted` equals
+  `buffers`, since Android records at 24 kHz with no conversion; `channels` 1, `rate` 24000; `processed` 1 while the platform's echo cancelling is on, 0 on a phone with none (then, on the loudspeaker, the
+  microphone goes as silence of the same length while the voice plays and for 0.3 s after, as iPhone's raw microphone does, so
+  the voice's own sound is never heard as a turn: `EchoGate`, `EchoGateTest`; a flush ends it, leaving the tail); the
+  socket's `sent` and `send_failed` frames; the player's `played` and `play_dropped` frames; and the voice's level while it
+  spoke, as it came (`voice_rms`, `voice_peak`) and as it played (`loud_rms`, `loud_peak`). The relay logs them at the call's
+  end. They start once the microphone does and stop with the call.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
 - The minutes line, under the words heard, is the start's: "Included minutes left this month" from
   `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
-  `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
-  shown as minutes left.
+  `credits_per_minute`. A start without them draws no line. A start no longer carries `day_left_seconds` (row 25: there's
+  no day's cap); an app that reads it gets nothing, as from a start without it.
 - **The language line** (Android): where the start carries `language_line` (a call in the app's language may go badly),
   the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
   with a blank one, draws nothing (`VoiceCallState.languageLine`).
@@ -135,12 +155,26 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Mute** (Android): the bar's Mute sends silence frames while muted, never no frames (`VoiceSession.muted`), so the relay
   keeps the call and a half-said turn ends; Unmute hears again. Opened again from the bar, the call screen stays muted
   and says so ("Muted", with Unmute under it), never what it would hear. Each change tells the relay, `{"type":"mute","on":…}`, once
-  (`VoiceSession.mute`, `VoiceRelay.mute`), so quiet ends a muted call only after 5 minutes from the mute, not 30 s, and the
-  call's own limits stay (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
+  (`VoiceSession.mute`, `VoiceRelay.mute`), so the voice asks whether to go on only after 5 minutes from the mute, not a
+  minute, and the call's credits still end it (contracts/voice-call-socket.json). A mute pressed while the call is still connecting is told right
   after the hello, which always goes first.
-- **iPhone and iPad follow** in their own change: Talk floating over the chat, and the call made small with its bar and
-  Mute; the iPhone's Talk below is as it is today. On both, a call's spoken turn is never a card's answer and never counts
-  as the owner writing since a card.
+- **The call made small and Mute** (iPhone and iPad), as Android's: the chevron at the start side of the taf's name on the
+  call screen (`voice-call.small`, VoiceOver "Make the call small") makes the call a bar at the top of the app, over every
+  screen (`VoiceCalls.small`, `VoiceCallBar`, in `VoiceSurfaces`; glass, `design/call-stays-alive-mockup`) with the calling
+  mascot, the taf's name, the call's time and status (or Muted) in the call's green, Mute and End call; a tap on the bar
+  ("Open the call with {taf}") opens the call screen again. Made small is never a hang-up, and a call stays alive like a phone
+  call: leaving the chat, picking another taf, going to the background or locking the
+  phone never ends it (iOS's background audio, `UIBackgroundModes` `audio`), and its Live Activity and Dynamic Island show
+  the taf, the time since it began and what it's doing, with Mute and End on iOS 17 and later (`CallLiveActivity`,
+  `CallActivityAttributes`, `CallMuteIntent`, `CallEndIntent`); a tap opens the call. End, in the app or on the Live Activity, also calls `POST /v1/me/voice/end {call}` for a call this process holds, naming the id its start answered, so only that call ends, whatever the relay heard, and a late End ends nothing once another call is open. With no call here (a stale Live Activity after a relaunch), nothing is sent: tafs cloud's End names no call yet, so it could end the person's live call on another device, and the relay ends a call whose app went quiet (`app_quiet`). At launch a Live Activity left by a process that's gone ends, never while this process holds a call (a window connected again mid-call). The next start waits for the last End. No CallKit. Talk is hidden and the box's mic is off and dimmed during a call,
+  and dictation already listening stops as it starts; typing stays on. Each message the call sends reads the chat again
+  (`onSent`). Mute (`VoiceSession.mute`, `VoiceRelay.mute`) sends silence of the same length while on, and tells the relay
+  `{"type":"mute","on":…}` once per change, never before the hello: a mute made while connecting goes right after it.
+  The call screen's two buttons beside End: Mute (Unmute while muted) and Audio, whose icon and name are
+  the output in use as the system names it and whose tap opens the system's output list (`CallAudioRoute`, `AVRoutePickerView`),
+  or, on an iPhone with nothing else to play on, switches earpiece and speaker. A call that ends while small closes its bar, and the
+  chat says why above its box, as a call screen's end does. On both, a call's spoken turn is never a card's answer and
+  never counts as the owner writing since a card.
 
 ### On iPhone and iPad
 
@@ -162,10 +196,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   is dropped: the next person never gets the last one's call. A refused call's line shows on that taf's chat only.
 - **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the mascot in its Calling state at the call's
   size (tapping it is the stop), the status right under it and the latest words under that, About voice (consent A's
-  words, to read again) and one End call, which hangs up and goes back to the chat. The call is dark in every theme, and the app
-  going to the background ends it, so no call runs unseen. The same rules as
+  words, to read again) and End call, which hangs up and goes back to where the person was. The call is dark in every theme, and it stays
+  alive in the background, shown by its Live Activity. The same rules as
   Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 30 s to
-  open, a slow network's TLS and the relay's cold start included: the session sets no idle timeout (on URLSession it would end an open call after a quiet stretch), and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
+  open, a slow network's TLS and the relay's cold start included: the session sets no idle timeout (on URLSession it would end an open call after a quiet stretch), and a socket that fails before it opens is dialled once more after 1 s; a failure is logged as `voice_socket_failed status= opened= after_ms=`, numbers only), then the microphone, and a hello that fails to send ends the call; a text that isn't the contract's ends the call, but on iPhone and iPad a well-formed message of a type the build doesn't read yet (one the relay added later) is left alone, never a hang-up (`VoiceRelay.isNewType`); iPhone and iPad's hello lists `reads: [nudge, minutes, low_credit]`, so the relay sends them those three (`VoiceRelay.reads`), and the nudge's Keep going and Don't ask again send `keep_going` and `reminders_off`; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
   cache or cookies. Audio is `AVAudioEngine` in `.videoChat` mode (the loudspeaker's, with the same echo cancelling as
@@ -193,17 +227,24 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 ## A call
 
+On Android, the call's session (`VoiceSession`, `VoiceRelay`, `OkHttpVoiceDialer`, `AndroidVoiceAudio`, `VoiceLoudness`,
+`VoiceStart`) is one shared module, `android/voice`, which the phone and the Wear OS watch both carry, so a call from the
+wrist runs the phone's own code. The watch's call (built, off) is started by the phone and dialled by the watch: see
+docs/watch-wear.md, "Talk from the wrist".
+
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
-   person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
-   which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
+   person's and isn't Coach, and that no call is open, then asks KIFF for the call's own session, which reaches only
+   this taf, with the call's first hold of 10 minutes (`VOICE.firstHoldSeconds`; more comes by extends, step 6): the plan's included voice seconds
    first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). Each of
-   these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
+   these, and `voice_unavailable`, also carries `line`: its sentence in the app's language
    (`Accept-Language`, its base language, else English), for the app to show as it is. `no_plan` carries the same sentence as `words` too, since the runs' `no_plan` has its own `words` and an app that draws `words` would show the runs' line. On `voice_credits` it's the same
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
    from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
-   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
+   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message),
+   `403 car_locked` (a car call, `car: true`, from a phone the app doesn't report unlocked once since it connected to
+   the car, `car_unlocked: true`: one unlock per drive; `car_unlocked` without `car: true` is a 400) and
    `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. The body may carry the phone's
    `time_zone` (an IANA zone) and `locale`: a zone this runtime knows is the call's, else the device's `X-Time-Zone`,
@@ -218,7 +259,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    the call's credential never reaches the app. Only the same sign-in, as KIFF replaces a person's voice session only
    when it's asked on the same parent session: a start on another of the person's devices waits out the ticket, like
    another person's, and KIFF may still refuse it until the first device's voice session lapses (up to 11 minutes).
-   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. A failed start frees only its own
+   A start still being made, and a call the relay has redeemed and keeps checking, hold the account. A redeemed call with no check for two checks' time (30 s) since it opened or last checked has lost its relay (one that gave up on a redeem that answered late, or crashed): the next start ends it as `relay_silent` at the seconds already counted, and settles its hold there. The person ends their own open call from the app with `POST /v1/me/voice/end {call}`, naming the call the start answered, so an End sent late after they started another never closes the new one (`{ended: true}`, or `{ended: false}` with none of theirs open or another call open; another person's call is never ended there; an app that names none, as Android 188, ends the open call they started): the apps call it on End beside the relay's `hangup`, so a call ended after the app was left with its line gone (a Live Activity, a dropped network) doesn't hold the account until its hold ends. The relay's next check then finds it ended. The relay also ends a call whose app has gone without closing its socket (an app left with the call on, a network gone): it pings the app at the call's open and at each check, which an app's WebSocket answers on its own (so a muted app is still heard), and once nothing has come from the app, not even that answer, for 30 s (`APP_QUIET_MS`), it ends the call as `error` (`app_quiet` in its log). Once a check's ping has gone unanswered (a check and a half of quiet), its checks and its end count the call only to when the app was last heard, so such a call is neither held nor charged past it. A start refused because a call is open logs `voice_open_refused` with `by: tafs` (the account's open call) or `by: kiff` (KIFF's own voice session for the person). A failed start frees only its own
    slot.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself. The redeem gives the relay the taf's `name` and the
@@ -227,6 +268,12 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    It says every date and time in the person's zone, never in UTC. Each spoken message to the taf says that zone and
    the time there too, as a typed message says the device's (`X-Time-Zone`, else the account's): kiff/agents' own date
    line is in UTC. Coach's instructions name it Gabi, its answer to the same question; the apps call it Coach.
+
+### The call's own sounds (every app and watch: `VoiceCue`, `VoiceCues`)
+
+The sounds the owner heard on the voice test page, made in code from its numbers, with no sound file: a **listening** tone each time the relay's `state` turns to `listening` (440 Hz rising to 880 Hz over 160 ms, at most 0.12), and the **working** taps while it's `working` (about 1.6 s of eight soft, uneven taps through a 2.4 kHz band-pass at 0.05, looped), stopped at the voice's first frame. They play on their own player beside the voice, never through its loudness and never up the microphone. On the raw microphone (`processed` 3) there are no taps, which it would hear through the whole wait, and the tone counts as voice for the echo's silence.
+
+On Android and Wear OS, `VoiceCues` makes the same samples from the same numbers, the taps from the same seed. `VoiceSession` plays the tone each time the `state` turns to `listening`, starts the taps on `working` and stops them at the voice's first frame or when the state moves on. `AndroidVoiceAudio` plays each on its own static player with the voice's attributes, never through the voice's loudness. Where nothing cancels the echo (no echo canceller, on the loudspeaker: `echoUnguarded`) there are no taps, and the tone counts as voice for `EchoGate`'s silence. `VoiceCuesTest` pins the sounds and when they play.
 
 ## Languages
 
@@ -255,39 +302,127 @@ speech model's languages, and the Speech to text locales):
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of
    quiet and dropped on the quiet after that, or on a stop. At 60 s from the first word they're read back with the
-   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). A
-   hold with no words in it ends there. Dropped words are never sent.
+   question too, never dropped unread; a turn still being said or transcribed is waited for first (15 s at most). Words
+   a read-back has just said, and whose answer is still awaited, aren't read back again at 60 s: the quiet after that
+   read-back decides. A hold with no words in it ends there. Dropped words are never sent.
 5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
-6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. **Mute:** the app sends `{type: mute, on: true}` when the person turns their microphone off and
-   `{type: mute, on: false}` when they turn it on, and sends silence frames while muted, never no frames (so a
-   half-said turn ends as if they'd stopped, and the end line's frame counts still tell a muted call from a dead
-   microphone). Muted, quiet ends the call only after 5 minutes, not 30 s, counted from the mute or from the end of
-   whatever was going on (a run working, the voice speaking, a hold), whichever is later, so someone reading the chat
-   with the call made small keeps it; unmuted, the 30 s start again. A mute sent before the voice opens is kept. A
-   repeated mute doesn't restart its 5 minutes. An app that never sends it ends at 30 s as before. Mute changes none
-   of the call's own limits (its 10 minutes, the day's, the hold's, KIFF's session). The relay logs `mute:on`,
-   `mute:off` and `ended:quiet:muted`. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
-   it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
+6. **A call has no length of its own (row 25):** no 10 minutes and no day's 30. It goes on while the person talks and
+   the account's included minutes and credits pay.
+   - **The hold grows as it runs low.** A check with under 2 minutes of the hold left (`VOICE.extendBelowSeconds`) makes
+     tafs cloud ask KIFF for more of the same hold (`POST /v1/voice/holds/{id}/extend`, the hold's key and an
+     `Idempotency-Key` naming the hold's length it starts from). KIFF adds at most 5 minutes, the included minutes first,
+     then credits, and only as the hold runs low. One that adds less than 5 minutes, or that KIFF refuses for credits, is
+     the last: the check says `more: false`, and the call ends at its hold's end as `credits`. One KIFF doesn't answer is
+     asked again at the next check, and so is one KIFF calls early (`409 voice_extend_early`, its hold still covering more
+     than its margin). KIFF ending the call's session there ends the call.
+   - **What it holds is renewed while it's open, never past what's paid.** Each check renews the call's record, its
+     credential and the account's open call for 11 minutes (`VOICE.recordMs`), never past a minute after what the hold
+     has paid for (its open, its seconds and a check's 15 s: `coveredEnd`); an extend renews them to its new end. A
+     check once the hold's seconds and a check have passed (`paidUntil`) ends the call as `credits`; a check after the
+     record ran out is refused and renews nothing. Each extend renews KIFF's voice session to the same bound.
+   - **One answer at a time.** The relay's own lines (a read-back, a status, an answer read out) are out-of-band
+     responses, and Voice Live answers the person on its own: the relay keeps them from overlapping. A line asked for
+     while an answer is in progress, or while the person is talking and Voice Live's answer to their turn is due, waits
+     (each wait `TIMING.sayWaitMs`, 5 s at most). An answer in progress is one still being heard, not only one still
+     being generated: Voice Live ends a response long before the app has played it, so a line waits for the voice's last
+     word played (`playEnd`, or 1 s past the last audio when no end ever comes), and is said whole after it. The person speaking cancels by its id the line playing, and drops a
+     waiting line about the moment (a nudge, a read-back, "didn't catch it", a status step); any other (the taf's
+     answer, an approval, a result) is kept and said once their turn and its answer are done. A line the engine says
+     over a turn that never ends (its words never came, the cap's read-back) doesn't wait for that turn again. A newer
+     response replaces an older one: the older is cancelled, the app flushes it, and its audio never plays again.
+   - **What the voice answers itself** is a closed list (`VOICE_ANSWERS` in `live.ts`): greetings, thanks, small talk,
+     and how the call works (whether it can hear them, how to end the call, who it is, the date and time). Everything
+     about the person's things (mail, messages, calendar, files, contacts, money, accounts, tasks, plans, what the taf
+     has done or is doing) goes to the taf, however simple, with one holding word. Voice Live's own audio past that
+     word, in the response that called `send_to_taf`, is stopped once more than `HOLD_WORD_MS` (1.2 s) of it has come
+     after the call (`hold:trimmed`), so nothing of the voice's runs into the taf's answer; a holding word said after
+     the call, not before it, still plays. With the relay's `VOICE_ALL_TO_TAF=on`, the voice keeps only greetings
+     and thanks, and everything else goes to the taf (`VOICE_ANSWERS_ALL_TO_TAF`): a setting on the relay, no new code.
+     Each call's ended line counts the turns the voice answered alone (`voice_alone`), those in more than eight words
+     (`voice_alone_long`, an answer rather than a greeting), and whether the switch was on (`all_to_taf`), never a word.
+   - **The voice's own words heard back are dropped** (`echo.ts`). A device whose echo cancelling is off, or a
+     loudspeaker turned up, lets the microphone hear the voice. The relay keeps what the voice said (Voice Live's
+     transcript of its own audio) for 20 s from its last word played, in memory only. Echo is heard while the voice plays,
+     so only a turn that overlapped the voice being heard, or began within 0.5 s of its last word (`ECHO_AFTER_MS`), is
+     checked: the same words said later are the person's, a confirmation that repeats the voice's question included. In
+     such a turn, each sentence that closely matches what the voice said is dropped, logged `echo:dropped` with no text: never sent to the taf, never shown as the person's
+     words, while the rest of the turn is kept as said. "Closely" is at least three words (two characters counting as
+     one in Chinese, Japanese, Thai, Lao and Khmer), 80% of them found in the same order in one answer the voice gave.
+     A word or two repeated on purpose ("tomorrow?") is the person's. At most 120 words of a sentence and of an answer are
+     compared, so one long transcript never stalls a turn. A language
+     written without sentence marks (Thai) has an echo dropped only as a turn of its own.
+   - **The check's answer** carries `left_seconds`, `more` (whether more can be held) and `credits_per_minute`. The relay
+     sets the call's end from it at each check. A tafs cloud that never says `more` ends calls at their first hold, as
+     before.
+   - **A warm nudge on silence.** A minute with nothing heard from the person (`TIMING.nudgeQuietMs`), and nothing held,
+     sending or running, and the voice asks, in its own words and the person's language, whether they'd like to go on.
+     30 s with no answer (`TIMING.nudgeWaitMs`) ends the call as `quiet`. Anything they say keeps it. Asked to stop
+     reminding them, the voice calls its tool `reminders_off`: no nudge comes again in the call, and only
+     3 minutes of complete quiet end it (`TIMING.quietFloorMs`, logged `ended:quiet:floor`); muted, those 3 minutes
+     count from 5 minutes after the mute (`TIMING.mutedQuietMs`), as the nudge's wait does.
+   - **Hanging up by saying so.** When the person says they're done, in any words and any language, the voice says a short goodbye and calls `end_call`; the call ends `TIMING.goodbyeMs` (4 s) later,
+     as the hang-up does (`ended: hangup`, logged `end:goodbye`): a request still in its send window is cancelled at once,
+     and nothing held is sent. It's the voice's judgement of their words, never a word
+     list, and its prompt gives no example phrasings (`d-2026-12-05-no-intent-rules`); words inside a request for the taf
+     never end the call. Nothing held is sent, and a run at work goes on.
+   - **In the car** (`car: true`), the person's speech doesn't cut the voice off by itself (Voice Live's
+     `interrupt_response` is off): road noise, a passenger or the radio would. The voice reads the person: when they want it
+     to stop speaking or move on, it calls `skip` (a car call's tool only), which stops what it was saying
+     (`voice:skip`). The tool texts say only what each tool is for, with no words to match. The app's stop button is the sure path: a tap while the voice speaks stops it at once (`voice:stop_tap`). In the car it also cancels a send still in its window, but a run already at work goes on; a second tap, the voice quiet, stops the run. Off the road a tap quiets the voice too, then cancels the send in its window or stops the run, as before. A car call starts only from a
+     phone the app reports unlocked once since it connected to the car (`car_locked`).
+   - **Credits running out.** With no more to hold and under 2 minutes left (`TIMING.lowCreditMs`), the voice is told
+     once, at a pause, with the minutes and the rate, and tells the person (`low_credit` in the log). At zero the call
+     ends as `credits`.
+   - **Drawn as well as said** (the call-stays-alive design), only to an app that asks: every app installed before these
+    messages ends a call on a type it doesn't know, so the relay sends `nudge`, `low_credit` and `minutes` only when the
+    app's hello lists them in `reads` (`{type: hello, ticket, voice_session, reads: ["nudge", "minutes", "low_credit"]}`;
+    other names are ignored, and a relay from before them ignores the field). An app without it still hears them. The relay tells the app `{type: nudge, on: true}` when the
+     voice asks whether to go on, and `on: false` once it's answered (anything heard, something going on, or the app's
+     `{type: keep_going}`); the app's `{type: reminders_off}` ("Don't ask again this call") is the voice's own tool. The
+     low-credit line comes once as `{type: low_credit, left_seconds, credits_per_minute}`; the app counts it down, and
+     the end still comes as `ended`. The call screen's minutes line follows the plan's included seconds through the call:
+     each check answers `included_seconds_left` (the start's, less the seconds counted, since included minutes are used
+     first), and the relay tells the app `{type: minutes, included_seconds_left}` when the whole minute changes and at 0,
+     where the line turns to the credits line. `contracts/voice-call-socket.json` (`drawn_from_relay`) has their shapes.
+   - **The facts block.** At most once a minute, the relay renews the voice's instructions with the call's length so
+     far and, once no more can be held, the minutes left and the rate: data for the voice, never a rule.
+   **The end:** a hang-up, an unanswered nudge, the credits, a withdrawn consent, a sign-out, or an app gone quiet (30 s with nothing
+   from it, not even a ping's answer: `app_quiet`, above). Android's End call and
+   leaving the call screen also send `POST /v1/me/voice/end` with the call's id (`{call}`, so only that call ends), since the relay's socket may already be gone; a refusal there
+   changes nothing (`VoiceCalls.endOnCloud`, `VoiceCallsTest`). **Mute:** the app sends
+   `{type: mute, on: true}` when the person turns their microphone off and `{type: mute, on: false}` when they turn it
+   on, and sends silence frames while muted, never no frames (so a half-said turn ends as if they'd stopped, and the end
+   line's frame counts still tell a muted call from a dead microphone). Muted, the nudge waits 5 minutes, not a minute,
+   counted from the mute or from the end of whatever was going on (a run working, the voice speaking, a hold), whichever
+   is later, so someone reading the chat with the call made small keeps it; unmuted, the minute starts again. A mute
+   sent before the voice opens is kept. A repeated mute doesn't restart its 5 minutes. Mute changes nothing about the
+   credits' end. The relay logs `mute:on`, `mute:off`, `nudge` and `ended:quiet:muted`. The relay reports the call's seconds every 15 s, and tafs
    cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
    next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
    with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
    never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
    seconds and Voice Live's token counts, and what reached it, counts only: the app's audio frames and their bytes, the
-   frames that came before the voice was open (dropped), and the times Voice Live heard speech start. A call that ended
+   frames that came before the voice was open (dropped), and the times Voice Live heard speech start, and the turns the voice answered alone (`voice_alone`, `voice_alone_long`) with
+   `all_to_taf`, and how often speech began while the voice was heard (`cut_in`): each stopped it (`cut_in_stopped`),
+   except in the car, where speech alone doesn't (`cut_in_car`). An app that silences its microphone while the voice
+   plays (an iPad on the raw microphone) counts none, since a cut-in reaches the relay only once the answer has played. A call that ended
    on quiet then says whether no audio came, or audio came and no speech was heard in it. Voice Live's token counts
    come only from its answers, so a call it answered nothing in reads 0 whether audio came or not.
    While a call is open, the app sends `{type: mic}` every 5 s with its own counts, whole numbers only: its
    microphone's buffers, how many converted and failed, their bytes, the channels and rate it captured at, and its
-   socket's sends and failed sends, whether voice processing is still on (`processed`, 1 or 0), the loudest sample
+   socket's sends and failed sends, whether voice processing is still on (`processed`: 1 on; 2 an iPad's own echo-cancelled input; 3 voice processing given up for the raw microphone, when the session also leaves the voice-call mode for the plain one, so an iPad plays on the media volume; 0 plain), the loudest sample
    (`peak`, 0 to 32768), and its player's: the buffers of the taf's voice it handed to the player (`played`) and those the
    player dropped (`play_dropped`), so a call with no voice heard says whether the relay sent none or the app played none,
    and the voice's level while it spoke, 0 to 32768, as the relay sent it (`voice_rms`, `voice_peak`) and as the app played
    it after its own gain (`loud_rms`, `loud_peak`), so a call found too quiet says whether the voice came quiet or was
-   played quiet. The relay keeps the last one (at most one a second, also before the voice is open)
+   played quiet; and on an iPad, why it didn't take the system's echo-cancelled input (`pad_ec`: 1 the system is too
+   old, 2 not available on that device and route, 3 it threw; 0 it took it; absent off an iPad, or from an app before the key);
+   the input the microphone's tap is on (`in_port`: 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another,
+   4 none) and how many times the audio route changed during the call (`route_changes`), so a car call with no buffers
+   says which input it listened to (absent from an app before the keys). The relay keeps the last one (at most one a second, also before the voice is open)
    and logs it on the call's end as `mic_*`, anything else in it left out, so a call the relay ends, which never gets
    the app's hang-up, still says where the audio stopped. A relay that doesn't know the message ignores it.
 
@@ -302,8 +437,8 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   chat all come from the call's record. Anything else in the post or a turn is refused (`voice_turns_invalid`).
 - **Where:** the person's live chat with the call's taf for the first turns, and the same chat for every later turn of
   the call. tafs cloud keeps the chat's id and a count on the call's record, never a word.
-- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 300 turns a call and 900 an account's day
-  (UTC), each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
+- **The limits:** 10 turns a post, 2,000 characters a turn (the rest cut), 7,200 turns a call and 21,600 an account's
+  day (UTC), one every 2 s of four hours and of twelve: with no call length (row 25) they only bound a stuck relay, each counted before they're written, so a failed write still uses them. Words are masked as a typed message's are.
 - **Nothing happens because of a turn:** no run, no card answered, no held call let go. A turn is never what the
   person typed before a card (`typedBefore`), and KIFF's Card is answered only on the device, under its key
   (`approval.ts`), so spoken words, read now or later, are never a yes.
@@ -332,13 +467,15 @@ call is written in the taf's chat as it's said, the person's and the voice's, ea
   as the voice's line; `X-Tafs-App` sent), then `TAFS_VOICE_TURN_BUILDS` set to those builds, then `TAFS_VOICE_TURNS`.
 - **How long:** they're `spoken_turn` events in kiff/agents, kept as messages are (30 days) and erased with the chat and
   by Delete account. Only counts are logged (`voice_turns_written`, `voice_turns_dropped`).
-- **At 10,000 users:** what bounds the writes is in the code: 300 turns a call (`VOICE.turnsPerCall`) and 900 turns an
-  account's day, UTC, across its calls (`VOICE.turnsPerDay`). A turn is cut at 2,000 UTF-16 units, so at most about
+- **At 10,000 users:** what bounds the writes is in the code: 7,200 turns a call (`VOICE.turnsPerCall`) and 21,600
+  turns an account's day, UTC, across its calls (`VOICE.turnsPerDay`). What bounds them in practice is the credits:
+  past the included minutes a call uses 20 credits a minute. A turn is cut at 2,000 UTF-16 units, so at most about
   6 KB in UTF-8.
   - **Each turn:** one event write in kiff/agents (DynamoDB, at most 7 write units). Each post (1 to 10 turns) adds two
     one-unit swaps in tafs cloud: the day's count and the call's record. So a turn costs at most 9 write units.
-  - **Everyone at the day's cap:** 10,000 × 900 is 9 million turns a day, about 104 a second, and at most 81 million
-    write units. At on-demand list prices that's about US$101 a day, plus at most 54 GB of new turns a day, kept 30 days.
+  - **Everyone at the day's cap:** 10,000 × 21,600 is 216 million turns a day, about 2,500 a second, and at most
+    1.9 billion write units. At on-demand list prices that's about US$2,400 a day, plus at most 1.3 TB of new turns a
+    day, kept 30 days. Only twelve hours of calls a day for every account reach it, which would use 14,400 credits an account a day.
   - **A likelier day:** one 5-minute call each, about 40 turns of about 150 characters. That's 400,000 turns, about
     5 a second, about 1.2 million write units, about US$1.50 a day, and about 60 MB a day (1.8 GB kept).
 - **kiff/agents' half:** the route that appends them with no run, and a later run reading them as spoken, never as
@@ -362,8 +499,8 @@ capture: the switch changes the output's format, and a player joined before it p
 waits at most 15 s for tafs cloud, so Talk, off while it waits, comes back even when the start went over a line that dropped.
 
 While a call is open, the iPhone and iPad send the relay their microphone's and socket's counts every 5 s, as a message of
-its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak"}`
-(`processed` 1 or 0, whether voice processing is still on; `peak` the loudest sample, 0 to 32768; `played` and
+its own: `{"type":"mic","buffers","converted","failed","bytes","channels","rate","sent","send_failed","processed","peak","played","play_dropped","voice_rms","voice_peak","loud_rms","loud_peak","in_port","route_changes"}`
+(`processed` 1 while voice processing is on, 0 once it fell back for a tap that heard nothing, 2 on an iPad using the system's echo-cancelled input instead; on an iPad, `pad_ec` says why that input wasn't taken: 0 it was, 1 an iPadOS before 18.2, 2 not available on that iPad and route, 3 the session refused it, and no key off an iPad; `in_port` the input the tap is on, 0 the device's own, 1 a Bluetooth hands-free, 2 a car, 3 another, 4 none, and `route_changes` how many times the audio route changed during the call; on that raw path, with no echo cancelling, the app sends silence of the same length while the voice it queued is still playing and for 0.3 s after, so the relay never takes the taf's own answer as a turn, and the iPad's voice goes back to −16 dBFS; `peak` the loudest sample, 0 to 32768; `played` and
 `play_dropped` the taf's frames the speaker took and couldn't take, so the relay's end says whether the taf was heard;
 `voice_*` and `loud_*` the voice's level as it came and as played, 0 to 32768, which the relay logs on the call's
 end), whole numbers

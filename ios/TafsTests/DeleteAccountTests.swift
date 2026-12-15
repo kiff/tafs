@@ -38,6 +38,25 @@ final class DeleteAccountTests: XCTestCase {
         }
     }
 
+    /// While it deletes, the sheet can't be swiped away, and a sign-in that changes between steps stops the rest (as Android's
+    /// and Windows' `current()` after every step): the person always sees where it stopped, and nothing of another
+    /// account is erased.
+    func testTheSheetStaysWhileDeletingAndAChangedSignInStopsTheRest() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let sheet = try String(contentsOf: views.appendingPathComponent("Tafs/Views/DeleteAccountView.swift"), encoding: .utf8)
+        XCTAssertTrue(sheet.contains(".interactiveDismissDisabled(deleting)"))
+        let model = try String(contentsOf: views.appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(model.range(of: "func deleteAccount() async -> Bool {"))
+        let end = try XCTUnwrap(model.range(of: "forgetSession()", range: start.upperBound..<model.endIndex))
+        let body = String(model[start.upperBound..<end.lowerBound])
+        XCTAssertEqual(body.components(separatedBy: "guard gen == accountGeneration else { return false }").count - 1, 3,
+                       "after Face ID, after tafs cloud, after planque")
+        let afterCloud = try XCTUnwrap(body.range(of: "notErased(why:"))
+        let planque = try XCTUnwrap(body.range(of: "planque.eraseAccount()"))
+        let check = try XCTUnwrap(body.range(of: "guard gen == accountGeneration", range: afterCloud.upperBound..<body.endIndex))
+        XCTAssertLessThan(check.lowerBound, planque.lowerBound, "checked before planque erases anything")
+    }
+
     func testKIFFIsSignedForADeletion() {
         XCTAssertTrue(KIFFClient.signsSetup("/v1/me/delete"))
     }

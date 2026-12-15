@@ -1,0 +1,3 @@
+Novedades:
+• Mientras tu teléfono muestra el ejemplo, el reloj muestra los mismos tafs de ejemplo, marcados como «Ejemplo». Una acción te pide iniciar sesión en el teléfono, y no se envía nada.
+• Sin teléfono cerca, la primera pantalla dice «tafs en este reloj necesita tafs en tu teléfono.» Sin tafs en el teléfono, «Abrir en el teléfono» abre su página de Play.

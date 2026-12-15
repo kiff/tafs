@@ -50,6 +50,12 @@ struct TafsApp: App {
                     model.screenLocked()
                 }
                 .task {
+                    #if canImport(CarPlay) && !targetEnvironment(macCatalyst)
+                    // The car's scene reads the same model (docs/ios-app.md › CarPlay).
+                    CarScene.model = model
+                    #endif
+                    // A call's Live Activity left by a process that's gone ends, and so does its call on tafs cloud.
+                    await model.voice.endLeftovers()
                     // tafs cloud's "allow AI use first", from whatever route the person tried.
                     model.watchAIConsent()
                     if Screenshots.enabled {
@@ -263,6 +269,8 @@ struct RootView: View {
         }
         .onOpenURL { url in
             if url.host == "needs-you" { tab = .needsYou }
+            // The call's Live Activity or Island, tapped: the call screen, over wherever the person was.
+            if url.host == "call" { model.voice.makeSmall(false) }
         }
         // Alerts, offered once right after signing in, before any taf needs the owner (the 755 retest).
         .task(id: model.listLoaded) {

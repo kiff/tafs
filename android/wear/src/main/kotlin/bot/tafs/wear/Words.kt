@@ -85,6 +85,24 @@ object Words {
       val halted: String get() = Res.s(R.string.taf_state_halted)
     }
   }
+  object Voice {
+    object Bubble {
+      fun label(taf: String): String = Res.s(R.string.voice_bubble_label, taf)
+      val talk: String get() = Res.s(R.string.voice_bubble_talk)
+    }
+    object Call {
+      val connecting: String get() = Res.s(R.string.voice_call_connecting)
+      val endCall: String get() = Res.s(R.string.voice_call_end_call)
+      val ended: String get() = Res.s(R.string.voice_call_ended)
+      val endedCredits: String get() = Res.s(R.string.voice_call_ended_credits)
+      val endedLimit: String get() = Res.s(R.string.voice_call_ended_limit)
+      val listening: String get() = Res.s(R.string.voice_call_listening)
+      val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
+      val speaking: String get() = Res.s(R.string.voice_call_speaking)
+      val thinking: String get() = Res.s(R.string.voice_call_thinking)
+    }
+    val minutesOut: String get() = Res.s(R.string.voice_minutes_out)
+  }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)
     val allYourTafs: String get() = Res.s(R.string.watch_all_your_tafs)
@@ -98,6 +116,7 @@ object Words {
     val askTextOnly: String get() = Res.s(R.string.watch_ask_text_only)
     val askingPhone: String get() = Res.s(R.string.watch_asking_phone)
     val calendarToday: String get() = Res.s(R.string.watch_calendar_today)
+    val callTile: String get() = Res.s(R.string.watch_call_tile)
     val checkPhone: String get() = Res.s(R.string.watch_check_phone)
     val checkPhoneSub: String get() = Res.s(R.string.watch_check_phone_sub)
     val checkPhoneTitle: String get() = Res.s(R.string.watch_check_phone_title)
@@ -129,6 +148,7 @@ object Words {
     val micNeeded: String get() = Res.s(R.string.watch_mic_needed)
     val moreOnPhone: String get() = Res.s(R.string.watch_more_on_phone)
     val needsLock: String get() = Res.s(R.string.watch_needs_lock)
+    val needsPhoneTafs: String get() = Res.s(R.string.watch_needs_phone_tafs)
     fun needsYouCount(count: Int): String = Res.p(R.plurals.watch_needs_you_count, count, Res.number(count))
     val noOfflineSpeech: String get() = Res.s(R.string.watch_no_offline_speech)
     val notSure: String get() = Res.s(R.string.watch_not_sure)
@@ -145,8 +165,12 @@ object Words {
     val phoneLinkFailed: String get() = Res.s(R.string.watch_phone_link_failed)
     val phoneNoAnswer: String get() = Res.s(R.string.watch_phone_no_answer)
     val phoneNoApp: String get() = Res.s(R.string.watch_phone_no_app)
+    fun phoneNotNearCall(taf: String): String = Res.s(R.string.watch_phone_not_near_call, taf)
     val phoneNotReachable: String get() = Res.s(R.string.watch_phone_not_reachable)
     val phoneUpdateApp: String get() = Res.s(R.string.watch_phone_update_app)
+    val pinHint: String get() = Res.s(R.string.watch_pin_hint)
+    val pinToCall: String get() = Res.s(R.string.watch_pin_to_call)
+    val pinned: String get() = Res.s(R.string.watch_pinned)
     val play: String get() = Res.s(R.string.watch_play)
     object Qr {
       val needsMeToday: String get() = Res.s(R.string.watch_qr_needs_me_today)
@@ -170,6 +194,7 @@ object Words {
     val resumeOnPhone: String get() = Res.s(R.string.watch_resume_on_phone)
     val retry: String get() = Res.s(R.string.watch_retry)
     val review: String get() = Res.s(R.string.watch_review)
+    val sampleTag: String get() = Res.s(R.string.watch_sample_tag)
     fun secondsLeft(seconds: String): String = Res.s(R.string.watch_seconds_left, seconds)
     val sending: String get() = Res.s(R.string.watch_sending)
     val sent: String get() = Res.s(R.string.watch_sent)
@@ -185,12 +210,18 @@ object Words {
     val signedOutHere: String get() = Res.s(R.string.watch_signed_out_here)
     fun stoppedAtLimit(limit: String): String = Res.s(R.string.watch_stopped_at_limit, limit)
     val swipeSettings: String get() = Res.s(R.string.watch_swipe_settings)
+    val talkLine: String get() = Res.s(R.string.watch_talk_line)
+    val talkNeedsLock: String get() = Res.s(R.string.watch_talk_needs_lock)
+    val talkedLately: String get() = Res.s(R.string.watch_talked_lately)
     val tapStart: String get() = Res.s(R.string.watch_tap_start)
     fun timing(listen: String, receipt: String, result: String): String = Res.s(R.string.watch_timing, listen, receipt, result)
     val transcribing: String get() = Res.s(R.string.watch_transcribing)
     val trust: String get() = Res.s(R.string.watch_trust)
     val type: String get() = Res.s(R.string.watch_type)
     val typeHint: String get() = Res.s(R.string.watch_type_hint)
+    val unlockToCall: String get() = Res.s(R.string.watch_unlock_to_call)
+    val unpin: String get() = Res.s(R.string.watch_unpin)
+    val unpinHint: String get() = Res.s(R.string.watch_unpin_hint)
     val updatePhone: String get() = Res.s(R.string.watch_update_phone)
     val viewOnPhone: String get() = Res.s(R.string.watch_view_on_phone)
     val viewOnlyPhone: String get() = Res.s(R.string.watch_view_only_phone)

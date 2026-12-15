@@ -12,6 +12,6 @@
   },
   "halt_all.halting_all": "Blocage de vos tafs : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait.",
   "halt_all.running": "tafs n'a pas pu bloquer vos tafs. Ouvrez tafs pour les bloquer.",
-  "halt_all.signed_out": "Vous êtes déconnecté de tafs. Connectez-vous pour bloquer vos tafs.",
+  "halt_all.signed_out": "Votre session tafs est fermée. Connectez-vous pour bloquer vos tafs.",
   "halt_all.title": "Bloquer tous les tafs"
 }

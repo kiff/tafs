@@ -766,7 +766,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", { ...place, grant: ga, action: "send_mail_driv" }] })).isError).toBeFalsy();
   });
 
-  // desktop-pc's case at 8ce7a79: a place the taf already has, set from the app's dial on a numbered tool, isn't judged
+  // A desktop app's case at 8ce7a79: a place the taf already has, set from the app's dial on a numbered tool, isn't judged
   // again when Coach sends the whole list back to change another place, as a check sent back isn't.
   it("taf_dial keeps judging only the places it changes: one the taf already has passes, a new one on a shared name doesn't", async () => {
     const w = world();
@@ -969,6 +969,15 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       ? new Response(JSON.stringify({ use: true, oversee: false, manage: true })) : me(url, init)) as unknown as typeof fetch;
     expect(await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_ana" })).toMatchObject({ isError: true, text: expect.stringContaining("KIFF gave no grant for this call") });
     expect(grants).toHaveLength(2);
+  });
+
+  // A trial is of the version asked for: the owner tries what's not live yet before installing it, so a trial of the
+  // live one would show them the wrong taf, and nothing in the answer says which version ran.
+  it("version_try tries the version it names, never the live one", async () => {
+    const w = world();
+    const t = await w.tool("version_try", { taf: RAE, n: 2, input: "A customer was charged twice." });
+    expect(t.isError).toBe(false);
+    expect(w.agents.calls.filter((c) => c.startsWith("startTrial "))).toEqual([`startTrial ${RAE} 2`]);
   });
 
   it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {

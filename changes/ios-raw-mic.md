@@ -1,0 +1,1 @@
+- Talk on an iPad whose voice processing hears nothing: the raw microphone no longer sends the taf's own voice back while it speaks, so an answer is never taken as a new question, and the voice is back at a phone's level on that path.

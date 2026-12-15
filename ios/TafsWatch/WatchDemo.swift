@@ -166,6 +166,9 @@ final class DemoPhone: PhoneAsking {
         case .lineFull:
             // A cut line of the demo's taf chat, whole.
             return WatchReply(.ok, coach: WatchCoachAnswer.whole(Self.longAnswer, approveOnPhone: false))
+        case .voiceStart:
+            // The demo places no call: there's no relay behind it.
+            return WatchReply(.notYet)
         }
     }
 

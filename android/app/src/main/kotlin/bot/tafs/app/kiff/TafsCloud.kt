@@ -204,6 +204,18 @@ class TafsCloud(
     )))),
   )
 
+  /**
+   * Ends the person's own open call (`POST /v1/me/voice/end`), whatever the relay heard: a call whose socket went with the app
+   * (left with the call on, the network dropped) is ended here, so the next Talk isn't refused `voice_open`. Another's call is
+   * never ended. Answers whether one was.
+   */
+  suspend fun endVoice(call: String? = null): Boolean = KiffClient.json.parseToJsonElement(String(
+    // Named by its id (`{call}`), tafs cloud ends only that call, never a newer one the person started elsewhere.
+    if (call.isNullOrBlank()) send("POST", "/v1/me/voice/end")
+    else sendJson("POST", "/v1/me/voice/end", kotlinx.serialization.json.JsonObject(mapOf("call" to kotlinx.serialization.json.JsonPrimitive(call)))),
+  ))
+    .let { (it as? kotlinx.serialization.json.JsonObject)?.get("ended")?.let { e -> (e as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" } ?: false }
+
   /** Withdraws consent A. tafs cloud ends an open call at once. */
   suspend fun withdrawVoiceConsent(): VoiceConsentRead = KiffClient.json.decodeFromString(String(send("DELETE", "/v1/me/voice/consent")))
 
@@ -547,10 +559,14 @@ class TafsCloud(
   /**
    * The owner just answered one of the taf's held calls in KIFF (kiff/tafs#206): the run that paused on it goes
    * on now, not when KIFF's alert reaches it. tafs cloud asks KIFF for the answer itself, so this only asks
-   * sooner. Returns the run's status, or "waiting" while KIFF still holds one of its calls.
+   * sooner. Returns the run's status, or "waiting" while KIFF still holds one of its calls, and the chat that asked
+   * (`chat: {taf, session}`), when tafs cloud names this person's own; anything else there is none.
    */
-  suspend fun continueHeld(id: String, exception: String): String =
-    KiffClient.json.decodeFromString<Steered>(String(send("POST", "/v1/tafs/${escaped(id)}/holds/${escaped(exception)}/continue"))).status
+  suspend fun continueHeld(id: String, exception: String): HeldContinued {
+    val body = String(send("POST", "/v1/tafs/${escaped(id)}/holds/${escaped(exception)}/continue"))
+    val o = runCatching { KiffClient.json.parseToJsonElement(body) }.getOrNull() as? JsonObject
+    return HeldContinued(AskingChat.text(o?.get("status")), AskingChat.of(o?.get("chat")))
+  }
 
   /** The balance now, in tafs cloud's words; null from a tafs cloud from before the balance (404). */
   suspend fun balance(): Balance? = orNone { get<Balance>("/v1/usage/balance") }
@@ -1173,6 +1189,9 @@ class TafsCloud(
   suspend fun approveDoorDraft(id: String, draft: DoorDraft, signature: String): AddedApiDoor =
     KiffClient.json.decodeFromString(AddedApiDoor.serializer(), String(send("POST", doorsPath(id), draft.body, mapOf("KIFF-Device-Signature" to signature))))
   fun doorKeysPath(id: String, door: String) = doorPath(id, door) + "/keys"
+
+  /** KIFF's whole-account export, as this device signs it for the tap on Download my data: `GET`, no body. */
+  val kiffExportPath = "/v1/me/export"
   fun doorKeyPath(id: String, door: String, key: String) = doorKeysPath(id, door) + "/" + escaped(key)
 
   /**
@@ -1332,6 +1351,15 @@ class TafsCloud(
     return InstalledTrial(r.ended, r.checkNotMoved)
   }
 
+  /**
+   * Answers a computer's ask on one of tafs cloud's routes ([path], from [Asks.act]: a version's switch, go-back or live, or a
+   * trial's install): the stored request sent by this phone, its [body] byte for byte as KIFF stored it, signed with the
+   * approval key over that exact body ([sign], behind the fingerprint), and naming the [ask] (`Kiff-Ask`), which tafs cloud
+   * passes to KIFF when it checks the signature.
+   */
+  suspend fun answerAsk(path: String, body: ByteArray, ask: String, tenant: String, sign: suspend (() -> ByteArray) -> String): ByteArray =
+    send("POST", path, body, signedRequest(tenant, "POST", path, body, sign) + (Asks.HEADER to ask))
+
   /** `KIFF-Device-Signature` over [method] [path] and its exact [body]: [sign] builds the message only once the person confirmed. */
   private suspend fun signedRequest(tenant: String, method: String, path: String, body: ByteArray, sign: suspend (() -> ByteArray) -> String): Map<String, String> {
     var signedAt = ""
@@ -1402,11 +1430,16 @@ class TafsCloud(
 
   /**
    * `POST /v1/me/data-export`, the person's tap: with planque's read proofs ([mine], and [account] for an admin), which tafs
-   * cloud passes to planque once each and never keeps. One already preparing is answered as it is. Null when it's not offered.
+   * cloud passes to planque once each and never keeps, and for an admin [kiff], this device's signature over KIFF's
+   * `GET /v1/me/export`, which tafs cloud passes to KIFF as it came (KIFF checks it and uses it once). One already preparing is
+   * answered as it is. Null when it's not offered.
    */
-  suspend fun startDataExport(mine: String?, account: String?): DataExportStatus? {
+  suspend fun startDataExport(mine: String?, account: String?, kiff: String? = null): DataExportStatus? {
     val signatures = buildMap { mine?.let { put("mine", JsonPrimitive(it)) }; account?.let { put("account", JsonPrimitive(it)) } }
-    val body = JsonObject(if (signatures.isEmpty()) emptyMap() else mapOf("planque_signatures" to JsonObject(signatures)))
+    val body = JsonObject(buildMap {
+      if (signatures.isNotEmpty()) put("planque_signatures", JsonObject(signatures))
+      kiff?.let { put("kiff_signature", JsonPrimitive(it)) }
+    })
     return try {
       DataExportStatus.read(sendJson("POST", "/v1/me/data-export", body))
     } catch (e: CloudError) {

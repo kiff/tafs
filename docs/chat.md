@@ -376,7 +376,20 @@ again, it stays in the list. A connection call the connection server refused for
 wrote it (its order, "read the catalog before…", or its shape, "reusing … takes agent, agent_name and
 tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
-`not_made`).
+`not_made`). So does a call on a grant (its status, tools, catalog or a read) refused after an answer in
+the same run showed that grant `signed_in`, `listed` or `connected`, unless its refusal is one whose line is true after a
+sign-in (the app doesn't allow it, tafs doesn't do the step, a draft, Coach's reads not set up): "Coach couldn't connect"
+and "sign in again" never stand under a sign-in that worked, and Coach, which reads the reason, tries again or says what
+happened (`Steps.connectedBefore`). It's by the grant, never the app's name, and only by a grant's own entry in the answer
+(`Steps.markConnected`): an answer listing an expired grant beside a signed-in one marks only the signed-in one. So a second
+grant of the same app that never signed in still shows its refusal, and a request, a reuse of a signed-in grant included,
+asks for a connection of its own.
+A refused lookup ends `not_made` the same way: a connection server call that isn't a request, a grant's status, its
+catalog, its tools or a read (a search, a guide, a describe of a key API's operations, the list of grants, events,
+or taking back tools the owner declined). None of them signs in or connects an app, so its refusal is Coach's to handle, never "Coach couldn't
+connect" or "sign in again" (`Steps.isLookup`). A paired Chrome that's off still shows its own line.
+A refused read of a taf's Cards (`kiff_card`) ends `not_made` too: it's Coach's read, it makes and sends nothing,
+and KIFF's reason (an agent named by a word, not an id; a Card it couldn't read just then) is kept for Coach.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
@@ -455,6 +468,10 @@ that does the same:
 7. **Letting it go.** "Jump to the latest" lets the pin go and goes to the end. It shows while
    the end is off screen and the thread doesn't follow, with a dot when something new came.
    Seeing the end under a pinned message doesn't make the thread follow.
+   It sits just above the message box, centred, beside Talk rather than above it: Talk floats at the
+   end, so the two never meet (iPhone and iPad: 10 pt over the box; Android: 8 dp,
+   `theWayBackDownSitsJustAboveTheBoxBesideTalk`). Needs you's pill, as wide as its words, stays above
+   Talk and above the arrow.
 8. **Coming back from another app changes nothing.** Taking the room away left a shorter
    thread scrolled past its end, blank (the 845 test).
 
@@ -608,6 +625,9 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
 - Answering it is the same as anywhere ([approvals.md](approvals.md)). The answer and
   what became of the call ("Approved once by you · 22:41 · Refund €150.00") stay where
   the card was.
+- Answered in the chat, the thread follows again, as after a send: what the taf writes once
+  the run goes on lands at the end and is shown, never left below the fold under a still
+  screen (Android, `answeringAHeldCallInTheChatFollowsToTheTafsNextWords`).
 - The run paused on the call goes on once it's answered. The app asks tafs cloud to
   continue it at once (`POST /v1/tafs/{id}/holds/{exception}/continue`), and shows the
   taf working again. When tafs cloud answers **404 `run_ended`** (no run waits on that call: the run had
@@ -833,8 +853,11 @@ card (`text`, up to 4 `options`). It's words, never an approval: anything that w
 KIFF hold with the phone's signature. A taf gets it only while `TAFS_ASK_OWNER=on`, once the apps draw it with its
 reply (`show_types`, `tafdef.ts`).
 
-- **It waits a day.** The run pauses on it (the same run, in the same chat), for 24 hours at most. With no answer by
-  then, kiff/agents stops the run and says it stopped waiting; a reply after that starts a new turn, never the old run.
+- **It waits until the job's next run, or a day.** The run pauses on it (the same run, in the same chat). In a run a
+  schedule started, it waits until that schedule's next run (kiff/agents reads the schedule as it is then); in any other
+  run, or when the schedule is off or gone, 24 hours. The card's `until` is that time, never a fixed figure. With no
+  answer by then, kiff/agents stops the run and says it stopped waiting ("before the job's next run" or "within 24
+  hours"); a reply after that starts a new turn, never the old run.
 - **A reply typed in its chat goes to it.** The person's message into the chat the question waits in, with no files, is
   their answer, in their words, and the run goes on where it stopped (kiff/agents' `wroteInstead`), with its request,
   its work and its counts. A spoken reply goes the same way: it's words, so it's not refused as `needs_your_phone`.
@@ -937,7 +960,19 @@ Shippo with its key instead, or to use another app."). A read Coach makes as its
 connection failing: planque issues that Card when the owner approves, and a slow sign-in can leave it unissued while the
 connection works. Its lines say so and never ask for a sign-in: "Coach's reads of Stripe couldn't be set up", "Stripe
 is connected: only the reads Coach makes while it sets up weren't allowed.", "Next: ask Coach to go on without reading
-Stripe first." (`step_reads_*`). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
+Stripe first." (`step_reads_*`). When planque asks for those reads again on the connection (its grant's `setup_reads_ask`), the
+connection's approval signs that re-ask's digest alone, and planque's approve of it takes the approval key behind the
+fingerprint: KIFF refuses any other signature, a tap in a window included, and only then issues Setup's read Card again.
+tafs cloud says it was approved only on KIFF's own record of that Card, read with the owner's session (a revision of
+`setup-reads-<grant>` made at or after the ask, holding exactly the re-ask's reads), and once planque no longer waits on
+a re-ask. The phone's report is device-signed and only says what happened; nothing in it counts as that record. KIFF's
+record unread says "This taf's Cards couldn't be read just now. Try again in a moment." (`cards_unread`), and the ask
+waits for the phone's next report.
+Not approved, the person reads what stays true: while planque still waits on that same re-ask, "Stripe is connected: the
+reads Coach makes while it sets up weren't approved again: <why>. Nothing was approved. The request is kept: approve again
+when you're ready." (`reask_not_approved`, never "Not connected"); a newer re-ask, the out-of-date line, to read it again;
+a connection no longer connected, or a re-ask that ended with no Card issued for it (planque drops one after a day),
+"Coach's reads of Stripe couldn't be set up. Next: ask Coach to go on without reading Stripe first." (`approval.ts`, the report). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
 a later read that went through (the catalog, say) doesn't hide it; a later request for the same server, description, catalog entry or reused grant (or the same app by a known name), or tools set on the same grant (even while they wait for the owner's approval),
 that went through does, and so does any later connection call whose answer shows it `signed_in`, `listed` or
 `connected`, so "couldn't connect" never stands under "signed in" (`Steps.connectedBy`); one showing it failed
@@ -1141,3 +1176,23 @@ message and a line where a day starts, with none of its code). Coach's chat is t
 - **The Chrome side panel** (0.2.24, `chrome/src/chatrow.js`, [chrome.md](chrome.md)): the same time under each message and
   header per day, through `Intl` in the panel's language and the computer's zone, with the language's own 12- or 24-hour
   clock, since a browser doesn't say the computer's.
+
+## What I'm handling
+
+The taf's open work, beside its chat, so the person reads what it's on without opening Activity. It's one block of the
+chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no other block reads it. With
+`TAFS_CHAT_HANDLING_TENANTS` set (tenant ids, `;` between them), only those accounts get it, as a test account does
+before everyone; on with no list, every account; off, none, whatever the list says.
+
+- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since}]`.
+  - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.
+  - `state` is `waiting_on_you`, `working` or `waiting_on_them`. `line` is tafs cloud's own words for that state, in the
+    person's language ("Needs you", "Working on it", "Waiting for them"). It never holds a writer's name, subject or
+    words, or a taf's reason.
+  - `since` is when the item last moved.
+- **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
+  scheduled runs paused on the person. A paused run a case stands for is listed once, as that case.
+- **Order:** what needs the person first, then the rest, each newest first. At most 20 items; `more` counts the rest.
+- **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
+- **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
+  out; anything else that fails gives an empty list, never a failed chat.

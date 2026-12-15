@@ -1,10 +1,31 @@
 {
   "commerce.approve_on_your_phone": "Goedkeuren op je telefoon",
+  "commerce.ask_about_it": "Vraag ernaar",
   "commerce.compare.delivery": "Levering",
   "commerce.compare.price": "Prijs",
   "commerce.compare.returns": "Retourneren",
   "commerce.compare.shop": "Winkel",
+  "commerce.delivery.days_range": {
+    "one": "{min}–{count} dag",
+    "other": "{min}–{count} dagen"
+  },
+  "commerce.delivery.free": "Gratis levering",
+  "commerce.delivery.from_days": {
+    "one": "{count} dag of meer",
+    "other": "{count} dagen of meer"
+  },
+  "commerce.delivery.in_days": {
+    "one": "{count} dag",
+    "other": "{count} dagen"
+  },
+  "commerce.delivery.rate": "Levering: {price}",
+  "commerce.delivery.same_day": "Dezelfde dag",
+  "commerce.delivery.within_days": {
+    "one": "Max. {count} dag",
+    "other": "Max. {count} dagen"
+  },
   "commerce.found": "{count} gevonden",
+  "commerce.lowest_found": "Laagste gevonden",
   "commerce.no_answer": "Niet op tijd geantwoord",
   "commerce.not_stated": "Niet vermeld door de winkel",
   "commerce.pay_in_chrome.body": "De kassa is geopend en ingevuld in je Chrome. Daar zie je de voorwaarden van de winkel en betaal je met je eigen kaart. Het taf gaat verder zodra je hebt betaald.",
@@ -16,9 +37,24 @@
   "commerce.picked_how": "Gekozen uit de winkels die antwoordden, voor je vraag: prijs met verzending, levertijd, retourneren en wat je vroeg. Geen winkel betaalt om gekozen te worden.",
   "commerce.price_from": "vanaf {price}",
   "commerce.price_was": "Eerst {price}, volgens de winkel",
+  "commerce.prices_as_of": "Prijzen van",
+  "commerce.products": "Producten",
   "commerce.rank": "nr. {rank}",
+  "commerce.returns.days": {
+    "one": "Retourneren: {count} dag",
+    "other": "Retourneren: {count} dagen"
+  },
+  "commerce.returns.free_days": {
+    "one": "Gratis retourneren: {count} dag",
+    "other": "Gratis retourneren: {count} dagen"
+  },
+  "commerce.returns.free_unlimited": "Gratis retourneren: altijd",
+  "commerce.returns.not_permitted": "Geen retouren",
+  "commerce.returns.unlimited": "Retourneren: altijd",
+  "commerce.search_again": "Opnieuw zoeken",
   "commerce.seller_unstated": "De winkel heeft niet vermeld wie dit verkoopt",
   "commerce.shop_late": "{shop} antwoordde niet op tijd en staat dus niet in deze lijst.",
+  "commerce.shops_picked_from": "Vergeleken winkels",
   "commerce.show_more": "Nog {count} tonen",
   "commerce.still_checking": "Controleert {shops} nog…",
   "commerce.unit.item": "stuk",

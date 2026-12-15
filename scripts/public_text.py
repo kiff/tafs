@@ -18,12 +18,13 @@ import re
 import subprocess
 import sys
 
+# The one list every public repo shares (sorted; sha256sum of it, one a line, starts 9d1998ed546a9365).
 NAMES = set("""
-3c32e58c6fc3cf62 20cca48ece26c362 f5068c4b858ead38 fe9c6bd7a66301f4 50077b782480811e be896ac583d76627
-afb42e3f1a4bce7e d419916f176e52d3 bd184cdc7aea9ef8 ab63a9b276c86bec 2ad06b22b301f873 3c00d0a9d4c2eb08
-018a7f9527b114ab 94c6cdf43ac3f929 4a25962615e31ac6 53dd1be914bd441c f66e74c6b8883a1f 3726111e555e250c
-d184eb5cf606a3eb d1cac6ef5a9ddbd1 a74b534355e685fc ea0edce134693c74 cb722454717333e5 6ce2da740ecd217f
-21f4f8f2bc86bc89 f7e70b38b6f58885 fd4341df4c430ac6
+018a7f9527b114ab 0344d07edb285217 20cca48ece26c362 21f4f8f2bc86bc89 2ad06b22b301f873 3726111e555e250c
+3c00d0a9d4c2eb08 3c32e58c6fc3cf62 4a25962615e31ac6 50077b782480811e 53dd1be914bd441c 6ce2da740ecd217f
+94c6cdf43ac3f929 a74b534355e685fc ab63a9b276c86bec afb42e3f1a4bce7e b19bcb7210dc28b5 bd184cdc7aea9ef8
+be896ac583d76627 cb722454717333e5 d184eb5cf606a3eb d1cac6ef5a9ddbd1 d419916f176e52d3 ea0edce134693c74
+f5068c4b858ead38 f66e74c6b8883a1f f7e70b38b6f58885 fd4341df4c430ac6 fe9c6bd7a66301f4
 """.split())
 MONTH = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 SAID = re.compile(
@@ -53,15 +54,26 @@ TEXT_NAMES = {"6661e32e60209123"}
 TEXT_SAID = re.compile(r"\bwork#[0-9]+")
 
 
+# The most parts a name may have: every name on the list has two or fewer; this leaves room to spare.
+RUN_PARTS = 8
+
+
 def named(line, in_text=False):
     """What in a line names a thread, a lane, its manager or a dated rule; None when nothing does."""
     said = SAID.search(line) or (in_text and TEXT_SAID.search(line))
     if said:
         return said.group()
+    # Any run of a word's parts joined by "-", as `path_named` reads a path's: a name inside a longer hyphenated word
+    # ("<name>-like", "pre-<name>") is still that name, as the merge's own check reads it. A run is at most RUN_PARTS
+    # parts, so a word of many parts, which anyone can write in a review, costs a few hashes a part, never its square.
     for w in WORD.finditer(line.lower()):
-        h = hashlib.sha256(w.group().encode()).hexdigest()[:16]
-        if h in NAMES or (in_text and h in TEXT_NAMES):
-            return w.group()
+        parts = w.group().split("-")
+        for i in range(len(parts)):
+            for j in range(i + 1, min(len(parts), i + RUN_PARTS) + 1):
+                run = "-".join(parts[i:j])
+                h = hashlib.sha256(run.encode()).hexdigest()[:16]
+                if h in NAMES or (in_text and h in TEXT_NAMES):
+                    return run
     return None
 
 

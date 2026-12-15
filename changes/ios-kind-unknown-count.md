@@ -1,0 +1,1 @@
+- iPhone and iPad: every tool KIFF doesn't know is marked "not known" and counted, as KIFF says; "It only reads" is offered only where its app marks it read-only.

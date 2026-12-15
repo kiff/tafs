@@ -44,6 +44,13 @@ KINDS = {
     "featureGraphic": "feature-graphic",
 }
 
+# Kinds the listing sends none of: an apply deletes Play's images of the kind in every listing language and puts none
+# up, and a plan says how many would go. The folder stays here, unchecked and unsent, until the kind comes back. None now:
+# Play won't save a listing that has the Wear OS form factor and no Wear OS screenshots ("Cannot opt-in to Android Wear
+# without screenshots", a 403 at the commit, 14 Dec), so while a Wear build is live its screenshots stay
+# (docs/android-app.md, "The listing's images and text").
+CLEARED = set()
+
 # A listing's text: Play's field, its file here, and Play's limit in characters.
 TEXT = "listing"
 TEXT_FOLDER = "listing"
@@ -153,6 +160,9 @@ def local(root: str = HERE):
     sets = [(locale, TEXT, [fields[f] for f in TEXT_FIELDS if f in fields]) for locale, fields in sorted(found.items())]
     listed = set(LOCALES) | set(found)
     for kind, folder in KINDS.items():
+        if kind in CLEARED:
+            sets += [(locale, kind, []) for locale in sorted(listed)]
+            continue
         base = os.path.join(root, folder)
         if not os.path.isdir(base):
             continue
@@ -244,6 +254,9 @@ def plan(root: str = HERE) -> None:
                     print(f"{locale} {field}: Play has {len(old)} characters, here {len(text)}: {'the same' if old == text else 'would change'}")
                 continue
             now = on_play(edit, locale, kind, tok)
+            if not paths:
+                print(f"{locale} {kind}: Play has {len(now)}, here none: {'none, as here' if not now else 'would be removed'}")
+                continue
             same = now == [sha256(p) for p in paths]
             print(f"{locale} {kind}: Play has {len(now)}, here {len(paths)}: {'the same, in order' if same else 'would be replaced'}")
     finally:

@@ -1,0 +1,4 @@
+Novità:
+• Nell'approvazione di configurazione di Coach puoi dire che uno strumento che KIFF non conosce legge soltanto, se la sua app lo segna in sola lettura, o rendere più rigido il tipo di uno strumento.
+• Gli strumenti che KIFF non conosce sono segnati come «non noto».
+• Una chiamata con «Parla» passa al vivavoce dell'auto o a cuffie Bluetooth quando sono collegati, anche durante la chiamata, e la musica si abbassa o va in pausa finché dura.

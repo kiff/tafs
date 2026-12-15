@@ -250,7 +250,13 @@ const MOVER = page("Mover", `<h1>Mover</h1>
 <div style="height:1800px"></div>
 <button type="button" id="mv" style="position:relative" onclick="document.getElementById('out').textContent = 'pressed'">Move away</button>
 <p id="out">untouched</p>
-<script>addEventListener("scroll", () => { document.getElementById("mv").style.left = "160px"; }, { once: true });</script>`);
+<script>
+// It moves once the page has scrolled to it: on the scroll event, and on a short timer too, since a frame (and so the event) may
+// come late in a tab that isn't drawn often.
+const away = () => { if (scrollY > 0) document.getElementById("mv").style.left = "160px"; };
+addEventListener("scroll", away, { once: true });
+setInterval(away, 10);
+</script>`);
 
 /**
  * The rest of the controls: some the person can't use ([inert], aria-disabled, an option of a disabled optgroup), and some they

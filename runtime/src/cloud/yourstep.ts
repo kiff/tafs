@@ -23,6 +23,11 @@ export interface YourStepView {
   /** KIFF's hand-off id: what the app answers (POST /v1/me/handoffs/{id}/answer) and signs. */
   handoff: string;
   run: string;
+  /**
+   * The chat that asked, for an app to open once the step is answered on Needs you, the lock screen or the watch: given by
+   * Home only under askingChat's rule (this person's own chat with this taf), never here from the run alone.
+   */
+  session?: string;
   what: string;
   why: string;
   /** The vendor's https link, as the taf gave it; absent when it gave none, or anything but https. */

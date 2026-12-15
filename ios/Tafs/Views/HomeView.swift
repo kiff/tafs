@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    /// Whether the screenshots' `-screen` was opened this launch.
+    @MainActor private static var screenOpened = false
     @EnvironmentObject private var model: AppModel
     @Binding var tab: Tab
     @State private var showingBuyCredits = false
@@ -307,8 +309,12 @@ struct HomeView: View {
             }
         }
         .task(id: model.tafs.count) {
-            guard Screenshots.enabled, model.tafs.count >= TafTemplates.all.count else { return }
+            // Once per launch: Home's task runs again each time Home shows, so going back from the screen it opened would
+            // open it again over the list (the UI test that leaves the chat found the list's row never hittable).
+            guard Screenshots.enabled, !Self.screenOpened, model.tafs.count >= TafTemplates.all.count else { return }
             try? await Task.sleep(nanoseconds: 500_000_000)
+            guard !Task.isCancelled, !Self.screenOpened else { return }
+            Self.screenOpened = true
             switch Screenshots.screen {
             case "taf", "chat", "card", "setup", "starts", "results": openingFirst = true
             case "buy-credits": showingBuyCredits = true

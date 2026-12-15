@@ -6,6 +6,7 @@ import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceDialer
 import bot.tafs.app.kiff.VoiceLine
 import bot.tafs.app.kiff.VoiceLineListener
+import bot.tafs.app.kiff.MicCounts
 import bot.tafs.app.kiff.VoiceRelay
 import bot.tafs.app.kiff.VoiceSession
 import bot.tafs.app.kiff.VoiceStart
@@ -48,6 +49,7 @@ class VoiceSessionTest {
     override fun play(pcm: ByteArray) { played += pcm }
     override fun flush() { flushed++ }
     override fun stop() { stopped = true }
+    override fun counts() = MicCounts(buffers = 7, converted = 7, bytes = 33_600, channels = 1, rate = 24_000, peak = 900, played = 4, voiceRms = 1_000, loudRms = 3_900)
   }
 
   private val line = FakeLine()
@@ -129,6 +131,98 @@ class VoiceSessionTest {
     other.mute(false)
     otherListener!!.onOpen()
     assertEquals(listOf("hello"), otherLine.texts.map { type(it) })
+  }
+
+  /**
+   * While the call is open, its own counts go to the relay every 5 s (`mic`), the microphone's and the player's with the socket's
+   * sends, in exactly the relay's keys (MIC_KEYS in runtime/src/voice/relay.ts); none before the microphone starts, none after the end.
+   */
+  @Test fun anOpenCallSendsItsCountsEveryFiveSecondsUntilItEnds() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listener!!.onOpen()
+    audio.mic!!(ByteArray(20_000), 20_000)
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS - 1)
+    scope.runCurrent()
+    assertTrue("none before 5 s", line.texts.none { type(it) == "mic" })
+    scope.advanceTimeBy(2)
+    scope.runCurrent()
+    val mic = line.texts.filter { type(it) == "mic" }
+    assertEquals(1, mic.size)
+    val o = KiffClient.json.parseToJsonElement(mic.single()).jsonObject
+    val relayKeys = Regex("""MIC_KEYS = \[([^\]]*)\]""").find(File("../../runtime/src/voice/relay.ts").readText())!!.groupValues[1]
+      .let { Regex("\"([a-z_]+)\"").findAll(it).map { m -> m.groupValues[1] }.toSet() }
+    assertEquals(19, relayKeys.size)
+    // pad_ec is an iPad's reason for its raw microphone, and in_port and route_changes are the iPhone's car route: the relay
+    // keeps them, and Android sends none of them.
+    val appleOnly = setOf("pad_ec", "in_port", "route_changes")
+    assertTrue("they're the relay's", relayKeys.containsAll(appleOnly))
+    assertTrue("Android sends none of them", appleOnly.none { it in o.keys })
+    assertEquals(relayKeys - appleOnly + "type", o.keys)
+    // The socket's two frames (20,000 bytes in 16 KB frames), with the audio's own counts.
+    assertEquals(2, o["sent"]!!.jsonPrimitive.content.toInt())
+    assertEquals(0, o["send_failed"]!!.jsonPrimitive.content.toInt())
+    assertEquals(7, o["buffers"]!!.jsonPrimitive.content.toInt())
+    assertEquals(3_900, o["loud_rms"]!!.jsonPrimitive.content.toInt())
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS)
+    scope.runCurrent()
+    assertEquals(2, line.texts.count { type(it) == "mic" })
+    // Ended: no more.
+    session.hangUp()
+    val after = line.texts.size
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS * 3)
+    scope.runCurrent()
+    assertEquals(after, line.texts.size)
+  }
+
+  /**
+   * `peak` is the loudest sample sent, as iPhone's is: while muted only silence goes, so nothing of what the microphone hears then
+   * is measured, however loud; a sample before the mute counts, and the audio's own counts never set it.
+   */
+  @Test fun aMutedCallsPeakIsOnlyWhatWasSent() {
+    val scope = TestScope()
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, scope)
+    session.open()
+    listener!!.onOpen()
+    fun pcm(sample: Int) = ByteArray(480).also { for (i in it.indices step 2) { it[i] = (sample and 0xFF).toByte(); it[i + 1] = (sample shr 8).toByte() } }
+    audio.mic!!(pcm(1_000), 480)
+    session.mute(true)
+    audio.mic!!(pcm(30_000), 480)
+    audio.mic!!(pcm(-32_768), 480)
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS + 1)
+    scope.runCurrent()
+    val o = KiffClient.json.parseToJsonElement(line.texts.last { type(it) == "mic" }).jsonObject
+    assertEquals("1000", o["peak"]!!.jsonPrimitive.content)
+    // The reads still count: three buffers came from the microphone (FakeAudio's own counts aside, the session sent three).
+    assertEquals(3, o["sent"]!!.jsonPrimitive.content.toInt())
+    session.mute(false)
+    audio.mic!!(pcm(2_000), 480)
+    assertEquals(2_000L, session.counted().peak)
+  }
+
+  @Test fun aRefusedMicrophoneSendsNoCounts() {
+    val scope = TestScope()
+    val session = VoiceSession(start, dialer, FakeAudio(micWorks = false), scope)
+    session.open()
+    listener!!.onOpen()
+    scope.advanceTimeBy(VoiceRelay.MIC_EVERY_MS * 2)
+    scope.runCurrent()
+    assertTrue(line.texts.none { type(it) == "mic" })
+  }
+
+  @Test fun theCountsAreWholeNumbersTheRelayKeeps() {
+    val o = KiffClient.json.parseToJsonElement(VoiceRelay.mic(MicCounts(bytes = Long.MAX_VALUE, failed = -3))).jsonObject
+    assertEquals(Int.MAX_VALUE.toString(), o["bytes"]!!.jsonPrimitive.content)
+    assertEquals("0", o["failed"]!!.jsonPrimitive.content)
+    assertEquals("1", o["processed"]!!.jsonPrimitive.content)
+    // The input and its changes only where the audio says them, each held to the relay's range.
+    assertTrue(o["in_port"] == null && o["route_changes"] == null)
+    val car = KiffClient.json.parseToJsonElement(VoiceRelay.mic(MicCounts(inPort = 9, routeChanges = 3))).jsonObject
+    assertEquals("4", car["in_port"]!!.jsonPrimitive.content)
+    assertEquals("3", car["route_changes"]!!.jsonPrimitive.content)
   }
 
   @Test fun aStartThatIsntWholeIsNeverDialled() {
@@ -241,14 +335,58 @@ class VoiceSessionTest {
     assertEquals(3, listeners.size)
   }
 
-  @Test fun aTextTheContractDoesntNameEndsTheCall() {
+  /** A type the relay adds later (here made up, and the relay's next ones) never hangs up the call: it's left as it is. */
+  @Test fun aMessageOfATypeTheAppDoesntReadYetKeepsTheCall() {
     val audio = FakeAudio()
     val session = VoiceSession(start, dialer, audio, TestScope())
     session.open(); listener!!.onOpen()
-    listener!!.onText("""{"type":"surprise"}""")
-    assertTrue(line.closed)
-    assertTrue(audio.stopped)
-    assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
+    listener!!.onText("""{"type":"state","state":"listening"}""")
+    for (m in listOf("""{"type":"surprise"}""", """{"type":"open_url","url":"https://example.test"}""",
+      """{"type":"next_thing","on":true,"n":3}""")) {
+      listener!!.onText(m)
+      assertFalse(m, line.closed)
+      assertEquals(m, VoiceCallState.Phase.Open, session.state.value.phase)
+    }
+    assertFalse(audio.stopped)
+    assertEquals("listening", session.state.value.state)
+  }
+
+  /** The voice's nudge shows until it's answered: Keep going (or "Don't ask again this call") tells the relay and clears it. */
+  @Test fun aNudgeIsAnsweredByKeepGoingOrRemindersOff() {
+    val audio = FakeAudio()
+    val session = VoiceSession(start, dialer, audio, TestScope())
+    session.open(); listener!!.onOpen()
+    assertEquals(VoiceRelay.READS, KiffClient.json.parseToJsonElement(line.texts.first()).jsonObject["reads"]!!.jsonArray.map { it.jsonPrimitive.content })
+    listener!!.onText("""{"type":"nudge","on":true}""")
+    assertTrue(session.state.value.nudging)
+    session.keepGoing()
+    assertEquals("keep_going", type(line.texts.last()))
+    assertFalse(session.state.value.nudging)
+    listener!!.onText("""{"type":"nudge","on":true}""")
+    session.remindersOff()
+    assertEquals("reminders_off", type(line.texts.last()))
+    assertFalse(session.state.value.nudging)
+    listener!!.onText("""{"type":"minutes","included_seconds_left":540}""")
+    assertEquals(540, session.state.value.includedSecondsLeft)
+    assertFalse(line.closed)
+    session.hangUp()
+    val sent = line.texts.size
+    session.keepGoing()
+    assertEquals("nothing goes once the call is over", sent, line.texts.size)
+  }
+
+  /** What isn't a relay message, or a known type in the wrong shape, still ends the call: the app never acts on what it can't read. */
+  @Test fun aTextThatIsntAMessageOrAKnownTypeMisshapedEndsTheCall() {
+    for (bad in listOf("not json", """{"no_type":1}""", """{"type":7}""", """{"type":"held"}""", """{"type":"nudge"}""", "[1,2]")) {
+      line.closed = false
+      val audio = FakeAudio()
+      val session = VoiceSession(start, dialer, audio, TestScope())
+      session.open(); listener!!.onOpen()
+      listener!!.onText(bad)
+      assertTrue(bad, line.closed)
+      assertTrue(bad, audio.stopped)
+      assertEquals(bad, VoiceCallState.Phase.Ended, session.state.value.phase)
+    }
   }
 
   @Test fun onlyWholeAudioFramesOfAtMost16KbArePlayedAndFlushStopsPlaying() {

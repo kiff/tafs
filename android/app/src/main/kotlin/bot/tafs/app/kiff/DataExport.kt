@@ -28,7 +28,8 @@ data class DataExportStatus(
 
     /**
      * tafs cloud's answer. A status this app doesn't know reads as `none`, so the row offers the tap again rather than a state
-     * it can't draw; a link that isn't https is no link. Null when the answer isn't an object with a status.
+     * it can't draw; a link that isn't https to a host, or that carries a user or a password, is no link. Null when the answer
+     * isn't an object with a status.
      */
     fun read(body: ByteArray): DataExportStatus? {
       val o = runCatching { KiffClient.json.parseToJsonElement(String(body)) as? JsonObject }.getOrNull() ?: return null
@@ -38,9 +39,13 @@ data class DataExportStatus(
         status = if (status in listOf(NONE, PREPARING, READY, FAILED)) status else NONE,
         at = text("at"),
         size = (o["size"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it >= 0 },
-        url = text("url")?.takeIf { it.startsWith("https://") },
+        url = text("url")?.takeIf { usableLink(it) },
         expires = text("expires"),
       )
     }
+
+    /** An https link to a host with no user or password in it, as tafs cloud, Linux and Windows hold a download link. */
+    fun usableLink(link: String): Boolean = link.startsWith("https://") &&
+      runCatching { java.net.URI(link) }.getOrNull()?.let { it.host != null && it.rawUserInfo == null } == true
   }
 }

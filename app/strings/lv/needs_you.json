@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Vēlreiz apstiprināt savā pārlūkā",
   "needs_you.approve_once": "Apstiprināt vienreiz",
   "needs_you.approve_once_with": "Apstiprināt vienreiz ar {biometry}",
+  "needs_you.asked_in_chat": "Jautāts sarunā: {taf}",
+  "needs_you.asked_in_coach": "Jautāts sarunā: Coach",
   "needs_you.asks_lapses": "{taf} lūdz: {what}. {reason}. Derīgs līdz {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Šis pieprasījums mainījās. Pirms to noraidi, izlasi to vēlreiz.",
   "needs_you.card_unit.dismiss_prompt": "Noraidīt: {title}",
@@ -68,6 +70,11 @@
   "needs_you.mail.signature": "Tavs paraksts tiek pievienots apakšā",
   "needs_you.mail.subject": "Temats",
   "needs_you.mail.to": "Kam",
+  "needs_you.more_need_you": {
+    "zero": "Vēl {count} gaida tevi",
+    "one": "Vēl {count} gaida tevi",
+    "other": "Vēl {count} gaida tevi"
+  },
   "needs_you.no_gives_card_room_back": "“Nē” atdod tā Card rezervi atpakaļ. Atbildot prasīs {biometry}.",
   "needs_you.nothing": "Nekas tevi negaida.",
   "needs_you.nothing_sent": "Nekas netiek nosūtīts, kamēr tu neapstiprini.",

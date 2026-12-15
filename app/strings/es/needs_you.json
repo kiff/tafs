@@ -17,6 +17,8 @@
   "needs_you.approve_again": "Volver a aprobar en tu navegador",
   "needs_you.approve_once": "Aprobar una vez",
   "needs_you.approve_once_with": "Aprobar una vez con {biometry}",
+  "needs_you.asked_in_chat": "Pedido en el chat de {taf}",
+  "needs_you.asked_in_coach": "Pedido en Coach",
   "needs_you.asks_lapses": "{taf} pide: {what}. {reason}. Caduca: {time}. {nothing_sent}",
   "needs_you.card_unit.changed": "Esta solicitud cambió. Vuelve a leerla antes de descartarla.",
   "needs_you.card_unit.dismiss_prompt": "Descartar {title}",
@@ -65,6 +67,10 @@
   "needs_you.mail.signature": "Tu firma se añade debajo",
   "needs_you.mail.subject": "Asunto",
   "needs_you.mail.to": "Para",
+  "needs_you.more_need_you": {
+    "one": "{count} más te necesita",
+    "other": "{count} más te necesitan"
+  },
   "needs_you.no_gives_card_room_back": "«No» devuelve el margen a su Card. Para responder se pide {biometry}.",
   "needs_you.nothing": "Nada te necesita.",
   "needs_you.nothing_sent": "No se envía nada hasta que apruebes.",
