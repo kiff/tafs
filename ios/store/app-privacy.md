@@ -46,9 +46,15 @@ to you" once it's entered and read back from the store page.
 
 ## To check
 
-- **Phone Number (Contact Info):** Play declares a phone number (optional). The iPhone app asks for
-  one for buying (the buyer's phone, `buying.error.buyer_phone`) and to pair a person to a door
-  (`door.pair_hint.phone`). Both go to tafs cloud, so Contact Info › Phone Number likely belongs
-  here too.
+- **Phone Number (Contact Info):** Play declares a phone number (optional). The iPhone app sends
+  one when the account holder pairs a sender with a WhatsApp door: the sender's number, typed in
+  the pair sheet (`door.pair_hint.phone`, `DoorsView.swift` PairSheet → `DoorsModel.pair` → tafs
+  cloud). It's another person's number, but Apple asks for what the app collects, so Contact
+  Info › Phone Number likely belongs here. The buyer's phone (`buying.buyer_phone`) is in the
+  words only: no iPhone or Android screen asks for it today.
 - **Emails or Text Messages (User Content):** Play declares Emails, since the mail doors read
-  and send email. Apple has its own type for this, and "Other User Content" may not be enough.
+  and send email. The iPhone app does more than show a door's messages (`KnockCard`): the account
+  holder can answer a writer the taf couldn't help, and the text typed goes to tafs cloud, which
+  sends it as that door's email or message (`DoorsModel.answer(_:text:)` → `answerReply`). A held
+  reply is sent by its hash only, but its text was drawn from tafs cloud. So User Content › Emails
+  or Text Messages likely belongs here, for App Functionality, linked to the person.
