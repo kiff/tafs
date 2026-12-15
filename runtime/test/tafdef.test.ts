@@ -274,6 +274,9 @@ describe("a section of the kiff skill", () => {
     expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("A tool your Card holds on every call (a total of 0 a day that asks the owner: \"each call asks you first\") is allowed. Make the call when the work needs it, and say the owner will be asked. Its total is never \"spent\" or \"used up\", and never a reason to skip the call or say it can't run.");
     expect(CALL_INSTRUCTIONS).toContain('A held call isn\'t done: it "waits for your approval", never "submitted",\n  "sent" or "done"');
     expect(CALL_INSTRUCTIONS).toContain("Name a date or a day only when you\n  read it");
+    // A stop said with a way through that KIFF never named: only KIFF's own next step.
+    expect(CALL_INSTRUCTIONS).toContain("- Say only the next step KIFF's answer names.");
+    expect(CALL_INSTRUCTIONS.replace(/\s+/g, " ")).toContain("Never say a change to your Card, a setting or a new connection would let it through unless KIFF's answer says so.");
   });
 
   // The owner's "I'm running late for my 10 a.m.": the taf finds the meeting's mail itself, by the words given, then

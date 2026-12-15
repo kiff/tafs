@@ -1,0 +1,1 @@
+- **A taf names only the next step KIFF gives it** (tafs cloud): when KIFF holds or refuses a call because it asks the owner every time, the taf says it waits for the owner's approval, and never that a change to the Card, a setting or a new connection would let it through unless KIFF says so.
