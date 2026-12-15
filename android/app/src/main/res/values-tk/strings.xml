@@ -1876,6 +1876,10 @@
     <string name="may_do_hands_to_you">Size tabşyrýar</string>
     <string name="may_do_heading">Bu taf-yň näme etmäge rugsady bar</string>
     <string name="may_do_kind_access">Elýeterlilik berýär</string>
+    <string name="may_do_kind_access_asks">Kimdir birine elýeterlilik berip biljek her çagyryşda sizden soraýar.</string>
+    <string name="may_do_kind_access_closed">Kimdir birine elýeterlilik berip biljek çagyryşlar ýapyk: Card olary açmaýar.</string>
+    <string name="may_do_kind_access_else">Beýleki çagyryşlar: %1$s.</string>
+    <string name="may_do_kind_access_every">Bu guralyň her çagyryşy kimdir birine elýeterlilik berip biler.</string>
     <string name="may_do_kind_asks_always">elmydama sizden soraýar</string>
     <string name="may_do_kind_asks_each">her gezek sizden soraýar</string>
     <string name="may_do_kind_change">Üýtgedýär</string>
@@ -1893,9 +1897,12 @@
     <string name="may_do_kind_known">belli</string>
     <string name="may_do_kind_known_why">KIFF %1$s üçin barlady. Has berk edip bilersiňiz.</string>
     <string name="may_do_kind_open_on_card">Card-da aç</string>
+    <string name="may_do_kind_opened_guard_limit">açyk, diňe KIFF-iň gündelik howpsuzlyk çägi bilen</string>
     <string name="may_do_kind_opened_limits">açyk, Card-yň çäkleriniň içinde</string>
+    <string name="may_do_kind_opened_no_limit">açyk, Card-da çäk ýok</string>
     <string name="may_do_kind_read">Okaýar</string>
     <string name="may_do_kind_read_rule">elmydama rugsat</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); beýle bolmasa ýapyk</string>
     <string name="may_do_kind_say_reads">Diňe okaýar</string>
     <string name="may_do_kind_tool_says">%1$s ony nähili beýan edýär</string>
     <string name="may_do_kind_unknown">näbelli</string>
@@ -1904,6 +1911,9 @@
         <item quantity="other">KIFF-iň tanamaýan %1$s guraly</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. %1$s ony diňe okalýan diýip belleýär: diňe okaýan bolsa, muny görkezip bilersiňiz.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF bu guralyň näme edýänini bilmeýär we Card ony açmaýar, şonuň üçin taf ony ulanyp bilmeýär.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF bu guralyň näme edýänini bilmeýär.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF bu guralyň näme edýänini bilýär, ýöne çagyryşyň kimdir birine elýeterlilik berip biljekdigini entek bilmeýär, şonuň üçin sizden soraljakdygyny aýdyp bilmeýär.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar. %1$s ony diňe okalýan diýip belleýär: diňe okaýan bolsa, telefonyňyzda ýa-da iPad-da tassyklanyňyzda muny görkezip bilersiňiz.</string>
     <string name="may_do_kind_unknown_why_write">KIFF bu guralyň näme edýänini bilmeýär, şonuň üçin her gezek sizden soraýar.</string>
     <string name="may_do_kind_you_changed">siz üýtgetdiňiz</string>
