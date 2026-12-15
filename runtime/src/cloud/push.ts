@@ -103,6 +103,8 @@ export interface Notification {
   collapseID?: string;
   /** APNs stops trying after this; a held call isn't worth showing once it has expired. */
   expiresAt?: Date;
+  /** What goes instead to a phone that shows none of this alert (alerts off, or its kind turned off): a silent push. */
+  quietly?: Notification;
 }
 
 export interface Sender {
@@ -122,7 +124,9 @@ export function silencing(sender: Sender): Sender {
 /** An opted-out kind is handled successfully, so delivery retries cannot send it later. */
 export function sendNotification(sender: Sender, device: Device, n: Notification): Promise<"sent" | "gone" | "failed"> {
   // Nothing shows on a phone that turned the kind off, or registered for background pushes only.
-  if (n.kind === "alert" && (device.alerts === false || (n.preference && device.kinds?.[n.preference] === false))) return Promise.resolve("sent");
+  if (n.kind === "alert" && (device.alerts === false || (n.preference && device.kinds?.[n.preference] === false))) {
+    return n.quietly ? sendNotification(sender, device, n.quietly) : Promise.resolve("sent");
+  }
   return sender.send(device, inDirectionFor(device, quietFor(device, n)));
 }
 
@@ -317,6 +321,8 @@ export const SESSION_ENDED = "session_ended";
  * with its own session (`GET /v1/me/asks?for=me`).
  */
 export const ASK_WAITING = "ask_waiting";
+/** KIFF's event that the computer cancelled its ask: the phone it waited on takes its alert away. */
+export const ASK_ENDED = "ask_ended";
 /** The account's tafs used 80% of what the period has, or all of it and wait: once each a period. */
 export const CREDITS_WARNING = "credits_warning";
 /**
@@ -361,7 +367,7 @@ interface AlertBody {
    */
   hold?: { id?: unknown; expires_at?: unknown; money_out?: unknown; can_wait?: unknown } | null;
   /** On an ask's alert: its id, KIFF's id for the phone it waits on, and the person (their sign-in subject). */
-  ask?: { id?: unknown; phone?: unknown; subject?: unknown } | null;
+  ask?: { id?: unknown; phone?: unknown; subject?: unknown; expires_at?: unknown } | null;
   /** On a pack request's alerts: the request, who asked (their sign-in subject) and an admin's note. */
   request?: { id?: unknown; kind?: unknown; pack?: unknown; status?: unknown; asked_by?: unknown; note?: unknown } | null;
   /** On a credits warning: the share ("80" or "100") and, at 100, why the tafs wait. */
@@ -447,7 +453,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     return { removed: gone.length };
   }
   if (outcome !== HELD && outcome !== ANSWERED && outcome !== PACK_REQUESTED && outcome !== PACK_REQUEST_ANSWERED && outcome !== CONNECTION_SIGNED_OUT &&
-    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE && outcome !== ASK_WAITING) return { ignored: outcome };
+    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE && outcome !== ASK_WAITING && outcome !== ASK_ENDED) return { ignored: outcome };
   const eventID = typeof body.event_id === "string" ? body.event_id : "";
   // Built per language, once each: every phone hears it in its own (docs/languages.md).
   let build: (lang: Lang) => Notification | undefined;
@@ -470,12 +476,13 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     build = (lang) => signedOutNotification(taf, typeof c?.vendor === "string" ? c.vendor : "", grant, lang);
     // The people who may answer for the account's tafs: they sign in again.
     to = (d) => d.answers;
-  } else if (outcome === ASK_WAITING) {
+  } else if (outcome === ASK_WAITING || outcome === ASK_ENDED) {
     const askID = typeof body.ask?.id === "string" ? body.ask.id : "";
     const subject = typeof body.ask?.subject === "string" ? body.ask.subject : "";
     if (!eventID || !askID || !subject) throw new PushError(400, "an ask names its event, its id and its person");
     const phone = typeof body.ask?.phone === "string" ? body.ask.phone : "";
-    build = () => computerAskNotification(askID);
+    const expires = typeof body.ask?.expires_at === "string" ? new Date(body.ask.expires_at) : undefined;
+    build = outcome === ASK_ENDED ? () => askEndedNotification(askID, expires, deps.now) : (lang) => computerAskNotification(askID, expires, deps.now, lang);
     // The phone the ask waits on, when a row of the person's knows KIFF's id for it. Otherwise the person's phones whose
     // id isn't known yet: each reads its asks with its own session, and only the one the ask waits on finds it. A phone
     // known to be another device never hears of it.
@@ -757,11 +764,40 @@ export function watchAskNotification(askID: string): Notification {
 }
 
 /**
- * A computer the phone paired asks it to approve an act (Add this Mac): a silent push with only the ask's id, for the
- * phone to read its asks with its own session and show the one it waits on. Never the request, the act or the computer.
+ * A computer the phone paired asks it to approve an act (Add this Mac, approve a held call once): an alert the person
+ * sees, in KIFF's fixed words, that also wakes the app (change, ask_id) to read its asks with its own session and show
+ * the one it waits on. It goes when the ask does. Never the request, the act or the computer. A phone that shows no
+ * Needs you alert still gets the silent push alone.
  */
-export function computerAskNotification(askID: string): Notification {
-  return { kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: askID } };
+export function computerAskNotification(askID: string, expires?: Date, now?: Date, lang: Lang = "en"): Notification {
+  const silent: Notification = { kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: askID } };
+  const until = expires && !Number.isNaN(expires.getTime()) ? expires : undefined;
+  // An ask already past its time can't be answered: no alert a phone would show late, only the wake to read its asks.
+  if (until && now && until <= now) return silent;
+  return {
+    preference: "needs_you",
+    kind: "alert",
+    payload: {
+      aps: { alert: { body: wordsIn(lang).push_ask_body }, "thread-id": "computer_ask", "content-available": 1, ...apsFor(levelOf("hold", false)) },
+      open: "needs-you",
+      change: "computer_ask",
+      ask_id: askID,
+      computer_ask: askID,
+      ...(until ? { expires_at: until.toISOString() } : {}),
+    },
+    collapseID: askID.slice(0, 64),
+    expiresAt: until,
+    quietly: silent,
+  };
+}
+
+/**
+ * The computer cancelled its ask: a silent push that takes the ask's alert away, naming only the ask. It's kept for a phone
+ * that's offline until the ask's own time ends, as long as its alert could still show.
+ */
+export function askEndedNotification(askID: string, expires?: Date, now?: Date): Notification {
+  const until = expires && !Number.isNaN(expires.getTime()) && (!now || expires > now) ? expires : undefined;
+  return { kind: "background", payload: { aps: { "content-available": 1 }, answered: true, computer_ask: askID }, collapseID: askID.slice(0, 64), ...(until ? { expiresAt: until } : {}) };
 }
 
 /**
