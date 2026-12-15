@@ -11987,11 +11987,15 @@ describe("a step a taf handed its owner", () => {
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: false }]);
     expect(w.pushed).toHaveLength(1);
     expect(w.pushed[0]).toMatchObject({ token: "a".repeat(64), n: { kind: "alert", payload: {
-      aps: { alert: { title: "Rae", body: "Your step: Approve 3 supplier payments" } }, open: "taf", taf_id: RAE, handoff: "ho_1" } } });
+      aps: { alert: { title: "Rae", body: "A step is waiting for you." } }, open: "taf", taf_id: RAE, handoff: "ho_1" } } });
+    // The step's own words are the taf's, so they never go through the push service: the phone shows them once it fetches
+    // the step from tafs cloud, as it does a held call's (Apple's push terms forbid an amount or an invoice in a push).
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
     expect(await sweepYourSteps(deps)).toEqual([]);
     w.now = new Date(AT.getTime() + 24 * 3600_000);
     expect(await sweepYourSteps(deps)).toEqual([{ tenant: "t_acme", taf: RAE, handoff: "ho_1", reminder: true }]);
-    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Your step is still waiting: Approve 3 supplier payments" } } } } });
+    expect(w.pushed.at(-1)).toMatchObject({ n: { payload: { aps: { alert: { body: "Your step is still waiting." } } } } });
+    expect(JSON.stringify(w.pushed)).not.toContain("supplier payments");
     w.now = new Date(AT.getTime() + 72 * 3600_000);
     expect(await sweepYourSteps(deps)).toEqual([]);
     expect(w.pushed).toHaveLength(2);
