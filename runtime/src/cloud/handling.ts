@@ -83,7 +83,12 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
  * with no buttons (the 14 Dec ruling). A run waiting on someone else has nothing for the person to do, so it opens its
  * record in Activity.
  */
-export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "needs_you"; taf: string; run: string } | { screen: "activity"; taf: string; run: string };
+export type HandlingOpen = { screen: "case"; taf: string; case: string } | { screen: "needs_you"; taf: string; run: string; hold?: string } | { screen: "activity"; taf: string; run: string };
+
+/** The hold a run waiting on the person waits on first: KIFF's id for its first unanswered held call, none for a card. */
+function holdOf(r: Pick<Run, "requirements">): string | undefined {
+  return (r.requirements ?? []).find((q) => !q.answered && q.kind !== "card" && q.kind !== "event" && q.exception)?.exception;
+}
 
 /** A row of the full page: the chat's item, with closed cases too, and where tapping it goes. */
 export interface HandlingRow extends Omit<HandlingItem, "state"> {
@@ -151,7 +156,8 @@ export function handlingPage(input: {
     })),
     ...input.runs.filter((r) => r.status === "PAUSED" && !input.caseRuns.has(r.id)).map((r) => {
       const state = pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const;
-      const open: HandlingOpen = state === "waiting_on_you" ? { screen: "needs_you", taf, run: r.id } : { screen: "activity", taf, run: r.id };
+      const hold = holdOf(r);
+      const open: HandlingOpen = state === "waiting_on_you" ? { screen: "needs_you", taf, run: r.id, ...(hold ? { hold } : {}) } : { screen: "activity", taf, run: r.id };
       return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated, open };
     }),
   ];

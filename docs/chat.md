@@ -1228,8 +1228,9 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
 
 - **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
-  each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run}`,
-  Needs you at that run's card, where its answer is (Activity is a record with no buttons); for a run waiting on
+  each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run, hold?}`,
+  Needs you at that run's card, where its answer is (`hold`: KIFF's id for the first held call it waits on, the id Needs
+  you's held cards are keyed by; none for a card, whose answer is in the chat, and then Needs you opens at the top) (Activity is a record with no buttons); for a run waiting on
   someone else, `{screen: "activity", taf, run}`, its record.
 - **Groups:** `need_you` comes first and holds the items waiting on the person, whatever their date. Then
   `today`, `this_week` and `earlier`, newest first: today is the calendar day in the account's time zone (the day a
