@@ -1,0 +1,1 @@
+- **Coach asks how a purchase is paid before anything else about it.** One step asks a paying taf's questions, how the owner pays first, and a paying Card is never signed unless the rules the owner agreed say how they pay.

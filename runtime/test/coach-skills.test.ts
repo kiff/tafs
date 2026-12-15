@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@34", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@93", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@35", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@94", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@24", "set-up-a-taf@24", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -146,6 +146,7 @@ describe("Coach's skills, as files", () => {
       // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
       // draft-the-card at 3,400 (@75): the two item Cards, written out to the byte so Coach copies them and never makes its
       // own (#3, typed items), on tafs cloud's start-context line only.
+      // set-up-a-taf at 2,435 (@24), 15 Dec, try 5: a pay's questions are draft-the-card's, never asked when understanding the job.
       // set-up-a-taf at 2,420 (@23), 9 Dec: the sheet write asked only once planque lists it, else the taf's own items
       // (Eval 48306069236: a held updateRow refused, 0 of 3 first connections).
       // set-up-a-taf at 2,370 (@22, b-tc-timed-no-app: timed, with how often and its estimate before agreeing); 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
@@ -200,8 +201,9 @@ describe("Coach's skills, as files", () => {
       // Refunds desk's version 4 took the lookups' money off, 15 Dec). 4305 from @90, for the line that drafts no paying Card when no way is ticked (KIFF refuses a
       // Card with no way at its first purchase); the ways' own words were cut to make room for most of it.
       // draft-the-card at 4,365 (@93), 15 Dec: a pay's ways are asked where its limits are first asked (try 4 after the
-      // Upgrade asked the limits from the rules step and never reached "Ways first"): 11 tokens more.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4365, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
+      // Upgrade asked the limits from the rules step and never reached "Ways first"): 11 tokens more. 4,375 (@94), try 5:
+      // this skill alone asks a pay's questions, how they pay first, and its purchase grant and rule name the ways first.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2435, "connect-an-app": 2520, "draft-the-card": 4375, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -382,14 +384,14 @@ describe("Coach's core", () => {
   it("grants a browser's pay with KIFF's purchase rule, never a sum, and never a limit in the instructions", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("A browser's pay (browse_pay_…) declares no amount (KIFF counts the checkout's signed total), so never a per_action_max or sum on its Card.");
-    expect(body).toContain('Its grant: opens [{class: "money"}], purchase {mode: ask_each_time');
-    expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (€5 is 500), and deliver_to: where purchases are delivered, as the owner gave it {line1, postal_code, city, country (FR), name, line2, region only if given}; none given for goods: ask, and draft nothing until they answer, never one from elsewhere, and ways: the ones they picked, in their order}");
+    expect(body).toContain('Its grant: opens [{class: "money"}], purchase {ways: the ones they picked, in their order, mode: ask_each_time');
+    expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (€5 is 500), and deliver_to: where purchases are delivered, as the owner gave it {line1, postal_code, city, country (FR), name, line2, region only if given}; none given for goods: ask, and draft nothing until they answer, never one from elsewhere}.");
     // The ways are the person's, in their order: Coach offers the default ticked, asking is a fixed line, never a way,
     // and "Allow this way from now on…" is the Card's one changed line to sign (contracts/payment-ways.json).
-    expect(body).toContain("offer shop_system then card_on_page ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice. Draft nothing until they answer.");
+    expect(body).toContain("offer shop_system then card_on_page ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
     expect(body).toContain("Answered \"Allow this way from now on…\" in a run: draft the Card again with that way after its ways, the one changed line, for them to sign.");
     // KIFF refuses a checkout delivered anywhere but the Card's address: the notice's rule carries it, and a line writes it.
-    expect(body).toContain("The pay's rule carries the same deliver_to, and a Card line naming the pay writes it as given.");
+    expect(body).toContain("The pay's rule carries the same ways and deliver_to, and a Card line naming the pay writes it as given.");
     // The owner's alone, never a default: the currency, and the kinds of shop (KIFF needs 1 to 20; a model left to pick one would
     // put the example on every shop's Card).
     expect(body).toContain("currency: the one they gave, never a guess");
@@ -417,7 +419,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("first draft every tool of it that changes data or moves money to ask the owner each time");
     expect(body).toContain("The owner may open any of its writes as any other app's; money still asks each call.");
-    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below);");
+    expect(body).toContain("Ask about each limit they didn't give, but a held write's (below).");
     expect(body).not.toContain("Never ask how many a day for those writes");
   });
 
@@ -1306,10 +1308,10 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // of its own, before anything is drafted (draft-the-card@93).
   it("a paying Card is never drafted without its ways: Coach asks them first, shop_system then card_on_page ticked", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("**Ways first:** before drafting a pay's Card, ask once how they pay, in the same message");
+    expect(body).toContain("**Ways first:** this skill alone asks a pay's questions, in one message, how they pay first: shop_system");
     expect(body).toContain("offer shop_system then card_on_page ticked");
-    expect(body).toContain("never a choice. Draft nothing until they answer.");
-    expect(body).toContain("and ways: the ones they picked, in their order}.");
+    expect(body).toContain("never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
+    expect(body).toContain("purchase {ways: the ones they picked, in their order, mode:");
     // A Card with no way is refused at its first purchase, so ticking none drafts no paying Card.
     expect(body).toContain("If they tick none, draft no paying Card: say a pay needs one way, and ask again.");
     // The ways come before the pay's grant is described, never at the end of it.
@@ -1321,9 +1323,28 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // that same message, one consent up front, and the browser skill's own pay step names them beside the currency.
   it("asks how the owner pays in the same message as the pay's other questions, never after a draft", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(card).toContain("in the same message as the pay's other questions (its kinds of shop, limits, delivery address, currency)");
+    expect(card).toContain("this skill alone asks a pay's questions, in one message, how they pay first:");
+    expect(card).toContain("then its kinds of shop, limits, delivery address, currency.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("ask the currency and how they pay (draft-the-card's ways), in one message,");
+    expect(browser).toContain("its questions are draft-the-card's (Ways first), never asked here;");
+  });
+
+  // Try 5 (15 Dec, on draft-the-card@93): Coach's first questions card asked the pay's mode and a per-purchase limit (keys
+  // mode and per) before anything asked how they pay. Three skills asked about paying: set-up-a-taf's "Understand first"
+  // ("what it may change or pay", one questions card), a-browser-taf's pay step (the currency) and draft-the-card's
+  // Ways first. One owns the ask now, how they pay first; the other two defer to it.
+  it("asks a pay's questions in one skill only, how they pay first", () => {
+    const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
+    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(card).toContain("this skill alone asks a pay's questions, in one message, how they pay first:");
+    // One wording, where the limits are first asked: @90's, @92's and @93's are replaced, not stacked.
+    expect(card.split("how they pay").length - 1).toBe(1);
+    expect(setup).toContain("A pay's questions are draft-the-card's, never here.");
+    expect(setup).not.toContain("what it may change or pay");
+    expect(browser).not.toContain("ask the currency");
+    // The purchase grant names its ways first, as the rules carry them: KIFF signs no pay whose agreed rule has none.
+    expect(card.indexOf("purchase {ways:")).toBeGreaterThan(0);
   });
 
   // Try 4: the owner picked "Pay a checkout only", and Coach then asked for a connection adding "Fill in and click on a
@@ -1360,7 +1381,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     const firstAsk = card.indexOf("Ask about each limit they didn't give");
     expect(firstAsk).toBeGreaterThan(-1);
-    expect(card.slice(firstAsk, firstAsk + 400)).toContain("for a pay, in that same message, how they pay (Ways first, below)");
+    // @94: the one Ways first step itself follows the limits' ask, replacing @93's pointer to a later step.
+    expect(card.slice(firstAsk, firstAsk + 200)).toContain("**Ways first:** this skill alone asks a pay's questions");
   });
 
   it("a taf that only pays at a checkout asks for no page filling", () => {
@@ -1407,22 +1429,22 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@93", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@93", "improve-a-taf@12", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@94", "halting@2", "name-the-tools@24", "set-up-a-taf@24", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@94", "improve-a-taf@12", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@93", "halting@2", "name-the-tools@24", "set-up-a-taf@23", "the-tafs@4", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@93", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@94", "halting@2", "name-the-tools@24", "set-up-a-taf@24", "the-tafs@4", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@94", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@34", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@93", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@35", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@94", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
-    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@34");
-    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@34");
+    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@35");
+    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@35");
     for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
       expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
     }
