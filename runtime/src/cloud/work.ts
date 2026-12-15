@@ -340,7 +340,9 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
     // A reply held for the owner (replies `ask`, a concern, or a writer the taf couldn't answer) was never sent to the
     // provider: it waits for them, and never reads as a refusal.
     // Answered in part (FOR_OWNER): the reply went, and the rest still waits for the owner.
-    line: last.status === "sent" ? (last.waits ? `${w.work_replied_at(at(last.at))} · ${w.act_held}` : w.work_replied_at(at(last.at)))
+    // A run's record says only what it did: what still waits for the owner is the case's and Needs you's, which follow
+    // their answer; a "waiting" here would stay after the case closed. `waits` keeps the fact for an app that marks it.
+    line: last.status === "sent" ? w.work_replied_at(at(last.at))
       : last.status === "held" ? w.act_held : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
     ...(last.waits ? { waits: true as const } : {}),
     ...(last.status === "not_sent" && again.has(r.id) ? { send_again: true as const } : {}),
