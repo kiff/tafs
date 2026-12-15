@@ -77,12 +77,13 @@ final class AsksTests: XCTestCase {
         }
     }
 
-    /// The alert for a computer's ask goes when the ask ends: only that ask's, only on `kind: "answered"`.
+    /// The alert for a computer's ask goes when the ask ends: only that ask's, only on tafs cloud's `answered: true`.
     func testAnEndedAsksPushNamesTheAskWhoseAlertGoes() {
-        XCTAssertEqual(PushDelegate.endedComputerAsk(["kind": "answered", "computer_ask": "ask_1"]), "ask_1")
-        XCTAssertNil(PushDelegate.endedComputerAsk(["kind": "alert", "computer_ask": "ask_1", "open": "needs-you"]), "the alert itself")
-        XCTAssertNil(PushDelegate.endedComputerAsk(["kind": "answered", "computer_ask": ""]), "no ask named")
-        XCTAssertNil(PushDelegate.endedComputerAsk(["kind": "answered", "hold_id": "ce_1"]), "a held call's own clear")
+        XCTAssertEqual(PushDelegate.endedComputerAsk(["answered": true, "computer_ask": "ask_1"]), "ask_1")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["open": "needs-you", "change": "computer_ask", "computer_ask": "ask_1"]), "the alert itself")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": true, "computer_ask": ""]), "no ask named")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": true, "hold_id": "ce_1"]), "a held call's own clear")
+        XCTAssertNil(PushDelegate.endedComputerAsk(["answered": false, "computer_ask": "ask_1"]), "not ended")
         XCTAssertNil(PushDelegate.endedComputerAsk(["change": "computer_ask", "ask_id": "ask_1"]), "the silent re-read push")
     }
 

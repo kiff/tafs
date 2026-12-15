@@ -201,10 +201,11 @@ final class PushDelegate: UIResponder, UIApplicationDelegate, UNUserNotification
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    /// The computer's ask a push says has ended (`{"kind":"answered","computer_ask":"<id>"}`), else nil. A visible alert for
-    /// an ask carries the same `computer_ask` with `kind: "alert"`, and opens Needs you, where the ask is drawn.
+    /// The computer's ask a push says has ended (tafs cloud's `{"answered":true,"computer_ask":"<id>"}`), else nil. The
+    /// visible alert for an ask carries the same `computer_ask` with `open: "needs-you"` and no `answered`, and opens Needs
+    /// you, where the ask is drawn.
     nonisolated static func endedComputerAsk(_ info: [AnyHashable: Any]) -> String? {
-        guard info["kind"] as? String == "answered", let ask = info["computer_ask"] as? String, !ask.isEmpty else { return nil }
+        guard info["answered"] as? Bool == true, let ask = info["computer_ask"] as? String, !ask.isEmpty else { return nil }
         return ask
     }
 
