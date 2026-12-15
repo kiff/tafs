@@ -388,7 +388,10 @@ describe("Coach's core", () => {
     expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (€5 is 500), and deliver_to: where purchases are delivered, as the owner gave it {line1, postal_code, city, country (FR), name, line2, region only if given}; none given for goods: ask, and draft nothing until they answer, never one from elsewhere}.");
     // The ways are the person's, in their order: Coach offers the default ticked, asking is a fixed line, never a way,
     // and "Allow this way from now on…" is the Card's one changed line to sign (contracts/payment-ways.json).
-    expect(body).toContain("offer shop_system then card_on_page ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
+    // The ways question offers all four, always: one offering some is refused by show and isn't the ways question tafs
+    // cloud counts, so the owner would be asked twice (the live replay on draft-the-card 94).
+    expect(body).toContain("one question whose options are all four ways, always, each once, in this order, whatever fits the shop: shop_system (a card for this order alone, via the shop's system), card_on_page (the same, on its page), chrome_ready (their Chrome, they pay), shop_page (its page, they pay); shop_system and card_on_page come ticked, with \"If none of these fits, I'll ask you first.\" as a fixed line, never a choice; then its kinds of shop, limits, delivery address, currency. Draft nothing until they answer.");
+    expect(body).not.toContain("offer shop_system then card_on_page ticked");
     expect(body).toContain("Answered \"Allow this way from now on…\" in a run: draft the Card again with that way after its ways, the one changed line, for them to sign.");
     // KIFF refuses a checkout delivered anywhere but the Card's address: the notice's rule carries it, and a line writes it.
     expect(body).toContain("The pay's rule carries the same ways and deliver_to, and a Card line naming the pay writes it as given.");
@@ -1507,5 +1510,19 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   it("marks a loaded skill per session, so a tool loads it once", () => {
     expect(loadedKey("t_acme", "s1", "the-dial@1")).toBe("t_acme#skill-loaded#s1#the-dial@1");
     expect(() => skillRef("no-such-skill")).toThrow("no Coach skill named no-such-skill");
+  });
+
+  // The owner, on a legal desk drafted with "at most 10 drafts a day": a count protects nothing. A door taf's rules come
+  // from what could go wrong with it. The check reads the skill's door-taf lines for a count, and catches one planted.
+  it("sets up a door taf from what could go wrong, never from a count", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
+    const door = body.slice(body.indexOf("A door taf"), body.indexOf("A taf with no app"));
+    expect(door).toContain("ask what could go wrong");
+    for (const risk of ["who could be harmed", "what could leak", "what could commit", "which deadlines apply"]) expect(door).toContain(risk);
+    expect(door).toContain("Never a count");
+    // A count in a door taf's own lines ("at most 10 drafts a day") is what the check refuses.
+    const counts = (text: string) => text.match(/\b(at most|up to|no more than)\s+\d+\b[^.;]*\b(a|per|each)\s+(day|hour|week|month)\b/gi) ?? [];
+    expect(counts(door)).toEqual([]);
+    expect(counts(`${door} At most 10 drafts a day.`)).toEqual(["At most 10 drafts a day"]);
   });
 });
