@@ -2,6 +2,7 @@
   "about": "GET /v1/tafs/{id}/cases/{case} after the taf replied on its own: each sent message's by_line says whose reply it was (\"Sent by Refunds\", or \"Sent by a person\" for one sent from the account), and source_line and since_line are the lines the thread draws as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "id": "c-6G_vES3mtz23l29Lcx4FXt",
+    "handle": "Case 1",
     "door": "email",
     "app": "email",
     "label": "Email",

@@ -2,6 +2,7 @@
   "about": "A row of GET /v1/tafs/{id}/cases whose oldest messages are no longer kept: messages_cut counts them, from the case's own count, and messages_cut_line is the sentence the apps draw as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "id": "c-xnoHIUgc2DYKdoXRlNl76N",
+    "handle": "Case 1",
     "door": "email",
     "app": "email",
     "label": "Email",

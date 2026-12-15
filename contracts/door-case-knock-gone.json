@@ -2,6 +2,7 @@
   "about": "A row of GET /v1/tafs/{id}/cases whose stranger's knock nobody answered is gone from the newest knocks: knock_gone, the one action left (close), and knock_gone_line, the sentence the apps draw as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "id": "c-z56Gyl8sG_SUbhYwMs5-kF",
+    "handle": "Case 1",
     "door": "email",
     "app": "email",
     "label": "Email",

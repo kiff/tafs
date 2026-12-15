@@ -21,6 +21,8 @@ export interface SectionEntry {
   kind: "case" | "knock";
   /** tafs cloud's words for the row, or a case's own subject as the case list serves it. */
   title: string;
+  /** A case's own subject, as the case list serves it, beside its handle. */
+  subject?: string;
   line?: string;
   source_line?: string;
   /** When it last moved, by the served date rule, and its day's title. */

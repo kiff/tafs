@@ -84,6 +84,8 @@ export interface Case {
   /** Older messages no longer on the timeline (past CASE_MESSAGES), counted so the case says so. */
   cut?: number;
   /** When the case opened: its first message's time, set once and never moved, so "Since" is when the thread started. */
+  /** Its number on its taf (a handle, "Case 12"), given once in the order cases opened; none until it's first read or written. */
+  n?: number;
   opened?: string;
   runs: string[];
   /** The runs whose answer tafs cloud settled: their work is over, whatever became of the reply. */
@@ -267,17 +269,35 @@ export async function onCases(ctx: DoorsContext, tenant: string, taf: string): P
   };
 }
 
-/** A taf's cases, newest activity first. */
+/** A taf's cases, newest activity first, each with its number (numbered). */
 export async function casesOf(ctx: DoorsContext, tenant: string, taf: string): Promise<Case[]> {
   const ids = ((await ctx.doors.store.get(doorKeys.cases(tenant, taf))) as { ids?: string[] } | undefined)?.ids ?? [];
   const all = await Promise.all(ids.map((id) => ctx.doors.store.get(doorKeys.case(tenant, taf, id)) as Promise<Case | undefined>));
-  return all.filter((c): c is Case => !!c);
+  return numbered(ctx, tenant, taf, all.filter((c): c is Case => !!c));
+}
+
+/**
+ * Gives each case without a number the next one, in the order they opened, and keeps it on the case. The count is the
+ * taf's and only goes up, so a number is never given twice, even to a case that ends; a case another read numbered
+ * meanwhile keeps that one, and the number taken here is skipped, never reused.
+ */
+async function numbered(ctx: DoorsContext, tenant: string, taf: string, cases: Case[]): Promise<Case[]> {
+  const unnumbered = cases.filter((c) => c.n === undefined)
+    .sort((a, b) => (a.opened ?? a.at).localeCompare(b.opened ?? b.at) || a.id.localeCompare(b.id));
+  for (const c of unnumbered) {
+    const next = (await update<{ n: number }>(ctx.doors.store, doorKeys.caseCount(tenant, taf), (read) => ({ n: (read?.n ?? 0) + 1 })))!.n;
+    const kept = await update<Case>(ctx.doors.store, doorKeys.case(tenant, taf, c.id),
+      (read) => (read && read.n === undefined ? { ...read, n: next } : read), addDays(ctx.now, DOOR.threadDays));
+    c.n = kept?.n ?? next;
+  }
+  return cases;
 }
 
 /** A case's items, removed with its taf's doors. */
 export async function removeCases(ctx: DoorsContext, tenant: string, taf: string): Promise<void> {
   for (const c of await casesOf(ctx, tenant, taf)) await ctx.doors.store.remove(doorKeys.case(tenant, taf, c.id));
   await ctx.doors.store.remove(doorKeys.cases(tenant, taf));
+  await ctx.doors.store.remove(doorKeys.caseCount(tenant, taf));
 }
 
 /**
@@ -541,7 +561,7 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date, lang: string, zone: 
   const quote = caseQuote(c);
   const since = sinceLineOf(c, w, lang, zone, now);
   return {
-    id: c.id, door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
+    id: c.id, ...(c.n !== undefined ? { handle: w.case_handle(c.n) } : {}), door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
     // Where the thread came in, as a run's source line says it ("By email", "By WhatsApp"): `label` is the connected
     // app's ("Gmail"), never the door's channel, so the thread draws this line and never words a channel itself.
     source_line: sourceLineOf(s, w), ...(since ? { since_line: since } : {}),
@@ -577,7 +597,8 @@ export async function caseRecords(ctx: DoorsContext, owner: Owner, taf: Taf): Pr
   const w = wordsIn(ctx.lang ?? "en");
   const lang = (ctx.lang ?? "en") as Lang;
   return (await listed(ctx, owner, taf)).map(({ row }) => ({
-    id: row.id, kind: "case" as const, title: row.subject ?? row.source_line, line: row.state.label, source_line: row.source_line,
+    id: row.id, kind: "case" as const, title: row.handle ?? row.subject ?? row.source_line, ...(row.subject ? { subject: row.subject } : {}),
+    line: row.state.label, source_line: row.source_line,
     ...whenOf(row.at, ctx.zone ?? "UTC", ctx.now, lang, w), at: row.at, open: { screen: "case" as const, taf: taf.id, case: row.id },
     ...(row.status === "waiting_on_you" ? { link: w.act_answer_in_chat(taf.name) } : {}),
   }));

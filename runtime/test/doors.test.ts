@@ -6787,7 +6787,7 @@ describe("Activity's sections: cases and unknown senders", () => {
     expect(cases.status).toBe(200);
     expect(cases.body).toMatchObject({ kind: "cases", title: "Cases" });
     const row = cases.body.entries[0];
-    expect(row).toMatchObject({ kind: "case", title: "Order 4471", source_line: "By email", day_title: "Today", open: { screen: "case", taf: REFUNDS } });
+    expect(row).toMatchObject({ kind: "case", title: "Case 1", subject: "Order 4471", source_line: "By email", day_title: "Today", open: { screen: "case", taf: REFUNDS } });
     expect(row.time).toMatch(/^\d\d:\d\d$/);
     expect(row).not.toHaveProperty("actions");
     const unknown = await section(w, "unknown");

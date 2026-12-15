@@ -5,6 +5,7 @@
       "cases": [
         {
           "id": "c-jAfgrTu11zAywkTUeugMl3",
+          "handle": "Case 2",
           "door": "email",
           "app": "email",
           "label": "Email",
@@ -56,6 +57,7 @@
         },
         {
           "id": "c-BXmrDdFVi7J_KjIpVoftlw",
+          "handle": "Case 1",
           "door": "email",
           "app": "email",
           "label": "Email",
@@ -94,6 +96,7 @@
     "cases": [
       {
         "id": "c-BXmrDdFVi7J_KjIpVoftlw",
+        "handle": "Case 1",
         "door": "email",
         "app": "email",
         "label": "Email",
@@ -155,6 +158,7 @@
       },
       {
         "id": "c-jAfgrTu11zAywkTUeugMl3",
+        "handle": "Case 2",
         "door": "email",
         "app": "email",
         "label": "Email",

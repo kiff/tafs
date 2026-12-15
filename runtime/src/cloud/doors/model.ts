@@ -385,6 +385,8 @@ export const doorKeys = {
   knocks: (tenant: string, taf: string) => `${tenant}#door-knocks#${taf}`,
   /** One case: a mail conversation through a door, its timeline and how it was closed (cases.ts). */
   case: (tenant: string, taf: string, id: string) => `${tenant}#door-case#${taf}#${id}`,
+  /** The last number a taf's cases were given (a case's handle, "Case 12"): kept while the taf is, so none is given twice. */
+  caseCount: (tenant: string, taf: string) => `${tenant}#door-case-count#${taf}`,
   /** A taf's cases, newest activity first: ids only. */
   cases: (tenant: string, taf: string) => `${tenant}#door-cases#${taf}`,
   /** An app's event that completes a call no run waits on yet, by what the run will wait on (the slow-tools design). */
