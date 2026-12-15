@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Ինչ-որ բան փոխել</string>
     <string name="may_do_category_data_leaving">Տվյալների դուրս գնալը</string>
     <string name="may_do_category_money">Գումար</string>
-    <string name="may_do_category_read">Կարդալ կամ նավարկել</string>
-    <string name="may_do_category_search">Որոնել կամ զտել</string>
+    <string name="may_do_category_read">Կարդալ կամ նավարկել, ներառյալ արդյունքների էջերը</string>
+    <string name="may_do_category_search">Որոնել կայքի դաշտում կամ զտել</string>
     <string name="may_do_category_send">Ուղարկել կամ հրապարակել</string>
     <string name="may_do_category_sign_in">Մուտք կամ ինքնություն</string>
     <string name="may_do_goes_ahead">Շարունակում է առանց հարցնելու</string>

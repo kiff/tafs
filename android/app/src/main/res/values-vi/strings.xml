@@ -1813,8 +1813,8 @@
     <string name="may_do_category_change">Thay đổi gì đó</string>
     <string name="may_do_category_data_leaving">Dữ liệu ra ngoài</string>
     <string name="may_do_category_money">Tiền</string>
-    <string name="may_do_category_read">Đọc hoặc điều hướng</string>
-    <string name="may_do_category_search">Tìm kiếm hoặc lọc</string>
+    <string name="may_do_category_read">Đọc hoặc điều hướng, kể cả trang kết quả</string>
+    <string name="may_do_category_search">Tìm kiếm trong ô của trang web, hoặc lọc</string>
     <string name="may_do_category_send">Gửi hoặc đăng</string>
     <string name="may_do_category_sign_in">Đăng nhập hoặc danh tính</string>
     <string name="may_do_goes_ahead">Làm tiếp mà không hỏi</string>

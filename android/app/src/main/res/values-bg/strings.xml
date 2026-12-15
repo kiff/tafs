@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Промяна на нещо</string>
     <string name="may_do_category_data_leaving">Данни, които излизат</string>
     <string name="may_do_category_money">Пари</string>
-    <string name="may_do_category_read">Четене или навигация</string>
-    <string name="may_do_category_search">Търсене или филтриране</string>
+    <string name="may_do_category_read">Четене или навигация, включително страници с резултати</string>
+    <string name="may_do_category_search">Търсене в полето на сайта или филтриране</string>
     <string name="may_do_category_send">Изпращане или публикуване</string>
     <string name="may_do_category_sign_in">Вход или самоличност</string>
     <string name="may_do_goes_ahead">Продължава, без да пита</string>
