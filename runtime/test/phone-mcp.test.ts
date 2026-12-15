@@ -144,13 +144,14 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
 });
 
 describe("the phone relay's route (POST /v1/phone/mcp)", () => {
+  const DESK = "taf-0123456789abcdef0123";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async function route() {
     const { CONTROL_TRANSPORT_HEADER, handle } = await import("../src/cloud/handler.js");
     const f = await import("./fakes.js");
     const store = memoryCoach(() => NOW);
     const tafs = f.memoryTafs();
-    tafs.held.set(`${TENANT}#taf_desk`, { id: "taf_desk", name: "Desk", job: "custom", kiffAgent: AGENT, nameClaim: "c", created: "2026-12-01T09:00:00Z", unscheduled: true });
+    tafs.held.set(`${TENANT}#${DESK}`, { id: DESK, name: "Desk", job: "custom", kiffAgent: AGENT, nameClaim: "c", created: "2026-12-01T09:00:00Z", unscheduled: true });
     const doorsHeld = new Map<string, unknown>();
     const doorStore = {
       get: async (k: string) => doorsHeld.get(k), put: async (k: string, v: unknown) => { doorsHeld.set(k, v); },
@@ -188,13 +189,14 @@ describe("the phone relay's route (POST /v1/phone/mcp)", () => {
 
   it("claims the number the search offered and makes it the taf's door", async () => {
     const r = await route();
-    expect((await r.get("/v1/tafs/taf_desk/phone/available", "country=CO&type=local")).statusCode).toBe(200);
+    const found = await r.get(`/v1/tafs/${DESK}/phone/available`, "country=CO&type=local");
+    expect(found.statusCode, found.body).toBe(200);
     const args = claimArgs();
     const aud = "https://tafs.test/v1/phone/mcp";
     const res = await r.post({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "phone_number_claim", arguments: args } }, permit("phone_number_claim", args, { aud }));
     expect(JSON.parse(res.body).result.isError).toBe(false);
     expect(r.claimed).toEqual([NUMBER]);
-    const doors = JSON.parse((await r.get("/v1/tafs/taf_desk/doors")).body);
+    const doors = JSON.parse((await r.get(`/v1/tafs/${DESK}/doors`)).body);
     expect(doors.doors.map((d: { kind: string; address: string }) => `${d.kind} ${d.address}`)).toContain(`phone ${NUMBER}`);
   });
 
