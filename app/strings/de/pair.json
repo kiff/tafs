@@ -18,6 +18,8 @@
   "pair.refused_title": "Dein Handy hat diesen {device} nicht hinzugefügt",
   "pair.steps": "Öffne auf deinem Handy tafs, dann {account}, {devices}, {pair}. Scanne diesen Code.",
   "pair.title": "Diesen {device} mit deinem Handy hinzufügen",
+  "pair.via_phone.lead": "Dieser {device} erledigt alles andere. Wenn etwas dein OK braucht, fragt er dein Handy, und du genehmigst dort mit Fingerabdruck oder Gesicht.",
+  "pair.via_phone.title": "Genehmigt über dein Handy",
   "pair.view_only.add": "Diesen {device} hinzufügen",
   "pair.view_only.lead": "Dieser {device} zeigt deine tafs, Braucht dich und das Protokoll. Genehmigen kann er erst, wenn du ihn mit deinem Handy hinzufügst.",
   "pair.view_only.title": "Nur ansehen",

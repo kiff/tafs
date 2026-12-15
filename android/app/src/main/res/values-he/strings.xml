@@ -170,6 +170,7 @@
         <item quantity="other">PIN שגוי. נשארו %1$s ניסיונות לפני שהמפתח ננעל.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN שגוי. יש לנסות שוב.</string>
+    <string name="approval_sent_to_device">הבקשה נשלחה אל %1$s. יש לאשר שם.</string>
     <string name="approval_set_a_screen_lock">כדי לאשר יש להגדיר נעילת מסך בטלפון הזה</string>
     <string name="approval_settings_face_id_passcode_touch">הגדרות ← Face ID וקוד גישה (Touch ID וקוד גישה בהתקן עם Touch ID)</string>
     <string name="approval_settings_path_face_id">הגדרות ← Face ID וקוד גישה</string>
@@ -684,6 +685,18 @@
     </plurals>
     <string name="chat_file_unreadable">לא ניתן היה לקרוא את הקובץ הזה.</string>
     <string name="chat_file_uploading">מעלה</string>
+    <string name="chat_handling_case_from">דרך %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">עוד %1$s</item>
+        <item quantity="two">עוד %1$s</item>
+        <item quantity="other">עוד %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">ריצה מתוזמנת</string>
+    <string name="chat_handling_run_scheduled">תזמון: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">ממתין לתשובה</string>
+    <string name="chat_handling_state_waiting_on_you">זקוק לך</string>
+    <string name="chat_handling_state_working">עובד על זה</string>
+    <string name="chat_handling_title">מה שבטיפולי</string>
     <string name="chat_held">ממתין עד שיסיים, ואז יישלח כהודעה הבאה שלך</string>
     <string name="chat_it_fallback">הוא</string>
     <string name="chat_it_lower">הוא</string>
@@ -2154,6 +2167,8 @@
     <string name="pair_refused_title">הטלפון שלך לא הוסיף את ההתקן הזה (%1$s)</string>
     <string name="pair_steps">בטלפון יש לפתוח את tafs, ואז %1$s, %2$s, %3$s. יש לסרוק את הקוד הזה.</string>
     <string name="pair_title">הוספת ההתקן הזה (%1$s) באמצעות הטלפון</string>
+    <string name="pair_via_phone_lead">ההתקן הזה (%1$s) עושה את כל השאר. כשמשהו צריך את האישור שלך, הוא שואל את הטלפון, ושם מאשרים בטביעת אצבע או בפנים.</string>
+    <string name="pair_via_phone_title">אישור בטלפון שלך</string>
     <string name="pair_view_only_add">הוספת ההתקן הזה (%1$s)</string>
     <string name="pair_view_only_lead">ההתקן הזה (%1$s) מציג את ה-taf שלך, את «זקוק לך» ואת התיעוד. הוא לא יכול לאשר עד שיתווסף מהטלפון שלך.</string>
     <string name="pair_view_only_title">לצפייה בלבד</string>

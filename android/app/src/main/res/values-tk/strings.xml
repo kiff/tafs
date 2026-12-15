@@ -167,6 +167,7 @@
         <item quantity="other">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Ýalňyş PIN. Täzeden synanyşyň.</string>
+    <string name="approval_sent_to_device">%1$s enjamyna iberildi. Şol ýerde tassyklaň.</string>
     <string name="approval_set_a_screen_lock">Tassyklamak üçin bu telefonda ekran gulpuny guruň</string>
     <string name="approval_settings_face_id_passcode_touch">Sazlamalar → Face ID we parol (Touch ID bar enjamda Touch ID we parol)</string>
     <string name="approval_settings_path_face_id">Sazlamalar → Face ID we parol</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ol faýl okalyp bilinmedi.</string>
     <string name="chat_file_uploading">Ýüklenýär</string>
+    <string name="chat_handling_case_from">Çeşme: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Ýene %1$s</item>
+        <item quantity="other">Ýene %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Meýilleşdirilen işleme</string>
+    <string name="chat_handling_run_scheduled">Tertip: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Jogap garaşylýar</string>
+    <string name="chat_handling_state_waiting_on_you">Size garaşýar</string>
+    <string name="chat_handling_state_working">Işlenýär</string>
+    <string name="chat_handling_title">Meniň işleýän zatlarym</string>
     <string name="chat_held">Ol gutarýança garaşýar, soňra indiki habaryňyz hökmünde gidýär</string>
     <string name="chat_it_fallback">Ol</string>
     <string name="chat_it_lower">ol</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">Telefonyňyz bu %1$s-i goşmady</string>
     <string name="pair_steps">Telefonyňyzda tafs-y açyň, soňra %1$s, %2$s, %3$s. Bu kody skanirläň.</string>
     <string name="pair_title">Bu %1$s-i telefonyňyz bilen goşuň</string>
+    <string name="pair_via_phone_lead">Bu %1$s galan ähli zady edýär. Bir zada siziň razylygyňyz gerek bolanda, ol telefonyňyzdan soraýar, siz hem şol ýerde barmak yzyňyz ýa-da ýüzüňiz bilen tassyklaýarsyňyz.</string>
+    <string name="pair_via_phone_title">Telefonyňyzda tassyklanýar</string>
     <string name="pair_view_only_add">Bu %1$s-i goşuň</string>
     <string name="pair_view_only_lead">Bu %1$s siziň tafs-laryňyzy, Size garaşýar bölümini we Ýazgyny görkezýär. Ony telefonyňyz bilen goşýançaňyz tassyklap bilmeýär.</string>
     <string name="pair_view_only_title">Diňe görmek</string>

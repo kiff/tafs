@@ -42,6 +42,13 @@ import org.robolectric.annotation.GraphicsMode
  * own strong prompt said yes. None yet, adding one for an exact site, the line that says saving replaces one, removing (asked
  * first, no touch), and the line after the key went with a fingerprint change. The list shows sites, never a username.
  */
+/**
+ * How long a step may take to draw on a slow CI runner: the sheet reads the store off the main thread, and a shared
+ * runner has taken longer than 5 s for the first list. A wait ends as soon as its condition holds, so
+ * a longer cap costs nothing when it passes.
+ */
+private const val LOAD_MS = 20_000L
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
@@ -97,13 +104,13 @@ class SavedSignInsSheetTest {
     compose.onNodeWithTag(SAVED_SIGNINS_USERNAME).performTextInput("rae@example.com")
     compose.onNodeWithTag(SAVED_SIGNINS_PASSWORD).performTextInput("hunter2-long-pass")
     compose.onNodeWithTag(SAVED_SIGNINS_SAVE).performClick()
-    compose.waitUntil(5_000) { store.list().isNotEmpty() }
+    compose.waitUntil(LOAD_MS) { store.list().isNotEmpty() }
     assertEquals(listOf("https://www.decathlon.fr"), asked)
     assertEquals(listOf("https://www.decathlon.fr"), store.list().map { it.origin })
     // The list shows the site and the day, never the username or the password. Waited for by the list's own line: the add
     // form's site field holds "www.decathlon.fr" too, so waiting on that could pass before the list is drawn.
     val savedOn = Words.Settings.SavedSignins.savedOn(date = "12 Dec 2026")
-    compose.waitUntil(5_000) { compose.onAllNodesWithText(savedOn).fetchSemanticsNodes().isNotEmpty() }
+    compose.waitUntil(LOAD_MS) { compose.onAllNodesWithText(savedOn).fetchSemanticsNodes().isNotEmpty() }
     compose.onNodeWithText(savedOn).assertIsDisplayed()
     assertTrue(compose.onAllNodesWithText("rae@example.com", substring = true).fetchSemanticsNodes().isEmpty())
   }
@@ -116,7 +123,7 @@ class SavedSignInsSheetTest {
     compose.onNodeWithTag(SAVED_SIGNINS_USERNAME).performTextInput("a")
     compose.onNodeWithTag(SAVED_SIGNINS_PASSWORD).performTextInput("pass-one")
     compose.onNodeWithTag(SAVED_SIGNINS_SAVE).performClick()
-    compose.waitUntil(5_000) { asked.isNotEmpty() }
+    compose.waitUntil(LOAD_MS) { asked.isNotEmpty() }
     compose.waitForIdle()
     assertTrue(store.list().isEmpty())
   }
@@ -132,12 +139,12 @@ class SavedSignInsSheetTest {
   @Test fun removingAsksFirstAndTakesNoTouch() {
     val entry = store.save("https://shop.example", "a".toByteArray(), "pass-one".toByteArray())!!
     sheet()
-    compose.waitUntil(5_000) { compose.onAllNodesWithText("shop.example").fetchSemanticsNodes().isNotEmpty() }
+    compose.waitUntil(LOAD_MS) { compose.onAllNodesWithText("shop.example").fetchSemanticsNodes().isNotEmpty() }
     compose.onNodeWithTag(SAVED_SIGNINS_REMOVE + entry.id).performClick()
     compose.onNodeWithText(Words.Settings.SavedSignins.removeTitle(site = "shop.example")).assertIsDisplayed()
     assertEquals("asked first: nothing removed yet", 1, store.list().size)
     compose.onNodeWithTag(SAVED_SIGNINS_REMOVE_CONFIRM).performClick()
-    compose.waitUntil(5_000) { store.list().isEmpty() }
+    compose.waitUntil(LOAD_MS) { store.list().isEmpty() }
     assertTrue("no touch asked", asked.isEmpty())
   }
 
@@ -145,7 +152,7 @@ class SavedSignInsSheetTest {
     store.save("https://shop.example", "a".toByteArray(), "pass-one".toByteArray())!!
     cipher.keyState = SavedSignIns.ValueCipher.KeyState.INVALIDATED
     sheet()
-    compose.waitUntil(5_000) { compose.onAllNodesWithTag(SAVED_SIGNINS_CLEARED).fetchSemanticsNodes().isNotEmpty() }
+    compose.waitUntil(LOAD_MS) { compose.onAllNodesWithTag(SAVED_SIGNINS_CLEARED).fetchSemanticsNodes().isNotEmpty() }
     compose.onNodeWithText(Words.Settings.SavedSignins.cleared).assertIsDisplayed()
     assertTrue(store.list().isEmpty())
   }

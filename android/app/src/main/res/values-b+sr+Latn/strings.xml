@@ -170,6 +170,7 @@
         <item quantity="other">Pogrešan PIN. Preostalo je %1$s pokušaja pre zaključavanja ključa.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Pogrešan PIN. Pokušajte ponovo.</string>
+    <string name="approval_sent_to_device">Poslato na uređaj %1$s. Odobrite tamo.</string>
     <string name="approval_set_a_screen_lock">Podesite zaključavanje ekrana na ovom telefonu da biste odobravali</string>
     <string name="approval_settings_face_id_passcode_touch">Podešavanja → Face ID i šifra (Touch ID i šifra na uređaju sa Touch ID-om)</string>
     <string name="approval_settings_path_face_id">Podešavanja → Face ID i šifra</string>
@@ -684,6 +685,18 @@
     </plurals>
     <string name="chat_file_unreadable">Tu datoteku nije bilo moguće pročitati.</string>
     <string name="chat_file_uploading">Učitavanje</string>
+    <string name="chat_handling_case_from">Izvor: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Još: %1$s</item>
+        <item quantity="few">Još: %1$s</item>
+        <item quantity="other">Još: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Zakazano izvršavanje</string>
+    <string name="chat_handling_run_scheduled">Raspored: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čeka odgovor</string>
+    <string name="chat_handling_state_waiting_on_you">Čeka vas</string>
+    <string name="chat_handling_state_working">Radi na tome</string>
+    <string name="chat_handling_title">Čime se bavim</string>
     <string name="chat_held">Čeka dok ne završi, zatim ide kao vaša sledeća poruka</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>
@@ -2154,6 +2167,8 @@
     <string name="pair_refused_title">Vaš telefon nije dodao ovaj %1$s</string>
     <string name="pair_steps">Na telefonu otvorite tafs, zatim %1$s, %2$s, %3$s. Skenirajte ovaj kôd.</string>
     <string name="pair_title">Dodajte ovaj %1$s pomoću telefona</string>
+    <string name="pair_via_phone_lead">Ovaj %1$s radi sve ostalo. Kad nešto treba vaše odobrenje, pita vaš telefon, a vi tamo odobravate otiskom prsta ili licem.</string>
+    <string name="pair_via_phone_title">Odobrava se na telefonu</string>
     <string name="pair_view_only_add">Dodajte ovaj %1$s</string>
     <string name="pair_view_only_lead">Ovaj %1$s prikazuje vaše tafove, Čeka vas i Zapisnik. Ne može odobravati dok ga ne dodate pomoću telefona.</string>
     <string name="pair_view_only_title">Samo pregled</string>

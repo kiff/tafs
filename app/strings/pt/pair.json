@@ -18,6 +18,8 @@
   "pair.refused_title": "O telemóvel não adicionou este {device}",
   "pair.steps": "No telemóvel, abra o tafs e depois {account}, {devices}, {pair}. Leia este código.",
   "pair.title": "Adicione este {device} com o seu telemóvel",
+  "pair.via_phone.lead": "Este {device} faz tudo o resto. Quando algo precisa da sua aprovação, pergunta ao seu telemóvel, e aprova lá com a impressão digital ou o rosto.",
+  "pair.via_phone.title": "Aprovação no telemóvel",
   "pair.view_only.add": "Adicionar este {device}",
   "pair.view_only.lead": "Este {device} mostra os seus tafs, Precisa de si e o Registo. Não pode aprovar até o adicionar com o seu telemóvel.",
   "pair.view_only.title": "Só ver",

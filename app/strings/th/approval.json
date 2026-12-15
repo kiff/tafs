@@ -92,6 +92,7 @@
     "other": "PIN ไม่ถูกต้อง เหลือโอกาสลอง {count} ครั้งก่อนกุญแจจะล็อก"
   },
   "approval.security_key.wrong_pin_no_count": "PIN ไม่ถูกต้อง ลองอีกครั้ง",
+  "approval.sent_to_device": "ส่งไปที่ {device} แล้ว อนุมัติที่นั่น",
   "approval.set_a_screen_lock": "ตั้งการล็อกหน้าจอบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ",
   "approval.settings_face_id_passcode_touch": "การตั้งค่า → Face ID และรหัสผ่าน (Touch ID และรหัสผ่าน บนอุปกรณ์ที่มี Touch ID)",
   "approval.settings_path.face_id": "การตั้งค่า → Face ID และรหัสผ่าน",

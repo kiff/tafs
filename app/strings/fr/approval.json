@@ -94,6 +94,7 @@
     "other": "Code PIN incorrect. Encore {count} essais avant que la clé ne se verrouille."
   },
   "approval.security_key.wrong_pin_no_count": "Code PIN incorrect. Réessayez.",
+  "approval.sent_to_device": "Envoyé à l'appareil {device}. Approuvez là-bas.",
   "approval.set_a_screen_lock": "Définissez un verrouillage d'écran sur ce téléphone pour approuver",
   "approval.settings_face_id_passcode_touch": "Réglages → Face ID et code (Touch ID et code sur un appareil avec Touch ID)",
   "approval.settings_path.face_id": "Réglages → Face ID et code",

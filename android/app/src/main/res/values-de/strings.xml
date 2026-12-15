@@ -167,6 +167,7 @@
         <item quantity="other">Falsche PIN. Noch %1$s Versuche, bevor der Schlüssel gesperrt wird.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Falsche PIN. Versuch es erneut.</string>
+    <string name="approval_sent_to_device">An %1$s gesendet. Genehmige es dort.</string>
     <string name="approval_set_a_screen_lock">Richte eine Displaysperre auf diesem Telefon ein, um zu genehmigen</string>
     <string name="approval_settings_face_id_passcode_touch">Einstellungen → Face ID &amp; Code (Touch ID &amp; Code auf einem Gerät mit Touch ID)</string>
     <string name="approval_settings_path_face_id">Einstellungen → Face ID &amp; Code</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Diese Datei konnte nicht gelesen werden.</string>
     <string name="chat_file_uploading">Wird hochgeladen</string>
+    <string name="chat_handling_case_from">Über %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s weitere</item>
+        <item quantity="other">%1$s weitere</item>
+    </plurals>
+    <string name="chat_handling_run">Ein geplanter Lauf</string>
+    <string name="chat_handling_run_scheduled">Geplant: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Wartet auf Antwort</string>
+    <string name="chat_handling_state_waiting_on_you">Braucht dich</string>
+    <string name="chat_handling_state_working">Wird bearbeitet</string>
+    <string name="chat_handling_title">Woran ich arbeite</string>
     <string name="chat_held">Wartet, bis er fertig ist, und geht dann als deine nächste Nachricht raus</string>
     <string name="chat_it_fallback">Er</string>
     <string name="chat_it_lower">ihn</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">Dein Handy hat diesen %1$s nicht hinzugefügt</string>
     <string name="pair_steps">Öffne auf deinem Handy tafs, dann %1$s, %2$s, %3$s. Scanne diesen Code.</string>
     <string name="pair_title">Diesen %1$s mit deinem Handy hinzufügen</string>
+    <string name="pair_via_phone_lead">Dieser %1$s erledigt alles andere. Wenn etwas dein OK braucht, fragt er dein Handy, und du genehmigst dort mit Fingerabdruck oder Gesicht.</string>
+    <string name="pair_via_phone_title">Genehmigt über dein Handy</string>
     <string name="pair_view_only_add">Diesen %1$s hinzufügen</string>
     <string name="pair_view_only_lead">Dieser %1$s zeigt deine tafs, Braucht dich und das Protokoll. Genehmigen kann er erst, wenn du ihn mit deinem Handy hinzufügst.</string>
     <string name="pair_view_only_title">Nur ansehen</string>

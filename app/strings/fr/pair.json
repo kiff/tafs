@@ -18,6 +18,8 @@
   "pair.refused_title": "Votre téléphone n'a pas ajouté {device|this}",
   "pair.steps": "Sur votre téléphone, ouvrez tafs, puis {account}, {devices}, {pair}. Scannez ce code.",
   "pair.title": "Ajouter {device|this} avec votre téléphone",
+  "pair.via_phone.lead": "{device|This} fait tout le reste. Quand quelque chose demande votre accord, il le demande à votre téléphone, et vous approuvez là-bas avec votre empreinte ou votre visage.",
+  "pair.via_phone.title": "Approbation sur votre téléphone",
   "pair.view_only.add": "Ajouter {device|this}",
   "pair.view_only.lead": "{device|This} affiche vos tafs, Vous attend et le Registre. Il ne peut pas approuver tant que vous ne l'avez pas ajouté avec votre téléphone.",
   "pair.view_only.title": "Consultation seule",

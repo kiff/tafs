@@ -18,6 +18,8 @@
   "pair.refused_title": "El teu telèfon no ha afegit aquest dispositiu ({device})",
   "pair.steps": "Al telèfon, obre tafs i després {account}, {devices}, {pair}. Escaneja aquest codi.",
   "pair.title": "Afegeix aquest dispositiu ({device}) amb el telèfon",
+  "pair.via_phone.lead": "Aquest dispositiu ({device}) fa tota la resta. Quan alguna cosa necessita el teu vistiplau, ho demana al telèfon, i allà ho aproves amb l'empremta o la cara.",
+  "pair.via_phone.title": "S'aprova al telèfon",
   "pair.view_only.add": "Afegeix aquest dispositiu ({device})",
   "pair.view_only.lead": "Aquest dispositiu ({device}) mostra els teus taf, «Et necessita» i el Registre. No pot aprovar fins que l'afegeixis amb el telèfon.",
   "pair.view_only.title": "Només lectura",
