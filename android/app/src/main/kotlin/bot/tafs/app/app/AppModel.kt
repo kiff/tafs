@@ -146,6 +146,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** How the app is fed: nothing yet, the sample, or the owner's KIFF account. */
 enum class Mode { signedOut, sample, kiff }
 
+/** A change of a connection's picked files: the connection being changed, and why a change didn't go through, by connection. */
+data class PickedFilesState(val changing: String? = null, val errors: Map<String, String> = emptyMap())
+
+/** A change of picked files that stopped with nothing to sign: [message] is the app's words for it. */
+class PickedNotChanged(message: String) : Exception(message)
+
 private const val TRIAL_SUFFIX = "#trial"
 
 /** Coach's chat id: the account's Setup, drawn as a taf in the chat screen. */
@@ -1306,6 +1312,13 @@ class AppModel(
   private val _kindPicks = MutableStateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>>(emptyMap())
   val kindPicks: StateFlow<Map<String, Map<String, bot.tafs.app.model.ToolKind>>> = _kindPicks
 
+  /**
+   * A change of the files a connection reaches ([changePicked]): the connection being changed, and why a change didn't go
+   * through, by connection. Apart from AppState, at its size limit; emptied when the account changes.
+   */
+  private val _pickedFiles = MutableStateFlow(PickedFilesState())
+  val pickedFiles: StateFlow<PickedFilesState> = _pickedFiles
+
   fun pickKind(draft: String, rows: List<bot.tafs.app.model.ToolKindRow>, action: String, kind: bot.tafs.app.model.ToolKind) {
     _kindPicks.update { all ->
       val next = bot.tafs.app.model.ToolKinds.pick(rows, all[draft].orEmpty(), action, kind) ?: return@update all
@@ -1951,6 +1964,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
     _runEnded.value = emptyMap()
@@ -2673,6 +2687,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
     _runEnded.value = emptyMap()
@@ -7076,7 +7091,9 @@ class AppModel(
           // phone confirms with planque's one-use code, as with the browser's, and goes on to the tools (docs/connect-apps.md).
           if (generation != accountGeneration) return Connected.Stopped
           _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-          val connected = inWindow { planque.confirm(grant.id, approved.confirm) } ?: return Connected.Stopped
+          val files = filesForSignIn(grant.id)
+          val connected = if (files != null) confirmPicked(grant.id, approved.confirm, grant.vendor, files)
+            else inWindow { planque.confirm(grant.id, approved.confirm) } ?: return Connected.Stopped
           refreshConnections()
           if (!connected.connected && !connected.listed) return Connected.Failed(CoachWords.notConnected(grant.vendor), told = "The sign-in was held, but the connection is ${connected.status}.")
           return Connected.Done(connected)
@@ -7098,7 +7115,9 @@ class AppModel(
         if (generation != accountGeneration) return Connected.Stopped
         // Back from the vendor: signed in only once planque says the grant is connected, never because the page closed.
         _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-        val connected = inWindow { planque.confirm(grant.id, signedIn.code) } ?: return Connected.Stopped
+        val files = filesForSignIn(grant.id)
+        val connected = if (files != null) confirmPicked(grant.id, signedIn.code, grant.vendor, files)
+          else inWindow { planque.confirm(grant.id, signedIn.code) } ?: return Connected.Stopped
         refreshConnections()
         // Listed is signed in too: planque holds the sign-in and listed the vendor's tools for Setup to choose from.
         if (!connected.connected && !connected.listed) return Connected.Failed(CoachWords.notConnected(grant.vendor), "the sign-in at ${grant.vendor} came back, but planque says the connection is ${connected.status}")
@@ -7740,6 +7759,92 @@ class AppModel(
     return planque.confirmWithApprovalKey(grantId, code) { built -> signer.signApproval(reason, built) }
   }
 
+  /**
+   * For an app that reaches only the files the owner picks, the files picked on planque's picker page for this sign-in, read
+   * from planque's list now ([bot.tafs.app.kiff.Grant.pickedForSignIn]); null for any other app, and then its confirm is as it
+   * always was. As iOS's `confirmSignIn`.
+   */
+  private suspend fun filesForSignIn(grantId: String): List<bot.tafs.app.kiff.PickedFile>? {
+    refreshConnections()
+    return _state.value.grants.firstOrNull { it.id == grantId }?.pickedForSignIn
+  }
+
+  /**
+   * Confirms a sign-in with exactly the [files] picked for it, under a fingerprint whose prompt names them ("Let Google Sheets
+   * reach only: Budget, Leads"): the approval came before the pick, so it named no file. The approval key signs the confirm
+   * itself, so the ids signed are the ones sent. A phone with no approval key confirms its presence first, as [confirmGrant]
+   * does, and its device key signs. Cancelled, nothing is confirmed, and planque revokes the sign-in when its time is up.
+   */
+  private suspend fun confirmPicked(grantId: String, code: String, vendor: String?, files: List<bot.tafs.app.kiff.PickedFile>): bot.tafs.app.kiff.Grant {
+    val app = vendor ?: _state.value.grants.firstOrNull { it.id == grantId }?.vendor.orEmpty()
+    val reason = Words.Connect.Picked.sign(app = app, files = bot.tafs.app.kiff.Grant.shownTitles(files))
+    _state.update { it.copy(connectStep = reason) }
+    val ids = files.map { it.id }
+    val signer = signer
+    if (signer.approvalPublicKeyDER.isEmpty()) {
+      signer.signApproval("tafs.picked.v1|${planque.tenant}|$grantId|${ids.joinToString(",")}".toByteArray(), reason)
+      return planque.confirm(grantId, code, ids)
+    }
+    return planque.confirmWithApprovalKey(grantId, code, ids) { built -> signer.signApproval(reason, built) }
+  }
+
+  /**
+   * Changes which files a connection that reaches only picked files can act on. One fingerprint asks planque for its picker
+   * page; the owner picks there and closes it. A second fingerprint, whose prompt names exactly the files picked, signs them, and
+   * they replace the connection's. Until then the old files stay, and closing the page without picking changes nothing. As
+   * iOS's `changePicked`.
+   */
+  fun changePicked(grant: bot.tafs.app.kiff.Grant) {
+    scope.launch { changePickedNow(grant) }
+  }
+
+  /** [changePicked], awaited: true once the files picked replaced the connection's. */
+  internal suspend fun changePickedNow(grant: bot.tafs.app.kiff.Grant): Boolean {
+    val s = _state.value
+    if (s.mode != Mode.kiff || !s.planqueReady || !s.canManageCards || !grant.picksFiles || !grant.connected) return false
+    var started = false
+    _pickedFiles.update { if (it.changing != null) it else { started = true; it.copy(changing = grant.id, errors = it.errors - grant.id) } }
+    if (!started) return false
+    run {
+      val gen = accountGeneration
+      val failed = runCatching { pickAgain(grant, gen) }.exceptionOrNull()
+      if (gen != accountGeneration) return false
+      _pickedFiles.update { st ->
+        val why = when {
+          failed == null -> null
+          failed is SignerException -> notSigned(failed, otherwise = failed.message ?: Words.Error.down, closed = Words.Approval.cancelled)
+          failed is PickedNotChanged -> failed.message
+          else -> Words.Common.didntGoThrough(what = Words.Connect.Picked.change, why = (failed as? bot.tafs.app.kiff.PlanqueError)?.message ?: failed.message.orEmpty())
+        }
+        st.copy(changing = null, errors = if (why == null) st.errors - grant.id else st.errors + (grant.id to why))
+      }
+      return failed == null
+    }
+  }
+
+  /** [changePicked]'s steps; throws why it stopped, and reads the connections again at the end, whatever came of it. */
+  private suspend fun pickAgain(grant: bot.tafs.app.kiff.Grant, gen: Int) {
+    val signer = signer
+    val withKey = signer.approvalPublicKeyDER.isNotEmpty()
+    val ask = Words.Connect.Picked.change
+    if (!withKey) signer.signApproval("tafs.picking.v1|${planque.tenant}|${grant.id}".toByteArray(), ask)
+    val link = planque.askPicking(grant.id, if (withKey) { built -> signer.signApproval(ask, built) } else null)
+    if (gen != accountGeneration) return
+    // The page says to come back once the files are picked: closing it is how the owner does.
+    try { vendorPageOpen { vendorSignIn.signIn(link) } } catch (_: VendorSignInCancelled) {}
+    if (gen != accountGeneration) return
+    refreshConnections()
+    val files = _state.value.grants.firstOrNull { it.id == grant.id }?.pickedForChange ?: throw PickedNotChanged(Words.Connect.Picked.nothingPicked)
+    val ids = files.map { it.id }
+    val reason = Words.Connect.Picked.sign(app = grant.vendor, files = bot.tafs.app.kiff.Grant.shownTitles(files))
+    try {
+      if (!withKey) signer.signApproval("tafs.picked.v1|${planque.tenant}|${grant.id}|${ids.joinToString(",")}".toByteArray(), reason)
+      planque.setPicked(grant.id, ids, if (withKey) { built -> signer.signApproval(reason, built) } else null)
+    } finally {
+      if (gen == accountGeneration) refreshConnections()
+    }
+  }
+
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
 
@@ -7764,7 +7869,8 @@ class AppModel(
           // Signed in at the provider already: no second sign-in. planque revokes the held sign-in unless this phone confirms it
           // with its one-use code, so it's confirmed first, then reported as planque answers it (tafs cloud approves listed).
           _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-          val connected = planque.confirm(p.grant, approved.confirm)
+          val files = filesForSignIn(p.grant)
+          val connected = if (files != null) confirmPicked(p.grant, approved.confirm, null, files) else planque.confirm(p.grant, approved.confirm)
           if (connected.connected || connected.listed) Came.Of(connected.status) else Came.Of("not_connected", status = connected.status)
         } else if (url == null) {
           // planque already holds the sign-in: approving connected it, with no second sign-in.
@@ -7776,7 +7882,8 @@ class AppModel(
           else {
             // Back from the vendor: connected only once planque says so, never because the page closed.
             _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-            val connected = confirmAfterVendor(p.grant, signedIn.code, asked.reason)
+            val files = filesForSignIn(p.grant)
+            val connected = if (files != null) confirmPicked(p.grant, signedIn.code, null, files) else confirmAfterVendor(p.grant, signedIn.code, asked.reason)
             if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = "the sign-in came back, but the connection is ${connected.status}")
           }
         }

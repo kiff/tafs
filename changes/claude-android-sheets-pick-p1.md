@@ -1,0 +1,1 @@
+- Android: an app that reaches only the files you pick (Google Sheets) confirms its sign-in with exactly those files, behind a fingerprint that names them, and its connection lists them, with Choose which files it reaches.
