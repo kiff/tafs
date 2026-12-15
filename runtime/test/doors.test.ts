@@ -6819,3 +6819,43 @@ describe("Activity's sections: cases and unknown senders", () => {
     expect((await section(w, "unknown", "cursor=not-ours")).status).toBe(400);
   });
 });
+
+// A case's handle ("Case 12"): a number tafs cloud keeps per taf, in the order its cases opened, never given twice, so
+// the running list and Activity name a case with no writer's words.
+describe("a case's handle", () => {
+  function casesWorld() {
+    const w = world();
+    w.config.keepCases = true;
+    return w;
+  }
+  it("numbers a taf's cases in the order they opened, a case from before on its first read, and never gives a number twice", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 1", messageID: "<handle-1@partner.example>" }));
+    w.at(new Date(NOW.getTime() + 60_000));
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 2", messageID: "<handle-2@partner.example>" }));
+    const rows = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string; subject: string; handle?: string }>;
+    expect(Object.fromEntries(rows.map((r) => [r.subject, r.handle]))).toEqual({ "Order 1": "Case 1", "Order 2": "Case 2" });
+    // The same handle on the case, and on Activity's record row.
+    const two = rows.find((r) => r.subject === "Order 2")!;
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${two.id}`, { token: "ana" })).body.handle).toBe("Case 2");
+    const section = (await send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/cases`, { token: "ana" })).body;
+    expect(section.entries.find((e: { id: string }) => e.id === two.id)).toMatchObject({ title: "Case 2", subject: "Order 2" });
+    // A case kept from before numbers had none: it gets the next on its first read, and keeps it.
+    const key = doorKeys.case("t_acme", REFUNDS, two.id);
+    const { n: _n, ...older } = (await w.store.get(key)) as Record<string, unknown>;
+    await w.store.put(key, older);
+    const again = async () => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as typeof rows).find((r) => r.id === two.id)!.handle;
+    expect(await again()).toBe("Case 3");
+    expect(await again()).toBe("Case 3");
+    // A new case after it takes the number after, never one given before.
+    w.at(new Date(NOW.getTime() + 120_000));
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 4", messageID: "<handle-4@partner.example>" }));
+    const latest = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as typeof rows;
+    expect(latest.find((r) => r.subject === "Order 4")!.handle).toBe("Case 4");
+    // In the person's language.
+    const de = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana", headers: { "Accept-Language": "de" } })).body.cases as typeof rows;
+    expect(de.find((r) => r.subject === "Order 4")!.handle).toBe(wordsIn("de").case_handle(4));
+  });
+});
