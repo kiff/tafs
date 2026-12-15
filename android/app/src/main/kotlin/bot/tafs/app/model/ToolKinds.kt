@@ -34,6 +34,12 @@ data class ToolKindRow(
   val gateElse: Gate? = null,
   /** The only count of all calls that [Gate.limits] rests on is KIFF's daily safety limit (`gate_limit: guard`), not the owner's. */
   val guardLimit: Boolean = false,
+  /**
+   * KIFF serves `gate_from: person_read` beside a [Gate.limits] gate for every call: the person's signed read is why its calls run
+   * within the Card's count. Read from that mark alone, never from the signed kind: with no mark, or a mark beside any other gate,
+   * an access gate or a value this app doesn't know, the row is drawn as its gate says.
+   */
+  val saidReads: Boolean = false,
 ) {
   /**
    * What KIFF does with the grant's calls on its Card, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here:
@@ -58,6 +64,12 @@ data class ToolKindRow(
 
   /** KIFF doesn't know the tool and its app marks it read-only (`kind_floor: read`): the person may say it only reads. */
   val readFloor: Boolean get() = choices.firstOrNull() == ToolKind.read && toolClass > ToolKind.read
+
+  /**
+   * "It only reads" is offered only where the drafted kind is above a read: on a Card that already signs it a read, saying it
+   * again would change nothing, so that row offers no such pick and its why is the change's.
+   */
+  val mayBeSaidToRead: Boolean get() = readFloor && kind > ToolKind.read
 
   /** "not known" is drawn wherever KIFF says so; the "{app} marks it as read-only" line only on a read floor. */
   val notKnown: Boolean get() = unknown
@@ -114,10 +126,13 @@ object ToolKinds {
         else -> ToolKindRow.Sureness.unmarked
       }
       val access = g.gateWhy == "access"
+      val gate = ToolKindRow.Gate.of(g.gate)
       rows += ToolKindRow(g.action, g.title?.takeIf { it.isNotBlank() } ?: g.action, kind, cls, sureness, choices(floor, cls), g.kindUnknown,
-        gate = ToolKindRow.Gate.of(g.gate), gateWhen = g.gateWhen, access = access,
+        gate = gate, gateWhen = g.gateWhen, access = access,
         // No gate_else with an access gate: every call of the tool can give someone access (KIFF's HandsOutEvery).
-        gateElse = if (access) g.gateElse?.let { ToolKindRow.Gate.of(it) } else null, guardLimit = g.gateLimit == "guard")
+        gateElse = if (access) g.gateElse?.let { ToolKindRow.Gate.of(it) } else null, guardLimit = g.gateLimit == "guard",
+        // "you said it only reads": KIFF's mark beside a limits gate for every call, never on an access gate's other calls.
+        saidReads = g.gateFrom == "person_read" && gate == ToolKindRow.Gate.limits && !access)
     }
     return rows
   }
@@ -219,7 +234,7 @@ object ToolKinds {
    * a read and counts it (limits, open) needs no why line.
    */
   fun unknownWhy(row: ToolKindRow, app: String): String? = when (row.gate) {
-    ToolKindRow.Gate.asks -> if (row.readFloor) Words.MayDo.Kind.unknownWhy(app) else Words.MayDo.Kind.unknownWhyWrite
+    ToolKindRow.Gate.asks -> if (row.mayBeSaidToRead) Words.MayDo.Kind.unknownWhy(app) else Words.MayDo.Kind.unknownWhyWrite
     ToolKindRow.Gate.closed -> Words.MayDo.Kind.unknownWhyClosedWrite
     ToolKindRow.Gate.unknown -> Words.MayDo.Kind.unknownWhyHandsOut
     ToolKindRow.Gate.missing -> Words.MayDo.Kind.unknownWhyGateMissing

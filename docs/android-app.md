@@ -1705,8 +1705,16 @@ everything KIFF serves for them, so a refund that asks and a lookup that's close
 14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
-it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark
-says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
+it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
+(`ToolKindRow.mayBeSaidToRead`), and "it asks you each time" otherwise; a tap on a mark says why. A Card that already signs
+the tool a read offers no "It only reads" pick, since saying it again would change nothing: its why is the change's, and
+the read choice is drawn as "Reads". **Already signed "only reads":** where KIFF serves `gate_from: person_read` beside a
+`limits` gate for every call (no `gate_why`), the row says **you said it only reads** in place of "not known", with no
+why and nothing to pick or take back (`ToolKindRow.saidReads`). It's read from that mark alone, never from `kind` and
+`kind_from`: with no mark, or a mark beside any other gate or a value this app doesn't know, the row is drawn as its gate
+says (`ToolKindsTest.kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall`,
+`itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead`). A signed `kind` below `kind_floor`, which KIFF refuses, is drawn
+at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
 reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
 `KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
