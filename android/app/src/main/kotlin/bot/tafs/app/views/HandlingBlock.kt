@@ -42,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.design.Caret
@@ -112,7 +111,7 @@ internal fun HandlingPageSheet(tafId: String, onClose: () -> Unit) {
   val page = state?.page
   val scope = rememberCoroutineScope()
   val list = rememberLazyListState()
-  Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+  bot.tafs.app.drive.DriveDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
     BackHandler(onBack = onClose)
     Column(Modifier.fillMaxSize().background(Theme.background).statusBarsPadding().navigationBarsPadding().testTag(HANDLING_PAGE)) {
       Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
