@@ -182,6 +182,90 @@ export const PAY_WAY_WORDS: Partial<Record<Lang, Record<Way, string>>> = {
     chrome_ready: "您的 Chrome，由您自己付款",
     shop_page: "商店自己的頁面，由您自己付款",
   },
+  az: {
+    shop_system: "Yalnız bu sifariş üçün yaradılmış kart, mağazanın öz sistemi ilə",
+    card_on_page: "Yalnız bu sifariş üçün yaradılmış kart, mağazanın səhifəsində daxil edilir",
+    chrome_ready: "Öz Chrome-unuz; ödənişi özünüz edirsiniz",
+    shop_page: "Mağazanın öz səhifəsi; ödənişi özünüz edirsiniz",
+  },
+  bn: {
+    shop_system: "শুধু এই অর্ডারের জন্য তৈরি একটি কার্ড, দোকানের নিজস্ব সিস্টেমের মাধ্যমে",
+    card_on_page: "শুধু এই অর্ডারের জন্য তৈরি একটি কার্ড, দোকানের পেজে পূরণ করা",
+    chrome_ready: "আপনার Chrome, যেখানে আপনি নিজে অর্থ পরিশোধ করেন",
+    shop_page: "দোকানের নিজস্ব পেজ, যেখানে আপনি নিজে অর্থ পরিশোধ করেন",
+  },
+  ca: {
+    shop_system: "Una targeta creada només per a aquesta comanda, a través del sistema propi de la botiga",
+    card_on_page: "Una targeta creada només per a aquesta comanda, introduïda a la pàgina de la botiga",
+    chrome_ready: "El teu Chrome, on pagues tu",
+    shop_page: "La pàgina pròpia de la botiga, on pagues tu",
+  },
+  el: {
+    shop_system: "Κάρτα φτιαγμένη μόνο για αυτή την παραγγελία, μέσω του συστήματος του καταστήματος",
+    card_on_page: "Κάρτα φτιαγμένη μόνο για αυτή την παραγγελία, που συμπληρώνεται στη σελίδα του καταστήματος",
+    chrome_ready: "Το Chrome σου, όπου πληρώνεις εσύ",
+    shop_page: "Η σελίδα του ίδιου του καταστήματος, όπου πληρώνεις εσύ",
+  },
+  hi: {
+    shop_system: "सिर्फ़ इस ऑर्डर के लिए बनाया गया कार्ड, दुकान के अपने सिस्टम से",
+    card_on_page: "सिर्फ़ इस ऑर्डर के लिए बनाया गया कार्ड, जो दुकान के पेज पर भरा जाता है",
+    chrome_ready: "आपका Chrome, जहाँ भुगतान आप ख़ुद करते हैं",
+    shop_page: "दुकान का अपना पेज, जहाँ भुगतान आप ख़ुद करते हैं",
+  },
+  hy: {
+    shop_system: "Միայն այս պատվերի համար ստեղծված քարտ՝ խանութի սեփական համակարգով",
+    card_on_page: "Միայն այս պատվերի համար ստեղծված քարտ՝ լրացված խանութի էջում",
+    chrome_ready: "Ձեր Chrome-ը, որտեղ ինքներդ եք վճարում",
+    shop_page: "Խանութի սեփական էջը, որտեղ ինքներդ եք վճարում",
+  },
+  ka: {
+    shop_system: "ბარათი, შექმნილი მხოლოდ ამ შეკვეთისთვის, მაღაზიის საკუთარი სისტემით",
+    card_on_page: "ბარათი, შექმნილი მხოლოდ ამ შეკვეთისთვის, შეყვანილი მაღაზიის გვერდზე",
+    chrome_ready: "თქვენი Chrome, სადაც თავად იხდით",
+    shop_page: "მაღაზიის საკუთარი გვერდი, სადაც თავად იხდით",
+  },
+  lo: {
+    shop_system: "ບັດທີ່ສ້າງຂຶ້ນສະເພາະສຳລັບຄຳສັ່ງຊື້ນີ້ ຜ່ານລະບົບຂອງຮ້ານເອງ",
+    card_on_page: "ບັດທີ່ສ້າງຂຶ້ນສະເພາະສຳລັບຄຳສັ່ງຊື້ນີ້ ປ້ອນໃສ່ໃນໜ້າຂອງຮ້ານ",
+    chrome_ready: "Chrome ຂອງທ່ານ ເຊິ່ງທ່ານຈ່າຍເງິນເອງ",
+    shop_page: "ໜ້າຂອງຮ້ານເອງ ເຊິ່ງທ່ານຈ່າຍເງິນເອງ",
+  },
+  mk: {
+    shop_system: "Картичка направена само за оваа нарачка, преку сопствениот систем на продавницата",
+    card_on_page: "Картичка направена само за оваа нарачка, внесена на страницата на продавницата",
+    chrome_ready: "Твојот Chrome, каде што ти плаќаш",
+    shop_page: "Сопствената страница на продавницата, каде што ти плаќаш",
+  },
+  mn: {
+    shop_system: "Зөвхөн энэ захиалгад зориулж үүсгэсэн карт, дэлгүүрийн өөрийн системээр",
+    card_on_page: "Зөвхөн энэ захиалгад зориулж үүсгэсэн карт, дэлгүүрийн хуудсанд оруулна",
+    chrome_ready: "Таны Chrome, та өөрөө төлбөрөө төлнө",
+    shop_page: "Дэлгүүрийн өөрийн хуудас, та өөрөө төлбөрөө төлнө",
+  },
+  ne: {
+    shop_system: "यो अर्डरका लागि मात्र बनाइएको कार्ड, पसलको आफ्नै प्रणालीमार्फत",
+    card_on_page: "यो अर्डरका लागि मात्र बनाइएको कार्ड, पसलको पेजमा भरिएको",
+    chrome_ready: "तपाईंको Chrome, जहाँ तपाईं आफैँ भुक्तानी गर्नुहुन्छ",
+    shop_page: "पसलको आफ्नै पेज, जहाँ तपाईं आफैँ भुक्तानी गर्नुहुन्छ",
+  },
+  sq: {
+    shop_system: "Një kartë e krijuar vetëm për këtë porosi, përmes sistemit të vetë dyqanit",
+    card_on_page: "Një kartë e krijuar vetëm për këtë porosi, e plotësuar në faqen e dyqanit",
+    chrome_ready: "Chrome-i juaj, ku paguani vetë",
+    shop_page: "Faqja e vetë dyqanit, ku paguani vetë",
+  },
+  "sr-Latn": {
+    shop_system: "Kartica napravljena samo za ovu porudžbinu, preko sopstvenog sistema prodavnice",
+    card_on_page: "Kartica napravljena samo za ovu porudžbinu, uneta na stranici prodavnice",
+    chrome_ready: "Vaš Chrome, gde plaćate sami",
+    shop_page: "Sopstvena stranica prodavnice, gde plaćate sami",
+  },
+  tk: {
+    shop_system: "Diňe şu sargyt üçin döredilen kart, dükanyň öz ulgamy arkaly",
+    card_on_page: "Diňe şu sargyt üçin döredilen kart, dükanyň sahypasynda girizilýär",
+    chrome_ready: "Öz Chrome-yňyz; tölegi özüňiz edýärsiňiz",
+    shop_page: "Dükanyň öz sahypasy; tölegi özüňiz edýärsiňiz",
+  },
 };
 
 /** The ways' words in lang, or undefined when tafs has none for it yet. */
