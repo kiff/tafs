@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.kiff.HttpRequest
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.Jcs
 import bot.tafs.app.kiff.KiffClient
@@ -89,6 +90,20 @@ class PickedFilesFlowTest {
     assertEquals("c0de", sent.getValue("confirm").jsonPrimitive.content)
     assertEquals(listOf("f1", "f2"), sent.getValue("picked").jsonArray.map { it.jsonPrimitive.content })
     assertTrue(auth.fingerprints.toString(), auth.fingerprints.any { it == Words.Connect.Picked.sign(app = "Google Sheets", files = "Budget, Leads") })
+    // KIFF holds this session's approval key: that key, and not the device's, signs the confirm over the body sent.
+    val request = transport.requestsTo(confirm).single()
+    assertTrue("signed by the approval key", signedBy(signer.approvalPublicKeyDER, request))
+    assertFalse("not by the device key", signedBy(signer.publicKeyDER, request))
+  }
+
+  /** Whether [request]'s planque signature verifies, under [der], over the exact bytes sent. */
+  private fun signedBy(der: ByteArray, request: HttpRequest): Boolean {
+    val sig = request.headers.getValue("Planque-Device-Signature")
+    val value = sig.split(",").first { it.startsWith("v1=") }.removePrefix("v1=")
+    val at = sig.split(",").first { it.startsWith("t=") }.removePrefix("t=")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", request.body!!, at)
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(der))
+    return runCatching { java.security.Signature.getInstance("SHA256withECDSA").run { initVerify(key); update(message); verify(java.util.Base64.getDecoder().decode(value)) } }.getOrDefault(false)
   }
 
   /**
