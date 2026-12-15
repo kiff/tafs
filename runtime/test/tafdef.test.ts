@@ -124,7 +124,7 @@ describe("a taf's definition on kiff/agents", () => {
     expect(SHARED_INSTRUCTIONS).toContain("a refund refused on one charge\n  is never a refusal on another.");
   });
 
-  // The Tafs Live pilot (design/2026-12-15-tafs-live-study.md §2.3): a correction the owner writes while the taf works is
+  // The Tafs Live pilot: a correction the owner writes while the taf works is
   // taken at its next step, and the next browser act is planned from the page as it is now, never from the step planned before.
   it("tells the taf to read the page again after the owner writes mid-run, before its next browser act", () => {
     expect(SHARED_INSTRUCTIONS).toContain("- When the owner writes to you while you work, what they wrote comes before\n  the step you had planned:");
