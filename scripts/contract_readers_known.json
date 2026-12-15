@@ -626,6 +626,16 @@
  },
  {
   "contract": "purchase.json",
+  "field": "merchant",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "merchant",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
   "field": "name_key",
   "app": "Android"
  },
@@ -636,6 +646,11 @@
  },
  {
   "contract": "purchase.json",
+  "field": "refunded",
+  "app": "Android"
+ },
+ {
+  "contract": "purchase.json",
   "field": "reserved",
   "app": "iPhone, iPad, Mac 13+"
  },
@@ -643,6 +658,11 @@
   "contract": "purchase.json",
   "field": "reserved",
   "app": "Android"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "schema",
+  "app": "macOS 12"
  },
  {
   "contract": "purchase.json",
@@ -813,6 +833,26 @@
   "contract": "taf-item.json",
   "field": "maximum",
   "app": "Android"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "read_id",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "read_id",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "read_id",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "schema",
+  "app": "macOS 12"
  },
  {
   "contract": "taf-item.json",

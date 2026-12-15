@@ -2,7 +2,7 @@
 
 Made by `scripts/contract_readers.py`; don't edit by hand. A row is a field of a contract that two or more apps run (docs/vector-coverage.md), which one of them names in its code and another doesn't. **not read** rows are by design (`NOT_READ` says why); **known** rows were named when the check began and are each app's maintainers' to read, or to mark not read (`contract_readers_known.json`); anything else is **new**.
 
-**Read at:** kiff/tafs `2a5e2f0`, kiff/tafs-linux `9ce44de`, kiff/tafs-macos `0fbc332`, kiff/tafs-windows `b027a4d`.
+**Read at:** kiff/tafs `2e9b26f`, kiff/tafs-linux `72900d3`, kiff/tafs-macos `0fbc332`, kiff/tafs-windows `b027a4d`.
 
 | Contract | Field | Not named by | Named by | State |
 | :- | :- | :- | :- | :- |
@@ -136,11 +136,15 @@ Made by `scripts/contract_readers.py`; don't edit by hand. A row is a field of a
 | `purchase.json` | `exception_id` | iPhone, iPad, Mac 13+ | macOS 12, Android | known: named when the check began |
 | `purchase.json` | `hold_version` | iPhone, iPad, Mac 13+ | macOS 12, Android | known: named when the check began |
 | `purchase.json` | `kid` | macOS 12 | iPhone, iPad, Mac 13+, Android | known: named when the check began |
+| `purchase.json` | `merchant` | iPhone, iPad, Mac 13+ | Android | known: named when the check began |
+| `purchase.json` | `merchant` | macOS 12 | Android | known: named when the check began |
 | `purchase.json` | `name_key` | iPhone, iPad, Mac 13+ | macOS 12 | not read: tafs cloud's merchant matching: the phone draws the case's words, never this key |
 | `purchase.json` | `name_key` | Android | macOS 12 | known: named when the check began |
 | `purchase.json` | `read_at` | iPhone, iPad, Mac 13+ | macOS 12, Android | known: named when the check began |
+| `purchase.json` | `refunded` | Android | iPhone, iPad, Mac 13+, macOS 12 | known: named when the check began |
 | `purchase.json` | `reserved` | iPhone, iPad, Mac 13+ | macOS 12 | known: named when the check began |
 | `purchase.json` | `reserved` | Android | macOS 12 | known: named when the check began |
+| `purchase.json` | `schema` | macOS 12 | iPhone, iPad, Mac 13+, Android | known: named when the check began |
 | `purchase.json` | `seller` | iPhone, iPad, Mac 13+ | macOS 12, Android | not read: the payment token's scope, made after the decision and never sent to a phone |
 | `purchase.json` | `up_to` | macOS 12 | iPhone, iPad, Mac 13+, Android | known: named when the check began |
 | `recipes-home.json` | `first_taf` | Windows | iPhone, iPad, Mac 13+, macOS 12, Android | known: named when the check began |
@@ -178,6 +182,10 @@ Made by `scripts/contract_readers.py`; don't edit by hand. A row is a field of a
 | `taf-item.json` | `maximum` | macOS 12 | iPhone, iPad, Mac 13+, Linux | known: named when the check began |
 | `taf-item.json` | `maximum` | Windows | iPhone, iPad, Mac 13+, Linux | known: named when the check began |
 | `taf-item.json` | `maximum` | Android | iPhone, iPad, Mac 13+, Linux | known: named when the check began |
+| `taf-item.json` | `read_id` | iPhone, iPad, Mac 13+ | Linux, Android | known: named when the check began |
+| `taf-item.json` | `read_id` | macOS 12 | Linux, Android | known: named when the check began |
+| `taf-item.json` | `read_id` | Windows | Linux, Android | known: named when the check began |
+| `taf-item.json` | `schema` | macOS 12 | iPhone, iPad, Mac 13+, Windows, Linux, Android | known: named when the check began |
 | `taf-item.json` | `seller` | iPhone, iPad, Mac 13+ | macOS 12, Android | known: named when the check began |
 | `taf-item.json` | `seller` | Windows | macOS 12, Android | known: named when the check began |
 | `taf-item.json` | `seller` | Linux | macOS 12, Android | known: named when the check began |
@@ -217,9 +225,9 @@ Made by `scripts/contract_readers.py`; don't edit by hand. A row is a field of a
 
 | App | New | Known | Not read |
 | :- | -: | -: | -: |
-| iPhone, iPad, Mac 13+ | 0 | 19 | 10 |
-| macOS 12 | 0 | 101 | 0 |
-| Windows | 0 | 22 | 0 |
+| iPhone, iPad, Mac 13+ | 0 | 21 | 10 |
+| macOS 12 | 0 | 105 | 0 |
+| Windows | 0 | 23 | 0 |
 | Linux | 0 | 39 | 0 |
-| Android | 0 | 16 | 0 |
+| Android | 0 | 17 | 0 |
 | Chrome | 0 | 1 | 0 |

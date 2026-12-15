@@ -20,6 +20,18 @@ class FieldsTest(unittest.TestCase):
         self.assertNotIn("stripe_refund", cr.fields(c))
         self.assertIn("spent", cr.fields(c))
 
+    def test_a_field_that_is_also_a_value_elsewhere_is_still_a_field(self):
+        c = {"ai_consent": {"given": False, "line": "AI use: allowed"}, "states": ["given", "withdrawn"]}
+        self.assertIn("given", cr.fields(c))
+        self.assertIn("line", cr.fields(c))
+
+    def test_a_map_is_data_only_when_every_key_is_a_value(self):
+        c = {"rules": [{"action": "stripe_refund"}, {"action": "list_payments"}],
+             "used": {"stripe_refund": 1, "list_payments": 2}, "spent": {"stripe_refund": 1, "total": 2}}
+        self.assertNotIn("list_payments", cr.fields(c))
+        self.assertIn("total", cr.fields(c))
+        self.assertIn("stripe_refund", cr.fields(c))
+
     def test_keys_under_a_named_map_are_data(self):
         c = {"cases": [{"arguments": {"a_small": 1.5, "b_flag": True}, "lines": []}]}
         self.assertEqual(cr.fields(c), {"cases", "arguments", "lines"})

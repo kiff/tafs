@@ -7,9 +7,10 @@ never reads. A gap that's by design is in NOT_READ, with why, in the words of th
 check began, and not closed yet, is in KNOWN (contract_readers_known.json). Anything else is new, and `--check` fails on it.
 
 A field is named when the app's sources (not its tests or fixtures) hold it as a whole word, as written
-(`relevant_now`), in camel case (`relevantNow`) or in Pascal case (`RelevantNow`). A key of a map isn't a field: a key that
-the same contract also holds as a string value (an action's name, `"used": {"stripe_refund": …}` beside
-`"action": "stripe_refund"`), or any key under a map MAPS names, is never counted. A test that names a field reads it for
+(`relevant_now`), in camel case (`relevantNow`) or in Pascal case (`RelevantNow`). A key of a map isn't a field: the keys of a
+map whose every key the same contract also holds as a string value (an action's name, `"used": {"stripe_refund": …}` beside
+`"action": "stripe_refund"`), and any key under a map MAPS names, are never counted. A key that is also a value somewhere, among
+ordinary sibling fields (`"given": false` beside `"given"` as a word), is a field. A test that names a field reads it for
 no one: a field one app names only in its tests is a gap there, and makes no gap in another app.
 
 Usage:
@@ -100,12 +101,14 @@ def fields(contract: object) -> set[str]:
 
     def walk(o: object, in_map: bool) -> None:
         if isinstance(o, dict):
-            for k, v in o.items():
-                if k in NOTES:
-                    continue
-                if not in_map and FIELD.fullmatch(k) and k not in values:
+            keys = [k for k in o if k not in NOTES]
+            # A map keyed by data: under a key MAPS names, or every key of it is a value elsewhere in the contract (an
+            # action's name, beside "action": "stripe_refund"). One key that's also a value, among ordinary fields, is a field.
+            data = in_map or (bool(keys) and all(k in values for k in keys))
+            for k in keys:
+                if not data and FIELD.fullmatch(k):
                     out.add(k)
-                walk(v, k in MAPS)
+                walk(o[k], k in MAPS)
         elif isinstance(o, list):
             for v in o:
                 walk(v, False)
