@@ -61,6 +61,7 @@
   "chrome.replace_title": "Zamjenjuje",
   "chrome.replace_unpairs": "{name} se razdvaja čim se ovaj upari.",
   "chrome.shot_failed": "Sliku nije bilo moguće učitati.",
+  "chrome.shot_from_cloud": "U pregledniku u oblaku",
   "chrome.shot_kept": "Čuva se 30 dana, zatim se briše.",
   "chrome.shot_none": "Za ovaj korak nije spremljena nijedna slika.",
   "chrome.shot_open": "Pogledaj stranicu prije ovog koraka",

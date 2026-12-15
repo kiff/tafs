@@ -886,6 +886,7 @@
     <string name="chrome_replace_title">Nahrádza</string>
     <string name="chrome_replace_unpairs">%1$s sa odpáruje, keď sa spáruje tento.</string>
     <string name="chrome_shot_failed">Obrázok sa nepodarilo načítať.</string>
+    <string name="chrome_shot_from_cloud">V cloudovom prehliadači</string>
     <string name="chrome_shot_kept">Uchovaný 30 dní, potom odstránený.</string>
     <string name="chrome_shot_none">K tomuto kroku nie je uložený žiadny obrázok.</string>
     <string name="chrome_shot_open">Zobraziť stránku pred týmto krokom</string>

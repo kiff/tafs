@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">Remplace</string>
     <string name="chrome_replace_unpairs">%1$s est dissocié dès que celui-ci est associé.</string>
     <string name="chrome_shot_failed">L\'image n\'a pas pu être chargée.</string>
+    <string name="chrome_shot_from_cloud">Dans le navigateur cloud</string>
     <string name="chrome_shot_kept">Conservée 30 jours, puis supprimée.</string>
     <string name="chrome_shot_none">Aucune image n\'est conservée pour cette étape.</string>
     <string name="chrome_shot_open">Voir la page avant cette étape</string>

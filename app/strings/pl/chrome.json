@@ -61,6 +61,7 @@
   "chrome.replace_title": "Zastępuje",
   "chrome.replace_unpairs": "{name} zostaje rozparowany, gdy ten zostanie sparowany.",
   "chrome.shot_failed": "Nie udało się wczytać obrazu.",
+  "chrome.shot_from_cloud": "W przeglądarce w chmurze",
   "chrome.shot_kept": "Przechowywany przez 30 dni, potem usuwany.",
   "chrome.shot_none": "Dla tego kroku nie zapisano żadnego obrazu.",
   "chrome.shot_open": "Zobacz stronę przed tym krokiem",

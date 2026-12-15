@@ -61,6 +61,7 @@
   "chrome.replace_title": "Заменува",
   "chrome.replace_unpairs": "{name} се раздвојува штом овој ќе се спари.",
   "chrome.shot_failed": "Сликата не можеше да се вчита.",
+  "chrome.shot_from_cloud": "Во прелистувачот во облак",
   "chrome.shot_kept": "Се чува 30 дена, потоа се брише.",
   "chrome.shot_none": "За овој чекор нема зачувана слика.",
   "chrome.shot_open": "Види ја страницата пред овој чекор",

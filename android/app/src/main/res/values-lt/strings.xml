@@ -886,6 +886,7 @@
     <string name="chrome_replace_title">Pakeičia</string>
     <string name="chrome_replace_unpairs">%1$s atsiejamas, kai šis susiejamas.</string>
     <string name="chrome_shot_failed">Nepavyko įkelti paveikslėlio.</string>
+    <string name="chrome_shot_from_cloud">Debesies naršyklėje</string>
     <string name="chrome_shot_kept">Saugoma 30 dienų, tada ištrinama.</string>
     <string name="chrome_shot_none">Šiam žingsniui paveikslėlis nesaugomas.</string>
     <string name="chrome_shot_open">Žiūrėti puslapį prieš šį žingsnį</string>

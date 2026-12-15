@@ -61,6 +61,7 @@
   "chrome.replace_title": "แทนที่",
   "chrome.replace_unpairs": "{name} จะถูกเลิกจับคู่เมื่อ Chrome นี้จับคู่แล้ว",
   "chrome.shot_failed": "โหลดภาพไม่ได้",
+  "chrome.shot_from_cloud": "ในเบราว์เซอร์บนคลาวด์",
   "chrome.shot_kept": "เก็บไว้ 30 วัน แล้วลบ",
   "chrome.shot_none": "ไม่มีภาพที่เก็บไว้สำหรับขั้นตอนนี้",
   "chrome.shot_open": "ดูหน้าก่อนขั้นตอนนี้",

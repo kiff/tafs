@@ -61,6 +61,7 @@
   "chrome.replace_title": "מחליף",
   "chrome.replace_unpairs": "התאמת {name} תבוטל ברגע שזה יותאם.",
   "chrome.shot_failed": "לא הצלחנו לטעון את התמונה.",
+  "chrome.shot_from_cloud": "בדפדפן הענן",
   "chrome.shot_kept": "נשמרת 30 יום ואז נמחקת.",
   "chrome.shot_none": "לא נשמרה תמונה עבור השלב הזה.",
   "chrome.shot_open": "הצגת הדף לפני השלב הזה",
