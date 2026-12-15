@@ -321991,6 +321991,269 @@
         }
       }
     },
+    "connect.picked.in_browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الملفات في متصفحك، ثم انقر على تم."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faylları brauzerinizdə seçin, sonra Hazırdır düyməsinə klikləyin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изберете файловете в браузъра, след това щракнете върху Готово."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ব্রাউজারে ফাইলগুলো বেছে নিন, তারপর সম্পন্ন-এ ক্লিক করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tria els fitxers al navegador i després fes clic a Fet."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte soubory v prohlížeči a pak klikněte na Hotovo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle die Dateien in deinem Browser aus und klicke dann auf Erledigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the files in your browser, then click Done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige los archivos en tu navegador y luego haz clic en Hecho."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vali failid brauseris ja klõpsa siis Valmis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez les fichiers dans votre navigateur, puis cliquez sur Terminé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לבחור את הקבצים בדפדפן ואז ללחוץ על בוצע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने ब्राउज़र में फ़ाइलें चुनें, फिर हो गया पर क्लिक करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odaberite datoteke u pregledniku, a zatim kliknite Gotovo."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Válaszd ki a fájlokat a böngésződben, majd kattints a Kész gombra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ընտրեք ֆայլերը ձեր բրաուզերում, ապա սեղմեք «Պատրաստ է»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih file di browser Anda, lalu klik Selesai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli i file nel browser, poi fai clic su Fatto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザでファイルを選んでから、完了をクリックしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აირჩიეთ ფაილები თქვენს ბრაუზერში, შემდეგ დააწკაპუნეთ „მზადაა“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ជ្រើសឯកសារក្នុងកម្មវិធីរុករករបស់អ្នក រួចចុច រួចរាល់។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 파일을 선택한 다음 완료를 클릭하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເລືອກໄຟລ໌ໃນເບົາເຊີຂອງທ່ານ, ແລ້ວຄລິກ ສຳເລັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasirinkite failus naršyklėje, tada spustelėkite Atlikta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvēlies failus savā pārlūkā, pēc tam noklikšķini uz Gatavs."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изберете ги датотеките во прелистувачот, па кликнете Готово."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хөтөч дээрээ файлуудаа сонгоод, дараа нь Болсон дээр дарна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्राउजरमा फाइलहरू छान्नुहोस्, अनि भयो मा क्लिक गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies de bestanden in je browser en klik dan op Klaar."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz pliki w przeglądarce, a potem kliknij Gotowe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha os ficheiros no seu navegador e depois clique em Concluído."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha os arquivos no seu navegador e depois clique em Concluído."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege fișierele în browser, apoi fă clic pe Gata."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte súbory v prehliadači a potom kliknite na Hotovo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izberite datoteke v brskalniku, nato kliknite Končano."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zgjidh skedarët në shfletues, pastaj kliko U krye."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izaberite datoteke u pregledaču, pa kliknite Gotovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกไฟล์ในเบราว์เซอร์ของคุณ แล้วคลิก เสร็จแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faýllary brauzeriňizde saýlaň, soňra Taýýar düwmesine basyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyaları tarayıcınızda seçin, sonra Tamam'a tıklayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے براؤزر میں فائلیں منتخب کریں، پھر ہو گیا پر کلک کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy chọn các tệp trong trình duyệt, rồi nhấn Xong."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在瀏覽器中選擇檔案，然後按一下「完成」。"
+          }
+        }
+      }
+    },
     "connect.picked.not_opened": {
       "extractionState": "manual",
       "localizations": {

@@ -1398,6 +1398,7 @@
     <string name="connect_other_connections_stay_connected_no">" Kiti %1$s naudojantys taf išlaiko savo prieigą. Jei joks kitas taf nenaudoja tos pačios paskyros ten, prisijungimas atšaukiamas %2$s pusėje; kitu atveju – kai pašalinamas paskutinis."</string>
     <string name="connect_picked_change">Pasirinkti, kuriuos failus pasiekia</string>
     <string name="connect_picked_changing">Renkami failai…</string>
+    <string name="connect_picked_in_browser">Pasirinkite failus naršyklėje, tada spustelėkite Atlikta.</string>
     <string name="connect_picked_not_opened">Failų pasirinkimo puslapis neatsidarė. Niekas nepasikeitė.</string>
     <string name="connect_picked_nothing_picked">Failų nepasirinkta. Niekas nepasikeitė.</string>
     <string name="connect_picked_reaches">Pasiekia tik: %1$s</string>

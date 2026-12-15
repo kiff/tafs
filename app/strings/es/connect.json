@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Los demás tafs que usan {vendor} conservan su acceso. Si ningún otro taf usa la misma cuenta, el inicio de sesión se revoca en {vendor_2}; si no, cuando se quita el último.",
   "connect.picked.change": "Elegir a qué archivos accede",
   "connect.picked.changing": "Eligiendo archivos…",
+  "connect.picked.in_browser": "Elige los archivos en tu navegador y luego haz clic en Hecho.",
   "connect.picked.not_opened": "No se abrió la página para elegir archivos. No ha cambiado nada.",
   "connect.picked.nothing_picked": "No se eligió ningún archivo. No ha cambiado nada.",
   "connect.picked.reaches": "Solo accede a: {files}",

@@ -1257,6 +1257,7 @@
     <string name="connect_other_connections_stay_connected_no">" Taf lain yang memakai %1$s tetap memiliki aksesnya. Jika tidak ada taf lain yang memakai akun yang sama di sana, proses masuk dicabut di %2$s; jika tidak, saat yang terakhir dihapus."</string>
     <string name="connect_picked_change">Pilih file yang dijangkaunya</string>
     <string name="connect_picked_changing">Memilih file…</string>
+    <string name="connect_picked_in_browser">Pilih file di browser Anda, lalu klik Selesai.</string>
     <string name="connect_picked_not_opened">Halaman untuk memilih file tidak terbuka. Tidak ada yang berubah.</string>
     <string name="connect_picked_nothing_picked">Tidak ada file yang dipilih. Tidak ada yang berubah.</string>
     <string name="connect_picked_reaches">Hanya menjangkau: %1$s</string>
