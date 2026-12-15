@@ -312,7 +312,10 @@ no person's address reaches a third party (`logos.ts`).
 - **Named:** when tafs cloud builds a view from planque's catalog (Connect apps, the gallery, the recipes), it
   records each logo's source, planque's `icon` (Composio's URL), under a key, the first 32 hex of the URL's
   SHA-256, kept 30 days after the catalog last named it. At most 100 a view; https on the default port, to a
-  host name, only. The view carries `logo: "/v1/logos/{key}"`, a path, never a URL.
+  host name, only. The view carries `logo: "/v1/logos/{key}"`, a path, never a URL. On Connect apps' first page
+  (no search, cursor or provider), the logos the account's last first page named are recorded while the catalog
+  loads, and only an icon the page adds is recorded after it. The page's icons are kept for the next open (30 days),
+  written again only when they change. Each `logo` the page answers is still one of its own apps'.
 - **Served:** `GET /v1/logos/{key}` serves only a recorded key, so a phone can never name what tafs cloud
   fetches. The first request fetches the source, then it's kept 30 days. A key the catalog stopped naming
   expires with its record, and its logo isn't served any more.

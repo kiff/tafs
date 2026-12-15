@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type dns from "node:dns";
 import { beforeEach, describe, expect, it } from "vitest";
-import { fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, logoPath, nameLogos, NEW_A_DAY, pngOK, publicAddress, publicLookup, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
+import { fetchable, fetchSource, forgetRecorded, LOGO_PX, logoFor, logoKey, logoPath, nameFirstPageLogos, nameLogos, NAMED_MAX, NEW_A_DAY, pngOK, publicAddress, publicLookup, render, type Source, unsafeSVG, withoutPublicDoctype } from "../src/cloud/logos.js";
 import { memoryCoach } from "./fakes.js";
 
 const NOW = new Date("2026-11-11T08:00:00Z");
@@ -70,6 +70,41 @@ describe("logos", () => {
     expect(path).toBe(`/v1/logos/${logoKey(URL_OK)}`);
     expect(path).toMatch(/^\/v1\/logos\/[0-9a-f]{32}$/);
     expect(logoPath(logoKey(URL_OK))).toBe(path);
+  });
+
+  it("records the first page's logos from the account's last open while the page loads, and answers only the page's own", async () => {
+    const { store } = setup();
+    const OLD = "https://logos.composio.dev/api/old";
+    const NEW = "https://logos.composio.dev/api/new";
+    await store.put("logo#page#t_a", { icons: [URL_OK, OLD, "http://logos.composio.dev/api/plain", 7] }, new Date(NOW.getTime() + 3600_000));
+    let answer!: (icons: Array<string | undefined>) => void;
+    const page = new Promise<Array<string | undefined>>((r) => { answer = r; });
+    const named = nameFirstPageLogos(store, "t_a", page, NOW);
+    await new Promise((r) => setTimeout(r, 0));
+    // Before the page is back: its last open's https logos are recorded, the plain-http one and the number never.
+    expect(store.held.has(`logo#src#${logoKey(URL_OK)}`)).toBe(true);
+    expect(store.held.has(`logo#src#${logoKey(OLD)}`)).toBe(true);
+    expect(store.held.has(`logo#src#${logoKey("http://logos.composio.dev/api/plain")}`)).toBe(false);
+    answer([URL_OK, NEW, undefined, URL_OK]);
+    const paths = await named;
+    // Only the page's own logos are named, the one it added included; the page's icons are kept for the next open.
+    expect(Object.fromEntries(paths)).toEqual({ [URL_OK]: logoPath(logoKey(URL_OK)), [NEW]: logoPath(logoKey(NEW)) });
+    expect(await store.get("logo#page#t_a")).toEqual({ icons: [URL_OK, NEW] });
+  });
+
+  it("keeps the first page's icons only when they change, and names the page's logos when nothing is kept or the read fails", async () => {
+    const { store } = setup();
+    const puts: string[] = [];
+    const counted = { ...store, put: async (key: string, value: unknown, at: Date) => { puts.push(key); return store.put(key, value, at); } };
+    expect(Object.fromEntries(await nameFirstPageLogos(counted, "t_a", Promise.resolve([URL_OK]), NOW))).toEqual({ [URL_OK]: logoPath(logoKey(URL_OK)) });
+    expect(puts).toEqual([`logo#src#${logoKey(URL_OK)}`, "logo#page#t_a"]);
+    puts.length = 0;
+    await nameFirstPageLogos(counted, "t_a", Promise.resolve([URL_OK]), NOW);
+    expect(puts).toEqual([]);
+    const failing = { ...store, get: async () => { throw new Error("store down"); } };
+    const many = Array.from({ length: NAMED_MAX + 5 }, (_, i) => `https://logos.composio.dev/api/app${i}`);
+    expect((await nameFirstPageLogos(failing, "t_b", Promise.resolve(many), NOW)).size).toBe(NAMED_MAX);
+    expect(await nameFirstPageLogos(undefined, "t_a", Promise.resolve([URL_OK]), NOW)).toEqual(new Map());
   });
 
   it("fetches a recorded logo once, draws it as a small PNG, and serves it from the store after", async () => {
