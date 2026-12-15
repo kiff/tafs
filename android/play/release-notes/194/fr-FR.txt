@@ -1,0 +1,4 @@
+Nouveau :
+• Quand vous approuvez un taf, chaque outil indique ce que KIFF fait de ses appels : dans les limites de la Card, en vous demandant à chaque fois, ou fermé.
+• La carte de Setup signale un outil dont vous avez dit qu’il ne fait que lire. « Il ne fait que lire » n’est proposé que pour un outil prévu pour faire plus.
+• Dans « Connecter des apps », la carte Chrome dit pourquoi vos Chromes n’ont pas pu être lus, avec « Réessayer », et propose « Associer un Chrome » s’il n’y en a aucun.
