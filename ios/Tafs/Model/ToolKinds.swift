@@ -49,6 +49,9 @@ struct ToolKindRow: Equatable, Identifiable {
     /// `limits` gate for every call): drawn "you said it only reads", with no why and nothing to pick. Read from that mark
     /// alone, never from the kind.
     var markedRead = false
+    /// The kind KIFF drafted (the Card's own, never the person's pick): KIFF's served gate describes this one, so its rule
+    /// is read from it, as Android's. Nil reads `kind`.
+    var drafted: ToolKind? = nil
     var id: String { action }
 
     /// What KIFF does with the grant's calls, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here: none
@@ -66,7 +69,10 @@ struct ToolKindRow: Equatable, Identifiable {
 
     /// KIFF served no gate, can't say yet whether a call hands out access, or served `none` on a kind that isn't a read or a
     /// change: the row reads "not known" and says why.
-    var gateNotKnown: Bool { gate == .unknown || gate == .missing || (gate == .none && kind != .read && kind != .write) }
+    var gateNotKnown: Bool {
+        let k = drafted ?? kind
+        return gate == .unknown || gate == .missing || (gate == .none && k != .read && k != .write)
+    }
 }
 
 enum ToolKinds {
@@ -97,7 +103,8 @@ enum ToolKinds {
                                         // No gate_else with an access gate: every call of the tool can give someone access.
                                         gateElse: access ? g.gateElse.map { ToolKindRow.Gate.of($0) } : nil,
                                         guardLimit: g.gateLimit == "guard",
-                                        markedRead: g.gateFrom == "person_read" && gate == .limits && !access))
+                                        markedRead: g.gateFrom == "person_read" && gate == .limits && !access,
+                                        drafted: signed))
             }
         }
         return rows
@@ -140,7 +147,7 @@ enum ToolKinds {
     /// open is closed, never "asks you every time". With `gate_when`, the rule holds only for the values KIFF names in its own
     /// words, and every other call is closed. A gate KIFF didn't serve, or can't say yet, reads "not known".
     static func rule(_ row: ToolKindRow) -> String {
-        let rule = ruleOf(row.gate, kind: row.picked ? row.toolClass : row.kind, guardLimit: row.guardLimit)
+        let rule = ruleOf(row.gate, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit)
         return row.gateWhen.map { Words.MayDo.Kind.ruleWhen(rule: rule, when: $0) } ?? rule
     }
 
@@ -167,7 +174,7 @@ enum ToolKinds {
         guard row.access else { return [] }
         guard let other = row.gateElse else { return [Words.MayDo.Kind.accessEvery] }
         let first = row.gate == .closed ? Words.MayDo.Kind.accessClosed : Words.MayDo.Kind.accessAsks
-        return [first, Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.picked ? row.toolClass : row.kind, guardLimit: row.guardLimit))]
+        return [first, Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
     }
 
     /// Why a tool runs as its gate says, under a row KIFF doesn't know or whose gate isn't known: asks says it asks each time,

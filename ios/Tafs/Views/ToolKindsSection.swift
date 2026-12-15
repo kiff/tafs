@@ -48,6 +48,9 @@ struct ToolKindsSection: View {
                                             .accessibilityIdentifier("kinds.said-reads.\(row.action)")
                                     } else {
                                     switch row.sureness {
+                                    // A gate KIFF didn't serve, or can't say yet: "not known" before any ✓ or guess, as Android.
+                                    case .known where row.gateNotKnown, .guessed where row.gateNotKnown, .unmarked where row.gateNotKnown:
+                                        Text("? " + Words.MayDo.Kind.unknown).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.amberText)
                                     case .known:
                                         Text("✓ " + Words.MayDo.Kind.known).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ok)
                                     case .guessed:

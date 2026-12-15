@@ -261,4 +261,21 @@ final class ToolKindsTests: XCTestCase {
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains(".disabled(row.markedRead || (row.sureness == .unmarked && !row.gateNotKnown))"), "nothing to pick or explain")
     }
+
+    /// A row whose gate isn't known is marked "not known" before any ✓ or guess: a `kind_known` grant with no gate is never ✓.
+    func testARowWhoseGateIsntKnownIsMarkedNotKnownBeforeAnyCheck() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"known","tool_class":"irreversible","kind_known":true},{"action":"guessed","tool_class":"irreversible","kind_floor":"write"}"#))
+        XCTAssertEqual(rows.map(\.sureness), [.known, .guessed])
+        XCTAssertTrue(rows.allSatisfy(\.gateNotKnown))
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("case .known where row.gateNotKnown, .guessed where row.gateNotKnown, .unmarked where row.gateNotKnown:"))
+    }
+
+    /// The served gate describes the drafted kind, never the person's pick: a re-picked row's rule is read from what KIFF drafted.
+    func testARepickedRowsRuleIsTheDraftedKinds() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"t","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"none"}"#), picks: ["t": .irreversible])
+        XCTAssertEqual(rows[0].kind, .irreversible, "the pick")
+        XCTAssertEqual(ToolKinds.rule(rows[0]), Words.MayDo.Kind.readRule, "the drafted read's rule, as Android")
+    }
 }
