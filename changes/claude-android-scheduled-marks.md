@@ -1,1 +1,2 @@
 - Android: a plan change KIFF marks with a line made only of direction marks is drawn as an unmarked card, never an empty place where the button goes. The shared plan-cards vectors and the reference check now say so too.
+- Android: the Chrome card in Connect apps is never left with nothing to say. When the list of your Chromes couldn't be read, it says why with Try again, and Settings keeps its Chrome row. When tafs cloud doesn't say whether a Chrome is paired and your list holds none, it offers Pair a Chrome.
