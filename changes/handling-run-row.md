@@ -1,0 +1,1 @@
+- **The running list opens each item where it can be acted on** (tafs cloud): a case opens its thread, a run waiting on the person opens its card in Needs you, and a run waiting on someone else opens its record in Activity, which has no buttons ([docs/chat.md](../docs/chat.md#what-im-handling)).
