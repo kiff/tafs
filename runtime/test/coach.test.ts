@@ -980,6 +980,23 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("startTrial "))).toEqual([`startTrial ${RAE} 2`]);
   });
 
+  // A trial runs on what the owner gave it: the owner's own case, never the job's usual kickoff in its place; with none
+  // given, the kickoff (cases batch 56, a behaviour no replay reaches: no tool's answer shows a run's input).
+  it("version_try runs the trial on the owner's words, and on the job's kickoff only when none are given", async () => {
+    const w = world();
+    const inputs: string[] = [];
+    const start = w.agents.api.startTrial.bind(w.agents.api);
+    w.agents.api.startTrial = async (tenant, id, n, input, notify, requester, grant) => { inputs.push(input); return start(tenant, id, n, input, notify, requester, grant); };
+    expect((await w.tool("version_try", { taf: RAE, n: 2, input: "  Refund order 1042: the parcel never arrived.  " })).isError).toBe(false);
+    expect((await w.tool("version_try", { taf: RAE, n: 2 })).isError).toBe(false);
+    expect(inputs[0]).toBe("Refund order 1042: the parcel never arrived.");
+    expect(inputs[1]).toBeTruthy();
+    expect(inputs[1]).not.toBe(inputs[0]);
+    // Past the chat's limit, nothing starts.
+    expect(await w.tool("version_try", { taf: RAE, n: 2, input: "x".repeat(100_000) })).toMatchObject({ isError: true, text: expect.stringContaining("give the trial 1 to") });
+    expect(inputs).toHaveLength(2);
+  });
+
   it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {
     const w = world();
     const hub = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
