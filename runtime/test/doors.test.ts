@@ -6766,3 +6766,56 @@ describe("the taf's running list", () => {
     expect((await read(w, true)).handling).toEqual([]);
   });
 });
+
+// Activity as the record, in sections (the support taf's frames): cases and unknown senders, each served 20 at a time
+// with its own cursor, every row with its own time by the served date rule, and no buttons: a row only opens.
+describe("Activity's sections: cases and unknown senders", () => {
+  function casesWorld() {
+    const w = world();
+    w.config.keepCases = true;
+    return w;
+  }
+  const section = (w: World, kind: string, query?: string) => send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/${kind}`, { token: "ana", ...(query ? { query } : {}) });
+
+  it("serves a case as a record row that opens it, and an unknown sender's message as one that opens its door", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 4471", messageID: "<sections-case-1@partner.example>" }));
+    await emailHook(w, mail(w, { from: "Stranger <someone@elsewhere.example>", subject: "Hello", messageID: "<sections-knock-1@elsewhere.example>" }));
+    const cases = await section(w, "cases");
+    expect(cases.status).toBe(200);
+    expect(cases.body).toMatchObject({ kind: "cases", title: "Cases" });
+    const row = cases.body.entries[0];
+    expect(row).toMatchObject({ kind: "case", title: "Order 4471", source_line: "By email", day_title: "Today", open: { screen: "case", taf: REFUNDS } });
+    expect(row.time).toMatch(/^\d\d:\d\d$/);
+    expect(row).not.toHaveProperty("actions");
+    const unknown = await section(w, "unknown");
+    expect(unknown.body).toMatchObject({ kind: "unknown", title: "Unknown senders" });
+    expect(unknown.body.entries[0]).toMatchObject({ kind: "knock", title: "An unknown sender wrote", line: "By email · not paired · nothing was done", day_title: "Today",
+      open: { screen: "door", taf: REFUNDS } });
+    // The record names no stranger's words: no subject, no text, no address.
+    expect(JSON.stringify(unknown.body)).not.toMatch(/Hello|someone@elsewhere/);
+    expect((await section(w, "nothing")).status).toBe(404);
+    // Someone who can't manage the taf reads no section.
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/cases`, { token: "viewer" })).body.entries ?? []).toEqual([]);
+  });
+
+  it("pages each section at 20 with a cursor a newer row never shifts", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    for (let i = 0; i < 23; i++) {
+      // Two a day, under the door's daily count for senders it doesn't know.
+      w.at(new Date(NOW.getTime() + i * 12 * 3600_000));
+      await emailHook(w, mail(w, { from: `S${i} <s${i}@elsewhere.example>`, messageID: `<sections-page-${i}@elsewhere.example>` }));
+    }
+    const first = (await section(w, "unknown")).body;
+    expect(first.entries).toHaveLength(20);
+    expect(first.next).toEqual(expect.any(String));
+    const second = (await section(w, "unknown", `cursor=${first.next}`)).body;
+    expect(second.entries).toHaveLength(3);
+    expect(second).not.toHaveProperty("next");
+    expect(new Set([...first.entries, ...second.entries].map((e: { id: string }) => e.id)).size).toBe(23);
+    expect((await section(w, "unknown", "cursor=not-ours")).status).toBe(400);
+  });
+});
