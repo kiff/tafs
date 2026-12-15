@@ -16947,7 +16947,8 @@ async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: 
   }
   if (method === "GET" && parts.length === 5 && id) {
     if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "no such case");
-    return doorCaseView(ctx, owner, taf, id);
+    const older = new URLSearchParams(event.rawQueryString ?? "").get("older") ?? undefined;
+    return doorCaseView(ctx, owner, taf, id, older);
   }
   if (method === "POST" && parts.length === 6 && id && parts[5] === "actions") {
     await needTaf(event, me, taf, deps);

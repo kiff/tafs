@@ -5417,15 +5417,15 @@ describe("a door's cases", () => {
       expect(after.messages).toHaveLength(20);
       expect(after.messages.at(-1)).toMatchObject({ dir: "out" });
       expect(after.older).toEqual(expect.any(String));
-      const page2 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=${after.older}`, { token: "ana" })).body;
+      const page2 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}`, { token: "ana", query: `older=${after.older}` })).body;
       expect(page2.messages).toHaveLength(20);
       expect(page2.messages.at(-1).at).toBe(NOW.toISOString());
-      const page3 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=${page2.older}`, { token: "ana" })).body;
+      const page3 = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}`, { token: "ana", query: `older=${page2.older}` })).body;
       expect(page3.messages).toHaveLength(10);
       expect(page3).not.toHaveProperty("older");
       // Every kept message once, across the three pages.
       expect(new Set([...page3.messages, ...page2.messages, ...after.messages].map((m: { id?: string; at: string; text?: string }) => `${m.id}|${m.text}`)).size).toBe(50);
-      expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}?older=not-ours`, { token: "ana" })).status).toBe(400);
+      expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}`, { token: "ana", query: "older=not-ours" })).status).toBe(400);
       expect(after.messages_cut).toBe(1);
       expect((await cases(w)).cases[0].messages_cut).toBe(1);
       expect(after.messages_cut_line).toBe("Older messages no longer kept on this case: 1");

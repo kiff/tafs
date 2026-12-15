@@ -647,7 +647,29 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
 }
 
 /** One case's thread: its messages as mail, the taf's proposal, and the actions allowed now. */
-export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id: string) {
+/** The messages one read of a case serves: the newest 20 (the owner, 15 Dec: every list pages at 20). */
+export const CASE_PAGE = 20;
+
+/**
+ * Which of a case's kept messages one read serves, oldest first: the newest CASE_PAGE, or with `older` (a cursor a read
+ * served) the CASE_PAGE before it. A message's place counts from the first the case ever had (`cut` older ones gone),
+ * so a message added since, or one dropped off the front, never shifts a page. `older` is served while kept messages
+ * remain before the page.
+ */
+export function casePage(c: Pick<Case, "messages" | "cut">, older?: string): { from: number; to: number; older?: string } {
+  const base = c.cut ?? 0;
+  let end = base + c.messages.length;
+  if (older !== undefined) {
+    const n = /^[0-9]{1,9}$/.test(older) ? Number(older) : NaN;
+    if (!Number.isSafeInteger(n)) throw new DoorError(400, "not a cursor of this case");
+    end = Math.min(end, n);
+  }
+  const to = Math.max(0, end - base);
+  const from = Math.max(0, to - CASE_PAGE);
+  return { from, to, ...(from > 0 ? { older: String(base + from) } : {}) };
+}
+
+export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, older?: string) {
   const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const w = wordsIn(ctx.lang ?? "en");
@@ -656,14 +678,15 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
   const knocks = d.knocks;
   // A knock already keeps its text: its message reads it from there.
   // Each message names its writer as tafs keeps a name (writerName), as every line does.
-  const messages = c.messages.map(({ name, ...m }) => {
+  const page = casePage(c, older);
+  const messages = c.messages.slice(page.from, page.to).map(({ name, ...m }) => {
     const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
     const by = byLineOf(w, taf, m);
     const shown = { ...m, ...(writerName(name) ? { name: writerName(name) } : {}), ...(by ? { by_line: by } : {}) };
     return k?.text && !k.ours ? { ...shown, text: k.text } : shown;
   });
   const proposal = proposalOf(s, w, taf);
-  return { ...rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), messages, ...(proposal ? { proposal } : {}) };
+  return { ...rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), messages, ...(page.older ? { older: page.older } : {}), ...(proposal ? { proposal } : {}) };
 }
 
 /**
