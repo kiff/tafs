@@ -23,6 +23,7 @@ import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
 import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
+import { parseCall } from "../src/cloud/doors/phone.js";
 import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
 import { contract } from "./contract.js";
@@ -109,11 +110,19 @@ function world() {
     async display() { return "+34 600 000 000"; },
     async send(phone, _token, to, text, replyTo) { waSent.push({ phone, to, text, ...(replyTo ? { replyTo } : {}) }); },
   };
+  const calls = new Map<string, Record<string, unknown>>();
   const config: DoorsConfig = {
     publicURL: "https://tafs.example",
     emailDomain: "tafs.example",
     ownMailDomains: ["kiff.example"],
     email,
+    calls: {
+      async received(id) {
+        const c = calls.get(id);
+        if (!c) throw Object.assign(new Error("no such call"), { status: 404 });
+        return parseCall(c);
+      },
+    },
     emailWebhookSecret: EMAIL_SECRET,
     whatsapp: { client: whatsapp, appID: "123", appSecret: WA_SECRET, configID: "456", verifyToken: "verify-me", region: "DE" },
     secretsPrefix: "tafs-doors/",
@@ -125,7 +134,7 @@ function world() {
   ];
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
   return {
-    agents, tafs, store, secrets, inbox, outbox, waSent, config, pushed, devices,
+    agents, tafs, store, secrets, inbox, outbox, calls, waSent, config, pushed, devices,
     /** Set: the account's deletion was accepted, and nothing of it may run. */
     deleting: false,
     /** Set: the AI-data consent is required, kept in this store (consent.ts). */
@@ -6751,5 +6760,97 @@ describe("the taf's running list", () => {
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
     expect((await read(w, true)).handling).toEqual([]);
+  });
+});
+
+/** chutchut's signed call.received, naming the call by its id alone. */
+function callHook(w: World, callID: string, opts: { secret?: string } = {}) {
+  const raw = JSON.stringify({ type: "call.received", created_at: w.now().toISOString(), data: { call_id: callID } });
+  const id = `msg_${createHash("sha256").update(`call:${callID}`).digest("hex").slice(0, 24)}`;
+  const ts = String(Math.floor(w.now().getTime() / 1000));
+  const key = Buffer.from((opts.secret ?? EMAIL_SECRET).slice("whsec_".length), "base64");
+  const sig = createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+  return send(w, "POST", "/v1/doors/call", { raw, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
+}
+
+describe("a phone door (POST /v1/doors/call)", () => {
+  const CALL = "3f1c2a4e-0000-4000-8000-000000000001";
+  const NUMBER = "+5716011234";
+  async function phoneDoor(w: World) {
+    // A phone door is made by a claimed number, never added by hand: here it's put in place as the claim leaves it.
+    await changeDoors(w.store, "t_acme", REFUNDS, (ds) => [...ds, { id: "phone", kind: "phone", app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
+    await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
+  }
+  const call = (w: World, over: Record<string, unknown> = {}) => w.calls.set(CALL, {
+    object: "call", id: CALL, door: NUMBER, caller_last4: "4567", created_at: w.now().toISOString(), seconds: 42, heard: true,
+    transcript: "Quiero saber qué datos tienen de mí.", language: "es-US", ...over,
+  });
+
+  it("knocks on the door of the number called, with the transcript and the caller's last 4 digits, and starts no run", async () => {
+    const w = world();
+    await phoneDoor(w);
+    call(w);
+    const r = await callHook(w, CALL);
+    expect(r).toMatchObject({ status: 200, body: { outcome: "knock" } });
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<Record<string, unknown>>;
+    expect(knocks[0]).toMatchObject({ app: "phone", label: "Phone", from: "…4567", text: "Quiero saber qué datos tienen de mí." });
+    expect(JSON.stringify(knocks)).not.toContain("573001234567");
+  });
+
+  it("takes a call once, however often chutchut tells it", async () => {
+    const w = world();
+    await phoneDoor(w);
+    call(w);
+    await callHook(w, CALL);
+    expect((await callHook(w, CALL)).body).toEqual({ outcome: "seen" });
+  });
+
+  it("knocks for a voicemail nobody could hear, so a person still calls back", async () => {
+    const w = world();
+    await phoneDoor(w);
+    call(w, { heard: false, transcript: "" });
+    expect((await callHook(w, CALL)).body).toEqual({ outcome: "knock" });
+  });
+
+  it("can't pair a caller: a phone number can't be proven", async () => {
+    const w = world();
+    await phoneDoor(w);
+    call(w);
+    await callHook(w, CALL);
+    const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ id: string }>;
+    const r = await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knocks[0]!.id}`, { token: "ana", body: { action: "pair" } });
+    expect(r.status).toBe(409);
+  });
+
+  it("is a number that's no door's for a call to any other number", async () => {
+    const w = world();
+    call(w);
+    expect((await callHook(w, CALL)).body).toEqual({ outcome: "unknown" });
+  });
+
+  it("refuses what isn't signed with the provider's secret, and reads nothing", async () => {
+    const w = world();
+    await phoneDoor(w);
+    let read = 0;
+    w.config.calls = { async received() { read += 1; throw new Error("read"); } };
+    const r = await callHook(w, CALL, { secret: "whsec_" + Buffer.from("not the secret").toString("base64") });
+    expect(r.status).toBe(401);
+    expect(read).toBe(0);
+  });
+
+  it("isn't there where no provider reads calls, and asks to be sent again when the read fails", async () => {
+    const w = world();
+    delete w.config.calls;
+    expect((await callHook(w, CALL)).status).toBe(404);
+    const v = world();
+    await phoneDoor(v);
+    v.config.calls = { async received() { throw Object.assign(new Error("down"), { status: 503 }); } };
+    expect((await callHook(v, CALL)).status).toBe(502);
+  });
+
+  it("ignores a signed event that isn't a call's, and a call id that isn't one", async () => {
+    const w = world();
+    expect((await callHook(w, "../x")).status).toBe(502);
   });
 });
