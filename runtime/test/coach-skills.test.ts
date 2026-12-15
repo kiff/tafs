@@ -1341,6 +1341,13 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("A browser grant has no catalog: never ask planque for one; its tools are the ones the request named.");
   });
 
+  // The same stall by another door (a Code read of the Coach fix, 15 Dec): adding a tool to a taf's connection on the
+  // improve start asks planque for the grant's catalog, which a browser grant never has.
+  it("improves a browser taf with no catalog read: its tools are the ones its request names", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "improve-a-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A browser grant has no catalog: its tools are the ones its request names, so add a tool to it by requesting it again (a-browser-taf).");
+  });
+
   it("a taf that only pays at a checkout asks for no page filling", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(body).toContain("browse_act only when the job fills in or clicks, never to pay.");
@@ -1402,7 +1409,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@34");
     expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@34");
     for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
-      expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true })).not.toContain("a-browser-taf@32");
+      expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
     }
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@2", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
