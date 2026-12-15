@@ -1706,7 +1706,13 @@ softer line, and says why (`unknown_why_hands_out`, `unknown_why_gate_missing`);
 (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). Every app draws the same, from the shared
 `vectors/card-gate.json`, which `ToolKindsTest` reads case by case. A heading never holds two rules: rows group by kind and by
 everything KIFF serves for them, so a refund that asks and a lookup that's closed are two headings (the Refunds desk's Card of
-14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
+14 Dec drew both as "asks you every time", and KIFF refused the lookup). **After a pick, the rows' gates follow the picked
+read** (`ToolKinds.withGatesOf`): once KIFF's Cards are read for exactly the person's current picks, the sheet draws that read's
+lines above the rows, so each row's `gate`, `gate_when`, `gate_why`, `gate_else` and `gate_limit` come from that read's grant for
+the same action, never from the unpicked one. The kind, its choices and the signed "you said it only reads" stay as drafted, so
+a pick can be changed or taken back. On 14 Dec a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the
+unpicked **closed**, while KIFF served `unknown` for that pick (`ToolKindsTest.afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes`).
+Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
 it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
