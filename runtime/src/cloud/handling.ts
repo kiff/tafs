@@ -149,7 +149,10 @@ export function handlingPage(input: {
       return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated, open: { screen: "activity" as const, taf, run: r.id } };
     }),
   ];
-  const newest = (a: HandlingRow, b: HandlingRow) => b.since.localeCompare(a.since) || b.item.localeCompare(a.item);
+  // By code unit, as the cursor's filter below compares: ids are base64url and mix case, and a locale's order would
+  // put a row on neither side of the cursor.
+  const unit = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+  const newest = (a: HandlingRow, b: HandlingRow) => unit(b.since, a.since) || unit(b.item, a.item);
   const after = input.cursor === undefined ? undefined : readCursor(input.cursor);
   const limit = Math.min(HANDLING_PAGE_MAX, Math.max(1, Math.trunc(input.limit ?? HANDLING_PAGE_DEFAULT) || 1));
   const rest = rows.filter((r) => r.state !== "waiting_on_you").sort(newest)

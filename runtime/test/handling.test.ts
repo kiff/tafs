@@ -187,6 +187,24 @@ describe("handlingPage (the running list's full page)", () => {
     expect(third.next).toBeUndefined();
   });
 
+  it("serves every row once across pages, with ids that differ only in case at the same time (sort and cursor compare alike)", () => {
+    const cases: OpenCase[] = [
+      { id: "c-a1", status: "working", at: "2026-12-16T09:00:00Z" },
+      { id: "c-B2", status: "working", at: "2026-12-16T09:00:00Z" },
+      { id: "c-z3", status: "working", at: "2026-12-15T09:00:00Z" },
+    ];
+    const served: string[] = [];
+    let cursor: string | undefined;
+    for (let i = 0; i < 5; i++) {
+      const p = page({ cases, limit: 1, ...(cursor ? { cursor } : {}) });
+      served.push(...p.groups.flatMap((g) => g.items.map((r) => r.item)));
+      if (!p.next) break;
+      cursor = p.next;
+    }
+    expect([...served].sort()).toEqual(["c-B2", "c-a1", "c-z3"]);
+    expect(served).toHaveLength(3);
+  });
+
   it("keeps its limit between 1 and 50, and refuses a cursor it didn't make", () => {
     const cases: OpenCase[] = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-17T0${i % 10}:00:00Z` }));
     expect(page({ cases, limit: 500 }).groups.flatMap((g) => g.items)).toHaveLength(50);
