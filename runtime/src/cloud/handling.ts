@@ -95,7 +95,7 @@ export type HandlingGroupID = "need_you" | "today" | "this_week" | "earlier";
 export interface HandlingGroup { group: HandlingGroupID; title: string; items: HandlingRow[] }
 export interface HandlingPage { groups: HandlingGroup[]; next?: string }
 
-/** The most rows one page of the full page serves, and how many when the app names none: the owner's 20 (15 Dec). */
+/** The most rows one page of the full page serves, and how many when the app names none: every list pages at 20. */
 export const HANDLING_PAGE_MAX = 20;
 export const HANDLING_PAGE_DEFAULT = 20;
 

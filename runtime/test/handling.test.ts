@@ -211,7 +211,7 @@ describe("handlingPage (the running list's full page)", () => {
 
   it("keeps its limit between 1 and 20, and refuses a cursor it didn't make", () => {
     const cases: OpenCase[] = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, status: "working" as const, at: `2026-12-17T0${i % 10}:00:00Z` }));
-    // The owner, 15 Dec: every list pages at 20.
+    // Every list pages at 20.
     expect(page({ cases, limit: 500 }).groups.flatMap((g) => g.items)).toHaveLength(20);
     expect(page({ cases }).groups.flatMap((g) => g.items)).toHaveLength(20);
     expect(page({ cases, limit: 0 }).groups.flatMap((g) => g.items)).toHaveLength(1);
