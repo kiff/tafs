@@ -7,6 +7,7 @@
 // car), cut to its cap, with no `<` or `>` (so it can't close the voice's own
 // markup) and no control or direction characters.
 import { forModel } from "./mask.js";
+import { UNSEEN } from "../cloud/plain.js";
 
 // The caps tafs cloud checks too; checked again here, since this server says them.
 export const CAPS = { title: 80, short: 280, more: 1200, item: 300, items: 50 };
@@ -32,6 +33,7 @@ const obj = (v: unknown): Obj | null => (v && typeof v === "object" && !Array.is
 
 export function clean(text: unknown, car: boolean, max: number): string {
   const s = String(text ?? "")
+    .replace(UNSEEN, "")
     .replace(/[<>]/g, " ")
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ");
   return forModel(s, car, max);
