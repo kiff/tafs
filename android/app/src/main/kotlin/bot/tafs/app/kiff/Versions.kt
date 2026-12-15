@@ -269,6 +269,8 @@ data class DraftGrant(
   @SerialName("gate_else") val gateElseValue: JsonElement? = null,
   /** `guard` when the only count of every call a [gate] of `limits` rests on is KIFF's own daily safety limit, not the owner's. */
   @SerialName("gate_limit") val gateLimitValue: JsonElement? = null,
+  /** `person_read` when the person's signed read is why a [gate] of `limits` lets the calls run within the Card's count. */
+  @SerialName("gate_from") val gateFromValue: JsonElement? = null,
 ) {
   val toolClass: String? get() = text(toolClassValue)
   val kind: String? get() = text(kindValue)
@@ -278,6 +280,7 @@ data class DraftGrant(
   val gateWhy: String? get() = text(gateWhyValue)
   val gateElse: String? get() = text(gateElseValue)
   val gateLimit: String? get() = text(gateLimitValue)
+  val gateFrom: String? get() = text(gateFromValue)
   val kindKnown: Boolean get() = (kindKnownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   val kindUnknown: Boolean get() = (kindUnknownValue as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
   private fun text(v: JsonElement?): String? = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }

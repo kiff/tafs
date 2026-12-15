@@ -1,0 +1,58 @@
+{
+  "about": "A task in a new chat: Refunds gets one task in the owner's live chat, then the owner asks for the next one apart from it, and Coach calls taf_task with chat \"new\", which starts in another chat than the first. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "source": "hand-written",
+  "state": {
+    "tafs": []
+  },
+  "turns": [
+    {
+      "owner": "Ask Refunds to check today's refund queue.",
+      "calls": [
+        {
+          "tool": "taf_task",
+          "input": {
+            "taf": "Refunds",
+            "text": "Check today's refund queue."
+          },
+          "result": {
+            "taf": "Refunds",
+            "run": "run2",
+            "chat": "sess1",
+            "status": "PENDING",
+            "result": "comes back to you when the run ends: don't poll"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Refunds is on it in your chat with it. I'll tell you what it found when it's back.",
+      "calls": []
+    },
+    {
+      "owner": "And have it list this week's refunds, in a new chat so it doesn't mix with that one.",
+      "calls": [
+        {
+          "tool": "taf_task",
+          "input": {
+            "taf": "Refunds",
+            "text": "List this week's refunds.",
+            "chat": "new"
+          },
+          "result": {
+            "taf": "Refunds",
+            "run": "run4",
+            "chat": "sess3",
+            "status": "PENDING",
+            "result": "comes back to you when the run ends: don't poll"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "text": "Refunds started that in a new chat of its own. I'll tell you what it found when it's back.",
+      "calls": []
+    }
+  ]
+}
