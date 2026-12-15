@@ -996,7 +996,7 @@ describe("tafs cloud", () => {
     expect(r.status).toBe(200);
     expect(r.body.skipped).toEqual([
       { due: "2026-10-29T09:00:00.000Z", why: "busy", words: "Skipped the 09:00 run: the last one was still working" },
-      { due: "2026-10-28T09:00:00.000Z", why: "missed", words: "Skipped the Wed 09:00 run: it came too late to run" },
+      { due: "2026-10-28T09:00:00.000Z", why: "missed", words: "Skipped yesterday's 09:00 run: it came too late to run" },
     ]);
   });
 
@@ -1053,7 +1053,7 @@ describe("tafs cloud", () => {
     expect(capped.body.summary.line).not.toMatch(/^Next run/);
     w.agents.runs.unshift({ tenant: "t_acme", id: "r3", agent: RAE, session: "s3", trigger: "schedule", status: "COMPLETED", stop: "answered", cost_micro_usd: 0, turns: 2, created: "2026-10-29T10:10:00Z", updated: "2026-10-29T10:12:00Z" } as never);
     const fine = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
-    expect(fine.body.summary).toEqual({ status: "idle", line: "Next run Fri 12:30", needs_you: 0 });
+    expect(fine.body.summary).toEqual({ status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 });
   });
 
   // A check that names a tool none of the taf's connections has now (kiff/agents' no_tool) says so, naming the read, on its
@@ -1158,12 +1158,12 @@ describe("tafs cloud", () => {
     expect(page.status).toBe(200);
     expect(page.body.health).toBeUndefined();
     expect(page.body.skipped).toEqual([]);
-    expect(page.body.summary.line).toBe("Next run Fri 12:30");
+    expect(page.body.summary.line).toBe("Next run Fri 16 Oct 12:30");
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect(home.status).toBe(200);
     const rae = home.body.tafs.find((t: { id: string }) => t.id === RAE);
     expect(rae.health).toBeUndefined();
-    expect(rae.work).toEqual({ status: "idle", line: "Next run Fri 12:30", needs_you: 0 });
+    expect(rae.work).toEqual({ status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 });
     // A read that never answers doesn't hold the list: it comes without the health.
     vi.useFakeTimers();
     try {
@@ -1181,7 +1181,7 @@ describe("tafs cloud", () => {
 
   it("lists only the caller's account's tafs, as the app reads them", async () => {
     const r = await call(world(), "GET", "/v1/tafs", { token: "ana" });
-    expect(r.body.tafs).toEqual([{ id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 12:30", last_run: null, results: ["door_reply"], time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC" }]);
+    expect(r.body.tafs).toEqual([{ id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 16 Oct 12:30", last_run: null, results: ["door_reply"], time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC" }]);
     expect(r.body.removing).toEqual([]);
   });
 
@@ -2582,7 +2582,7 @@ describe("the home list", () => {
     // The owner is around (kiff/tafs#210): what isn't urgent is told quietly, not kept for later.
     expect(await w.slots.held(`present#t_acme`)).toBe(true);
     expect(r.body.tafs).toEqual([{
-      id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 12:30", last_run: null, results: ["door_reply"],
+      id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 16 Oct 12:30", last_run: null, results: ["door_reply"],
       time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC",
       // A custom name with no saved job never borrows the starter template's description.
       job_summary: "Ask Coach to describe this taf's job",
@@ -2592,7 +2592,7 @@ describe("the home list", () => {
       // Nothing of it waits, and it neither ran nor changed in the last 24 hours: not in a "relevant now" sidebar.
       relevant_now: false,
       // Where its work stands, in words (docs/reliability.md).
-      work: { status: "idle", line: "Next run Fri 12:30", needs_you: 0 },
+      work: { status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 },
       // Its health over its recent work (health.ts): nothing against it.
       health: { level: "healthy", lines: [] },
       card: {

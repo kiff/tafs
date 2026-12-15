@@ -431,3 +431,43 @@ describe("a run's credits on its row", () => {
     expect((await runCreditsOf("tok", "taf-q", "en", down, "https://kiff.test")).size).toBe(0);
   });
 });
+
+describe("one served rule for dates, in every app (b-tc-activity-record step 2)", () => {
+  // NOW is Friday 30 Oct 2026, 12:00 UTC.
+  const on = (lang: string, o: Intl.DateTimeFormatOptions, at: string) => new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...o }).format(new Date(at));
+  it("says today by its time, yesterday by name, the last 7 days by weekday, and older by date", () => {
+    expect(timeIn("2026-10-30T09:00:00Z", "UTC", NOW)).toBe("09:00");
+    expect(timeIn("2026-10-29T09:00:00Z", "UTC", NOW)).toBe("Yesterday 09:00");
+    expect(timeIn("2026-10-27T09:00:00Z", "UTC", NOW)).toBe("Tue 09:00");
+    expect(timeIn("2026-10-24T09:00:00Z", "UTC", NOW)).toBe("Sat 09:00");
+    // A week ago is the same weekday as today, so it is a date: "Fri 23 Oct", never a bare "Fri".
+    expect(timeIn("2026-10-23T09:00:00Z", "UTC", NOW)).toBe("Fri 23 Oct 09:00");
+    expect(timeIn("2026-10-13T09:00:00Z", "UTC", NOW)).toBe("Tue 13 Oct 09:00");
+    // The year once it isn't this year.
+    expect(timeIn("2025-12-28T09:00:00Z", "UTC", NOW)).toBe(`${on("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }, "2025-12-28T09:00:00Z")} 09:00`);
+    expect(timeIn("2025-12-28T09:00:00Z", "UTC", NOW)).toContain("2025");
+    // Ahead: the coming week by weekday, later by date.
+    expect(timeIn("2026-11-02T09:00:00Z", "UTC", NOW)).toBe("Mon 09:00");
+    expect(timeIn("2026-11-20T09:00:00Z", "UTC", NOW)).toBe("Fri 20 Nov 09:00");
+  });
+  it("counts days in the account's zone, not UTC's", () => {
+    // 23:30 UTC on Thursday is 00:30 on Friday in Paris: today.
+    expect(timeIn("2026-10-29T23:30:00Z", "Europe/Paris", NOW)).toBe("00:30");
+    // 22:30 UTC on Wednesday is 23:30 in Paris: yesterday's yesterday, a weekday.
+    expect(timeIn("2026-10-28T22:30:00Z", "Europe/Paris", NOW)).toBe("Wed 23:30");
+    expect(timeIn("2026-10-28T23:30:00Z", "Europe/Paris", NOW)).toBe("Yesterday 00:30");
+  });
+  it("writes the served lines the same way, in each language's own words", () => {
+    const done = (updated: string, lang: "en" | "de" | "fr" | "es") => summaryOf([run({ status: "COMPLETED", updated })], false, "UTC", NOW, lang).line;
+    expect(done("2026-10-29T09:00:00Z", "en")).toBe("Last done at 09:00 yesterday");
+    expect(done("2026-10-29T09:00:00Z", "de")).toBe("Zuletzt erledigt gestern um 09:00");
+    expect(done("2026-10-29T09:00:00Z", "fr")).toBe("Dernière exécution terminée hier à 09:00");
+    expect(done("2026-10-29T09:00:00Z", "es")).toBe("Hecho por última vez ayer a las 09:00");
+    expect(done("2026-10-13T09:00:00Z", "en")).toBe("Last done at Tue 13 Oct 09:00");
+    expect(done("2026-10-13T09:00:00Z", "de")).toBe(`Zuletzt erledigt am ${on("de", { weekday: "short", day: "numeric", month: "short" }, "2026-10-13T09:00:00Z")} um 09:00`);
+    // A run's "Done at …" line on a taf's work.
+    const r = run({ status: "COMPLETED", created: "2026-10-13T08:55:00Z", updated: "2026-10-13T09:00:00Z" });
+    expect(requestOf(r, "UTC", NOW).line).toBe("Done at Tue 13 Oct 09:00");
+    expect(requestOf({ ...r, updated: "2026-10-29T09:00:00Z" }, "UTC", NOW).line).toBe("Done at 09:00 yesterday");
+  });
+});
