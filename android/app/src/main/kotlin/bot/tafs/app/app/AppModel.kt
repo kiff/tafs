@@ -1562,8 +1562,10 @@ class AppModel(
   /**
    * Coach's tools are read once more on the next read of Coach's thread: set by a start whose own read of them failed or
    * still said `to_give` (KIFF not caught up yet, 7 Dec), cleared by that one read. One read per start, never per thread read.
+   * Internal so the tests can see an account change drops it: left set, it would read the new account's tools once for nothing.
    */
-  private var coachToolsReadAgain = false
+  internal var coachToolsReadAgain = false
+    private set
   /**
    * Moves on when what tafs cloud writes in the account's clock changes (a new time zone): a page, Setup, dial or work read
    * begun before then is in the old zone, and is dropped when it lands rather than shown.
@@ -4684,8 +4686,7 @@ class AppModel(
       }
       val started = setup ?: return false
       if (generation != accountGeneration) return false
-      // The start's own tools no longer stand for Coach's: only a read made after the start may draw the tools row.
-      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachTools = null) }
+      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true) }
       // Coach's tools are given in one place only, their own step, in tafs cloud's words, behind their own fingerprint: never
       // inside another confirmation. Still to give, the step is asked: at the end of a first Start, or on a phone that just
       // enrolled for a Coach already there.

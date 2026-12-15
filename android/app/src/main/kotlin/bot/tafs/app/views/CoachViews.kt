@@ -662,7 +662,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
           if (reaskCard == null) Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
           else {
             val kindKey = bot.tafs.app.model.ToolKinds.pickKey(reaskCard)
-            val picked = picking.previews[kindKey]?.takeIf { it.first == picking.picks[kindKey] }?.second
+            val picked = picking.picked(kindKey)
             DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
             ToolKindsSection(
@@ -681,7 +681,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   // With the person's picks, the Cards as KIFF answers them with those picks written in ("You said…" lines included),
                   // once read for exactly these picks; otherwise the draft as drafted.
                   val kindKey = bot.tafs.app.model.ToolKinds.pickKey(draft)
-                  val picked = LocalKindPicking.current.let { p -> p.previews[kindKey]?.takeIf { it.first == p.picks[kindKey] }?.second }
+                  val picked = LocalKindPicking.current.picked(kindKey)
                   DraftCardsView(picked ?: draft)
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())

@@ -138,6 +138,41 @@ class CoachStartTest {
     assertEquals(afterStart + 1, transport.requestsTo("GET /v1/setup").size)
   }
 
+  /** The enrolled start's answers on [t], with `GET /v1/setup` answered by [setups] in turn. */
+  private fun enrolledStart(t: FakeTransport, vararg setups: Pair<Int, String>) {
+    t.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"]}""")
+    t.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    t.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    t.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    t.answer("GET /v1/me/access", 200, """{"agents":{}}""")
+    t.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
+    setups.forEach { (status, body) -> t.answer("GET /v1/setup", status, body) }
+    t.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
+    t.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
+    t.answer("GET /v1/accounts/t_02/grants", 200, """{"grants":[]}""")
+    t.answer("POST /v1/keys", 200, """{"plaintext":"kk_connector"}""")
+    t.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    t.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    t.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_setup","status":"confirmed","claim_secret":"cs_1"}""")
+    t.answer("POST /v1/setup", 200, """{"setup":$coach}""")
+    t.answer("POST /v1/connections/batch", 200)
+    t.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+  }
+
+  /**
+   * An account change drops the read-again a start left: kept, it would read the new account's tools once for nothing. Fails when
+   * the switch keeps it (plant: `coachToolsReadAgain = false` dropped at the account change).
+   */
+  @Test fun anAccountChangeDropsTheToolsReadAgainAStartLeft() = runTest {
+    enrolledStart(transport, 200 to """{"setup":null}""", 200 to """{"setup":$coach,"tools":$toGive}""", 200 to """{"setup":$coach,"tools":{"state":"given"}}""")
+    val m = model()
+    assertTrue(m.startCoach())
+    assertTrue("the start's read said to give: read again on the next thread read", m.coachToolsReadAgain)
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_02","tenant_slug":"other","capabilities":["members.manage","cards.manage"]}""")
+    m.useSession("at_2", "t_02")
+    assertFalse(m.coachToolsReadAgain)
+  }
+
   @Test fun startingCoachAsksOnceEnrolsWithPlanqueAndStartsCoachFromADraftWithNoTools() = runTest {
     reads()
     startAnswers()

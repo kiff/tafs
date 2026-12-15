@@ -96,6 +96,47 @@ class ToolKindsTest {
     assertEquals(2, Regex("""ToolKinds\.withGatesOf\(kindRows, picked\?\.cards\)""").findAll(views).count())
   }
 
+  /**
+   * Every gate field follows the picked read, each one checked apart: `gate_when`, `gate_why: access` with `gate_else`, and
+   * `gate_limit`. Fails when withGatesOf copies `gate` alone, or leaves out any one of them.
+   */
+  @Test fun afterAPickEveryGateFieldIsThePickedReadsEachApart() {
+    val drafted = ToolKinds.rows(cards(
+      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"asks","gate_when":"under 10","gate_limit":"guard"}""",
+    ))
+    val picked = cards(
+      """{"action":"t","title":"Share","tool_class":"irreversible","gate":"closed","gate_why":"access","gate_else":"limits","gate_when":"under 50"}""",
+    )
+    val before = drafted.single()
+    assertEquals("under 10", before.gateWhen)
+    assertTrue(before.guardLimit)
+    assertFalse(before.access)
+    val row = ToolKinds.withGatesOf(drafted, picked).single()
+    assertEquals(ToolKindRow.Gate.closed, row.gate)
+    assertEquals("under 50", row.gateWhen)
+    assertTrue("gate_why: access, the picked read's", row.access)
+    assertEquals(ToolKindRow.Gate.limits, row.gateElse)
+    assertFalse("gate_limit, the picked read's (none)", row.guardLimit)
+  }
+
+  /**
+   * The approval draws a read only for exactly the current picks: one read for picks since changed is none, so the sheet falls back
+   * to the drafted Cards. Fails when the current-picks check is dropped from KindPicking.picked.
+   */
+  @Test fun aReadForPicksSinceChangedIsNoneAndTheSheetDrawsTheDraft() {
+    val draft = bot.tafs.app.kiff.AgentDraft(id = "d1", version = "v1", cards = cards("""{"action":"t","tool_class":"irreversible","gate":"closed"}"""))
+    val key = ToolKinds.pickKey(draft)
+    val readFor = mapOf("t" to ToolKind.read)
+    val previews = mapOf(key to (readFor to draft))
+    assertEquals(draft, bot.tafs.app.model.KindPicking(picks = mapOf(key to readFor), previews = previews).picked(key))
+    assertEquals(null, bot.tafs.app.model.KindPicking(picks = mapOf(key to mapOf("t" to ToolKind.irreversible)), previews = previews).picked(key))
+    assertEquals(null, bot.tafs.app.model.KindPicking(picks = emptyMap(), previews = previews).picked(key))
+    // The approval card reads it through that check on both of its paths.
+    val views = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
+    assertEquals(2, Regex("""\.picked\(kindKey\)""").findAll(views).count())
+    assertFalse(views.contains("previews[kindKey]?.takeIf"))
+  }
+
   /** A gate this app doesn't know, or of another shape, reads "not known" as a missing one does: never a softer line. */
   @Test fun aGateOfAnotherShapeOrValueReadsNotKnown() {
     fun row(gate: String) = ToolKinds.rows(cards("""{"action":"m","tool_class":"money"$gate}""")).single()

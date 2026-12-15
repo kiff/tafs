@@ -97,6 +97,13 @@ data class KindPicking(
   /** Reads [reasks] for a grant's re-ask. */
   val loadReask: (grant: String) -> Unit = {},
 ) {
+  /**
+   * The Cards KIFF read for exactly the person's current picks on [key]: the approval draws their lines, and its rows' gates
+   * ([ToolKinds.withGatesOf]), only from this. A preview read for other picks (one since changed) is none, so the sheet falls back
+   * to the drafted Cards rather than draw a read that no longer matches the picks.
+   */
+  fun picked(key: String): bot.tafs.app.kiff.AgentDraft? = previews[key]?.takeIf { it.first == picks[key] }?.second
+
   companion object {
     const val ON = true
   }
