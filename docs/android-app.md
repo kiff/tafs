@@ -287,8 +287,9 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   - **The slot** is one per card, never empty (`cardSlot`, `CardSlot`):
     - **Current plan** on the account's plan;
     - KIFF's item `scheduled_line` on a plan KIFF marks `scheduled`: the store already holds the account's move to it at the
-      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. A mark with
-      no line is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
+      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. The line
+      is read as drawn (`scheduledLine`: direction characters out, as every KIFF line); a mark with no line, or a line that
+      would show nothing, is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
     - **Choose** where a tap would buy (`Offering.buyable`) and Play priced it with its period, else the app's
       not-priced line;
     - on any other card, KIFF's `words.billed_elsewhere` where another store bills the plan and KIFF sent it, else "Not
