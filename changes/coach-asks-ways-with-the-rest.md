@@ -1,1 +1,0 @@
-- **Coach asks how you pay together with the rest (tafs cloud).** When a taf will pay at a checkout, Coach asks how you allow it to pay in the same message as the shop kinds, the limits, the delivery address and the currency, so the paying Card is never drafted without it ([coach.md](docs/coach.md)).
