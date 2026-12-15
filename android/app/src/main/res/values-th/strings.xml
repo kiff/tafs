@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">การอนุมัติต้องมีรหัสผ่านและ %1$s ตั้งรหัสผ่านใน %2$s แล้วเพิ่ม %3$s</string>
     <string name="approval_ask_again">ขออีกครั้ง</string>
     <string name="approval_ask_approved_on">อนุมัติบน %1$s แล้ว</string>
+    <string name="approval_ask_approved_on_unnamed">อนุมัติบนโทรศัพท์ของคุณแล้ว</string>
     <string name="approval_ask_cant_approve_here">ไม่สามารถอนุมัติคำขอนี้ที่นี่ได้ แต่ปฏิเสธได้</string>
     <string name="approval_ask_declined_on">ปฏิเสธบน %1$s แล้ว ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_declined_on_unnamed">ปฏิเสธบนโทรศัพท์ของคุณแล้ว ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ยังไม่ได้ส่งอะไร</string>
+    <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ยังไม่ได้ส่งอะไร</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
+    <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้ ในโทรศัพท์ ให้เปิด อุปกรณ์ แล้วอนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง</string>
     <string name="approval_ask_wait_left">ยืนยันด้วยใบหน้าหรือลายนิ้วมือ เหลือ %1$s</string>
     <string name="approval_asked_from_device">คำขอนี้มาจาก %1$s</string>
     <string name="approval_biometry_face">การปลดล็อกด้วยใบหน้า</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ไม่ถูกต้อง ลองอีกครั้ง</string>
     <string name="approval_sent_to_device">ส่งไปที่ %1$s แล้ว อนุมัติที่นั่น</string>
+    <string name="approval_sent_to_device_unnamed">ส่งไปที่โทรศัพท์ของคุณแล้ว อนุมัติที่นั่น</string>
     <string name="approval_set_a_screen_lock">ตั้งการล็อกหน้าจอบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ</string>
     <string name="approval_settings_face_id_passcode_touch">การตั้งค่า → Face ID และรหัสผ่าน (Touch ID และรหัสผ่าน บนอุปกรณ์ที่มี Touch ID)</string>
     <string name="approval_settings_path_face_id">การตั้งค่า → Face ID และรหัสผ่าน</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">จับคู่แล้ว</string>
     <string name="door_paired_senders_today_more_dropped">%1$s จาก %2$s จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ ที่เกินจะถูกทิ้งจนถึงพรุ่งนี้</string>
     <string name="door_paired_senders_today_text_only">%1$s จาก %2$s จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ เฉพาะข้อความ: ไม่เปิดไฟล์แนบ และการตอบจะบอกเช่นนั้น</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s เครดิตต่อเดือน</item>
+    </plurals>
+    <string name="door_phone_customer_duty">คุณมีหน้าที่บอกผู้ที่โทรมาที่หมายเลขนี้ว่าคุณใช้การโทรของพวกเขาอย่างไร DPA ของ KIFF ครอบคลุมสิ่งที่ KIFF และ AWS ทำกับการโทรเหล่านั้น</string>
+    <string name="door_phone_kind">โทรศัพท์</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">รวม %1$s นาที</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">เหลือ %1$s</item>
+    </plurals>
+    <string name="door_phone_release">ปล่อยคืน</string>
+    <string name="door_phone_renews">ต่ออายุวันที่ %1$s</string>
+    <string name="door_phone_type_local">ในพื้นที่</string>
+    <string name="door_phone_type_toll_free">โทรฟรี</string>
+    <string name="door_phone_where">%1$s, %2$s · taf นี้รับสาย</string>
+    <string name="door_phone_zero_credits">เครดิตไม่พอสำหรับเดือนของสายนี้: ถึงวันที่ %1$s สายจะรับเฉพาะข้อความเสียง แล้วจะถูกปล่อยคืน และหมายเลขที่ปล่อยคืนแล้วจะเอากลับมาไม่ได้ เพิ่มเครดิตเพื่อเก็บสายนี้ไว้</string>
     <string name="door_press_add_door">กด %1$s เพื่อเพิ่มประตู</string>
     <string name="door_press_close">กด %1$s เพื่อปิด %2$s</string>
     <string name="door_press_open">กด %1$s เพื่อเปิด %2$s</string>

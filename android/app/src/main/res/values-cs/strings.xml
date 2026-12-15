@@ -85,10 +85,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Schválení potřebuje kód a %1$s. Nastavte kód v %2$s a pak přidejte %3$s.</string>
     <string name="approval_ask_again">Požádat znovu</string>
     <string name="approval_ask_approved_on">Schváleno v zařízení %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Schváleno ve vašem telefonu.</string>
     <string name="approval_ask_cant_approve_here">Tuto žádost tady schválit nejde. Můžete ji odmítnout.</string>
     <string name="approval_ask_declined_on">Odmítnuto v zařízení %1$s. Nic se neodeslalo.</string>
+    <string name="approval_ask_declined_on_unnamed">Odmítnuto ve vašem telefonu. Nic se neodeslalo.</string>
     <string name="approval_ask_no_answer">Zařízení %1$s neodpovědělo. Nic se neodeslalo.</string>
+    <string name="approval_ask_no_answer_unnamed">Váš telefon neodpověděl. Nic se neodeslalo.</string>
     <string name="approval_ask_paused">Tento počítač zatím nemůže žádat zařízení %1$s. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat.</string>
+    <string name="approval_ask_paused_unnamed">Tento počítač zatím nemůže žádat váš telefon. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat.</string>
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
     <string name="approval_biometry_face">odemknutí obličejem</string>
@@ -180,6 +184,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Špatný PIN. Zkuste to znovu.</string>
     <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Schvalte to tam.</string>
+    <string name="approval_sent_to_device_unnamed">Odesláno do vašeho telefonu. Schvalte to tam.</string>
     <string name="approval_set_a_screen_lock">Pro schvalování nastavte v tomto telefonu zámek obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavení → Face ID a kód (Touch ID a kód na zařízení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavení → Face ID a kód</string>
@@ -1671,6 +1676,32 @@
     <string name="door_paired">Spárováno</string>
     <string name="door_paired_senders_today_more_dropped">Dnes %1$s z %2$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</string>
     <string name="door_paired_senders_today_text_only">Dnes %1$s z %2$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit měsíčně</item>
+        <item quantity="few">%1$s kredity měsíčně</item>
+        <item quantity="many">%1$s kreditů měsíčně</item>
+        <item quantity="other">%1$s kreditů měsíčně</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Lidem, kteří volají na toto číslo, musíte říct, jak jejich hovory používáte. DPA společnosti KIFF pokrývá, co s nimi dělají KIFF a AWS.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuta v ceně</item>
+        <item quantity="few">%1$s minuty v ceně</item>
+        <item quantity="many">%1$s minut v ceně</item>
+        <item quantity="other">%1$s minut v ceně</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">zbývá %1$s</item>
+        <item quantity="few">zbývají %1$s</item>
+        <item quantity="many">zbývá %1$s</item>
+        <item quantity="other">zbývá %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Uvolnit</string>
+    <string name="door_phone_renews">obnoví se %1$s</string>
+    <string name="door_phone_type_local">místní</string>
+    <string name="door_phone_type_toll_free">bezplatná</string>
+    <string name="door_phone_where">%1$s, %2$s · přijímá ho tento taf</string>
+    <string name="door_phone_zero_credits">Na měsíc této linky nemáte dost kreditů: do %1$s přijímá jen hlasové zprávy, pak se uvolní a uvolněné číslo nelze získat zpět. Přidejte kredity, abyste si ji ponechali.</string>
     <string name="door_press_add_door">Stiskněte %1$s a přidejte dveře</string>
     <string name="door_press_close">Stiskněte %1$s a zavřete %2$s</string>
     <string name="door_press_open">Stiskněte %1$s a otevřete %2$s</string>

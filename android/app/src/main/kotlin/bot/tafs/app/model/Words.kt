@@ -106,10 +106,14 @@ object Words {
     fun approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String): String = Res.s(R.string.approval_approving_needs_passcode_set_passcode, either, kind, either2)
     val askAgain: String get() = Res.s(R.string.approval_ask_again)
     fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
+    val askApprovedOnUnnamed: String get() = Res.s(R.string.approval_ask_approved_on_unnamed)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
     fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
+    val askDeclinedOnUnnamed: String get() = Res.s(R.string.approval_ask_declined_on_unnamed)
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
+    val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
@@ -201,6 +205,7 @@ object Words {
       val wrongPinNoCount: String get() = Res.s(R.string.approval_security_key_wrong_pin_no_count)
     }
     fun sentToDevice(device: String): String = Res.s(R.string.approval_sent_to_device, device)
+    val sentToDeviceUnnamed: String get() = Res.s(R.string.approval_sent_to_device_unnamed)
     val setAScreenLock: String get() = Res.s(R.string.approval_set_a_screen_lock)
     val settingsFaceIdPasscodeTouch: String get() = Res.s(R.string.approval_settings_face_id_passcode_touch)
     object SettingsPath {
@@ -1590,6 +1595,21 @@ object Words {
     val paired: String get() = Res.s(R.string.door_paired)
     fun pairedSendersTodayMoreDropped(limit: String, limit2: String): String = Res.s(R.string.door_paired_senders_today_more_dropped, limit, limit2)
     fun pairedSendersTodayTextOnly(today: String, limit: String): String = Res.s(R.string.door_paired_senders_today_text_only, today, limit)
+    object Phone {
+      fun creditsMonth(count: Int): String = Res.p(R.plurals.door_phone_credits_month, count, Res.number(count))
+      val customerDuty: String get() = Res.s(R.string.door_phone_customer_duty)
+      val kind: String get() = Res.s(R.string.door_phone_kind)
+      fun minutesIncluded(count: Int): String = Res.p(R.plurals.door_phone_minutes_included, count, Res.number(count))
+      fun minutesLeft(count: Int): String = Res.p(R.plurals.door_phone_minutes_left, count, Res.number(count))
+      val release: String get() = Res.s(R.string.door_phone_release)
+      fun renews(date: String): String = Res.s(R.string.door_phone_renews, date)
+      object Type {
+        val local: String get() = Res.s(R.string.door_phone_type_local)
+        val tollFree: String get() = Res.s(R.string.door_phone_type_toll_free)
+      }
+      fun where(country: String, type: String): String = Res.s(R.string.door_phone_where, country, type)
+      fun zeroCredits(date: String): String = Res.s(R.string.door_phone_zero_credits, date)
+    }
     fun pressAddDoor(taf: String): String = Res.s(R.string.door_press_add_door, taf)
     fun pressClose(taf: String, door: String): String = Res.s(R.string.door_press_close, taf, door)
     fun pressOpen(taf: String, door: String): String = Res.s(R.string.door_press_open, taf, door)

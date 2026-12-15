@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
     <string name="approval_ask_approved_on">Jóváhagyva ezen: %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Jóváhagyva a telefonodon.</string>
     <string name="approval_ask_cant_approve_here">Ez a kérés itt nem hagyható jóvá. Elutasíthatod.</string>
     <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_declined_on_unnamed">Elutasítva a telefonodon. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem ment el.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
+    <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Hibás PIN-kód. Próbáld újra.</string>
     <string name="approval_sent_to_device">Elküldve ide: %1$s. Ott hagyd jóvá.</string>
+    <string name="approval_sent_to_device_unnamed">Elküldve a telefonodra. Ott hagyd jóvá.</string>
     <string name="approval_set_a_screen_lock">Állíts be képernyőzárat ezen a telefonon a jóváhagyáshoz</string>
     <string name="approval_settings_face_id_passcode_touch">Beállítások → Face ID és jelkód (Touch ID-s eszközön Touch ID és jelkód)</string>
     <string name="approval_settings_path_face_id">Beállítások → Face ID és jelkód</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Párosítva</string>
     <string name="door_paired_senders_today_more_dropped">Ma %1$s / %2$s tőled és a párosított küldőktől. A többi holnapig elvész.</string>
     <string name="door_paired_senders_today_text_only">Ma %1$s / %2$s tőled és a párosított küldőktől. Csak szöveg: a mellékletek nem nyílnak meg, és a válasz ezt jelzi.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">havi %1$s kredit</item>
+        <item quantity="other">havi %1$s kredit</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Neked kell elmondanod azoknak, akik ezt a számot hívják, hogyan használod a hívásaikat. A KIFF DPA-ja lefedi, mit tesz velük a KIFF és az AWS.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s perc benne</item>
+        <item quantity="other">%1$s perc benne</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s maradt</item>
+        <item quantity="other">%1$s maradt</item>
+    </plurals>
+    <string name="door_phone_release">Felszabadítás</string>
+    <string name="door_phone_renews">megújul: %1$s</string>
+    <string name="door_phone_type_local">helyi</string>
+    <string name="door_phone_type_toll_free">ingyenes</string>
+    <string name="door_phone_where">%1$s, %2$s · ez a taf fogadja</string>
+    <string name="door_phone_zero_credits">Nincs elég kredit a vonal hónapjára: %1$s-ig csak hangpostát fogad, aztán felszabadul, és a felszabadított szám nem szerezhető vissza. Adj hozzá kreditet, hogy megtartsd.</string>
     <string name="door_press_add_door">Nyomd meg ezt (%1$s) ajtó hozzáadásához</string>
     <string name="door_press_close">Nyomd meg ezt (%1$s) a(z) %2$s bezárásához</string>
     <string name="door_press_open">Nyomd meg ezt (%1$s) a(z) %2$s megnyitásához</string>

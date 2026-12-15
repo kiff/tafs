@@ -84,10 +84,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
     <string name="approval_ask_again">לבקש שוב</string>
     <string name="approval_ask_approved_on">אושר ב-%1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">אושר בטלפון שלך.</string>
     <string name="approval_ask_cant_approve_here">אי אפשר לאשר כאן את הבקשה הזו. אפשר לדחות אותה.</string>
     <string name="approval_ask_declined_on">נדחה ב-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_declined_on_unnamed">נדחה בטלפון שלך. שום דבר לא נשלח.</string>
     <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_no_answer_unnamed">אין תשובה מהטלפון שלך. שום דבר לא נשלח.</string>
     <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
+    <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
@@ -177,6 +181,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN שגוי. יש לנסות שוב.</string>
     <string name="approval_sent_to_device">הבקשה נשלחה אל %1$s. יש לאשר שם.</string>
+    <string name="approval_sent_to_device_unnamed">הבקשה נשלחה לטלפון שלך. יש לאשר שם.</string>
     <string name="approval_set_a_screen_lock">כדי לאשר יש להגדיר נעילת מסך בטלפון הזה</string>
     <string name="approval_settings_face_id_passcode_touch">הגדרות ← Face ID וקוד גישה (Touch ID וקוד גישה בהתקן עם Touch ID)</string>
     <string name="approval_settings_path_face_id">הגדרות ← Face ID וקוד גישה</string>
@@ -1612,6 +1617,29 @@
     <string name="door_paired">מוצמד</string>
     <string name="door_paired_senders_today_more_dropped">%1$s מתוך %2$s ממך ומשולחים מוצמדים היום. השאר נזרקים עד מחר.</string>
     <string name="door_paired_senders_today_text_only">%1$s מתוך %2$s ממך ומשולחים מוצמדים היום. טקסט בלבד: קבצים מצורפים לא נפתחים, והתשובה אומרת זאת.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">קרדיט %1$s לחודש</item>
+        <item quantity="two">%1$s קרדיטים לחודש</item>
+        <item quantity="other">%1$s קרדיטים לחודש</item>
+    </plurals>
+    <string name="door_phone_customer_duty">באחריותך לספר לאנשים שמתקשרים למספר הזה איך נעשה שימוש בשיחות שלהם. ה-DPA של KIFF מכסה את מה ש-KIFF ו-AWS עושות בהן.</string>
+    <string name="door_phone_kind">טלפון</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">דקה %1$s כלולה</item>
+        <item quantity="two">%1$s דקות כלולות</item>
+        <item quantity="other">%1$s דקות כלולות</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">נשארה %1$s</item>
+        <item quantity="two">נשארו %1$s</item>
+        <item quantity="other">נשארו %1$s</item>
+    </plurals>
+    <string name="door_phone_release">שחרור</string>
+    <string name="door_phone_renews">מתחדש ב-%1$s</string>
+    <string name="door_phone_type_local">מקומי</string>
+    <string name="door_phone_type_toll_free">חינמי</string>
+    <string name="door_phone_where">%1$s, %2$s · ה-taf הזה עונה</string>
+    <string name="door_phone_zero_credits">אין מספיק קרדיטים לחודש של הקו הזה: עד %1$s הוא מקבל רק הודעות קוליות, ואז הוא משוחרר, ומספר ששוחרר אי אפשר לקבל בחזרה. כדי לשמור עליו צריך להוסיף קרדיטים.</string>
     <string name="door_press_add_door">יש ללחוץ על %1$s כדי להוסיף דלת</string>
     <string name="door_press_close">יש ללחוץ על %1$s כדי לסגור את %2$s</string>
     <string name="door_press_open">יש ללחוץ על %1$s כדי לפתוח את %2$s</string>

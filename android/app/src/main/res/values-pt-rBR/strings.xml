@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar requer um código e %1$s. Defina um código em %2$s e depois adicione %3$s.</string>
     <string name="approval_ask_again">Pedir de novo</string>
     <string name="approval_ask_approved_on">Aprovado em %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Aprovado no seu celular.</string>
     <string name="approval_ask_cant_approve_here">Este pedido não pode ser aprovado aqui. Pode recusá-lo.</string>
     <string name="approval_ask_declined_on">Recusado em %1$s. Nada foi enviado.</string>
+    <string name="approval_ask_declined_on_unnamed">Recusado no seu celular. Nada foi enviado.</string>
     <string name="approval_ask_no_answer">Sem resposta de %1$s. Nada foi enviado.</string>
+    <string name="approval_ask_no_answer_unnamed">Sem resposta do seu celular. Nada foi enviado.</string>
     <string name="approval_ask_paused">Este computador não pode pedir nada a %1$s por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo.</string>
+    <string name="approval_ask_paused_unnamed">Este computador não pode pedir nada ao seu celular por enquanto. No celular, abra Dispositivos e deixe este computador pedir de novo.</string>
     <string name="approval_ask_wait_left">Confirme com o rosto ou a digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errado. Tente novamente.</string>
     <string name="approval_sent_to_device">Enviado para %1$s. Aprove lá.</string>
+    <string name="approval_sent_to_device_unnamed">Enviado para o seu celular. Aprove lá.</string>
     <string name="approval_set_a_screen_lock">Defina um bloqueio de tela neste telefone para aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustes → Face ID e Código (Touch ID e Código em um dispositivo com Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustes → Face ID e Código</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Associados</string>
     <string name="door_paired_senders_today_more_dropped">%1$s de %2$s mensagens suas e de remetentes associados hoje. As seguintes são descartadas até amanhã.</string>
     <string name="door_paired_senders_today_text_only">%1$s de %2$s mensagens suas e de remetentes associados hoje. Só texto: os anexos não são abertos, e a resposta indica-o.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s crédito por mês</item>
+        <item quantity="other">%1$s créditos por mês</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Você é responsável por dizer a quem liga para este número como usa as chamadas. O DPA da KIFF cobre o que a KIFF e a AWS fazem com elas.</string>
+    <string name="door_phone_kind">Telefone</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuto incluído</item>
+        <item quantity="other">%1$s minutos incluídos</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">resta %1$s</item>
+        <item quantity="other">restam %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Liberar</string>
+    <string name="door_phone_renews">renova em %1$s</string>
+    <string name="door_phone_type_local">local</string>
+    <string name="door_phone_type_toll_free">gratuita</string>
+    <string name="door_phone_where">%1$s, %2$s · atendida por este taf</string>
+    <string name="door_phone_zero_credits">Créditos insuficientes para o mês desta linha: ela só recebe mensagens de voz até %1$s, depois é liberada, e um número liberado não pode ser recuperado. Adicione créditos para mantê-la.</string>
     <string name="door_press_add_door">Prima %1$s para adicionar uma porta</string>
     <string name="door_press_close">Prima %1$s para fechar a porta de %2$s</string>
     <string name="door_press_open">Prima %1$s para abrir a porta de %2$s</string>
