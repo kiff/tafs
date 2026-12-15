@@ -675,6 +675,8 @@ export const en = {
   // Push alerts (push.ts, handler.ts): to each phone in its own language, kept from when it registered.
   push_held_title: "A taf needs you",
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
+  // A computer that can't sign asks its phone: the alert names no item, amount or computer, since it goes through Apple's or Google's servers.
+  push_ask_body: "Your computer asks for your approval. Open tafs to see it.",
   push_a_call: "A call",
   push_signed_out: (who: string, taf: string) => `${who} signed ${taf} out · sign in again`,
   push_a_provider: "A provider",

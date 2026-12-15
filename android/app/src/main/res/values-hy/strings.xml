@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Հաստատումը պահանջում է՝ %1$s, իսկ այս սարքում (%2$s) դեռ ոչինչ կարգավորված չէ։ Կարգավորեք՝ %3$s, ապա վերադարձեք։</string>
     <string name="approval_approving_needs_none_set_up">Հաստատումը պահանջում է՝ %1$s, և ոչինչ կարգավորված չէ։ Կարգավորեք՝ %2$s։</string>
     <string name="approval_approving_needs_passcode_set_passcode">Հաստատումը պահանջում է կոդ և՝ %1$s։ Կարգավորեք կոդը՝ %2$s, ապա ավելացրեք՝ %3$s։</string>
+    <string name="approval_ask_again">Կրկին խնդրել</string>
+    <string name="approval_ask_approved_on">Հաստատվեց %1$s սարքում։</string>
     <string name="approval_ask_cant_approve_here">Այս հարցումը այստեղ հնարավոր չէ հաստատել։ Կարող եք մերժել այն։</string>
+    <string name="approval_ask_declined_on">Մերժվեց %1$s սարքում։ Ոչինչ չուղարկվեց։</string>
+    <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
+    <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
+    <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
     <string name="approval_biometry_fingerprint">ձեր մատնահետքը</string>
@@ -2079,6 +2085,7 @@
     <string name="overview_nothing_yet">Դեռ ոչինչ</string>
     <string name="pair_added">Այս սարքը (%1$s) ավելացվեց։</string>
     <string name="pair_added_passkey">Այս սարքը (%1$s) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով կամ մուտքի բանալիով։</string>
+    <string name="pair_already_connected">Այս համակարգիչն արդեն կապված է ձեր հաշվին։</string>
     <string name="pair_check_code_lead">Ձեր հեռախոսը հարցնում է՝ ձեր սարքը (%1$s) ցույց տալիս է արդյոք այս կոդը․</string>
     <string name="pair_code_expired">Այս կոդի ժամկետը լրացավ։</string>
     <string name="pair_device_name">tafs այս սարքում (%1$s)</string>

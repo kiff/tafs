@@ -83,7 +83,13 @@
     <string name="approval_approving_asks_none_set_up">Schválení vyžaduje %1$s a na tomto zařízení (%2$s) zatím nic z toho není nastavené. Nastavte to v %3$s a vraťte se.</string>
     <string name="approval_approving_needs_none_set_up">Schválení potřebuje %1$s a nic z toho není nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválení potřebuje kód a %1$s. Nastavte kód v %2$s a pak přidejte %3$s.</string>
+    <string name="approval_ask_again">Požádat znovu</string>
+    <string name="approval_ask_approved_on">Schváleno v zařízení %1$s.</string>
     <string name="approval_ask_cant_approve_here">Tuto žádost tady schválit nejde. Můžete ji odmítnout.</string>
+    <string name="approval_ask_declined_on">Odmítnuto v zařízení %1$s. Nic se neodeslalo.</string>
+    <string name="approval_ask_no_answer">Zařízení %1$s neodpovědělo. Nic se neodeslalo.</string>
+    <string name="approval_ask_paused">Tento počítač zatím nemůže žádat zařízení %1$s. V telefonu otevřete Zařízení a povolte tomuto počítači znovu žádat.</string>
+    <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
     <string name="approval_biometry_face">odemknutí obličejem</string>
     <string name="approval_biometry_fingerprint">váš otisk prstu</string>
@@ -2223,6 +2229,7 @@
     <string name="overview_nothing_yet">Zatím nic</string>
     <string name="pair_added">Tento %1$s je přidaný.</string>
     <string name="pair_added_passkey">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.</string>
+    <string name="pair_already_connected">Tento počítač je už k vašemu účtu připojený.</string>
     <string name="pair_check_code_lead">Telefon se zeptá, jestli váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnost tohoto kódu vypršela.</string>
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>

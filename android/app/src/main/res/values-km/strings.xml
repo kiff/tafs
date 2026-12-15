@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំនៅលើ %2$s នេះនៅឡើយទេ។ រៀបចំវាក្នុង %3$s រួចត្រឡប់មកវិញ។</string>
     <string name="approval_approving_needs_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំទេ។ រៀបចំវាក្នុង %2$s។</string>
     <string name="approval_approving_needs_passcode_set_passcode">ការអនុម័តត្រូវការលេខសម្ងាត់ និង %1$s។ កំណត់លេខសម្ងាត់ក្នុង %2$s បន្ទាប់មកបន្ថែម %3$s។</string>
+    <string name="approval_ask_again">ស្នើម្តងទៀត</string>
+    <string name="approval_ask_approved_on">បានអនុម័តនៅលើ %1$s។</string>
     <string name="approval_ask_cant_approve_here">សំណើនេះមិនអាចយល់ព្រមនៅទីនេះបានទេ។ អ្នកអាចបដិសេធវាបាន។</string>
+    <string name="approval_ask_declined_on">បានបដិសេធនៅលើ %1$s។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
+    <string name="approval_ask_no_answer">គ្មានចម្លើយពី %1$s។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
+    <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។ នៅលើទូរសព្ទ សូមបើក ឧបករណ៍ ហើយអនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត។</string>
+    <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
     <string name="approval_biometry_face">ការដោះសោដោយមុខ</string>
     <string name="approval_biometry_fingerprint">ស្នាមម្រាមដៃរបស់អ្នក</string>
@@ -2007,6 +2013,7 @@
     <string name="overview_nothing_yet">មិនទាន់មានអ្វីនៅឡើយ</string>
     <string name="pair_added">%1$s នេះត្រូវបានបន្ថែម។</string>
     <string name="pair_added_passkey">%1$s នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក ឬដោយ passkey។</string>
+    <string name="pair_already_connected">កុំព្យូទ័រនេះបានភ្ជាប់ទៅគណនីរបស់អ្នករួចហើយ។</string>
     <string name="pair_check_code_lead">ទូរសព្ទរបស់អ្នកសួរថា តើ %1$s របស់អ្នកបង្ហាញលេខកូដនេះឬទេ៖</string>
     <string name="pair_code_expired">លេខកូដនេះបានផុតកំណត់។</string>
     <string name="pair_device_name">tafs នៅលើ %1$s នេះ</string>

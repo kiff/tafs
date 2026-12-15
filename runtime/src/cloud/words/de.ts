@@ -607,6 +607,7 @@ export const de: Words = {
   from_pay: "Nach einem Kauf",
   push_held_title: "Ein taf braucht dich",
   push_held_body: (action) => `${action} wartet auf deine Antwort. Nichts wird gesendet, bevor du genehmigst.`,
+  push_ask_body: "Dein Computer bittet um deine Genehmigung. Öffne tafs, um zu sehen, worum es geht.",
   push_a_call: "Ein Aufruf",
   push_signed_out: (who, taf) => `${who} hat ${taf} abgemeldet · erneut anmelden`,
   push_a_provider: "Ein Anbieter",

@@ -1,6 +1,7 @@
 {
   "pair.added": "Bu {device} əlavə edildi.",
   "pair.added_passkey": "Bu {device} təsdiqləri özü imzalaya bilmir. Telefonunuzda və ya giriş açarı ilə təsdiq edin.",
+  "pair.already_connected": "Bu kompüter artıq hesabınıza qoşulub.",
   "pair.check_code_lead": "Telefonunuz soruşur ki, {device} bu kodu göstərir?",
   "pair.code_expired": "Bu kodun vaxtı bitdi.",
   "pair.device_name": "bu {device} üzərində tafs",
