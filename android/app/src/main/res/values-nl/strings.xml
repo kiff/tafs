@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Vervangt</string>
     <string name="chrome_replace_unpairs">%1$s wordt ontkoppeld zodra deze gekoppeld is.</string>
     <string name="chrome_shot_failed">De afbeelding kon niet worden geladen.</string>
+    <string name="chrome_shot_from_cloud">In de cloudbrowser</string>
     <string name="chrome_shot_kept">30 dagen bewaard, daarna verwijderd.</string>
     <string name="chrome_shot_none">Voor deze stap is geen afbeelding bewaard.</string>
     <string name="chrome_shot_open">Bekijk de pagina vóór deze stap</string>

@@ -823,6 +823,7 @@ object Words {
     val replaceTitle: String get() = Res.s(R.string.chrome_replace_title)
     fun replaceUnpairs(name: String): String = Res.s(R.string.chrome_replace_unpairs, name)
     val shotFailed: String get() = Res.s(R.string.chrome_shot_failed)
+    val shotFromCloud: String get() = Res.s(R.string.chrome_shot_from_cloud)
     val shotKept: String get() = Res.s(R.string.chrome_shot_kept)
     val shotNone: String get() = Res.s(R.string.chrome_shot_none)
     val shotOpen: String get() = Res.s(R.string.chrome_shot_open)

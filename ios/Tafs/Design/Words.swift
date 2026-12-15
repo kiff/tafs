@@ -1525,6 +1525,8 @@ enum Words {
         static func replaceUnpairs(name: String) -> String { Words.line("chrome.replace_unpairs", name) }
         /// The picture couldn't be loaded.
         static var shotFailed: String { Words.line("chrome.shot_failed") }
+        /// In the cloud browser
+        static var shotFromCloud: String { Words.line("chrome.shot_from_cloud") }
         /// Kept for 30 days, then deleted.
         static var shotKept: String { Words.line("chrome.shot_kept") }
         /// No picture is kept for this step.

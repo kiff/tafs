@@ -773,6 +773,7 @@
     <string name="chrome_replace_title">ជំនួស</string>
     <string name="chrome_replace_unpairs">%1$s នឹងត្រូវលុបការផ្គូផ្គង ពេល Chrome នេះផ្គូផ្គងរួច។</string>
     <string name="chrome_shot_failed">មិនអាចផ្ទុករូបភាពបានទេ។</string>
+    <string name="chrome_shot_from_cloud">នៅក្នុងកម្មវិធីរុករកលើពពក</string>
     <string name="chrome_shot_kept">រក្សាទុក 30 ថ្ងៃ រួចលុប។</string>
     <string name="chrome_shot_none">មិនមានរូបភាពដែលបានរក្សាទុកសម្រាប់ជំហាននេះទេ។</string>
     <string name="chrome_shot_open">មើលទំព័រមុនជំហាននេះ</string>

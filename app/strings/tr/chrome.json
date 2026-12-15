@@ -61,6 +61,7 @@
   "chrome.replace_title": "Değiştirir",
   "chrome.replace_unpairs": "Bu eşleşir eşleşmez {name} eşleşmesi kaldırılır.",
   "chrome.shot_failed": "Görüntü yüklenemedi.",
+  "chrome.shot_from_cloud": "Bulut tarayıcısında",
   "chrome.shot_kept": "30 gün saklanır, sonra silinir.",
   "chrome.shot_none": "Bu adım için saklanmış bir görüntü yok.",
   "chrome.shot_open": "Bu adımdan önceki sayfayı gör",

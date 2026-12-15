@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Zëvendëson</string>
     <string name="chrome_replace_unpairs">%1$s çiftohet përsëri vetëm kur ky të çiftohet.</string>
     <string name="chrome_shot_failed">Imazhi nuk u ngarkua dot.</string>
+    <string name="chrome_shot_from_cloud">Në shfletuesin në re</string>
     <string name="chrome_shot_kept">Ruhet 30 ditë, pastaj fshihet.</string>
     <string name="chrome_shot_none">Për këtë hap nuk është ruajtur asnjë imazh.</string>
     <string name="chrome_shot_open">Shiko faqen para këtij hapi</string>

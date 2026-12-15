@@ -61,6 +61,7 @@
   "chrome.replace_title": "Փոխարինում է",
   "chrome.replace_unpairs": "Սա զույգավորվելուն պես {name}-ի զույգավորումը կչեղարկվի։",
   "chrome.shot_failed": "Պատկերը չհաջողվեց բեռնել։",
+  "chrome.shot_from_cloud": "Ամպային դիտարկիչում",
   "chrome.shot_kept": "Պահվում է 30 օր, ապա ջնջվում է։",
   "chrome.shot_none": "Այս քայլի համար պատկեր չի պահվել։",
   "chrome.shot_open": "Տեսնել էջը այս քայլից առաջ",

@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Çalşýar</string>
     <string name="chrome_replace_unpairs">Bu goşalanandan soň %1$s goşalamasy aýrylýar.</string>
     <string name="chrome_shot_failed">Surat ýüklenip bilinmedi.</string>
+    <string name="chrome_shot_from_cloud">Bulut brauzerinde</string>
     <string name="chrome_shot_kept">30 gün saklanýar, soňra pozulýar.</string>
     <string name="chrome_shot_none">Bu ädim üçin hiç bir surat saklanmaýar.</string>
     <string name="chrome_shot_open">Bu ädimden öň sahypany görüň</string>

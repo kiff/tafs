@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Փոխարինում է</string>
     <string name="chrome_replace_unpairs">Սա զույգավորվելուն պես %1$s-ի զույգավորումը կչեղարկվի։</string>
     <string name="chrome_shot_failed">Պատկերը չհաջողվեց բեռնել։</string>
+    <string name="chrome_shot_from_cloud">Ամպային դիտարկիչում</string>
     <string name="chrome_shot_kept">Պահվում է 30 օր, ապա ջնջվում է։</string>
     <string name="chrome_shot_none">Այս քայլի համար պատկեր չի պահվել։</string>
     <string name="chrome_shot_open">Տեսնել էջը այս քայլից առաջ</string>

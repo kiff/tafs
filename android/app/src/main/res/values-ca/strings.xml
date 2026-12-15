@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Substitueix</string>
     <string name="chrome_replace_unpairs">%1$s es desvincula tan bon punt aquest quedi vinculat.</string>
     <string name="chrome_shot_failed">No s\'ha pogut carregar la imatge.</string>
+    <string name="chrome_shot_from_cloud">Al navegador al núvol</string>
     <string name="chrome_shot_kept">Es conserva 30 dies i després s\'esborra.</string>
     <string name="chrome_shot_none">No hi ha cap imatge guardada d\'aquest pas.</string>
     <string name="chrome_shot_open">Mostra la pàgina abans d\'aquest pas</string>

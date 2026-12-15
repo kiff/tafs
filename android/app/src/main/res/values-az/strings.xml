@@ -806,6 +806,7 @@
     <string name="chrome_replace_title">Əvəz edir</string>
     <string name="chrome_replace_unpairs">Bu cütləşən kimi %1$s cütləşməsi ləğv olunur.</string>
     <string name="chrome_shot_failed">Şəkil yüklənmədi.</string>
+    <string name="chrome_shot_from_cloud">Bulud brauzerində</string>
     <string name="chrome_shot_kept">30 gün saxlanılır, sonra silinir.</string>
     <string name="chrome_shot_none">Bu addım üçün saxlanmış şəkil yoxdur.</string>
     <string name="chrome_shot_open">Bu addımdan əvvəlki səhifəyə bax</string>

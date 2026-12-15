@@ -839,6 +839,7 @@
     <string name="chrome_replace_title">Înlocuiește</string>
     <string name="chrome_replace_unpairs">%1$s este dezasociat de îndată ce acesta este asociat.</string>
     <string name="chrome_shot_failed">Imaginea nu a putut fi încărcată.</string>
+    <string name="chrome_shot_from_cloud">În browserul din cloud</string>
     <string name="chrome_shot_kept">Păstrată 30 de zile, apoi ștearsă.</string>
     <string name="chrome_shot_none">Pentru acest pas nu este păstrată nicio imagine.</string>
     <string name="chrome_shot_open">Vezi pagina de dinainte de acest pas</string>
