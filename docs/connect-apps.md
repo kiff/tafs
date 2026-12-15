@@ -114,7 +114,9 @@ Google Sheets is the exception: its sign-in asks only for the files you use with
    Until that second Face ID, the old files stay. If nothing was picked, nothing changes.
 
 A Sheets connection made before this keeps its earlier sign-in and works as it did until you
-connect Sheets again. The iPhone has this now; Android follows with the same steps and words.
+connect Sheets again. The iPhone and Android have this, with the same steps and words; on Android
+each Face ID is a fingerprint, and the fingerprint's approval key signs the request itself, so the
+files signed are the ones sent (`PickedFilesTest`, `PickedFilesFlowTest`).
 
 ## App events: a taf that wakes on something in an app
 
