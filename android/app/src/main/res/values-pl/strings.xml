@@ -2014,8 +2014,8 @@
     <string name="may_do_category_change">Zmiana czegoś</string>
     <string name="may_do_category_data_leaving">Dane wychodzące na zewnątrz</string>
     <string name="may_do_category_money">Pieniądze</string>
-    <string name="may_do_category_read">Czytanie lub nawigacja</string>
-    <string name="may_do_category_search">Wyszukiwanie lub filtrowanie</string>
+    <string name="may_do_category_read">Czytanie lub nawigacja, w tym strony wyników</string>
+    <string name="may_do_category_search">Wyszukiwanie w polu witryny lub filtrowanie</string>
     <string name="may_do_category_send">Wysyłanie lub publikowanie</string>
     <string name="may_do_category_sign_in">Logowanie lub tożsamość</string>
     <string name="may_do_goes_ahead">Działa bez pytania</string>

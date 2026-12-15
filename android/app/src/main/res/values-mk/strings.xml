@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Менување на нешто</string>
     <string name="may_do_category_data_leaving">Податоци што излегуваат</string>
     <string name="may_do_category_money">Пари</string>
-    <string name="may_do_category_read">Читање или движење</string>
-    <string name="may_do_category_search">Пребарување или филтрирање</string>
+    <string name="may_do_category_read">Читање или движење, вклучително страници со резултати</string>
+    <string name="may_do_category_search">Пребарување во полето на сајтот или филтрирање</string>
     <string name="may_do_category_send">Испраќање или објавување</string>
     <string name="may_do_category_sign_in">Најава или идентитет</string>
     <string name="may_do_goes_ahead">Продолжува без да прашува</string>

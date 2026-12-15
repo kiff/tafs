@@ -355,7 +355,7 @@ outcome, and a failed step is left out once something worked (`WorkLog.rows`).
 
 **Why a step failed.** A failed step carries `failed: true` and, when there is one, `why`:
 the first line of what the tool answered, in the owner's words, with a service's "answered
-403:" prefix, ids, codes and hashes left out, at most 160 characters (`whyOf`, `steps.ts`).
+403:" prefix, ids, codes and hashes left out, at most 160 characters (`whyOf`, `steps.ts`). A longer one ends where a sentence or clause of it does (a full stop, a semicolon or a colon), so a refusal ends with its reason, whole, rather than mid-clause.
 The name of the thing a left-out id was stays, in words: Stripe's "No such payment_intent:
 'pi_…'" reads "No such payment intent", never "No such: 'it'". The connection service's
 name is left out, and its possessive reads as KIFF's: the owner's Chrome refusing a step "as
@@ -612,7 +612,9 @@ iOS drops its own queue the same way, with the same words.
   all go through. A run with an answer says it in the answer, and a run whose calls all went through
   has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
   Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
-  the run's message; an older app ignores the field.
+  the run's message; an older app ignores the field. Android keeps each chat's `ended` as its latest thread
+  read served it and draws it as the chat's last line, only while no `failed`, no ended line of the run it
+  followed live, and nothing at work says otherwise; a read that serves none clears it.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its
   message again. If a call that acts went through before it stopped, the line names each
   one by its tool, what it acted on, and how much moved: "Refunds stopped part-way, after
@@ -1193,12 +1195,16 @@ chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no othe
 `TAFS_CHAT_HANDLING_TENANTS` set (tenant ids, `;` between them), only those accounts get it, as a test account does
 before everyone; on with no list, every account; off, none, whatever the list says.
 
-- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since}]`.
+- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since, door?}]`.
   - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.
   - `state` is `waiting_on_you`, `working` or `waiting_on_them`. `line` is tafs cloud's own words for that state, in the
     person's language ("Needs you", "Working on it", "Waiting for them"). It never holds a writer's name, subject or
     words, or a taf's reason.
   - `since` is when the item last moved.
+  - `door`, on a case only, is the door it came in by, in the person's language: "email" in each language's own word,
+    any other door by its app's name, as the case list's source line names it. The apps draw it as "From {door}"
+    (`chat.handling.case_from`). It's left out on a run, and on a case whose door can't be named. It's never the writer,
+    the subject or an address. Activity's case rows are unchanged.
 - **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
   paused scheduled runs. A paused run a case stands for is listed once, as that case. A run paused on the person (a card
   for their answer, or a call KIFF holds for them) waits on them; one that waits on nothing but a vendor's event waits on
@@ -1207,6 +1213,13 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **How the apps draw it (Mac and Android; the iPhone follows):** a block above the thread, drawn only when a list is
+  served, so with the switch off there's none. Each row shows its `line` as served, then a case's door ("From email", only
+  once `door` is served) or "A scheduled run", and when it last moved; `more` shows as "N more". A case's row opens the case;
+  a run's opens nothing. A row with no id, no line or an unknown kind is left out, and the rest still draw. Direction marks
+  are dropped from what's shown, and a line of only marks is none. The block is capped in height and scrolls on its own, so
+  the thread stays in view. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it,
+  and drops all of them on an account change.
 
 ## State lines
 

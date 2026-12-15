@@ -680,8 +680,12 @@ silent return to its buttons. On 7 Dec a sign-in that worked answered an older c
 and left the new card on "Sign in". The iPhone follows.
 
 **The tools card after the first start (Android).** Once the one-fingerprint start has made Coach, the start's own tools no
-longer stand for Coach's: the tools card draws only from `/v1/setup` read after the start, and a read that fails draws none. On
-7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that had given them.
+longer stand for Coach's: the tools card draws only from `/v1/setup` read after the start, and a read that fails draws none.
+(A start on a phone that just enrolled has none standing: the start's tools are kept only for a start that can be signed
+together.) If that read fails or still says `to_give` (KIFF not caught up yet), the
+tools are read once more on the next read of Coach's thread, never on the start's own thread read a moment later, and then
+never again for that start. On 7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that
+had given them. The iPhone follows: its start reads the tools once, and a failed read leaves the start's tools standing.
 
 
 **A message during an approval waits.** Once tafs cloud asks the phone to sign, the person is approving

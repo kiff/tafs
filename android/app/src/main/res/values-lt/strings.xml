@@ -2014,8 +2014,8 @@
     <string name="may_do_category_change">Ko nors keitimas</string>
     <string name="may_do_category_data_leaving">Duomenys išeina į išorę</string>
     <string name="may_do_category_money">Pinigai</string>
-    <string name="may_do_category_read">Skaitymas ar naršymas</string>
-    <string name="may_do_category_search">Paieška ar filtravimas</string>
+    <string name="may_do_category_read">Skaitymas ar naršymas, įskaitant rezultatų puslapius</string>
+    <string name="may_do_category_search">Paieška svetainės laukelyje ar filtravimas</string>
     <string name="may_do_category_send">Siuntimas ar skelbimas</string>
     <string name="may_do_category_sign_in">Prisijungimas ar tapatybė</string>
     <string name="may_do_goes_ahead">Veikia neklausdamas</string>

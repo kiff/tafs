@@ -53,7 +53,7 @@ import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, list
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
-import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
+import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reencodeLogo } from "./logos.js";
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
@@ -87,7 +87,7 @@ import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
-import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
@@ -3988,7 +3988,7 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
  * comes back undefined, so a block can tell "none" from "not read".
  */
 interface OpenWork {
-  cases?: Array<{ id: string; status: CaseStatus; at: string }>;
+  cases?: Array<{ id: string; status: CaseStatus; at: string; channel?: string }>;
   caseRuns?: Set<string>;
   runs?: Run[];
 }
@@ -3997,8 +3997,8 @@ function openWork(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): () 
   let read: Promise<OpenWork> | undefined;
   return () => read ??= (async () => {
     const [cases, caseRuns, runs] = await Promise.all([
-      deps.doors ? listCases({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
-        { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).then((l) => l.cases, () => undefined) : Promise.resolve([]),
+      deps.doors ? openCasesOf({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
+        { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).catch(() => undefined) : Promise.resolve([]),
       deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys()), () => undefined) : Promise.resolve(new Set<string>()),
       // The paused runs on their own: a taf whose runs can't be read still lists its cases.
       jobRuns(me, taf, deps).catch(() => undefined),
@@ -16987,6 +16987,8 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const once: Deps = { ...deps, tafs: Object.create(deps.tafs, { list: { value: (tenant: string) => tenant === me.tenantID ? tafList() : deps.tafs.list(tenant) } }) as Tafs };
       // planque's grants and the Cards, read once with the phone's proof, for both removed_tafs and needed_by.
       const reads = shared(() => proofReads(event, me, once));
+      // The page Connect apps opens on: its logos are recorded while the catalog loads (logos.ts nameFirstPageLogos).
+      const firstPage = !(query.get("q") ?? "").trim() && !query.get("cursor") && !query.get("provider");
       const pageRead = timed("catalog", listApps(fetchFn, deps.planqueBase, me.tenantID, bearer(event), query.get("q") ?? "",
         { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }));
       const signIns = timed("sign_ins", reads().then(async (got) => {
@@ -16998,7 +17000,9 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const [page, removed, logos, uses, needs, saved] = await Promise.all([
         pageRead,
         timed("removed", removedTafs(event, me, once, reads)),
-        timed("logos", pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
+        timed("logos", firstPage
+          ? nameFirstPageLogos(deps.coach, me.tenantID, pageRead.then((p) => p.apps.map((a) => a.icon)), new Date())
+          : pageRead.then((p) => nameLogos(deps.coach, p.apps.map((a) => a.icon), new Date()))),
         timed("uses", connectionUses(event, me, once)),
         timed("needs", needContext(event, me, once, reads)),
         signIns,

@@ -1369,6 +1369,20 @@ class AppModel(
   /** Each re-ask's preview key (`reask:<grant>@<digest>`) to its grant and re-ask: what a pick's preview is read for. */
   private val reaskAsks = java.util.concurrent.ConcurrentHashMap<String, Pair<String, bot.tafs.app.kiff.SetupReadsAsk>>()
 
+  /**
+   * Each taf's running list beside its chat (docs/chat.md, "What I'm handling"), by taf, as its latest thread read served it: absent
+   * while tafs cloud serves none, so nothing is drawn. Apart from AppState.
+   */
+  private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
+  val handling: StateFlow<Map<String, bot.tafs.app.model.Handling>> = _handling
+
+  /**
+   * How each chat's latest run ended when it said nothing while a call wasn't sent or its outcome isn't known, by chat, as its
+   * latest thread read served it (`ended`): absent when none is served. Apart from AppState.
+   */
+  private val _runEnded = MutableStateFlow<Map<String, bot.tafs.app.kiff.TafsCloud.RunEnded>>(emptyMap())
+  val runEnded: StateFlow<Map<String, bot.tafs.app.kiff.TafsCloud.RunEnded>> = _runEnded
+
   /** Setup's read Card for each connection's re-ask of its reads, by grant, as KIFF previews it with no pick. Apart from AppState. */
   private val _reaskCards = MutableStateFlow<Map<String, AgentDraft>>(emptyMap())
   val reaskCards: StateFlow<Map<String, AgentDraft>> = _reaskCards
@@ -1558,6 +1572,14 @@ class AppModel(
 
   /** Bumped when an account is left, so an answer for the account that was is dropped. */
   private var accountGeneration = 0
+
+  /**
+   * Coach's tools are read once more on the next read of Coach's thread: set by a start whose own read of them failed or
+   * still said `to_give` (KIFF not caught up yet, 7 Dec), cleared by that one read. One read per start, never per thread read.
+   * Internal so the tests can see an account change drops it: left set, it would read the new account's tools once for nothing.
+   */
+  internal var coachToolsReadAgain = false
+    private set
   /**
    * Moves on when what tafs cloud writes in the account's clock changes (a new time zone): a page, Setup, dial or work read
    * begun before then is in the old zone, and is dropped when it lands rather than shown.
@@ -1915,6 +1937,7 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    coachToolsReadAgain = false
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _asks.value = emptyList()
@@ -1929,6 +1952,8 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _handling.value = emptyMap()
+    _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     // The last account's download (and its export of chats) never stays on the phone for the next one.
@@ -2637,6 +2662,7 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    coachToolsReadAgain = false
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _asks.value = emptyList()
@@ -2648,6 +2674,8 @@ class AppModel(
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
+    _handling.value = emptyMap()
+    _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
     welcomeDecision?.cancel()
@@ -3774,9 +3802,17 @@ class AppModel(
     }
     // The stream that went quiet is closed: it no longer holds the chat, so a later run is followed again.
     // Never from inside that stream's own reads: its end is about to come, with how the run ended.
+    // The running list, as this read served it: none served (its switch off) leaves none drawn.
+    if (tafId != COACH_CHAT) _handling.update { all -> thread.handling?.let { all + (tafId to it) } ?: (all - tafId) }
+    _runEnded.update { all -> thread.ended?.let { all + (tafId to it) } ?: (all - tafId) }
     if (tafId == COACH_CHAT) {
       readApprovals()
       followHandOvers()
+      // Once after a start whose read of Coach's tools failed or said `to_give`: the row then draws from a read KIFF caught up on.
+      if (coachToolsReadAgain) {
+        coachToolsReadAgain = false
+        loadCoachTools()
+      }
     }
     // The stream that went quiet is closed: it no longer holds the chat, so a later run is followed again. Never from the
     // stream's own reads, told apart by their caller ([ownStream]), never by comparing jobs: on a phone the stream's lines come
@@ -4601,6 +4637,8 @@ class AppModel(
     // Coach talking first is started with the device key alone, and only offered to a session holding this phone's approval key
     // (showTalksFirst): one KIFF has lost the key for stops here as any start does.
     val talksFirst = _coachTalksFirst.value && _state.value.coachCloudId == null
+    // Set once the start's own read of Coach's tools failed or still said `to_give`: they're read again on the next thread read.
+    var readToolsAgain = false
     if (_state.value.approvalKeyLost) {
       startFailed(KiffClient.APPROVAL_KEY_LOST)
       return false
@@ -4674,6 +4712,7 @@ class AppModel(
       // inside another confirmation. Still to give, the step is asked: at the end of a first Start, or on a phone that just
       // enrolled for a Coach already there.
       loadCoachTools()
+      readToolsAgain = _state.value.coachTools?.toGive != false
       // Talking first, the tools aren't asked at the end of the start: they come when Coach's plan first needs one (docs/coach.md).
       if (talksFirst) { talksFirstServed = false; _coachTalksFirst.value = false }
       else if (generation == accountGeneration && _state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
@@ -4684,6 +4723,8 @@ class AppModel(
     }
     refreshConnections()
     readThread(COACH_CHAT)
+    // Set after the thread read just above, so the tools are read again on a later one, not within the same second.
+    if (generation == accountGeneration) coachToolsReadAgain = readToolsAgain
     return true
   }
 
@@ -4845,8 +4886,11 @@ class AppModel(
     // The start's own tools no longer stand for Coach's: only the read below may draw the tools row, never what the start showed.
     _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachStart = null, coachToolsAsked = false, coachTools = null) }
     loadCoachTools()
+    val readToolsAgain = _state.value.coachTools?.toGive != false
     refreshConnections()
     readThread(COACH_CHAT)
+    // Set after the thread read just above, so the tools are read again on a later one, not within the same second.
+    if (generation == accountGeneration) coachToolsReadAgain = readToolsAgain
     return true
   }
 

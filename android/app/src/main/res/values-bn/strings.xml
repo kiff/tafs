@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">কিছু পরিবর্তন করা</string>
     <string name="may_do_category_data_leaving">ডেটা বাইরে যাওয়া</string>
     <string name="may_do_category_money">টাকা</string>
-    <string name="may_do_category_read">পড়া বা নেভিগেট করা</string>
-    <string name="may_do_category_search">খোঁজা বা ফিল্টার করা</string>
+    <string name="may_do_category_read">পড়া বা নেভিগেট করা, ফলাফলের পাতাসহ</string>
+    <string name="may_do_category_search">সাইটের বক্সে খোঁজা, বা ফিল্টার করা</string>
     <string name="may_do_category_send">পাঠানো বা প্রকাশ করা</string>
     <string name="may_do_category_sign_in">সাইন ইন বা পরিচয়</string>
     <string name="may_do_goes_ahead">না জিজ্ঞেস করে এগিয়ে যায়</string>

@@ -25,6 +25,7 @@ import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWo
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
 import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { forgetRecorded, logoKey } from "../src/cloud/logos.js";
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
 import { contract } from "./contract.js";
@@ -1831,6 +1832,60 @@ describe("tafs cloud", () => {
     expect(timing).toHaveLength(1);
     expect(Object.keys(timing[0]!).sort()).toEqual(["catalog", "event", "logos", "needs", "removed", "sign_ins", "total", "uses"]);
     expect(Object.entries(timing[0]!).filter(([k]) => k !== "event").every(([, v]) => typeof v === "number")).toBe(true);
+  });
+
+  // Connect apps' logos were recorded only once the catalog was back, which added about 0.6 s at the median to the list
+  // (the server's timing, 15 Dec). The page it opens on now records the logos the account's last open named while the
+  // catalog loads: the catalog here answers only once the kept logo is recorded, and before, the list never came.
+  it("records the logos of Connect apps' first page while the catalog loads, from the account's last open", async () => {
+    forgetRecorded();
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const STRIPE_ICON = "https://logos.example.com/stripe.png";
+    const SLACK_ICON = "https://logos.example.com/slack.png";
+    await coach.put("t_acme#logo#page", { icons: [STRIPE_ICON] }, new Date(w.now.getTime() + 24 * 3600_000));
+    const src = (url: string) => `logo#src#${logoKey(url)}`;
+    let timedOut = false;
+    const recorded = new Promise<void>((resolve) => {
+      const started = Date.now();
+      const look = () => coach.held.has(src(STRIPE_ICON)) ? resolve() : Date.now() - started > 2000 ? (timedOut = true, resolve()) : setTimeout(look, 5);
+      look();
+    });
+    const NOTION_ICON = "https://logos.example.com/notion.png";
+    // The first page lists Stripe and Slack; a search, a later page and one provider's page each list something else.
+    const catalog = (asked: URLSearchParams) => ({ entries: asked.get("q")
+      ? [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available", icon: STRIPE_ICON }]
+      : asked.get("cursor") || asked.get("provider")
+        ? [{ entry: "connector:p:notion", vendor: "notion", title: "Notion", how: "oauth", state: "available", icon: NOTION_ICON }]
+        : [{ entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "available", icon: STRIPE_ICON },
+          { entry: "slack@1", vendor: "Slack", title: "Slack", how: "oauth", state: "available", icon: SLACK_ICON }] });
+    const deps = { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) {
+        const asked = new URL(url).searchParams;
+        if (!asked.get("q") && !asked.get("cursor") && !asked.get("provider")) await recorded;
+        return new Response(JSON.stringify(catalog(asked)), { status: 200 });
+      }
+      if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const get = async (query: string) => JSON.parse((await handle({ rawPath: "/v1/connect/apps", rawQueryString: query, requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana" } }, deps)).body) as { apps: Array<{ vendor: string; logo?: string }> };
+    const first = await get("");
+    expect(timedOut).toBe(false);
+    // Each app the page lists has its logo, the one it added too; the page's icons are kept for the next open.
+    expect(Object.fromEntries(first.apps.map((a) => [a.vendor, a.logo]))).toEqual({ Stripe: `/v1/logos/${logoKey(STRIPE_ICON)}`, Slack: `/v1/logos/${logoKey(SLACK_ICON)}` });
+    expect(coach.held.has(src(SLACK_ICON))).toBe(true);
+    expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    // A search names its own logos, and doesn't change what the first page keeps.
+    const found = await get("q=stripe");
+    expect(found.apps.map((a) => a.logo)).toEqual([`/v1/logos/${logoKey(STRIPE_ICON)}`]);
+    expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    // A later page and one provider's page name their own logos too, and leave what the first page keeps alone.
+    for (const query of ["cursor=cur_2&provider=p", "provider=p", "cursor=cur_2"]) {
+      const other = await get(query);
+      expect(other.apps.map((a) => a.logo)).toEqual([`/v1/logos/${logoKey(NOTION_ICON)}`]);
+      expect(await coach.get("t_acme#logo#page")).toEqual({ icons: [STRIPE_ICON, SLACK_ICON] });
+    }
   });
 
   it("keeps a scheduled taf's sign_in in step with its one hosted-browser connection, and names none for two or none", async () => {
