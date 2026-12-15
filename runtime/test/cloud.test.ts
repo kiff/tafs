@@ -7539,6 +7539,20 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect((thread.body.messages as Array<{ text: string }>).map((m) => m.text)).not.toContain("Refund ch_1.");
   });
 
+  it("says in the trial's chat how its run ended when it answered nothing and a call's outcome isn't known", async () => {
+    const w = trying();
+    await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae" };
+    w.account.trials = { drf_v2: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } });
+    const sent = await call(w, "POST", `/v1/tafs/${RAE}/trial/messages`, { token: "ana", body: { text: "Refund ch_1." } });
+    const run = w.agents.runs.find((r) => r.session === sent.body.session)!;
+    Object.assign(run, { status: "COMPLETED", stop: "answered", tally: { refund_k1: { sent: 1, unknown: 1 } } });
+    const chat = await call(w, "GET", `/v1/tafs/${RAE}/trial/conversation`, { token: "ana" });
+    expect(chat.body.ended?.run).toBe(run.id);
+    expect(chat.body.ended?.words).toMatch(/^Ended at .*isn't known/);
+  });
+
   // A person's trial is their run, so it carries their run grant from KIFF as their runs do, on both trial routes:
   // kiff/agents names them from it. KIFF saying the taf isn't theirs is a taf not shared with them, and nothing starts.
   it("carries the person's run grant on a trial and its chat, and stops when KIFF says the taf isn't theirs", async () => {

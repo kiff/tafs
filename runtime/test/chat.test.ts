@@ -1460,23 +1460,48 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     const w = world();
     const run = await w.agents.api.startRun("t_acme", RAE, "Read the shop's spring list", ANA);
     Object.assign(run, { status: "COMPLETED", stop: "answered", tally: { browse_open_k1: { sent: 1, unknown: 1 } } });
-    const thread = async (lang?: string) => (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", ...(lang ? { headers: { "accept-language": lang } } : {}) })).body;
-    const en = await thread();
-    expect(en.failed).toBeUndefined();
-    expect(en.ended?.run).toBe(run.id);
-    expect(en.ended?.words).toContain(wordsIn("en").work_steps_unknown(1, "one"));
-    expect(en.ended?.words.startsWith("Ended at ")).toBe(true);
-    expect((await thread("fr")).ended?.words).toContain(wordsIn("fr").work_steps_unknown(1, "one"));
+    const headers = (lang?: string) => ({ token: "ana", ...(lang ? { headers: { "accept-language": lang } } : {}) });
+    // The whole thread and the run's own chat, as the apps read each: the line is on both.
+    const reads = async (lang?: string) => [
+      (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, headers(lang))).body,
+      (await call(w, "GET", `/v1/tafs/${RAE}/conversation/${run.session}`, headers(lang))).body,
+    ];
+    const ended = async (lang?: string) => (await reads(lang)).map((b) => b.ended);
+    for (const en of await reads()) {
+      expect(en.failed).toBeUndefined();
+      expect(en.ended?.run).toBe(run.id);
+      expect(en.ended?.words).toContain(wordsIn("en").work_steps_unknown(1, "one"));
+      expect(en.ended?.words.startsWith("Ended at ")).toBe(true);
+    }
+    for (const fr of await ended("fr")) expect(fr?.words).toContain(wordsIn("fr").work_steps_unknown(1, "one"));
     // A call that didn't go through says that clause instead.
     Object.assign(run, { tally: { browse_open_k1: { sent: 1, refused: 1 } } });
-    expect((await thread()).ended?.words).toContain(wordsIn("en").work_steps_not_through(1, "one"));
+    for (const e of await ended()) expect(e?.words).toContain(wordsIn("en").work_steps_not_through(1, "one"));
     // Every call went through, and no answer: nothing, as before (no card for a done run with nothing).
     Object.assign(run, { tally: { browse_open_k1: { sent: 2 } } });
-    expect((await thread()).ended).toBeUndefined();
-    // An answer of its own: the taf's words show, so no ended line is added under them.
+    expect(await ended()).toEqual([undefined, undefined]);
+    // A run stopped at a cap, cut off or declined says so in its own line (stopped): never a second line for it.
     Object.assign(run, { tally: { browse_open_k1: { sent: 1, unknown: 1 } } });
+    for (const stop of ["cost_cap", "turn_cap", "max_token", "refused"]) {
+      Object.assign(run, { stop });
+      expect(await ended(), stop).toEqual([undefined, undefined]);
+    }
+    // Nor one the person stopped.
+    Object.assign(run, { status: "CANCELLED", stop: undefined });
+    expect(await ended()).toEqual([undefined, undefined]);
+    // A failed run is the failed line alone.
+    Object.assign(run, { status: "ERROR", stop: undefined });
+    for (const b of await reads()) {
+      expect(b.ended).toBeUndefined();
+      expect(b.failed?.run).toBe(run.id);
+    }
+    // Words with nothing in them aren't an answer: the line still shows.
+    Object.assign(run, { status: "COMPLETED", stop: "answered" });
+    w.agents.say(run, "  \u200b  ");
+    for (const e of await ended()) expect(e?.run).toBe(run.id);
+    // An answer of its own: the taf's words show, so no ended line is added under them.
     w.agents.say(run, "I opened the list, but the second page didn't answer.");
-    expect((await thread()).ended).toBeUndefined();
+    expect(await ended()).toEqual([undefined, undefined]);
   });
 
   it("is 404 for a card no chat of theirs showed, 409 once it doesn't wait, 400 for an answer it doesn't take", async () => {
