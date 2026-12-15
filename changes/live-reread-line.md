@@ -1,0 +1,1 @@
+- **Every taf:** when the owner writes while it works, the taf reads the page again before its next browser act and plans it from the page as it is now and what they wrote, never sending the step it had planned before unless both still call for it.
