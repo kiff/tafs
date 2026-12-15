@@ -16,9 +16,9 @@ name: Runtime
 on:
   push:
     branches: [main]
-    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
+    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "vectors/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   pull_request:
-    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
+    paths: ["runtime/**", "app/strings/**", "infra/**", "contracts/**", "recipes/**", "vectors/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   workflow_dispatch:
 
 defaults:
