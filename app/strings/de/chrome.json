@@ -61,6 +61,7 @@
   "chrome.replace_title": "Ersetzt",
   "chrome.replace_unpairs": "{name} wird entkoppelt, sobald dieses gekoppelt ist.",
   "chrome.shot_failed": "Das Bild konnte nicht geladen werden.",
+  "chrome.shot_from_cloud": "Im Cloud-Browser",
   "chrome.shot_kept": "30 Tage aufbewahrt, dann gelöscht.",
   "chrome.shot_none": "Für diesen Schritt ist kein Bild gespeichert.",
   "chrome.shot_open": "Die Seite vor diesem Schritt ansehen",

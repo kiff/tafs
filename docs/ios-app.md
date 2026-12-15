@@ -337,8 +337,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
     per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
     unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
-    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
-    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's `scheduled_line` on a plan KIFF
+    marks `scheduled` where a tap wouldn't buy (the App Store already holds the move at the renewal, a downgrade chosen
+    in the period, so Choose would ask for the same change again; a mark with no visible line is any card, as Android's
+    `cardSlot`); KIFF's billed-elsewhere line in the buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
     offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again
@@ -1026,6 +1028,17 @@ a tap there says `unknown_why` and offers "It only reads", whose line shows befo
 its class, never under "Reads · always allowed", since the person's read runs on its own only within the Card's count. The pick is kept by the draft's version (`AppModel.kindPicks`), so a changed Card
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
 description and a mark for which rows they fit.
+
+**How each row runs is KIFF's served gate, never the kind alone** (`ToolKinds.rule`, `accessLines`, `unknownWhy`; kiff/cloud
+`handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
+an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
+(the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
+unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
+is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
+KIFF's own mark that the Card signs a tool a read the person said (`gate_from: person_read` beside a `limits` gate for every call)
+reads "you said it only reads", with no why and nothing to pick, under the tool's class (`ToolKindRow.markedRead`). "It only reads"
+is offered only where the kind on offer is above a read (`mayBeSaidToRead`), so a Card already signed a read isn't asked again.
 
 **A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
 never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from
@@ -1901,6 +1914,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 ## Chrome step pictures
 
 `ChromeShotView` shows the picture a paired Chrome kept just before a taf's step acted (kept 30 days by planque, which keeps none while its switch is off). It reads `GET /v1/accounts/{tenant}/chromes/screenshots/{step}` through `PlanqueClient.chromeScreenshot(step:)`, signed by the device as the Chromes list is, and shows the bytes only if they are WebP, at most 120 KB, and hash to the `sha256` planque sent (`ChromeScreenshot.read`). A 404 reads "No picture is kept for this step"; anything else that goes wrong reads "The picture couldn't be loaded". A call's receipt (`ReceiptView`, from the Record) lists the pictures kept for it: `PlanqueClient.chromeShots(op:)` asks `GET /v1/accounts/{tenant}/chromes/screenshots?op=<proposal_id>` (device-signed, the query covered), which answers the step ids and times (oldest first, the newest 20, none past 30 days, no bytes). Each picture is a "See the page before this step" button that opens the viewer, which then reads that step's bytes. A call that was not a Chrome step, a failed list, or planque keeping none shows nothing: `AppModel.chromeShots` answers `[]` on any failure.
+
+**Which browser took it.** planque's list marks a picture the cloud browser took with `hosted: true` (absent on a paired Chrome's). `ChromeShotRef.readList` keeps it, and anything but `true` reads as the person's own Chrome, never dropping the picture. The receipt's row and the sheet then say "In the cloud browser" (`chrome.shot_from_cloud`, `ChromeShotRef.mark`); a paired Chrome's picture has no line. Test: `ChromeScreenshotTests.testTheCloudBrowsersPicturesAreMarkedAndAChromesAreNot`.
 
 ## A held sign-in fill: Refuse only, until the release card
 

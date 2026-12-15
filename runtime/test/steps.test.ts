@@ -68,6 +68,10 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     const refused = whyOf("Refused by planque: in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given; this address is neither. Open the site's start page, or the page as the latest read named it. Nothing was sent.")!;
     expect(refused).toBe("in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given.");
     expect(whyOf("Refused by planque: the page isn't the read named: read it again first. Nothing was sent.")).toBe("the page isn't the read named: read it again first. Nothing was sent.");
+    // A purchase run's pay step (try 3, 15 Dec): KIFF's refusal has its why before a colon and its next step after it,
+    // with no full stop in between, so the line was cut mid-clause at "…ask…". It ends with the why, whole.
+    const pay = whyOf("Refused by KIFF (refused: purchase_needs_way). Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay, among card_on_page, shop_page; nothing was bought")!;
+    expect(pay).toBe("Refused by KIFF. Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page.");
   });
 
   it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {

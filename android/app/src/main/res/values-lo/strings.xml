@@ -784,6 +784,7 @@
     <string name="chrome_replace_title">ແທນທີ່</string>
     <string name="chrome_replace_unpairs">%1$s ຈະຖືກຍົກເລີກການຈັບຄູ່ເມື່ອອັນນີ້ຈັບຄູ່ແລ້ວ.</string>
     <string name="chrome_shot_failed">ໂຫຼດຮູບບໍ່ໄດ້.</string>
+    <string name="chrome_shot_from_cloud">ໃນໂປຣແກຣມທ່ອງເວັບຄລາວ</string>
     <string name="chrome_shot_kept">ເກັບໄວ້ 30 ວັນ ແລ້ວລຶບ.</string>
     <string name="chrome_shot_none">ບໍ່ມີຮູບທີ່ເກັບໄວ້ສຳລັບຂັ້ນຕອນນີ້.</string>
     <string name="chrome_shot_open">ເບິ່ງໜ້າກ່ອນຂັ້ນຕອນນີ້</string>

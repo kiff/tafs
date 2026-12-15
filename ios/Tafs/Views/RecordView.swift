@@ -423,11 +423,17 @@ struct ReceiptView: View {
                     if entry.receipt != nil { receiptPanel }
                     ForEach(shots) { shot in
                         Button { openedShot = shot } label: {
-                            HStack {
-                                Label(Words.Chrome.shotOpen, systemImage: "photo")
-                                if shots.count > 1 {
-                                    Spacer()
-                                    Text(shot.takenAt.zonedShown(date: .omitted, time: .standard)).scaledFont(13).foregroundColor(Theme.dim)
+                            VStack(spacing: 2) {
+                                HStack {
+                                    Label(Words.Chrome.shotOpen, systemImage: "photo")
+                                    if shots.count > 1 {
+                                        Spacer()
+                                        Text(shot.takenAt.zonedShown(date: .omitted, time: .standard)).scaledFont(13).foregroundColor(Theme.dim)
+                                    }
+                                }
+                                // Which browser took it: the cloud browser's says so; the person's own Chrome's has no line.
+                                if let mark = shot.mark {
+                                    Text(mark).scaledFont(13).foregroundColor(Theme.dim).accessibilityIdentifier("record.chromeShot.cloud")
                                 }
                             }
                             .frame(maxWidth: .infinity)

@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a plan the App Store has already scheduled for your renewal (a downgrade chosen during the period) shows KIFF's line saying when you'll move to it, in place of Choose, which would ask for the same change again ([docs/ios-app.md](docs/ios-app.md)).

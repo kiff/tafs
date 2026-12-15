@@ -784,6 +784,7 @@
     <string name="chrome_replace_title">置き換え先</string>
     <string name="chrome_replace_unpairs">このChromeがペアリングされると、%1$sのペアリングは解除されます。</string>
     <string name="chrome_shot_failed">画像を読み込めませんでした。</string>
+    <string name="chrome_shot_from_cloud">クラウドブラウザで</string>
     <string name="chrome_shot_kept">30日間保存され、その後削除されます。</string>
     <string name="chrome_shot_none">このステップの画像は保存されていません。</string>
     <string name="chrome_shot_open">このステップの前のページを見る</string>

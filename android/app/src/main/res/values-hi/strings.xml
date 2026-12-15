@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">बदलता है</string>
     <string name="chrome_replace_unpairs">इसके जुड़ने पर %1$s की जोड़ी हट जाती है।</string>
     <string name="chrome_shot_failed">चित्र लोड नहीं हो सका।</string>
+    <string name="chrome_shot_from_cloud">क्लाउड ब्राउज़र में</string>
     <string name="chrome_shot_kept">30 दिन रखा जाता है, फिर हटा दिया जाता है।</string>
     <string name="chrome_shot_none">इस कदम के लिए कोई चित्र नहीं रखा गया।</string>
     <string name="chrome_shot_open">इस कदम से पहले का पृष्ठ देखें</string>

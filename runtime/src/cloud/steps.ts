@@ -389,10 +389,11 @@ export function whyOf(text: unknown): string | undefined {
     .replace(/\bit(?:\s+it)+\b/g, "it")
     .replace(/\s{2,}/g, " ").replace(/\s+([,.;:)])/g, "$1").trim();
   // Past 160 characters, the reason ends where a sentence or clause of it does, whole, when one ends far enough in
-  // (a refusal's first sentence says why, the next how to go on); else at a word, with "…".
+  // (a refusal's first sentence says why, the next how to go on, sometimes after a colon: "…on the shop's page: ask the
+  // owner…"); else at a word, with "…".
   if (line.length > 160) {
-    const end = Math.max(line.lastIndexOf(". ", 159), line.lastIndexOf("; ", 159));
-    line = end >= 60 ? line.slice(0, end + 1).replace(/;$/, ".") : `${line.slice(0, 159).replace(/\s+\S*$/, "")}…`;
+    const end = Math.max(line.lastIndexOf(". ", 159), line.lastIndexOf("; ", 159), line.lastIndexOf(": ", 159));
+    line = end >= 60 ? line.slice(0, end + 1).replace(/[;:]$/, ".") : `${line.slice(0, 159).replace(/\s+\S*$/, "")}…`;
   }
   line = line.replace(/[\s,;:]+$/, "");
   return /[A-Za-z]{3,}/.test(line.replace(/\bit\b/g, "")) ? line : undefined;

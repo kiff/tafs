@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">جگہ لیتا ہے</string>
     <string name="chrome_replace_unpairs">اس کے جڑنے کے بعد %1$s کا جوڑ ختم ہو جاتا ہے۔</string>
     <string name="chrome_shot_failed">تصویر لوڈ نہیں ہو سکی۔</string>
+    <string name="chrome_shot_from_cloud">کلاؤڈ براؤزر میں</string>
     <string name="chrome_shot_kept">30 دن رکھی جاتی ہے، پھر حذف ہو جاتی ہے۔</string>
     <string name="chrome_shot_none">اس مرحلے کے لیے کوئی تصویر نہیں رکھی گئی۔</string>
     <string name="chrome_shot_open">اس مرحلے سے پہلے صفحہ دیکھیں</string>
