@@ -1,0 +1,4 @@
+Nowości:
+• Gdy zatwierdzasz tafa, każde narzędzie pokazuje teraz, co KIFF robi z jego wywołaniami: w limitach Card, pytając Cię za każdym razem albo zamknięte.
+• Karta Setup oznacza narzędzie, które według Ciebie tylko odczytuje. „Tylko odczytuje” jest dostępne tylko dla narzędzia przygotowanego do czegoś więcej.
+• W „Połącz aplikacje” karta Chrome mówi, dlaczego nie udało się odczytać Twoich Chrome’ów, z „Spróbuj ponownie”, i proponuje „Powiąż Chrome”, gdy żaden nie jest powiązany.
