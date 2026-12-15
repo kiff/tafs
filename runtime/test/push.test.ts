@@ -1100,6 +1100,21 @@ describe("a held call that can wait for the brief (TAFS_BRIEF_HELD_WAIT)", () =>
     expect(heldWaitsForBrief(null, "Europe/Paris", at)).toBe(false);
   });
 
+  it("shows no alert for a held call already past its time: it can't be answered, and no phone shows it late", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    // A minute past, and at its very end: nothing to the phones.
+    for (const [n, expires] of [["evt_p1", "2026-10-15T08:59:00Z"], ["evt_p2", NOW.toISOString()]] as const) {
+      const body = held({ event_id: n, hold: { id: `hold_${n}`, status: "pending", expires_at: expires } });
+      expect((await alert(body, push, { apns })).body).toEqual({ ignored: "owner_required: past its time" });
+    }
+    expect(apns.sent).toEqual([]);
+    // Still open: the alert, as always. Its answer, even past the time, still goes, so a phone that showed it drops it.
+    expect((await alert(held(), push, { apns })).body).toEqual({ sent: 2 });
+    const late = held({ outcome: "hold_answered", event_id: "evt_p3", hold: { id: "hold_1", status: "approved", expires_at: "2026-10-15T08:59:00Z" } });
+    expect((await alert(late, push, { apns })).body).toEqual({ sent: 2 });
+  });
+
   it("sends no alert for a held call that waits, answers KIFF 200, and still sends its answer's background push", async () => {
     const push = account();
     const sent: string[] = [];
