@@ -1280,6 +1280,29 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).not.toContain("no question, nothing each one does");
   });
 
+  // Try 4 (dev-android, 15 Dec): a paying taf's Card was drafted with no ways ("Buys: asks you each time · only these kinds
+  // of shop…", no "pays only:"), so KIFF refuses its first purchase as it refused try 3 (purchase_needs_way). The ways
+  // question was one clause at the end of the pay's grant, and Coach never asked it (draft-the-card@90). It is now a step
+  // of its own, before anything is drafted (draft-the-card@90).
+  it("a paying Card is never drafted without its ways: Coach asks them first, shop_system then card_on_page ticked", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("**Ways first:** before drafting a pay's Card, ask once how they pay:");
+    expect(body).toContain("offer shop_system then card_on_page ticked");
+    expect(body).toContain("never a choice. Draft nothing until they answer.");
+    expect(body).toContain("and ways: the ones they picked, in their order}.");
+    // The ways come before the pay's grant is described, never at the end of it.
+    expect(body.indexOf("**Ways first:**")).toBeLessThan(body.indexOf("A browser's pay (browse_pay_…) declares no amount"));
+  });
+
+  // Try 4: the owner picked "Pay a checkout only", and Coach then asked for a connection adding "Fill in and click on a
+  // page" to redraft the paying Card. Paying needs no browse_act: planque's pay step fills the card at browse_pay
+  // (planque internal/browserworker/pay.go), browse_act refuses every card field, and browse_pay needs only
+  // browse_checkout (a-browser-taf@32).
+  it("a taf that only pays at a checkout asks for no page filling", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("browse_act only when the job fills in or clicks, never to pay.");
+  });
+
   // Evals 45762771656 and 45774332687, 26 Nov (route, "hands a request to the one taf", 2 then 1 of 3): "Set up an interview
   // with the candidate from this morning for Friday" was answered "Hiring or Calendar could do that", and "Refund the order
   // from yesterday" was answered by Coach itself ("I can't refund the order myself…"), in 316 characters. A taf whose
