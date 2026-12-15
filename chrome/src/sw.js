@@ -1,6 +1,7 @@
 // The service worker (docs/chrome.md): it keeps the pairing, connects to planque when paired, and runs what planque sends
 // through the runner. It wakes on an alarm while it sleeps, connects, and lets the connection drop when no run is on.
 
+import { steerRefusal } from "./steer.js";
 import { asideTab, readForCoach, offTafSites } from "./asideread.js";
 import { allowedHere, pageForSend, PAGE_CONSENT_VERSION } from "./pageconsent.js";
 import { config } from "./config.js";
@@ -579,7 +580,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     taf_steer: async () => {
       await onlyHere(m.taf);
       // A refusal comes back whole (its status, code and words), for the panel to tell a full hold from an older tafs cloud.
-      return await (await coach()).steerTaf(m.taf, m.run, m.words, m.clientID).catch((e) => ({ error: (e && e.code) || "failed", status: e && e.status, words: String((e && e.message) || "") }));
+      return await (await coach()).steerTaf(m.taf, m.run, m.words, m.clientID).catch(steerRefusal);
     },
     taf_send: async () => {
       await onlyHere(m.taf);

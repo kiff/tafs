@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Coach, steeringOf } from "../src/coach.js";
-import { steerRun, afterSteer } from "../src/steer.js";
+import { steerRun, afterSteer, steerRefusal, settled } from "../src/steer.js";
 
 const reply = (body, status = 200) => ({ ok: status < 300, status, json: async () => body });
 
@@ -73,4 +73,44 @@ test("the panel writes to the run at work before any new message, and draws both
   const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
   assert.equal(en.steer_reads_next.message, "$TAF$ reads this at its next step");
   assert.equal(en.steer_held.message, "Waits until it's done, then goes as your next message");
+});
+
+test("the worker's refusal keeps its status, so an older tafs cloud's 409 still goes as a new message", async () => {
+  const old = new Coach({ token: "t", fetch: async () => reply({ error: "the run has ended: send it as a new message" }, 409) });
+  const refused = await old.steerTaf("taf-a", "run_2", "b", "m1").catch(steerRefusal);
+  assert.deepEqual(refused, { error: "failed", status: 409, words: "the run has ended: send it as a new message" });
+  assert.equal(afterSteer(refused), "send");
+  const full = new Coach({ token: "t", fetch: async () => reply({ error: "Up to 10 messages…", code: "held_full" }, 409) });
+  assert.equal(afterSteer(await full.steerTaf("taf-a", "run_2", "b", "m1").catch(steerRefusal)), "full");
+  const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
+  assert.match(sw.slice(sw.indexOf("taf_steer:"), sw.indexOf("taf_send:")), /\.steerTaf\(m\.taf, m\.run, m\.words, m\.clientID\)\.catch\(steerRefusal\)/);
+});
+
+test("a write that settled the message is the only send: done, full and failed settle it; only an older 409 sends again", () => {
+  assert.equal(settled("done"), true);
+  assert.equal(settled("full"), true);
+  assert.equal(settled("failed"), true);
+  assert.equal(settled("send"), false);
+  // The panel's write answers with settled(next) alone, and sendTaf goes on to a new message only when that's false.
+  const js = readFileSync(new URL("../sidepanel/panel.js", import.meta.url), "utf8");
+  const steer = js.slice(js.indexOf("async function steerTaf("), js.indexOf("function drawSteering("));
+  assert.deepEqual(steer.match(/return [^;]*;/g), ["return false;", "return settled(next);"]);
+  assert.match(steer, /if \(!settled\(next\)\) return false;/);
+  const send = js.slice(js.indexOf("async function sendTaf("), js.indexOf("async function steerTaf("));
+  assert.match(send, /if \(run && \(await steerTaf\(to, run, words\)\)\) return;/);
+});
+
+test("a refused write puts the person's words back in the box, with tafs cloud's words for a full hold", () => {
+  const js = readFileSync(new URL("../sidepanel/panel.js", import.meta.url), "utf8");
+  const steer = js.slice(js.indexOf("async function steerTaf("), js.indexOf("function drawSteering("));
+  assert.match(steer, /if \(!\$\("tafWords"\)\.value\) \$\("tafWords"\)\.value = words;/);
+  assert.match(steer, /next === "full" && r\.words \? r\.words : t\("taf_error", tafName\(\)\)/);
+  assert.match(steer, /drafts\.set\(to, words\)/);
+});
+
+test("the run written to is the one at work, never the steering's", async () => {
+  const at = (body) => new Coach({ token: "t", fetch: async () => reply({ messages: [], ...body }) }).tafThread("taf-a");
+  assert.equal((await at({ working: { session: "s1", run: "run_2" }, steering: { run: "run_1", untaken: [] } })).run, "run_2");
+  assert.equal((await at({ working: { session: "s1", run: "run_2" } })).run, "run_2");
+  assert.equal((await at({ working: { session: "s1" }, steering: { run: "run_1", untaken: [] } })).run, null);
 });

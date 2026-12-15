@@ -13,6 +13,21 @@ export function steerRun({ working, run, files, question = null }) {
 }
 
 /**
+ * A refused write as the worker hands it to the panel: its code (`"failed"` when tafs cloud sent none), its HTTP status, and
+ * tafs cloud's words. The status is what tells an older tafs cloud's 409 from a failure (`afterSteer`).
+ */
+export function steerRefusal(e) {
+  return { error: (e && e.code) || "failed", status: e && e.status, words: String((e && e.message) || "") };
+}
+
+/**
+ * Whether a write settled the message (`afterSteer`'s answer): anything but `"send"`, which still sends it as a new message.
+ */
+export function settled(next) {
+  return next !== "send";
+}
+
+/**
  * What the panel does with tafs cloud's answer to a write (`taf_steer`):
  * - `"done"`: taken (202, `sent` or `held`); the thread's next read shows it, read at the next step or held;
  * - `"full"`: what waits in the chat is full (409 `held_full`); tafs cloud's words show as they are, and the person's own go

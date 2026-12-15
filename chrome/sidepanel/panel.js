@@ -13,7 +13,7 @@ import { firstRunSteps, chosenWords } from "../src/firstrun.js";
 import { kiffErrorWords } from "../src/kiff.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 import { openServed, askServed, sayServed } from "../src/served.js";
-import { steerRun, afterSteer } from "../src/steer.js";
+import { steerRun, afterSteer, settled } from "../src/steer.js";
 
 // The words' language: the catalog served, which is English for a language the extension doesn't ship (direction.js).
 const WORDS = wordsLanguage(chrome.i18n.getMessage);
@@ -1157,7 +1157,7 @@ async function sendTaf(to, words, files) {
 async function steerTaf(to, run, words) {
   const r = await send({ type: "taf_steer", taf: to, run, words, clientID: crypto.randomUUID() }).catch(() => ({ error: "failed" }));
   const next = afterSteer(r);
-  if (next === "send") return false;
+  if (!settled(next)) return false;
   // No message id comes back for a write: the thread's `steering` shows it from the next read, so the pending copy goes now.
   tafPending = null;
   if (next !== "done" && tafId === to) {
@@ -1168,7 +1168,7 @@ async function steerTaf(to, run, words) {
   } else if (next !== "done" && !drafts.get(to)) drafts.set(to, words);
   if (next === "done") tafSentAt = Date.now();
   readTaf();
-  return true;
+  return settled(next);
 }
 
 /**
