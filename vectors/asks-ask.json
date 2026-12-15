@@ -229,6 +229,24 @@
       "why": "a key: never askable"
     },
     {
+      "name": "a device relinked",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/device/relink",
+        "body": "{}"
+      },
+      "why": "a device: never askable"
+    },
+    {
+      "name": "the approval window",
+      "request": {
+        "method": "POST",
+        "path": "/v1/me/window",
+        "body": "{}"
+      },
+      "why": "the window an approving device opens: never askable"
+    },
+    {
       "name": "a passkey",
       "request": {
         "method": "POST",
@@ -296,6 +314,24 @@
       "request": {
         "method": "POST",
         "path": "/v1/me/delete",
+        "body": "{}"
+      },
+      "why": "deletes the account: never askable"
+    },
+    {
+      "name": "an account deletion",
+      "request": {
+        "method": "POST",
+        "path": "/v1/account-deletions",
+        "body": "{}"
+      },
+      "why": "deletes the account: never askable"
+    },
+    {
+      "name": "the account deleted at tafs cloud",
+      "request": {
+        "method": "POST",
+        "path": "/v1/account/delete",
         "body": "{}"
       },
       "why": "deletes the account: never askable"
