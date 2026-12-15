@@ -183,8 +183,9 @@ fun SettingsSheet(
           if (state.mode == Mode.kiff) Section(Words.Settings.peopleApps) {
             Action(Words.People.title, Theme.ink, onPeople)
             Action(Words.Settings.Devices.title, Theme.ink, onDevices)
-            // planque's switch decides: no row while it doesn't offer Chromes.
-            if (state.chromes != null) Action(Words.Chrome.title, Theme.ink, onChromes)
+            // planque's switch decides: no row while it doesn't offer Chromes. A list it couldn't read keeps the row, where the why
+            // shows and the list is read again.
+            if (state.chromes != null || state.chromesError != null) Action(Words.Chrome.title, Theme.ink, onChromes)
             savedSignIns?.let { n ->
               val title = Words.Settings.SavedSignins.title
               Action(if (n > 0) "$title · ${Words.Settings.SavedSignins.count(count = n)}" else title, Theme.ink, onSavedSignIns)
