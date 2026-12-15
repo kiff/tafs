@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, rulesOf, isCheckoutPay, LIMITS_MAX, payRulesOff as payRulesOffTicked, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+
+/** payRulesOff with the owner having ticked, on the ways question, the ways the pay's rule names (unless `ticked` says). */
+const payRulesOff = (grants: Parameters<typeof payRulesOffTicked>[0], cards: unknown[], rules: AgreedRule[], within = false, ticked = rules.find((r) => r.ways)?.ways) =>
+  payRulesOffTicked(grants, cards, rules, within, ticked);
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
