@@ -94,6 +94,7 @@
     "other": "غلط PIN۔ کلید لاک ہونے سے پہلے {count} کوشش باقی ہے۔"
   },
   "approval.security_key.wrong_pin_no_count": "غلط PIN۔ دوبارہ کوشش کریں۔",
+  "approval.sent_to_device": "{device} کو بھیج دیا گیا۔ وہیں منظور کریں۔",
   "approval.set_a_screen_lock": "منظور کرنے کے لیے اس فون پر اسکرین لاک سیٹ کریں",
   "approval.settings_face_id_passcode_touch": "سیٹنگز ← Face ID اور پاس کوڈ (Touch ID والے آلے پر Touch ID اور پاس کوڈ)",
   "approval.settings_path.face_id": "سیٹنگز ← Face ID اور پاس کوڈ",

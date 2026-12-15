@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "Không thể đọc tệp đó.",
   "chat.file.uploading": "Đang tải lên",
+  "chat.handling.case_from": "Qua {door}",
+  "chat.handling.more": {
+    "other": "Thêm {count}"
+  },
+  "chat.handling.run": "Một lượt chạy theo lịch",
+  "chat.handling.run_scheduled": "Theo lịch: {job}",
+  "chat.handling.state_waiting_on_them": "Đang chờ phản hồi",
+  "chat.handling.state_waiting_on_you": "Đang chờ bạn",
+  "chat.handling.state_working": "Đang xử lý",
+  "chat.handling.title": "Việc tôi đang xử lý",
   "chat.held": "Chờ đến khi nó xong, rồi gửi như tin nhắn tiếp theo của bạn",
   "chat.it_fallback": "Nó",
   "chat.it_lower": "nó",

@@ -167,6 +167,7 @@
         <item quantity="other">ভুল PIN। কী লক হওয়ার আগে আর %1$sটি চেষ্টা বাকি।</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">ভুল PIN। আবার চেষ্টা করুন।</string>
+    <string name="approval_sent_to_device">%1$s-এ পাঠানো হয়েছে। সেখানে অনুমোদন করুন।</string>
     <string name="approval_set_a_screen_lock">অনুমোদন করতে এই ফোনে একটি স্ক্রিন লক সেট করুন</string>
     <string name="approval_settings_face_id_passcode_touch">সেটিংস → Face ID ও পাসকোড (Touch ID আছে এমন ডিভাইসে Touch ID ও পাসকোড)</string>
     <string name="approval_settings_path_face_id">সেটিংস → Face ID ও পাসকোড</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">সেই ফাইল পড়া যায়নি।</string>
     <string name="chat_file_uploading">আপলোড হচ্ছে</string>
+    <string name="chat_handling_case_from">%1$s থেকে</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">আরও %1$sটি</item>
+        <item quantity="other">আরও %1$sটি</item>
+    </plurals>
+    <string name="chat_handling_run">নির্ধারিত রান</string>
+    <string name="chat_handling_run_scheduled">নির্ধারিত: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">উত্তরের অপেক্ষায়</string>
+    <string name="chat_handling_state_waiting_on_you">আপনার অপেক্ষায়</string>
+    <string name="chat_handling_state_working">কাজ চলছে</string>
+    <string name="chat_handling_title">আমি যা সামলাচ্ছি</string>
     <string name="chat_held">কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করে, তারপর আপনার পরবর্তী বার্তা হিসেবে যায়</string>
     <string name="chat_it_fallback">এটি</string>
     <string name="chat_it_lower">এটি</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">প্রতিস্থাপন করে</string>
     <string name="chrome_replace_unpairs">এটি জোড়া হলে %1$s-এর জোড়া ভেঙে যাবে।</string>
     <string name="chrome_shot_failed">ছবিটি লোড করা যায়নি।</string>
+    <string name="chrome_shot_from_cloud">ক্লাউড ব্রাউজারে</string>
     <string name="chrome_shot_kept">৩০ দিন রাখা হয়, তারপর মুছে ফেলা হয়।</string>
     <string name="chrome_shot_none">এই ধাপের কোনো ছবি রাখা নেই।</string>
     <string name="chrome_shot_open">এই ধাপের আগের পৃষ্ঠাটি দেখুন</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">আপনার ফোন এই %1$s যোগ করেনি</string>
     <string name="pair_steps">আপনার ফোনে tafs খুলুন, তারপর %1$s, %2$s, %3$s। এই কোড স্ক্যান করুন।</string>
     <string name="pair_title">আপনার ফোন দিয়ে এই %1$s যোগ করুন</string>
+    <string name="pair_via_phone_lead">এই %1$s বাকি সব কাজ করে। কোনো কিছুতে আপনার সম্মতি লাগলে এটি আপনার ফোনে জিজ্ঞেস করে, আর আপনি সেখানে আঙুলের ছাপ বা মুখ দিয়ে অনুমোদন করেন।</string>
+    <string name="pair_via_phone_title">আপনার ফোনে অনুমোদন হয়</string>
     <string name="pair_view_only_add">এই %1$s যোগ করুন</string>
     <string name="pair_view_only_lead">এই %1$s আপনার taf, «আপনার অপেক্ষায়» এবং রেকর্ড দেখায়। আপনার ফোন দিয়ে যোগ না করা পর্যন্ত এটি অনুমোদন করতে পারে না।</string>
     <string name="pair_view_only_title">শুধু দেখা</string>

@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Dat bestand kon niet worden gelezen.",
   "chat.file.uploading": "Uploaden",
+  "chat.handling.case_from": "Via {door}",
+  "chat.handling.more": {
+    "one": "Nog {count}",
+    "other": "Nog {count}"
+  },
+  "chat.handling.run": "Een geplande run",
+  "chat.handling.run_scheduled": "Gepland: {job}",
+  "chat.handling.state_waiting_on_them": "Wacht op antwoord",
+  "chat.handling.state_waiting_on_you": "Wacht op jou",
+  "chat.handling.state_working": "Bezig",
+  "chat.handling.title": "Waar ik mee bezig ben",
   "chat.held": "Wacht tot het klaar is en gaat dan als je volgende bericht",
   "chat.it_fallback": "Het",
   "chat.it_lower": "het",

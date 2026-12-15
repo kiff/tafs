@@ -18,6 +18,8 @@
   "pair.refused_title": "Điện thoại của bạn đã không thêm {device} này",
   "pair.steps": "Trên điện thoại của bạn, mở tafs, rồi {account}, {devices}, {pair}. Quét mã này.",
   "pair.title": "Thêm {device} này bằng điện thoại của bạn",
+  "pair.via_phone.lead": "{device} này làm mọi việc khác. Khi có việc cần bạn đồng ý, nó sẽ hỏi điện thoại của bạn, và bạn phê duyệt ở đó bằng vân tay hoặc khuôn mặt.",
+  "pair.via_phone.title": "Phê duyệt trên điện thoại của bạn",
   "pair.view_only.add": "Thêm {device} này",
   "pair.view_only.lead": "{device} này hiển thị các tafs của bạn, Đang chờ bạn và Sổ ghi. Nó không thể phê duyệt cho đến khi bạn thêm nó bằng điện thoại.",
   "pair.view_only.title": "Chỉ xem",

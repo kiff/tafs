@@ -167,6 +167,7 @@
         <item quantity="other">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Yenidən cəhd edin.</string>
+    <string name="approval_sent_to_device">%1$s cihazına göndərildi. Orada təsdiq edin.</string>
     <string name="approval_set_a_screen_lock">Təsdiq etmək üçün bu telefonda ekran kilidi qurun</string>
     <string name="approval_settings_face_id_passcode_touch">Parametrlər → Face ID və parol (Touch ID olan cihazda Touch ID və parol)</string>
     <string name="approval_settings_path_face_id">Parametrlər → Face ID və parol</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Bu fayl oxuna bilmədi.</string>
     <string name="chat_file_uploading">Yüklənir</string>
+    <string name="chat_handling_case_from">Mənbə: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Daha %1$s</item>
+        <item quantity="other">Daha %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Planlaşdırılmış iş</string>
+    <string name="chat_handling_run_scheduled">Cədvəl: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Cavab gözlənilir</string>
+    <string name="chat_handling_state_waiting_on_you">Sizi gözləyir</string>
+    <string name="chat_handling_state_working">Üzərində işləyir</string>
+    <string name="chat_handling_title">Üzərində işlədiklərim</string>
     <string name="chat_held">İş bitənə qədər gözləyir, sonra növbəti mesajınız kimi gedir</string>
     <string name="chat_it_fallback">O</string>
     <string name="chat_it_lower">o</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Əvəz edir</string>
     <string name="chrome_replace_unpairs">Bu cütləşən kimi %1$s cütləşməsi ləğv olunur.</string>
     <string name="chrome_shot_failed">Şəkil yüklənmədi.</string>
+    <string name="chrome_shot_from_cloud">Bulud brauzerində</string>
     <string name="chrome_shot_kept">30 gün saxlanılır, sonra silinir.</string>
     <string name="chrome_shot_none">Bu addım üçün saxlanmış şəkil yoxdur.</string>
     <string name="chrome_shot_open">Bu addımdan əvvəlki səhifəyə bax</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Telefonunuz bu %1$s əlavə etmədi</string>
     <string name="pair_steps">Telefonunuzda tafs-ı açın, sonra %1$s, %2$s, %3$s seçin. Bu kodu skan edin.</string>
     <string name="pair_title">Bu %1$s telefonunuzla əlavə edin</string>
+    <string name="pair_via_phone_lead">Bu %1$s qalan hər şeyi edir. Nəyəsə razılığınız lazım olanda telefonunuzdan soruşur, siz də orada barmaq iziniz və ya üzünüzlə təsdiq edirsiniz.</string>
+    <string name="pair_via_phone_title">Telefonunuzda təsdiqlənir</string>
     <string name="pair_view_only_add">Bu %1$s əlavə edin</string>
     <string name="pair_view_only_lead">Bu %1$s taf-larınızı, «Sizi gözləyir» bölməsini və Qeydləri göstərir. Onu telefonunuzla əlavə etməyincə təsdiq edə bilmir.</string>
     <string name="pair_view_only_title">Yalnız baxış</string>

@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefón tento {device} nepridal",
   "pair.steps": "V telefóne otvorte tafs, potom {account}, {devices}, {pair}. Naskenujte tento kód.",
   "pair.title": "Pridajte tento {device} pomocou telefónu",
+  "pair.via_phone.lead": "Tento {device} robí všetko ostatné. Keď niečo potrebuje váš súhlas, opýta sa vášho telefónu a vy to tam schválite odtlačkom prsta alebo tvárou.",
+  "pair.via_phone.title": "Schvaľuje sa v telefóne",
   "pair.view_only.add": "Pridať tento {device}",
   "pair.view_only.lead": "Tento {device} ukazuje vaše tafy, Čaká na vás a Záznam. Schvaľovať môže až potom, čo ho pridáte pomocou telefónu.",
   "pair.view_only.title": "Len prezeranie",

@@ -337,8 +337,10 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
     per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
     unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
-    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
-    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's `scheduled_line` on a plan KIFF
+    marks `scheduled` where a tap wouldn't buy (the App Store already holds the move at the renewal, a downgrade chosen
+    in the period, so Choose would ask for the same change again; a mark with no visible line is any card, as Android's
+    `cardSlot`); KIFF's billed-elsewhere line in the buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
     offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again
@@ -1912,6 +1914,8 @@ KIFF opens. `{taf}` is the sample's first taf.
 ## Chrome step pictures
 
 `ChromeShotView` shows the picture a paired Chrome kept just before a taf's step acted (kept 30 days by planque, which keeps none while its switch is off). It reads `GET /v1/accounts/{tenant}/chromes/screenshots/{step}` through `PlanqueClient.chromeScreenshot(step:)`, signed by the device as the Chromes list is, and shows the bytes only if they are WebP, at most 120 KB, and hash to the `sha256` planque sent (`ChromeScreenshot.read`). A 404 reads "No picture is kept for this step"; anything else that goes wrong reads "The picture couldn't be loaded". A call's receipt (`ReceiptView`, from the Record) lists the pictures kept for it: `PlanqueClient.chromeShots(op:)` asks `GET /v1/accounts/{tenant}/chromes/screenshots?op=<proposal_id>` (device-signed, the query covered), which answers the step ids and times (oldest first, the newest 20, none past 30 days, no bytes). Each picture is a "See the page before this step" button that opens the viewer, which then reads that step's bytes. A call that was not a Chrome step, a failed list, or planque keeping none shows nothing: `AppModel.chromeShots` answers `[]` on any failure.
+
+**Which browser took it.** planque's list marks a picture the cloud browser took with `hosted: true` (absent on a paired Chrome's). `ChromeShotRef.readList` keeps it, and anything but `true` reads as the person's own Chrome, never dropping the picture. The receipt's row and the sheet then say "In the cloud browser" (`chrome.shot_from_cloud`, `ChromeShotRef.mark`); a paired Chrome's picture has no line. Test: `ChromeScreenshotTests.testTheCloudBrowsersPicturesAreMarkedAndAChromesAreNot`.
 
 ## A held sign-in fill: Refuse only, until the release card
 

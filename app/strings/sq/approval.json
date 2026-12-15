@@ -94,6 +94,7 @@
     "other": "PIN i gabuar. Mbeten {count} përpjekje para se çelësi të kyçet."
   },
   "approval.security_key.wrong_pin_no_count": "PIN i gabuar. Provoni sërish.",
+  "approval.sent_to_device": "U dërgua te pajisja {device}. Miratojeni atje.",
   "approval.set_a_screen_lock": "Vendosni një kyçje ekrani në këtë telefon për të miratuar",
   "approval.settings_face_id_passcode_touch": "Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)",
   "approval.settings_path.face_id": "Cilësimet → Face ID dhe kodi",

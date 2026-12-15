@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefon nie dodał tego urządzenia ({device})",
   "pair.steps": "Na telefonie otwórz tafs, potem {account}, {devices}, {pair}. Zeskanuj ten kod.",
   "pair.title": "Dodaj ten {device} za pomocą telefonu",
+  "pair.via_phone.lead": "Ten {device} robi całą resztę. Gdy coś wymaga Twojej zgody, pyta Twój telefon, a Ty zatwierdzasz tam odciskiem palca lub twarzą.",
+  "pair.via_phone.title": "Zatwierdzanie na telefonie",
   "pair.view_only.add": "Dodaj ten {device}",
   "pair.view_only.lead": "Ten {device} pokazuje Twoje tafs, Czeka na Ciebie i Rejestr. Nie może zatwierdzać, dopóki nie dodasz go za pomocą telefonu.",
   "pair.view_only.title": "Tylko podgląd",

@@ -164,6 +164,7 @@
         <item quantity="other">PIN 錯誤。金鑰鎖定前還剩 %1$s 次機會。</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN 錯誤。請再試一次。</string>
+    <string name="approval_sent_to_device">已傳送到 %1$s。請在那裡核准。</string>
     <string name="approval_set_a_screen_lock">請在這部手機上設定螢幕鎖定以進行核准</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face ID 與密碼（具備 Touch ID 的裝置為 Touch ID 與密碼）</string>
     <string name="approval_settings_path_face_id">設定 → Face ID 與密碼</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">無法讀取該檔案。</string>
     <string name="chat_file_uploading">上傳中</string>
+    <string name="chat_handling_case_from">來自 %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">還有 %1$s 項</item>
+    </plurals>
+    <string name="chat_handling_run">排程執行</string>
+    <string name="chat_handling_run_scheduled">排程：%1$s</string>
+    <string name="chat_handling_state_waiting_on_them">等待回覆</string>
+    <string name="chat_handling_state_waiting_on_you">等您處理</string>
+    <string name="chat_handling_state_working">處理中</string>
+    <string name="chat_handling_title">我正在處理的事</string>
     <string name="chat_held">等它完成後，會作為您的下一則訊息送出</string>
     <string name="chat_it_fallback">它</string>
     <string name="chat_it_lower">它</string>
@@ -773,6 +784,7 @@
     <string name="chrome_replace_title">取代</string>
     <string name="chrome_replace_unpairs">這個 Chrome 配對後，會解除 %1$s 的配對。</string>
     <string name="chrome_shot_failed">無法載入圖片。</string>
+    <string name="chrome_shot_from_cloud">在雲端瀏覽器中</string>
     <string name="chrome_shot_kept">保存 30 天，之後刪除。</string>
     <string name="chrome_shot_none">此步驟沒有保存圖片。</string>
     <string name="chrome_shot_open">查看此步驟之前的頁面</string>
@@ -2012,6 +2024,8 @@
     <string name="pair_refused_title">您的手機未新增這部%1$s</string>
     <string name="pair_steps">在您的手機上開啟 tafs，然後依序點選%1$s、%2$s、%3$s。掃描此代碼。</string>
     <string name="pair_title">用您的手機新增這部%1$s</string>
+    <string name="pair_via_phone_lead">這部%1$s負責其他所有事。需要您同意時，它會詢問您的手機，您在手機上用指紋或臉部核准。</string>
+    <string name="pair_via_phone_title">在您的手機上核准</string>
     <string name="pair_view_only_add">新增這部%1$s</string>
     <string name="pair_view_only_lead">這部%1$s會顯示您的 taf、「等您處理」和「紀錄」。在您用手機新增它之前，它無法核准。</string>
     <string name="pair_view_only_title">僅供檢視</string>

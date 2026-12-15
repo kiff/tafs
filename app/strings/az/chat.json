@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "Bu fayl oxuna bilmədi.",
   "chat.file.uploading": "Yüklənir",
+  "chat.handling.case_from": "Mənbə: {door}",
+  "chat.handling.more": {
+    "one": "Daha {count}",
+    "other": "Daha {count}"
+  },
+  "chat.handling.run": "Planlaşdırılmış iş",
+  "chat.handling.run_scheduled": "Cədvəl: {job}",
+  "chat.handling.state_waiting_on_them": "Cavab gözlənilir",
+  "chat.handling.state_waiting_on_you": "Sizi gözləyir",
+  "chat.handling.state_working": "Üzərində işləyir",
+  "chat.handling.title": "Üzərində işlədiklərim",
   "chat.held": "İş bitənə qədər gözləyir, sonra növbəti mesajınız kimi gedir",
   "chat.it_fallback": "O",
   "chat.it_lower": "o",

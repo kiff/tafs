@@ -173,6 +173,7 @@
         <item quantity="other">Nesprávny PIN. Do zamknutia kľúča zostáva %1$s pokusov.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nesprávny PIN. Skúste to znova.</string>
+    <string name="approval_sent_to_device">Odoslané do zariadenia %1$s. Schváľte to tam.</string>
     <string name="approval_set_a_screen_lock">Na schvaľovanie nastavte v tomto telefóne zámku obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavenia → Face ID a kód (Touch ID a kód na zariadení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavenia → Face ID a kód</string>
@@ -712,6 +713,19 @@
     </plurals>
     <string name="chat_file_unreadable">Ten súbor sa nedal načítať.</string>
     <string name="chat_file_uploading">Nahrávam</string>
+    <string name="chat_handling_case_from">Zdroj: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Ďalšie: %1$s</item>
+        <item quantity="few">Ďalšie: %1$s</item>
+        <item quantity="many">Ďalšie: %1$s</item>
+        <item quantity="other">Ďalšie: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Plánovaný beh</string>
+    <string name="chat_handling_run_scheduled">Plán: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čaká na odpoveď</string>
+    <string name="chat_handling_state_waiting_on_you">Čaká na vás</string>
+    <string name="chat_handling_state_working">Pracuje na tom</string>
+    <string name="chat_handling_title">Čomu sa venujem</string>
     <string name="chat_held">Počká, kým skončí, a potom odíde ako vaša ďalšia správa</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>
@@ -872,6 +886,7 @@
     <string name="chrome_replace_title">Nahrádza</string>
     <string name="chrome_replace_unpairs">%1$s sa odpáruje, keď sa spáruje tento.</string>
     <string name="chrome_shot_failed">Obrázok sa nepodarilo načítať.</string>
+    <string name="chrome_shot_from_cloud">V cloudovom prehliadači</string>
     <string name="chrome_shot_kept">Uchovaný 30 dní, potom odstránený.</string>
     <string name="chrome_shot_none">K tomuto kroku nie je uložený žiadny obrázok.</string>
     <string name="chrome_shot_open">Zobraziť stránku pred týmto krokom</string>
@@ -2225,6 +2240,8 @@
     <string name="pair_refused_title">Telefón tento %1$s nepridal</string>
     <string name="pair_steps">V telefóne otvorte tafs, potom %1$s, %2$s, %3$s. Naskenujte tento kód.</string>
     <string name="pair_title">Pridajte tento %1$s pomocou telefónu</string>
+    <string name="pair_via_phone_lead">Tento %1$s robí všetko ostatné. Keď niečo potrebuje váš súhlas, opýta sa vášho telefónu a vy to tam schválite odtlačkom prsta alebo tvárou.</string>
+    <string name="pair_via_phone_title">Schvaľuje sa v telefóne</string>
     <string name="pair_view_only_add">Pridať tento %1$s</string>
     <string name="pair_view_only_lead">Tento %1$s ukazuje vaše tafy, Čaká na vás a Záznam. Schvaľovať môže až potom, čo ho pridáte pomocou telefónu.</string>
     <string name="pair_view_only_title">Len prezeranie</string>

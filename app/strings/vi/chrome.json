@@ -61,6 +61,7 @@
   "chrome.replace_title": "Thay thế",
   "chrome.replace_unpairs": "{name} sẽ được hủy ghép đôi khi Chrome này được ghép đôi.",
   "chrome.shot_failed": "Không tải được ảnh.",
+  "chrome.shot_from_cloud": "Trong trình duyệt đám mây",
   "chrome.shot_kept": "Được lưu 30 ngày rồi xóa.",
   "chrome.shot_none": "Không có ảnh nào được lưu cho bước này.",
   "chrome.shot_open": "Xem trang trước bước này",
