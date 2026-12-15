@@ -11516,15 +11516,18 @@ class AppModel(
     val before = _state.value.devices.map { it.id }.toSet()
     scope.launch {
       var paired = false
+      var already = false
       try {
         pairComputer(qr)?.let { p ->
           paired = true
+          already = p.alreadyPaired
           _state.update { it.copy(pairLine = bot.tafs.app.kiff.pairedLine(qr, p)) }
         }
       } finally {
         _state.update { it.copy(pairBusy = false) }
       }
-      if (paired) followPairedDevice(before)
+      // An already-paired computer adds no device: nothing to follow.
+      if (paired && !already) followPairedDevice(before)
     }
   }
 
