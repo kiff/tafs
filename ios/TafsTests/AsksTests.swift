@@ -77,3 +77,74 @@ final class AsksTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Ask.List.self, from: Data(#"{"asks":"x"}"#.utf8)).asks, [])
     }
 }
+
+/// A computer's asks read by the app: each with its frame, or none (Decline only), and read again on a push.
+@MainActor
+final class AsksModelTests: XCTestCase {
+    private func stubbedSession() -> URLSession {
+        StubProtocol.responses = [:]
+        StubProtocol.thenRespond = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return URLSession(configuration: config)
+    }
+
+    override func tearDown() {
+        Keychain.delete(AppModel.tokenAccount)
+        super.tearDown()
+    }
+
+    private func kiffModel() async -> AppModel {
+        let session = stubbedSession()
+        let model = AppModel(signer: StubSigner(),
+                             kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        await model.useSession("kiff_dev_x")
+        return model
+    }
+
+    private static func ask(_ id: String, url: String, body: String, sha: String) -> String {
+        let quoted = body.replacingOccurrences(of: "\"", with: "\\\"")
+        return #"{"id":"\#(id)","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"\#(url)","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2026-12-15T15:00:00Z"}"#
+    }
+
+    func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
+        let model = await kiffModel()
+        let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
+                               sha: "7222843dc1c40134b70d43ce41cdc9828094b722b762389cc7f9d3efafa20652")
+        let trial = Self.ask("a2", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3","as":"trial"}"#,
+                             sha: "6fcd6dde227af6f96d3f9ce17a5e6d4242533f79cacf9945fe33d0a37799fa1f")
+        let card = Self.ask("a3", url: "https://api.test/v1/me/mandates", body: "{}",
+                            sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        let elsewhere = Self.ask("a4", url: "https://evil.test/v1/me/mandates", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm),\#(trial),\#(card),\#(elsewhere)]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"3","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.asks.map(\.id), ["a1", "a2", "a3", "a4"], "every ask is listed, so each can be declined")
+        guard case .draft(let draft)? = model.askFrames["a1"] else { return XCTFail("the confirm is drawn with its draft") }
+        XCTAssertEqual(draft.version, "3")
+        XCTAssertNil(model.askFrames["a2"], "a body that also asks for a trial isn't drawn")
+        XCTAssertNil(model.askFrames["a3"], "a new Card has no frame on this phone yet: Decline only")
+        XCTAssertNil(model.askFrames["a4"], "another host is no act at all")
+        XCTAssertEqual(model.askAct(model.asks[0]), .confirmDraft(draft: "d_1"))
+        XCTAssertNil(model.askAct(model.asks[3]))
+
+        // The draft moved on: the version the body names isn't drawn, so it isn't signed either.
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, #"{"id":"d_1","agent_id":"rae-k3f9","status":"pending","version":"4","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks"}],"aggregates":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        let approved = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertFalse(approved, "an ask with no frame is never sent")
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/agent-drafts/d_1/confirm" })
+
+        // A push says an ask changed: the list is read again with this phone's own session.
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        await model.liveChange("computer_ask", cloudTafID: nil)
+        XCTAssertEqual(model.asks, [])
+    }
+}

@@ -1479,6 +1479,25 @@ Account → Devices → **Add a device** pairs one of the person's computers, or
 - **Coach** can't start or confirm a pairing: both controls carry the confirm mark.
 - Its lines are tafs#1033's `settings.devices.pair*` keys, shared with Android.
 
+## A computer's asks
+
+A computer this phone added as `phone` (design/add-this-mac.md) approves nothing itself: it sends KIFF the exact request it would
+send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?for=me`, `AppModel.loadAsks`), and a
+`computer_ask` push reads them again with the phone's own session, trusting nothing from the push.
+
+- **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
+  port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
+  new Card and extra room; tafs cloud's for a version's switch, go-back and live, and a trial's install). The path is read as
+  written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
+- **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
+  draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
+  act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
+  "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
+- **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
+  approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
+  (`KIFFClient.answerAsk`), to tafs cloud for a version's or a trial's (`TafsCloud.answerAsk`). **Declining** is
+  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android.
+
 ## Pairing a Chrome
 
 Account › **Chrome** (`ChromesView`) lists the Chromes paired to the account, with Unpair, and **Pair a Chrome**
