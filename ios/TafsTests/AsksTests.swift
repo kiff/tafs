@@ -158,6 +158,25 @@ final class AsksModelTests: XCTestCase {
         return #"{"id":"\#(id)","status":"open","computer":"dev_mac","computer_name":"Studio Mac","method":"POST","url":"\#(url)","body":"\#(quoted)","body_sha256":"\#(sha)","expires_at":"2026-12-15T15:00:00Z"}"#
     }
 
+    /// A computer's ask to approve a held call once is drawn from Needs you's own read of KIFF, by the hold's id; a hold this
+    /// phone doesn't have gets no frame, so Decline only.
+    func testApproveOnceIsDrawnFromThePhonesOwnHeldCallOrNotAtAll() async throws {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502","status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],"parameters":{"amount_cents":48000},"created_at":"2099-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z","accounting_version":2}]}"#)
+        await model.refresh()
+        XCTAssertEqual(model.held.compactMap(\.kiffID), ["ce_1"], "the phone's own read")
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        let other = Self.ask("a2", url: "https://api.test/v1/me/card-exceptions/ce_9/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine),\#(other)]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.askAct(model.asks[0]), .approveOnce(exception: "ce_1"))
+        guard case .held(let call)? = model.askFrames["a1"] else { return XCTFail("drawn from the phone's own held call") }
+        XCTAssertEqual(call.kiffID, "ce_1")
+        XCTAssertNil(model.askFrames["a2"], "a hold the phone doesn't have: no frame, Decline only")
+        XCTAssertEqual(ComputerAskCard.title(model: model)(.approveOnce(exception: "ce_1")), Words.NeedsYou.approveOnce)
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
