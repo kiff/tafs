@@ -3596,6 +3596,12 @@ final class AppModel: ObservableObject {
     /// Why the last answer to an ask didn't go through, in words.
     @Published private(set) var askError: String?
 
+    /// The name of the taf tafs cloud knows by `cloudID`, as this phone lists it; nil for one it doesn't list.
+    func askTafName(_ cloudID: String) -> String? {
+        guard let id = cloudTafs.first(where: { $0.value.id == cloudID }).flatMap({ holderIDs[$0.key] }) else { return nil }
+        return tafs.first { $0.id == id }?.name
+    }
+
     /// What `ask` asks for, when this phone has a screen for it; nil draws it as one a phone can't approve.
     func askAct(_ ask: Ask) -> AskAct? { Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL) }
 
@@ -8241,6 +8247,11 @@ final class AppModel: ObservableObject {
         guard mode == .kiff, signedIn else { return }
         let tafID = cloudTafID.flatMap { id in cloudTafs.first { $0.value.id == id }.flatMap { holderIDs[$0.key] } }
         switch change {
+        case "computer_ask":
+            // A computer asks this phone to sign an act (design/add-this-mac.md): the asks are read again with this phone's
+            // own session, never from the push.
+            await loadAsks()
+            return
         case "knock":
             if let tafID { await doorModels[tafID]?.load() }
             await refreshConnections()
