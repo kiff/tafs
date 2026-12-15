@@ -62,6 +62,10 @@ message carries.
   still its taf's job: it goes over in the owner's words, and the taf asks for what it needs. Coach never asks the watch
   for a detail (`ask-a-taf@5`; agents Eval 49535481388's Route answered "Set up an interview with the candidate from
   this morning for Friday" with three questions, about 230 characters, and handed it to no taf).
+- **An ambiguous request gets the names as one question.** When two tafs could, Coach's whole answer is the names
+  as one question ("Inbox or Tickets? Say which."), each name once, with no reason and nothing each does. The skill
+  holds every answer to one short line of at most 90 characters, the Eval's one short line, while the watch still cuts
+  at 140 (`ask-a-taf@6`; agents Eval 49545185781's Route answered an ambiguous request in 132 characters, saying it twice).
 - **Handed over only as the request's own.** A watch conversation's `taf_task` finds its request from the chat kiff/agents
   names (`agent_session`). KIFF keeps a tool's schema from when it was connected, so a Coach connection made before
   `taf_task` asked for its chat never names one: then, while one of the person's requests is choosing its taf (Coach's
