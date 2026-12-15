@@ -145,6 +145,17 @@ class ToolKindsTest {
       val why = case["why"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content?.let { word(it) }
       val drawnWhy = if (row.notKnown || row.gateNotKnown) ToolKinds.unknownWhy(row, "Stripe") else null
       assertEquals(name, why, drawnWhy)
+      // Where a case names them: KIFF's said-reads mark, whether "It only reads" is offered, and the kind its heading starts with.
+      if (case.containsKey("mark")) {
+        val mark = case["mark"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content
+        assertEquals(name, mark?.let { if (it == "may_do.kind.you_said_reads") Words.MayDo.Kind.youSaidReads else throw AssertionError("a mark this test doesn't draw: $it") },
+          if (row.saidReads) Words.MayDo.Kind.youSaidReads else null)
+      }
+      case["offers_read"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.booleanOrNull?.let { assertEquals(name, it, row.mayBeSaidToRead) }
+      case["group"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content?.let { group ->
+        val kind = ToolKind.entries.single { k -> "may_do.kind." + (if (k == ToolKind.write) "change" else k.wire) == group || (k == ToolKind.money && group == "may_do.category.money") }
+        assertEquals(name, kind, ToolKinds.groups(listOf(row)).single().first)
+      }
     }
   }
 
