@@ -1,0 +1,1 @@
+- **A phone number can be a taf's door.** A voicemail left on it knocks on the taf with its transcript and the caller's last 4 digits, never their full number; it starts nothing until the owner hands it on.

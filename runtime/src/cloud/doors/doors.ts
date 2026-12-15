@@ -5,6 +5,7 @@ import { type PushAudience, type Device, deviceLang, type PushStore, type Sender
 import { type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
+import type { CallProvider } from "./phone.js";
 import { type EmailProvider, replySubject } from "./email.js";
 import type { Kit } from "../brand.js";
 import type { ApprovalGrant } from "../approval.js";
@@ -35,6 +36,8 @@ export interface DoorsConfig {
   ownMailDomains?: string[];
   email?: EmailProvider;
   emailWebhookSecret?: string;
+  /** A phone door's calls, read from the same provider as the mail (chutchut), signed with the same secret. */
+  calls?: CallProvider;
   whatsapp?: {
     client: WhatsAppClient;
     appID: string;
@@ -1700,7 +1703,7 @@ async function todayOf(store: DoorStore, tenant: string, taf: string, door: stri
 
 /** The apps a door can open on here: what the deployment set up. */
 export function offered(cfg: DoorsConfig, lang: Lang = "en"): Array<{ id: string; label: string; kind: string; proof: string; how: string; bot?: { provider: string; words: { none: string; pick: string } } }> {
-  return APPS.filter((a) => (a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
+  return APPS.filter((a) => a.kind !== "phone").filter((a) => (a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
     .map((a) => ({ ...a, ...appWords(a, lang) })).map(({ id, label, kind, proof, how, bot }) => ({ id, label, kind, proof, how, ...(bot ? { bot } : {}) }));
 }
 

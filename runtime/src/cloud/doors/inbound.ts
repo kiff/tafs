@@ -4,6 +4,7 @@ import { type AnsweredEvent, arrive, claimAnswered, type DoorsContext, EARLY_EVE
 import { type Arrival, doorKeys } from "./model.js";
 import { anyHeld, hold, type HeldEvent, replayHeld, waitsToStart } from "./hold.js";
 import { emailArrival } from "./email.js";
+import { CALL_ID, callArrival } from "./phone.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "./sign.js";
 import { signupPage, whatsappArrivals } from "./whatsapp.js";
 import { errorKind } from "../logsafe.js";
@@ -34,7 +35,7 @@ const fail = (status: number, error: string): InboundResult => ({ status, type: 
 
 /** Whether tafs cloud serves this path as a door's webhook or page. */
 export function isDoorPath(path: string): boolean {
-  return path === "/v1/doors/email" || path === "/v1/doors/whatsapp" || path === "/doors/whatsapp/connect" || path === "/v1/doors/planque" || path === "/v1/events/planque";
+  return path === "/v1/doors/email" || path === "/v1/doors/call" || path === "/v1/doors/whatsapp" || path === "/doors/whatsapp/connect" || path === "/v1/doors/planque" || path === "/v1/events/planque";
 }
 
 export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundResult> {
@@ -68,6 +69,34 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
       outcome = a ? await arrive(a, ctx) : "not_ours";
     } catch (err) {
       console.error("email door:", errorKind(err));
+      return fail(502, "try again");
+    }
+    return ok({ outcome });
+  }
+
+  if (req.path === "/v1/doors/call" && req.method === "POST") {
+    // A phone door's call, told by the mail provider (chutchut) by its id alone and signed with the same secret; the
+    // call is read with the same key, and knocks on the door of the number called (phone.ts).
+    if (!cfg.calls || !cfg.emailWebhookSecret) return fail(404, "not found");
+    const refused = webhookRefusal({
+      secret: cfg.emailWebhookSecret, id: req.header("svix-id"), timestamp: req.header("svix-timestamp"),
+      signature: req.header("svix-signature"), body: req.body, now: ctx.now,
+    });
+    if (refused) {
+      console.warn(`call door refused: ${refused}`);
+      return fail(401, "the signature doesn't hold");
+    }
+    const event = parse(req.body) as { type?: unknown; data?: { call_id?: unknown } } | undefined;
+    if (event?.type !== "call.received" || typeof event.data?.call_id !== "string") return ok({ ignored: true });
+    if (!CALL_ID.test(event.data.call_id)) {
+      console.error(`call door: not a call id; shape ${idShape(event.data.call_id)}`);
+      return fail(502, "try again");
+    }
+    let outcome: Outcome;
+    try {
+      outcome = await arrive(callArrival(await cfg.calls.received(event.data.call_id)), ctx);
+    } catch (err) {
+      console.error("call door:", errorKind(err));
       return fail(502, "try again");
     }
     return ok({ outcome });

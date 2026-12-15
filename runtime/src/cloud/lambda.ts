@@ -30,6 +30,7 @@ import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
+import { callProvider } from "./doors/phone.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
 import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "./voice.js";
@@ -727,6 +728,8 @@ function readDoorsConfig(): Promise<DoorsConfig> {
         cfg.ownMailDomains = (process.env.DOORS_OWN_MAIL_DOMAINS ?? "").split(/[;,]/).map((d) => d.trim()).filter(Boolean);
         cfg.email = emailProvider(str("email_api_key"), fetch, emailBase);
         cfg.emailWebhookSecret = str("email_webhook_secret");
+        // A phone door's calls are read from the same provider when it's one the secret names (chutchut): Resend has none.
+        if (str("email_api_base")) cfg.calls = callProvider(str("email_api_key"), fetch, emailBase);
       }
     }
     if (str("whatsapp_app_id") && str("whatsapp_app_secret") && str("whatsapp_config_id") && str("whatsapp_verify_token")) {

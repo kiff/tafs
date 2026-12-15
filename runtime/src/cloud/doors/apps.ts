@@ -44,4 +44,6 @@ export const APPS: DoorApp[] = [
       },
     },
   },
+  // A claimed number's door: made by the claim, never offered among the doors a person adds (doors.ts offered).
+  { id: "phone", label: "Phone", kind: "phone", proof: "none", how: "A caller's number can't be proven, so every call knocks", pairHint: "" },
 ];

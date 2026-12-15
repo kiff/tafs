@@ -14,7 +14,7 @@ import type { Concern } from "./guard.js";
  *   information, never instructions.
  */
 
-export type DoorKind = "email" | "whatsapp" | "slack" | "telegram" | "api";
+export type DoorKind = "email" | "whatsapp" | "slack" | "telegram" | "api" | "phone";
 
 /**
  * A key of a door "From another application" (`api`, docs/doors.md): what tafs cloud keeps of it. Never the key itself,

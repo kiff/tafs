@@ -593,6 +593,15 @@ first registration; changing it later means registering the number again.
 within the window. Left: the business's verification (the owner's), templates for
 writing first (not planned for doors).
 
+## Phone (voicemail)
+
+A number claimed for a taf is a door too. Its calls are taken by the mail provider, chutchut, beside Amazon Connect: before anything is recorded, its flow lets a call in or says the line is busy (a day's limits per door, per caller and in all); a voicemail of at most 3 minutes is transcribed and its audio deleted. chutchut then tells tafs cloud the call's id alone, signed with the mail webhook's secret (`POST /v1/doors/call`, event `call.received`), and tafs cloud reads it with the same key it reads mail with (`GET /calls/{id}`): the transcript, the number called, the time, the length, and **the caller's last 4 digits only**. The full number stays in chutchut, for a person's call back.
+
+- **Every call knocks.** A caller's number can't be proven, so the door holds no keys and pairs no one: the knock shows "…4567" (or "withheld") and the transcript, and nothing starts a run until the owner hands it on with Do it. A voicemail with no words heard still knocks, so a person calls back.
+- **Once per call:** a call told twice is `seen`.
+- **No answer goes back by phone:** a reply on this door isn't sent (`this door can't answer`). Answering by email to an address the caller gave comes with the desk taf.
+- **It isn't offered among the doors a person adds.** A phone door is made only by claiming a number, on a Card, which comes next. It's served only where the mail provider is a named one (`email_api_base`, chutchut), since Resend reads no calls.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in
