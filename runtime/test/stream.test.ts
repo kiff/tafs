@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
+import { COACH_SKILLS } from "../src/coach-skills.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -107,7 +108,9 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const lines = logged.filter((l) => l.includes('"event":"stream"'));
     expect(lines).toHaveLength(1);
     const line = JSON.parse(lines[0]!) as Record<string, unknown>;
-    expect(Object.keys(line)).toEqual(["event", "cold", "person_ms", "taf_ms", "answer_ms", "lines_ms", "chat_ms", "skills_ms", "first_event_ms", "first_words_ms", "end_ms", "whole"]);
+    expect(Object.keys(line)).toEqual(["event", "cold", "person_ms", "taf_ms", "answer_ms", "lines_ms", "chat_ms", "skills_ms", "first_event_ms", "first_words_ms", "end_ms", "whole", "skills"]);
+    // A taf's own run starts with no Coach skill.
+    expect(line.skills).toEqual([]);
     expect(typeof line.first_words_ms).toBe("number");
     expect(line.whole).toBe(true);
     for (const word of ["Refund", "order", "42", "ana", RAE]) expect(lines[0]).not.toContain(word);
@@ -1405,9 +1408,23 @@ describe("Coach's runs announce their pauses", () => {
     const w = world();
     const COACH = "taf-c0ac4000000000000000";
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
-    void w.agents.api.putAgent("t_acme", COACH, {} as never);
-    const coach = await stream(w, `/v1/tafs/${COACH}/messages/stream`, { token: "ana", body: { text: "Set up refunds" }, publicURL: "https://cloud.test" });
+    void w.agents.api.putAgent("t_acme", COACH, { skills: COACH_SKILLS.map((k) => ({ name: k.name, version: k.version })) } as never);
+    // Try 5 (15 Dec): which skill wrote Coach's first card couldn't be read from the run, since nothing logged the skills
+    // it started with. The stream's line names them, as name@version, and nothing of the chat.
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => { logged.push(String(line)); });
+    let coach: Awaited<ReturnType<typeof stream>>;
+    try {
+      coach = await stream(w, `/v1/tafs/${COACH}/messages/stream`, { token: "ana", body: { text: "Set up refunds" }, publicURL: "https://cloud.test" });
+    } finally {
+      spy.mockRestore();
+    }
     expect(coach.error).toBe("");
+    const started = (w.agents.calls.find((c) => c.startsWith(`streamRun ${COACH}`)) ?? "").match(/skills=(\S+)/)?.[1]?.split(",") ?? [];
+    expect(started.length).toBeGreaterThan(0);
+    const line = JSON.parse(logged.find((l) => l.includes('"event":"stream"'))!) as { skills: string[] };
+    expect(line.skills).toEqual(started);
+    expect(line.skills.every((s) => /^[a-z-]+@\d+$/.test(s))).toBe(true);
     const coachRun = w.agents.runs.find((r) => r.agent === COACH)!;
     expect(w.agents.notified.get(coachRun.id)?.url).toBe("https://cloud.test/v1/runs/ended");
     const taf = await stream(w, `/v1/tafs/${RAE}/messages/stream`, { token: "ana", body: { text: "Refund order 42" }, publicURL: "https://cloud.test" });

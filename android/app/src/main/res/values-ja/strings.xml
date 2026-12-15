@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
     <string name="approval_ask_again">もう一度依頼</string>
     <string name="approval_ask_approved_on">%1$s で承認されました。</string>
+    <string name="approval_ask_approved_on_unnamed">スマートフォンで承認されました。</string>
     <string name="approval_ask_cant_approve_here">このリクエストはここでは承認できません。却下はできます。</string>
     <string name="approval_ask_declined_on">%1$s で拒否されました。何も送信されていません。</string>
+    <string name="approval_ask_declined_on_unnamed">スマートフォンで拒否されました。何も送信されていません。</string>
     <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
+    <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も送信されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
+    <string name="approval_ask_paused_unnamed">このコンピュータは現在スマートフォンに依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PINが違います。もう一度お試しください。</string>
     <string name="approval_sent_to_device">%1$s に送信しました。そちらで承認してください。</string>
+    <string name="approval_sent_to_device_unnamed">スマートフォンに送信しました。そちらで承認してください。</string>
     <string name="approval_set_a_screen_lock">承認するには、このスマートフォンに画面ロックを設定してください</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face IDとパスコード（Touch ID搭載デバイスではTouch IDとパスコード）</string>
     <string name="approval_settings_path_face_id">設定 → Face IDとパスコード</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">登録済み</string>
     <string name="door_paired_senders_today_more_dropped">今日のあなたと登録済みの送信者からの連絡：%2$s件中%1$s件。明日まで、それ以上は破棄されます。</string>
     <string name="door_paired_senders_today_text_only">今日のあなたと登録済みの送信者からの連絡：%2$s件中%1$s件。テキストのみ：添付ファイルは開かれず、返信でその旨を伝えます。</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">月%1$sクレジット</item>
+    </plurals>
+    <string name="door_phone_customer_duty">この番号に電話をかける人に、通話をどう使うかを伝えるのはあなたの責任です。KIFFのDPAは、KIFFとAWSが通話をどう扱うかを対象とします。</string>
+    <string name="door_phone_kind">電話</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">%1$s分込み</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">残り%1$s</item>
+    </plurals>
+    <string name="door_phone_release">解放</string>
+    <string name="door_phone_renews">%1$sに更新</string>
+    <string name="door_phone_type_local">市内番号</string>
+    <string name="door_phone_type_toll_free">フリーダイヤル</string>
+    <string name="door_phone_where">%1$s、%2$s・このtafが応答</string>
+    <string name="door_phone_zero_credits">この回線の月額分のクレジットが足りません。%1$sまでは留守番電話のみを受け付け、その後解放されます。解放された番号は取り戻せません。維持するにはクレジットを追加してください。</string>
     <string name="door_press_add_door">%1$sを押して窓口を追加</string>
     <string name="door_press_close">%1$sを押して%2$sを閉じる</string>
     <string name="door_press_open">%1$sを押して%2$sを開く</string>

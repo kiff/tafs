@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Goedkeuren vereist een toegangscode en %1$s. Stel een toegangscode in via %2$s en voeg daarna %3$s toe.</string>
     <string name="approval_ask_again">Opnieuw vragen</string>
     <string name="approval_ask_approved_on">Goedgekeurd op %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Goedgekeurd op je telefoon.</string>
     <string name="approval_ask_cant_approve_here">Dit verzoek kan hier niet worden goedgekeurd. Je kunt het afwijzen.</string>
     <string name="approval_ask_declined_on">Geweigerd op %1$s. Er is niets verstuurd.</string>
+    <string name="approval_ask_declined_on_unnamed">Geweigerd op je telefoon. Er is niets verstuurd.</string>
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets verstuurd.</string>
+    <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets verstuurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen.</string>
+    <string name="approval_ask_paused_unnamed">Deze computer kan je telefoon voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Verkeerde pincode. Probeer het opnieuw.</string>
     <string name="approval_sent_to_device">Verstuurd naar %1$s. Keur het daar goed.</string>
+    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Keur het daar goed.</string>
     <string name="approval_set_a_screen_lock">Stel een schermvergrendeling in op deze telefoon om goed te keuren</string>
     <string name="approval_settings_face_id_passcode_touch">Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)</string>
     <string name="approval_settings_path_face_id">Instellingen → Face ID en toegangscode</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Gekoppeld</string>
     <string name="door_paired_senders_today_more_dropped">%1$s van %2$s van jou en gekoppelde afzenders vandaag. Meer worden tot morgen genegeerd.</string>
     <string name="door_paired_senders_today_text_only">%1$s van %2$s van jou en gekoppelde afzenders vandaag. Alleen tekst: bijlagen worden niet geopend, en het antwoord zegt dat.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credit per maand</item>
+        <item quantity="other">%1$s credits per maand</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Jij moet de mensen die dit nummer bellen vertellen hoe je hun gesprekken gebruikt. De DPA van KIFF dekt wat KIFF en AWS ermee doen.</string>
+    <string name="door_phone_kind">Telefoon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuut inbegrepen</item>
+        <item quantity="other">%1$s minuten inbegrepen</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">nog %1$s</item>
+        <item quantity="other">nog %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Vrijgeven</string>
+    <string name="door_phone_renews">verlengt op %1$s</string>
+    <string name="door_phone_type_local">lokaal</string>
+    <string name="door_phone_type_toll_free">gratis</string>
+    <string name="door_phone_where">%1$s, %2$s · dit taf neemt op</string>
+    <string name="door_phone_zero_credits">Niet genoeg credits voor de maand van deze lijn: tot %1$s neemt ze alleen voicemail aan, daarna wordt ze vrijgegeven, en een vrijgegeven nummer kun je niet terugkrijgen. Voeg credits toe om haar te houden.</string>
     <string name="door_press_add_door">Druk op %1$s om een deur toe te voegen</string>
     <string name="door_press_close">Druk op %1$s om %2$s te sluiten</string>
     <string name="door_press_open">Druk op %1$s om %2$s te openen</string>

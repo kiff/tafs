@@ -74,11 +74,14 @@ enum AskAct: Equatable {
     case live(taf: String, version: Int)
     /// Installing a taf's trial (`POST /v1/tafs/{taf}/trial/install`, tafs cloud).
     case trialInstall(taf: String)
+    /// Approving a held call once (`POST /v1/me/card-exceptions/{id}/approve-once`, KIFF), asked with no body: the phone
+    /// reads the held call itself and signs its own answer (the design for approving from a computer, §1).
+    case approveOnce(exception: String)
 
     /// KIFF's own routes: sent to KIFF. The rest are tafs cloud's.
     var onKIFF: Bool {
         switch self {
-        case .confirmDraft, .newCard, .extraRoom: return true
+        case .confirmDraft, .newCard, .extraRoom, .approveOnce: return true
         case .switchTo, .goBack, .live, .trialInstall: return false
         }
     }
@@ -127,6 +130,10 @@ enum Asks {
             if seg.count == 4, seg[0] == "me", seg[1] == "agent-drafts", seg[3] == "confirm" { return .confirmDraft(draft: seg[2]) }
             if seg.count == 2, seg[0] == "me", seg[1] == "mandates" { return .newCard }
             if seg.count == 4, seg[0] == "me", seg[1] == "mandates", seg[3] == "extra-room" { return .extraRoom(card: seg[2]) }
+            // No body, ever: a body would be the computer's words signed as the person's.
+            if seg.count == 4, seg[0] == "me", seg[1] == "card-exceptions", seg[3] == "approve-once", ask.body.isEmpty {
+                return .approveOnce(exception: seg[2])
+            }
             return nil
         }
         if seg.count == 4, seg[0] == "tafs", seg[2] == "trial", seg[3] == "install" { return .trialInstall(taf: seg[1]) }

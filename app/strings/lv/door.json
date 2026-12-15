@@ -153,6 +153,29 @@
   "door.paired": "Savienots pārī",
   "door.paired_senders_today_more_dropped": "Šodien {limit} no {limit_2} no tevis un pārī savienotajiem sūtītājiem. Pārējie līdz rītdienai tiek atmesti.",
   "door.paired_senders_today_text_only": "Šodien {today} no {limit} no tevis un pārī savienotajiem sūtītājiem. Tikai teksts: pielikumi netiek atvērti, un atbildē tas ir pateikts.",
+  "door.phone.credits_month": {
+    "zero": "{count} kredītu mēnesī",
+    "one": "{count} kredīts mēnesī",
+    "other": "{count} kredīti mēnesī"
+  },
+  "door.phone.customer_duty": "Tev jāpasaka cilvēkiem, kas zvana uz šo numuru, kā tu izmanto viņu zvanus. KIFF DPA aptver to, ko ar tiem dara KIFF un AWS.",
+  "door.phone.kind": "Tālrunis",
+  "door.phone.minutes_included": {
+    "zero": "{count} minūšu iekļauts",
+    "one": "{count} minūte iekļauta",
+    "other": "{count} minūtes iekļautas"
+  },
+  "door.phone.minutes_left": {
+    "zero": "atlikušas {count}",
+    "one": "atlikusi {count}",
+    "other": "atlikušas {count}"
+  },
+  "door.phone.release": "Atbrīvot",
+  "door.phone.renews": "atjaunojas {date}",
+  "door.phone.type.local": "vietējais",
+  "door.phone.type.toll_free": "bezmaksas",
+  "door.phone.where": "{country}, {type} · atbild šis taf",
+  "door.phone.zero_credits": "Šīs līnijas mēnesim nepietiek kredītu: līdz {date} tā pieņem tikai balss pastu, pēc tam tiek atbrīvota, un atbrīvotu numuru nevar atgūt. Pievieno kredītus, lai to paturētu.",
   "door.press_add_door": "Nospied {taf}, lai pievienotu durvis",
   "door.press_close": "Nospied {taf}, lai aizvērtu durvis: {door}",
   "door.press_open": "Nospied {taf}, lai atvērtu durvis: {door}",

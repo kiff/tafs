@@ -1398,6 +1398,9 @@ final class TafsCloud {
         /// How the latest run ended when it finished with no answer while a call wasn't sent or its outcome isn't known
         /// (`ended: {run, words}`, docs/chat.md): tafs cloud's words, the chat's last line. Nil from a tafs cloud of before it.
         var ended: RunEnded? = nil
+        /// The chat's one line for the running list (`handling_count`, docs/chat.md › The full page): tafs cloud's count and
+        /// its line written whole. Nil from a tafs cloud of before it, which still sends the block (`handling`).
+        var handlingCount: HandlingCount? = nil
     }
 
     /// A run that finished with no answer of its own while a call wasn't sent or its outcome isn't known, in tafs cloud's
@@ -1611,6 +1614,16 @@ final class TafsCloud {
             var handling: LenientHandling? = nil
             var more: Handling.Count? = nil
             var ended: RunEnded.Lenient? = nil
+            var handling_count: LenientCount? = nil
+        }
+        /// `handling_count`, read as `HandlingCount.read` reads it: one of another shape is none.
+        struct LenientCount: Decodable {
+            let count: HandlingCount?
+            init(from decoder: Decoder) throws {
+                let value = try? JSONValue(from: decoder)
+                let data = value.flatMap { try? JSONEncoder().encode(["handling_count": $0]) }
+                count = data.flatMap(HandlingCount.read)
+            }
         }
         struct LenientHandling: Decodable {
             let served: Handling.Served?
@@ -1632,7 +1645,7 @@ final class TafsCloud {
                       failed: r.failed?.failed,
                       results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available,
                       handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) },
-                      ended: r.ended?.ended)
+                      ended: r.ended?.ended, handlingCount: r.handling_count?.count)
     }
 
     /// What tafs cloud did with a message written to the run at work.

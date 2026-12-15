@@ -21,6 +21,9 @@ struct ComputerAskCard: View {
                 switch frame {
                 case .draft(let draft):
                     lines(draft.lines)
+                case .held(let call):
+                    Text(call.proposed.summary).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(call.reason).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 case .version(let note, let draft):
                     if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
@@ -76,6 +79,7 @@ struct ComputerAskCard: View {
             switch act {
             case .confirmDraft, .newCard: return Words.Version.newCard
             case .extraRoom: return Words.NeedsYou.extraRoom
+            case .approveOnce: return Words.NeedsYou.approveOnce
             case .switchTo(let taf, let n), .live(let taf, let n):
                 return model.askTafName(taf).map { Words.Version.Prompt.use(n: "\(n)", taf: $0) }
             case .goBack(let taf, let n):

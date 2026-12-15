@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Phê duyệt cần mật mã và %1$s. Hãy đặt mật mã trong %2$s, rồi thêm %3$s.</string>
     <string name="approval_ask_again">Yêu cầu lại</string>
     <string name="approval_ask_approved_on">Đã phê duyệt trên %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Đã phê duyệt trên điện thoại của bạn.</string>
     <string name="approval_ask_cant_approve_here">Không thể phê duyệt yêu cầu này tại đây. Bạn có thể từ chối.</string>
     <string name="approval_ask_declined_on">Đã từ chối trên %1$s. Chưa gửi gì cả.</string>
+    <string name="approval_ask_declined_on_unnamed">Đã từ chối trên điện thoại của bạn. Chưa gửi gì cả.</string>
     <string name="approval_ask_no_answer">Không có phản hồi từ %1$s. Chưa gửi gì cả.</string>
+    <string name="approval_ask_no_answer_unnamed">Không có phản hồi từ điện thoại của bạn. Chưa gửi gì cả.</string>
     <string name="approval_ask_paused">Máy tính này tạm thời không thể gửi yêu cầu đến %1$s. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
+    <string name="approval_ask_paused_unnamed">Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn. Trên điện thoại, hãy mở Thiết bị và cho phép máy tính này yêu cầu lại.</string>
     <string name="approval_ask_wait_left">Hãy xác nhận bằng khuôn mặt hoặc vân tay. Còn %1$s.</string>
     <string name="approval_asked_from_device">Yêu cầu này đến từ %1$s.</string>
     <string name="approval_biometry_face">mở khóa bằng khuôn mặt</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN sai. Hãy thử lại.</string>
     <string name="approval_sent_to_device">Đã gửi đến %1$s. Hãy phê duyệt ở đó.</string>
+    <string name="approval_sent_to_device_unnamed">Đã gửi đến điện thoại của bạn. Hãy phê duyệt ở đó.</string>
     <string name="approval_set_a_screen_lock">Hãy đặt khóa màn hình trên điện thoại này để phê duyệt</string>
     <string name="approval_settings_face_id_passcode_touch">Cài đặt → Face ID &amp; Mật mã (Touch ID &amp; Mật mã trên thiết bị có Touch ID)</string>
     <string name="approval_settings_path_face_id">Cài đặt → Face ID &amp; Mật mã</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">Đã ghép đôi</string>
     <string name="door_paired_senders_today_more_dropped">%1$s / %2$s từ bạn và những người gửi đã ghép đôi hôm nay. Phần còn lại bị bỏ cho đến ngày mai.</string>
     <string name="door_paired_senders_today_text_only">%1$s / %2$s từ bạn và những người gửi đã ghép đôi hôm nay. Chỉ văn bản: tệp đính kèm không được mở, và phản hồi sẽ nói như vậy.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s tín dụng mỗi tháng</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bạn có trách nhiệm cho những người gọi đến số này biết bạn dùng cuộc gọi của họ như thế nào. DPA của KIFF bao gồm những gì KIFF và AWS làm với chúng.</string>
+    <string name="door_phone_kind">Điện thoại</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">gồm %1$s phút</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">còn %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Giải phóng</string>
+    <string name="door_phone_renews">gia hạn ngày %1$s</string>
+    <string name="door_phone_type_local">nội hạt</string>
+    <string name="door_phone_type_toll_free">miễn phí</string>
+    <string name="door_phone_where">%1$s, %2$s · taf này trả lời</string>
+    <string name="door_phone_zero_credits">Không đủ tín dụng cho tháng của đường dây này: đến %1$s nó chỉ nhận thư thoại, sau đó được giải phóng, và số đã giải phóng không thể lấy lại. Hãy thêm tín dụng để giữ nó.</string>
     <string name="door_press_add_door">Nhấn %1$s để thêm một cửa</string>
     <string name="door_press_close">Nhấn %1$s để đóng %2$s</string>
     <string name="door_press_open">Nhấn %1$s để mở %2$s</string>
