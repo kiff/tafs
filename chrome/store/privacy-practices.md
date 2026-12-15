@@ -1,7 +1,9 @@
 # Chrome Web Store: privacy practices
 
-What to enter on the dashboard's **Privacy practices** tab for the tafs extension. Draft; nothing is submitted until
-the owner registers the developer account. Each answer is matched to `docs/chrome.md` and to kiff.dev's tafs Privacy
+What the dashboard's **Privacy practices** tab holds for the tafs extension, which is public on the Chrome Web Store.
+On 15 Dec 2026, at 0.2.45, the public store page showed the same data categories as "Data usage" below,
+and the three certifications. The page shows only the categories, so the wording of each answer is the
+record here. Each answer is matched to `docs/chrome.md` and to kiff.dev's tafs Privacy
 page (the "Your browser (Chrome)" item): if a code change or that page changes, this changes with it.
 
 **Privacy policy URL:** `https://kiff.dev/tafs/privacy`
