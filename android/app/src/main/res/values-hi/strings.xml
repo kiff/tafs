@@ -1875,6 +1875,10 @@
     <string name="may_do_hands_to_you">आपको सौंपता है</string>
     <string name="may_do_heading">यह taf क्या कर सकता है</string>
     <string name="may_do_kind_access">पहुँच देता है</string>
+    <string name="may_do_kind_access_asks">जो भी कॉल किसी को पहुँच दे सकता है, उसके लिए यह हर बार आपसे पूछता है।</string>
+    <string name="may_do_kind_access_closed">जो कॉल किसी को पहुँच दे सकते हैं, वे बंद हैं: Card उन्हें नहीं खोलता।</string>
+    <string name="may_do_kind_access_else">बाकी कॉल: %1$s।</string>
+    <string name="may_do_kind_access_every">इस टूल का हर कॉल किसी को पहुँच दे सकता है।</string>
     <string name="may_do_kind_asks_always">हमेशा आपसे पूछता है</string>
     <string name="may_do_kind_asks_each">हर बार आपसे पूछता है</string>
     <string name="may_do_kind_change">बदलता है</string>
@@ -1892,9 +1896,12 @@
     <string name="may_do_kind_known">ज्ञात</string>
     <string name="may_do_kind_known_why">KIFF ने %1$s के लिए जाँचा है। आप इसे और सख्त कर सकते हैं।</string>
     <string name="may_do_kind_open_on_card">Card पर खोलें</string>
+    <string name="may_do_kind_opened_guard_limit">खुला, केवल KIFF की दैनिक सुरक्षा सीमा</string>
     <string name="may_do_kind_opened_limits">खुला, Card की सीमाओं के भीतर</string>
+    <string name="may_do_kind_opened_no_limit">खुला, Card पर कोई सीमा नहीं</string>
     <string name="may_do_kind_read">पढ़ता है</string>
     <string name="may_do_kind_read_rule">हमेशा अनुमति</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); अन्यथा बंद</string>
     <string name="may_do_kind_say_reads">सिर्फ़ पढ़ता है</string>
     <string name="may_do_kind_tool_says">%1$s इसका वर्णन कैसे करता है</string>
     <string name="may_do_kind_unknown">अज्ञात</string>
@@ -1903,6 +1910,9 @@
         <item quantity="other">%1$s टूल जिन्हें KIFF नहीं जानता</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है। %1$s इसे सिर्फ़ पढ़ने वाला बताता है: अगर यह सिर्फ़ पढ़ता है, तो आप यह बता सकते हैं।</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF नहीं जानता कि यह टूल क्या करता है, और Card इसे नहीं खोलता, इसलिए taf इसका उपयोग नहीं कर सकता।</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF नहीं जानता कि यह टूल क्या करता है।</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF जानता है कि यह टूल क्या करता है, लेकिन अभी नहीं जानता कि कोई कॉल किसी को पहुँच दे सकता है या नहीं, इसलिए यह नहीं बता सकता कि यह आपसे पूछेगा या नहीं।</string>
     <string name="may_do_kind_unknown_why_phone">KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है। %1$s इसे सिर्फ़ पढ़ने वाला बताता है: अगर यह सिर्फ़ पढ़ता है, तो अपने फ़ोन या iPad पर मंज़ूर करते समय आप यह बता सकते हैं।</string>
     <string name="may_do_kind_unknown_why_write">KIFF नहीं जानता कि यह टूल क्या करता है, इसलिए यह हर बार आपसे पूछता है।</string>
     <string name="may_do_kind_you_changed">आपने बदला</string>
