@@ -1196,3 +1196,30 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+
+## State lines
+
+One line in the taf's chat for each case and each scheduled run paused on the person, written by tafs cloud from the
+item's state and never by a model, so it uses no credits. It's one block of the chat: served only while
+`TAFS_CHAT_STATE_LINES` is on (off by default), and it reads the cases and the runs, never the running list's output.
+With `TAFS_CHAT_STATE_LINES_TENANTS` set (tenant ids, `;` between them), only those accounts get it; on with no list,
+every account; off, none, whatever the list says.
+
+- **`chat_lines`** on `GET /v1/tafs/{id}/conversation`: `[{id, kind, item, item_kind, words, at}]`, in thread order.
+  - `kind` is `needs_you` (the item waits on the person), `update` (it's working, or waiting on the other side) or
+    `done` (it was handled or closed, or the run ended).
+  - `item` is the case's or the run's id (`item_kind`: `case` or `run`); the apps open the item by its id for the rest.
+  - `words` is tafs cloud's own words for the item's state, in the person's language ("Needs you", "Working on it",
+    "Waiting for them", "Handled", "Closed"). It never holds a writer's name, subject or words, or a taf's reason.
+  - A line carries no action. Send comes only from the case's own served actions, never from a line or its words.
+- **One line per item, updated in place:** a new state for the same item replaces its line (the same `id`, a new `at`),
+  so a case that goes working, then needs you, then handled is one row that changes, never three.
+- **Never a turn in the taf's session:** a line is a served field of the read, kept beside the session. Reading the
+  chat starts no run and says nothing to the taf, so a stranger's words never reach its model through a line.
+- **Done only when a read shows it:** a line turns `done` when the read lists its case as handled or closed, or its run
+  as ended. An item the read doesn't list (a run past the latest 20, or a read that failed) keeps its line as it was,
+  so no line says done for something still open. An item already closed the first time it's read gets no line.
+- **Kept:** at most 50 lines a taf, a done line for 7 days, all of it under the account's prefix, so deleting the
+  account erases it. The lines are written back in one conditional write; two reads at once never write twice.
+- **Who sees them:** someone who manages the taf. Anyone else reads none, and nothing is kept for them. A store that
+  fails gives none, never a failed chat.

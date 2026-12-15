@@ -1,0 +1,1 @@
+- **A taf's chat can carry one line per case and paused run** (tafs cloud): what needs the person, what's moving and what closed, each in tafs cloud's own words and never a writer's, written from the item's state with no model turn and updated in place. It's behind its own switch, off by default, and no app draws it yet ([docs/chat.md](../docs/chat.md#state-lines)).
