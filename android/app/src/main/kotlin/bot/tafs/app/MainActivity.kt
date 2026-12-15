@@ -452,7 +452,16 @@ fun RootView(model: AppModel) {
         },
         bot.tafs.app.views.LocalYourStepActions provides remember(model) { bot.tafs.app.views.YourStepActions(answer = model::answerYourStep) },
         bot.tafs.app.views.LocalDataExportWhy provides model.dataExportWhy.collectAsState().value,
-        bot.tafs.app.views.LocalHandling provides bot.tafs.app.views.HandlingDraw(model.handling.collectAsState().value, model::openCase),
+        bot.tafs.app.views.LocalHandling provides bot.tafs.app.views.HandlingDraw(
+          counts = model.handlingCounts.collectAsState().value,
+          pages = model.handlingPages.collectAsState().value,
+          cloudId = { id -> state.taf(id)?.cloudId },
+          open = model::openHandlingPage,
+          more = model::moreHandling,
+          close = model::closeHandlingPage,
+          openCase = model::openCase,
+          openRun = model::openRequest,
+        ),
         bot.tafs.app.views.LocalRunEnded provides model.runEnded.collectAsState().value,
         bot.tafs.app.views.LocalKindPicking provides bot.tafs.app.model.KindPicking(model.kindPicks.collectAsState().value, model.kindPreviews.collectAsState().value, model::pickKind, model.reaskCards.collectAsState().value, model::loadReask),
         bot.tafs.app.views.LocalAllowHold provides (if (state.mode == Mode.kiff && state.canManageCards) model::openAllow else null),
@@ -1159,8 +1168,14 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               readyWorking = if (state.turningOnAlerts) "alerts" else null,
             )
           }
+          // A running-list row opens on the taf's Activity: the case there, or the run's own steps over it.
+          val handling = bot.tafs.app.views.LocalHandling.current
+          val handlingHere = handling.copy(
+            openCase = { t, c -> openOnActivity = t; handling.openCase(t, c) },
+            openRun = { t, r -> openOnActivity = t; handling.openRun(t, r) },
+          )
           val detail: @Composable (String) -> Unit = { id ->
-            detailState.SaveableStateProvider(id) { TafDetailView(
+            detailState.SaveableStateProvider(id) { androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.views.LocalHandling provides handlingHere) { TafDetailView(
               id, state, actions, onBack = { openTaf = null },
               onHalt = { haltTaf = it; haltOpen = true },
               // A taf's Usage row opens its own credits this period: its runs, over its page.
@@ -1174,7 +1189,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               openChat = openOnChat == id,
               onChatOpened = { if (openOnChat == id) openOnChat = null },
               onRemoving = { if (openTaf == null) removingBeside = it },
-            ) }
+            ) } }
           }
           val calendar: @Composable (Boolean) -> Unit = { phone ->
             CalendarView(

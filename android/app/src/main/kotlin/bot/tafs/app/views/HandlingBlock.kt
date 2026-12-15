@@ -1,82 +1,183 @@
 package bot.tafs.app.views
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import bot.tafs.app.app.AppModel
+import bot.tafs.app.design.Caret
+import bot.tafs.app.design.Directions
 import bot.tafs.app.design.Text
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Handling
+import bot.tafs.app.model.HandlingPage
 import bot.tafs.app.model.Words
 import kotlinx.coroutines.launch
 
-/** Each taf's running list as its latest thread read served it, and how a case's row opens its case. */
-class HandlingDraw(
-  val lists: Map<String, Handling> = emptyMap(),
+/**
+ * The running list as the chat draws it (work#1114, the owner's yes without search): each taf's one line as its latest thread read
+ * served it, the full page while it's open, and what a row opens. Every word is tafs cloud's; the app works out no group or date.
+ */
+data class HandlingDraw(
+  val counts: Map<String, HandlingPage.Count> = emptyMap(),
+  val pages: Map<String, AppModel.HandlingPages> = emptyMap(),
+  /** The taf's cloud id, which a row's target must name, by the app's taf id. */
+  val cloudId: (tafId: String) -> String? = { null },
+  val open: suspend (tafId: String) -> Unit = {},
+  val more: suspend (tafId: String) -> Unit = {},
+  val close: (tafId: String) -> Unit = {},
+  /** A case's row: the taf's Activity with that case open (the page has closed by then). */
   val openCase: suspend (tafId: String, caseId: String) -> Unit = { _, _ -> },
+  /** A run's row: the taf's Activity at that run. */
+  val openRun: suspend (tafId: String, run: String) -> Unit = { _, _ -> },
 )
 
 val LocalHandling = compositionLocalOf { HandlingDraw() }
 
 /**
- * The taf's running list above its chat (docs/chat.md, "What I'm handling"), drawn only when tafs cloud serves it: a heading, each
- * row's state in tafs cloud's own words, what names it in the account's words ("From email", "A scheduled run"), when it last
- * moved, and how many more. A case's row opens the case; a run's row opens nothing here. Capped in height and scrolled on its own,
- * so the thread stays in view. As the Mac's `HandlingBlock`.
+ * The taf's running list in its chat: one line in tafs cloud's words ("Handling 11 · 2 need you"), drawn only while something is
+ * open, at least 48 dp tall; a tap opens the full page. Never in Coach's chat (the caller's rule).
  */
 @Composable
 fun HandlingBlock(tafId: String, modifier: Modifier = Modifier) {
   val draw = LocalHandling.current
-  val list = draw.lists[tafId]?.takeIf { !it.isEmpty } ?: return
+  val count = draw.counts[tafId] ?: return
+  val line = count.line ?: return
   val scope = rememberCoroutineScope()
-  Column(
-    modifier.widthIn(max = bot.tafs.app.design.PageWidth.Reading).fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-      .clip(RoundedCornerShape(12.dp)).background(Theme.ink.copy(alpha = 0.04f)).padding(12.dp)
-      .heightIn(max = 220.dp).verticalScroll(rememberScrollState()).testTag("handling"),
-    verticalArrangement = Arrangement.spacedBy(6.dp),
+  val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+  var open by rememberSaveable(tafId) { mutableStateOf(false) }
+  Row(
+    modifier.widthIn(max = bot.tafs.app.design.PageWidth.Reading).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+      .clip(RoundedCornerShape(12.dp)).background(Theme.ink.copy(alpha = 0.04f)).heightIn(min = 48.dp)
+      .tapping { open = true; scope.launch { draw.open(tafId) } }.padding(horizontal = 12.dp).testTag(HANDLING_LINE),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(Words.Chat.Handling.title, style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.semantics { heading() })
-    list.rows.forEach { row ->
-      val open = if (row.kind == Handling.Kind.case) Modifier.tapping { scope.launch { draw.openCase(tafId, row.item) } } else Modifier
-      Row(
-        Modifier.fillMaxWidth().then(open).testTag("handling.row." + row.item),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        val tone = if (row.state == Handling.State.waitingOnYou) Theme.amberText else Theme.dim
-        Text(
-          row.line, style = scaled(11, FontWeight.SemiBold, tone),
-          modifier = Modifier.clip(RoundedCornerShape(50)).background(tone.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 2.dp),
-        )
-        Handling.name(row)?.let {
-          Text(it, style = scaled(13, color = Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        } ?: androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-        row.since?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() }?.let {
-          Text(bot.tafs.app.model.endsWords(it), style = scaled(11, color = Theme.dim))
+    Text(line, style = scaled(14, FontWeight.SemiBold, if (count.needYou > 0) Theme.amberText else Theme.ink), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Caret(Directions.forward(rtl), style = scaled(15, color = Theme.dim))
+  }
+  if (open) HandlingPageSheet(tafId) { open = false; draw.close(tafId) }
+}
+
+/**
+ * The full page, covering the screen as Coach's sheet does (work#1114 frame A2): Back (the app's own arrow, pointing left in every
+ * language) and the title, tafs cloud's groups in their order with their titles, each row its state's words, what names it and
+ * a chevron, and the next page read as the end nears. The system back closes it, and the chat under it doesn't move.
+ */
+@Composable
+internal fun HandlingPageSheet(tafId: String, onClose: () -> Unit) {
+  val draw = LocalHandling.current
+  val state = draw.pages[tafId]
+  val page = state?.page
+  val scope = rememberCoroutineScope()
+  val list = rememberLazyListState()
+  Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    BackHandler(onBack = onClose)
+    Column(Modifier.fillMaxSize().background(Theme.background).statusBarsPadding().navigationBarsPadding().testTag(HANDLING_PAGE)) {
+      Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+          Modifier.heightIn(min = 48.dp).tapping(onClick = onClose).padding(14.dp).semantics { contentDescription = Words.Common.back }.testTag(HANDLING_BACK),
+        ) { androidx.compose.material3.Icon(painterResource(bot.tafs.app.R.drawable.ic_back), contentDescription = null, tint = Theme.ink, modifier = Modifier.size(20.dp)) }
+        Text(Words.Chat.Handling.title, style = scaled(17, FontWeight.SemiBold, Theme.ink), modifier = Modifier.semantics { heading() })
+      }
+      LazyColumn(Modifier.fillMaxSize(), state = list) {
+        page?.groups.orEmpty().forEach { group ->
+          item(key = "g|" + group.group) {
+            Text(
+              group.title, style = scaled(13, FontWeight.SemiBold, Theme.dim),
+              modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
+            )
+          }
+          items(group.items, key = { "i|" + it.row.item }) { item -> HandlingRow(tafId, item, draw, scope, onClose) }
         }
+        if (state?.loading == true) item(key = "loading") {
+          Text(Words.Common.loading, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(16.dp))
+        }
+        state?.error?.let { why -> item(key = "error") { Text(why, style = scaled(13, color = Theme.no), modifier = Modifier.padding(16.dp)) } }
       }
     }
-    if (list.more > 0) Text(Words.Chat.Handling.more(list.more), style = scaled(12, color = Theme.dim), modifier = Modifier.testTag("handling.more"))
+    // The next page as the last rows come into view: one read at a time (the model refuses another while one is under way).
+    val nearEnd by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index?.let { it >= list.layoutInfo.totalItemsCount - 3 } == true } }
+    LaunchedEffect(nearEnd, page?.next) { if (nearEnd && page?.next != null) draw.more(tafId) }
   }
 }
+
+@Composable
+private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDraw, scope: kotlinx.coroutines.CoroutineScope, onClose: () -> Unit) {
+  val row = item.row
+  val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+  // A row opens only what names this taf: anything else, or a target this build doesn't know, opens nothing and has no chevron.
+  val target = item.open?.takeIf { o -> draw.cloudId(tafId)?.let { id -> handlingTaf(o) == id } == true }
+  // The page closes first: what a row opens is drawn on the taf's Activity, under it.
+  val tap = target?.let { o -> Modifier.tapping { onClose(); scope.launch { when (o) {
+    is HandlingPage.Open.Case -> draw.openCase(tafId, o.case)
+    is HandlingPage.Open.Activity -> draw.openRun(tafId, o.run)
+  } } } } ?: Modifier
+  Row(
+    Modifier.fillMaxWidth().heightIn(min = 48.dp).then(tap).padding(horizontal = 16.dp, vertical = 6.dp).testTag(HANDLING_ROW + row.item),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    val tone = if (row.state == Handling.State.waitingOnYou) Theme.amberText else Theme.dim
+    Text(
+      row.line, style = scaled(11, FontWeight.SemiBold, tone),
+      modifier = Modifier.clip(RoundedCornerShape(50)).background(tone.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 2.dp),
+    )
+    Handling.name(row)?.let { Text(it, style = scaled(14, color = Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)) }
+      ?: Spacer(Modifier.weight(1f))
+    if (target != null) Caret(Directions.forward(rtl), style = scaled(15, color = Theme.dim))
+  }
+}
+
+/** The taf a row's target names. */
+internal fun handlingTaf(o: HandlingPage.Open): String = when (o) {
+  is HandlingPage.Open.Case -> o.taf
+  is HandlingPage.Open.Activity -> o.taf
+}
+
+/** The chat's running-list line, its full page, its back and each row (with the item's id after it), for tests. */
+internal const val HANDLING_LINE = "handling-line"
+internal const val HANDLING_PAGE = "handling-page"
+internal const val HANDLING_BACK = "handling-back"
+internal const val HANDLING_ROW = "handling-row-"
