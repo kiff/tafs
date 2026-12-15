@@ -58,6 +58,10 @@ message carries.
   second sentence, no word on what the taf will do, and no promise to report back, since the taf's result comes back
   to Coach and its own line answers then (`ask-a-taf@4`; agents Eval 49497330812's Route ran to 172 characters with "I'll
   tell you when it's done").
+- **Handed over as spoken, details missing or not.** A request that leaves something out (who, which day, which app) is
+  still its taf's job: it goes over in the owner's words, and the taf asks for what it needs. Coach never asks the watch
+  for a detail (`ask-a-taf@5`; agents Eval 49535481388's Route answered "Set up an interview with the candidate from
+  this morning for Friday" with three questions, about 230 characters, and handed it to no taf).
 - **Handed over only as the request's own.** A watch conversation's `taf_task` finds its request from the chat kiff/agents
   names (`agent_session`). KIFF keeps a tool's schema from when it was connected, so a Coach connection made before
   `taf_task` asked for its chat never names one: then, while one of the person's requests is choosing its taf (Coach's
