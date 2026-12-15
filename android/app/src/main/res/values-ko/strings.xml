@@ -1251,6 +1251,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s을(를) 쓰는 다른 tafs는 접근 권한을 유지합니다. 같은 계정을 쓰는 다른 taf가 없으면 %2$s에서 로그인이 취소되고, 있으면 마지막 taf를 제거할 때 취소됩니다."</string>
     <string name="connect_picked_change">접근할 파일 선택</string>
     <string name="connect_picked_changing">파일 선택 중…</string>
+    <string name="connect_picked_in_browser">브라우저에서 파일을 선택한 다음 완료를 클릭하세요.</string>
     <string name="connect_picked_not_opened">파일 선택 페이지가 열리지 않았습니다. 변경된 내용이 없습니다.</string>
     <string name="connect_picked_nothing_picked">선택한 파일이 없습니다. 변경된 내용이 없습니다.</string>
     <string name="connect_picked_reaches">접근 가능한 파일: %1$s</string>

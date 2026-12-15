@@ -1345,6 +1345,7 @@
     <string name="connect_other_connections_stay_connected_no">" taf אחרים שמשתמשים ב-%1$s שומרים על הגישה שלהם. אם אף taf אחר לא משתמש שם באותו חשבון, הכניסה מבוטלת אצל %2$s; אחרת, כשהאחרון יוסר."</string>
     <string name="connect_picked_change">בחירת הקבצים שאליהם הוא ניגש</string>
     <string name="connect_picked_changing">בוחרים קבצים…</string>
+    <string name="connect_picked_in_browser">יש לבחור את הקבצים בדפדפן ואז ללחוץ על בוצע.</string>
     <string name="connect_picked_not_opened">הדף לבחירת קבצים לא נפתח. שום דבר לא השתנה.</string>
     <string name="connect_picked_nothing_picked">לא נבחרו קבצים. שום דבר לא השתנה.</string>
     <string name="connect_picked_reaches">ניגש רק אל: %1$s</string>

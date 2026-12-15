@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" Andere tafs die %1$s gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding bij %2$s ingetrokken; anders pas als de laatste wordt verwijderd."</string>
     <string name="connect_picked_change">Kies welke bestanden het bereikt</string>
     <string name="connect_picked_changing">Bestanden kiezen…</string>
+    <string name="connect_picked_in_browser">Kies de bestanden in je browser en klik dan op Klaar.</string>
     <string name="connect_picked_not_opened">De pagina om bestanden te kiezen ging niet open. Er is niets veranderd.</string>
     <string name="connect_picked_nothing_picked">Er zijn geen bestanden gekozen. Er is niets veranderd.</string>
     <string name="connect_picked_reaches">Bereikt alleen: %1$s</string>

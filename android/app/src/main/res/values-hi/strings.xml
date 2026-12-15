@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s का उपयोग करने वाले बाकी taf अपनी पहुँच रखते हैं। यदि कोई और taf वहाँ वही खाता उपयोग नहीं करता, तो साइन-इन %2$s पर रद्द हो जाता है; नहीं तो आखिरी के हटने पर।"</string>
     <string name="connect_picked_change">चुनें कि यह किन फ़ाइलों तक पहुँचे</string>
     <string name="connect_picked_changing">फ़ाइलें चुनी जा रही हैं…</string>
+    <string name="connect_picked_in_browser">अपने ब्राउज़र में फ़ाइलें चुनें, फिर हो गया पर क्लिक करें।</string>
     <string name="connect_picked_not_opened">फ़ाइलें चुनने का पेज नहीं खुला। कुछ नहीं बदला।</string>
     <string name="connect_picked_nothing_picked">कोई फ़ाइल नहीं चुनी गई। कुछ नहीं बदला।</string>
     <string name="connect_picked_reaches">केवल इन तक पहुँचता है: %1$s</string>

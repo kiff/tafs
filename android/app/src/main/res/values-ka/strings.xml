@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" სხვა taf-ები, რომლებიც %1$s-ს იყენებენ, წვდომას ინარჩუნებენ. თუ სხვა taf იმავე ანგარიშს იქ არ იყენებს, შესვლა უქმდება %2$s-თან; სხვაგვარად, როცა ბოლო ამოიღება."</string>
     <string name="connect_picked_change">აირჩიეთ ფაილები, რომლებზეც წვდომა აქვს</string>
     <string name="connect_picked_changing">ფაილების არჩევა…</string>
+    <string name="connect_picked_in_browser">აირჩიეთ ფაილები თქვენს ბრაუზერში, შემდეგ დააწკაპუნეთ „მზადაა“.</string>
     <string name="connect_picked_not_opened">ფაილების არჩევის გვერდი არ გაიხსნა. არაფერი შეცვლილა.</string>
     <string name="connect_picked_nothing_picked">ფაილი არ აირჩიეთ. არაფერი შეცვლილა.</string>
     <string name="connect_picked_reaches">წვდომა აქვს მხოლოდ: %1$s</string>

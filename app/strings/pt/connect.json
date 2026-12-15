@@ -140,6 +140,7 @@
   "connect.other_connections_stay_connected_no": " Os outros tafs que usam {vendor} mantêm o seu acesso. Se nenhum outro taf usar a mesma conta, o início de sessão é revogado em {vendor_2}; caso contrário, quando o último for removido.",
   "connect.picked.change": "Escolher a que ficheiros acede",
   "connect.picked.changing": "A escolher ficheiros…",
+  "connect.picked.in_browser": "Escolha os ficheiros no seu navegador e depois clique em Concluído.",
   "connect.picked.not_opened": "A página para escolher ficheiros não abriu. Nada mudou.",
   "connect.picked.nothing_picked": "Não foi escolhido nenhum ficheiro. Nada mudou.",
   "connect.picked.reaches": "Só acede a: {files}",

@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s-ийг ашигладаг бусад taf-ууд хандах эрхээ хадгална. Хэрэв тэнд ижил бүртгэлийг өөр taf ашиглахгүй бол нэвтрэлт %2$s дээр хүчингүй болно; үгүй бол сүүлчийнх нь хасагдахад."</string>
     <string name="connect_picked_change">Хандах файлуудаа сонгох</string>
     <string name="connect_picked_changing">Файл сонгож байна…</string>
+    <string name="connect_picked_in_browser">Хөтөч дээрээ файлуудаа сонгоод, дараа нь Болсон дээр дарна уу.</string>
     <string name="connect_picked_not_opened">Файл сонгох хуудас нээгдсэнгүй. Юу ч өөрчлөгдсөнгүй.</string>
     <string name="connect_picked_nothing_picked">Файл сонгоогүй. Юу ч өөрчлөгдсөнгүй.</string>
     <string name="connect_picked_reaches">Зөвхөн эдгээрт хандана: %1$s</string>

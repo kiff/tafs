@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" Os outros tafs que usam %1$s mantêm o seu acesso. Se nenhum outro taf usar a mesma conta, o início de sessão é revogado em %2$s; caso contrário, quando o último for removido."</string>
     <string name="connect_picked_change">Escolher a que ficheiros acede</string>
     <string name="connect_picked_changing">A escolher ficheiros…</string>
+    <string name="connect_picked_in_browser">Escolha os ficheiros no seu navegador e depois clique em Concluído.</string>
     <string name="connect_picked_not_opened">A página para escolher ficheiros não abriu. Nada mudou.</string>
     <string name="connect_picked_nothing_picked">Não foi escolhido nenhum ficheiro. Nada mudou.</string>
     <string name="connect_picked_reaches">Só acede a: %1$s</string>

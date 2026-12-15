@@ -147,6 +147,7 @@
   "connect.other_connections_stay_connected_no": " Ostatní tafy, které používají {vendor}, si přístup nechají. Pokud tam stejný účet nepoužívá žádný jiný taf, přihlášení se u {vendor_2} odvolá; jinak až po odstranění posledního.",
   "connect.picked.change": "Vybrat soubory, ke kterým má přístup",
   "connect.picked.changing": "Vybírání souborů…",
+  "connect.picked.in_browser": "Vyberte soubory v prohlížeči a pak klikněte na Hotovo.",
   "connect.picked.not_opened": "Stránka pro výběr souborů se neotevřela. Nic se nezměnilo.",
   "connect.picked.nothing_picked": "Nebyly vybrány žádné soubory. Nic se nezměnilo.",
   "connect.picked.reaches": "Má přístup jen k: {files}",

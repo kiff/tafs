@@ -1392,6 +1392,7 @@
     <string name="connect_other_connections_stay_connected_no">" Drugi tafi, ki uporabljajo %1$s, obdržijo dostop. Če istega računa tam ne uporablja noben drug taf, se prijava pri %2$s odvzame; sicer ko je odstranjen zadnji."</string>
     <string name="connect_picked_change">Izberi datoteke, do katerih dostopa</string>
     <string name="connect_picked_changing">Izbiranje datotek…</string>
+    <string name="connect_picked_in_browser">Izberite datoteke v brskalniku, nato kliknite Končano.</string>
     <string name="connect_picked_not_opened">Stran za izbiro datotek se ni odprla. Nič se ni spremenilo.</string>
     <string name="connect_picked_nothing_picked">Nobena datoteka ni bila izbrana. Nič se ni spremenilo.</string>
     <string name="connect_picked_reaches">Dostopa samo do: %1$s</string>

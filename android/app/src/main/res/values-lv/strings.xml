@@ -1345,6 +1345,7 @@
     <string name="connect_other_connections_stay_connected_no">" Citi taf, kas izmanto %1$s, patur savu piekļuvi. Ja neviens cits taf tur neizmanto to pašu kontu, pierakstīšanās %2$s tiek atsaukta; citādi – kad tiek noņemts pēdējais."</string>
     <string name="connect_picked_change">Izvēlēties, kuriem failiem tas piekļūst</string>
     <string name="connect_picked_changing">Izvēlas failus…</string>
+    <string name="connect_picked_in_browser">Izvēlies failus savā pārlūkā, pēc tam noklikšķini uz Gatavs.</string>
     <string name="connect_picked_not_opened">Failu izvēles lapa neatvērās. Nekas nemainījās.</string>
     <string name="connect_picked_nothing_picked">Neviens fails netika izvēlēts. Nekas nemainījās.</string>
     <string name="connect_picked_reaches">Piekļūst tikai: %1$s</string>

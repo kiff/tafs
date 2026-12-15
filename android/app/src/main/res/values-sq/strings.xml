@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" Tafs-et e tjerë që përdorin %1$s e mbajnë qasjen e tyre. Nëse asnjë taf tjetër nuk përdor të njëjtën llogari aty, hyrja revokohet te %2$s; përndryshe, kur të hiqet i fundit."</string>
     <string name="connect_picked_change">Zgjidh skedarët ku ka qasje</string>
     <string name="connect_picked_changing">Po zgjidhen skedarët…</string>
+    <string name="connect_picked_in_browser">Zgjidh skedarët në shfletues, pastaj kliko U krye.</string>
     <string name="connect_picked_not_opened">Faqja për zgjedhjen e skedarëve nuk u hap. Asgjë nuk ndryshoi.</string>
     <string name="connect_picked_nothing_picked">Nuk u zgjodh asnjë skedar. Asgjë nuk ndryshoi.</string>
     <string name="connect_picked_reaches">Ka qasje vetëm te: %1$s</string>

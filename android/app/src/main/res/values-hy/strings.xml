@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" Մյուս taf-երը, որ օգտագործում են %1$s-ը, պահում են իրենց հասանելիությունը։ Եթե ուրիշ taf չի օգտագործում նույն հաշիվը այնտեղ, մուտքը չեղարկվում է %2$s-ի մոտ․ հակառակ դեպքում՝ երբ վերջինը հեռացվի։"</string>
     <string name="connect_picked_change">Ընտրել, թե որ ֆայլերին է հասնում</string>
     <string name="connect_picked_changing">Ֆայլերի ընտրում…</string>
+    <string name="connect_picked_in_browser">Ընտրեք ֆայլերը ձեր բրաուզերում, ապա սեղմեք «Պատրաստ է»։</string>
     <string name="connect_picked_not_opened">Ֆայլեր ընտրելու էջը չբացվեց։ Ոչինչ չի փոխվել։</string>
     <string name="connect_picked_nothing_picked">Ոչ մի ֆայլ չի ընտրվել։ Ոչինչ չի փոխվել։</string>
     <string name="connect_picked_reaches">Հասանելի են միայն՝ %1$s</string>

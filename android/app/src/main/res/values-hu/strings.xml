@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" A többi taf, amely ezt használja (%1$s), megtartja a hozzáférését. Ha ott egyetlen másik taf sem használja ugyanazt a fiókot, a bejelentkezés visszavonásra kerül itt: %2$s; egyébként akkor, amikor az utolsót is eltávolítod."</string>
     <string name="connect_picked_change">Válaszd ki, mely fájlokat éri el</string>
     <string name="connect_picked_changing">Fájlok kiválasztása…</string>
+    <string name="connect_picked_in_browser">Válaszd ki a fájlokat a böngésződben, majd kattints a Kész gombra.</string>
     <string name="connect_picked_not_opened">A fájlválasztó oldal nem nyílt meg. Semmi sem változott.</string>
     <string name="connect_picked_nothing_picked">Nem választottál fájlt. Semmi sem változott.</string>
     <string name="connect_picked_reaches">Csak ezeket éri el: %1$s</string>

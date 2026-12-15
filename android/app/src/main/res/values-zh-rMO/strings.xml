@@ -1251,6 +1251,7 @@
     <string name="connect_other_connections_stay_connected_no">" 其他使用 %1$s 的 taf 仍保有存取權限。若沒有其他 taf 在該處使用同一個帳號，登入會在 %2$s 撤銷；否則會在最後一個被移除時撤銷。"</string>
     <string name="connect_picked_change">選擇可存取的檔案</string>
     <string name="connect_picked_changing">正在選擇檔案…</string>
+    <string name="connect_picked_in_browser">請在瀏覽器中選擇檔案，然後按一下「完成」。</string>
     <string name="connect_picked_not_opened">選擇檔案的頁面沒有開啟。沒有任何變更。</string>
     <string name="connect_picked_nothing_picked">未選擇任何檔案。沒有任何變更。</string>
     <string name="connect_picked_reaches">只能存取：%1$s</string>

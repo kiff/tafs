@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %2$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔"</string>
     <string name="connect_picked_change">منتخب کریں کہ یہ کن فائلوں تک پہنچے</string>
     <string name="connect_picked_changing">فائلیں منتخب ہو رہی ہیں…</string>
+    <string name="connect_picked_in_browser">اپنے براؤزر میں فائلیں منتخب کریں، پھر ہو گیا پر کلک کریں۔</string>
     <string name="connect_picked_not_opened">فائلیں منتخب کرنے کا صفحہ نہیں کھلا۔ کچھ نہیں بدلا۔</string>
     <string name="connect_picked_nothing_picked">کوئی فائل منتخب نہیں ہوئی۔ کچھ نہیں بدلا۔</string>
     <string name="connect_picked_reaches">صرف ان تک رسائی ہے: %1$s</string>

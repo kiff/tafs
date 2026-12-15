@@ -1298,6 +1298,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s ব্যবহার করে এমন অন্য taf তাদের প্রবেশাধিকার রাখে। সেখানে একই অ্যাকাউন্ট অন্য কোনো taf ব্যবহার না করলে %2$s-এ সাইন-ইন প্রত্যাহার করা হয়; নইলে শেষটি সরানোর সময়।"</string>
     <string name="connect_picked_change">কোন ফাইলে পৌঁছাবে তা বেছে নিন</string>
     <string name="connect_picked_changing">ফাইল বাছাই হচ্ছে…</string>
+    <string name="connect_picked_in_browser">আপনার ব্রাউজারে ফাইলগুলো বেছে নিন, তারপর সম্পন্ন-এ ক্লিক করুন।</string>
     <string name="connect_picked_not_opened">ফাইল বাছাইয়ের পাতা খোলেনি। কিছুই বদলায়নি।</string>
     <string name="connect_picked_nothing_picked">কোনো ফাইল বাছাই করা হয়নি। কিছুই বদলায়নি।</string>
     <string name="connect_picked_reaches">শুধু এগুলোতে পৌঁছায়: %1$s</string>

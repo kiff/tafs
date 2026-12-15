@@ -1340,6 +1340,7 @@ object Words {
     object Picked {
       val change: String get() = Res.s(R.string.connect_picked_change)
       val changing: String get() = Res.s(R.string.connect_picked_changing)
+      val inBrowser: String get() = Res.s(R.string.connect_picked_in_browser)
       val notOpened: String get() = Res.s(R.string.connect_picked_not_opened)
       val nothingPicked: String get() = Res.s(R.string.connect_picked_nothing_picked)
       fun reaches(files: String): String = Res.s(R.string.connect_picked_reaches, files)
