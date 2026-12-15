@@ -190,7 +190,9 @@ describe("Coach's skills, as files", () => {
       // opening, its count, and its rule's line in the words the approval agrees with); @86 was at about 3995.
       // draft-the-card: 4290 from @89, for a line that says only what its rule's figures hold (Eval 49439512708: "one per
       // order" agreed, no per in the figures, a Card of 10 a day signed).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4290, "name-the-tools": 2160, "a-browser-taf": 3210, "the-dial": 2300 };
+      // draft-the-card: 4305 from @90, for the line that drafts no paying Card when no way is ticked (KIFF refuses a
+      // Card with no way at its first purchase); the ways' own words were cut to make room for most of it.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2420, "connect-an-app": 2520, "draft-the-card": 4305, "name-the-tools": 2160, "a-browser-taf": 3210, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
