@@ -1695,7 +1695,10 @@ time** otherwise; `limits` **open, within the Card's limits**, or `opened_guard_
 safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, KIFF's own words for the values an opening holds
 for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
 say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
-get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). A gate
+get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). They
+say the access calls ask or are closed only where KIFF serves `asks` or `closed`: under a gate KIFF can't say yet, or one this
+app doesn't know, only the other calls' line is drawn, never a softer one. A `gate_why` other than `access` says the gate
+covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
 stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
 softer line, and says why (`unknown_why_hands_out`, `unknown_why_gate_missing`); a tool KIFF doesn't know says why by its gate
@@ -1705,8 +1708,18 @@ everything KIFF serves for them, so a refund that asks and a lookup that's close
 14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
-it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark
-says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
+it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
+(`ToolKindRow.mayBeSaidToRead`) on a card that may still change, and "it asks you each time" otherwise, a confirmed
+draft's card included; a tap on a mark says why. A Card that already signs
+the tool a read offers no "It only reads" pick, since saying it again would change nothing: its why is the change's, and
+the read choice is drawn as "Reads". **Already signed "only reads":** where KIFF serves `gate_from: person_read` beside a
+`limits` gate for every call (no `gate_why`), the row says **you said it only reads** in place of "not known", with no
+why and nothing to pick or take back (`ToolKindRow.saidReads`). It sits under its class, never under Reads: KIFF
+classes the tool by its class, and only the person's word makes it count as a read. It's read from that mark alone, never from `kind` and
+`kind_from`: with no mark, or a mark beside any other gate or a value this app doesn't know, the row is drawn as its gate
+says (`ToolKindsTest.kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall`,
+`itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead`). A signed `kind` below `kind_floor`, which KIFF refuses, is drawn
+at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
 reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
 `KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
