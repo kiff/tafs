@@ -1374,6 +1374,53 @@ class AppModel(
    * while tafs cloud serves none, so nothing is drawn. Apart from AppState.
    */
   private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
+
+  /** Each taf's running-list line (work#1114), by taf, as its latest thread read served it; absent when nothing is open. */
+  private val _handlingCounts = MutableStateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>>(emptyMap())
+  val handlingCounts: StateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>> = _handlingCounts
+
+  /** The running list's full page, by taf, while it's open: the pages read so far, joined, and why the last read failed. */
+  data class HandlingPages(val pages: List<bot.tafs.app.model.HandlingPage> = emptyList(), val loading: Boolean = false, val error: String? = null) {
+    val page: bot.tafs.app.model.HandlingPage get() = bot.tafs.app.model.HandlingPage.join(pages)
+  }
+  private val _handlingPages = MutableStateFlow<Map<String, HandlingPages>>(emptyMap())
+  val handlingPages: StateFlow<Map<String, HandlingPages>> = _handlingPages
+
+  /** Opens [tafId]'s running list: its head, read now (tafs cloud's groups and words), and nothing kept from before. */
+  suspend fun openHandlingPage(tafId: String) {
+    _handlingPages.update { it + (tafId to HandlingPages(loading = true)) }
+    readHandling(tafId, null)
+  }
+
+  /** The next page of [tafId]'s running list, when there's one and no read is under way. */
+  suspend fun moreHandling(tafId: String) {
+    val now = _handlingPages.value[tafId] ?: return
+    val next = now.pages.lastOrNull()?.next ?: return
+    if (now.loading) return
+    _handlingPages.update { it + (tafId to now.copy(loading = true, error = null)) }
+    readHandling(tafId, next)
+  }
+
+  /** The running list's page closed: nothing of it is kept. */
+  fun closeHandlingPage(tafId: String) = _handlingPages.update { it - tafId }
+
+  private suspend fun readHandling(tafId: String, cursor: String?) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    val generation = accountGeneration
+    val read = try {
+      if (cloudId == null) null else cloud.handlingPage(cloudId, cursor)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == accountGeneration) _handlingPages.update { all -> all[tafId]?.let { all + (tafId to it.copy(loading = false, error = ErrorWords.of(e))) } ?: all }
+      return
+    }
+    if (generation != accountGeneration) return
+    _handlingPages.update { all ->
+      val now = all[tafId] ?: return@update all
+      all + (tafId to now.copy(pages = if (read == null) now.pages else now.pages + read, loading = false, error = null))
+    }
+  }
   val handling: StateFlow<Map<String, bot.tafs.app.model.Handling>> = _handling
 
   /**
@@ -1953,6 +2000,8 @@ class AppModel(
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _handlingCounts.value = emptyMap()
+    _handlingPages.value = emptyMap()
     _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
@@ -2675,6 +2724,8 @@ class AppModel(
     _kindPicks.value = emptyMap()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _handlingCounts.value = emptyMap()
+    _handlingPages.value = emptyMap()
     _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
@@ -3804,6 +3855,7 @@ class AppModel(
     // Never from inside that stream's own reads: its end is about to come, with how the run ended.
     // The running list, as this read served it: none served (its switch off) leaves none drawn.
     if (tafId != COACH_CHAT) _handling.update { all -> thread.handling?.let { all + (tafId to it) } ?: (all - tafId) }
+    if (tafId != COACH_CHAT) _handlingCounts.update { all -> thread.handlingCount?.let { all + (tafId to it) } ?: (all - tafId) }
     _runEnded.update { all -> thread.ended?.let { all + (tafId to it) } ?: (all - tafId) }
     if (tafId == COACH_CHAT) {
       readApprovals()

@@ -99,6 +99,8 @@ class TafsCloud(
     val voice: Boolean? = null,
     /** The taf's running list beside its chat, as served; null while tafs cloud serves none (its switch off), so nothing is drawn. */
     val handling: bot.tafs.app.model.Handling? = null,
+    /** The running list's one line in the chat (work#1114), tafs cloud's words; null when nothing is open or none is served. */
+    val handlingCount: bot.tafs.app.model.HandlingPage.Count? = null,
     /**
      * The latest chat run ended with no answer while a call wasn't sent or its outcome isn't known (docs/chat.md): tafs cloud's
      * words for it, as Activity says them. Null when it serves none, or one this app can't read.
@@ -347,6 +349,7 @@ class TafsCloud(
       results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
       voice = wire.voice?.let { v -> ((v as? kotlinx.serialization.json.JsonObject)?.get("available") as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: false },
       handling = bot.tafs.app.model.Handling.read(wire.handling, wire.more),
+      handlingCount = bot.tafs.app.model.HandlingPage.Count.read(wire.handlingCount),
       ended = RunEnded.read(wire.ended),
     )
   }
@@ -1258,6 +1261,16 @@ class TafsCloud(
 
   /** The taf's versions, oldest first, the live one marked, and a switch under way, which tafs cloud settles first. */
   suspend fun versionState(id: String): VersionState = get("/v1/tafs/${escaped(id)}/versions")
+
+  /**
+   * One page of a taf's running list (`GET /v1/tafs/{id}/handling`, work#1114): the head with no [cursor], else the page after
+   * it. Null for an answer that isn't a page; a refusal (404 while the list is off) throws, as any read does.
+   */
+  suspend fun handlingPage(id: String, cursor: String? = null, limit: Int = 30): bot.tafs.app.model.HandlingPage? {
+    val query = "?limit=$limit" + (cursor?.let { "&cursor=" + escaped(it) } ?: "")
+    val bytes = send("GET", "/v1/tafs/${escaped(id)}/handling$query")
+    return bot.tafs.app.model.HandlingPage.read(runCatching { KiffClient.json.parseToJsonElement(String(bytes)) }.getOrNull())
+  }
 
   /**
    * Begins the switch to version n: from then on nothing of the taf runs until it ends. Refused (409, naming

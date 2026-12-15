@@ -91,3 +91,69 @@ class HandlingPageTest {
     assertEquals(HandlingPage.Count(4, 0, null), count("""{"open":4,"need_you":-2}"""))
   }
 }
+
+/**
+ * The model's part of the running list (work#1114): the chat's line as the thread serves it (`handling_count`), and the full page
+ * read from tafs cloud a page at a time, joined, and dropped with everything else on an account change.
+ */
+class HandlingPageModelTest {
+  private val transport = FakeTransport()
+  private val secrets = bot.tafs.app.kiff.InMemorySecretStore()
+  private val t0 = java.time.Instant.parse("2026-12-15T18:00:00Z")
+  private val pageRoute = "GET /v1/tafs/taf_1/handling"
+
+  private fun reads(thread: String) {
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["cards.manage","holds.answer"]}""")
+    transport.answer("GET /v1/home", 200, """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""")
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/tafs/taf_1/conversation", 200, thread)
+  }
+
+  private suspend fun kotlinx.coroutines.test.TestScope.model(): bot.tafs.app.app.AppModel {
+    secrets.save("at_1", bot.tafs.app.app.AppModel.TOKEN)
+    secrets.save("t_01", bot.tafs.app.app.AppModel.TENANT)
+    secrets.save("1", bot.tafs.app.app.AppModel.KEYED)
+    return testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false, scope = backgroundScope).also { it.restore() }
+  }
+
+  @Test fun theChatsLineIsTheThreadsCountAndNoneWhenNothingIsOpen() = kotlinx.coroutines.test.runTest {
+    reads("""{"messages":[],"handling_count":{"open":11,"need_you":2,"line":"Handling 11 · 2 need you"}}""")
+    transport.answer("GET /v1/tafs/taf_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals("Handling 11 · 2 need you", m.handlingCounts.value["refunds-1"]?.line)
+    m.loadChat("refunds-1")
+    assertNull(m.handlingCounts.value["refunds-1"])
+  }
+
+  @Test fun thePageIsReadAPageAtATimeAndJoined() = kotlinx.coroutines.test.runTest {
+    reads("""{"messages":[]}""")
+    transport.answer(pageRoute, 200, """{"groups":[{"group":"need_you","title":"Needs you","items":[{"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","since":"2026-12-15T08:00:00Z","open":{"screen":"case","taf":"taf_1","case":"c1"}}]}],"next":"cur 2"}""")
+    transport.answer(pageRoute, 200, """{"groups":[{"group":"earlier","title":"Earlier","items":[{"item":"r1","kind":"run","state":"working","line":"Working on it","since":"2026-12-01T08:00:00Z","open":{"screen":"activity","taf":"taf_1","run":"r1"}}]}]}""")
+    val m = model()
+    m.refresh()
+    m.openHandlingPage("refunds-1")
+    assertEquals(listOf("need_you"), m.handlingPages.value["refunds-1"]?.page?.groups?.map { it.group })
+    assertTrue("the first read has no cursor", transport.requestsTo(pageRoute).single().url.contains("limit=30") && !transport.requestsTo(pageRoute).single().url.contains("cursor="))
+    m.moreHandling("refunds-1")
+    assertTrue("the next read names the cursor, escaped", transport.requestsTo(pageRoute)[1].url.contains("cursor=cur%202"))
+    assertEquals(listOf("need_you", "earlier"), m.handlingPages.value["refunds-1"]?.page?.groups?.map { it.group })
+    // The last page has no cursor: nothing more is read.
+    m.moreHandling("refunds-1")
+    assertEquals(2, transport.requestsTo(pageRoute).size)
+    // Opened again, it starts from the head.
+    m.openHandlingPage("refunds-1")
+    assertEquals(3, transport.requestsTo(pageRoute).size)
+  }
+
+  @Test fun aPageThatWontLoadSaysSoAndKeepsWhatWasRead() = kotlinx.coroutines.test.runTest {
+    reads("""{"messages":[]}""")
+    transport.answer(pageRoute, 503, """{"error":"try again"}""")
+    val m = model()
+    m.refresh()
+    m.openHandlingPage("refunds-1")
+    assertTrue(m.handlingPages.value["refunds-1"]?.error != null)
+    assertTrue(m.handlingPages.value["refunds-1"]?.page?.groups.orEmpty().isEmpty())
+  }
+}
