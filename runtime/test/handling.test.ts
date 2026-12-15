@@ -42,6 +42,16 @@ describe("handlingOf (what I'm handling)", () => {
     expect(got.handling[0]!.item).toBe(`c${HANDLING_MAX + 2}`);
   });
 
+  it("carries a case's door as the case list names it, and never on a run or a case whose door has no name", () => {
+    const got = handlingOf([
+      { id: "c-mail", status: "working", at: at(3), channel: "email" },
+      { id: "c-none", status: "working", at: at(2) },
+    ], [run("r1", "PAUSED", 1)], new Set(), w);
+    expect(got.handling.map((i) => [i.item, i.door])).toEqual([["r1", undefined], ["c-mail", "email"], ["c-none", undefined]]);
+    expect(got.handling.find((i) => i.item === "c-none")).not.toHaveProperty("door");
+    expect(got.handling.find((i) => i.item === "r1")).not.toHaveProperty("door");
+  });
+
   it("words each line in the person's language, from tafs cloud's own words", () => {
     const de = wordsIn("de");
     expect(handlingOf([{ id: "c1", status: "waiting_on_you", at: at(1) }], [], new Set(), de).handling[0]!.line).toBe(de.case_state_waiting_on_you);

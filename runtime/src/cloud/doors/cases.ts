@@ -569,15 +569,28 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date, lang: string, zone: 
 
 /** The taf's cases for Activity: waiting on the owner first, then the rest by their latest activity. */
 export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
-  if (!(await casesOn(ctx))) return { cases: [] };
+  return { cases: (await listed(ctx, owner, taf)).map((x) => x.row) };
+}
+
+/**
+ * The taf's cases for the running list beside its chat (handling.ts): each one's id, status and time, and its door's
+ * channel in the person's language, as the case's source line names it ("email", "WhatsApp"), none for one it can't
+ * name. Activity's rows are unchanged: the channel is the running list's alone.
+ */
+export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; channel?: string }>> {
+  return (await listed(ctx, owner, taf)).map(({ row, channel }) => ({ id: row.id, status: row.status, at: row.at, ...(channel ? { channel } : {}) }));
+}
+
+async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
+  if (!(await casesOn(ctx))) return [];
   const w = wordsIn(ctx.lang ?? "en");
   const all = await casesOf(ctx, owner.tenant, taf.id);
   const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
   const states = all.map((c) => stateOf(d, c));
-  const rows = states.map((s) => rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"));
+  const rows = states.map((s) => ({ row: rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), channel: channelOf(s, w) }));
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
-  rows.sort((a, b) => order[a.status] - order[b.status] || b.at.localeCompare(a.at));
-  return { cases: rows };
+  rows.sort((a, b) => order[a.row.status] - order[b.row.status] || b.row.at.localeCompare(a.row.at));
+  return rows;
 }
 
 /** A case as the account export gives it: what a case keeps, flattened as its view is, and none of tafs cloud's own ids. */
