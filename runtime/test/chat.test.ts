@@ -1451,6 +1451,34 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     expect((await thread()).failed).toBeUndefined();
   });
 
+  // 15 Dec, production (a browser taf on a test account): the person asked in the chat, the run opened two pages, the
+  // second call's answer never came (planque was being deployed), and the run ended done with no answer. Activity said
+  // "Ended at 11:23 · 1 action's outcome isn't known"; the chat said nothing at all, as if nothing had been tried. A chat
+  // run that ends with no answer while a call didn't go through, or its outcome isn't known, says so in the thread, in
+  // Activity's own words; one whose every call went through still says nothing (no card, by design).
+  it("says in the thread how a run ended when it answered nothing and a call didn't go through or isn't known", async () => {
+    const w = world();
+    const run = await w.agents.api.startRun("t_acme", RAE, "Read the shop's spring list", ANA);
+    Object.assign(run, { status: "COMPLETED", stop: "answered", tally: { browse_open_k1: { sent: 1, unknown: 1 } } });
+    const thread = async (lang?: string) => (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", ...(lang ? { headers: { "accept-language": lang } } : {}) })).body;
+    const en = await thread();
+    expect(en.failed).toBeUndefined();
+    expect(en.ended?.run).toBe(run.id);
+    expect(en.ended?.words).toContain(wordsIn("en").work_steps_unknown(1, "one"));
+    expect(en.ended?.words.startsWith("Ended at ")).toBe(true);
+    expect((await thread("fr")).ended?.words).toContain(wordsIn("fr").work_steps_unknown(1, "one"));
+    // A call that didn't go through says that clause instead.
+    Object.assign(run, { tally: { browse_open_k1: { sent: 1, refused: 1 } } });
+    expect((await thread()).ended?.words).toContain(wordsIn("en").work_steps_not_through(1, "one"));
+    // Every call went through, and no answer: nothing, as before (no card for a done run with nothing).
+    Object.assign(run, { tally: { browse_open_k1: { sent: 2 } } });
+    expect((await thread()).ended).toBeUndefined();
+    // An answer of its own: the taf's words show, so no ended line is added under them.
+    Object.assign(run, { tally: { browse_open_k1: { sent: 1, unknown: 1 } } });
+    w.agents.say(run, "I opened the list, but the second page didn't answer.");
+    expect((await thread()).ended).toBeUndefined();
+  });
+
   it("is 404 for a card no chat of theirs showed, 409 once it doesn't wait, 400 for an answer it doesn't take", async () => {
     const w = world();
     await waiting(w);
