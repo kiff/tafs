@@ -1813,8 +1813,8 @@
     <string name="may_do_category_change">ປ່ຽນແປງບາງຢ່າງ</string>
     <string name="may_do_category_data_leaving">ຂໍ້ມູນອອກໄປພາຍນອກ</string>
     <string name="may_do_category_money">ເງິນ</string>
-    <string name="may_do_category_read">ອ່ານ ຫຼື ໄປຫາໜ້າ</string>
-    <string name="may_do_category_search">ຄົ້ນຫາ ຫຼື ກັ່ນຕອງ</string>
+    <string name="may_do_category_read">ອ່ານ ຫຼື ໄປຫາໜ້າ ລວມທັງໜ້າຜົນການຄົ້ນຫາ</string>
+    <string name="may_do_category_search">ຄົ້ນຫາໃນຊ່ອງຂອງເວັບໄຊ ຫຼື ກັ່ນຕອງ</string>
     <string name="may_do_category_send">ສົ່ງ ຫຼື ເຜີຍແຜ່</string>
     <string name="may_do_category_sign_in">ເຂົ້າສູ່ລະບົບ ຫຼື ຕົວຕົນ</string>
     <string name="may_do_goes_ahead">ດຳເນີນຕໍ່ໂດຍບໍ່ຖາມ</string>

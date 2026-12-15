@@ -704,6 +704,15 @@ header {
 .thread li.pending {
   opacity: 0.8;
 }
+/* What the person wrote to the run at work: read at its next step, or held until the taf is done (dimmed, as the phones). */
+.thread li.held {
+  opacity: 0.6;
+}
+.thread li .steer-note {
+  font-size: 0.85em;
+  color: var(--soft);
+  margin-block-start: 2px;
+}
 .thread li.working {
   display: block;
   justify-self: start;

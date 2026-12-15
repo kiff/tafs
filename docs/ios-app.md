@@ -1039,6 +1039,11 @@ is drawn at its class. Every case of the shared `vectors/card-gate.json` is draw
 KIFF's own mark that the Card signs a tool a read the person said (`gate_from: person_read` beside a `limits` gate for every call)
 reads "you said it only reads", with no why and nothing to pick, under the tool's class (`ToolKindRow.markedRead`). "It only reads"
 is offered only where the kind on offer is above a read (`mayBeSaidToRead`), so a Card already signed a read isn't asked again.
+With a pick, the card's lines are KIFF's preview of the draft with it (`AppModel.kindPreviews`), and so are the rows' gates
+(`ToolKinds.rows`'s `preview`): each row's `gate`, `gate_why`, `gate_when`, `gate_else` and `gate_limit` are the preview's grant
+for its action, so the rows say what the lines above them say. Its kind, floor, offer and KIFF's said-reads mark stay the draft's,
+since a preview marks a pick `person_read` before anything is signed, and a pick said to only read takes its why from the draft's
+gate (`ToolKindRow.draftGate`). The Mac and Android take the same rule.
 
 **A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
 never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from

@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Change something</string>
     <string name="may_do_category_data_leaving">Data leaving</string>
     <string name="may_do_category_money">Money</string>
-    <string name="may_do_category_read">Read or navigate</string>
-    <string name="may_do_category_search">Search or filter</string>
+    <string name="may_do_category_read">Read or navigate, results pages included</string>
+    <string name="may_do_category_search">Search in a site\'s box, or filter</string>
     <string name="may_do_category_send">Send or publish</string>
     <string name="may_do_category_sign_in">Sign in or identity</string>
     <string name="may_do_goes_ahead">Goes ahead</string>

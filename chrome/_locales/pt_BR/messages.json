@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "O Coach, seus tafs e a página em que você está" },
   "settings_title": { "message": "Configurações" },
   "setup_taf": { "message": "Configurar um novo taf para este site" },
+  "steer_held": { "message": "Aguarda até terminar e depois segue como a sua próxima mensagem" },
+  "steer_reads_next": { "message": "$TAF$ lê isto no próximo passo", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Voltou atrás" },
   "step_act_check": { "message": "Marcou uma caixa" },
   "step_act_click": { "message": "Clicou" },

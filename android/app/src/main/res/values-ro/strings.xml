@@ -1947,8 +1947,8 @@
     <string name="may_do_category_change">Schimbarea unui lucru</string>
     <string name="may_do_category_data_leaving">Date care ies</string>
     <string name="may_do_category_money">Bani</string>
-    <string name="may_do_category_read">Citire sau navigare</string>
-    <string name="may_do_category_search">Căutare sau filtrare</string>
+    <string name="may_do_category_read">Citire sau navigare, inclusiv pagini de rezultate</string>
+    <string name="may_do_category_search">Căutare în caseta site-ului sau filtrare</string>
     <string name="may_do_category_send">Trimitere sau publicare</string>
     <string name="may_do_category_sign_in">Conectare sau identitate</string>
     <string name="may_do_goes_ahead">Continuă fără să întrebe</string>

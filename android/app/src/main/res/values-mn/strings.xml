@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Ямар нэг зүйл өөрчлөх</string>
     <string name="may_do_category_data_leaving">Өгөгдөл гадагш гарах</string>
     <string name="may_do_category_money">Мөнгө</string>
-    <string name="may_do_category_read">Унших эсвэл шилжих</string>
-    <string name="may_do_category_search">Хайх эсвэл шүүх</string>
+    <string name="may_do_category_read">Унших эсвэл шилжих, үр дүнгийн хуудсыг оролцуулан</string>
+    <string name="may_do_category_search">Сайтын хайлтын талбарт хайх эсвэл шүүх</string>
     <string name="may_do_category_send">Илгээх эсвэл нийтлэх</string>
     <string name="may_do_category_sign_in">Нэвтрэлт эсвэл таних тэмдэг</string>
     <string name="may_do_goes_ahead">Асуулгүй үргэлжилнэ</string>

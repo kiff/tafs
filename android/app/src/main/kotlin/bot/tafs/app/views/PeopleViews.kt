@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -96,7 +97,7 @@ fun PeopleGroupsSheet(state: AppState, actions: PeopleActions, onClose: () -> Un
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     containerColor = Theme.background,
   ) {
-    Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
       Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(Words.People.title, style = scaled(28, FontWeight.Bold, Theme.ink, display = true), modifier = Modifier.weight(1f))
         // Words, not "+": it makes a group.
@@ -113,6 +114,23 @@ fun PeopleGroupsSheet(state: AppState, actions: PeopleActions, onClose: () -> Un
         state.kiffAccount?.let { account ->
           // A personal account's name is the owner's email, already on screen: the count alone.
           Text((if (account.personal) "" else "${account.name} · ") + Words.People.count(count = state.people.size), style = scaled(14, color = Theme.soft), modifier = Modifier.padding(horizontal = 4.dp))
+        }
+        // The account's people, when no group KIFF serves holds everyone: with no group, they'd show as a count alone.
+        peopleListed(state).takeIf { it.isNotEmpty() }?.let { listed ->
+          Panel {
+            Text(Words.People.accountPeople, style = scaled(12, color = Theme.dim, mono = true))
+            listed.forEach { person ->
+              val label = PeopleWords.label(person.subject, state.people)
+              Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+              ) {
+                PersonBadge(label)
+                Text(label, style = scaled(15, color = Theme.ink), maxLines = 1, modifier = Modifier.weight(1f))
+              }
+            }
+          }
         }
         state.groups.forEach { group ->
           GroupPanel(
@@ -147,6 +165,14 @@ fun PeopleGroupsSheet(state: AppState, actions: PeopleActions, onClose: () -> Un
     )
   }
 }
+
+/**
+ * The account's people, listed on their own in People and groups when no group KIFF serves holds everyone: KIFF's default
+ * group (`everyone`) already lists them, so nobody shows twice. Without it, an account with no group showed its people only as
+ * a count.
+ */
+internal fun peopleListed(state: AppState): List<bot.tafs.app.kiff.Person> =
+  if (state.groups.any { it.everyone == true }) emptyList() else state.people
 
 /** Whether this person may add someone to [group]: never KIFF's default group, which already holds everyone on the account. */
 internal fun mayAddTo(group: Group, state: AppState): Boolean = state.managesGroup(group) && group.everyone != true

@@ -1947,8 +1947,8 @@
     <string name="may_do_category_change">Menjanje nečega</string>
     <string name="may_do_category_data_leaving">Podaci koji izlaze</string>
     <string name="may_do_category_money">Novac</string>
-    <string name="may_do_category_read">Čitanje ili kretanje</string>
-    <string name="may_do_category_search">Pretraga ili filtriranje</string>
+    <string name="may_do_category_read">Čitanje ili kretanje, uključujući stranice sa rezultatima</string>
+    <string name="may_do_category_search">Pretraga u polju sajta ili filtriranje</string>
     <string name="may_do_category_send">Slanje ili objavljivanje</string>
     <string name="may_do_category_sign_in">Prijava ili identitet</string>
     <string name="may_do_goes_ahead">Nastavlja bez pitanja</string>
