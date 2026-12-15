@@ -3579,6 +3579,131 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    // MARK: A computer's asks (design/add-this-mac.md)
+
+    /// What the phone shows for an ask before it signs it, read from what the ask names, with the frame the phone already has
+    /// for that act: the draft for a confirm, the version and its draft for a switch or live. An act with no frame here (a new
+    /// Card, extra room, going back, a trial), or one that couldn't be read, is drawn as one this phone can't approve:
+    /// Decline only, so the phone never signs what it doesn't show. As Android's `AskFrame`.
+    enum AskFrame: Equatable {
+        case draft(KIFFClient.AgentDraft)
+        case version(note: String?, draft: KIFFClient.AgentDraft?)
+    }
+
+    /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
+    @Published private(set) var asks: [Ask] = []
+    @Published private(set) var askFrames: [String: AskFrame] = [:]
+    /// Why the last answer to an ask didn't go through, in words.
+    @Published private(set) var askError: String?
+
+    /// What `ask` asks for, when this phone has a screen for it; nil draws it as one a phone can't approve.
+    func askAct(_ ask: Ask) -> AskAct? { Asks.act(ask, kiff: kiff.baseURL, tafs: cloud.baseURL) }
+
+    /// Reads this phone's open asks again (`GET /v1/me/asks?for=me`), each with its frame. One read that fails leaves the
+    /// list as it was.
+    func loadAsks() async {
+        guard mode == .kiff else { return }
+        let gen = accountGeneration
+        guard let read = try? await kiff.asksForMe() else { return }
+        var frames: [String: AskFrame] = [:]
+        for ask in read { if let frame = await askFrame(ask) { frames[ask.id] = frame } }
+        guard gen == accountGeneration else { return }
+        askFrames = frames
+        asks = read
+    }
+
+    private func askFrame(_ ask: Ask) async -> AskFrame? {
+        guard let act = askAct(ask) else { return nil }
+        do {
+            switch act {
+            case .confirmDraft(let id):
+                // KIFF confirms the version the body names, and `as` or `hold` would install a trial or the version too: the
+                // body may name only the draft version that's drawn, and nothing more.
+                guard let fields = Asks.bodyFields(ask), fields.keys.allSatisfy({ $0 == "version" }),
+                      let named = (fields["version"] as? String) ?? (fields["version"] as? NSNumber)?.stringValue else { return nil }
+                let draft = try await kiff.draft(id: id)
+                guard !(draft.cards ?? []).isEmpty, draft.version == named else { return nil }
+                return .draft(draft)
+            // A switch's `stop_blocking` or `redraft`, and going live's `check`, aren't drawn: a body that asks for any of
+            // them, or for anything else, gets no frame.
+            case .switchTo(let taf, let n), .live(let taf, let n):
+                guard Asks.bodyFields(ask)?.values.allSatisfy({ Asks.asksNothing($0) }) == true else { return nil }
+                return try await askVersionFrame(taf: taf, n: n)
+            case .newCard, .extraRoom, .goBack, .trialInstall:
+                return nil
+            }
+        } catch {
+            return nil
+        }
+    }
+
+    private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
+        guard let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
+        var draft: KIFFClient.AgentDraft?
+        if let id = version.draft, !id.isEmpty {
+            let read = try await kiff.draft(id: id)
+            guard !(read.cards ?? []).isEmpty else { return nil }
+            draft = read
+        }
+        // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
+        if draft == nil, (version.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
+        return .version(note: version.note, draft: draft)
+    }
+
+    /// Approves `ask`: the stored request, sent by this phone byte for byte, signed with the approval key (else the device
+    /// key) behind a Face ID named `reason`, and naming the ask. KIFF's acts go to KIFF; a version's go to tafs cloud. One with
+    /// no frame drawn is never sent. False when it didn't go through, why in `askError`.
+    func approveAsk(_ ask: Ask, reason: String) async -> Bool {
+        guard let act = askAct(ask), askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
+              let parts = URLComponents(string: ask.url) else { return false }
+        let path = parts.percentEncodedPath
+        let body = Data(ask.body.utf8)
+        askError = nil
+        let gen = accountGeneration
+        do {
+            _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        let approval = sessionHasApprovalKey
+        let sign: (Data) throws -> String = { approval ? try signer.signApprovalConfirmed($0) : try signer.signConfirmed($0) }
+        do {
+            kiff.tenant = tenant
+            if act.onKIFF {
+                _ = try await kiff.answerAsk(path: path, body: body, ask: ask.id, signedBy: { try sign($0) })
+            } else {
+                try await cloud.answerAsk(path: path, body: body, ask: ask.id, tenant: tenant, signedBy: sign)
+            }
+        } catch {
+            askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            return false
+        }
+        await loadAsks()
+        return true
+    }
+
+    /// Declines `ask` (`POST /v1/me/asks/{id}/decline`), signed by this device's key behind a Face ID named `reason`, as
+    /// Android's.
+    func declineAsk(_ ask: Ask, reason: String) async -> Bool {
+        guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else { return false }
+        askError = nil
+        let gen = accountGeneration
+        do {
+            _ = try await signer.sign(Data("tafs.ask.decline.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        do {
+            kiff.tenant = tenant
+            try await kiff.declineAsk(ask.id, signedBy: { try signer.signConfirmed($0) })
+        } catch {
+            askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            return false
+        }
+        await loadAsks()
+        return true
+    }
+
     /// Connect apps as tafs cloud last listed them.
     @Published private(set) var connectApps: TafsCloud.ConnectApps?
     /// The connection started from the list, waiting for its approval sheet.
