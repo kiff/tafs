@@ -105,6 +105,39 @@ class CoachStartTest {
     assertEquals("dev_2", planqueDevice("t_02"))
   }
 
+  /**
+   * A start whose own read of Coach's tools still says `to_give` (KIFF not caught up yet, 7 Dec: "Give them" stayed two
+   * minutes after a start that gave them) reads them once more on the next read of Coach's thread, then never again for it.
+   * Fails when the re-read is dropped from the thread read, or set before the start's own thread read (it would be spent there).
+   */
+  @Test fun aStartWhoseToolsReadSaidToGiveReadsThemOnceMoreOnTheNextThreadRead() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":null}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$toGive}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
+    transport.answer("POST /v1/keys", 200, """{"plaintext":"kk_connector"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 409, """{"error":"no connector key stands for this account","code":"needs_key"}""")
+    transport.answer("POST /v1/accounts/t_01/enrolment", 200, """{"tenant":"t_01","device":"ab12"}""")
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_setup","status":"confirmed","claim_secret":"cs_1"}""")
+    transport.answer("POST /v1/setup", 200, """{"setup":$coach}""")
+    transport.answer("POST /v1/connections/batch", 200)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    assertTrue(m.startCoach())
+    // The start's own read said to give: the step is asked, as before.
+    assertEquals(true, m.state.value.coachTools?.toGive)
+    val afterStart = transport.requestsTo("GET /v1/setup").size
+    // The next read of Coach's thread reads the tools once more, and the row follows what KIFF now says.
+    m.loadChat(COACH_CHAT)
+    assertEquals(afterStart + 1, transport.requestsTo("GET /v1/setup").size)
+    assertEquals("given", m.state.value.coachTools?.state)
+    // Once per start: a later thread read doesn't read them again.
+    m.loadChat(COACH_CHAT)
+    assertEquals(afterStart + 1, transport.requestsTo("GET /v1/setup").size)
+  }
+
   @Test fun startingCoachAsksOnceEnrolsWithPlanqueAndStartsCoachFromADraftWithNoTools() = runTest {
     reads()
     startAnswers()

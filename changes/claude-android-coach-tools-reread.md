@@ -1,0 +1,1 @@
+- Android: after a start that made Coach, its tools are read once more on the next read of Coach's thread when the start's own read failed or still said to give them, so "Give them" doesn't stay after the tools were given.
