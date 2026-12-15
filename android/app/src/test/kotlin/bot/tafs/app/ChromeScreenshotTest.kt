@@ -5,8 +5,10 @@ import bot.tafs.app.kiff.ChromePairing
 import bot.tafs.app.kiff.ChromeScreenshot
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.model.Words
 import bot.tafs.app.views.ChromeShotPhase
 import bot.tafs.app.views.chromeShotPhase
+import bot.tafs.app.views.shotMark
 import java.security.MessageDigest
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -63,6 +65,8 @@ class ChromeScreenshotTest {
     val shot = ChromeScreenshot.read(hostedAnswer())!!
     assertArrayEquals(jpeg, shot.image)
     assertEquals("run_1.4", shot.step)
+    assertTrue("the sheet knows the cloud browser took it", shot.hosted)
+    assertTrue("a paired Chrome's WebP isn't", ChromeScreenshot.read(hostedAnswer(image = webp, hosted = "false", type = null))?.hosted == false)
     assertNull("a JPEG without hosted", ChromeScreenshot.read(answer(image = jpeg)))
     assertNull("hosted with WebP bytes", ChromeScreenshot.read(hostedAnswer(image = webp)))
     assertNull("hosted naming another type", ChromeScreenshot.read(hostedAnswer(type = "image/webp")))
@@ -141,6 +145,25 @@ class ChromeScreenshotTest {
     assertTrue("a planque without the route: no link", m.chromeShots("prop_1").isEmpty())
     transport.answer(list, 200, """{"shots":[{"step":"  "}]}""")
     assertTrue("a blank step is no picture to open", m.chromeShots("prop_1").isEmpty())
+  }
+
+  @Test fun theCloudBrowsersPicturesAreMarkedAndAChromesAreNot() = runTest {
+    val m = model()
+    val list = "GET /v1/accounts/t_01/chromes/screenshots"
+    // planque's list, as it answers: `hosted` only on a cloud browser's picture, absent on a paired Chrome's.
+    transport.answer(
+      list, 200,
+      """{"shots":[{"step":"prop_1.1","taken_at":"2026-11-22T17:40:00Z","sha256":"ab","hosted":true},""" +
+        """{"step":"prop_1.2","taken_at":"2026-11-22T17:41:00Z","sha256":"cd"},""" +
+        """{"step":"prop_1.3","taken_at":"2026-11-22T17:42:00Z","sha256":"ef","hosted":false},""" +
+        """{"step":"prop_1.4","taken_at":"2026-11-22T17:43:00Z","sha256":"01","hosted":"true"}]}""",
+    )
+    val shots = m.chromeShots("prop_1")
+    assertEquals("a mark that doesn't read never drops the picture", listOf("prop_1.1", "prop_1.2", "prop_1.3", "prop_1.4"), shots.map { it.step })
+    assertEquals("only true is the cloud browser's", listOf(true, false, false, false), shots.map { it.hosted })
+    assertEquals(listOf(Words.Chrome.shotFromCloud, null, null, null), shots.map { shotMark(it.hosted) })
+    assertTrue(Words.Chrome.shotFromCloud.isNotBlank())
+    assertEquals("a paired Chrome's picture carries no line", null, shotMark(false))
   }
 
   @Test fun aRecordLineKeepsItsOperationForItsPictures() {
