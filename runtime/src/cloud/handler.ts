@@ -89,7 +89,7 @@ import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCre
 import { withoutMarks } from "./plain.js";
 import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
-import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, servedLines } from "./chatlines.js";
+import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
@@ -4030,11 +4030,7 @@ async function chatLines(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: 
   if (!linesFor(deps.chatLines, me.tenantID)) return undefined;
   if (!manages || taf.job === SETUP_JOB || !deps.coach) return [];
   try {
-    const { cases, caseRuns, runs } = await work();
-    // Without the case runs, a paused run a case stands for can't be told apart from one of its own: the runs are
-    // left out of this read, and their lines stay as they were.
-    const seen = { ...(cases ? { cases } : {}), caseRuns: caseRuns ?? new Set<string>(), ...(runs && caseRuns ? { runs } : {}) };
-    const lines = await keepLines(deps.coach, me.tenantID, taf.id, seen, deps.now?.() ?? new Date());
+    const lines = await keepLines(deps.coach, me.tenantID, taf.id, seenFrom(await work()), deps.now?.() ?? new Date());
     return servedLines(lines, wordsIn(langOf(event)));
   } catch {
     return [];

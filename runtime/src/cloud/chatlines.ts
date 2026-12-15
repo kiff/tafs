@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { CoachStore } from "./coach.js";
 import type { CaseStatus } from "./doors/cases.js";
 import type { Run } from "./agents.js";
+import { pausedOn } from "./paused.js";
 import type { Words } from "./words/index.js";
 
 /**
@@ -18,7 +19,7 @@ import type { Words } from "./words/index.js";
  *   language, at each read. It never holds a writer's name, subject or words, or a taf's reason, and it carries no
  *   action: Send comes only from the case's own served actions, never from a line.
  * - **Done only when a read shows it.** A line turns done when the read lists its case as handled or closed, or its run
- *   as no longer paused. An item the read doesn't list (past the runs read's window, or a read that failed) keeps its
+ *   as ended: finished is handled, failed or cancelled is stopped, never "handled". An item the read doesn't list (past the runs read's window, or a read that failed) keeps its
  *   line as it was, so a line never says done for something that's still open.
  */
 
@@ -26,7 +27,7 @@ import type { Words } from "./words/index.js";
 export type ChatLineKind = "update" | "needs_you" | "done";
 
 /** The item's state a line was written for: an open case's or a paused run's, or the done state it closed in. */
-export type ChatLineState = "waiting_on_you" | "working" | "waiting_on_them" | "handled" | "closed";
+export type ChatLineState = "waiting_on_you" | "working" | "waiting_on_them" | "handled" | "closed" | "stopped";
 
 /** A line as kept: no words, so the reader's language gives them. */
 export interface KeptLine {
@@ -43,7 +44,7 @@ export interface KeptLine {
 /** A line as served: the kept line, with tafs cloud's words for its state in the reader's language. */
 export interface ChatLine { id: string; kind: ChatLineKind; item: string; item_kind: "case" | "run"; words: string; at: string }
 
-/** The most lines one taf keeps: the oldest done lines go first. */
+/** Lines past this many lose their oldest done lines first; an open item's line is never dropped, so a taf with more open items keeps a line for each. */
 export const CHAT_LINES_MAX = 50;
 /** A done line is kept this long, then dropped. */
 export const CHAT_LINES_DONE_KEPT_MS = 7 * 24 * 3600_000;
@@ -58,9 +59,18 @@ const OPEN: ReadonlySet<CaseStatus> = new Set(["waiting_on_you", "working", "wai
  */
 export interface Seen {
   cases?: ReadonlyArray<{ id: string; status: CaseStatus; at: string }>;
-  runs?: ReadonlyArray<Pick<Run, "id" | "status" | "updated">>;
+  runs?: ReadonlyArray<Pick<Run, "id" | "status" | "updated" | "requirements">>;
   /** The runs a case started: a paused run a case stands for gets no line of its own. */
   caseRuns: ReadonlySet<string>;
+}
+
+/**
+ * What a read of the cases and runs gives the lines: without the case runs, a paused run a case stands for can't be told
+ * apart from one of its own, so the runs are left out and their lines stay as they were. A store that wasn't read is
+ * left out the same way: it closes nothing.
+ */
+export function seenFrom(read: { cases?: Seen["cases"]; caseRuns?: ReadonlySet<string>; runs?: Seen["runs"] }): Seen {
+  return { ...(read.cases ? { cases: read.cases } : {}), caseRuns: read.caseRuns ?? new Set<string>(), ...(read.runs && read.caseRuns ? { runs: read.runs } : {}) };
 }
 
 /** A line's id: from the taf and the item, so two reads that write the same line give it the same id. */
@@ -69,7 +79,7 @@ export function lineID(taf: string, item: string): string {
 }
 
 const kindOf = (state: ChatLineState): ChatLineKind =>
-  state === "waiting_on_you" ? "needs_you" : state === "handled" || state === "closed" ? "done" : "update";
+  state === "waiting_on_you" ? "needs_you" : state === "handled" || state === "closed" || state === "stopped" ? "done" : "update";
 
 /**
  * The taf's lines after this read, from the lines kept before it: changed is whether anything is to be written back.
@@ -95,12 +105,13 @@ export function linesOf(taf: string, kept: readonly KeptLine[], seen: Seen, now:
   }
   for (const r of seen.runs ?? []) {
     if (seen.caseRuns.has(r.id)) continue;
-    if (r.status === "PAUSED") { write(r.id, "run", "waiting_on_you", r.updated); continue; }
-    // A run that had a line goes on from it: answered and running again is working, and ended is done. A run that
-    // never paused gets no line.
+    // Paused on the person is "needs you"; paused on nothing but the vendor's event waits on them (paused.ts).
+    if (r.status === "PAUSED") { write(r.id, "run", pausedOn(r) === "you" ? "waiting_on_you" : "waiting_on_them", r.updated); continue; }
+    // A run that had a line goes on from it: answered and running again is working, finished is handled, and one that
+    // failed or was cancelled stopped, never "handled". A run that never paused gets no line.
     const was = byItem.get(r.id);
     if (was?.item_kind !== "run" || was.kind === "done") continue;
-    write(r.id, "run", r.status === "PENDING" || r.status === "RUNNING" ? "working" : "handled", r.updated);
+    write(r.id, "run", r.status === "PENDING" || r.status === "RUNNING" ? "working" : r.status === "COMPLETED" ? "handled" : "stopped", r.updated);
   }
   // Done lines past their week go, then the oldest done lines past the cap: an open item's line is never dropped.
   let lines = [...next.values()].filter((l) => l.kind !== "done" || now.getTime() - Date.parse(l.at) < CHAT_LINES_DONE_KEPT_MS);
@@ -122,6 +133,7 @@ export function servedLines(lines: readonly KeptLine[], w: Words): ChatLine[] {
     waiting_on_them: w.case_state_waiting_on_them,
     handled: w.case_state_handled,
     closed: w.case_state_closed,
+    stopped: w.work_stopped,
   };
   return lines.map((l) => ({ id: l.id, kind: l.kind, item: l.item, item_kind: l.item_kind, words: words[l.state], at: l.at }));
 }
@@ -131,7 +143,7 @@ export const chatLinesKey = (tenant: string, taf: string) => `${tenant}#chat-lin
 
 interface Kept { version: number; lines: KeptLine[] }
 
-const STATES: ReadonlySet<string> = new Set(["waiting_on_you", "working", "waiting_on_them", "handled", "closed"]);
+const STATES: ReadonlySet<string> = new Set(["waiting_on_you", "working", "waiting_on_them", "handled", "closed", "stopped"]);
 const KINDS: ReadonlySet<string> = new Set(["update", "needs_you", "done"]);
 
 /** The kept lines, each checked field by field: a malformed one is left out, never served. */

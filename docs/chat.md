@@ -1191,7 +1191,9 @@ before everyone; on with no list, every account; off, none, whatever the list sa
     words, or a taf's reason.
   - `since` is when the item last moved.
 - **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
-  scheduled runs paused on the person. A paused run a case stands for is listed once, as that case.
+  paused scheduled runs. A paused run a case stands for is listed once, as that case. A run paused on the person (a card
+  for their answer, or a call KIFF holds for them) waits on them; one that waits on nothing but a vendor's event waits on
+  the other side.
 - **Order:** what needs the person first, then the rest, each newest first. At most 20 items; `more` counts the rest.
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
@@ -1199,27 +1201,28 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 
 ## State lines
 
-One line in the taf's chat for each case and each scheduled run paused on the person, written by tafs cloud from the
+One line in the taf's chat for each case and each paused scheduled run, written by tafs cloud from the
 item's state and never by a model, so it uses no credits. It's one block of the chat: served only while
 `TAFS_CHAT_STATE_LINES` is on (off by default), and it reads the cases and the runs, never the running list's output.
 With `TAFS_CHAT_STATE_LINES_TENANTS` set (tenant ids, `;` between them), only those accounts get it; on with no list,
 every account; off, none, whatever the list says.
 
 - **`chat_lines`** on `GET /v1/tafs/{id}/conversation`: `[{id, kind, item, item_kind, words, at}]`, in thread order.
-  - `kind` is `needs_you` (the item waits on the person), `update` (it's working, or waiting on the other side) or
-    `done` (it was handled or closed, or the run ended).
+  - `kind` is `needs_you` (the item waits on the person), `update` (it's working, or waiting on the other side, as a
+    run that waits on nothing but a vendor's event does) or `done` (the case was handled or closed, or the run ended).
   - `item` is the case's or the run's id (`item_kind`: `case` or `run`); the apps open the item by its id for the rest.
   - `words` is tafs cloud's own words for the item's state, in the person's language ("Needs you", "Working on it",
-    "Waiting for them", "Handled", "Closed"). It never holds a writer's name, subject or words, or a taf's reason.
+    "Waiting for them", "Handled", "Closed", and "Stopped" for a run that failed or was cancelled, never "Handled").
+    It never holds a writer's name, subject or words, or a taf's reason.
   - A line carries no action. Send comes only from the case's own served actions, never from a line or its words.
 - **One line per item, updated in place:** a new state for the same item replaces its line (the same `id`, a new `at`),
   so a case that goes working, then needs you, then handled is one row that changes, never three.
 - **Never a turn in the taf's session:** a line is a served field of the read, kept beside the session. Reading the
   chat starts no run and says nothing to the taf, so a stranger's words never reach its model through a line.
 - **Done only when a read shows it:** a line turns `done` when the read lists its case as handled or closed, or its run
-  as ended. An item the read doesn't list (a run past the latest 20, or a read that failed) keeps its line as it was,
+  as ended (finished is "Handled"; failed or cancelled is "Stopped"). An item the read doesn't list (a run past the latest 20, or a read that failed) keeps its line as it was,
   so no line says done for something still open. An item already closed the first time it's read gets no line.
-- **Kept:** at most 50 lines a taf, a done line for 7 days, all of it under the account's prefix, so deleting the
-  account erases it. The lines are written back in one conditional write; two reads at once never write twice.
+- **Kept:** up to 50 lines a taf. An open item's line is never dropped; past 50, the oldest done lines go first, and a
+  done line is kept 7 days. All of it is under the account's prefix, so deleting the account erases it. The lines are written back in one conditional write; two reads at once never write twice.
 - **Who sees them:** someone who manages the taf. Anyone else reads none, and nothing is kept for them. A store that
   fails gives none, never a failed chat.

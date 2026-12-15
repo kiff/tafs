@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CHAT_LINES_DONE_KEPT_MS, CHAT_LINES_MAX, chatLinesAccess, type KeptLine, lineID, linesFor, linesOf, servedLines } from "../src/cloud/chatlines.js";
+import { CHAT_LINES_DONE_KEPT_MS, CHAT_LINES_MAX, chatLinesAccess, type KeptLine, lineID, linesFor, linesOf, seenFrom, servedLines } from "../src/cloud/chatlines.js";
 import { wordsIn } from "../src/cloud/words/index.js";
 
 const TAF = "agt_refunds";
@@ -61,9 +61,32 @@ describe("the state lines, from the read", () => {
     expect(paused).toEqual([{ id: lineID(TAF, "r1"), kind: "needs_you", item: "r1", item_kind: "run", state: "waiting_on_you", at: at(7) }]);
     const running = linesOf(TAF, paused, { runs: [{ id: "r1", status: "RUNNING", updated: at(8) }], caseRuns: none }, NOW).lines;
     expect(running[0]).toMatchObject({ kind: "update", state: "working", at: at(8) });
-    for (const end of ["COMPLETED", "ERROR", "CANCELLED"] as const) {
-      expect(linesOf(TAF, running, { runs: [{ id: "r1", status: end, updated: at(8) }], caseRuns: none }, NOW).lines[0]).toMatchObject({ kind: "done", state: "handled" });
+    expect(linesOf(TAF, running, { runs: [{ id: "r1", status: "COMPLETED", updated: at(8) }], caseRuns: none }, NOW).lines[0]).toMatchObject({ kind: "done", state: "handled" });
+  });
+
+  it("says a run that failed or was cancelled stopped, never handled: nothing was handled", () => {
+    const paused = linesOf(TAF, [], { runs: [{ id: "r1", status: "PAUSED", updated: at(7) }], caseRuns: none }, NOW).lines;
+    for (const end of ["ERROR", "CANCELLED"] as const) {
+      const [line] = linesOf(TAF, paused, { runs: [{ id: "r1", status: end, updated: at(8) }], caseRuns: none }, NOW).lines;
+      expect(line).toMatchObject({ kind: "done", state: "stopped" });
+      expect(servedLines([line!], wordsIn("en"))[0]!.words).toBe("Stopped");
     }
+  });
+
+  it("says a run paused on nothing but the vendor's event waits for them, never that it needs the person", () => {
+    const event = { call_id: "c", tool: "t", input: {}, operation: "o", expires: at(9), kind: "event" };
+    const card = { call_id: "d", tool: "t", input: {}, operation: "o", expires: at(9), kind: "card" };
+    expect(linesOf(TAF, [], { runs: [{ id: "r1", status: "PAUSED", updated: at(7), requirements: [event] }], caseRuns: none }, NOW).lines[0])
+      .toMatchObject({ kind: "update", state: "waiting_on_them" });
+    expect(linesOf(TAF, [], { runs: [{ id: "r2", status: "PAUSED", updated: at(7), requirements: [event, card] }], caseRuns: none }, NOW).lines[0])
+      .toMatchObject({ kind: "needs_you", state: "waiting_on_you" });
+    expect(linesOf(TAF, [], { runs: [{ id: "r3", status: "PAUSED", updated: at(7), requirements: [{ ...card, answered: at(8) }, event] }], caseRuns: none }, NOW).lines[0])
+      .toMatchObject({ state: "waiting_on_them" });
+  });
+
+  it("keeps a line for every open item past the cap: the cap drops only done lines", () => {
+    const open = Array.from({ length: CHAT_LINES_MAX + 1 }, (_, i) => ({ id: `c${i}`, status: "waiting_on_you" as const, at: at(1) }));
+    expect(linesOf(TAF, [], { cases: open, caseRuns: none }, NOW).lines).toHaveLength(CHAT_LINES_MAX + 1);
   });
 
   it("gives a run that never paused no line, and a paused run a case stands for none of its own", () => {
@@ -86,6 +109,23 @@ describe("the state lines, from the read", () => {
     expect(lineID(TAF, "c1")).toBe(lineID(TAF, "c1"));
     expect(lineID(TAF, "c1")).not.toBe(lineID("agt_other", "c1"));
     expect(lineID(TAF, "c1")).not.toContain("c1");
+  });
+});
+
+describe("the state lines, from a read that partly failed", () => {
+  it("leaves the runs out when the case runs weren't read: a paused run a case stands for gets no line, and a run's line stays as it was", () => {
+    const runs = [{ id: "r1", status: "PAUSED" as const, updated: at(7) }];
+    expect(seenFrom({ cases: [], runs })).toEqual({ cases: [], caseRuns: new Set() });
+    expect(linesOf(TAF, [], seenFrom({ cases: [], runs }), NOW).lines).toEqual([]);
+    const kept: KeptLine[] = [{ id: lineID(TAF, "r2"), kind: "needs_you", item: "r2", item_kind: "run", state: "waiting_on_you", at: at(6) }];
+    const after = linesOf(TAF, kept, seenFrom({ cases: [], runs: [{ id: "r2", status: "COMPLETED", updated: at(8) }] }), NOW);
+    expect(after).toEqual({ lines: kept, changed: false });
+  });
+
+  it("reads the runs when the case runs were read, and leaves the cases out when they weren't", () => {
+    const runs = [{ id: "r1", status: "PAUSED" as const, updated: at(7) }];
+    expect(seenFrom({ caseRuns: new Set(["r1"]), runs })).toEqual({ caseRuns: new Set(["r1"]), runs });
+    expect(linesOf(TAF, [], seenFrom({ caseRuns: new Set(), runs }), NOW).lines).toHaveLength(1);
   });
 });
 
