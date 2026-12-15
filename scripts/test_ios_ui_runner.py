@@ -96,6 +96,26 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
         release = runs_on(job(self.text, "testflight"))
         self.assertIn("vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label", release)
 
+    def test_a_signing_job_runs_only_on_a_one_time_release_label(self):
+        # The signing secrets must never reach a standing runner (cloud-mac-ci, cloud-mac-ui): in both workflows that sign,
+        # testflight takes its runner from the dispatch's label only behind cloud-mac-label, a job of its own that refuses
+        # any label but release-<random hex>, and testflight doesn't run when it fails.
+        with open(os.path.join(os.path.dirname(WORKFLOW), "mac-testflight.yml"), encoding="utf-8") as f:
+            mac = f.read()
+        for name, text in (("ios.yml", self.text), ("mac-testflight.yml", mac)):
+            release = job(text, "testflight")
+            self.assertIn("inputs.cloud_mac_label", runs_on(release), name)
+            needs = next(l.strip() for l in release if l.strip().startswith("needs:"))
+            self.assertIn("cloud-mac-label", needs, name)
+            self.assertIn("needs.cloud-mac-label.result != 'failure'", "\n".join(release), name)
+            check = "\n".join(job(text, "cloud-mac-label"))
+            pattern = re.search(r'\[\[ "\$LABEL" =~ (\S+) \]\]', check)
+            self.assertIsNotNone(pattern, name)
+            regex = re.compile(pattern.group(1).replace("[0-9a-f]", "[0-9a-f]"))
+            for label in ("cloud-mac-ui", "cloud-mac-ci", "macos-26", "release-", "release-xyz0000000000000000", ""):
+                self.assertIsNone(regex.fullmatch(label), (name, label))
+            self.assertIsNotNone(regex.fullmatch("release-" + "0123456789abcdef" * 2), name)
+
     def test_the_comment_says_why_it_moved(self):
         lines = job(self.text, "ui-tests")
         comment = " ".join(line.strip().lstrip("#").strip() for line in lines if line.strip().startswith("#"))
