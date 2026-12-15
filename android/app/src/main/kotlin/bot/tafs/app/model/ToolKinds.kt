@@ -139,6 +139,22 @@ object ToolKinds {
   }
 
   /**
+   * [rows] with each row's gate as KIFF serves it in [picked], the Cards read for exactly the person's current picks: the same sheet
+   * draws the picked Cards' lines, so its gates follow them, never the unpicked read's. Only the gate's fields come from [picked]
+   * (`gate`, `gate_when`, `gate_why`, `gate_else`, `gate_limit`); the kind, its choices and the signed "you said it only reads" stay
+   * as drafted, so a pick can still be taken back. A row [picked] doesn't carry keeps its own gate. Null [picked]: [rows] as they are.
+   */
+  fun withGatesOf(rows: List<ToolKindRow>, picked: List<DraftCard>?): List<ToolKindRow> {
+    if (picked == null) return rows
+    val served = rows(picked).associateBy { it.action }
+    return rows.map { row ->
+      served[row.action]?.let { p ->
+        row.copy(gate = p.gate, gateWhen = p.gateWhen, access = p.access, gateElse = p.gateElse, guardLimit = p.guardLimit)
+      } ?: row
+    }
+  }
+
+  /**
    * From the floor up to delete; money stays money. A read floor (a tool KIFF doesn't know that its app marks read-only) offers
    * "it only reads" or the tool's own class and stricter, never a change in between: KIFF refuses `write` there (`kindBelowFloor`).
    */

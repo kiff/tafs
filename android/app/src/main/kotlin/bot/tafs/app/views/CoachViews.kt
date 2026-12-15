@@ -662,10 +662,12 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
           if (reaskCard == null) Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
           else {
             val kindKey = bot.tafs.app.model.ToolKinds.pickKey(reaskCard)
-            DraftCardsView(picking.previews[kindKey]?.takeIf { it.first == picking.picks[kindKey] }?.second ?: reaskCard)
+            val picked = picking.previews[kindKey]?.takeIf { it.first == picking.picks[kindKey] }?.second
+            DraftCardsView(picked ?: reaskCard)
             val kindRows = bot.tafs.app.model.ToolKinds.rows(reaskCard.cards.orEmpty())
             ToolKindsSection(
-              kindRows, bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
+              // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
+              bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
               picks = picking.picks[kindKey].orEmpty(),
               onPick = if (bot.tafs.app.model.KindPicking.ON) ({ action, kind -> picking.pick(kindKey, kindRows, action, kind) }) else null,
             )
@@ -685,7 +687,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
                   ToolKindsSection(
-                    kindRows, bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
+                    // Each row's gate from the same read as the lines above it: the picked one once it's read for these picks.
+                    bot.tafs.app.model.ToolKinds.withGatesOf(kindRows, picked?.cards), bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps),
                     picks = picking.picks[bot.tafs.app.model.ToolKinds.pickKey(draft)].orEmpty(),
                     // The change sheet only while it's on and the draft isn't confirmed: a pick is signed with the confirm.
                     onPick = if (bot.tafs.app.model.KindPicking.ON && draft.confirmed != true) ({ action, kind -> picking.pick(bot.tafs.app.model.ToolKinds.pickKey(draft), kindRows, action, kind) }) else null,

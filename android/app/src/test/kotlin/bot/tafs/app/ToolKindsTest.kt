@@ -66,6 +66,36 @@ class ToolKindsTest {
     assertEquals(listOf(Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed), groups.map { (_, g) -> ToolKinds.rule(g.first()) })
   }
 
+  /**
+   * After a pick, the sheet draws the Cards KIFF read for that pick, so each row's gate is that read's too, never the unpicked
+   * one's: 14 Dec, a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the unpicked "closed" while
+   * KIFF served `unknown`. The kind, its choices and the signed mark stay as drafted, so the pick can be taken back. Fails when
+   * the approval card draws the unpicked gate (plant: withGatesOf returning its rows unchanged).
+   */
+  @Test fun afterAPickEachRowsGateIsThePickedReadsNeverTheUnpickedOnes() {
+    val drafted = ToolKinds.rows(cards(
+      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"closed"},""" +
+        """{"action":"list_payments","title":"Look up payments","tool_class":"read","gate":"none"}""",
+    ))
+    val picked = cards(
+      """{"action":"api_details","title":"API details","tool_class":"irreversible","kind":"read","kind_floor":"read","kind_unknown":true,"gate":"unknown"}""",
+    )
+    val rows = ToolKinds.withGatesOf(drafted, picked)
+    val details = rows.first { it.action == "api_details" }
+    assertEquals(ToolKindRow.Gate.unknown, details.gate)
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(details))
+    // As drafted: the kind, its choices and the signed mark, so the pick can be changed or taken back.
+    assertEquals(drafted.first { it.action == "api_details" }.copy(gate = ToolKindRow.Gate.unknown), details)
+    assertFalse(details.saidReads)
+    // A row the picked read doesn't carry keeps its own gate.
+    assertEquals(ToolKindRow.Gate.none, rows.first { it.action == "list_payments" }.gate)
+    // With no read for the picks, the rows are as drafted.
+    assertEquals(drafted, ToolKinds.withGatesOf(drafted, null))
+    // The approval card draws its rows through it, on both its paths (a re-ask and a draft), with the same read as its lines.
+    val views = File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
+    assertEquals(2, Regex("""ToolKinds\.withGatesOf\(kindRows, picked\?\.cards\)""").findAll(views).count())
+  }
+
   /** A gate this app doesn't know, or of another shape, reads "not known" as a missing one does: never a softer line. */
   @Test fun aGateOfAnotherShapeOrValueReadsNotKnown() {
     fun row(gate: String) = ToolKinds.rows(cards("""{"action":"m","tool_class":"money"$gate}""")).single()

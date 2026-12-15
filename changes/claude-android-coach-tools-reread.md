@@ -1,1 +1,2 @@
 - Android: after a start that made Coach, its tools are read once more on the next read of Coach's thread when the start's own read failed or still said to give them, so "Give them" doesn't stay after the tools were given.
+- Android: after you pick "It only reads" on an approval, each tool's line says what KIFF does with its calls for that pick, as the Card's words above it do, not what it did before the pick.
