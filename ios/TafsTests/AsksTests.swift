@@ -177,6 +177,25 @@ final class AsksModelTests: XCTestCase {
         XCTAssertEqual(ComputerAskCard.title(model: model)(.approveOnce(exception: "ce_1")), Words.NeedsYou.approveOnce)
     }
 
+    /// Each hold a computer's ask must never draw for Approve once: Decline only (qa-kiff's asks on P1).
+    func testApproveOnceNeverDrawsAHoldThePhoneDoesntApproveWhole() {
+        let now = Date()
+        func call(_ change: (inout HeldCall) -> Void = { _ in }) -> HeldCall {
+            var c = HeldCall(tafID: UUID(), proposed: ProposedAction(action: "send_reply", summary: "Send a reply"), reason: "Asks each time",
+                             heldAt: now, expiresAt: now.addingTimeInterval(600))
+            c.kiffID = "ce_1"
+            change(&c)
+            return c
+        }
+        XCTAssertTrue(AppModel.askableHeld(call(), now: now), "a plain held reply")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.approvableOnce = false }, now: now), "over a total")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.purchaseUnreadable = true }, now: now), "a purchase that can't be read")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.needsRelease = true }, now: now), "a sign-in fill")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.heldInstall = true }, now: now), "a held install")
+        XCTAssertFalse(AppModel.askableHeld(call { $0.partlyRead = true }, now: now), "read only in part")
+        XCTAssertFalse(AppModel.askableHeld(call(), now: now.addingTimeInterval(601)), "past its end")
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,

@@ -3642,8 +3642,7 @@ final class AppModel: ObservableObject {
                 return try await askVersionFrame(taf: taf, n: n)
             case .approveOnce(let id):
                 // Needs you's own read of KIFF, by the hold's id; a hold this phone can't approve whole gets no frame.
-                guard let call = held.first(where: { $0.kiffID == id }), call.approvableOnce, call.purchase == nil,
-                      call.purchaseUnreadable != true, call.needsRelease != true, call.heldInstall != true else { return nil }
+                guard let call = held.first(where: { $0.kiffID == id }), Self.askableHeld(call, now: clock()) else { return nil }
                 return .held(call)
             case .newCard, .extraRoom, .goBack, .trialInstall:
                 return nil
@@ -3651,6 +3650,14 @@ final class AppModel: ObservableObject {
         } catch {
             return nil
         }
+    }
+
+    /// Whether a computer's ask may draw `call` for Approve once: one the phone approves whole, here and now. Never a purchase
+    /// or one that can't be read, a sign-in fill (its release), a held install (its taf's card), one read only in part, one
+    /// over a total, or one past its end: each is Decline only.
+    nonisolated static func askableHeld(_ call: HeldCall, now: Date) -> Bool {
+        call.approvableOnce && call.purchase == nil && call.purchaseUnreadable != true && call.needsRelease != true
+            && call.heldInstall != true && call.partlyRead != true && call.expiresAt > now
     }
 
     private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
