@@ -1,0 +1,1 @@
+- **Chrome:** a step's site in the side panel ("Opened …", "Stopped a move to …") shows as every app shows a link's host: a host in one script as its letters with its punycode beside, a host that mixes scripts as punycode alone ([chrome.md](docs/chrome.md)).
