@@ -45,7 +45,8 @@ function world() {
   const offers = new Map<string, { country: string; type: "local" | "toll_free" }>([[`${TENANT}#${NUMBER}`, { country: "CO", type: "local" }]]);
   const doors = new Map<string, string>([[`${OTHER}#+576015559999`, "taf_other"], [`${TENANT}#+576015557777`, "taf_sales"]]);
   // A test can make the door's filing fail, as a store's outage would.
-  const fail = { attach: false };
+  // Connect can take the number and lose its answer ("after"), or fail before taking it ("before"); a release can fail too.
+  const fail = { attach: false, detach: false, claim: false as false | "before" | "after", release: false };
   const cfg: PhoneMCPConfig = {
     audience: AUD, issuer: ISSUER, keys, store: memoryCoach(() => NOW), now: () => NOW,
     tafOf: async (tenant, agent) => (agent === AGENT && (tenant === TENANT || tenant === OTHER) ? { id: tenant === TENANT ? "taf_desk" : "taf_other" } : undefined),
@@ -55,14 +56,24 @@ function world() {
       return taf ? { taf } : undefined;
     },
     connect: {
-      async claim(number, token) { claimed.push({ number, token }); },
-      async release(number) { released.push(number); },
+      async claim(number, token) {
+        if (fail.claim === "before") throw new Error("Connect answered 503");
+        claimed.push({ number, token });
+        if (fail.claim === "after") throw new Error("Connect's answer timed out");
+      },
+      async release(number) {
+        released.push(number);
+        if (fail.release) throw new Error("Connect: this number isn't held");
+      },
     },
     attach: async (tenant, taf, number) => {
       if (fail.attach) throw new Error("the doors store is down");
       attached.push({ tenant, taf, number }); doors.set(`${tenant}#${number}`, taf);
     },
-    detach: async (tenant, taf, number) => { detached.push({ tenant, taf, number }); doors.delete(`${tenant}#${number}`); },
+    detach: async (tenant, taf, number) => {
+      if (fail.detach) throw new Error("the doors store is down");
+      detached.push({ tenant, taf, number }); doors.delete(`${tenant}#${number}`);
+    },
   };
   // A null token sends no permit at all.
   const call = async (tool: string, args: unknown, token: string | null = permit(tool, args)) => {
@@ -165,6 +176,36 @@ describe("the phone relay: claim and release only on KIFF's signed approval (des
     w.offers.set(`${OTHER}#+576015550002`, { country: "CO", type: "local" });
     expect((await w.call("phone_number_claim", claimArgs({ number: "+576015550002" }))).isError).toBe(true);
     expect(w.claimed).toEqual([]);
+  });
+
+  // The security read of the relay: the approval is used before Connect, so a claim whose answer is lost could leave a number held
+  // and billed with no door, and no retry could finish it. A claim that throws releases the number, whether or not Connect
+  // took it (a release of a number not held is a harmless error), and answers an error, so KIFF releases its hold.
+  it("releases the number when Connect's claim fails, taken or not, so no line is held with no door", async () => {
+    for (const when of ["after", "before"] as const) {
+      const w = world();
+      w.fail.claim = when;
+      w.fail.release = when === "before";
+      const r = await w.call("phone_number_claim", claimArgs());
+      expect(r.isError, when).toBe(true);
+      expect(r.text, when).toContain("No line is held.");
+      expect(w.released, when).toEqual([NUMBER]);
+      expect(w.attached, when).toEqual([]);
+      expect(w.doors.has(`${TENANT}#${NUMBER}`), when).toBe(false);
+    }
+  });
+
+  // A release goes to Connect first, then the door: a door left naming a released number costs nothing, and the answer says so;
+  // the other order could leave a number held and billed with no door.
+  it("releases at Connect before it takes the door away, and says so when the door can't be taken away", async () => {
+    const w = world();
+    await w.call("phone_number_claim", claimArgs());
+    w.fail.detach = true;
+    const r = await w.call("phone_number_release", { number: NUMBER });
+    expect(r.isError).toBe(true);
+    expect(r.text).toContain(`${NUMBER} was released, so nothing is billed for it, but this taf's door on it couldn't be taken away.`);
+    expect(w.released).toEqual([NUMBER]);
+    expect(w.detached).toEqual([]);
   });
 
   it("releases only a number this account holds as a door, and never calls Connect for another's", async () => {
