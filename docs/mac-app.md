@@ -95,7 +95,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
   keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
   metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
   release runner is live.
-- **The iPhone's UI tests are a job of their own, `ui-tests (host-blocked)`,** after the unit tests (`test`). On
+- **The iPhone's UI tests are a job of their own, `ui-tests`,** after the unit tests (`test`). On
   `cloud-mac-ci` the UI runner can time out at start ("Timed out waiting for AX loaded notification", exit 65): the
   per-job CI user has no desktop session to send it. That job then reads failure beside a green `test`; it's never
   marked to pass anyway. A release (`testflight`) still waits for it.

@@ -224,12 +224,12 @@ jobs:
             # Each job's outcome, and each step of test's and ui-tests': before the UI tests had a job of their own,
             # test's "Unit and UI tests on a simulator" (and "Test on a simulator", its name before) ran both kinds.
             done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)"), (select(.name == "ui-tests (host-blocked)") | .steps[] | "ui-step:\(.name)=\(.conclusion)")') || continue
+              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)"), (select(.name == "ui-tests" or .name == "ui-tests (host-blocked)") | .steps[] | "ui-step:\(.name)=\(.conclusion)")') || continue
             if [ "$tested" = false ] && echo "$done" | grep -qx 'test=success' \
                && echo "$done" | grep -qxE 'step:(Unit tests|Unit and UI tests|Test) on a simulator=success' && ! echo "$changed" | grep -Eq "$app"; then
               tested=true; echo "The unit tests passed on main in run $id at $sha, with the same app: they're skipped."
             fi
-            if [ "$ui_tested" = false ] && { { echo "$done" | grep -qx 'ui-tests (host-blocked)=success' \
+            if [ "$ui_tested" = false ] && { { echo "$done" | grep -qxE 'ui-tests( \(host-blocked\))?=success' \
                  && echo "$done" | grep -qx 'ui-step:UI tests on a simulator=success'; } \
                || { echo "$done" | grep -qx 'test=success' \
                  && echo "$done" | grep -qxE 'step:(UI tests|Unit and UI tests|Test) on a simulator=success'; }; } \
@@ -356,7 +356,7 @@ jobs:
   # notification from a desktop session the CI user doesn't have (exit 65). That failure shows here, as a failure,
   # beside a green test, never hidden: no continue-on-error. A release (testflight) waits for this job as before.
   ui-tests:
-    name: ui-tests (host-blocked)
+    name: ui-tests
     needs: [changes, test]
     if: >-
       !cancelled()

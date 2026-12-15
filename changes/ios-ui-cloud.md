@@ -1,0 +1,1 @@
+- The iPhone's UI-tests job is named `ui-tests`: "(host-blocked)" was stale once the job runs on the cloud Mac's UI runner, and the runner takes only that exact name.
