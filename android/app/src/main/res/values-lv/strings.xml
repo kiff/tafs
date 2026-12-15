@@ -1947,8 +1947,8 @@
     <string name="may_do_category_change">Kaut kā mainīšana</string>
     <string name="may_do_category_data_leaving">Dati, kas aiziet ārā</string>
     <string name="may_do_category_money">Nauda</string>
-    <string name="may_do_category_read">Lasīšana vai pārvietošanās</string>
-    <string name="may_do_category_search">Meklēšana vai filtrēšana</string>
+    <string name="may_do_category_read">Lasīšana vai pārvietošanās, ieskaitot rezultātu lapas</string>
+    <string name="may_do_category_search">Meklēšana vietnes meklēšanas lodziņā vai filtrēšana</string>
     <string name="may_do_category_send">Sūtīšana vai publicēšana</string>
     <string name="may_do_category_sign_in">Pierakstīšanās vai identitāte</string>
     <string name="may_do_goes_ahead">Turpina bez jautāšanas</string>

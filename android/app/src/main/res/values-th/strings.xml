@@ -1813,8 +1813,8 @@
     <string name="may_do_category_change">เปลี่ยนแปลงบางอย่าง</string>
     <string name="may_do_category_data_leaving">ข้อมูลออกไปภายนอก</string>
     <string name="may_do_category_money">เงิน</string>
-    <string name="may_do_category_read">อ่านหรือไปยังหน้าต่างๆ</string>
-    <string name="may_do_category_search">ค้นหาหรือกรอง</string>
+    <string name="may_do_category_read">อ่านหรือไปยังหน้าต่างๆ รวมถึงหน้าผลลัพธ์</string>
+    <string name="may_do_category_search">ค้นหาในช่องของเว็บไซต์ หรือกรอง</string>
     <string name="may_do_category_send">ส่งหรือเผยแพร่</string>
     <string name="may_do_category_sign_in">เข้าสู่ระบบหรือตัวตน</string>
     <string name="may_do_goes_ahead">ทำต่อโดยไม่ถาม</string>

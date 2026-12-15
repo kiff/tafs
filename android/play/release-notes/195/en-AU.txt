@@ -1,0 +1,5 @@
+New:
+• People and groups opens full screen and lists the account's people, even before there's a group.
+• When a taf's run ends without a word while something wasn't sent or its outcome isn't known, its chat now says how it ended.
+• A step's picture taken in the cloud browser says so.
+• After you approve Coach's tools, or pick what a tool may do, Coach and the approval read them again from KIFF.

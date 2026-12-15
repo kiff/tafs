@@ -612,7 +612,9 @@ iOS drops its own queue the same way, with the same words.
   all go through. A run with an answer says it in the answer, and a run whose calls all went through
   has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
   Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
-  the run's message; an older app ignores the field.
+  the run's message; an older app ignores the field. Android keeps each chat's `ended` as its latest thread
+  read served it and draws it as the chat's last line, only while no `failed`, no ended line of the run it
+  followed live, and nothing at work says otherwise; a read that serves none clears it.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its
   message again. If a call that acts went through before it stopped, the line names each
   one by its tool, what it acted on, and how much moved: "Refunds stopped part-way, after
@@ -1211,6 +1213,16 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **How the apps draw it (Mac, Android, iPhone and iPad):** a block above the thread, drawn only when a list is served and
+  not empty, so with the switch off there's none. Each row shows its `line` as served, then what names it in the account's
+  own words only: a case's door ("From email", `chat.handling.case_from`, only once `door` is served) or "A scheduled run"
+  (`chat.handling.run`, since a schedule has no name that is words in every language), and when it last moved; `more`
+  shows as "N more" (`chat.handling.more`). On the Mac and Android a case's row opens the case; on the iPhone and iPad a
+  row opens nothing yet; a run's opens nothing anywhere. A row with no id, no line or an unknown kind is left out, and the
+  rest still draw; a list that can't be read is none. Direction marks are dropped from what's shown, and a line of only
+  marks is none. On the Mac and Android the block is capped in height and scrolls on its own, so the thread stays in
+  view; on the iPhone and iPad it's the thread's first item and scrolls with it. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it, and drops all of them on an account change.
+  (iPhone/iPad: `TafsCloud.Handling`, `HandlingBlock`.)
 
 ## State lines
 

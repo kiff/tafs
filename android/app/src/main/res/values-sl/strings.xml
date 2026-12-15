@@ -2014,8 +2014,8 @@
     <string name="may_do_category_change">Spreminjanje česa</string>
     <string name="may_do_category_data_leaving">Podatki, ki gredo ven</string>
     <string name="may_do_category_money">Denar</string>
-    <string name="may_do_category_read">Branje ali premikanje</string>
-    <string name="may_do_category_search">Iskanje ali filtriranje</string>
+    <string name="may_do_category_read">Branje ali premikanje, vključno s stranmi z rezultati</string>
+    <string name="may_do_category_search">Iskanje v polju spletnega mesta ali filtriranje</string>
     <string name="may_do_category_send">Pošiljanje ali objava</string>
     <string name="may_do_category_sign_in">Prijava ali identiteta</string>
     <string name="may_do_goes_ahead">Nadaljuje brez vprašanja</string>

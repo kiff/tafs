@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, jūsų tafs ir puslapis, kuriame esate" },
   "settings_title": { "message": "Nustatymai" },
   "setup_taf": { "message": "Nustatyti naują taf šiai svetainei" },
+  "steer_held": { "message": "Palauks, kol bus baigta, tada bus išsiųsta kaip kita jūsų žinutė" },
+  "steer_reads_next": { "message": "$TAF$ tai perskaitys kitame žingsnyje", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Grįžta atgal" },
   "step_act_check": { "message": "Pažymėtas langelis" },
   "step_act_click": { "message": "Spustelėta" },

@@ -665,6 +665,12 @@ data class WireThread(
   val steering: JsonElement? = null,
   /** Each run's result card (docs/api.md, "A run's result"), each read apart: one the app can't read is left out. */
   val results: List<JsonElement>? = null,
+  /** The taf's running list (docs/chat.md, "What I'm handling"), served only while its switch is on: read apart, see [bot.tafs.app.model.Handling]. */
+  val handling: JsonElement? = null,
+  /** How many more items the running list holds past the served ones. */
+  val more: JsonElement? = null,
+  /** A chat run that ended with no answer while a call wasn't sent or its outcome isn't known (`{run, words}`), read apart. */
+  val ended: JsonElement? = null,
   /** Whether Talk can be drawn on this taf's chat (`{available, why?}`), read apart: see [TafsCloud.Thread.voice]. */
   val voice: JsonElement? = null,
 )

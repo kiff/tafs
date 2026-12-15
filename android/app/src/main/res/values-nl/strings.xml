@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Iets wijzigen</string>
     <string name="may_do_category_data_leaving">Gegevens die naar buiten gaan</string>
     <string name="may_do_category_money">Geld</string>
-    <string name="may_do_category_read">Lezen of navigeren</string>
-    <string name="may_do_category_search">Zoeken of filteren</string>
+    <string name="may_do_category_read">Lezen of navigeren, ook resultatenpagina\'s</string>
+    <string name="may_do_category_search">Zoeken in het zoekvak van de site, of filteren</string>
     <string name="may_do_category_send">Verzenden of publiceren</string>
     <string name="may_do_category_sign_in">Inloggen of identiteit</string>
     <string name="may_do_goes_ahead">Gaat door zonder te vragen</string>
