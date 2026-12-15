@@ -1813,8 +1813,8 @@
     <string name="may_do_category_change">Mengubah sesuatu</string>
     <string name="may_do_category_data_leaving">Data keluar</string>
     <string name="may_do_category_money">Uang</string>
-    <string name="may_do_category_read">Membaca atau menjelajah</string>
-    <string name="may_do_category_search">Mencari atau memfilter</string>
+    <string name="may_do_category_read">Membaca atau menjelajah, termasuk halaman hasil</string>
+    <string name="may_do_category_search">Mencari di kotak situs, atau memfilter</string>
     <string name="may_do_category_send">Mengirim atau memublikasikan</string>
     <string name="may_do_category_sign_in">Masuk atau identitas</string>
     <string name="may_do_goes_ahead">Lanjut tanpa bertanya</string>

@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">რაიმეს შეცვლა</string>
     <string name="may_do_category_data_leaving">მონაცემების გასვლა</string>
     <string name="may_do_category_money">ფული</string>
-    <string name="may_do_category_read">კითხვა ან ნავიგაცია</string>
-    <string name="may_do_category_search">ძიება ან ფილტრაცია</string>
+    <string name="may_do_category_read">კითხვა ან ნავიგაცია, შედეგების გვერდების ჩათვლით</string>
+    <string name="may_do_category_search">ძიება საიტის ველში ან ფილტრაცია</string>
     <string name="may_do_category_send">გაგზავნა ან გამოქვეყნება</string>
     <string name="may_do_category_sign_in">შესვლა ან ვინაობა</string>
     <string name="may_do_goes_ahead">აგრძელებს შეკითხვის გარეშე</string>

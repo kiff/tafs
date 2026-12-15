@@ -1,0 +1,5 @@
+Nouveau :
+• Personnes et groupes s’ouvre en plein écran et liste les personnes du compte, même sans groupe.
+• Quand l’exécution d’un taf se termine sans un mot alors que quelque chose n’a pas été envoyé ou que son résultat est inconnu, son chat dit comment elle s’est terminée.
+• L’image d’une étape prise dans le navigateur cloud l’indique.
+• Après que vous avez approuvé les outils de Coach, ou choisi ce qu’un outil peut faire, Coach et l’approbation les relisent auprès de KIFF.

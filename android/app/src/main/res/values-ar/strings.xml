@@ -2148,8 +2148,8 @@
     <string name="may_do_category_change">تغيير شيء ما</string>
     <string name="may_do_category_data_leaving">خروج البيانات</string>
     <string name="may_do_category_money">المال</string>
-    <string name="may_do_category_read">القراءة أو التنقل</string>
-    <string name="may_do_category_search">البحث أو التصفية</string>
+    <string name="may_do_category_read">القراءة أو التنقل، بما فيها صفحات النتائج</string>
+    <string name="may_do_category_search">البحث في مربع الموقع، أو التصفية</string>
     <string name="may_do_category_send">الإرسال أو النشر</string>
     <string name="may_do_category_sign_in">تسجيل الدخول أو الهوية</string>
     <string name="may_do_goes_ahead">يمضي دون أن يسأل</string>
