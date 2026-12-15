@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, các taf của bạn và trang bạn đang mở" },
   "settings_title": { "message": "Cài đặt" },
   "setup_taf": { "message": "Thiết lập taf mới cho trang này" },
+  "steer_held": { "message": "Chờ đến khi nó xong, rồi gửi như tin nhắn tiếp theo của bạn" },
+  "steer_reads_next": { "message": "$TAF$ đọc điều này ở bước tiếp theo", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Đã quay lại" },
   "step_act_check": { "message": "Đã đánh dấu một ô" },
   "step_act_click": { "message": "Đã nhấp" },

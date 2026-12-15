@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach، آپ کے tafs اور وہ صفحہ جس پر آپ ہیں" },
   "settings_title": { "message": "ترتیبات" },
   "setup_taf": { "message": "اس سائٹ کے لیے نیا taf سیٹ اپ کریں" },
+  "steer_held": { "message": "یہ مکمل ہونے تک انتظار کرتا ہے، پھر آپ کے اگلے پیغام کے طور پر جاتا ہے" },
+  "steer_reads_next": { "message": "$TAF$ اسے اپنے اگلے قدم پر پڑھتا ہے", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "واپس گیا" },
   "step_act_check": { "message": "ایک خانے پر نشان لگایا گیا" },
   "step_act_click": { "message": "کلک کیا گیا" },
