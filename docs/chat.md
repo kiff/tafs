@@ -1231,13 +1231,15 @@ same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, 
   each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run}`,
   Needs you at that run's card, where its answer is (Activity is a record with no buttons); for a run waiting on
   someone else, `{screen: "activity", taf, run}`, its record.
-- **Groups:** on the first page only, `need_you` holds every item waiting on the person, whatever its date. Then
+- **Groups:** `need_you` comes first and holds the items waiting on the person, whatever their date. Then
   `today`, `this_week` and `earlier`, newest first: today is the calendar day in the account's time zone (the day a
   Card's day is), and the week starts on the first weekday of the person's locale (CLDR; Monday when it can't say).
   `title` is tafs cloud's word for each ("Needs you", "Today", "This week", "Earlier"). The apps draw the titles and
   never count a week themselves.
-- **Paging:** `limit` 1–50 (30 when none, anything else clamped). `next` is an opaque keyset on (`since`, `item`), so a
-  newer item never shifts a later page; a cursor tafs cloud didn't make is a 400. An app refreshes the head with no
+- **Paging:** 20 items a page (the owner, 15 Dec: every list pages at 20); `limit` 1–20 (20 when none, anything else
+  clamped). The items waiting on the person count in the 20 and come first, so past 20 of them they go on, under the
+  same `need_you` group, on the next page. `next` is an opaque keyset on (`since`, `item`) and which part it ended in, so
+  a newer item never shifts a later page; a cursor tafs cloud didn't make is a 400. An app refreshes the head with no
   cursor, and de-duplicates by `item` across pages, keeping the newest.
 - A taf keeps its newest 100 cases, so a page holds at most a few pages' worth.
 - **How the apps draw it (Mac, Android, iPhone and iPad):** a block above the thread, drawn only when a list is served and

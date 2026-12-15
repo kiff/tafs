@@ -95,9 +95,9 @@ export type HandlingGroupID = "need_you" | "today" | "this_week" | "earlier";
 export interface HandlingGroup { group: HandlingGroupID; title: string; items: HandlingRow[] }
 export interface HandlingPage { groups: HandlingGroup[]; next?: string }
 
-/** The most rows one page of the full page serves, and how many when the app names none. */
-export const HANDLING_PAGE_MAX = 50;
-export const HANDLING_PAGE_DEFAULT = 30;
+/** The most rows one page of the full page serves, and how many when the app names none: the owner's 20 (15 Dec). */
+export const HANDLING_PAGE_MAX = 20;
+export const HANDLING_PAGE_DEFAULT = 20;
 
 /** A cursor tafs cloud didn't make: the route answers 400. */
 export class HandlingCursorError extends Error {}
@@ -161,33 +161,33 @@ export function handlingPage(input: {
   const newest = (a: HandlingRow, b: HandlingRow) => unit(b.since, a.since) || unit(b.item, a.item);
   const after = input.cursor === undefined ? undefined : readCursor(input.cursor);
   const limit = Math.min(HANDLING_PAGE_MAX, Math.max(1, Math.trunc(input.limit ?? HANDLING_PAGE_DEFAULT) || 1));
-  const rest = rows.filter((r) => r.state !== "waiting_on_you").sort(newest)
-    .filter((r) => !after || r.since < after.since || (r.since === after.since && r.item < after.item));
-  const shown = rest.slice(0, limit);
+  // One order: what needs the person first, then the rest, each newest first; a page is the next `limit` of it, so
+  // Needs you counts in the page and goes on to the next one past it. The cursor names the last row served and its part.
+  const older = (r: HandlingRow) => !after || r.since < after.since || (r.since === after.since && r.item < after.item);
+  const needs = rows.filter((r) => r.state === "waiting_on_you").sort(newest).filter((r) => !after || (after.need && older(r)));
+  const rest = rows.filter((r) => r.state !== "waiting_on_you").sort(newest).filter((r) => !after || after.need || older(r));
+  const all = [...needs, ...rest];
+  const shown = all.slice(0, limit);
   const groups: HandlingGroup[] = [];
-  if (!after) {
-    const needs = rows.filter((r) => r.state === "waiting_on_you").sort(newest);
-    if (needs.length) groups.push({ group: "need_you", title: input.titles.need_you, items: needs });
-  }
   const dayOf = calendar(input.now, input.zone, input.lang);
   for (const r of shown) {
-    const g = dayOf(r.since);
+    const g = r.state === "waiting_on_you" ? "need_you" as const : dayOf(r.since);
     const last = groups.at(-1);
     if (last?.group === g) last.items.push(r);
     else groups.push({ group: g, title: input.titles[g], items: [r] });
   }
   const end = shown.at(-1);
-  return { groups, ...(end && rest.length > limit ? { next: makeCursor(end) } : {}) };
+  return { groups, ...(end && all.length > limit ? { next: makeCursor(end) } : {}) };
 }
 
 function makeCursor(r: HandlingRow): string {
-  return Buffer.from(JSON.stringify({ s: r.since, i: r.item })).toString("base64url");
+  return Buffer.from(JSON.stringify({ s: r.since, i: r.item, ...(r.state === "waiting_on_you" ? { n: 1 } : {}) })).toString("base64url");
 }
 
-function readCursor(c: string): { since: string; item: string } {
+function readCursor(c: string): { since: string; item: string; need: boolean } {
   try {
-    const v = JSON.parse(Buffer.from(c, "base64url").toString("utf8")) as { s?: unknown; i?: unknown };
-    if (typeof v.s === "string" && typeof v.i === "string" && !Number.isNaN(Date.parse(v.s))) return { since: v.s, item: v.i };
+    const v = JSON.parse(Buffer.from(c, "base64url").toString("utf8")) as { s?: unknown; i?: unknown; n?: unknown };
+    if (typeof v.s === "string" && typeof v.i === "string" && !Number.isNaN(Date.parse(v.s))) return { since: v.s, item: v.i, need: v.n === 1 };
   } catch { /* below */ }
   throw new HandlingCursorError("not a cursor of this list");
 }
