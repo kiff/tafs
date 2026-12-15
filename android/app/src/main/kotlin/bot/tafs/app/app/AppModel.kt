@@ -7123,7 +7123,8 @@ class AppModel(
           if (generation != accountGeneration) return Connected.Stopped
           _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
           val files = filesForSignIn(grant.id)
-          val connected = if (files != null) confirmPicked(grant.id, approved.confirm, grant.vendor, files)
+          val connected = if (files != null) confirmPicked(grant.id, approved.confirm, grant.vendor, files) { ids -> inWindow { planque.confirm(grant.id, approved.confirm, ids) } }
+              ?: return Connected.Stopped
             else inWindow { planque.confirm(grant.id, approved.confirm) } ?: return Connected.Stopped
           refreshConnections()
           if (!connected.connected && !connected.listed) return Connected.Failed(CoachWords.notConnected(grant.vendor), told = "The sign-in was held, but the connection is ${connected.status}.")
@@ -7147,7 +7148,8 @@ class AppModel(
         // Back from the vendor: signed in only once planque says the grant is connected, never because the page closed.
         _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
         val files = filesForSignIn(grant.id)
-        val connected = if (files != null) confirmPicked(grant.id, signedIn.code, grant.vendor, files)
+        val connected = if (files != null) confirmPicked(grant.id, signedIn.code, grant.vendor, files) { ids -> inWindow { planque.confirm(grant.id, signedIn.code, ids) } }
+            ?: return Connected.Stopped
           else inWindow { planque.confirm(grant.id, signedIn.code) } ?: return Connected.Stopped
         refreshConnections()
         // Listed is signed in too: planque holds the sign-in and listed the vendor's tools for Setup to choose from.
@@ -7803,18 +7805,24 @@ class AppModel(
   /**
    * Confirms a sign-in with exactly the [files] picked for it, under a fingerprint whose prompt names them ("Let Google Sheets
    * reach only: Budget, Leads"): the approval came before the pick, so it named no file. The approval key signs the confirm
-   * itself, so the ids signed are the ones sent. A phone with no approval key confirms its presence first, as [confirmGrant]
-   * does, and its device key signs. Cancelled, nothing is confirmed, and planque revokes the sign-in when its time is up.
+   * itself, so the ids signed are the ones sent. A session KIFF holds no approval key for (or a phone with none) confirms its
+   * presence first, as [confirmGrant] does, and then [sendPlain] sends the confirm the way the step sends any other app's
+   * (null: the step stopped). Such a session never holds a window (`holdWindow`), so its confirm is the device key's, as before. Cancelled, nothing is confirmed, and planque revokes the sign-in
+   * when its time is up.
    */
-  private suspend fun confirmPicked(grantId: String, code: String, vendor: String?, files: List<bot.tafs.app.kiff.PickedFile>): bot.tafs.app.kiff.Grant {
+  private suspend fun confirmPicked(
+    grantId: String, code: String, vendor: String?, files: List<bot.tafs.app.kiff.PickedFile>,
+    sendPlain: suspend (ids: List<String>) -> bot.tafs.app.kiff.Grant?,
+  ): bot.tafs.app.kiff.Grant? {
     val app = vendor ?: _state.value.grants.firstOrNull { it.id == grantId }?.vendor.orEmpty()
     val reason = Words.Connect.Picked.sign(app = app, files = bot.tafs.app.kiff.Grant.shownTitles(files))
     _state.update { it.copy(connectStep = reason) }
     val ids = files.map { it.id }
     val signer = signer
-    if (signer.approvalPublicKeyDER.isEmpty()) {
+    // The approval key signs only a key KIFF holds for this session (planque asks KIFF), as a window needs (`holdWindow`).
+    if (!sessionHasApprovalKey || signer.approvalPublicKeyDER.isEmpty()) {
       signer.signApproval("tafs.picked.v1|${planque.tenant}|$grantId|${ids.joinToString(",")}".toByteArray(), reason)
-      return planque.confirm(grantId, code, ids)
+      return sendPlain(ids)
     }
     return planque.confirmWithApprovalKey(grantId, code, ids) { built -> signer.signApproval(reason, built) }
   }
@@ -7901,7 +7909,8 @@ class AppModel(
           // with its one-use code, so it's confirmed first, then reported as planque answers it (tafs cloud approves listed).
           _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
           val files = filesForSignIn(p.grant)
-          val connected = if (files != null) confirmPicked(p.grant, approved.confirm, null, files) else planque.confirm(p.grant, approved.confirm)
+          val connected = if (files != null) confirmPicked(p.grant, approved.confirm, null, files) { ids -> planque.confirm(p.grant, approved.confirm, ids) }!!
+            else planque.confirm(p.grant, approved.confirm)
           if (connected.connected || connected.listed) Came.Of(connected.status) else Came.Of("not_connected", status = connected.status)
         } else if (url == null) {
           // planque already holds the sign-in: approving connected it, with no second sign-in.
@@ -7914,7 +7923,8 @@ class AppModel(
             // Back from the vendor: connected only once planque says so, never because the page closed.
             _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
             val files = filesForSignIn(p.grant)
-            val connected = if (files != null) confirmPicked(p.grant, signedIn.code, null, files) else confirmAfterVendor(p.grant, signedIn.code, asked.reason)
+            val connected = if (files != null) confirmPicked(p.grant, signedIn.code, null, files) { ids -> planque.confirm(p.grant, signedIn.code, ids) }!!
+              else confirmAfterVendor(p.grant, signedIn.code, asked.reason)
             if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = "the sign-in came back, but the connection is ${connected.status}")
           }
         }

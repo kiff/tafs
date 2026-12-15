@@ -50,7 +50,7 @@ class PickedFilesFlowTest {
 
   private val files = ""","picked":[{"id":"f1","title":"Budget"}]"""
 
-  private suspend fun model(signIn: FakeSignIn, first: String): AppModel {
+  private suspend fun model(signIn: FakeSignIn, first: String, signer: bot.tafs.app.signing.ApprovalSigning = this.signer, keyed: Boolean = true): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["holds.answer","members.manage","cards.manage"]}""")
     transport.answer(
       "GET /v1/home", 200,
@@ -64,7 +64,7 @@ class PickedFilesFlowTest {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
-    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    if (keyed && signer.approvalPublicKeyDER.isNotEmpty()) secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
     return AppModel(
       null, signer, KiffClient(transport), TafsCloud(transport), secrets, clock = { t0 }, sampleReplyDelayMs = 0,
       planque = PlanqueClient(transport), vendorSignIn = signIn, openedFiles = java.nio.file.Files.createTempDirectory("opened").toFile(),
@@ -89,6 +89,46 @@ class PickedFilesFlowTest {
     assertEquals("c0de", sent.getValue("confirm").jsonPrimitive.content)
     assertEquals(listOf("f1", "f2"), sent.getValue("picked").jsonArray.map { it.jsonPrimitive.content })
     assertTrue(auth.fingerprints.toString(), auth.fingerprints.any { it == Words.Connect.Picked.sign(app = "Google Sheets", files = "Budget, Leads") })
+  }
+
+  /**
+   * A session KIFF holds no approval key for (here a phone with none) opens no approval window (`holdWindow`), so its confirm
+   * goes once, after one fingerprint for its presence that names the files, and carries exactly them; the approval key never
+   * signs it (qa-review on tafs#3481).
+   */
+  @Test fun withNoApprovalKeyTheConfirmIsTheDeviceKeysWithTheFilesAndNoWindow() = runTest {
+    val keyless = object : bot.tafs.app.signing.ApprovalSigning by signer { override val approvalPublicKeyDER: ByteArray = ByteArray(0) }
+    transport.answer(setup, 200, """{"connect_again":{"grant":"g1","app":"Google Sheets","title":"Connect again","words":"Sign in again.","done_words":"Connected."}}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected", files))
+    val m = model(FakeSignIn("tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"), grant("needs_reconnect"), keyless)
+    m.loadTafSetup("sheets-1")
+    transport.answer(grants, 200, """{"grants":[${grant("signed_in", ""","picking":{"files":[{"id":"f1","title":"Budget"}],"by":"2026-12-15T16:30:00Z"}""")}]}""")
+    m.connectAgain("sheets-1")
+    assertTrue("no window for a session with no approval key", transport.requestsTo("POST /v1/me/window").isEmpty())
+    val sent = transport.requestsTo(confirm).single()
+    assertEquals(listOf("f1"), KiffClient.json.parseToJsonElement(String(sent.body!!)).jsonObject.getValue("picked").jsonArray.map { it.jsonPrimitive.content })
+    assertFalse("the device key signs it", sent.headers.getValue("Planque-Device-Signature").contains(",w="))
+    assertTrue(auth.fingerprints.toString(), auth.fingerprints.any { it == Words.Connect.Picked.sign(app = "Google Sheets", files = "Budget") })
+  }
+
+  /** A phone whose approval key KIFF doesn't hold for this session confirms the same way: never with that key. */
+  @Test fun anApprovalKeyKiffDoesntHoldNeverSignsTheConfirm() = runTest {
+    transport.answer(setup, 200, """{"connect_again":{"grant":"g1","app":"Google Sheets","title":"Connect again","words":"Sign in again.","done_words":"Connected."}}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected", files))
+    val m = model(FakeSignIn("tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"), grant("needs_reconnect"), keyed = false)
+    m.loadTafSetup("sheets-1")
+    transport.answer(grants, 200, """{"grants":[${grant("signed_in", ""","picking":{"files":[{"id":"f1","title":"Budget"}],"by":"2026-12-15T16:30:00Z"}""")}]}""")
+    m.connectAgain("sheets-1")
+    val sent = transport.requestsTo(confirm).single()
+    assertEquals(listOf("f1"), KiffClient.json.parseToJsonElement(String(sent.body!!)).jsonObject.getValue("picked").jsonArray.map { it.jsonPrimitive.content })
+    val sig = sent.headers.getValue("Planque-Device-Signature")
+    val value = sig.split(",").first { it.startsWith("v1=") }.removePrefix("v1=")
+    val at = sig.split(",").first { it.startsWith("t=") }.removePrefix("t=")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(signer.publicKeyDER))
+    assertTrue("signed by the device key", java.security.Signature.getInstance("SHA256withECDSA").run { initVerify(key); update(message); verify(java.util.Base64.getDecoder().decode(value)) })
   }
 
   @Test fun anyOtherAppsConfirmCarriesNoFiles() = runTest {
