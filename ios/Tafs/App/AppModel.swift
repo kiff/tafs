@@ -3682,8 +3682,15 @@ final class AppModel: ObservableObject {
     func approveAsk(_ ask: Ask, reason: String) async -> Bool {
         // A held call's Approve once is Needs you's own answer, behind its own prompt, over KIFF's record of the call,
         // naming the ask: the phone never signs the computer's bytes.
-        if case .approveOnce? = askAct(ask), case .held(let call)? = askFrames[ask.id] {
+        if case .approveOnce? = askAct(ask), case .held(let drawn)? = askFrames[ask.id] {
             askError = nil
+            // The hold as the phone holds it now, not as the frame drew it: one gone, changed past what a computer may
+            // ask, or past its end reaches no Face ID. KIFF would refuse it anyway; this says so first.
+            guard let call = held.first(where: { $0.kiffID == drawn.kiffID }), Self.askableHeld(call, now: clock()) else {
+                askError = Words.Approval.askCantApproveHere
+                await loadAsks()
+                return false
+            }
             await answer(call, with: .approveOnce, ask: ask.id)
             let done = !held.contains(where: { $0.kiffID == call.kiffID })
             if !done, let why = lastError { askError = why }
