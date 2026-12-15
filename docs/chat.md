@@ -355,7 +355,7 @@ outcome, and a failed step is left out once something worked (`WorkLog.rows`).
 
 **Why a step failed.** A failed step carries `failed: true` and, when there is one, `why`:
 the first line of what the tool answered, in the owner's words, with a service's "answered
-403:" prefix, ids, codes and hashes left out, at most 160 characters (`whyOf`, `steps.ts`).
+403:" prefix, ids, codes and hashes left out, at most 160 characters (`whyOf`, `steps.ts`). A longer one ends where a sentence or clause of it does (a full stop, a semicolon or a colon), so a refusal ends with its reason, whole, rather than mid-clause.
 The name of the thing a left-out id was stays, in words: Stripe's "No such payment_intent:
 'pi_…'" reads "No such payment intent", never "No such: 'it'". The connection service's
 name is left out, and its possessive reads as KIFF's: the owner's Chrome refusing a step "as
