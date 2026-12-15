@@ -5381,7 +5381,7 @@ class AppModel(
       throw e
     } catch (e: PlanqueError.Server) {
       if (generation != accountGeneration) return
-      if (e.status == 404) _state.update { it.copy(chromes = null) }
+      if (e.status == 404) _state.update { it.copy(chromes = null, chromesError = null) }
       else _state.update { it.copy(chromesError = Words.Chrome.notLoaded(why = ErrorWords.of(e))) }
     } catch (e: Exception) {
       if (generation == accountGeneration) _state.update { it.copy(chromesError = Words.Chrome.notLoaded(why = ErrorWords.of(e))) }
