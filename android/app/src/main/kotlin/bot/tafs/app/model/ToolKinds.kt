@@ -97,6 +97,13 @@ data class KindPicking(
   /** Reads [reasks] for a grant's re-ask. */
   val loadReask: (grant: String) -> Unit = {},
 ) {
+  /**
+   * The Cards KIFF read for exactly the person's current picks on [key]: the approval draws their lines, and its rows' gates
+   * ([ToolKinds.withGatesOf]), only from this. A preview read for other picks (one since changed) is none, so the sheet falls back
+   * to the drafted Cards rather than draw a read that no longer matches the picks.
+   */
+  fun picked(key: String): bot.tafs.app.kiff.AgentDraft? = previews[key]?.takeIf { it.first == picks[key] }?.second
+
   companion object {
     const val ON = true
   }
@@ -136,6 +143,22 @@ object ToolKinds {
         saidReads = g.gateFrom == "person_read" && gate == ToolKindRow.Gate.limits && !access)
     }
     return rows
+  }
+
+  /**
+   * [rows] with each row's gate as KIFF serves it in [picked], the Cards read for exactly the person's current picks: the same sheet
+   * draws the picked Cards' lines, so its gates follow them, never the unpicked read's. Only the gate's fields come from [picked]
+   * (`gate`, `gate_when`, `gate_why`, `gate_else`, `gate_limit`); the kind, its choices and the signed "you said it only reads" stay
+   * as drafted, so a pick can still be taken back. A row [picked] doesn't carry keeps its own gate. Null [picked]: [rows] as they are.
+   */
+  fun withGatesOf(rows: List<ToolKindRow>, picked: List<DraftCard>?): List<ToolKindRow> {
+    if (picked == null) return rows
+    val served = rows(picked).associateBy { it.action }
+    return rows.map { row ->
+      served[row.action]?.let { p ->
+        row.copy(gate = p.gate, gateWhen = p.gateWhen, access = p.access, gateElse = p.gateElse, guardLimit = p.guardLimit)
+      } ?: row
+    }
   }
 
   /**
