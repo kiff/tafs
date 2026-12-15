@@ -1,1 +1,0 @@
-- **A taf's running list is one line in its chat** (iPhone and iPad): "Handling 11 · 2 need you", as tafs cloud writes it. A tap opens the full page, grouped as tafs cloud serves it, Needs you first, and every row opens its case or the taf's activity ([docs/chat.md](../docs/chat.md)).
