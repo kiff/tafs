@@ -61,6 +61,7 @@
   "chrome.replace_title": "Əvəz edir",
   "chrome.replace_unpairs": "Bu cütləşən kimi {name} cütləşməsi ləğv olunur.",
   "chrome.shot_failed": "Şəkil yüklənmədi.",
+  "chrome.shot_from_cloud": "Bulud brauzerində",
   "chrome.shot_kept": "30 gün saxlanılır, sonra silinir.",
   "chrome.shot_none": "Bu addım üçün saxlanmış şəkil yoxdur.",
   "chrome.shot_open": "Bu addımdan əvvəlki səhifəyə bax",

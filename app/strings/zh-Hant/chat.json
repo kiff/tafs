@@ -46,6 +46,16 @@
   },
   "chat.file.unreadable": "無法讀取該檔案。",
   "chat.file.uploading": "上傳中",
+  "chat.handling.case_from": "來自 {door}",
+  "chat.handling.more": {
+    "other": "還有 {count} 項"
+  },
+  "chat.handling.run": "排程執行",
+  "chat.handling.run_scheduled": "排程：{job}",
+  "chat.handling.state_waiting_on_them": "等待回覆",
+  "chat.handling.state_waiting_on_you": "等您處理",
+  "chat.handling.state_working": "處理中",
+  "chat.handling.title": "我正在處理的事",
   "chat.held": "等它完成後，會作為您的下一則訊息送出",
   "chat.it_fallback": "它",
   "chat.it_lower": "它",

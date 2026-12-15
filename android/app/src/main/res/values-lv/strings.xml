@@ -170,6 +170,7 @@
         <item quantity="other">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nepareizs PIN. Mēģini vēlreiz.</string>
+    <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Apstiprini tur.</string>
     <string name="approval_set_a_screen_lock">Iestati šim tālrunim ekrāna bloķēšanu, lai apstiprinātu</string>
     <string name="approval_settings_face_id_passcode_touch">Iestatījumi → Face ID un piekļuves kods (Touch ID un piekļuves kods ierīcē ar Touch ID)</string>
     <string name="approval_settings_path_face_id">Iestatījumi → Face ID un piekļuves kods</string>
@@ -684,6 +685,18 @@
     </plurals>
     <string name="chat_file_unreadable">Šo failu nevarēja nolasīt.</string>
     <string name="chat_file_uploading">Augšupielādē</string>
+    <string name="chat_handling_case_from">Avots: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="zero">Vēl: %1$s</item>
+        <item quantity="one">Vēl: %1$s</item>
+        <item quantity="other">Vēl: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ieplānota palaišana</string>
+    <string name="chat_handling_run_scheduled">Grafiks: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Gaida atbildi</string>
+    <string name="chat_handling_state_waiting_on_you">Gaida tevi</string>
+    <string name="chat_handling_state_working">Darbojas</string>
+    <string name="chat_handling_title">Ar ko nodarbojos</string>
     <string name="chat_held">Gaida, līdz darbs ir pabeigts, tad tiek nosūtīts kā tava nākamā ziņa</string>
     <string name="chat_it_fallback">Tas</string>
     <string name="chat_it_lower">tas</string>
@@ -839,6 +852,7 @@
     <string name="chrome_replace_title">Aizstāj</string>
     <string name="chrome_replace_unpairs">%1$s tiek atvienots, kad šis ir savienots pārī.</string>
     <string name="chrome_shot_failed">Attēlu neizdevās ielādēt.</string>
+    <string name="chrome_shot_from_cloud">Mākoņpārlūkā</string>
     <string name="chrome_shot_kept">Glabā 30 dienas, pēc tam izdzēš.</string>
     <string name="chrome_shot_none">Šim solim attēls netiek glabāts.</string>
     <string name="chrome_shot_open">Skatīt lapu pirms šī soļa</string>
@@ -2154,6 +2168,8 @@
     <string name="pair_refused_title">Tavs tālrunis nepievienoja šo ierīci (%1$s)</string>
     <string name="pair_steps">Savā tālrunī atver tafs, tad %1$s, %2$s, %3$s. Skenē šo kodu.</string>
     <string name="pair_title">Pievieno šo ierīci (%1$s) ar savu tālruni</string>
+    <string name="pair_via_phone_lead">Šis %1$s dara visu pārējo. Kad kaut kam vajadzīga tava piekrišana, tas jautā tavam tālrunim, un tu tur apstiprini ar pirksta nospiedumu vai seju.</string>
+    <string name="pair_via_phone_title">Apstiprināšana tālrunī</string>
     <string name="pair_view_only_add">Pievienot šo ierīci (%1$s)</string>
     <string name="pair_view_only_lead">Šis %1$s rāda tavus taf, sadaļu “Gaida tevi” un Žurnālu. Tas nevar apstiprināt, kamēr tu to nepievieno ar savu tālruni.</string>
     <string name="pair_view_only_title">Tikai skatīšanās</string>

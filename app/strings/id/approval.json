@@ -92,6 +92,7 @@
     "other": "PIN salah. Sisa {count} percobaan sebelum kunci terkunci."
   },
   "approval.security_key.wrong_pin_no_count": "PIN salah. Coba lagi.",
+  "approval.sent_to_device": "Dikirim ke {device}. Setujui di sana.",
   "approval.set_a_screen_lock": "Atur kunci layar di ponsel ini untuk menyetujui",
   "approval.settings_face_id_passcode_touch": "Pengaturan → Face ID & Kode Sandi (Touch ID & Kode Sandi di perangkat dengan Touch ID)",
   "approval.settings_path.face_id": "Pengaturan → Face ID & Kode Sandi",

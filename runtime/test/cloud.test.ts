@@ -7539,6 +7539,20 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect((thread.body.messages as Array<{ text: string }>).map((m) => m.text)).not.toContain("Refund ch_1.");
   });
 
+  it("says in the trial's chat how its run ended when it answered nothing and a call's outcome isn't known", async () => {
+    const w = trying();
+    await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae" };
+    w.account.trials = { drf_v2: { status: "trying", calls: 0, held: 0, refused: 0 } };
+    await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } });
+    const sent = await call(w, "POST", `/v1/tafs/${RAE}/trial/messages`, { token: "ana", body: { text: "Refund ch_1." } });
+    const run = w.agents.runs.find((r) => r.session === sent.body.session)!;
+    Object.assign(run, { status: "COMPLETED", stop: "answered", tally: { refund_k1: { sent: 1, unknown: 1 } } });
+    const chat = await call(w, "GET", `/v1/tafs/${RAE}/trial/conversation`, { token: "ana" });
+    expect(chat.body.ended?.run).toBe(run.id);
+    expect(chat.body.ended?.words).toMatch(/^Ended at .*isn't known/);
+  });
+
   // A person's trial is their run, so it carries their run grant from KIFF as their runs do, on both trial routes:
   // kiff/agents names them from it. KIFF saying the taf isn't theirs is a taf not shared with them, and nothing starts.
   it("carries the person's run grant on a trial and its chat, and stops when KIFF says the taf isn't theirs", async () => {
@@ -10431,7 +10445,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@88,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@89,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -10439,23 +10453,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@88,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@89,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@88,halting@2,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@89,halting@2,name-the-tools@24,set-up-a-taf@23,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@88,halting@2,name-the-tools@24,set-up-a-taf@23,the-tafs@4,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@89,halting@2,name-the-tools@24,set-up-a-taf@23,the-tafs@4,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@88,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@89,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -10472,7 +10486,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@31,cards-and-holds@3,connect-an-app@43,draft-the-card@88,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@31,cards-and-holds@3,connect-an-app@43,draft-the-card@89,halting@2,improve-a-taf@11,name-the-tools@24,the-tafs@4`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@31");
@@ -10494,7 +10508,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@88,halting@2,name-the-tools@24,set-up-a-taf@2,the-tafs@0,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@89,halting@2,name-the-tools@24,set-up-a-taf@2,the-tafs@0,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });

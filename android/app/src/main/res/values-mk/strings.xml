@@ -167,6 +167,7 @@
         <item quantity="other">Погрешен PIN. Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Погрешен PIN. Обиди се повторно.</string>
+    <string name="approval_sent_to_device">Испратено до %1$s. Одобри таму.</string>
     <string name="approval_set_a_screen_lock">Постави заклучување на екранот на овој телефон за да одобруваш</string>
     <string name="approval_settings_face_id_passcode_touch">Поставки → Face ID и лозинка (Touch ID и лозинка на уред со Touch ID)</string>
     <string name="approval_settings_path_face_id">Поставки → Face ID и лозинка</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Таа датотека не можеше да се прочита.</string>
     <string name="chat_file_uploading">Се прикачува</string>
+    <string name="chat_handling_case_from">Преку %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Уште %1$s</item>
+        <item quantity="other">Уште %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Закажано извршување</string>
+    <string name="chat_handling_run_scheduled">Распоред: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Чека одговор</string>
+    <string name="chat_handling_state_waiting_on_you">Те чека</string>
+    <string name="chat_handling_state_working">Се работи</string>
+    <string name="chat_handling_title">Со што се занимавам</string>
     <string name="chat_held">Чека додека не заврши, па оди како твојата следна порака</string>
     <string name="chat_it_fallback">Тој</string>
     <string name="chat_it_lower">тој</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Заменува</string>
     <string name="chrome_replace_unpairs">%1$s се раздвојува штом овој ќе се спари.</string>
     <string name="chrome_shot_failed">Сликата не можеше да се вчита.</string>
+    <string name="chrome_shot_from_cloud">Во прелистувачот во облак</string>
     <string name="chrome_shot_kept">Се чува 30 дена, потоа се брише.</string>
     <string name="chrome_shot_none">За овој чекор нема зачувана слика.</string>
     <string name="chrome_shot_open">Види ја страницата пред овој чекор</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Твојот телефон не го додаде овој %1$s</string>
     <string name="pair_steps">На телефонот отвори tafs, па %1$s, %2$s, %3$s. Скенирај го овој код.</string>
     <string name="pair_title">Додај го овој %1$s со твојот телефон</string>
+    <string name="pair_via_phone_lead">Овој %1$s прави сè друго. Кога нешто бара твое одобрение, го прашува телефонот, а ти таму одобруваш со отпечаток од прст или лице.</string>
+    <string name="pair_via_phone_title">Одобрување на телефонот</string>
     <string name="pair_view_only_add">Додај го овој %1$s</string>
     <string name="pair_view_only_lead">Овој %1$s ги покажува твоите tafови, Те чека и Записот. Не може да одобрува додека не го додадеш со телефонот.</string>
     <string name="pair_view_only_title">Само преглед</string>

@@ -173,6 +173,7 @@
         <item quantity="other">Zły PIN. Zostało %1$s próby, zanim klucz się zablokuje.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Zły PIN. Spróbuj ponownie.</string>
+    <string name="approval_sent_to_device">Wysłano do urządzenia %1$s. Zatwierdź tam.</string>
     <string name="approval_set_a_screen_lock">Ustaw blokadę ekranu na tym telefonie, aby zatwierdzać</string>
     <string name="approval_settings_face_id_passcode_touch">Ustawienia → Face ID i kod (Touch ID i kod na urządzeniu z Touch ID)</string>
     <string name="approval_settings_path_face_id">Ustawienia → Face ID i kod</string>
@@ -712,6 +713,19 @@
     </plurals>
     <string name="chat_file_unreadable">Nie udało się odczytać tego pliku.</string>
     <string name="chat_file_uploading">Przesyłanie</string>
+    <string name="chat_handling_case_from">Źródło: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Więcej: %1$s</item>
+        <item quantity="few">Więcej: %1$s</item>
+        <item quantity="many">Więcej: %1$s</item>
+        <item quantity="other">Więcej: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Zaplanowane uruchomienie</string>
+    <string name="chat_handling_run_scheduled">Harmonogram: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Czeka na odpowiedź</string>
+    <string name="chat_handling_state_waiting_on_you">Czeka na Ciebie</string>
+    <string name="chat_handling_state_working">W toku</string>
+    <string name="chat_handling_title">Czym się zajmuję</string>
     <string name="chat_held">Poczeka, aż skończy, i pójdzie jako Twoja następna wiadomość</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>
@@ -872,6 +886,7 @@
     <string name="chrome_replace_title">Zastępuje</string>
     <string name="chrome_replace_unpairs">%1$s zostaje rozparowany, gdy ten zostanie sparowany.</string>
     <string name="chrome_shot_failed">Nie udało się wczytać obrazu.</string>
+    <string name="chrome_shot_from_cloud">W przeglądarce w chmurze</string>
     <string name="chrome_shot_kept">Przechowywany przez 30 dni, potem usuwany.</string>
     <string name="chrome_shot_none">Dla tego kroku nie zapisano żadnego obrazu.</string>
     <string name="chrome_shot_open">Zobacz stronę przed tym krokiem</string>
@@ -2225,6 +2240,8 @@
     <string name="pair_refused_title">Telefon nie dodał tego urządzenia (%1$s)</string>
     <string name="pair_steps">Na telefonie otwórz tafs, potem %1$s, %2$s, %3$s. Zeskanuj ten kod.</string>
     <string name="pair_title">Dodaj ten %1$s za pomocą telefonu</string>
+    <string name="pair_via_phone_lead">Ten %1$s robi całą resztę. Gdy coś wymaga Twojej zgody, pyta Twój telefon, a Ty zatwierdzasz tam odciskiem palca lub twarzą.</string>
+    <string name="pair_via_phone_title">Zatwierdzanie na telefonie</string>
     <string name="pair_view_only_add">Dodaj ten %1$s</string>
     <string name="pair_view_only_lead">Ten %1$s pokazuje Twoje tafs, Czeka na Ciebie i Rejestr. Nie może zatwierdzać, dopóki nie dodasz go za pomocą telefonu.</string>
     <string name="pair_view_only_title">Tylko podgląd</string>

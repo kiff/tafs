@@ -604,6 +604,15 @@ iOS drops its own queue the same way, with the same words.
   only stop at the limit again. A failure
   with no code says kiff/agents' reason in the person's language, or a plain "It failed", never
   silence (`latestRun` and `runFailure`).
+- A run that **ended done with no answer while a call wasn't sent or its outcome isn't known** is said
+  in the thread too: `ended: {run, words}` on the conversation, from the latest run, in the person's
+  language and zone, with the line Activity gives the same run ("Ended at 11:23 · 1 action's outcome
+  isn't known", `endedLine` in `runtime/src/cloud/work.ts`). It's only for a run that finished
+  (`COMPLETED`, stopped answered or with no stop) and wrote no answer of its own, and whose calls didn't
+  all go through. A run with an answer says it in the answer, and a run whose calls all went through
+  has nothing to add. Before it, such a run left the chat with nothing under the person's message, while
+  Activity said how it ended (`endedOf` in `handler.ts`). The apps draw `words` as they are, under
+  the run's message; an older app ignores the field.
 - A run that **failed** part-way says it stopped part-way, with Retry, which sends its
   message again. If a call that acts went through before it stopped, the line names each
   one by its tool, what it acted on, and how much moved: "Refunds stopped part-way, after

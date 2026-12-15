@@ -167,6 +167,7 @@
         <item quantity="other">PIN incorrecto. Quedan %1$s intentos antes de que la llave se bloquee.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecto. Vuelve a intentarlo.</string>
+    <string name="approval_sent_to_device">Enviado a %1$s. Apruébalo allí.</string>
     <string name="approval_set_a_screen_lock">Establece un bloqueo de pantalla en este teléfono para aprobar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustes → Face ID y código (Touch ID y código en un dispositivo con Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustes → Face ID y código</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">No se pudo leer ese archivo.</string>
     <string name="chat_file_uploading">Subiendo</string>
+    <string name="chat_handling_case_from">Por %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s más</item>
+        <item quantity="other">%1$s más</item>
+    </plurals>
+    <string name="chat_handling_run">Una ejecución programada</string>
+    <string name="chat_handling_run_scheduled">Programación: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Esperando respuesta</string>
+    <string name="chat_handling_state_waiting_on_you">Te necesita</string>
+    <string name="chat_handling_state_working">Trabajando en ello</string>
+    <string name="chat_handling_title">Lo que estoy gestionando</string>
     <string name="chat_held">Espera a que termine y luego va como tu próximo mensaje</string>
     <string name="chat_it_fallback">El taf</string>
     <string name="chat_it_lower">tu taf</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Reemplaza</string>
     <string name="chrome_replace_unpairs">%1$s se desvincula en cuanto este quede vinculado.</string>
     <string name="chrome_shot_failed">No se pudo cargar la imagen.</string>
+    <string name="chrome_shot_from_cloud">En el navegador en la nube</string>
     <string name="chrome_shot_kept">Se guarda 30 días y luego se borra.</string>
     <string name="chrome_shot_none">No hay ninguna imagen guardada de este paso.</string>
     <string name="chrome_shot_open">Ver la página antes de este paso</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Tu teléfono no ha añadido este %1$s</string>
     <string name="pair_steps">En tu teléfono, abre tafs y luego %1$s, %2$s, %3$s. Escanea este código.</string>
     <string name="pair_title">Añade este %1$s con tu teléfono</string>
+    <string name="pair_via_phone_lead">Este %1$s hace todo lo demás. Cuando algo necesita tu visto bueno, se lo pregunta a tu teléfono, y lo apruebas allí con tu huella o tu cara.</string>
+    <string name="pair_via_phone_title">Se aprueba en tu teléfono</string>
     <string name="pair_view_only_add">Añadir este %1$s</string>
     <string name="pair_view_only_lead">Este %1$s muestra tus tafs, Te necesita y el Registro. No puede aprobar hasta que lo añadas con tu teléfono.</string>
     <string name="pair_view_only_title">Solo ver</string>

@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "वह फ़ाइल पढ़ी नहीं जा सकी।",
   "chat.file.uploading": "अपलोड हो रही है",
+  "chat.handling.case_from": "{door} से",
+  "chat.handling.more": {
+    "one": "{count} और",
+    "other": "{count} और"
+  },
+  "chat.handling.run": "निर्धारित रन",
+  "chat.handling.run_scheduled": "निर्धारित: {job}",
+  "chat.handling.state_waiting_on_them": "जवाब का इंतज़ार",
+  "chat.handling.state_waiting_on_you": "आपका इंतज़ार",
+  "chat.handling.state_working": "काम चल रहा है",
+  "chat.handling.title": "मेरे ज़िम्मे के काम",
   "chat.held": "यह पूरा होने तक इंतज़ार करता है, फिर आपके अगले संदेश के रूप में जाता है",
   "chat.it_fallback": "यह",
   "chat.it_lower": "यह",

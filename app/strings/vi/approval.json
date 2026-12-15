@@ -92,6 +92,7 @@
     "other": "PIN sai. Còn {count} lần thử trước khi khóa bị khóa."
   },
   "approval.security_key.wrong_pin_no_count": "PIN sai. Hãy thử lại.",
+  "approval.sent_to_device": "Đã gửi đến {device}. Hãy phê duyệt ở đó.",
   "approval.set_a_screen_lock": "Hãy đặt khóa màn hình trên điện thoại này để phê duyệt",
   "approval.settings_face_id_passcode_touch": "Cài đặt → Face ID & Mật mã (Touch ID & Mật mã trên thiết bị có Touch ID)",
   "approval.settings_path.face_id": "Cài đặt → Face ID & Mật mã",

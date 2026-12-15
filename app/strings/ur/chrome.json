@@ -61,6 +61,7 @@
   "chrome.replace_title": "جگہ لیتا ہے",
   "chrome.replace_unpairs": "اس کے جڑنے کے بعد {name} کا جوڑ ختم ہو جاتا ہے۔",
   "chrome.shot_failed": "تصویر لوڈ نہیں ہو سکی۔",
+  "chrome.shot_from_cloud": "کلاؤڈ براؤزر میں",
   "chrome.shot_kept": "30 دن رکھی جاتی ہے، پھر حذف ہو جاتی ہے۔",
   "chrome.shot_none": "اس مرحلے کے لیے کوئی تصویر نہیں رکھی گئی۔",
   "chrome.shot_open": "اس مرحلے سے پہلے صفحہ دیکھیں",

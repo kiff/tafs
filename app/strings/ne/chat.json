@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "त्यो फाइल पढ्न सकिएन।",
   "chat.file.uploading": "अपलोड हुँदैछ",
+  "chat.handling.case_from": "{door} बाट",
+  "chat.handling.more": {
+    "one": "थप {count}",
+    "other": "थप {count}"
+  },
+  "chat.handling.run": "तय गरिएको चलाइ",
+  "chat.handling.run_scheduled": "तालिका: {job}",
+  "chat.handling.state_waiting_on_them": "जवाफको प्रतीक्षामा",
+  "chat.handling.state_waiting_on_you": "तपाईंको प्रतीक्षामा",
+  "chat.handling.state_working": "काम भइरहेको छ",
+  "chat.handling.title": "मसँग चलिरहेका काम",
   "chat.held": "सकिएपछि मात्र तपाईंको अर्को सन्देशका रूपमा जान्छ",
   "chat.it_fallback": "यो",
   "chat.it_lower": "यो",

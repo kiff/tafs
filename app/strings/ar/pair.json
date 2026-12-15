@@ -18,6 +18,8 @@
   "pair.refused_title": "لم يضف هاتفك هذا الجهاز ({device})",
   "pair.steps": "على هاتفك افتح tafs، ثم {account}، {devices}، {pair}. امسح هذا الرمز.",
   "pair.title": "أضف هذا الجهاز ({device}) بواسطة هاتفك",
+  "pair.via_phone.lead": "هذا الجهاز ({device}) يقوم بكل ما عدا ذلك. وعندما يحتاج أمر إلى موافقتك، يطلبها من هاتفك، وتتم الموافقة هناك ببصمة الإصبع أو الوجه.",
+  "pair.via_phone.title": "الموافقة من هاتفك",
   "pair.view_only.add": "إضافة هذا الجهاز ({device})",
   "pair.view_only.lead": "يعرض هذا الجهاز ({device}) tafs لديك و«بانتظارك» و«السجل». لا يستطيع الموافقة حتى تضيفه بواسطة هاتفك.",
   "pair.view_only.title": "عرض فقط",

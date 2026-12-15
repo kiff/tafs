@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefon te naprave ({device}) ni dodal",
   "pair.steps": "V telefonu odprite tafs, nato {account}, {devices}, {pair}. Skenirajte to kodo.",
   "pair.title": "Dodajte ta {device} s telefonom",
+  "pair.via_phone.lead": "Ta {device} opravi vse drugo. Ko nekaj potrebuje vaše soglasje, vpraša vaš telefon, vi pa tam odobrite s prstnim odtisom ali obrazom.",
+  "pair.via_phone.title": "Odobritev v telefonu",
   "pair.view_only.add": "Dodaj ta {device}",
   "pair.view_only.lead": "Ta {device} prikazuje vaše tafe, Čaka na vas in Dnevnik. Odobravati lahko šele, ko ga dodate s telefonom.",
   "pair.view_only.title": "Samo ogled",

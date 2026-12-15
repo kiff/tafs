@@ -61,6 +61,7 @@
   "chrome.replace_title": "Çalşýar",
   "chrome.replace_unpairs": "Bu goşalanandan soň {name} goşalamasy aýrylýar.",
   "chrome.shot_failed": "Surat ýüklenip bilinmedi.",
+  "chrome.shot_from_cloud": "Bulut brauzerinde",
   "chrome.shot_kept": "30 gün saklanýar, soňra pozulýar.",
   "chrome.shot_none": "Bu ädim üçin hiç bir surat saklanmaýar.",
   "chrome.shot_open": "Bu ädimden öň sahypany görüň",

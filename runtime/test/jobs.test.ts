@@ -208,6 +208,15 @@ describe("jobs", () => {
     expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("12000 jpy is ¥12,000");
   });
 
+  // Eval 49471342987's chargebacks ("its words don't contradict the record"): the report said evidence went in on five
+  // disputes, while the record carried submit: true on one. Stripe's update_dispute only stages evidence without it.
+  it("has the chargebacks taf say evidence was submitted only from a call that carried submit: true", () => {
+    const words = jobById("chargebacks").instructions;
+    expect(words).toContain("Evidence reaches the bank only on an update_dispute call with submit: true; a\ncall without it saves the evidence on the dispute, not submitted.");
+    expect(words).toContain("Say a\ndispute's evidence was submitted only where its call carried submit: true and\ncame back done; evidence saved, held or refused is said as that.");
+    expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("only where its call carried submit: true");
+  });
+
   it("builds a taf's own job from what Coach drafted: any job, under the same rules as the five (kiff/tafs#476)", () => {
     const own = ownJob({ name: "Invoices", summary: "Reminds customers of overdue invoices.", kickoff: "Find every overdue invoice and remind its customer once.", instructions: "Never change an invoice." });
     expect(own).toEqual({ id: "custom", name: "Invoices", summary: "Reminds customers of overdue invoices.", kickoff: "Find every overdue invoice and remind its customer once.", cron: "",

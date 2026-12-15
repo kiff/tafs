@@ -167,6 +167,7 @@
         <item quantity="other">Code PIN incorrect. Encore %1$s essais avant que la clé ne se verrouille.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Code PIN incorrect. Réessayez.</string>
+    <string name="approval_sent_to_device">Envoyé à l\'appareil %1$s. Approuvez là-bas.</string>
     <string name="approval_set_a_screen_lock">Définissez un verrouillage d\'écran sur ce téléphone pour approuver</string>
     <string name="approval_settings_face_id_passcode_touch">Réglages → Face ID et code (Touch ID et code sur un appareil avec Touch ID)</string>
     <string name="approval_settings_path_face_id">Réglages → Face ID et code</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ce fichier n\'a pas pu être lu.</string>
     <string name="chat_file_uploading">Envoi en cours</string>
+    <string name="chat_handling_case_from">Via %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s de plus</item>
+        <item quantity="other">%1$s de plus</item>
+    </plurals>
+    <string name="chat_handling_run">Une exécution planifiée</string>
+    <string name="chat_handling_run_scheduled">Planning : %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">En attente de réponse</string>
+    <string name="chat_handling_state_waiting_on_you">Vous attend</string>
+    <string name="chat_handling_state_working">En cours</string>
+    <string name="chat_handling_title">Ce dont je m\'occupe</string>
     <string name="chat_held">Attend la fin, puis part comme votre prochain message</string>
     <string name="chat_it_fallback">Il</string>
     <string name="chat_it_lower">il</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Remplace</string>
     <string name="chrome_replace_unpairs">%1$s est dissocié dès que celui-ci est associé.</string>
     <string name="chrome_shot_failed">L\'image n\'a pas pu être chargée.</string>
+    <string name="chrome_shot_from_cloud">Dans le navigateur cloud</string>
     <string name="chrome_shot_kept">Conservée 30 jours, puis supprimée.</string>
     <string name="chrome_shot_none">Aucune image n\'est conservée pour cette étape.</string>
     <string name="chrome_shot_open">Voir la page avant cette étape</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Votre téléphone n\'a pas ajouté %2$s</string>
     <string name="pair_steps">Sur votre téléphone, ouvrez tafs, puis %1$s, %2$s, %3$s. Scannez ce code.</string>
     <string name="pair_title">Ajouter %2$s avec votre téléphone</string>
+    <string name="pair_via_phone_lead">%2$s fait tout le reste. Quand quelque chose demande votre accord, il le demande à votre téléphone, et vous approuvez là-bas avec votre empreinte ou votre visage.</string>
+    <string name="pair_via_phone_title">Approbation sur votre téléphone</string>
     <string name="pair_view_only_add">Ajouter %2$s</string>
     <string name="pair_view_only_lead">%2$s affiche vos tafs, Vous attend et le Registre. Il ne peut pas approuver tant que vous ne l\'avez pas ajouté avec votre téléphone.</string>
     <string name="pair_view_only_title">Consultation seule</string>

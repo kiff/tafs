@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "O dosya okunamadı.",
   "chat.file.uploading": "Yükleniyor",
+  "chat.handling.case_from": "Kaynak: {door}",
+  "chat.handling.more": {
+    "one": "{count} tane daha",
+    "other": "{count} tane daha"
+  },
+  "chat.handling.run": "Zamanlanmış bir çalıştırma",
+  "chat.handling.run_scheduled": "Zamanlama: {job}",
+  "chat.handling.state_waiting_on_them": "Yanıt bekleniyor",
+  "chat.handling.state_waiting_on_you": "Sizi bekliyor",
+  "chat.handling.state_working": "Üzerinde çalışıyor",
+  "chat.handling.title": "Üzerinde çalıştıklarım",
   "chat.held": "Bitene kadar bekler, sonra bir sonraki mesajınız olarak gider",
   "chat.it_fallback": "O",
   "chat.it_lower": "o",

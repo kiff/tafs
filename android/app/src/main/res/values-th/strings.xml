@@ -164,6 +164,7 @@
         <item quantity="other">PIN ไม่ถูกต้อง เหลือโอกาสลอง %1$s ครั้งก่อนกุญแจจะล็อก</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ไม่ถูกต้อง ลองอีกครั้ง</string>
+    <string name="approval_sent_to_device">ส่งไปที่ %1$s แล้ว อนุมัติที่นั่น</string>
     <string name="approval_set_a_screen_lock">ตั้งการล็อกหน้าจอบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ</string>
     <string name="approval_settings_face_id_passcode_touch">การตั้งค่า → Face ID และรหัสผ่าน (Touch ID และรหัสผ่าน บนอุปกรณ์ที่มี Touch ID)</string>
     <string name="approval_settings_path_face_id">การตั้งค่า → Face ID และรหัสผ่าน</string>
@@ -628,6 +629,16 @@
     </plurals>
     <string name="chat_file_unreadable">อ่านไฟล์นั้นไม่ได้</string>
     <string name="chat_file_uploading">กำลังอัปโหลด</string>
+    <string name="chat_handling_case_from">ผ่าน %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="other">อีก %1$s รายการ</item>
+    </plurals>
+    <string name="chat_handling_run">การทำงานตามกำหนดการ</string>
+    <string name="chat_handling_run_scheduled">ตามกำหนดการ: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">รอการตอบกลับ</string>
+    <string name="chat_handling_state_waiting_on_you">รอคุณอยู่</string>
+    <string name="chat_handling_state_working">กำลังทำอยู่</string>
+    <string name="chat_handling_title">สิ่งที่กำลังดูแลอยู่</string>
     <string name="chat_held">รอจนกว่ามันจะเสร็จ แล้วส่งเป็นข้อความถัดไปของคุณ</string>
     <string name="chat_it_fallback">มัน</string>
     <string name="chat_it_lower">มัน</string>
@@ -773,6 +784,7 @@
     <string name="chrome_replace_title">แทนที่</string>
     <string name="chrome_replace_unpairs">%1$s จะถูกเลิกจับคู่เมื่อ Chrome นี้จับคู่แล้ว</string>
     <string name="chrome_shot_failed">โหลดภาพไม่ได้</string>
+    <string name="chrome_shot_from_cloud">ในเบราว์เซอร์บนคลาวด์</string>
     <string name="chrome_shot_kept">เก็บไว้ 30 วัน แล้วลบ</string>
     <string name="chrome_shot_none">ไม่มีภาพที่เก็บไว้สำหรับขั้นตอนนี้</string>
     <string name="chrome_shot_open">ดูหน้าก่อนขั้นตอนนี้</string>
@@ -2012,6 +2024,8 @@
     <string name="pair_refused_title">โทรศัพท์ของคุณไม่ได้เพิ่ม%1$sเครื่องนี้</string>
     <string name="pair_steps">บนโทรศัพท์ของคุณ เปิด tafs จากนั้น %1$s %2$s %3$s แล้วสแกนรหัสนี้</string>
     <string name="pair_title">เพิ่ม%1$sเครื่องนี้ด้วยโทรศัพท์ของคุณ</string>
+    <string name="pair_via_phone_lead">%1$sเครื่องนี้ทำทุกอย่างที่เหลือ เมื่อมีอะไรต้องให้คุณตกลง ก็จะถามโทรศัพท์ของคุณ แล้วคุณอนุมัติที่นั่นด้วยลายนิ้วมือหรือใบหน้า</string>
+    <string name="pair_via_phone_title">อนุมัติบนโทรศัพท์ของคุณ</string>
     <string name="pair_view_only_add">เพิ่ม%1$sเครื่องนี้</string>
     <string name="pair_view_only_lead">%1$sเครื่องนี้แสดง taf ของคุณ รอคุณอยู่ และบันทึก แต่อนุมัติไม่ได้จนกว่าคุณจะเพิ่มมันด้วยโทรศัพท์ของคุณ</string>
     <string name="pair_view_only_title">ดูได้อย่างเดียว</string>

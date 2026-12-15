@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "No s'ha pogut llegir aquest fitxer.",
   "chat.file.uploading": "Pujant",
+  "chat.handling.case_from": "Per {door}",
+  "chat.handling.more": {
+    "one": "{count} més",
+    "other": "{count} més"
+  },
+  "chat.handling.run": "Una execució programada",
+  "chat.handling.run_scheduled": "Programació: {job}",
+  "chat.handling.state_waiting_on_them": "Esperant resposta",
+  "chat.handling.state_waiting_on_you": "Et necessita",
+  "chat.handling.state_working": "S'hi està treballant",
+  "chat.handling.title": "De què m'ocupo",
   "chat.held": "Espera fins que acabi i després surt com el teu missatge següent",
   "chat.it_fallback": "Ell",
   "chat.it_lower": "ell",

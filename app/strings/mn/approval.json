@@ -94,6 +94,7 @@
     "other": "Буруу PIN. Түлхүүр түгжигдэхээс өмнө {count} оролдлого үлдсэн."
   },
   "approval.security_key.wrong_pin_no_count": "Буруу PIN. Дахин оролдоно уу.",
+  "approval.sent_to_device": "{device} руу илгээлээ. Тэнд зөвшөөрнө үү.",
   "approval.set_a_screen_lock": "Зөвшөөрөхийн тулд энэ утсан дээр дэлгэцийн түгжээ тохируулна уу",
   "approval.settings_face_id_passcode_touch": "Тохиргоо → Face ID ба нууц код (Touch ID-тай төхөөрөмж дээр Touch ID ба нууц код)",
   "approval.settings_path.face_id": "Тохиргоо → Face ID ба нууц код",

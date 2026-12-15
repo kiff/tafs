@@ -628,6 +628,48 @@
       }
     },
     {
+      "name": "Google Play: a scheduled line of only direction marks is no line, so the card is drawn as if unmarked, never an empty button place",
+      "from": "Google Play: a downgrade from Solo Max waits for the renewal",
+      "set": {
+        "/items/1/scheduled": true,
+        "/items/1/scheduled_line": "\u200f\u200e"
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "current",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      }
+    },
+    {
       "name": "kiff.dev: a plan the store already moves the account to at the renewal draws KIFF's scheduled line, ahead of cancel_first",
       "from": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
       "expect": {

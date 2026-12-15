@@ -92,6 +92,7 @@
     "other": "PIN ຜິດ. ເຫຼືອ {count} ຄັ້ງກ່ອນກຸນແຈລັອກ."
   },
   "approval.security_key.wrong_pin_no_count": "PIN ຜິດ. ລອງໃໝ່.",
+  "approval.sent_to_device": "ສົ່ງໄປຫາ {device} ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.",
   "approval.set_a_screen_lock": "ຕັ້ງການລັອກໜ້າຈໍໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ",
   "approval.settings_face_id_passcode_touch": "ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ (Touch ID ແລະ ລະຫັດຜ່ານໃນອຸປະກອນທີ່ມີ Touch ID)",
   "approval.settings_path.face_id": "ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ",
