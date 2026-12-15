@@ -91,7 +91,8 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(AppModel.kindPicksKey(try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d1","agent_id":"a1","version":"v2","status":"draft"}"#.utf8))), "d1@v2")
         let setup = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(setup.contains("ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:]),"))
+        XCTAssertTrue(setup.contains("ToolKindsSection(rows: ToolKinds.rows(draft.cards ?? [], picks: model.kindPicks[picksKey] ?? [:],"))
+        XCTAssertTrue(setup.contains("preview: model.kindPreviews[picksKey]?.cards),"), "the rows read KIFF's preview with the pick")
         XCTAssertTrue(setup.contains("set: { model.pickKinds($0, for: draft) }"), "a pick goes through the preview")
         XCTAssertTrue(setup.contains("let shown = model.kindPreviews[picksKey] ?? draft"), "KIFF's lines with the pick are drawn")
     }
