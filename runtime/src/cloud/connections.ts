@@ -327,8 +327,16 @@ export function chromeLine(chromes: AccountChromes | undefined): string[] {
 export function browserLine(browser: AccountBrowser | undefined): string[] {
   if (!browser) return [];
   return [browser.pay
-    ? "- Hosted browser: offered; it pays, each pay held for the owner"
-    : "- Hosted browser: offered; paying off: it never pays (no browse_pay)"];
+    ? `${HOSTED_BROWSER_OFFERED}; it pays, each pay held for the owner`
+    : `${HOSTED_BROWSER_OFFERED}; paying off: it never pays (no browse_pay)`];
+}
+
+/** How browserLine's line starts. */
+const HOSTED_BROWSER_OFFERED = "- Hosted browser: offered";
+
+/** Whether a start's connection lines say planque offers the hosted browser: only browserLine's own line counts. */
+export function offersHostedBrowser(lines: readonly string[]): boolean {
+  return lines.some((l) => l.startsWith(HOSTED_BROWSER_OFFERED));
 }
 
 /** Opens the guides to the apps the account already holds, after its connections. */

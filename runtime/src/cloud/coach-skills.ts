@@ -95,6 +95,8 @@ export interface CoachState {
   browserTaf?: boolean;
   /** The account has a taf that works on websites (its `browse` is set), whichever the conversation opens on. */
   hasBrowserTaf?: boolean;
+  /** planque offers the account its hosted browser (the Hosted browser line, connections.ts's browserLine). */
+  hostedBrowser?: boolean;
 }
 
 /** The entry point of a conversation, from the first message as the app or tafs cloud wrote it. */
@@ -139,6 +141,11 @@ export function startSkills(entry: CoachEntry, state: CoachState = {}): SkillRef
   // conversation, 13 Dec: "The hosted browser has no tool called browse_product", which a-browser-taf names). Only where a
   // tool is added, a free start and an improvement, so the other entries stay light.
   if ((entry === "improve" && state.browserTaf) || ((entry === "free" || entry === "improve") && state.hasBrowserTaf)) names.add("a-browser-taf");
+  // A setup on an account the hosted browser is offered to may make its first browser taf: the skill that names the
+  // browser's tools (browse_product among them) comes with the start, so a first shopping taf is drafted with the product
+  // reads, not only Open a page and Read a page (b-tc-typed-activity, the desk account's draft, 15 Dec). Without the hosted
+  // browser it isn't loaded, so a start that can't use it stays as light as before.
+  if ((entry === "free" || entry === "recipe" || entry === "door") && state.hostedBrowser) names.add("a-browser-taf");
   return ordered(names);
 }
 

@@ -1340,7 +1340,10 @@ cloud; a delivery note `the-dial`; lines about a task `the-tafs`; a call held fo
 `cards-and-holds`, a halt `halting`, and an account with a taf of its own adds both to every start,
 since "it hasn't done anything" and "stop everything" never name a skill; an improvement of a taf on websites, and a free
 start or any improvement on an account that has a taf on websites, adds `a-browser-taf`, which lists the hosted browser's
-tools, so Coach never says one of them doesn't exist when it's asked to add it from a new conversation), sent as the run's `skills`, which kiff/agents keeps on the
+tools, so Coach never says one of them doesn't exist when it's asked to add it from a new conversation; and a setup (a free,
+recipe or door start) on an account the hosted browser is offered to, read from the start's own Hosted browser line, adds it
+too, so a first taf on websites is drafted with the browser's tools, `browse_product` for a job that compares or picks
+products, not only Open a page and Read a page; a door's start reads no connections, so it has no such line), sent as the run's `skills`, which kiff/agents keeps on the
 session and puts in every turn's context after the instructions, in the definition's order; and by
 the tool, when it is used, for tafs cloud's own tools: a tool whose procedure is a skill
 (`taf_dial`, `taf_results` → `the-dial`; `tafs_state`, `taf_task`, `version_install`… → `the-tafs`;
