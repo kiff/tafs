@@ -913,8 +913,10 @@ with the currency, and the notice says a purchase past any of them is refused (`
 Coach asks how the owner allows paying before it drafts any Card with a pay, offering a card just for this order through
 the shop's own system, then on the shop's page, ticked, and drafts nothing until they answer: a pay with no ways is refused
 at its first purchase (`draft-the-card@90`). It asks them in the same message as the pay's other questions (the kinds of
-shop, the limits, the delivery address, the currency), one consent up front (`draft-the-card@92`, `a-browser-taf@33`; try 4
-on 15 Dec asked those and drafted the paying Card without asking the ways). Paying needs no page filling: planque fills the card at the pay step and the
+shop, the limits, the delivery address, the currency), one consent up front (`draft-the-card@92`, `a-browser-taf@34`; try 4
+on 15 Dec asked those and drafted the paying Card without asking the ways). A browser taf gets the product read whenever its job reports products with their prices, a search too, and Coach never asks
+planque for a browser grant's catalog, which it doesn't have: its tools are the ones its request named (`a-browser-taf@34`;
+try 4's setup stopped there, on planque's 409). Paying needs no page filling: planque fills the card at the pay step and the
 taf never types one, so a taf that only pays at a checkout gets no `browse_act`, and never after the owner picked paying
 only (`a-browser-taf@32`).
 The rules name every tool the draft covers, its reads and a browser's page tools (`browse_open`, `browse_act`) too, so a
