@@ -61,7 +61,8 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(readClass.first?.mayBeSaidToRead, false)
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("ios/Tafs/Views/ToolKindsSection.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("Text(row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite)"))
+        // The why under a tool KIFF doesn't know is the gate's, as KIFF serves it (testEveryCaseOfTheSharedGateVectorDrawsAsItSays).
+        XCTAssertTrue(view.contains("if let why = ToolKinds.unknownWhy(row, app: app) {"))
     }
 
     func testAToolKIFFDoesntKnowOnAReadFloorMayBeSaidToOnlyRead() throws {
@@ -171,5 +172,65 @@ final class ToolKindsTests: XCTestCase {
         for _ in 0..<200 where model.kindPickWhy["d1@v2"] == nil { try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertNil(model.kindsToSign("d1", version: "v2"))
         XCTAssertNotNil(model.kindPickWhy["d1@v2"])
+    }
+
+    /// The shared vector (vectors/card-gate.json, one case for each combination KIFF's gate can take at kiff/cloud
+    /// card_gate.go): the served grant in, the row's rule, the lines under it and the not-known why out, as every app draws them.
+    func testEveryCaseOfTheSharedGateVectorDrawsAsItSays() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vector = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("vectors/card-gate.json"))) as? [String: Any])
+        let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(cases.count, 30, "the vector holds every case")
+        func word(_ key: String, rule: String? = nil) -> String {
+            switch key {
+            case "may_do.kind.read_rule": return Words.MayDo.Kind.readRule
+            case "may_do.kind.change_rule": return Words.MayDo.Kind.changeRule
+            case "may_do.kind.asks_each": return Words.MayDo.Kind.asksEach
+            case "may_do.kind.asks_always": return Words.MayDo.Kind.asksAlways
+            case "may_do.kind.closed": return Words.MayDo.Kind.closed
+            case "may_do.kind.opened_limits": return Words.MayDo.Kind.openedLimits
+            case "may_do.kind.opened_guard_limit": return Words.MayDo.Kind.openedGuardLimit
+            case "may_do.kind.opened_no_limit": return Words.MayDo.Kind.openedNoLimit
+            case "may_do.kind.unknown": return Words.MayDo.Kind.unknown
+            case "may_do.kind.access_asks": return Words.MayDo.Kind.accessAsks
+            case "may_do.kind.access_closed": return Words.MayDo.Kind.accessClosed
+            case "may_do.kind.access_every": return Words.MayDo.Kind.accessEvery
+            case "may_do.kind.access_else": return Words.MayDo.Kind.accessElse(rule: word(rule ?? ""))
+            case "may_do.kind.unknown_why": return Words.MayDo.Kind.unknownWhy(app: "Stripe")
+            case "may_do.kind.unknown_why_write": return Words.MayDo.Kind.unknownWhyWrite
+            case "may_do.kind.unknown_why_closed_write": return Words.MayDo.Kind.unknownWhyClosedWrite
+            case "may_do.kind.unknown_why_gate_missing": return Words.MayDo.Kind.unknownWhyGateMissing
+            case "may_do.kind.unknown_why_hands_out": return Words.MayDo.Kind.unknownWhyHandsOut
+            default:
+                XCTFail("a key this test doesn't draw: \(key)")
+                return key
+            }
+        }
+        for c in cases {
+            let name = try XCTUnwrap(c["name"] as? String)
+            var grant = try XCTUnwrap(c["grant"] as? [String: Any])
+            grant["action"] = "t"
+            let grantJSON = String(decoding: try JSONSerialization.data(withJSONObject: grant, options: [.sortedKeys]), as: UTF8.self)
+            let rows = ToolKinds.rows(try cards(grantJSON))
+            XCTAssertEqual(rows.count, 1, name)
+            guard let row = rows.first else { continue }
+            let rule = word(try XCTUnwrap(c["rule"] as? String, name))
+            let expected = (c["rule_when"] as? Bool) == true
+                ? Words.MayDo.Kind.ruleWhen(rule: rule, when: try XCTUnwrap(grant["gate_when"] as? String, name)) : rule
+            XCTAssertEqual(ToolKinds.rule(row), expected, name)
+            let lines = (c["lines"] as? [[String: Any]] ?? []).map { word($0["key"] as? String ?? "", rule: $0["rule"] as? String) }
+            XCTAssertEqual(ToolKinds.accessLines(row), lines, name)
+            let why = (c["why"] as? String).map { word($0) }
+            let drawnWhy = row.sureness == .unknown || row.gateNotKnown ? ToolKinds.unknownWhy(row, app: "Stripe") : nil
+            XCTAssertEqual(drawnWhy, why, name)
+        }
+    }
+
+    /// One heading never holds two rules: the same kind with two served gates is two groups.
+    func testAKindWithTwoServedGatesIsTwoHeadings() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"a.lookup","tool_class":"money","gate":"closed"},{"action":"a.refund","tool_class":"money","gate":"asks"}"#))
+        let groups = ToolKinds.groups(rows)
+        XCTAssertEqual(groups.map(\.kind), [.money, .money])
+        XCTAssertEqual(groups.map { ToolKinds.rule($0.rows[0]) }, [Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed])
     }
 }

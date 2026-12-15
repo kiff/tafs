@@ -1027,6 +1027,14 @@ its class, never under "Reads · always allowed", since the person's read runs o
 asks again, and Cancel takes it back. "How {app} describes it" and `unknown_why_write` aren't drawn until KIFF serves the
 description and a mark for which rows they fit.
 
+**How each row runs is KIFF's served gate, never the kind alone** (`ToolKinds.rule`, `accessLines`, `unknownWhy`; kiff/cloud
+`handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
+an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
+(the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
+unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
+is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
+
 **A re-ask of Setup's reads** (planque's `setup_reads_ask` on a connection already signed in: `Grant.reask`, read leniently,
 never failing the grant). A Coach card with no draft, on a connected grant that holds one, draws Setup's read Card from
 KIFF's preview, `GET /v1/me/setup-reads/preview?grant=…&tool=…` (every tool asked, sorted), read as a one-Card draft keyed
