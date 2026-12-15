@@ -1506,9 +1506,10 @@ final class KIFFClient {
         return Data(["kiff.request.v1", tenant, method, uri, bodyHash, signedAt].joined(separator: "\n").utf8)
     }
 
-    func approveOnce(_ id: String, signature: AnswerSignature? = nil) async throws {
+    /// `ask`: the computer's ask this answers (`Kiff-Ask`), when the phone approves a hold a computer asked for.
+    func approveOnce(_ id: String, signature: AnswerSignature? = nil, ask: String? = nil) async throws {
         let _: Empty = try await send("POST", "/v1/me/card-exceptions/\(escaped(id))/approve-once",
-                                      body: AnswerBody(signature: signature))
+                                      body: AnswerBody(signature: signature), ask: ask)
     }
 
     /// Refuses a held call; `nextStep` is one of the Card's next steps ("return first"); `note` is the person's own words for
