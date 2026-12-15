@@ -439,8 +439,8 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
       // Only the person's own answer: never tafs cloud's, or words written while the card waited.
       if (body.unanswered === true || body.answered_by || (typeof body.wrote === "string" && body.wrote.trim())) return;
       const question = waysQuestions.get(`${e.run ?? ""}|${body.id}`);
-      const ways = question ? waysTickedOf(body.answer, question) : undefined;
-      if (ways) ticked = ways;
+      // Any answer to a ways question replaces the tick: one that ticks none, or can't be read, clears it (fails closed).
+      if (question) ticked = waysTickedOf(body.answer, question);
       return;
     }
     if (e.kind !== "answered" || body.type !== "confirm") return;
