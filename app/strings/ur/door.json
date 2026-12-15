@@ -143,6 +143,26 @@
   "door.paired": "جوڑا ہوا",
   "door.paired_senders_today_more_dropped": "آج آپ اور جوڑے گئے بھیجنے والوں کی طرف سے {limit_2} میں سے {limit}۔ مزید کل تک چھوڑ دیے جاتے ہیں۔",
   "door.paired_senders_today_text_only": "آج آپ اور جوڑے گئے بھیجنے والوں کی طرف سے {limit} میں سے {today}۔ صرف متن: منسلکات نہیں کھولے جاتے، اور جواب میں یہ بتایا جاتا ہے۔",
+  "door.phone.credits_month": {
+    "one": "ماہانہ {count} کریڈٹ",
+    "other": "ماہانہ {count} کریڈٹس"
+  },
+  "door.phone.customer_duty": "اس نمبر پر کال کرنے والوں کو یہ بتانا آپ کی ذمہ داری ہے کہ آپ ان کی کالیں کیسے استعمال کرتے ہیں۔ KIFF کا DPA اس کا احاطہ کرتا ہے جو KIFF اور AWS ان کے ساتھ کرتے ہیں۔",
+  "door.phone.kind": "فون",
+  "door.phone.minutes_included": {
+    "one": "{count} منٹ شامل",
+    "other": "{count} منٹ شامل"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} باقی",
+    "other": "{count} باقی"
+  },
+  "door.phone.release": "چھوڑیں",
+  "door.phone.renews": "{date} کو تجدید",
+  "door.phone.type.local": "مقامی",
+  "door.phone.type.toll_free": "ٹول فری",
+  "door.phone.where": "{country}، {type} · اس کا جواب یہ taf دیتا ہے",
+  "door.phone.zero_credits": "اس لائن کے مہینے کے لیے کافی کریڈٹس نہیں: {date} تک یہ صرف وائس میل لیتی ہے، پھر چھوڑ دی جاتی ہے، اور چھوڑا گیا نمبر واپس نہیں مل سکتا۔ اسے رکھنے کے لیے کریڈٹس شامل کریں۔",
   "door.press_add_door": "دروازہ شامل کرنے کے لیے {taf} کو دبائیں",
   "door.press_close": "{door} بند کرنے کے لیے {taf} کو دبائیں",
   "door.press_open": "{door} کھولنے کے لیے {taf} کو دبائیں",

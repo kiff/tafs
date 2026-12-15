@@ -1595,6 +1595,21 @@ object Words {
     val paired: String get() = Res.s(R.string.door_paired)
     fun pairedSendersTodayMoreDropped(limit: String, limit2: String): String = Res.s(R.string.door_paired_senders_today_more_dropped, limit, limit2)
     fun pairedSendersTodayTextOnly(today: String, limit: String): String = Res.s(R.string.door_paired_senders_today_text_only, today, limit)
+    object Phone {
+      fun creditsMonth(count: Int): String = Res.p(R.plurals.door_phone_credits_month, count, Res.number(count))
+      val customerDuty: String get() = Res.s(R.string.door_phone_customer_duty)
+      val kind: String get() = Res.s(R.string.door_phone_kind)
+      fun minutesIncluded(count: Int): String = Res.p(R.plurals.door_phone_minutes_included, count, Res.number(count))
+      fun minutesLeft(count: Int): String = Res.p(R.plurals.door_phone_minutes_left, count, Res.number(count))
+      val release: String get() = Res.s(R.string.door_phone_release)
+      fun renews(date: String): String = Res.s(R.string.door_phone_renews, date)
+      object Type {
+        val local: String get() = Res.s(R.string.door_phone_type_local)
+        val tollFree: String get() = Res.s(R.string.door_phone_type_toll_free)
+      }
+      fun where(country: String, type: String): String = Res.s(R.string.door_phone_where, country, type)
+      fun zeroCredits(date: String): String = Res.s(R.string.door_phone_zero_credits, date)
+    }
     fun pressAddDoor(taf: String): String = Res.s(R.string.door_press_add_door, taf)
     fun pressClose(taf: String, door: String): String = Res.s(R.string.door_press_close, taf, door)
     fun pressOpen(taf: String, door: String): String = Res.s(R.string.door_press_open, taf, door)

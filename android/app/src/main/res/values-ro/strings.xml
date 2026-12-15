@@ -1617,6 +1617,29 @@
     <string name="door_paired">Asociat</string>
     <string name="door_paired_senders_today_more_dropped">%1$s din %2$s de la dvs. și de la expeditorii asociați azi. Restul se pierd până mâine.</string>
     <string name="door_paired_senders_today_text_only">%1$s din %2$s de la dvs. și de la expeditorii asociați azi. Doar text: atașamentele nu se deschid, iar răspunsul spune asta.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credit pe lună</item>
+        <item quantity="few">%1$s credite pe lună</item>
+        <item quantity="other">%1$s de credite pe lună</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Dumneavoastră trebuie să le spuneți celor care sună la acest număr cum le folosiți apelurile. DPA-ul KIFF acoperă ce fac KIFF și AWS cu ele.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut inclus</item>
+        <item quantity="few">%1$s minute incluse</item>
+        <item quantity="other">%1$s de minute incluse</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">a rămas %1$s</item>
+        <item quantity="few">au rămas %1$s</item>
+        <item quantity="other">au rămas %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Eliberați</string>
+    <string name="door_phone_renews">se reînnoiește pe %1$s</string>
+    <string name="door_phone_type_local">locală</string>
+    <string name="door_phone_type_toll_free">gratuită</string>
+    <string name="door_phone_where">%1$s, %2$s · răspunde acest taf</string>
+    <string name="door_phone_zero_credits">Nu sunt destule credite pentru luna acestei linii: până pe %1$s primește doar mesaje vocale, apoi este eliberată, iar un număr eliberat nu mai poate fi recuperat. Adăugați credite ca s-o păstrați.</string>
     <string name="door_press_add_door">Apăsați %1$s pentru a adăuga o ușă</string>
     <string name="door_press_close">Apăsați %1$s pentru a închide %2$s</string>
     <string name="door_press_open">Apăsați %1$s pentru a deschide %2$s</string>

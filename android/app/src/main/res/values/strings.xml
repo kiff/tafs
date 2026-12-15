@@ -1558,6 +1558,26 @@
     <string name="door_paired">Paired</string>
     <string name="door_paired_senders_today_more_dropped">%1$s of %2$s from you and paired senders today. More are dropped until tomorrow.</string>
     <string name="door_paired_senders_today_text_only">%1$s of %2$s from you and paired senders today. Text only: attachments aren\'t opened, and the reply says so.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credit a month</item>
+        <item quantity="other">%1$s credits a month</item>
+    </plurals>
+    <string name="door_phone_customer_duty">You\'re responsible for telling the people who call this number how you use their calls. KIFF\'s DPA covers what KIFF and AWS do with them.</string>
+    <string name="door_phone_kind">Phone</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minute included</item>
+        <item quantity="other">%1$s minutes included</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s left</item>
+        <item quantity="other">%1$s left</item>
+    </plurals>
+    <string name="door_phone_release">Release</string>
+    <string name="door_phone_renews">renews %1$s</string>
+    <string name="door_phone_type_local">local</string>
+    <string name="door_phone_type_toll_free">toll-free</string>
+    <string name="door_phone_where">%1$s, %2$s · answered by this taf</string>
+    <string name="door_phone_zero_credits">Not enough credits for this line\'s month: it takes voicemail only until %1$s, then it\'s released, and a released number can\'t be got back. Add credits to keep it.</string>
     <string name="door_press_add_door">Press %1$s to add a door</string>
     <string name="door_press_close">Press %1$s to close %2$s</string>
     <string name="door_press_open">Press %1$s to open %2$s</string>

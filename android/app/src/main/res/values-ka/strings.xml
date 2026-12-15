@@ -1558,6 +1558,26 @@
     <string name="door_paired">დაწყვილებულია</string>
     <string name="door_paired_senders_today_more_dropped">%1$s %2$s-დან თქვენგან და დაწყვილებული გამგზავნებისგან დღეს. მეტი ხვალამდე იგდება.</string>
     <string name="door_paired_senders_today_text_only">%1$s %2$s-დან თქვენგან და დაწყვილებული გამგზავნებისგან დღეს. მხოლოდ ტექსტი: დანართები არ იხსნება და პასუხი ამას ამბობს.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">თვეში %1$s კრედიტი</item>
+        <item quantity="other">თვეში %1$s კრედიტი</item>
+    </plurals>
+    <string name="door_phone_customer_duty">თქვენ უნდა უთხრათ ამ ნომერზე დამრეკებს, როგორ იყენებთ მათ ზარებს. KIFF-ის DPA მოიცავს იმას, რასაც KIFF და AWS მათთან აკეთებენ.</string>
+    <string name="door_phone_kind">ტელეფონი</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s წუთი შედის</item>
+        <item quantity="other">%1$s წუთი შედის</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">დარჩა %1$s</item>
+        <item quantity="other">დარჩა %1$s</item>
+    </plurals>
+    <string name="door_phone_release">გათავისუფლება</string>
+    <string name="door_phone_renews">განახლდება %1$s</string>
+    <string name="door_phone_type_local">ადგილობრივი</string>
+    <string name="door_phone_type_toll_free">უფასო</string>
+    <string name="door_phone_where">%1$s, %2$s · პასუხობს ეს taf</string>
+    <string name="door_phone_zero_credits">ამ ხაზის თვისთვის კრედიტი არ კმარა: %1$s-მდე ის მხოლოდ ხმოვან ფოსტას იღებს, შემდეგ თავისუფლდება, გათავისუფლებული ნომრის დაბრუნება კი შეუძლებელია. მის შესანარჩუნებლად დაამატეთ კრედიტი.</string>
     <string name="door_press_add_door">დააჭირეთ %1$s-ს კარის დასამატებლად</string>
     <string name="door_press_close">დააჭირეთ %1$s-ს, რომ დახუროთ %2$s</string>
     <string name="door_press_open">დააჭირეთ %1$s-ს, რომ გახსნათ %2$s</string>

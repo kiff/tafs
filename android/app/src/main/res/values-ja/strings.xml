@@ -1499,6 +1499,23 @@
     <string name="door_paired">登録済み</string>
     <string name="door_paired_senders_today_more_dropped">今日のあなたと登録済みの送信者からの連絡：%2$s件中%1$s件。明日まで、それ以上は破棄されます。</string>
     <string name="door_paired_senders_today_text_only">今日のあなたと登録済みの送信者からの連絡：%2$s件中%1$s件。テキストのみ：添付ファイルは開かれず、返信でその旨を伝えます。</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">月%1$sクレジット</item>
+    </plurals>
+    <string name="door_phone_customer_duty">この番号に電話をかける人に、通話をどう使うかを伝えるのはあなたの責任です。KIFFのDPAは、KIFFとAWSが通話をどう扱うかを対象とします。</string>
+    <string name="door_phone_kind">電話</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">%1$s分込み</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">残り%1$s</item>
+    </plurals>
+    <string name="door_phone_release">解放</string>
+    <string name="door_phone_renews">%1$sに更新</string>
+    <string name="door_phone_type_local">市内番号</string>
+    <string name="door_phone_type_toll_free">フリーダイヤル</string>
+    <string name="door_phone_where">%1$s、%2$s・このtafが応答</string>
+    <string name="door_phone_zero_credits">この回線の月額分のクレジットが足りません。%1$sまでは留守番電話のみを受け付け、その後解放されます。解放された番号は取り戻せません。維持するにはクレジットを追加してください。</string>
     <string name="door_press_add_door">%1$sを押して窓口を追加</string>
     <string name="door_press_close">%1$sを押して%2$sを閉じる</string>
     <string name="door_press_open">%1$sを押して%2$sを開く</string>

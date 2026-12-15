@@ -1617,6 +1617,29 @@
     <string name="door_paired">Upareno</string>
     <string name="door_paired_senders_today_more_dropped">%1$s od %2$s od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.</string>
     <string name="door_paired_senders_today_text_only">%1$s od %2$s od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit mesečno</item>
+        <item quantity="few">%1$s kredita mesečno</item>
+        <item quantity="other">%1$s kredita mesečno</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Vi ste dužni da kažete ljudima koji zovu ovaj broj kako koristite njihove pozive. DPA kompanije KIFF pokriva šta KIFF i AWS rade s njima.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut uključen</item>
+        <item quantity="few">%1$s minuta uključena</item>
+        <item quantity="other">%1$s minuta uključeno</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">preostaje %1$s</item>
+        <item quantity="few">preostaju %1$s</item>
+        <item quantity="other">preostaje %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Oslobodi</string>
+    <string name="door_phone_renews">obnavlja se %1$s</string>
+    <string name="door_phone_type_local">lokalni</string>
+    <string name="door_phone_type_toll_free">besplatni</string>
+    <string name="door_phone_where">%1$s, %2$s · odgovara ovaj taf</string>
+    <string name="door_phone_zero_credits">Nema dovoljno kredita za mesec ove linije: do %1$s prima samo govornu poštu, zatim se oslobađa, a oslobođeni broj ne može da se vrati. Dodajte kredite da biste je zadržali.</string>
     <string name="door_press_add_door">Pritisnite %1$s da dodate vrata</string>
     <string name="door_press_close">Pritisnite %1$s da zatvorite: %2$s</string>
     <string name="door_press_open">Pritisnite %1$s da otvorite: %2$s</string>

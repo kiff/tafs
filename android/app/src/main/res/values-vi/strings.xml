@@ -1499,6 +1499,23 @@
     <string name="door_paired">Đã ghép đôi</string>
     <string name="door_paired_senders_today_more_dropped">%1$s / %2$s từ bạn và những người gửi đã ghép đôi hôm nay. Phần còn lại bị bỏ cho đến ngày mai.</string>
     <string name="door_paired_senders_today_text_only">%1$s / %2$s từ bạn và những người gửi đã ghép đôi hôm nay. Chỉ văn bản: tệp đính kèm không được mở, và phản hồi sẽ nói như vậy.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s tín dụng mỗi tháng</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bạn có trách nhiệm cho những người gọi đến số này biết bạn dùng cuộc gọi của họ như thế nào. DPA của KIFF bao gồm những gì KIFF và AWS làm với chúng.</string>
+    <string name="door_phone_kind">Điện thoại</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">gồm %1$s phút</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">còn %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Giải phóng</string>
+    <string name="door_phone_renews">gia hạn ngày %1$s</string>
+    <string name="door_phone_type_local">nội hạt</string>
+    <string name="door_phone_type_toll_free">miễn phí</string>
+    <string name="door_phone_where">%1$s, %2$s · taf này trả lời</string>
+    <string name="door_phone_zero_credits">Không đủ tín dụng cho tháng của đường dây này: đến %1$s nó chỉ nhận thư thoại, sau đó được giải phóng, và số đã giải phóng không thể lấy lại. Hãy thêm tín dụng để giữ nó.</string>
     <string name="door_press_add_door">Nhấn %1$s để thêm một cửa</string>
     <string name="door_press_close">Nhấn %1$s để đóng %2$s</string>
     <string name="door_press_open">Nhấn %1$s để mở %2$s</string>

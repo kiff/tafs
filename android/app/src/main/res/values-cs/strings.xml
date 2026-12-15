@@ -1676,6 +1676,32 @@
     <string name="door_paired">Spárováno</string>
     <string name="door_paired_senders_today_more_dropped">Dnes %1$s z %2$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</string>
     <string name="door_paired_senders_today_text_only">Dnes %1$s z %2$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit měsíčně</item>
+        <item quantity="few">%1$s kredity měsíčně</item>
+        <item quantity="many">%1$s kreditů měsíčně</item>
+        <item quantity="other">%1$s kreditů měsíčně</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Lidem, kteří volají na toto číslo, musíte říct, jak jejich hovory používáte. DPA společnosti KIFF pokrývá, co s nimi dělají KIFF a AWS.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuta v ceně</item>
+        <item quantity="few">%1$s minuty v ceně</item>
+        <item quantity="many">%1$s minut v ceně</item>
+        <item quantity="other">%1$s minut v ceně</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">zbývá %1$s</item>
+        <item quantity="few">zbývají %1$s</item>
+        <item quantity="many">zbývá %1$s</item>
+        <item quantity="other">zbývá %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Uvolnit</string>
+    <string name="door_phone_renews">obnoví se %1$s</string>
+    <string name="door_phone_type_local">místní</string>
+    <string name="door_phone_type_toll_free">bezplatná</string>
+    <string name="door_phone_where">%1$s, %2$s · přijímá ho tento taf</string>
+    <string name="door_phone_zero_credits">Na měsíc této linky nemáte dost kreditů: do %1$s přijímá jen hlasové zprávy, pak se uvolní a uvolněné číslo nelze získat zpět. Přidejte kredity, abyste si ji ponechali.</string>
     <string name="door_press_add_door">Stiskněte %1$s a přidejte dveře</string>
     <string name="door_press_close">Stiskněte %1$s a zavřete %2$s</string>
     <string name="door_press_open">Stiskněte %1$s a otevřete %2$s</string>

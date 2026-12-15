@@ -1558,6 +1558,26 @@
     <string name="door_paired">জোড়া লাগানো</string>
     <string name="door_paired_senders_today_more_dropped">আজ আপনার ও জোড়া লাগানো প্রেরকদের কাছ থেকে %2$s-এর মধ্যে %1$s। আগামীকাল পর্যন্ত আরও বাদ দেওয়া হয়।</string>
     <string name="door_paired_senders_today_text_only">আজ আপনার ও জোড়া লাগানো প্রেরকদের কাছ থেকে %2$s-এর মধ্যে %1$s। শুধু লেখা: সংযুক্তি খোলা হয় না, এবং উত্তরে তা বলা হয়।</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">মাসে %1$sটি ক্রেডিট</item>
+        <item quantity="other">মাসে %1$sটি ক্রেডিট</item>
+    </plurals>
+    <string name="door_phone_customer_duty">এই নম্বরে যাঁরা কল করেন, তাঁদের কলগুলো আপনি কীভাবে ব্যবহার করেন তা জানানো আপনার দায়িত্ব। KIFF-এর DPA-তে KIFF ও AWS সেগুলো নিয়ে কী করে তা অন্তর্ভুক্ত।</string>
+    <string name="door_phone_kind">ফোন</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s মিনিট অন্তর্ভুক্ত</item>
+        <item quantity="other">%1$s মিনিট অন্তর্ভুক্ত</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s বাকি</item>
+        <item quantity="other">%1$s বাকি</item>
+    </plurals>
+    <string name="door_phone_release">ছেড়ে দিন</string>
+    <string name="door_phone_renews">%1$s তারিখে নবায়ন</string>
+    <string name="door_phone_type_local">স্থানীয়</string>
+    <string name="door_phone_type_toll_free">টোল-ফ্রি</string>
+    <string name="door_phone_where">%1$s, %2$s · এই taf উত্তর দেয়</string>
+    <string name="door_phone_zero_credits">এই লাইনের মাসের জন্য যথেষ্ট ক্রেডিট নেই: %1$s পর্যন্ত এটি শুধু ভয়েসমেইল নেয়, তারপর ছেড়ে দেওয়া হয়, আর ছেড়ে দেওয়া নম্বর ফেরত পাওয়া যায় না। এটি রাখতে ক্রেডিট যোগ করুন।</string>
     <string name="door_press_add_door">দরজা যোগ করতে %1$s চাপুন</string>
     <string name="door_press_close">%2$s বন্ধ করতে %1$s চাপুন</string>
     <string name="door_press_open">%2$s খুলতে %1$s চাপুন</string>

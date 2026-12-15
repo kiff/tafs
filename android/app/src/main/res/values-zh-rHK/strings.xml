@@ -1499,6 +1499,23 @@
     <string name="door_paired">已配對</string>
     <string name="door_paired_senders_today_more_dropped">今天來自您和已配對寄件者的有 %1$s / %2$s。超出的部分會捨棄，直到明天。</string>
     <string name="door_paired_senders_today_text_only">今天來自您和已配對寄件者的有 %1$s / %2$s。僅限文字：不會開啟附件，回覆中會說明。</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">每月 %1$s 點額度</item>
+    </plurals>
+    <string name="door_phone_customer_duty">您有責任告知撥打此號碼的人，您如何使用他們的通話。KIFF 的 DPA 涵蓋 KIFF 與 AWS 對這些通話的處理。</string>
+    <string name="door_phone_kind">電話</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">含 %1$s 分鐘</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">剩 %1$s</item>
+    </plurals>
+    <string name="door_phone_release">釋出</string>
+    <string name="door_phone_renews">%1$s 續期</string>
+    <string name="door_phone_type_local">市話</string>
+    <string name="door_phone_type_toll_free">免付費</string>
+    <string name="door_phone_where">%1$s，%2$s · 由這個 taf 接聽</string>
+    <string name="door_phone_zero_credits">額度不足以支付這條線路的月費：在 %1$s 前只接收語音留言，之後釋出，釋出的號碼無法取回。請新增額度以保留它。</string>
     <string name="door_press_add_door">按下 %1$s 以新增門</string>
     <string name="door_press_close">按下 %1$s 以關閉%2$s</string>
     <string name="door_press_open">按下 %1$s 以開啟%2$s</string>

@@ -1794,6 +1794,38 @@
     <string name="door_paired">مقترن</string>
     <string name="door_paired_senders_today_more_dropped">%1$s من %2$s منك ومن المرسلين المقترنين اليوم. تُسقط البقية حتى الغد.</string>
     <string name="door_paired_senders_today_text_only">%1$s من %2$s منك ومن المرسلين المقترنين اليوم. نص فقط: لا تُفتح المرفقات، ويذكر الرد ذلك.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="zero">%1$s رصيد شهريًا</item>
+        <item quantity="one">رصيد واحد (%1$s) شهريًا</item>
+        <item quantity="two">رصيدان (%1$s) شهريًا</item>
+        <item quantity="few">%1$s أرصدة شهريًا</item>
+        <item quantity="many">%1$s رصيدًا شهريًا</item>
+        <item quantity="other">%1$s رصيد شهريًا</item>
+    </plurals>
+    <string name="door_phone_customer_duty">أنت مسؤول عن إخبار من يتصلون بهذا الرقم بكيفية استخدامك لمكالماتهم. وتغطي اتفاقية معالجة البيانات (DPA) الخاصة بـ KIFF ما تفعله KIFF وAWS بها.</string>
+    <string name="door_phone_kind">الهاتف</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="zero">%1$s دقيقة مشمولة</item>
+        <item quantity="one">دقيقة واحدة (%1$s) مشمولة</item>
+        <item quantity="two">دقيقتان (%1$s) مشمولتان</item>
+        <item quantity="few">%1$s دقائق مشمولة</item>
+        <item quantity="many">%1$s دقيقة مشمولة</item>
+        <item quantity="other">%1$s دقيقة مشمولة</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="zero">بقي %1$s</item>
+        <item quantity="one">بقي %1$s</item>
+        <item quantity="two">بقي %1$s</item>
+        <item quantity="few">بقي %1$s</item>
+        <item quantity="many">بقي %1$s</item>
+        <item quantity="other">بقي %1$s</item>
+    </plurals>
+    <string name="door_phone_release">تحرير</string>
+    <string name="door_phone_renews">يتجدد في %1$s</string>
+    <string name="door_phone_type_local">محلي</string>
+    <string name="door_phone_type_toll_free">مجاني</string>
+    <string name="door_phone_where">%1$s، %2$s · يردّ عليه هذا الـ taf</string>
+    <string name="door_phone_zero_credits">الرصيد لا يكفي لشهر هذا الخط: لا يستقبل إلا البريد الصوتي حتى %1$s، ثم يُحرَّر، ولا يمكن استعادة رقم حُرِّر. أضف رصيدًا لتحتفظ به.</string>
     <string name="door_press_add_door">اضغط %1$s لإضافة باب</string>
     <string name="door_press_close">اضغط %1$s لإغلاق %2$s</string>
     <string name="door_press_open">اضغط %1$s لفتح %2$s</string>

@@ -1676,6 +1676,32 @@
     <string name="door_paired">Seznanjeno</string>
     <string name="door_paired_senders_today_more_dropped">Danes %1$s od %2$s od vas in seznanjenih pošiljateljev. Nadaljnja se do jutri zavržejo.</string>
     <string name="door_paired_senders_today_text_only">Danes %1$s od %2$s od vas in seznanjenih pošiljateljev. Samo besedilo: priponke se ne odpirajo in odgovor to pove.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit na mesec</item>
+        <item quantity="two">%1$s kredita na mesec</item>
+        <item quantity="few">%1$s krediti na mesec</item>
+        <item quantity="other">%1$s kreditov na mesec</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Ljudem, ki kličejo to številko, morate povedati, kako uporabljate njihove klice. DPA družbe KIFF zajema, kaj z njimi počneta KIFF in AWS.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuta vključena</item>
+        <item quantity="two">%1$s minuti vključeni</item>
+        <item quantity="few">%1$s minute vključene</item>
+        <item quantity="other">%1$s minut vključenih</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">ostaja %1$s</item>
+        <item quantity="two">ostajata %1$s</item>
+        <item quantity="few">ostajajo %1$s</item>
+        <item quantity="other">ostaja %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Sprosti</string>
+    <string name="door_phone_renews">obnovi se %1$s</string>
+    <string name="door_phone_type_local">lokalna</string>
+    <string name="door_phone_type_toll_free">brezplačna</string>
+    <string name="door_phone_where">%1$s, %2$s · odgovarja ta taf</string>
+    <string name="door_phone_zero_credits">Za mesec te linije ni dovolj kreditov: do %1$s sprejema le glasovno pošto, nato se sprosti, sproščene številke pa ni mogoče dobiti nazaj. Dodajte kredite, da jo obdržite.</string>
     <string name="door_press_add_door">Pritisnite %1$s za dodajanje vrat</string>
     <string name="door_press_close">Pritisnite %1$s za zapiranje %2$s</string>
     <string name="door_press_open">Pritisnite %1$s za odpiranje %2$s</string>

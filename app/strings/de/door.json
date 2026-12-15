@@ -143,6 +143,26 @@
   "door.paired": "Gekoppelt",
   "door.paired_senders_today_more_dropped": "{limit} von {limit_2} von dir und gekoppelten Absendern heute. Weitere werden bis morgen verworfen.",
   "door.paired_senders_today_text_only": "{today} von {limit} von dir und gekoppelten Absendern heute. Nur Text: Anhänge werden nicht geöffnet, und die Antwort sagt das.",
+  "door.phone.credits_month": {
+    "one": "{count} Credit pro Monat",
+    "other": "{count} Credits pro Monat"
+  },
+  "door.phone.customer_duty": "Du bist dafür verantwortlich, den Menschen, die diese Nummer anrufen, zu sagen, wie du ihre Anrufe nutzt. Der DPA von KIFF deckt ab, was KIFF und AWS damit tun.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} Minute inklusive",
+    "other": "{count} Minuten inklusive"
+  },
+  "door.phone.minutes_left": {
+    "one": "noch {count}",
+    "other": "noch {count}"
+  },
+  "door.phone.release": "Freigeben",
+  "door.phone.renews": "verlängert sich am {date}",
+  "door.phone.type.local": "Ortsnummer",
+  "door.phone.type.toll_free": "gebührenfrei",
+  "door.phone.where": "{country}, {type} · dieser taf nimmt an",
+  "door.phone.zero_credits": "Nicht genug Credits für den Monat dieser Leitung: Sie nimmt bis {date} nur Mailbox-Nachrichten an, wird dann freigegeben, und eine freigegebene Nummer lässt sich nicht zurückholen. Füge Credits hinzu, um sie zu behalten.",
   "door.press_add_door": "Drücke {taf}, um eine Tür hinzuzufügen",
   "door.press_close": "Drücke {taf}, um die {door}-Tür zu schließen",
   "door.press_open": "Drücke {taf}, um die {door}-Tür zu öffnen",

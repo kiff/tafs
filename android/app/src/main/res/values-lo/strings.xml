@@ -1499,6 +1499,23 @@
     <string name="door_paired">ຈັບຄູ່ແລ້ວ</string>
     <string name="door_paired_senders_today_more_dropped">%1$s ຈາກ %2$s ຈາກທ່ານ ແລະ ຜູ້ສົ່ງທີ່ຈັບຄູ່ໃນມື້ນີ້. ອັນທີ່ເກີນຖືກຖິ້ມຈົນຮອດມື້ອື່ນ.</string>
     <string name="door_paired_senders_today_text_only">%1$s ຈາກ %2$s ຈາກທ່ານ ແລະ ຜູ້ສົ່ງທີ່ຈັບຄູ່ໃນມື້ນີ້. ຂໍ້ຄວາມເທົ່ານັ້ນ: ໄຟລ໌ແນບບໍ່ຖືກເປີດ, ແລະ ຄຳຕອບບອກແນວນັ້ນ.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s ເຄຣດິດຕໍ່ເດືອນ</item>
+    </plurals>
+    <string name="door_phone_customer_duty">ທ່ານມີໜ້າທີ່ບອກຜູ້ທີ່ໂທມາເບີນີ້ວ່າທ່ານໃຊ້ການໂທຂອງເຂົາເຈົ້າແນວໃດ. DPA ຂອງ KIFF ກວມເອົາສິ່ງທີ່ KIFF ແລະ AWS ເຮັດກັບການໂທເຫຼົ່ານັ້ນ.</string>
+    <string name="door_phone_kind">ໂທລະສັບ</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">ລວມ %1$s ນາທີ</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">ເຫຼືອ %1$s</item>
+    </plurals>
+    <string name="door_phone_release">ປ່ອຍຄືນ</string>
+    <string name="door_phone_renews">ຕໍ່ອາຍຸວັນທີ %1$s</string>
+    <string name="door_phone_type_local">ພາຍໃນ</string>
+    <string name="door_phone_type_toll_free">ໂທຟຣີ</string>
+    <string name="door_phone_where">%1$s, %2$s · taf ນີ້ຮັບສາຍ</string>
+    <string name="door_phone_zero_credits">ເຄຣດິດບໍ່ພໍສຳລັບເດືອນຂອງສາຍນີ້: ຮອດວັນທີ %1$s ສາຍຈະຮັບແຕ່ຂໍ້ຄວາມສຽງ, ແລ້ວຖືກປ່ອຍຄືນ, ແລະ ໝາຍເລກທີ່ປ່ອຍຄືນແລ້ວເອົາຄືນບໍ່ໄດ້. ເພີ່ມເຄຣດິດເພື່ອຮັກສາສາຍນີ້ໄວ້.</string>
     <string name="door_press_add_door">ກົດ %1$s ເພື່ອເພີ່ມປະຕູ</string>
     <string name="door_press_close">ກົດ %1$s ເພື່ອປິດ %2$s</string>
     <string name="door_press_open">ກົດ %1$s ເພື່ອເປີດ %2$s</string>

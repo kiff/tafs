@@ -1558,6 +1558,26 @@
     <string name="door_paired">Aparellat</string>
     <string name="door_paired_senders_today_more_dropped">%1$s de %2$s teus i de remitents aparellats avui. Els següents es descarten fins demà.</string>
     <string name="door_paired_senders_today_text_only">%1$s de %2$s teus i de remitents aparellats avui. Només text: els fitxers adjunts no s\'obren, i la resposta ho diu.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s crèdit al mes</item>
+        <item quantity="other">%1$s crèdits al mes</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Ets responsable de dir a qui truca a aquest número com fas servir les seves trucades. El DPA de KIFF cobreix el que KIFF i AWS en fan.</string>
+    <string name="door_phone_kind">Telèfon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut inclòs</item>
+        <item quantity="other">%1$s minuts inclosos</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">en queda %1$s</item>
+        <item quantity="other">en queden %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Allibera</string>
+    <string name="door_phone_renews">es renova el %1$s</string>
+    <string name="door_phone_type_local">local</string>
+    <string name="door_phone_type_toll_free">gratuïta</string>
+    <string name="door_phone_where">%1$s, %2$s · l\'atén aquest taf</string>
+    <string name="door_phone_zero_credits">No hi ha prou crèdits per al mes d\'aquesta línia: només pren missatges de veu fins al %1$s, després s\'allibera, i un número alliberat no es pot recuperar. Afegeix crèdits per conservar-la.</string>
     <string name="door_press_add_door">Prem %1$s per afegir una porta</string>
     <string name="door_press_close">Prem %1$s per tancar %2$s</string>
     <string name="door_press_open">Prem %1$s per obrir %2$s</string>

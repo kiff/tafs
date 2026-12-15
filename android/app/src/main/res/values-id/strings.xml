@@ -1499,6 +1499,23 @@
     <string name="door_paired">Dipasangkan</string>
     <string name="door_paired_senders_today_more_dropped">%1$s dari %2$s dari Anda dan pengirim yang dipasangkan hari ini. Selebihnya dibuang sampai besok.</string>
     <string name="door_paired_senders_today_text_only">%1$s dari %2$s dari Anda dan pengirim yang dipasangkan hari ini. Hanya teks: lampiran tidak dibuka, dan balasan menyebutkannya.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s kredit per bulan</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Anda bertanggung jawab memberi tahu orang yang menelepon nomor ini cara Anda memakai panggilan mereka. DPA KIFF mencakup apa yang dilakukan KIFF dan AWS dengan panggilan itu.</string>
+    <string name="door_phone_kind">Telepon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">termasuk %1$s menit</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">sisa %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Lepaskan</string>
+    <string name="door_phone_renews">diperpanjang %1$s</string>
+    <string name="door_phone_type_local">lokal</string>
+    <string name="door_phone_type_toll_free">bebas pulsa</string>
+    <string name="door_phone_where">%1$s, %2$s · dijawab taf ini</string>
+    <string name="door_phone_zero_credits">Kredit tidak cukup untuk bulan saluran ini: sampai %1$s saluran hanya menerima pesan suara, lalu dilepas, dan nomor yang sudah dilepas tidak dapat diambil kembali. Tambahkan kredit untuk mempertahankannya.</string>
     <string name="door_press_add_door">Tekan %1$s untuk menambahkan pintu</string>
     <string name="door_press_close">Tekan %1$s untuk menutup %2$s</string>
     <string name="door_press_open">Tekan %1$s untuk membuka %2$s</string>

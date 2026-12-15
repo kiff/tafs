@@ -1558,6 +1558,26 @@
     <string name="door_paired">Párosítva</string>
     <string name="door_paired_senders_today_more_dropped">Ma %1$s / %2$s tőled és a párosított küldőktől. A többi holnapig elvész.</string>
     <string name="door_paired_senders_today_text_only">Ma %1$s / %2$s tőled és a párosított küldőktől. Csak szöveg: a mellékletek nem nyílnak meg, és a válasz ezt jelzi.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">havi %1$s kredit</item>
+        <item quantity="other">havi %1$s kredit</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Neked kell elmondanod azoknak, akik ezt a számot hívják, hogyan használod a hívásaikat. A KIFF DPA-ja lefedi, mit tesz velük a KIFF és az AWS.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s perc benne</item>
+        <item quantity="other">%1$s perc benne</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s maradt</item>
+        <item quantity="other">%1$s maradt</item>
+    </plurals>
+    <string name="door_phone_release">Felszabadítás</string>
+    <string name="door_phone_renews">megújul: %1$s</string>
+    <string name="door_phone_type_local">helyi</string>
+    <string name="door_phone_type_toll_free">ingyenes</string>
+    <string name="door_phone_where">%1$s, %2$s · ez a taf fogadja</string>
+    <string name="door_phone_zero_credits">Nincs elég kredit a vonal hónapjára: %1$s-ig csak hangpostát fogad, aztán felszabadul, és a felszabadított szám nem szerezhető vissza. Adj hozzá kreditet, hogy megtartsd.</string>
     <string name="door_press_add_door">Nyomd meg ezt (%1$s) ajtó hozzáadásához</string>
     <string name="door_press_close">Nyomd meg ezt (%1$s) a(z) %2$s bezárásához</string>
     <string name="door_press_open">Nyomd meg ezt (%1$s) a(z) %2$s megnyitásához</string>

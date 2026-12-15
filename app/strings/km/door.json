@@ -133,6 +133,23 @@
   "door.paired": "បានផ្គូផ្គង",
   "door.paired_senders_today_more_dropped": "{limit} ក្នុងចំណោម {limit_2} ពីអ្នក និងអ្នកផ្ញើដែលបានផ្គូផ្គងថ្ងៃនេះ។ ចំនួនលើសត្រូវបានទម្លាក់ រហូតដល់ថ្ងៃស្អែក។",
   "door.paired_senders_today_text_only": "{today} ក្នុងចំណោម {limit} ពីអ្នក និងអ្នកផ្ញើដែលបានផ្គូផ្គងថ្ងៃនេះ។ អត្ថបទតែប៉ុណ្ណោះ៖ ឯកសារភ្ជាប់មិនត្រូវបានបើកទេ ហើយចម្លើយនិយាយដូច្នេះ។",
+  "door.phone.credits_month": {
+    "other": "{count} ក្រេឌីតក្នុងមួយខែ"
+  },
+  "door.phone.customer_duty": "អ្នកមានទំនួលខុសត្រូវប្រាប់អ្នកដែលហៅមកលេខនេះអំពីរបៀបដែលអ្នកប្រើការហៅរបស់ពួកគេ។ DPA របស់ KIFF គ្របដណ្តប់អ្វីដែល KIFF និង AWS ធ្វើជាមួយការហៅទាំងនោះ។",
+  "door.phone.kind": "ទូរសព្ទ",
+  "door.phone.minutes_included": {
+    "other": "រួមបញ្ចូល {count} នាទី"
+  },
+  "door.phone.minutes_left": {
+    "other": "នៅសល់ {count}"
+  },
+  "door.phone.release": "ដោះលែង",
+  "door.phone.renews": "បន្តនៅ {date}",
+  "door.phone.type.local": "ក្នុងស្រុក",
+  "door.phone.type.toll_free": "ឥតគិតថ្លៃ",
+  "door.phone.where": "{country}, {type} · taf នេះឆ្លើយ",
+  "door.phone.zero_credits": "ក្រេឌីតមិនគ្រប់សម្រាប់ខែរបស់ខ្សែនេះ៖ រហូតដល់ {date} វាទទួលតែសារជាសំឡេង បន្ទាប់មកត្រូវបានដោះលែង ហើយលេខដែលបានដោះលែងមិនអាចយកមកវិញបានទេ។ បន្ថែមក្រេឌីតដើម្បីរក្សាវាទុក។",
   "door.press_add_door": "ចុច {taf} ដើម្បីបន្ថែមទ្វារ",
   "door.press_close": "ចុច {taf} ដើម្បីបិទ {door}",
   "door.press_open": "ចុច {taf} ដើម្បីបើក {door}",

@@ -1499,6 +1499,23 @@
     <string name="door_paired">បានផ្គូផ្គង</string>
     <string name="door_paired_senders_today_more_dropped">%1$s ក្នុងចំណោម %2$s ពីអ្នក និងអ្នកផ្ញើដែលបានផ្គូផ្គងថ្ងៃនេះ។ ចំនួនលើសត្រូវបានទម្លាក់ រហូតដល់ថ្ងៃស្អែក។</string>
     <string name="door_paired_senders_today_text_only">%1$s ក្នុងចំណោម %2$s ពីអ្នក និងអ្នកផ្ញើដែលបានផ្គូផ្គងថ្ងៃនេះ។ អត្ថបទតែប៉ុណ្ណោះ៖ ឯកសារភ្ជាប់មិនត្រូវបានបើកទេ ហើយចម្លើយនិយាយដូច្នេះ។</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s ក្រេឌីតក្នុងមួយខែ</item>
+    </plurals>
+    <string name="door_phone_customer_duty">អ្នកមានទំនួលខុសត្រូវប្រាប់អ្នកដែលហៅមកលេខនេះអំពីរបៀបដែលអ្នកប្រើការហៅរបស់ពួកគេ។ DPA របស់ KIFF គ្របដណ្តប់អ្វីដែល KIFF និង AWS ធ្វើជាមួយការហៅទាំងនោះ។</string>
+    <string name="door_phone_kind">ទូរសព្ទ</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">រួមបញ្ចូល %1$s នាទី</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">នៅសល់ %1$s</item>
+    </plurals>
+    <string name="door_phone_release">ដោះលែង</string>
+    <string name="door_phone_renews">បន្តនៅ %1$s</string>
+    <string name="door_phone_type_local">ក្នុងស្រុក</string>
+    <string name="door_phone_type_toll_free">ឥតគិតថ្លៃ</string>
+    <string name="door_phone_where">%1$s, %2$s · taf នេះឆ្លើយ</string>
+    <string name="door_phone_zero_credits">ក្រេឌីតមិនគ្រប់សម្រាប់ខែរបស់ខ្សែនេះ៖ រហូតដល់ %1$s វាទទួលតែសារជាសំឡេង បន្ទាប់មកត្រូវបានដោះលែង ហើយលេខដែលបានដោះលែងមិនអាចយកមកវិញបានទេ។ បន្ថែមក្រេឌីតដើម្បីរក្សាវាទុក។</string>
     <string name="door_press_add_door">ចុច %1$s ដើម្បីបន្ថែមទ្វារ</string>
     <string name="door_press_close">ចុច %1$s ដើម្បីបិទ %2$s</string>
     <string name="door_press_open">ចុច %1$s ដើម្បីបើក %2$s</string>

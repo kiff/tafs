@@ -1558,6 +1558,26 @@
     <string name="door_paired">Goşalanan</string>
     <string name="door_paired_senders_today_more_dropped">Şu gün siz we goşalanan iberijiler tarapyndan %2$s-dan %1$s. Has köpüsi ertire çenli taşlanýar.</string>
     <string name="door_paired_senders_today_text_only">Şu gün siz we goşalanan iberijiler tarapyndan %2$s-dan %1$s. Diňe tekst: goşundylar açylmaýar, we jogap muny aýdýar.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">aýda %1$s kredit</item>
+        <item quantity="other">aýda %1$s kredit</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bu belgä jaň edýänlere jaňlaryny nähili ulanýandygyňyzy aýtmak siziň jogapkärçiligiňizdir. KIFF-iň DPA-sy KIFF-iň we AWS-iň olar bilen näme edýändigini öz içine alýar.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut girýär</item>
+        <item quantity="other">%1$s minut girýär</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s galdy</item>
+        <item quantity="other">%1$s galdy</item>
+    </plurals>
+    <string name="door_phone_release">Boşat</string>
+    <string name="door_phone_renews">%1$s senesinde täzelenýär</string>
+    <string name="door_phone_type_local">ýerli</string>
+    <string name="door_phone_type_toll_free">mugt</string>
+    <string name="door_phone_where">%1$s, %2$s · bu taf jogap berýär</string>
+    <string name="door_phone_zero_credits">Bu liniýanyň aýy üçin kredit ýetenok: %1$s senesine çenli diňe ses poçtasyny kabul edýär, soň boşadylýar we boşadylan belgini yzyna alyp bolmaýar. Saklamak üçin kredit goşuň.</string>
     <string name="door_press_add_door">Gapy goşmak üçin %1$s-a basyň</string>
     <string name="door_press_close">%2$s ýapmak üçin %1$s-a basyň</string>
     <string name="door_press_open">%2$s açmak üçin %1$s-a basyň</string>

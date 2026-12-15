@@ -1558,6 +1558,26 @@
     <string name="door_paired">Cütləşib</string>
     <string name="door_paired_senders_today_more_dropped">Bu gün sizdən və cütləşmiş göndərənlərdən %2$s içindən %1$s. Çoxu sabaha qədər atılır.</string>
     <string name="door_paired_senders_today_text_only">Bu gün sizdən və cütləşmiş göndərənlərdən %2$s içindən %1$s. Yalnız mətn: əlavələr açılmır və cavab bunu bildirir.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">ayda %1$s kredit</item>
+        <item quantity="other">ayda %1$s kredit</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bu nömrəyə zəng edənlərə zənglərindən necə istifadə etdiyinizi demək sizin məsuliyyətinizdədir. KIFF-in DPA-sı KIFF və AWS-in onlarla nə etdiyini əhatə edir.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s dəqiqə daxildir</item>
+        <item quantity="other">%1$s dəqiqə daxildir</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s qalıb</item>
+        <item quantity="other">%1$s qalıb</item>
+    </plurals>
+    <string name="door_phone_release">Burax</string>
+    <string name="door_phone_renews">%1$s tarixində yenilənir</string>
+    <string name="door_phone_type_local">yerli</string>
+    <string name="door_phone_type_toll_free">pulsuz</string>
+    <string name="door_phone_where">%1$s, %2$s · bu taf cavab verir</string>
+    <string name="door_phone_zero_credits">Bu xəttin ayı üçün kredit çatmır: %1$s tarixinədək yalnız səsli poçt qəbul edir, sonra buraxılır və buraxılmış nömrəni geri almaq olmur. Saxlamaq üçün kredit əlavə edin.</string>
     <string name="door_press_add_door">Qapı əlavə etmək üçün %1$s üzərinə basın</string>
     <string name="door_press_close">%2$s qapısını bağlamaq üçün %1$s üzərinə basın</string>
     <string name="door_press_open">%2$s qapısını açmaq üçün %1$s üzərinə basın</string>

@@ -1558,6 +1558,26 @@
     <string name="door_paired">Gekoppelt</string>
     <string name="door_paired_senders_today_more_dropped">%1$s von %2$s von dir und gekoppelten Absendern heute. Weitere werden bis morgen verworfen.</string>
     <string name="door_paired_senders_today_text_only">%1$s von %2$s von dir und gekoppelten Absendern heute. Nur Text: Anhänge werden nicht geöffnet, und die Antwort sagt das.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s Credit pro Monat</item>
+        <item quantity="other">%1$s Credits pro Monat</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Du bist dafür verantwortlich, den Menschen, die diese Nummer anrufen, zu sagen, wie du ihre Anrufe nutzt. Der DPA von KIFF deckt ab, was KIFF und AWS damit tun.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s Minute inklusive</item>
+        <item quantity="other">%1$s Minuten inklusive</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">noch %1$s</item>
+        <item quantity="other">noch %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Freigeben</string>
+    <string name="door_phone_renews">verlängert sich am %1$s</string>
+    <string name="door_phone_type_local">Ortsnummer</string>
+    <string name="door_phone_type_toll_free">gebührenfrei</string>
+    <string name="door_phone_where">%1$s, %2$s · dieser taf nimmt an</string>
+    <string name="door_phone_zero_credits">Nicht genug Credits für den Monat dieser Leitung: Sie nimmt bis %1$s nur Mailbox-Nachrichten an, wird dann freigegeben, und eine freigegebene Nummer lässt sich nicht zurückholen. Füge Credits hinzu, um sie zu behalten.</string>
     <string name="door_press_add_door">Drücke %1$s, um eine Tür hinzuzufügen</string>
     <string name="door_press_close">Drücke %1$s, um die %2$s-Tür zu schließen</string>
     <string name="door_press_open">Drücke %1$s, um die %2$s-Tür zu öffnen</string>

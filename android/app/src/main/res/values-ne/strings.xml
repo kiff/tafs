@@ -1558,6 +1558,26 @@
     <string name="door_paired">जोडिएको</string>
     <string name="door_paired_senders_today_more_dropped">आज तपाईं र जोडिएका पठाउनेहरूबाट %2$s मध्ये %1$s। बाँकी भोलिसम्म छोडिन्छन्।</string>
     <string name="door_paired_senders_today_text_only">आज तपाईं र जोडिएका पठाउनेहरूबाट %2$s मध्ये %1$s। केवल पाठ: संलग्नहरू खोलिँदैनन्, र जवाफले यो भन्छ।</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">मासिक %1$s क्रेडिट</item>
+        <item quantity="other">मासिक %1$s क्रेडिट</item>
+    </plurals>
+    <string name="door_phone_customer_duty">यो नम्बरमा फोन गर्नेहरूलाई उनीहरूका कल तपाईं कसरी प्रयोग गर्नुहुन्छ भनी बताउनु तपाईंको जिम्मेवारी हो। KIFF को DPA ले KIFF र AWS ले तिनीहरूसँग के गर्छन् भन्ने समेट्छ।</string>
+    <string name="door_phone_kind">फोन</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s मिनेट समावेश</item>
+        <item quantity="other">%1$s मिनेट समावेश</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s बाँकी</item>
+        <item quantity="other">%1$s बाँकी</item>
+    </plurals>
+    <string name="door_phone_release">छाड्नुहोस्</string>
+    <string name="door_phone_renews">%1$s मा नवीकरण</string>
+    <string name="door_phone_type_local">स्थानीय</string>
+    <string name="door_phone_type_toll_free">टोल-फ्री</string>
+    <string name="door_phone_where">%1$s, %2$s · यो taf ले जवाफ दिन्छ</string>
+    <string name="door_phone_zero_credits">यो लाइनको महिनाका लागि पर्याप्त क्रेडिट छैन: %1$s सम्म यसले भ्वाइसमेल मात्र लिन्छ, त्यसपछि छाडिन्छ, र छाडिएको नम्बर फिर्ता पाउन सकिँदैन। राख्न क्रेडिट थप्नुहोस्।</string>
     <string name="door_press_add_door">ढोका थप्न %1$s थिच्नुहोस्</string>
     <string name="door_press_close">%2$s बन्द गर्न %1$s थिच्नुहोस्</string>
     <string name="door_press_open">%2$s खोल्न %1$s थिच्नुहोस्</string>

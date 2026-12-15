@@ -1558,6 +1558,26 @@
     <string name="door_paired">Хослуулсан</string>
     <string name="door_paired_senders_today_more_dropped">Өнөөдөр таны болон хослуулсан илгээгчдийн %2$s-оос %1$s. Үлдсэнийг маргааш хүртэл хаяна.</string>
     <string name="door_paired_senders_today_text_only">Өнөөдөр таны болон хослуулсан илгээгчдийн %2$s-аас %1$s. Зөвхөн текст: хавсралтыг нээдэггүй бөгөөд хариу үүнийг хэлнэ.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">сард %1$s кредит</item>
+        <item quantity="other">сард %1$s кредит</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Энэ дугаар руу залгадаг хүмүүст тэдний дуудлагыг хэрхэн ашигладгаа хэлэх нь таны үүрэг. KIFF-ийн DPA нь KIFF болон AWS тэдгээрийг юу хийдгийг хамарна.</string>
+    <string name="door_phone_kind">Утас</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s минут багтсан</item>
+        <item quantity="other">%1$s минут багтсан</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s үлдсэн</item>
+        <item quantity="other">%1$s үлдсэн</item>
+    </plurals>
+    <string name="door_phone_release">Чөлөөлөх</string>
+    <string name="door_phone_renews">%1$s-нд сунгагдана</string>
+    <string name="door_phone_type_local">орон нутгийн</string>
+    <string name="door_phone_type_toll_free">үнэгүй</string>
+    <string name="door_phone_where">%1$s, %2$s · энэ taf хариулна</string>
+    <string name="door_phone_zero_credits">Энэ шугамын сард кредит хүрэлцэхгүй байна: %1$s хүртэл зөвхөн дуут шуудан хүлээн авч, дараа нь чөлөөлөгдөнө, чөлөөлөгдсөн дугаарыг буцааж авах боломжгүй. Хадгалахын тулд кредит нэмнэ үү.</string>
     <string name="door_press_add_door">Хаалга нэмэхийн тулд %1$s-ыг дарна уу</string>
     <string name="door_press_close">%2$s-ийг хаахын тулд %1$s-ыг дарна уу</string>
     <string name="door_press_open">%2$s-ийг нээхийн тулд %1$s-ыг дарна уу</string>

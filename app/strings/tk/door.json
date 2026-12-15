@@ -143,6 +143,26 @@
   "door.paired": "Goşalanan",
   "door.paired_senders_today_more_dropped": "Şu gün siz we goşalanan iberijiler tarapyndan {limit_2}-dan {limit}. Has köpüsi ertire çenli taşlanýar.",
   "door.paired_senders_today_text_only": "Şu gün siz we goşalanan iberijiler tarapyndan {limit}-dan {today}. Diňe tekst: goşundylar açylmaýar, we jogap muny aýdýar.",
+  "door.phone.credits_month": {
+    "one": "aýda {count} kredit",
+    "other": "aýda {count} kredit"
+  },
+  "door.phone.customer_duty": "Bu belgä jaň edýänlere jaňlaryny nähili ulanýandygyňyzy aýtmak siziň jogapkärçiligiňizdir. KIFF-iň DPA-sy KIFF-iň we AWS-iň olar bilen näme edýändigini öz içine alýar.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minut girýär",
+    "other": "{count} minut girýär"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} galdy",
+    "other": "{count} galdy"
+  },
+  "door.phone.release": "Boşat",
+  "door.phone.renews": "{date} senesinde täzelenýär",
+  "door.phone.type.local": "ýerli",
+  "door.phone.type.toll_free": "mugt",
+  "door.phone.where": "{country}, {type} · bu taf jogap berýär",
+  "door.phone.zero_credits": "Bu liniýanyň aýy üçin kredit ýetenok: {date} senesine çenli diňe ses poçtasyny kabul edýär, soň boşadylýar we boşadylan belgini yzyna alyp bolmaýar. Saklamak üçin kredit goşuň.",
   "door.press_add_door": "Gapy goşmak üçin {taf}-a basyň",
   "door.press_close": "{door} ýapmak üçin {taf}-a basyň",
   "door.press_open": "{door} açmak üçin {taf}-a basyň",

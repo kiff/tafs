@@ -1676,6 +1676,32 @@
     <string name="door_paired">Susieti</string>
     <string name="door_paired_senders_today_more_dropped">Šiandien: %1$s iš %2$s – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.</string>
     <string name="door_paired_senders_today_text_only">Šiandien: %1$s iš %2$s – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kreditas per mėnesį</item>
+        <item quantity="few">%1$s kreditai per mėnesį</item>
+        <item quantity="many">%1$s kreditų per mėnesį</item>
+        <item quantity="other">%1$s kreditų per mėnesį</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Jūs turite pasakyti žmonėms, kurie skambina šiuo numeriu, kaip naudojate jų skambučius. KIFF DPA apima tai, ką su jais daro KIFF ir AWS.</string>
+    <string name="door_phone_kind">Telefonas</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">įskaičiuota %1$s minutė</item>
+        <item quantity="few">įskaičiuotos %1$s minutės</item>
+        <item quantity="many">įskaičiuota %1$s minučių</item>
+        <item quantity="other">įskaičiuota %1$s minučių</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">liko %1$s</item>
+        <item quantity="few">liko %1$s</item>
+        <item quantity="many">liko %1$s</item>
+        <item quantity="other">liko %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Atlaisvinti</string>
+    <string name="door_phone_renews">atsinaujina %1$s</string>
+    <string name="door_phone_type_local">vietinis</string>
+    <string name="door_phone_type_toll_free">nemokamas</string>
+    <string name="door_phone_where">%1$s, %2$s · atsako šis taf</string>
+    <string name="door_phone_zero_credits">Šios linijos mėnesiui nepakanka kreditų: iki %1$s ji priima tik balso paštą, tada atlaisvinama, o atlaisvinto numerio susigrąžinti negalima. Pridėkite kreditų, kad ją išlaikytumėte.</string>
     <string name="door_press_add_door">Paspauskite %1$s, kad pridėtumėte duris</string>
     <string name="door_press_close">Paspauskite %1$s, kad uždarytumėte %2$s</string>
     <string name="door_press_open">Paspauskite %1$s, kad atidarytumėte %2$s</string>

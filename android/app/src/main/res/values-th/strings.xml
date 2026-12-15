@@ -1499,6 +1499,23 @@
     <string name="door_paired">จับคู่แล้ว</string>
     <string name="door_paired_senders_today_more_dropped">%1$s จาก %2$s จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ ที่เกินจะถูกทิ้งจนถึงพรุ่งนี้</string>
     <string name="door_paired_senders_today_text_only">%1$s จาก %2$s จากคุณและผู้ส่งที่จับคู่แล้ววันนี้ เฉพาะข้อความ: ไม่เปิดไฟล์แนบ และการตอบจะบอกเช่นนั้น</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s เครดิตต่อเดือน</item>
+    </plurals>
+    <string name="door_phone_customer_duty">คุณมีหน้าที่บอกผู้ที่โทรมาที่หมายเลขนี้ว่าคุณใช้การโทรของพวกเขาอย่างไร DPA ของ KIFF ครอบคลุมสิ่งที่ KIFF และ AWS ทำกับการโทรเหล่านั้น</string>
+    <string name="door_phone_kind">โทรศัพท์</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">รวม %1$s นาที</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">เหลือ %1$s</item>
+    </plurals>
+    <string name="door_phone_release">ปล่อยคืน</string>
+    <string name="door_phone_renews">ต่ออายุวันที่ %1$s</string>
+    <string name="door_phone_type_local">ในพื้นที่</string>
+    <string name="door_phone_type_toll_free">โทรฟรี</string>
+    <string name="door_phone_where">%1$s, %2$s · taf นี้รับสาย</string>
+    <string name="door_phone_zero_credits">เครดิตไม่พอสำหรับเดือนของสายนี้: ถึงวันที่ %1$s สายจะรับเฉพาะข้อความเสียง แล้วจะถูกปล่อยคืน และหมายเลขที่ปล่อยคืนแล้วจะเอากลับมาไม่ได้ เพิ่มเครดิตเพื่อเก็บสายนี้ไว้</string>
     <string name="door_press_add_door">กด %1$s เพื่อเพิ่มประตู</string>
     <string name="door_press_close">กด %1$s เพื่อปิด %2$s</string>
     <string name="door_press_open">กด %1$s เพื่อเปิด %2$s</string>

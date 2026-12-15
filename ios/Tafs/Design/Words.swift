@@ -2971,6 +2971,32 @@ enum Words {
         static func pairedSendersTodayMoreDropped(limit: String, limit2: String) -> String { Words.line("door.paired_senders_today_more_dropped", limit, limit2) }
         /// {today} of {limit} from you and paired senders today. Text only: attachments aren't opened, and the reply says so.
         static func pairedSendersTodayTextOnly(today: String, limit: String) -> String { Words.line("door.paired_senders_today_text_only", today, limit) }
+        enum Phone {
+            /// {count} credits a month
+            static func creditsMonth(count: Int) -> String { Words.count("door.phone.credits_month", count) }
+            /// You're responsible for telling the people who call this number how you use their calls. KIFF's DPA covers what KIFF and AWS do with them.
+            static var customerDuty: String { Words.line("door.phone.customer_duty") }
+            /// Phone
+            static var kind: String { Words.line("door.phone.kind") }
+            /// {count} minutes included
+            static func minutesIncluded(count: Int) -> String { Words.count("door.phone.minutes_included", count) }
+            /// {count} left
+            static func minutesLeft(count: Int) -> String { Words.count("door.phone.minutes_left", count) }
+            /// Release
+            static var release: String { Words.line("door.phone.release") }
+            /// renews {date}
+            static func renews(date: String) -> String { Words.line("door.phone.renews", date) }
+            enum `Type` {
+                /// local
+                static var local: String { Words.line("door.phone.type.local") }
+                /// toll-free
+                static var tollFree: String { Words.line("door.phone.type.toll_free") }
+            }
+            /// {country}, {type} · answered by this taf
+            static func `where`(country: String, type: String) -> String { Words.line("door.phone.where", country, type) }
+            /// Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be got back. Add credits to keep it.
+            static func zeroCredits(date: String) -> String { Words.line("door.phone.zero_credits", date) }
+        }
         /// Press {taf} to add a door
         static func pressAddDoor(taf: String) -> String { Words.line("door.press_add_door", taf) }
         /// Press {taf} to close {door}

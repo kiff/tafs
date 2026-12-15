@@ -1617,6 +1617,29 @@
     <string name="door_paired">Savienots pārī</string>
     <string name="door_paired_senders_today_more_dropped">Šodien %1$s no %2$s no tevis un pārī savienotajiem sūtītājiem. Pārējie līdz rītdienai tiek atmesti.</string>
     <string name="door_paired_senders_today_text_only">Šodien %1$s no %2$s no tevis un pārī savienotajiem sūtītājiem. Tikai teksts: pielikumi netiek atvērti, un atbildē tas ir pateikts.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="zero">%1$s kredītu mēnesī</item>
+        <item quantity="one">%1$s kredīts mēnesī</item>
+        <item quantity="other">%1$s kredīti mēnesī</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Tev jāpasaka cilvēkiem, kas zvana uz šo numuru, kā tu izmanto viņu zvanus. KIFF DPA aptver to, ko ar tiem dara KIFF un AWS.</string>
+    <string name="door_phone_kind">Tālrunis</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="zero">%1$s minūšu iekļauts</item>
+        <item quantity="one">%1$s minūte iekļauta</item>
+        <item quantity="other">%1$s minūtes iekļautas</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="zero">atlikušas %1$s</item>
+        <item quantity="one">atlikusi %1$s</item>
+        <item quantity="other">atlikušas %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Atbrīvot</string>
+    <string name="door_phone_renews">atjaunojas %1$s</string>
+    <string name="door_phone_type_local">vietējais</string>
+    <string name="door_phone_type_toll_free">bezmaksas</string>
+    <string name="door_phone_where">%1$s, %2$s · atbild šis taf</string>
+    <string name="door_phone_zero_credits">Šīs līnijas mēnesim nepietiek kredītu: līdz %1$s tā pieņem tikai balss pastu, pēc tam tiek atbrīvota, un atbrīvotu numuru nevar atgūt. Pievieno kredītus, lai to paturētu.</string>
     <string name="door_press_add_door">Nospied %1$s, lai pievienotu durvis</string>
     <string name="door_press_close">Nospied %1$s, lai aizvērtu durvis: %2$s</string>
     <string name="door_press_open">Nospied %1$s, lai atvērtu durvis: %2$s</string>

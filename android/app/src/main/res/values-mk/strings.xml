@@ -1558,6 +1558,26 @@
     <string name="door_paired">Спарен</string>
     <string name="door_paired_senders_today_more_dropped">%1$s од %2$s од тебе и спарени испраќачи денес. Повеќето се отфрлаат до утре.</string>
     <string name="door_paired_senders_today_text_only">%1$s од %2$s од тебе и спарени испраќачи денес. Само текст: прилозите не се отвораат, а одговорот го кажува тоа.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s кредит месечно</item>
+        <item quantity="other">%1$s кредити месечно</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Ти треба да им кажеш на луѓето што го повикуваат овој број како ги користиш нивните повици. DPA на KIFF опфаќа што прават KIFF и AWS со нив.</string>
+    <string name="door_phone_kind">Телефон</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s минута вклучена</item>
+        <item quantity="other">%1$s минути вклучени</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">останува %1$s</item>
+        <item quantity="other">остануваат %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Ослободи</string>
+    <string name="door_phone_renews">се обновува на %1$s</string>
+    <string name="door_phone_type_local">локален</string>
+    <string name="door_phone_type_toll_free">бесплатен</string>
+    <string name="door_phone_where">%1$s, %2$s · одговара овој taf</string>
+    <string name="door_phone_zero_credits">Нема доволно кредити за месецот на оваа линија: до %1$s прима само говорна пошта, потоа се ослободува, а ослободен број не може да се врати. Додај кредити за да ја задржиш.</string>
     <string name="door_press_add_door">Притисни %1$s за да додадеш врата</string>
     <string name="door_press_close">Притисни %1$s за да ги затвориш %2$s</string>
     <string name="door_press_open">Притисни %1$s за да ги отвориш %2$s</string>

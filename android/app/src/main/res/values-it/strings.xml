@@ -1558,6 +1558,26 @@
     <string name="door_paired">Associati</string>
     <string name="door_paired_senders_today_more_dropped">%1$s su %2$s da te e dai mittenti associati oggi. I successivi vengono scartati fino a domani.</string>
     <string name="door_paired_senders_today_text_only">%1$s su %2$s da te e dai mittenti associati oggi. Solo testo: gli allegati non vengono aperti, e la risposta lo dice.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credito al mese</item>
+        <item quantity="other">%1$s crediti al mese</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Sei responsabile di dire a chi chiama questo numero come usi le sue chiamate. Il DPA di KIFF copre ciò che KIFF e AWS ne fanno.</string>
+    <string name="door_phone_kind">Telefono</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuto incluso</item>
+        <item quantity="other">%1$s minuti inclusi</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">ne resta %1$s</item>
+        <item quantity="other">ne restano %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Rilascia</string>
+    <string name="door_phone_renews">si rinnova il %1$s</string>
+    <string name="door_phone_type_local">locale</string>
+    <string name="door_phone_type_toll_free">numero verde</string>
+    <string name="door_phone_where">%1$s, %2$s · risponde questo taf</string>
+    <string name="door_phone_zero_credits">Crediti insufficienti per il mese di questa linea: accetta solo messaggi in segreteria fino al %1$s, poi viene rilasciata, e un numero rilasciato non si può recuperare. Aggiungi crediti per tenerla.</string>
     <string name="door_press_add_door">Premi %1$s per aggiungere una porta</string>
     <string name="door_press_close">Premi %1$s per chiudere la porta %2$s</string>
     <string name="door_press_open">Premi %1$s per aprire la porta %2$s</string>

@@ -1617,6 +1617,29 @@
     <string name="door_paired">מוצמד</string>
     <string name="door_paired_senders_today_more_dropped">%1$s מתוך %2$s ממך ומשולחים מוצמדים היום. השאר נזרקים עד מחר.</string>
     <string name="door_paired_senders_today_text_only">%1$s מתוך %2$s ממך ומשולחים מוצמדים היום. טקסט בלבד: קבצים מצורפים לא נפתחים, והתשובה אומרת זאת.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">קרדיט %1$s לחודש</item>
+        <item quantity="two">%1$s קרדיטים לחודש</item>
+        <item quantity="other">%1$s קרדיטים לחודש</item>
+    </plurals>
+    <string name="door_phone_customer_duty">באחריותך לספר לאנשים שמתקשרים למספר הזה איך נעשה שימוש בשיחות שלהם. ה-DPA של KIFF מכסה את מה ש-KIFF ו-AWS עושות בהן.</string>
+    <string name="door_phone_kind">טלפון</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">דקה %1$s כלולה</item>
+        <item quantity="two">%1$s דקות כלולות</item>
+        <item quantity="other">%1$s דקות כלולות</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">נשארה %1$s</item>
+        <item quantity="two">נשארו %1$s</item>
+        <item quantity="other">נשארו %1$s</item>
+    </plurals>
+    <string name="door_phone_release">שחרור</string>
+    <string name="door_phone_renews">מתחדש ב-%1$s</string>
+    <string name="door_phone_type_local">מקומי</string>
+    <string name="door_phone_type_toll_free">חינמי</string>
+    <string name="door_phone_where">%1$s, %2$s · ה-taf הזה עונה</string>
+    <string name="door_phone_zero_credits">אין מספיק קרדיטים לחודש של הקו הזה: עד %1$s הוא מקבל רק הודעות קוליות, ואז הוא משוחרר, ומספר ששוחרר אי אפשר לקבל בחזרה. כדי לשמור עליו צריך להוסיף קרדיטים.</string>
     <string name="door_press_add_door">יש ללחוץ על %1$s כדי להוסיף דלת</string>
     <string name="door_press_close">יש ללחוץ על %1$s כדי לסגור את %2$s</string>
     <string name="door_press_open">יש ללחוץ על %1$s כדי לפתוח את %2$s</string>

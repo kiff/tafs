@@ -1558,6 +1558,26 @@
     <string name="door_paired">Seotud</string>
     <string name="door_paired_senders_today_more_dropped">Täna sinult ja seotud saatjatelt %1$s/%2$s. Rohkem sõnumeid jäetakse homseni vastu võtmata.</string>
     <string name="door_paired_senders_today_text_only">Täna sinult ja seotud saatjatelt %1$s/%2$s. Ainult tekst: manuseid ei avata ja vastus ütleb seda.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s krediit kuus</item>
+        <item quantity="other">%1$s krediiti kuus</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Sina pead ütlema inimestele, kes sellele numbrile helistavad, kuidas sa nende kõnesid kasutad. KIFFi DPA katab selle, mida KIFF ja AWS nendega teevad.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut hinnas</item>
+        <item quantity="other">%1$s minutit hinnas</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s jäänud</item>
+        <item quantity="other">%1$s jäänud</item>
+    </plurals>
+    <string name="door_phone_release">Vabasta</string>
+    <string name="door_phone_renews">uueneb %1$s</string>
+    <string name="door_phone_type_local">kohalik</string>
+    <string name="door_phone_type_toll_free">tasuta</string>
+    <string name="door_phone_where">%1$s, %2$s · vastab see taf</string>
+    <string name="door_phone_zero_credits">Selle liini kuu jaoks pole piisavalt krediiti: kuni %1$s võtab see vastu ainult kõneposti, siis vabastatakse ja vabastatud numbrit tagasi ei saa. Lisa krediiti, et seda alles hoida.</string>
     <string name="door_press_add_door">Ukse lisamiseks vajuta nuppu %1$s</string>
     <string name="door_press_close">Vajuta nuppu %1$s, et sulgeda uks %2$s</string>
     <string name="door_press_open">Vajuta nuppu %1$s, et avada uks %2$s</string>
