@@ -1,0 +1,992 @@
+[
+ {
+  "contract": "brand-kit-v2.json",
+  "field": "drawn_max_bytes",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "brand-kit-v2.json",
+  "field": "link_remove",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "brand-kit.json",
+  "field": "drawn_max_bytes",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "brand-kit.json",
+  "field": "link_remove",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "chrome-connections.json",
+  "field": "sites_signed",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "chrome-welcome.json",
+  "field": "sites_signed",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "cron",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "cron",
+  "app": "Windows"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "cron",
+  "app": "Linux"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "cron",
+  "app": "Android"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "seq",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "coach-conversation.json",
+  "field": "steering",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "coach-wider.json",
+  "field": "seq",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "coach-wider.json",
+  "field": "steering",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "commerce-v1.json",
+  "field": "conversion",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "commerce-v1.json",
+  "field": "refusal_codes",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "connect-apps-next.json",
+  "field": "holder_words",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps-removed.json",
+  "field": "holder_words",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "checked_at",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "needs_you_by",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "removed_tafs_note",
+  "app": "Windows"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "removed_tafs_note",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "removed_tafs_unread",
+  "app": "Windows"
+ },
+ {
+  "contract": "connect-apps-saved-sign-ins.json",
+  "field": "removed_tafs_unread",
+  "app": "Linux"
+ },
+ {
+  "contract": "connect-apps.json",
+  "field": "holder_words",
+  "app": "Windows"
+ },
+ {
+  "contract": "connect-apps.json",
+  "field": "holder_words",
+  "app": "Linux"
+ },
+ {
+  "contract": "conversation-failed.json",
+  "field": "available",
+  "app": "Chrome"
+ },
+ {
+  "contract": "conversation-failed.json",
+  "field": "retry_label",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "conversation-failed.json",
+  "field": "retry_label",
+  "app": "Linux"
+ },
+ {
+  "contract": "conversation-failed.json",
+  "field": "seq",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "conversation-failed.json",
+  "field": "steering",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "door-case-concerns.json",
+  "field": "short_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-case-concerns.json",
+  "field": "short_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-case-concerns.json",
+  "field": "short_line",
+  "app": "Android"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "short_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "short_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "short_line",
+  "app": "Android"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "since_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "since_line",
+  "app": "Windows"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "since_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-case.json",
+  "field": "since_line",
+  "app": "Android"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "by_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "by_line",
+  "app": "Windows"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "by_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "short_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "short_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "since_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "since_line",
+  "app": "Windows"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "since_line",
+  "app": "Linux"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "undo_until",
+  "app": "Windows"
+ },
+ {
+  "contract": "door-cases.json",
+  "field": "undo_until",
+  "app": "Linux"
+ },
+ {
+  "contract": "files-download.json",
+  "field": "url_expires",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-paused.json",
+  "field": "last_change",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-paused.json",
+  "field": "relevant_now",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-paused.json",
+  "field": "schedule_time_zone",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-paused.json",
+  "field": "schedule_time_zone",
+  "app": "Windows"
+ },
+ {
+  "contract": "home-paused.json",
+  "field": "usage_unknown",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "last_change",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "needs_you_by",
+  "app": "Linux"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "relevant_now",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "schedule_time_zone",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "schedule_time_zone",
+  "app": "Windows"
+ },
+ {
+  "contract": "home-sign-ins.json",
+  "field": "usage_unknown",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home.json",
+  "field": "last_change",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home.json",
+  "field": "last_change",
+  "app": "Android"
+ },
+ {
+  "contract": "home.json",
+  "field": "relevant_now",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home.json",
+  "field": "schedule_time_zone",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "home.json",
+  "field": "schedule_time_zone",
+  "app": "Windows"
+ },
+ {
+  "contract": "home.json",
+  "field": "usage_unknown",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "items-products.json",
+  "field": "example_data",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "items-products.json",
+  "field": "example_data",
+  "app": "Windows"
+ },
+ {
+  "contract": "items-products.json",
+  "field": "example_data",
+  "app": "Linux"
+ },
+ {
+  "contract": "items-products.json",
+  "field": "thumb",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-agent-draft-from-hold.json",
+  "field": "room_grants",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "kiff-agent-draft-from-hold.json",
+  "field": "room_grants",
+  "app": "Android"
+ },
+ {
+  "contract": "kiff-offering-apple-billed-elsewhere.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-apple-billed-elsewhere.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-apple.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-apple.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-google.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-google.json",
+  "field": "google_replacement",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-google.json",
+  "field": "manage_url",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-google.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-billed-elsewhere.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-billed-elsewhere.json",
+  "field": "cents",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-billed-elsewhere.json",
+  "field": "per_thousand",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-billed-elsewhere.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-no-plan.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-no-plan.json",
+  "field": "cents",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-no-plan.json",
+  "field": "per_thousand",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web-no-plan.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web.json",
+  "field": "badge_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web.json",
+  "field": "cents",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web.json",
+  "field": "per_thousand",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-offering-web.json",
+  "field": "who_key",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_product",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_product",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_replacement",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_replacement",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_solo_product",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "kiff-usage-plans.json",
+  "field": "google_solo_product",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "needs-you-sign-in-later.json",
+  "field": "until_check_after",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "city",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "enums",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "enums",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "examples",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "kid",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "message_sha256",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "message_sha256",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "name_key",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "name_key",
+  "app": "Android"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "read_at",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "reserved",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "reserved",
+  "app": "Android"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "seller",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "signed_fields",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "signed_fields",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "stripe_profile",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "purchase.json",
+  "field": "stripe_profile",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "recipes-home.json",
+  "field": "first_taf",
+  "app": "Windows"
+ },
+ {
+  "contract": "recipes-home.json",
+  "field": "first_taf",
+  "app": "Linux"
+ },
+ {
+  "contract": "sealed-claim-v1.json",
+  "field": "suite",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "audience",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "audience",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "idempotency_argument",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "idempotency_argument",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "in_draft",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-coach.json",
+  "field": "in_draft",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start-draft-alone.json",
+  "field": "in_draft",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start-draft-alone.json",
+  "field": "in_draft",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "audience",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "audience",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "contract_digest",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "contract_digest",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "idempotency_argument",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "idempotency_argument",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "in_draft",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start-items.json",
+  "field": "in_draft",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "audience",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "audience",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "contract_digest",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "contract_digest",
+  "app": "Windows"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "contract_digest",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "idempotency_argument",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "idempotency_argument",
+  "app": "Linux"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "in_draft",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "setup-start.json",
+  "field": "in_draft",
+  "app": "Linux"
+ },
+ {
+  "contract": "sign-in-view-refused.json",
+  "field": "no_such_browser_connection",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "sign-in-view-refused.json",
+  "field": "no_worker_that_holds_a_view",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "sign-in-view-refused.json",
+  "field": "off_the_sites",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-activity.json",
+  "field": "tool_outcome",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "const",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "create_item",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "create_item",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "create_item",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "list_items",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "list_items",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "list_items",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "list_items",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "maximum",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "maximum",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "maximum",
+  "app": "Android"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "seller",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "seller",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "seller",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "thumb",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "update_item",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "update_item",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "update_item",
+  "app": "Windows"
+ },
+ {
+  "contract": "taf-item.json",
+  "field": "update_item",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-setup-connected.json",
+  "field": "workflow_words",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup-reconnect.json",
+  "field": "workflow_words",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup-sign-in-health.json",
+  "field": "checked_at",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-setup-sign-in-health.json",
+  "field": "chrome_name",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-setup-sign-in-health.json",
+  "field": "needs_you_by",
+  "app": "Linux"
+ },
+ {
+  "contract": "taf-setup-sign-in-health.json",
+  "field": "workflow_words",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup-unused.json",
+  "field": "workflow_words",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup.json",
+  "field": "action_title",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup.json",
+  "field": "coach_text",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "taf-setup.json",
+  "field": "dismiss_title",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "tafs-paused.json",
+  "field": "schedule_time_zone",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "tafs.json",
+  "field": "schedule_time_zone",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "tax-ids.json",
+  "field": "countries",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "tax-ids.json",
+  "field": "doesnt",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "voice-call-socket.json",
+  "field": "drawn_from_relay",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "voice-call-socket.json",
+  "field": "drawn_from_relay",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "voice-call-socket.json",
+  "field": "drawn_from_relay",
+  "app": "Windows"
+ },
+ {
+  "contract": "voice-call-socket.json",
+  "field": "drawn_from_relay",
+  "app": "Linux"
+ },
+ {
+  "contract": "voice-call-socket.json",
+  "field": "left_seconds",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "voice-call.json",
+  "field": "accept_language",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "voice-call.json",
+  "field": "given_at",
+  "app": "Windows"
+ },
+ {
+  "contract": "voice-call.json",
+  "field": "given_at",
+  "app": "Linux"
+ },
+ {
+  "contract": "voice-call.json",
+  "field": "start_language_line",
+  "app": "iPhone, iPad, Mac 13+"
+ },
+ {
+  "contract": "voice-call.json",
+  "field": "start_language_line",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "welcome.json",
+  "field": "seen_at",
+  "app": "macOS 12"
+ },
+ {
+  "contract": "welcome.json",
+  "field": "seen_at",
+  "app": "Linux"
+ },
+ {
+  "contract": "welcome.json",
+  "field": "seen_at",
+  "app": "Android"
+ },
+ {
+  "contract": "welcome.json",
+  "field": "seen_at",
+  "app": "Chrome"
+ }
+]
