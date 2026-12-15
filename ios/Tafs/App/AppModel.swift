@@ -3588,6 +3588,8 @@ final class AppModel: ObservableObject {
     enum AskFrame: Equatable {
         case draft(KIFFClient.AgentDraft)
         case version(note: String?, draft: KIFFClient.AgentDraft?)
+        /// A held call's Approve once: the call as Needs you's own read of KIFF has it, never the computer's copy.
+        case held(HeldCall)
     }
 
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
@@ -3638,6 +3640,11 @@ final class AppModel: ObservableObject {
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
                 return try await askVersionFrame(taf: taf, n: n)
+            case .approveOnce(let id):
+                // Needs you's own read of KIFF, by the hold's id; a hold this phone can't approve whole gets no frame.
+                guard let call = held.first(where: { $0.kiffID == id }), call.approvableOnce, call.purchase == nil,
+                      call.purchaseUnreadable != true, call.needsRelease != true, call.heldInstall != true else { return nil }
+                return .held(call)
             case .newCard, .extraRoom, .goBack, .trialInstall:
                 return nil
             }
@@ -3663,6 +3670,16 @@ final class AppModel: ObservableObject {
     /// key) behind a Face ID named `reason`, and naming the ask. KIFF's acts go to KIFF; a version's go to tafs cloud. One with
     /// no frame drawn is never sent. False when it didn't go through, why in `askError`.
     func approveAsk(_ ask: Ask, reason: String) async -> Bool {
+        // A held call's Approve once is Needs you's own answer, behind its own prompt, over KIFF's record of the call,
+        // naming the ask: the phone never signs the computer's bytes.
+        if case .approveOnce? = askAct(ask), case .held(let call)? = askFrames[ask.id] {
+            askError = nil
+            await answer(call, with: .approveOnce, ask: ask.id)
+            let done = !held.contains(where: { $0.kiffID == call.kiffID })
+            if !done, let why = lastError { askError = why }
+            await loadAsks()
+            return done
+        }
         guard let act = askAct(ask), askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
               let parts = URLComponents(string: ask.url) else { return false }
         let path = parts.percentEncodedPath
@@ -4525,7 +4542,7 @@ final class AppModel: ObservableObject {
     /// signed or not, and the next approval anywhere asks again. `inChat`: answered on the chat's own card, so nothing moves;
     /// an approval made anywhere else goes back to the chat that asked, once tafs cloud names it.
     func answer(_ call: HeldCall, with answer: Answer, confirmed: Bool = false, installed: Bool = false,
-                fromNotification: Bool = false, inChat: Bool = false) async {
+                fromNotification: Bool = false, inChat: Bool = false, ask: String? = nil) async {
         if fromNotification { signer.allowUnlockReuse() }
         defer { if fromNotification { signer.endUnlockReuse() } }
         guard held.contains(where: { same($0, call) }) else { return }
@@ -4637,7 +4654,7 @@ final class AppModel: ObservableObject {
         if let kiffID = call.kiffID {
             do {
                 switch answer {
-                case .approveOnce: try await kiff.approveOnce(kiffID, signature: signed)
+                case .approveOnce: try await kiff.approveOnce(kiffID, signature: signed, ask: ask)
                 case .refuse: try await kiff.reject(kiffID, signature: signed)
                 case .nextStep(let step): try await kiff.reject(kiffID, nextStep: step, signature: signed)
                 case .extraRoom: try await kiff.changeCard(kiffID, signature: signed)

@@ -1,3 +1,4 @@
+import CryptoKit
 import XCTest
 @testable import Tafs
 
@@ -26,6 +27,7 @@ final class AsksTests: XCTestCase {
         case "go_back": return .goBack(taf: text("taf"), version: n)
         case "live": return .live(taf: text("taf"), version: n)
         case "trial_install": return .trialInstall(taf: text("taf"))
+        case "approve_once": return .approveOnce(exception: text("exception"))
         default: return nil
         }
     }
@@ -47,6 +49,31 @@ final class AsksTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(never.count, 28)
         for c in never {
             XCTAssertNil(Asks.act(ask(c), kiff: kiff, tafs: tafs), "\(c["why"] as? String ?? ""): \(c["url"] as? String ?? "")")
+        }
+    }
+
+    /// A held call's Approve once (the design for approving from a computer, §1): KIFF's route with no body, as Android reads
+    /// it. The phone reads the held call itself, by its id, and signs its own answer.
+    func testApproveOnceIsKIFFsRouteWithNoBodyAndNothingElseOfTheHeldCall() {
+        let kiff = URL(string: "https://api.kiff.dev")!, tafs = URL(string: "https://cloud.tafs.kiff.dev")!
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        func ask(_ url: String, _ body: String = "", sha: String? = nil) -> Ask {
+            let hash = sha ?? SHA256.hash(data: Data(body.utf8)).map { String(format: "%02x", $0) }.joined()
+            return Ask(id: "a", method: "POST", url: url, body: body, bodySha256: hash)
+        }
+        XCTAssertEqual(Asks.act(ask("https://api.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", sha: empty), kiff: kiff, tafs: tafs),
+                       .approveOnce(exception: "ce_1"))
+        XCTAssertTrue(AskAct.approveOnce(exception: "ce_1").onKIFF)
+        // Any body, even one whose hash matches, is the computer's words: never drawn.
+        for body in ["{}", "null", " ", "\n"] {
+            XCTAssertNil(Asks.act(ask("https://api.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", body), kiff: kiff, tafs: tafs), body)
+        }
+        // The held call's other routes, its read, tafs cloud's host, an empty or dot id: never drawn.
+        for url in ["https://api.kiff.dev/v1/me/card-exceptions/ce_1/reject", "https://api.kiff.dev/v1/me/card-exceptions/ce_1/change-card",
+                    "https://api.kiff.dev/v1/me/card-exceptions/ce_1/allow-draft", "https://api.kiff.dev/v1/me/card-exceptions/ce_1",
+                    "https://cloud.tafs.kiff.dev/v1/me/card-exceptions/ce_1/approve-once", "https://api.kiff.dev/v1/me/card-exceptions//approve-once",
+                    "https://api.kiff.dev/v1/me/card-exceptions/../approve-once", "https://api.kiff.dev/v2/me/card-exceptions/ce_1/approve-once"] {
+            XCTAssertNil(Asks.act(ask(url), kiff: kiff, tafs: tafs), url)
         }
     }
 
