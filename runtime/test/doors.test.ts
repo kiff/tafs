@@ -6600,6 +6600,88 @@ describe("cases batch 41: a knock's alert title reads as the taf's name shows", 
 
 // "What I'm handling" beside the taf's chat (handling.ts): one block, behind its own switch, computed from the cases and
 // the paused runs on each read, and worded only by tafs cloud, never by a stranger.
+describe("the taf's state lines", () => {
+  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana", extra: Record<string, unknown> = {}) {
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
+      { ...depsOf(w), ...(on ? { chatLines: on } : {}), ...extra });
+    return JSON.parse(r.body) as Record<string, any>;
+  }
+  async function heldCase() {
+    const w = world();
+    w.config.keepCases = true;
+    w.coach = memoryCoach(w.now);
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.");
+    return w;
+  }
+  const caseID = async (w: World) => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+
+  it("serves nothing and keeps nothing while its switch is off, and nothing else in the chat changes", async () => {
+    const w = await heldCase();
+    const off = await read(w, false);
+    expect(off).not.toHaveProperty("chat_lines");
+    expect(await w.coach!.get(`t_acme#chat-lines#${REFUNDS}`)).toBeUndefined();
+    const on = await read(w, true);
+    const { chat_lines, ...rest } = on;
+    expect(rest).toEqual(off);
+    expect(chat_lines).toHaveLength(1);
+  });
+
+  it("writes one line for an open case, in tafs cloud's own words, with no action and never the writer's name, subject or words", async () => {
+    const w = await heldCase();
+    const id = await caseID(w);
+    const { chat_lines } = await read(w, true);
+    expect(chat_lines).toEqual([{ id: expect.stringMatching(/^ln_[0-9a-f]{20}$/), kind: "needs_you", item: id, item_kind: "case", words: "Needs you", at: expect.any(String) }]);
+    expect(JSON.stringify(chat_lines)).not.toMatch(/Ben|ben@|4471|Order|refund|actions|send/i);
+  });
+
+  it("is never a turn in the taf's session: reading it starts no run and says nothing to the taf", async () => {
+    const w = await heldCase();
+    const before = w.agents.calls.length;
+    const runs = w.agents.runs.length;
+    await read(w, true);
+    await read(w, true);
+    expect(w.agents.calls.slice(before).filter((c) => /^(startRun|continueRun|say|steer)/.test(c))).toEqual([]);
+    expect(w.agents.runs.length).toBe(runs);
+  });
+
+  it("updates the same line in place when the case closes: one row that changes, never two", async () => {
+    const w = await heldCase();
+    const id = await caseID(w);
+    const first = (await read(w, true)).chat_lines as Array<Record<string, string>>;
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    const after = (await read(w, true)).chat_lines as Array<Record<string, string>>;
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ id: first[0]!.id, item: id, kind: "done", words: "Closed" });
+    // The running list drops it; the line stays, done, so the chat says what happened.
+    expect((await read(w, true, "ana", { chatHandling: true })).handling).toEqual([]);
+  });
+
+  it("serves it with the running list off, and the running list is whole with it off: neither block reads the other", async () => {
+    const w = await heldCase();
+    const lines = await read(w, true);
+    expect(lines).not.toHaveProperty("handling");
+    const list = await read(w, false, "ana", { chatHandling: true });
+    expect(list).not.toHaveProperty("chat_lines");
+    expect(list.handling).toHaveLength(1);
+  });
+
+  it("serves it only to an account in TAFS_CHAT_STATE_LINES_TENANTS when there's a list, and to none while the switch is off", async () => {
+    const w = await heldCase();
+    expect((await read(w, { on: true, tenants: ["t_acme"] })).chat_lines).toHaveLength(1);
+    expect(await read(w, { on: true, tenants: ["t_other"] })).not.toHaveProperty("chat_lines");
+    expect(await read(w, { on: false, tenants: ["t_acme"] })).not.toHaveProperty("chat_lines");
+  });
+
+  it("gives someone who doesn't manage the taf no lines, and keeps nothing for them", async () => {
+    const w = await heldCase();
+    expect((await read(w, true, "viewer")).chat_lines).toEqual([]);
+    expect(await w.coach!.get(`t_acme#chat-lines#${REFUNDS}`)).toBeUndefined();
+  });
+});
+
 describe("the taf's running list", () => {
   async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana") {
     const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
