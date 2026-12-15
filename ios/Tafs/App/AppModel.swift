@@ -12093,8 +12093,10 @@ final class AppModel: ObservableObject {
         guard windowAvailable else { return try await withApprovalKey(call) }
         let held = kiff.window != nil
         if !held {
+            // The caller's own signer comes back after (Delete account erases KIFF's side next with it).
+            let setupBefore = kiff.setupSigner
             kiff.setupSigner = { try signer.signConfirmed($0) }
-            defer { kiff.setupSigner = nil }
+            defer { kiff.setupSigner = setupBefore }
             // A KIFF without windows: the approval key, as with no window.
             guard try await openWindow() else { return try await withApprovalKey(call) }
         }
@@ -12111,8 +12113,10 @@ final class AppModel: ObservableObject {
             kiff.window = nil
             useWindow(false, reconfirm: {})
             try await reconfirm()
+            // The caller's own signer comes back after (Delete account erases KIFF's side next with it).
+            let setupBefore = kiff.setupSigner
             kiff.setupSigner = { try signer.signConfirmed($0) }
-            defer { kiff.setupSigner = nil }
+            defer { kiff.setupSigner = setupBefore }
             guard try await openWindow() else { throw PlanqueClient.PlanqueError.windowRequired }
             useWindow(true, reconfirm: reconfirm)
             return try await call()
