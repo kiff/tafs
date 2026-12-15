@@ -2994,7 +2994,7 @@ enum Words {
             }
             /// {country}, {type} · answered by this taf
             static func `where`(country: String, type: String) -> String { Words.line("door.phone.where", country, type) }
-            /// Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be got back. Add credits to keep it.
+            /// Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be recovered. Add credits to keep it.
             static func zeroCredits(date: String) -> String { Words.line("door.phone.zero_credits", date) }
         }
         /// Press {taf} to add a door

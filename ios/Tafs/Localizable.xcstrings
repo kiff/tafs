@@ -386968,7 +386968,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not enough credits for this line's month: it takes voicemail only until %1$@, then it's released, and a released number can't be got back. Add credits to keep it."
+            "value": "Not enough credits for this line's month: it takes voicemail only until %1$@, then it's released, and a released number can't be recovered. Add credits to keep it."
           }
         },
         "es": {

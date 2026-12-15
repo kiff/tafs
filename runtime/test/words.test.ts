@@ -183,7 +183,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     ko: ["cr_pct"], // "80%" is written alike
     hu: ["cr_pct"], ro: ["cr_pct"], bg: ["cr_pct"], id: ["cr_pct"], vi: ["cr_pct"], th: ["cr_pct"], "zh-Hant": ["cr_pct"], // "80%" is written alike
     ja: ["cr_pct"], he: ["cr_pct"], ur: ["cr_pct"], // "80%" is written alike in Hebrew and Urdu too
-    nl: ["cr_pct", "cr_credits", "cr_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
+    nl: ["cr_pct", "cr_credits", "cr_runs", "act_section_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
   };
 
   it("names each item tool in English as the connect step's fallback does, so the two never drift", () => {
@@ -429,7 +429,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     Settings: ["export_readme"],
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
-    "Not sent": ["case_draft_short"],
+    "Not sent": ["case_draft_short", "case_nudge_ready"],
     run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
   };
 

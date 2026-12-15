@@ -69,6 +69,14 @@ export const en = {
   coach_waiting_clear_title: (n: number) => `End ${n} waiting Coach chats?`,
   coach_waiting_clear_text: "Nothing is approved or sent. Each chat ends, and a connection it asked for that no taf uses is withdrawn.",
   coach_waiting_clear_no: "Keep them",
+  // Coach's offer of a phone line for a taf's phone door (the phone line in credits): the label shape "({country}, {type})" so
+  // no language inflects a country, and the figures already said, from the door's own plurals (door.phone.*), so no plural
+  // logic here. Nothing is bought until the person approves the Card; add_credits when the balance can't pay the first month.
+  coach_phone_propose: (country: string, type: string, creditsMonth: string, minutesIncluded: string, rate: string) => `I suggest a phone line (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, then ${rate} a minute. Pick one:`,
+  coach_phone_toll_free_instead: "Toll-free instead",
+  coach_phone_another_country: "Another country",
+  coach_phone_nothing_bought: "Nothing is bought until you approve the Card.",
+  coach_phone_add_credits: (creditsMonth: string, balance: string) => `Add credits to get this line. It needs: ${creditsMonth}. You have: ${balance}.`,
   // A new taf's result answered as not made because its draft was never approved: the owner reads it on the result's
   // card, and Coach asks for the approval. A taf with no app has no Card, so its line names none.
   setup_card_not_approved: (taf: string) => `${taf} isn't set up yet: its Card wasn't approved. Approve it to finish.`,
@@ -907,6 +915,27 @@ export const en = {
   handling_line: (open: number, needYou: number, _formOpen: Intl.LDMLPluralRule, formNeedYou: Intl.LDMLPluralRule) => (needYou > 0 ? `Handling ${open} · ${(formNeedYou === "one" ? `${needYou} needs you` : `${needYou} need you`)}` : `Handling ${open}`),
   handling_group_this_week: "This week",
   handling_group_earlier: "Earlier",
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
+  case_handle: (n: number) => `Case ${n}`,
+  case_nudge_ready: (who: string) => `A reply to ${who} is ready. Not sent yet.`,
+  case_review: "Review",
+  handling_row_line: (door: string, since: string) => `${door} · since ${since}`,
+  handling_empty: "Nothing open right now.",
+  case_files_in: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file came with it` : `${n} files came with it`),
+  case_files_out: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file goes with the reply` : `${n} files go with the reply`),
+  case_show_original: "Show the original",
+  case_reply_title: "The reply",
+  case_sent_update: (taf: string) => `Sent. ${taf} goes on when they answer.`,
+  case_redrafted: "Redrafted",
+  act_section_cases: "Cases",
+  act_section_knocks: "Unknown senders",
+  act_section_runs: "Runs",
+  act_answer_in_chat: (taf: string) => `Answer in ${taf}'s chat`,
+  act_knock_unknown: "An unknown sender wrote",
+  act_knock_line: (door: string) => `${door} · not paired · nothing was done`,
+  act_empty: "Nothing has happened yet.",
+  act_empty_line: (taf: string) => `Every case ${taf} handles, and every run, shows here.`,
+  shown_stays: "What's shown stays.",
   act_end: "Nothing older in this view",
   record_hint: "Search by order, invoice, amount or action",
   record_removed: (name: string) => `${name} (removed)`,
