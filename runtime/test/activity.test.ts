@@ -427,3 +427,14 @@ describe("Activity's day titles follow the served date rule (b-tc-activity-recor
     expect(at("2026-10-25T09:00:00Z").time).toBe("Sun 25 Oct 09:00");
   });
 });
+
+describe("Activity's runs page at 20", () => {
+  it("serves 20 when no limit is named, at most 20 for a larger one, and refuses one that isn't a count", async () => {
+    const s = source(Array.from({ length: 60 }, (_, i) => call(i)));
+    expect((await activityPage(input(), s.net)).entries).toHaveLength(20);
+    expect((await activityPage(input("limit=50"), s.net)).entries).toHaveLength(20);
+    expect((await activityPage(input("limit=5"), s.net)).entries).toHaveLength(5);
+    await expect(activityPage(input("limit=0"), s.net)).rejects.toThrow();
+    await expect(activityPage(input("limit=x"), s.net)).rejects.toThrow();
+  });
+});
