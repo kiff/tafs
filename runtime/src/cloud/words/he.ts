@@ -198,6 +198,9 @@ export const he: Partial<Words> = {
   act_sending: "נשלח; ממתין לתשובת האפליקציה",
   act_unknown: "התשובה של האפליקציה לא נרשמה; כדאי לבדוק את הרישומים שלה",
   act_today: "היום",
+  handling_line: (open, needYou, _formOpen, formNeedYou) => (needYou > 0 ? `בטיפולי: ${open} · ${(formNeedYou === "one" ? `${needYou} זקוק לך` : `${needYou} זקוקים לך`)}` : `בטיפולי: ${open}`),
+  handling_group_this_week: "השבוע",
+  handling_group_earlier: "מוקדם יותר",
   act_end: "אין שום דבר ישן יותר בתצוגה הזו",
   trial_title: (n) => `ניסיון גרסה ${n}`,
   trial_cardless: (n: number, days: number) => [

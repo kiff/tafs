@@ -198,6 +198,9 @@ export const ur: Partial<Words> = {
   act_sending: "بھیج دیا گیا؛ ایپ کے جواب کا انتظار",
   act_unknown: "ایپ کا جواب ریکارڈ نہیں ہوا؛ اس کے ریکارڈ چیک کریں",
   act_today: "آج",
+  handling_line: (open, needYou, _formOpen, _formNeedYou) => (needYou > 0 ? `میرے زیرِ انتظام: ${open} · ${`${needYou} کو آپ کی ضرورت ہے`}` : `میرے زیرِ انتظام: ${open}`),
+  handling_group_this_week: "اس ہفتے",
+  handling_group_earlier: "پہلے",
   act_end: "اس منظر میں اس سے پرانا کچھ نہیں",
   trial_title: (n) => `ورژن ${n} آزمایا جا رہا ہے`,
   trial_cardless: (n: number, days: number) => [
