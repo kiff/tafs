@@ -89,7 +89,8 @@ fun ToolKindsSection(
           if (row.action in open && opens) {
             val why = when {
               // A tool KIFF doesn't know: why, by the gate KIFF serves for it (asks, closed, can't say yet, or none served).
-              drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app)
+              // "you can say so" only where this card offers the pick: a card that can't change just asks each time.
+              drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app, offersReads = changeable)
               row.sureness == ToolKindRow.Sureness.known -> Words.MayDo.Kind.knownWhy(app)
               row.sureness == ToolKindRow.Sureness.guessed -> Words.MayDo.Kind.guessedWhy
               else -> null

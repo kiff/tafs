@@ -221,7 +221,7 @@ class ToolKindsTest {
     assertTrue(rows.single { it.action == "details" }.readFloor)
     assertTrue(!rows.single { it.action == "noFloor" }.readFloor)
     val section = java.io.File("src/main/kotlin/bot/tafs/app/views/ToolKindsSection.kt").readText()
-    assertTrue(section.contains("drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app)"))
+    assertTrue(section.contains("drafted.notKnown || drafted.gateNotKnown -> ToolKinds.unknownWhy(drafted, app, offersReads = changeable)"))
     // KIFF serves asks for an unknown tool it asks about: the read floor says "{app} marks it as read-only", else it just asks.
     val asks = ToolKinds.rows(cards(
       """{"action":"details","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks"},""" +
@@ -254,6 +254,33 @@ class ToolKindsTest {
     assertTrue(section.contains("val label = if (k == ToolKind.read && drafted.mayBeSaidToRead) Words.MayDo.Kind.sayReads else ToolKinds.name(k)"))
     assertTrue(section.contains("it.notKnown && it.mayBeSaidToRead && !it.saidReads"))
     assertFalse("the offer never rests on the floor alone", section.contains("drafted.readFloor) Words.MayDo.Kind.sayReads"))
+    // On a card that can't change (a confirmed draft), nothing is on offer: it just asks each time, never "you can say so".
+    assertEquals(Words.MayDo.Kind.unknownWhyWrite, ToolKinds.unknownWhy(drafted, "Stripe", offersReads = false))
+  }
+
+  /**
+   * Never a softer line than KIFF serves. An access gate's calls ask, or are closed, only where KIFF serves `asks` or `closed`: a
+   * gate it can't say yet, or one this app doesn't know, says neither, under a heading that reads not known. And a `gate_why` this
+   * app doesn't read says the gate covers only some calls in a way not drawn here: the row is not known.
+   */
+  @Test fun anAccessGateKiffCantSayYetAndAGateWhyNotReadHereNeverReadSofter() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"unknownElse","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits"},""" +
+        """{"action":"unknownEvery","tool_class":"irreversible","gate":"unknown","gate_why":"access"},""" +
+        """{"action":"otherValue","tool_class":"irreversible","gate":"wobbly","gate_why":"access","gate_else":"limits"},""" +
+        """{"action":"someCalls","tool_class":"irreversible","gate":"asks","gate_why":"amount"},""" +
+        """{"action":"marked","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"amount","gate_from":"person_read"}""",
+    ))
+    val (unknownElse, unknownEvery, otherValue, someCalls, marked) = rows
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(unknownElse))
+    assertEquals("no \"they ask\" under a gate KIFF can't say yet", listOf(Words.MayDo.Kind.accessElse(Words.MayDo.Kind.openedLimits)), ToolKinds.accessLines(unknownElse))
+    assertEquals(emptyList<String>(), ToolKinds.accessLines(unknownEvery))
+    assertEquals(listOf(Words.MayDo.Kind.accessElse(Words.MayDo.Kind.openedLimits)), ToolKinds.accessLines(otherValue))
+    assertEquals("a gate_why not read here: not known", ToolKindRow.Gate.missing, someCalls.gate)
+    assertTrue(someCalls.gateNotKnown)
+    assertEquals(Words.MayDo.Kind.unknown, ToolKinds.rule(someCalls))
+    assertEquals(Words.MayDo.Kind.unknownWhyGateMissing, ToolKinds.unknownWhy(someCalls, "Stripe"))
+    assertFalse("no said-reads mark beside a gate_why not read here", marked.saidReads)
   }
 
   /**
