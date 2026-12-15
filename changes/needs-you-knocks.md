@@ -1,0 +1,1 @@
+- **Needs you lists only what waits on you.** A message from someone you haven't paired stays on its door, no longer in Needs you, and a reply held for you can be set aside, to send later from the taf's doors.

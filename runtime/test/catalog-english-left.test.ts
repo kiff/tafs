@@ -19,6 +19,7 @@ const KEPT: Record<string, { why: string; langs: string[] }> = {
   "cr_company": { why: "Company is the plan's name, kept in every language (en.ts's cr_company)", langs: ["de", "fr", "es", "it", "pt", "nl", "pl", "pt-BR", "ko", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant", "ar", "he", "ur"] },
   "cr_credits": { why: "credits is the Dutch word too, and credit the Romanian one form", langs: ["nl", "ro"] },
   "cr_runs": { why: "runs is the Dutch word too", langs: ["nl"] },
+  "act_section_runs": { why: "Runs is the Dutch word too", langs: ["nl"] },
   "dial_app": { why: "App is this language's word too", langs: ["de", "fr", "es", "it", "pt", "nl", "pt-BR"] },
   "dial_open": { why: "Open is the Dutch word too", langs: ["nl"] },
   "dial_place_email": { why: "Email is this language's word too", langs: ["it", "pt", "pt-BR"] },
