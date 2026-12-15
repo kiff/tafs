@@ -133,6 +133,7 @@
   "connect.other_connections_stay_connected_no": " 其他使用 {vendor} 的 taf 仍保有存取權限。若沒有其他 taf 在該處使用同一個帳號，登入會在 {vendor_2} 撤銷；否則會在最後一個被移除時撤銷。",
   "connect.picked.change": "選擇可存取的檔案",
   "connect.picked.changing": "正在選擇檔案…",
+  "connect.picked.in_browser": "請在瀏覽器中選擇檔案，然後按一下「完成」。",
   "connect.picked.not_opened": "選擇檔案的頁面沒有開啟。沒有任何變更。",
   "connect.picked.nothing_picked": "未選擇任何檔案。沒有任何變更。",
   "connect.picked.reaches": "只能存取：{files}",

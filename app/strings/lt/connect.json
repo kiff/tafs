@@ -147,6 +147,7 @@
   "connect.other_connections_stay_connected_no": " Kiti {vendor} naudojantys taf išlaiko savo prieigą. Jei joks kitas taf nenaudoja tos pačios paskyros ten, prisijungimas atšaukiamas {vendor_2} pusėje; kitu atveju – kai pašalinamas paskutinis.",
   "connect.picked.change": "Pasirinkti, kuriuos failus pasiekia",
   "connect.picked.changing": "Renkami failai…",
+  "connect.picked.in_browser": "Pasirinkite failus naršyklėje, tada spustelėkite Atlikta.",
   "connect.picked.not_opened": "Failų pasirinkimo puslapis neatsidarė. Niekas nepasikeitė.",
   "connect.picked.nothing_picked": "Failų nepasirinkta. Niekas nepasikeitė.",
   "connect.picked.reaches": "Pasiekia tik: {files}",

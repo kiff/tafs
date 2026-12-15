@@ -168,6 +168,7 @@
   "connect.other_connections_stay_connected_no": " تحتفظ بقية tafs التي تستخدم {vendor} بوصولها. وإن لم يستخدم أي taf آخر الحساب نفسه هناك، يُلغى تسجيل الدخول لدى {vendor_2}؛ وإلا فعند إزالة آخرها.",
   "connect.picked.change": "اختر الملفات التي يصل إليها",
   "connect.picked.changing": "جارٍ اختيار الملفات…",
+  "connect.picked.in_browser": "اختر الملفات في متصفحك، ثم انقر على تم.",
   "connect.picked.not_opened": "لم تُفتح صفحة اختيار الملفات. لم يتغير شيء.",
   "connect.picked.nothing_picked": "لم يتم اختيار أي ملفات. لم يتغير شيء.",
   "connect.picked.reaches": "يصل فقط إلى: {files}",

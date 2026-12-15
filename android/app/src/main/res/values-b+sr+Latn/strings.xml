@@ -1351,6 +1351,7 @@
     <string name="connect_other_connections_stay_connected_no">" Ostali tafovi koji koriste aplikaciju %1$s zadržavaju svoj pristup. Ako nijedan drugi taf tamo ne koristi isti nalog, prijava se opoziva kod pružatelja %2$s; inače, kad se ukloni poslednji."</string>
     <string name="connect_picked_change">Izaberi datoteke kojima pristupa</string>
     <string name="connect_picked_changing">Biranje datoteka…</string>
+    <string name="connect_picked_in_browser">Izaberite datoteke u pregledaču, pa kliknite Gotovo.</string>
     <string name="connect_picked_not_opened">Stranica za izbor datoteka se nije otvorila. Ništa se nije promenilo.</string>
     <string name="connect_picked_nothing_picked">Nije izabrana nijedna datoteka. Ništa se nije promenilo.</string>
     <string name="connect_picked_reaches">Pristupa samo: %1$s</string>

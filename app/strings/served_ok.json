@@ -10,6 +10,7 @@
     "chat.handling.state_working",
     "chat.handling.title",
     "chrome.shot_from_cloud",
+    "connect.picked.in_browser",
     "extension.step_refused_site_refused_bot_check",
     "extension.step_refused_site_refused_captcha",
     "extension.step_refused_site_refused_denied",
