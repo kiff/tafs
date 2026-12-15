@@ -909,6 +909,33 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
+## Writing while the taf works
+
+A message typed in the side panel while its taf works goes to the run at work, as the phones write it
+([chat.md](chat.md#writing-while-the-taf-works)), so a correction ("only those delivering by Friday") reaches the run before
+its next step instead of starting a new run after it.
+
+- **Which messages:** while the taf's chat says it works and names its run (`working.run`), words alone go to
+  `POST /v1/tafs/{id}/steer` with `hold: true` (`src/steer.js` `steerRun`, `Coach.steerTaf`, the worker's `taf_steer`). A
+  message with files goes as a new message, as on the phones, and so does one typed while the taf's question waits, which
+  is its answer ([chat.md](chat.md#a-tafs-question)). No page goes with a write: the run reads the page at its next step,
+  in the tab it already has.
+- **Sent once.** The panel never sends a write again on a refusal (`afterSteer`):
+  - **written or held** (`202`, `sent` or `held`): the pending copy goes, and the thread's `steering` shows it from the next
+    read;
+  - **`409 held_full`:** tafs cloud's words show under the chat as they are, and the person's words go back in the box;
+  - **an older tafs cloud's `409` with no code:** the message goes as a new message, as before;
+  - **anything else:** the words go back in the box, with "That didn't reach ‹taf›. Try again."
+- **What it shows,** under the chat, from the thread's `steering` (`steeringOf`): each line the run hasn't read yet, as the
+  person's, with "‹taf› reads this at its next step" (`steer_reads_next`), then what tafs cloud holds for the chat, dimmed,
+  with "Waits until it's done, then goes as your next message" (`steer_held`). Both are the phones' own lines
+  (`chat.steer.taf_reads_next`, `chat.held`), in every language the extension ships. Once the run reads a line, it is one of
+  the chat's messages.
+- **A paused step and a correction:** a message written while the person has the taf's step paused in this Chrome ends
+  kiff/agents' wait for Resume: the pause goes to the model, the step planned on the old instruction is never sent again,
+  and the model reads the message before it plans its next step. That holds for a write from the phone too.
+- **Not yet in the panel:** `not_sent` (what a stopped run never read) and its Retry, which the phones show.
+
 ## The structured read (0.2.27)
 
 A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its

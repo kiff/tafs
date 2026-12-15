@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, tafs tuaj dhe faqja ku ndodheni" },
   "settings_title": { "message": "Cilësimet" },
   "setup_taf": { "message": "Konfiguro një taf të ri për këtë sajt" },
+  "steer_held": { "message": "Pret derisa të mbarojë, pastaj shkon si mesazhi juaj tjetër" },
+  "steer_reads_next": { "message": "$TAF$ e lexon këtë në hapin e tij të radhës", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "U kthye pas" },
   "step_act_check": { "message": "U shënua një kuti" },
   "step_act_click": { "message": "U klikua" },

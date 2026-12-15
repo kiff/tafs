@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, taf Anda, dan halaman yang sedang Anda buka" },
   "settings_title": { "message": "Setelan" },
   "setup_taf": { "message": "Siapkan taf baru untuk situs ini" },
+  "steer_held": { "message": "Menunggu sampai selesai, lalu dikirim sebagai pesan Anda berikutnya" },
+  "steer_reads_next": { "message": "$TAF$ membaca ini pada langkah berikutnya", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "Kembali" },
   "step_act_check": { "message": "Mencentang sebuah kotak" },
   "step_act_click": { "message": "Mengeklik" },

@@ -181,6 +181,8 @@ export const KEYS = Object.freeze({
   "settings_reads_title": "extension.settings_reads_title",
   "settings_title": "extension.settings_title",
   "setup_taf": "extension.setup_taf",
+  "steer_held": "chat.held",
+  "steer_reads_next": "chat.steer.taf_reads_next",
   "step_act_back": "extension.step_act_back",
   "step_act_check": "extension.step_act_check",
   "step_act_click": "extension.step_act_click",

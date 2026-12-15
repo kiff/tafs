@@ -1,6 +1,7 @@
 // The service worker (docs/chrome.md): it keeps the pairing, connects to planque when paired, and runs what planque sends
 // through the runner. It wakes on an alarm while it sleeps, connects, and lets the connection drop when no run is on.
 
+import { steerRefusal } from "./steer.js";
 import { asideTab, readForCoach, offTafSites } from "./asideread.js";
 import { allowedHere, pageForSend, PAGE_CONSENT_VERSION } from "./pageconsent.js";
 import { config } from "./config.js";
@@ -574,6 +575,13 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     // The page in front goes with it as with Coach's (docs/chrome.md, "A taf works where you are"): the same consent, the same
     // gate and masked read, only with words, and only on the taf's own sites as the paired phone signed them for its
     // connections here; off them, nothing of the page is read, and the answer says why.
+    // A message typed in the panel while its taf works, written to the run at work with `hold: true` (docs/chrome.md, "Writing
+    // while the taf works"). No page goes with it: the run reads the page itself at its next step, in the tab it already has.
+    taf_steer: async () => {
+      await onlyHere(m.taf);
+      // A refusal comes back whole (its status, code and words), for the panel to tell a full hold from an older tafs cloud.
+      return await (await coach()).steerTaf(m.taf, m.run, m.words, m.clientID).catch(steerRefusal);
+    },
     taf_send: async () => {
       await onlyHere(m.taf);
       const alone = m.alone === true || !String(m.words || "").trim();
