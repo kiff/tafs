@@ -12088,6 +12088,8 @@ final class AppModel: ObservableObject {
     /// new window, the call once more; KIFF opening none then stops, with nothing sent again.
     func routineInWindow<T>(_ reason: String? = nil, _ call: () async throws -> T) async throws -> T {
         let signer = self.signer
+        // Neither a window nor the approval key to sign with: the call goes as before, and planque decides (`withApprovalKey`).
+        guard windowAvailable || sessionHasApprovalKey else { return try await call() }
         if let reason { _ = try await signer.sign(Data("tafs.routine.v1|\(kiff.tenant ?? "")".utf8), reason: reason, grants: true) }
         // No window to hold: the approval key signs this one call, under the Face ID just taken.
         guard windowAvailable else { return try await withApprovalKey(call) }
@@ -12124,9 +12126,11 @@ final class AppModel: ObservableObject {
     }
 
     /// planque's routine calls with no window held (a drive, a KIFF without windows): signed by the approval key under the
-    /// Face ID this step just took, never the device key alone. A phone with no approval key here sends nothing.
+    /// Face ID this step just took. A phone with no approval key can open no window either: its call goes as before, and
+    /// planque decides. With `PLANQUE_WINDOW_REQUIRED` on it refuses (`window_required`), and the phone says the window
+    /// ended; with it off, nothing changes for that phone.
     func withApprovalKey<T>(_ call: () async throws -> T) async throws -> T {
-        guard sessionHasApprovalKey else { throw PlanqueClient.PlanqueError.windowRequired }
+        guard sessionHasApprovalKey else { return try await call() }
         let signer = self.signer
         let before = planque.signer
         planque.signer = { try signer.signApprovalConfirmed($0) }
