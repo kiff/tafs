@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">প্রতিস্থাপন করে</string>
     <string name="chrome_replace_unpairs">এটি জোড়া হলে %1$s-এর জোড়া ভেঙে যাবে।</string>
     <string name="chrome_shot_failed">ছবিটি লোড করা যায়নি।</string>
+    <string name="chrome_shot_from_cloud">ক্লাউড ব্রাউজারে</string>
     <string name="chrome_shot_kept">৩০ দিন রাখা হয়, তারপর মুছে ফেলা হয়।</string>
     <string name="chrome_shot_none">এই ধাপের কোনো ছবি রাখা নেই।</string>
     <string name="chrome_shot_open">এই ধাপের আগের পৃষ্ঠাটি দেখুন</string>

@@ -61,6 +61,7 @@
   "chrome.replace_title": "Pakeičia",
   "chrome.replace_unpairs": "{name} atsiejamas, kai šis susiejamas.",
   "chrome.shot_failed": "Nepavyko įkelti paveikslėlio.",
+  "chrome.shot_from_cloud": "Debesies naršyklėje",
   "chrome.shot_kept": "Saugoma 30 dienų, tada ištrinama.",
   "chrome.shot_none": "Šiam žingsniui paveikslėlis nesaugomas.",
   "chrome.shot_open": "Žiūrėti puslapį prieš šį žingsnį",

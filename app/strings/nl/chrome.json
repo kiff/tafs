@@ -61,6 +61,7 @@
   "chrome.replace_title": "Vervangt",
   "chrome.replace_unpairs": "{name} wordt ontkoppeld zodra deze gekoppeld is.",
   "chrome.shot_failed": "De afbeelding kon niet worden geladen.",
+  "chrome.shot_from_cloud": "In de cloudbrowser",
   "chrome.shot_kept": "30 dagen bewaard, daarna verwijderd.",
   "chrome.shot_none": "Voor deze stap is geen afbeelding bewaard.",
   "chrome.shot_open": "Bekijk de pagina vóór deze stap",

@@ -61,6 +61,7 @@
   "chrome.replace_title": "Nadomešča",
   "chrome.replace_unpairs": "{name} se loči, ko je ta seznanjen.",
   "chrome.shot_failed": "Slike ni bilo mogoče naložiti.",
+  "chrome.shot_from_cloud": "V brskalniku v oblaku",
   "chrome.shot_kept": "Hranjeno 30 dni, nato izbrisano.",
   "chrome.shot_none": "Za ta korak ni shranjene nobene slike.",
   "chrome.shot_open": "Poglej stran pred tem korakom",

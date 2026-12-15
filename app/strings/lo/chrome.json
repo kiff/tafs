@@ -61,6 +61,7 @@
   "chrome.replace_title": "ແທນທີ່",
   "chrome.replace_unpairs": "{name} ຈະຖືກຍົກເລີກການຈັບຄູ່ເມື່ອອັນນີ້ຈັບຄູ່ແລ້ວ.",
   "chrome.shot_failed": "ໂຫຼດຮູບບໍ່ໄດ້.",
+  "chrome.shot_from_cloud": "ໃນໂປຣແກຣມທ່ອງເວັບຄລາວ",
   "chrome.shot_kept": "ເກັບໄວ້ 30 ວັນ ແລ້ວລຶບ.",
   "chrome.shot_none": "ບໍ່ມີຮູບທີ່ເກັບໄວ້ສຳລັບຂັ້ນຕອນນີ້.",
   "chrome.shot_open": "ເບິ່ງໜ້າກ່ອນຂັ້ນຕອນນີ້",
