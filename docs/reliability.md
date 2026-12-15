@@ -198,6 +198,11 @@ wasn't checked is settled, once:
     it, it changes nothing and says why. What it didn't read itself, it tells as the sending
     taf's word, never as what it found: a receiver that left an item alone, unread, once told the
     owner that "its dispute records already show as lost", a look-up its record doesn't have.
+  - **Only what went through is handed.** The taf's instructions say an item whose call KIFF
+    refused, or holds for the owner's approval, stays out of the hand-off: it changed nothing for
+    the receiving taf, and the result above the section says it. The receiver would otherwise take
+    it as done (agents Eval 49497330812: a dispute whose accept KIFF refused was handed on, its
+    status beside it).
   - **A taf with nothing to hand over says so.** It writes "Nothing to hand over" as the
     section's first line, then why. The delivery is `none`: "Nothing to hand to Invoices: none of
     the deals was won." No run starts, nobody is told, and Coach isn't offered. A result with no
