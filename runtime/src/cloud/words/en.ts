@@ -902,6 +902,11 @@ export const en = {
   act_sending: "Sent; waiting for the app's answer",
   act_unknown: "The app's answer wasn't recorded; check its records",
   act_today: "Today",
+  // The running list (handling.ts): the chat's line, served whole as handling_count.line so no app joins plurals ("Handling 11 · 2 need you";
+  // "Handling 3" when none needs the person), and its full page's group titles after Needs you and Today.
+  handling_line: (open: number, needYou: number, _formOpen: Intl.LDMLPluralRule, formNeedYou: Intl.LDMLPluralRule) => (needYou > 0 ? `Handling ${open} · ${(formNeedYou === "one" ? `${needYou} needs you` : `${needYou} need you`)}` : `Handling ${open}`),
+  handling_group_this_week: "This week",
+  handling_group_earlier: "Earlier",
   act_end: "Nothing older in this view",
   record_hint: "Search by order, invoice, amount or action",
   record_removed: (name: string) => `${name} (removed)`,
