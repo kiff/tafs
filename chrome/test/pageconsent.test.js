@@ -92,6 +92,17 @@ test("the extension's page consent words' version is tafs cloud's", () => {
   assert.match(consent, new RegExp(`PAGE_CONSENT_VERSION = "${PAGE_CONSENT_VERSION}"`));
 });
 
+// A decimal digit of any script, as its Latin digit: Unicode puts each script's 0 to 9 in a row, so its value is how far
+// it sits from the start of its run, counted in tens.
+function latinDigits(text) {
+  const nd = /\p{Nd}/u;
+  return text.replace(/\p{Nd}/gu, (d) => {
+    let k = 0;
+    while (nd.test(String.fromCodePoint(d.codePointAt(0) - k - 1))) k++;
+    return String(k % 10);
+  });
+}
+
 test("the consent says how many languages' one-time codes are masked, the number the readers hold, in every language", () => {
   // The readers (src/mask.js, tafs cloud's page check) hold the fixture's labels less the languages whose native read is pending.
   const codes = JSON.parse(readFileSync(new URL("../../runtime/test/fixtures/one-time-codes.json", import.meta.url), "utf8"));
@@ -101,7 +112,8 @@ test("the consent says how many languages' one-time codes are masked, the number
   assert.ok(langs.length > 40, "every locale read");
   for (const lang of langs) {
     const what = JSON.parse(readFileSync(new URL(`${lang}/messages.json`, dir), "utf8")).page_consent_what.message;
-    assert.deepEqual(what.match(/\d+/g), [String(held)], `${lang}: ${what}`);
+    // Nepali and Bengali write the count in their own digits, so any decimal digit counts, read by its value.
+    assert.deepEqual(latinDigits(what).match(/\d+/g), [String(held)], `${lang}: ${what}`);
     // A language still waiting for its native read says its own isn't masked yet, by naming itself; one the readers
     // hold doesn't. Its name is the platform's own (Intl.DisplayNames), so a read that lands without its line changing
     // fails here.
