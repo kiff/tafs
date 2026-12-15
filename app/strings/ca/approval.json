@@ -94,6 +94,7 @@
     "other": "PIN incorrecte. Queden {count} intents abans que la clau es bloquegi."
   },
   "approval.security_key.wrong_pin_no_count": "PIN incorrecte. Torna-ho a provar.",
+  "approval.sent_to_device": "S'ha enviat a {device}. Aprova-ho allà.",
   "approval.set_a_screen_lock": "Configura un bloqueig de pantalla en aquest telèfon per aprovar",
   "approval.settings_face_id_passcode_touch": "Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)",
   "approval.settings_path.face_id": "Ajustos → Face ID i codi",

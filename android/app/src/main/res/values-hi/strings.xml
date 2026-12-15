@@ -167,6 +167,7 @@
         <item quantity="other">गलत PIN। कुंजी लॉक होने से पहले %1$s कोशिश बाकी है।</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">गलत PIN। फिर कोशिश करें।</string>
+    <string name="approval_sent_to_device">%1$s पर भेजा गया। वहाँ मंज़ूर करें।</string>
     <string name="approval_set_a_screen_lock">मंज़ूर करने के लिए इस फ़ोन पर स्क्रीन लॉक सेट करें</string>
     <string name="approval_settings_face_id_passcode_touch">सेटिंग → Face ID और पासकोड (Touch ID वाले डिवाइस पर Touch ID और पासकोड)</string>
     <string name="approval_settings_path_face_id">सेटिंग → Face ID और पासकोड</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">वह फ़ाइल पढ़ी नहीं जा सकी।</string>
     <string name="chat_file_uploading">अपलोड हो रही है</string>
+    <string name="chat_handling_case_from">%1$s से</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s और</item>
+        <item quantity="other">%1$s और</item>
+    </plurals>
+    <string name="chat_handling_run">निर्धारित रन</string>
+    <string name="chat_handling_run_scheduled">निर्धारित: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">जवाब का इंतज़ार</string>
+    <string name="chat_handling_state_waiting_on_you">आपका इंतज़ार</string>
+    <string name="chat_handling_state_working">काम चल रहा है</string>
+    <string name="chat_handling_title">मेरे ज़िम्मे के काम</string>
     <string name="chat_held">यह पूरा होने तक इंतज़ार करता है, फिर आपके अगले संदेश के रूप में जाता है</string>
     <string name="chat_it_fallback">यह</string>
     <string name="chat_it_lower">यह</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">आपके फ़ोन ने इस %1$s को नहीं जोड़ा</string>
     <string name="pair_steps">अपने फ़ोन पर tafs खोलें, फिर %1$s, %2$s, %3$s। यह कोड स्कैन करें।</string>
     <string name="pair_title">इस %1$s को अपने फ़ोन से जोड़ें</string>
+    <string name="pair_via_phone_lead">यह %1$s बाकी सब करता है। जब किसी चीज़ के लिए आपकी मंज़ूरी चाहिए, तो यह आपके फ़ोन से पूछता है, और आप वहाँ अपने फ़िंगरप्रिंट या चेहरे से मंज़ूर करते हैं।</string>
+    <string name="pair_via_phone_title">आपके फ़ोन पर मंज़ूरी</string>
     <string name="pair_view_only_add">इस %1$s को जोड़ें</string>
     <string name="pair_view_only_lead">यह %1$s आपके taf, आपका इंतज़ार और रिकॉर्ड दिखाता है। जब तक आप इसे अपने फ़ोन से नहीं जोड़ते, यह मंज़ूर नहीं कर सकता।</string>
     <string name="pair_view_only_title">केवल देखना</string>

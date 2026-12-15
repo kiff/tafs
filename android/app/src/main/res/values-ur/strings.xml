@@ -167,6 +167,7 @@
         <item quantity="other">غلط PIN۔ کلید لاک ہونے سے پہلے %1$s کوشش باقی ہے۔</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">غلط PIN۔ دوبارہ کوشش کریں۔</string>
+    <string name="approval_sent_to_device">%1$s کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
     <string name="approval_set_a_screen_lock">منظور کرنے کے لیے اس فون پر اسکرین لاک سیٹ کریں</string>
     <string name="approval_settings_face_id_passcode_touch">سیٹنگز ← Face ID اور پاس کوڈ (Touch ID والے آلے پر Touch ID اور پاس کوڈ)</string>
     <string name="approval_settings_path_face_id">سیٹنگز ← Face ID اور پاس کوڈ</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">وہ فائل پڑھی نہیں جا سکی۔</string>
     <string name="chat_file_uploading">اپ لوڈ ہو رہی ہے</string>
+    <string name="chat_handling_case_from">%1$s سے</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">مزید %1$s</item>
+        <item quantity="other">مزید %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">مقررہ رن</string>
+    <string name="chat_handling_run_scheduled">شیڈول: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">جواب کا انتظار</string>
+    <string name="chat_handling_state_waiting_on_you">آپ کی ضرورت</string>
+    <string name="chat_handling_state_working">اس پر کام ہو رہا ہے</string>
+    <string name="chat_handling_title">میرے زیرِ انتظام کام</string>
     <string name="chat_held">یہ مکمل ہونے تک انتظار کرتا ہے، پھر آپ کے اگلے پیغام کے طور پر جاتا ہے</string>
     <string name="chat_it_fallback">یہ</string>
     <string name="chat_it_lower">یہ</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">آپ کے فون نے یہ %1$s شامل نہیں کیا</string>
     <string name="pair_steps">اپنے فون پر tafs کھولیں، پھر %1$s، %2$s، %3$s۔ یہ کوڈ اسکین کریں۔</string>
     <string name="pair_title">اپنے فون سے یہ %1$s شامل کریں</string>
+    <string name="pair_via_phone_lead">یہ %1$s باقی سب کچھ کرتا ہے۔ جب کسی چیز کے لیے آپ کی منظوری درکار ہو تو یہ آپ کے فون سے پوچھتا ہے، اور آپ وہاں اپنے فنگر پرنٹ یا چہرے سے منظور کرتے ہیں۔</string>
+    <string name="pair_via_phone_title">آپ کے فون پر منظوری</string>
     <string name="pair_view_only_add">یہ %1$s شامل کریں</string>
     <string name="pair_view_only_lead">یہ %1$s آپ کے tafs، آپ کی ضرورت اور ریکارڈ دکھاتا ہے۔ جب تک آپ اسے اپنے فون سے شامل نہ کریں یہ منظور نہیں کر سکتا۔</string>
     <string name="pair_view_only_title">صرف دیکھنے کے لیے</string>

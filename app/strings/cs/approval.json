@@ -96,6 +96,7 @@
     "other": "Špatný PIN. Do zamčení klíče zbývá {count} pokusů."
   },
   "approval.security_key.wrong_pin_no_count": "Špatný PIN. Zkuste to znovu.",
+  "approval.sent_to_device": "Odesláno do zařízení {device}. Schvalte to tam.",
   "approval.set_a_screen_lock": "Pro schvalování nastavte v tomto telefonu zámek obrazovky",
   "approval.settings_face_id_passcode_touch": "Nastavení → Face ID a kód (Touch ID a kód na zařízení s Touch ID)",
   "approval.settings_path.face_id": "Nastavení → Face ID a kód",

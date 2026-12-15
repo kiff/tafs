@@ -173,6 +173,7 @@
         <item quantity="other">Špatný PIN. Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Špatný PIN. Zkuste to znovu.</string>
+    <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Schvalte to tam.</string>
     <string name="approval_set_a_screen_lock">Pro schvalování nastavte v tomto telefonu zámek obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavení → Face ID a kód (Touch ID a kód na zařízení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavení → Face ID a kód</string>
@@ -712,6 +713,19 @@
     </plurals>
     <string name="chat_file_unreadable">Ten soubor nešlo načíst.</string>
     <string name="chat_file_uploading">Nahrávám</string>
+    <string name="chat_handling_case_from">Zdroj: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Další: %1$s</item>
+        <item quantity="few">Další: %1$s</item>
+        <item quantity="many">Další: %1$s</item>
+        <item quantity="other">Další: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Plánovaný běh</string>
+    <string name="chat_handling_run_scheduled">Plán: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Čeká na odpověď</string>
+    <string name="chat_handling_state_waiting_on_you">Čeká na vás</string>
+    <string name="chat_handling_state_working">Pracuje na tom</string>
+    <string name="chat_handling_title">Čemu se věnuji</string>
     <string name="chat_held">Počká, až skončí, a pak odejde jako vaše další zpráva</string>
     <string name="chat_it_fallback">On</string>
     <string name="chat_it_lower">on</string>
@@ -2225,6 +2239,8 @@
     <string name="pair_refused_title">Telefon tento %1$s nepřidal</string>
     <string name="pair_steps">V telefonu otevřete tafs, pak %1$s, %2$s, %3$s. Naskenujte tento kód.</string>
     <string name="pair_title">Přidejte tento %1$s pomocí telefonu</string>
+    <string name="pair_via_phone_lead">Tento %1$s dělá všechno ostatní. Když něco potřebuje váš souhlas, zeptá se vašeho telefonu a vy to tam schválíte otiskem prstu nebo obličejem.</string>
+    <string name="pair_via_phone_title">Schvaluje se v telefonu</string>
     <string name="pair_view_only_add">Přidat tento %1$s</string>
     <string name="pair_view_only_lead">Tento %1$s ukazuje vaše tafy, Čeká na vás a Záznam. Schvalovat může až poté, co ho přidáte pomocí telefonu.</string>
     <string name="pair_view_only_title">Jen prohlížení</string>

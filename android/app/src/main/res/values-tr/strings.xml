@@ -167,6 +167,7 @@
         <item quantity="other">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Tekrar deneyin.</string>
+    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Orada onaylayın.</string>
     <string name="approval_set_a_screen_lock">Onaylamak için bu telefonda bir ekran kilidi ayarlayın</string>
     <string name="approval_settings_face_id_passcode_touch">Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)</string>
     <string name="approval_settings_path_face_id">Ayarlar → Face ID ve Parola</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">O dosya okunamadı.</string>
     <string name="chat_file_uploading">Yükleniyor</string>
+    <string name="chat_handling_case_from">Kaynak: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">%1$s tane daha</item>
+        <item quantity="other">%1$s tane daha</item>
+    </plurals>
+    <string name="chat_handling_run">Zamanlanmış bir çalıştırma</string>
+    <string name="chat_handling_run_scheduled">Zamanlama: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Yanıt bekleniyor</string>
+    <string name="chat_handling_state_waiting_on_you">Sizi bekliyor</string>
+    <string name="chat_handling_state_working">Üzerinde çalışıyor</string>
+    <string name="chat_handling_title">Üzerinde çalıştıklarım</string>
     <string name="chat_held">Bitene kadar bekler, sonra bir sonraki mesajınız olarak gider</string>
     <string name="chat_it_fallback">O</string>
     <string name="chat_it_lower">o</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">Telefonunuz bu %1$s cihazını eklemedi</string>
     <string name="pair_steps">Telefonunuzda tafs\'ı açın, sonra %1$s, %2$s, %3$s. Bu kodu tarayın.</string>
     <string name="pair_title">Bu %1$s cihazını telefonunuzla ekleyin</string>
+    <string name="pair_via_phone_lead">Bu %1$s geri kalan her şeyi yapar. Bir şeyin onayınıza ihtiyacı olduğunda telefonunuza sorar, siz de orada parmak iziniz veya yüzünüzle onaylarsınız.</string>
+    <string name="pair_via_phone_title">Telefonunuzdan onaylanır</string>
     <string name="pair_view_only_add">Bu %1$s cihazını ekle</string>
     <string name="pair_view_only_lead">Bu %1$s, tafs\'larınızı, Sizi bekliyor\'u ve Kayıt\'ı gösterir. Telefonunuzla eklemediğiniz sürece onaylayamaz.</string>
     <string name="pair_view_only_title">Salt görüntüleme</string>

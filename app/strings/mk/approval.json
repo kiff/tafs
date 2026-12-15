@@ -94,6 +94,7 @@
     "other": "Погрешен PIN. Останаа {count} обиди пред клучот да се заклучи."
   },
   "approval.security_key.wrong_pin_no_count": "Погрешен PIN. Обиди се повторно.",
+  "approval.sent_to_device": "Испратено до {device}. Одобри таму.",
   "approval.set_a_screen_lock": "Постави заклучување на екранот на овој телефон за да одобруваш",
   "approval.settings_face_id_passcode_touch": "Поставки → Face ID и лозинка (Touch ID и лозинка на уред со Touch ID)",
   "approval.settings_path.face_id": "Поставки → Face ID и лозинка",

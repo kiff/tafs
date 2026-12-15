@@ -50,6 +50,18 @@
   },
   "chat.file.unreadable": "Šo failu nevarēja nolasīt.",
   "chat.file.uploading": "Augšupielādē",
+  "chat.handling.case_from": "Avots: {door}",
+  "chat.handling.more": {
+    "zero": "Vēl: {count}",
+    "one": "Vēl: {count}",
+    "other": "Vēl: {count}"
+  },
+  "chat.handling.run": "Ieplānota palaišana",
+  "chat.handling.run_scheduled": "Grafiks: {job}",
+  "chat.handling.state_waiting_on_them": "Gaida atbildi",
+  "chat.handling.state_waiting_on_you": "Gaida tevi",
+  "chat.handling.state_working": "Darbojas",
+  "chat.handling.title": "Ar ko nodarbojos",
   "chat.held": "Gaida, līdz darbs ir pabeigts, tad tiek nosūtīts kā tava nākamā ziņa",
   "chat.it_fallback": "Tas",
   "chat.it_lower": "tas",

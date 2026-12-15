@@ -18,6 +18,8 @@
   "pair.refused_title": "Telefonyňyz bu {device}-i goşmady",
   "pair.steps": "Telefonyňyzda tafs-y açyň, soňra {account}, {devices}, {pair}. Bu kody skanirläň.",
   "pair.title": "Bu {device}-i telefonyňyz bilen goşuň",
+  "pair.via_phone.lead": "Bu {device} galan ähli zady edýär. Bir zada siziň razylygyňyz gerek bolanda, ol telefonyňyzdan soraýar, siz hem şol ýerde barmak yzyňyz ýa-da ýüzüňiz bilen tassyklaýarsyňyz.",
+  "pair.via_phone.title": "Telefonyňyzda tassyklanýar",
   "pair.view_only.add": "Bu {device}-i goşuň",
   "pair.view_only.lead": "Bu {device} siziň tafs-laryňyzy, Size garaşýar bölümini we Ýazgyny görkezýär. Ony telefonyňyz bilen goşýançaňyz tassyklap bilmeýär.",
   "pair.view_only.title": "Diňe görmek",

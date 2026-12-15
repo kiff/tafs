@@ -94,6 +94,7 @@
     "other": "Ýalňyş PIN. Açar gulplanýança {count} synanyşyk galdy."
   },
   "approval.security_key.wrong_pin_no_count": "Ýalňyş PIN. Täzeden synanyşyň.",
+  "approval.sent_to_device": "{device} enjamyna iberildi. Şol ýerde tassyklaň.",
   "approval.set_a_screen_lock": "Tassyklamak üçin bu telefonda ekran gulpuny guruň",
   "approval.settings_face_id_passcode_touch": "Sazlamalar → Face ID we parol (Touch ID bar enjamda Touch ID we parol)",
   "approval.settings_path.face_id": "Sazlamalar → Face ID we parol",

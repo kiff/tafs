@@ -167,6 +167,7 @@
         <item quantity="other">არასწორი PIN. დარჩა %1$s მცდელობა გასაღების ჩაკეტვამდე.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">არასწორი PIN. სცადეთ ხელახლა.</string>
+    <string name="approval_sent_to_device">გაიგზავნა მოწყობილობაზე: %1$s. დაამტკიცეთ იქ.</string>
     <string name="approval_set_a_screen_lock">დასამტკიცებლად ამ ტელეფონზე დააყენეთ ეკრანის ჩაკეტვა</string>
     <string name="approval_settings_face_id_passcode_touch">პარამეტრები → Face ID და პაროლი (Touch ID და პაროლი მოწყობილობაზე Touch ID-ით)</string>
     <string name="approval_settings_path_face_id">პარამეტრები → Face ID და პაროლი</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">ის ფაილი ვერ წაიკითხა.</string>
     <string name="chat_file_uploading">იტვირთება</string>
+    <string name="chat_handling_case_from">წყარო: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">კიდევ %1$s</item>
+        <item quantity="other">კიდევ %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">დაგეგმილი გაშვება</string>
+    <string name="chat_handling_run_scheduled">განრიგი: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">პასუხს ელოდება</string>
+    <string name="chat_handling_state_waiting_on_you">გელოდებათ</string>
+    <string name="chat_handling_state_working">მუშავდება</string>
+    <string name="chat_handling_title">რაზე ვმუშაობ</string>
     <string name="chat_held">ელოდება, სანამ დასრულდება, შემდეგ იგზავნება როგორც თქვენი შემდეგი შეტყობინება</string>
     <string name="chat_it_fallback">ის</string>
     <string name="chat_it_lower">ის</string>
@@ -2083,6 +2095,8 @@
     <string name="pair_refused_title">თქვენმა ტელეფონმა ეს მოწყობილობა (%1$s) არ დაამატა</string>
     <string name="pair_steps">თქვენს ტელეფონზე გახსენით tafs, შემდეგ %1$s, %2$s, %3$s. დაასკანერეთ ეს კოდი.</string>
     <string name="pair_title">დაამატეთ ეს მოწყობილობა (%1$s) თქვენი ტელეფონით</string>
+    <string name="pair_via_phone_lead">ეს მოწყობილობა (%1$s) ყველაფერ დანარჩენს აკეთებს. როცა რამეს თქვენი თანხმობა სჭირდება, ის თქვენს ტელეფონს ეკითხება, თქვენ კი იქ ადასტურებთ თითის ანაბეჭდით ან სახით.</string>
+    <string name="pair_via_phone_title">მტკიცდება თქვენს ტელეფონზე</string>
     <string name="pair_view_only_add">დაამატეთ ეს მოწყობილობა (%1$s)</string>
     <string name="pair_view_only_lead">ეს მოწყობილობა (%1$s) აჩვენებს თქვენს taf-ებს, „გელოდებათ“-ს და ჩანაწერს. ვერ დაამტკიცებს, სანამ თქვენი ტელეფონით არ დაამატებთ.</string>
     <string name="pair_view_only_title">მხოლოდ ნახვა</string>

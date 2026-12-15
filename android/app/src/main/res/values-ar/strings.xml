@@ -179,6 +179,7 @@
         <item quantity="other">رمز PIN خاطئ. تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">رمز PIN خاطئ. حاول مرة أخرى.</string>
+    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. تتم الموافقة عليه هناك.</string>
     <string name="approval_set_a_screen_lock">اضبط قفل الشاشة على هذا الهاتف لتوافق</string>
     <string name="approval_settings_face_id_passcode_touch">الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)</string>
     <string name="approval_settings_path_face_id">الإعدادات ← Face ID ورمز المرور</string>
@@ -768,6 +769,21 @@
     </plurals>
     <string name="chat_file_unreadable">تعذّرت قراءة ذلك الملف.</string>
     <string name="chat_file_uploading">جارٍ الرفع</string>
+    <string name="chat_handling_case_from">عبر %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="zero">المزيد: %1$s</item>
+        <item quantity="one">المزيد: %1$s</item>
+        <item quantity="two">المزيد: %1$s</item>
+        <item quantity="few">المزيد: %1$s</item>
+        <item quantity="many">المزيد: %1$s</item>
+        <item quantity="other">المزيد: %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">تشغيل مجدول</string>
+    <string name="chat_handling_run_scheduled">مجدول: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">بانتظار الرد</string>
+    <string name="chat_handling_state_waiting_on_you">بانتظارك</string>
+    <string name="chat_handling_state_working">يعمل عليه</string>
+    <string name="chat_handling_title">ما أتولاه الآن</string>
     <string name="chat_held">ينتظر حتى ينتهي، ثم يُرسل كرسالتك التالية</string>
     <string name="chat_it_fallback">هو</string>
     <string name="chat_it_lower">هو</string>
@@ -2367,6 +2383,8 @@
     <string name="pair_refused_title">لم يضف هاتفك هذا الجهاز (%1$s)</string>
     <string name="pair_steps">على هاتفك افتح tafs، ثم %1$s، %2$s، %3$s. امسح هذا الرمز.</string>
     <string name="pair_title">أضف هذا الجهاز (%1$s) بواسطة هاتفك</string>
+    <string name="pair_via_phone_lead">هذا الجهاز (%1$s) يقوم بكل ما عدا ذلك. وعندما يحتاج أمر إلى موافقتك، يطلبها من هاتفك، وتتم الموافقة هناك ببصمة الإصبع أو الوجه.</string>
+    <string name="pair_via_phone_title">الموافقة من هاتفك</string>
     <string name="pair_view_only_add">إضافة هذا الجهاز (%1$s)</string>
     <string name="pair_view_only_lead">يعرض هذا الجهاز (%1$s) tafs لديك و«بانتظارك» و«السجل». لا يستطيع الموافقة حتى تضيفه بواسطة هاتفك.</string>
     <string name="pair_view_only_title">عرض فقط</string>
