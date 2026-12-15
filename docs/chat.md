@@ -1213,6 +1213,26 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **`handling_count`** on the same read: `{open, need_you, line}`, from every open item (never only the first 20). `line`
+  is the chat's line whole, in the person's language, from `handling_line` ("Handling 11 · 2 need you", "Handling 3"):
+  each language puts its own order, separator and plurals, and no app joins them. With nothing open it isn't served.
+
+### The full page
+
+`GET /v1/tafs/{id}/handling?cursor=&limit=`, under the same switch (off, or an account not in the list: 404) and for the
+same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
+
+- **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
+  each with `open`: `{screen: "case", taf, case}` or `{screen: "activity", taf, run}`.
+- **Groups:** on the first page only, `need_you` holds every item waiting on the person, whatever its date. Then
+  `today`, `this_week` and `earlier`, newest first: today is the calendar day in the account's time zone (the day a
+  Card's day is), and the week starts on the first weekday of the person's locale (CLDR; Monday when it can't say).
+  `title` is tafs cloud's word for each ("Needs you", "Today", "This week", "Earlier"). The apps draw the titles and
+  never count a week themselves.
+- **Paging:** `limit` 1–50 (30 when none, anything else clamped). `next` is an opaque keyset on (`since`, `item`), so a
+  newer item never shifts a later page; a cursor tafs cloud didn't make is a 400. An app refreshes the head with no
+  cursor, and de-duplicates by `item` across pages, keeping the newest.
+- A taf keeps its newest 100 cases, so a page holds at most a few pages' worth.
 - **How the apps draw it (Mac, Android, iPhone and iPad):** a block above the thread, drawn only when a list is served and
   not empty, so with the switch off there's none. Each row shows its `line` as served, then what names it in the account's
   own words only: a case's door ("From email", `chat.handling.case_from`, only once `door` is served) or "A scheduled run"

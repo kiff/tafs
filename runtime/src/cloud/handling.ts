@@ -42,7 +42,10 @@ export interface HandlingItem {
   door?: string;
 }
 
-export interface Handling { handling: HandlingItem[]; more: number }
+/** The chat's line: every open item, those that need the person, and tafs cloud's words for both ("Handling 11 · 2 need you"). */
+export interface HandlingCount { open: number; need_you: number; line: string }
+
+export interface Handling { handling: HandlingItem[]; more: number; handling_count?: HandlingCount }
 
 const OPEN: ReadonlySet<CaseStatus> = new Set(["waiting_on_you", "working", "waiting_on_them"]);
 
