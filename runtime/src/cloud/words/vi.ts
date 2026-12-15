@@ -601,6 +601,7 @@ export const vi: Words = {
   from_pay: "Sau một lần mua",
   push_held_title: "Một taf cần bạn",
   push_held_body: (action: string) => `${action} đang chờ câu trả lời của bạn. Không có gì được gửi cho đến khi bạn phê duyệt.`,
+  push_ask_body: "Máy tính của bạn đang xin bạn phê duyệt. Hãy mở tafs để xem nội dung.",
   push_a_call: "Một lượt gọi",
   push_signed_out: (who: string, taf: string) => `${who} đã đăng xuất ${taf} · hãy đăng nhập lại`,
   push_a_provider: "Một nhà cung cấp",

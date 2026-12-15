@@ -601,6 +601,7 @@ export const sl: Words = {
   from_pay: "Po nakupu",
   push_held_title: "Taf vas potrebuje",
   push_held_body: (action: string) => `${action} čaka na vaš odgovor. Nič se ne pošlje, dokler ne odobrite.`,
+  push_ask_body: "Vaš računalnik prosi za vašo odobritev. Odprite tafs in si oglejte, za kaj gre.",
   push_a_call: "Klic",
   push_signed_out: (who: string, taf: string) => `${who} je odjavil taf ${taf} · prijavite se znova`,
   push_a_provider: "Ponudnik",

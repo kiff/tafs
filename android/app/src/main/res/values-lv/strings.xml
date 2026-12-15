@@ -82,7 +82,13 @@
     <string name="approval_approving_asks_none_set_up">Apstiprināšanai vajag %1$s, bet šajā ierīcē (%2$s) vēl nav iestatīts neviens no tiem. Iestati to: %3$s, tad atgriezies.</string>
     <string name="approval_approving_needs_none_set_up">Apstiprināšanai vajag %1$s, bet nekas nav iestatīts. Iestati to: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Apstiprināšanai vajag piekļuves kodu un %1$s. Iestati piekļuves kodu: %2$s, tad pievieno %3$s.</string>
+    <string name="approval_ask_again">Lūgt vēlreiz</string>
+    <string name="approval_ask_approved_on">Apstiprināts ierīcē %1$s.</string>
     <string name="approval_ask_cant_approve_here">Šo pieprasījumu šeit nevar apstiprināt. Vari to noraidīt.</string>
+    <string name="approval_ask_declined_on">Noraidīts ierīcē %1$s. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
+    <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>
     <string name="approval_biometry_fingerprint">pirksta nospiedumu</string>
@@ -1345,6 +1351,7 @@
     <string name="connect_other_connections_stay_connected_no">" Citi taf, kas izmanto %1$s, patur savu piekļuvi. Ja neviens cits taf tur neizmanto to pašu kontu, pierakstīšanās %2$s tiek atsaukta; citādi – kad tiek noņemts pēdējais."</string>
     <string name="connect_picked_change">Izvēlēties, kuriem failiem tas piekļūst</string>
     <string name="connect_picked_changing">Izvēlas failus…</string>
+    <string name="connect_picked_in_browser">Izvēlies failus savā pārlūkā, pēc tam noklikšķini uz Gatavs.</string>
     <string name="connect_picked_not_opened">Failu izvēles lapa neatvērās. Nekas nemainījās.</string>
     <string name="connect_picked_nothing_picked">Neviens fails netika izvēlēts. Nekas nemainījās.</string>
     <string name="connect_picked_reaches">Piekļūst tikai: %1$s</string>
@@ -2151,6 +2158,7 @@
     <string name="overview_nothing_yet">Pagaidām nekā</string>
     <string name="pair_added">Šis %1$s ir pievienots.</string>
     <string name="pair_added_passkey">Šis %1$s pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī vai ar piekļuves atslēgu.</string>
+    <string name="pair_already_connected">Šis dators jau ir savienots ar tavu kontu.</string>
     <string name="pair_check_code_lead">Tavs tālrunis jautā, vai tavs %1$s rāda šo kodu:</string>
     <string name="pair_code_expired">Šī koda derīgums beidzās.</string>
     <string name="pair_device_name">tafs šajā ierīcē (%1$s)</string>

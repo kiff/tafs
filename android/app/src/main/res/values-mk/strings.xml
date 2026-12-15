@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено на овој %2$s. Постави го во %3$s, па врати се.</string>
     <string name="approval_approving_needs_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено. Постави го во %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
+    <string name="approval_ask_again">Побарај повторно</string>
+    <string name="approval_ask_approved_on">Одобрено на %1$s.</string>
     <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можеш да го одбиеш.</string>
+    <string name="approval_ask_declined_on">Одбиено на %1$s. Ништо не е испратено.</string>
+    <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е испратено.</string>
+    <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара.</string>
+    <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
     <string name="approval_biometry_fingerprint">твојот отисок</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Другите tafови што го користат %1$s го задржуваат пристапот. Ако ниеден друг taf не ја користи истата сметка таму, најавата се отповикува кај %2$s; инаку, кога ќе се отстрани последниот."</string>
     <string name="connect_picked_change">Изберете до кои датотеки пристапува</string>
     <string name="connect_picked_changing">Се избираат датотеки…</string>
+    <string name="connect_picked_in_browser">Изберете ги датотеките во прелистувачот, па кликнете Готово.</string>
     <string name="connect_picked_not_opened">Страницата за избор на датотеки не се отвори. Ништо не се промени.</string>
     <string name="connect_picked_nothing_picked">Не е избрана ниедна датотека. Ништо не се промени.</string>
     <string name="connect_picked_reaches">Пристапува само до: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Сè уште ништо</string>
     <string name="pair_added">Овој %1$s е додаден.</string>
     <string name="pair_added_passkey">Овој %1$s не може сам да потпишува одобренија. Одобри на телефонот или со клуч за пристап.</string>
+    <string name="pair_already_connected">Овој компјутер е веќе поврзан со твојата сметка.</string>
     <string name="pair_check_code_lead">Твојот телефон прашува дали твојот %1$s го покажува овој код:</string>
     <string name="pair_code_expired">Овој код истече.</string>
     <string name="pair_device_name">tafs на овој %1$s</string>

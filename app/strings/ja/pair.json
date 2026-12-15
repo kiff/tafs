@@ -1,6 +1,7 @@
 {
   "pair.added": "この{device}を追加しました。",
   "pair.added_passkey": "この{device}は自分で承認に署名できません。スマートフォンかパスキーで承認してください。",
+  "pair.already_connected": "このコンピュータはすでにアカウントに接続されています。",
   "pair.check_code_lead": "スマートフォンで、{device}にこのコードが表示されているか確認されます：",
   "pair.code_expired": "このコードは有効期限が切れました。",
   "pair.device_name": "この{device}のtafs",

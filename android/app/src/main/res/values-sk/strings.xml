@@ -83,7 +83,13 @@
     <string name="approval_approving_asks_none_set_up">Schválenie vyžaduje %1$s a na tomto zariadení (%2$s) zatiaľ nič z toho nie je nastavené. Nastavte to v %3$s a vráťte sa.</string>
     <string name="approval_approving_needs_none_set_up">Schválenie potrebuje %1$s a nič z toho nie je nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválenie potrebuje kód a %1$s. Nastavte kód v %2$s a potom pridajte %3$s.</string>
+    <string name="approval_ask_again">Požiadať znova</string>
+    <string name="approval_ask_approved_on">Schválené v zariadení %1$s.</string>
     <string name="approval_ask_cant_approve_here">Túto žiadosť tu nemožno schváliť. Môžete ju odmietnuť.</string>
+    <string name="approval_ask_declined_on">Odmietnuté v zariadení %1$s. Nič sa neodoslalo.</string>
+    <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
+    <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
     <string name="approval_biometry_fingerprint">váš odtlačok prsta</string>
@@ -1392,6 +1398,7 @@
     <string name="connect_other_connections_stay_connected_no">" Ostatné tafy, ktoré používajú %1$s, si prístup nechajú. Ak tam rovnaký účet nepoužíva žiadny iný taf, prihlásenie sa u %2$s odvolá; inak až po odstránení posledného."</string>
     <string name="connect_picked_change">Vybrať súbory, ku ktorým má prístup</string>
     <string name="connect_picked_changing">Vyberajú sa súbory…</string>
+    <string name="connect_picked_in_browser">Vyberte súbory v prehliadači a potom kliknite na Hotovo.</string>
     <string name="connect_picked_not_opened">Stránka na výber súborov sa neotvorila. Nič sa nezmenilo.</string>
     <string name="connect_picked_nothing_picked">Neboli vybrané žiadne súbory. Nič sa nezmenilo.</string>
     <string name="connect_picked_reaches">Má prístup len k: %1$s</string>
@@ -2223,6 +2230,7 @@
     <string name="overview_nothing_yet">Zatiaľ nič</string>
     <string name="pair_added">Tento %1$s je pridaný.</string>
     <string name="pair_added_passkey">Tento %1$s nemôže sám podpisovať schválenia. Schvaľujte v telefóne alebo prístupovým kľúčom.</string>
+    <string name="pair_already_connected">Tento počítač je už k vášmu účtu pripojený.</string>
     <string name="pair_check_code_lead">Telefón sa opýta, či váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnosť tohto kódu vypršala.</string>
     <string name="pair_device_name">tafs na tomto zariadení (%1$s)</string>

@@ -85,7 +85,13 @@
     <string name="approval_approving_asks_none_set_up">تتطلب الموافقة %1$s، ولم يُعدّ أي منهما على هذا الجهاز (%2$s) بعد. أعدّه من %3$s ثم عُد.</string>
     <string name="approval_approving_needs_none_set_up">تتطلب الموافقة %1$s، ولم يُعدّ أي منهما. أعدّه من %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">تتطلب الموافقة رمز مرور و%1$s. اضبط رمز مرور من %2$s، ثم أضف %3$s.</string>
+    <string name="approval_ask_again">اطلب مرة أخرى</string>
+    <string name="approval_ask_approved_on">تمت الموافقة من %1$s.</string>
     <string name="approval_ask_cant_approve_here">لا يمكن الموافقة على هذا الطلب هنا. يمكنك رفضه.</string>
+    <string name="approval_ask_declined_on">رُفض الطلب من %1$s. لم يُرسل شيء.</string>
+    <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
+    <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
+    <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
     <string name="approval_biometry_fingerprint">بصمتك</string>
@@ -1486,6 +1492,7 @@
     <string name="connect_other_connections_stay_connected_no">" تحتفظ بقية tafs التي تستخدم %1$s بوصولها. وإن لم يستخدم أي taf آخر الحساب نفسه هناك، يُلغى تسجيل الدخول لدى %2$s؛ وإلا فعند إزالة آخرها."</string>
     <string name="connect_picked_change">اختر الملفات التي يصل إليها</string>
     <string name="connect_picked_changing">جارٍ اختيار الملفات…</string>
+    <string name="connect_picked_in_browser">اختر الملفات في متصفحك، ثم انقر على تم.</string>
     <string name="connect_picked_not_opened">لم تُفتح صفحة اختيار الملفات. لم يتغير شيء.</string>
     <string name="connect_picked_nothing_picked">لم يتم اختيار أي ملفات. لم يتغير شيء.</string>
     <string name="connect_picked_reaches">يصل فقط إلى: %1$s</string>
@@ -2367,6 +2374,7 @@
     <string name="overview_nothing_yet">لا شيء بعد</string>
     <string name="pair_added">تمت إضافة هذا الجهاز (%1$s).</string>
     <string name="pair_added_passkey">لا يستطيع هذا الجهاز (%1$s) توقيع الموافقات بنفسه. وافق من هاتفك أو بمفتاح مرور.</string>
+    <string name="pair_already_connected">هذا الكمبيوتر مرتبط بحسابك بالفعل.</string>
     <string name="pair_check_code_lead">يسأل هاتفك هل يعرض جهازك (%1$s) هذا الرمز:</string>
     <string name="pair_code_expired">انتهت صلاحية هذا الرمز.</string>
     <string name="pair_device_name">tafs على هذا الجهاز (%1$s)</string>

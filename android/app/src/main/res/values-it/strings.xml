@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Per approvare serve %1$s, e nessuno è ancora configurato su questo %2$s. Configuralo in %3$s, poi torna qui.</string>
     <string name="approval_approving_needs_none_set_up">Per approvare serve %1$s, e nessuno è configurato. Configuralo in %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Per approvare servono un codice e %1$s. Imposta un codice in %2$s, poi aggiungi %3$s.</string>
+    <string name="approval_ask_again">Chiedi di nuovo</string>
+    <string name="approval_ask_approved_on">Approvato su %1$s.</string>
     <string name="approval_ask_cant_approve_here">Questa richiesta non si può approvare qui. Puoi rifiutarla.</string>
+    <string name="approval_ask_declined_on">Rifiutato su %1$s. Non è stato inviato nulla.</string>
+    <string name="approval_ask_no_answer">Nessuna risposta da %1$s. Non è stato inviato nulla.</string>
+    <string name="approval_ask_paused">Questo computer per ora non può chiedere a %1$s. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo.</string>
+    <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
     <string name="approval_biometry_fingerprint">la tua impronta</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" Gli altri taf che usano %1$s mantengono il loro accesso. Se nessun altro taf usa lo stesso account, il login viene revocato presso %2$s; altrimenti, quando viene rimosso l\'ultimo."</string>
     <string name="connect_picked_change">Scegli a quali file accede</string>
     <string name="connect_picked_changing">Scelta dei file…</string>
+    <string name="connect_picked_in_browser">Scegli i file nel browser, poi fai clic su Fatto.</string>
     <string name="connect_picked_not_opened">La pagina per scegliere i file non si è aperta. Non è cambiato nulla.</string>
     <string name="connect_picked_nothing_picked">Nessun file scelto. Non è cambiato nulla.</string>
     <string name="connect_picked_reaches">Accede solo a: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Ancora niente</string>
     <string name="pair_added">Questo %1$s è aggiunto.</string>
     <string name="pair_added_passkey">Questo %1$s non può firmare le approvazioni da solo. Approva sul telefono o con una passkey.</string>
+    <string name="pair_already_connected">Questo computer è già collegato al tuo account.</string>
     <string name="pair_check_code_lead">Il telefono ti chiede se il tuo %1$s mostra questo codice:</string>
     <string name="pair_code_expired">Questo codice è scaduto.</string>
     <string name="pair_device_name">tafs su questo %1$s</string>

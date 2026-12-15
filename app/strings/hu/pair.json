@@ -1,6 +1,7 @@
 {
   "pair.added": "Ez az eszköz ({device}) hozzáadva.",
   "pair.added_passkey": "Ez az eszköz ({device}) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon vagy jelkulccsal.",
+  "pair.already_connected": "Ez a számítógép már csatlakozik a fiókodhoz.",
   "pair.check_code_lead": "A telefonod megkérdezi, hogy az eszközöd ({device}) ezt a kódot mutatja-e:",
   "pair.code_expired": "Ez a kód lejárt.",
   "pair.device_name": "tafs ezen az eszközön ({device})",

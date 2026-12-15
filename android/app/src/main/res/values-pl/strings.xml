@@ -83,7 +83,13 @@
     <string name="approval_approving_asks_none_set_up">Zatwierdzenie wymaga %1$s, a na tym urządzeniu (%2$s) nic takiego nie jest jeszcze skonfigurowane. Skonfiguruj to w %3$s, a potem wróć.</string>
     <string name="approval_approving_needs_none_set_up">Zatwierdzenie wymaga %1$s, a nic takiego nie jest skonfigurowane. Skonfiguruj to w %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Zatwierdzenie wymaga kodu i %1$s. Ustaw kod w %2$s, a potem dodaj %3$s.</string>
+    <string name="approval_ask_again">Poproś ponownie</string>
+    <string name="approval_ask_approved_on">Zatwierdzono na urządzeniu %1$s.</string>
     <string name="approval_ask_cant_approve_here">Tej prośby nie można tu zatwierdzić. Możesz ją odrzucić.</string>
+    <string name="approval_ask_declined_on">Odrzucono na urządzeniu %1$s. Nic nie zostało wysłane.</string>
+    <string name="approval_ask_no_answer">Brak odpowiedzi z urządzenia %1$s. Nic nie zostało wysłane.</string>
+    <string name="approval_ask_paused">Ten komputer na razie nie może prosić urządzenia %1$s. Na telefonie otwórz Urządzenia i pozwól temu komputerowi znów prosić.</string>
+    <string name="approval_ask_wait_left">Potwierdź twarzą lub odciskiem palca. Zostało %1$s.</string>
     <string name="approval_asked_from_device">Prosi o to urządzenie %1$s.</string>
     <string name="approval_biometry_face">rozpoznawanie twarzy</string>
     <string name="approval_biometry_fingerprint">odcisk palca</string>
@@ -1392,6 +1398,7 @@
     <string name="connect_other_connections_stay_connected_no">" Inne tafy, które używają %1$s, zachowują dostęp. Jeśli żaden inny taf nie używa tego samego konta, logowanie zostanie cofnięte w %2$s; w przeciwnym razie, gdy usuniesz ostatni."</string>
     <string name="connect_picked_change">Wybierz pliki, do których ma dostęp</string>
     <string name="connect_picked_changing">Wybieranie plików…</string>
+    <string name="connect_picked_in_browser">Wybierz pliki w przeglądarce, a potem kliknij Gotowe.</string>
     <string name="connect_picked_not_opened">Strona wyboru plików się nie otworzyła. Nic się nie zmieniło.</string>
     <string name="connect_picked_nothing_picked">Nie wybrano żadnych plików. Nic się nie zmieniło.</string>
     <string name="connect_picked_reaches">Ma dostęp tylko do: %1$s</string>
@@ -2223,6 +2230,7 @@
     <string name="overview_nothing_yet">Jeszcze nic</string>
     <string name="pair_added">Ten %1$s został dodany.</string>
     <string name="pair_added_passkey">Ten %1$s nie może sam podpisywać zatwierdzeń. Zatwierdzaj na telefonie albo kluczem dostępu.</string>
+    <string name="pair_already_connected">Ten komputer jest już połączony z Twoim kontem.</string>
     <string name="pair_check_code_lead">Telefon zapyta, czy Twój %1$s pokazuje ten kod:</string>
     <string name="pair_code_expired">Ten kod wygasł.</string>
     <string name="pair_device_name">tafs – %1$s</string>

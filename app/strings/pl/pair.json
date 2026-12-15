@@ -1,6 +1,7 @@
 {
   "pair.added": "Ten {device} został dodany.",
   "pair.added_passkey": "Ten {device} nie może sam podpisywać zatwierdzeń. Zatwierdzaj na telefonie albo kluczem dostępu.",
+  "pair.already_connected": "Ten komputer jest już połączony z Twoim kontem.",
   "pair.check_code_lead": "Telefon zapyta, czy Twój {device} pokazuje ten kod:",
   "pair.code_expired": "Ten kod wygasł.",
   "pair.device_name": "tafs – {device}",

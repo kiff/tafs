@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">დამტკიცება მოითხოვს: %1$s, ხოლო ამ მოწყობილობაზე (%2$s) ჯერ არც ერთი არ არის დაყენებული. დააყენეთ აქ: %3$s, შემდეგ დაბრუნდით.</string>
     <string name="approval_approving_needs_none_set_up">დამტკიცება მოითხოვს: %1$s, და არც ერთი არ არის დაყენებული. დააყენეთ აქ: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">დამტკიცებას სჭირდება პაროლი და: %1$s. დააყენეთ პაროლი აქ: %2$s, შემდეგ დაამატეთ: %3$s.</string>
+    <string name="approval_ask_again">ხელახლა თხოვნა</string>
+    <string name="approval_ask_approved_on">დამტკიცდა მოწყობილობაზე: %1$s.</string>
     <string name="approval_ask_cant_approve_here">ამ მოთხოვნის აქ დამტკიცება შეუძლებელია. შეგიძლიათ უარყოთ.</string>
+    <string name="approval_ask_declined_on">უარყოფილია მოწყობილობაზე: %1$s. არაფერი გაიგზავნა.</string>
+    <string name="approval_ask_no_answer">პასუხი არ მოსულა მოწყობილობიდან: %1$s. არაფერი გაიგზავნა.</string>
+    <string name="approval_ask_paused">ამ კომპიუტერს ახლა არ შეუძლია თხოვნის გაგზავნა მოწყობილობაზე: %1$s. ტელეფონზე გახსენით მოწყობილობები და ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს.</string>
+    <string name="approval_ask_wait_left">დაადასტურეთ სახით ან თითის ანაბეჭდით. დარჩა %1$s.</string>
     <string name="approval_asked_from_device">მოთხოვნა მოდის მოწყობილობიდან: %1$s.</string>
     <string name="approval_biometry_face">სახით განბლოკვა</string>
     <string name="approval_biometry_fingerprint">თქვენი თითის ანაბეჭდი</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" სხვა taf-ები, რომლებიც %1$s-ს იყენებენ, წვდომას ინარჩუნებენ. თუ სხვა taf იმავე ანგარიშს იქ არ იყენებს, შესვლა უქმდება %2$s-თან; სხვაგვარად, როცა ბოლო ამოიღება."</string>
     <string name="connect_picked_change">აირჩიეთ ფაილები, რომლებზეც წვდომა აქვს</string>
     <string name="connect_picked_changing">ფაილების არჩევა…</string>
+    <string name="connect_picked_in_browser">აირჩიეთ ფაილები თქვენს ბრაუზერში, შემდეგ დააწკაპუნეთ „მზადაა“.</string>
     <string name="connect_picked_not_opened">ფაილების არჩევის გვერდი არ გაიხსნა. არაფერი შეცვლილა.</string>
     <string name="connect_picked_nothing_picked">ფაილი არ აირჩიეთ. არაფერი შეცვლილა.</string>
     <string name="connect_picked_reaches">წვდომა აქვს მხოლოდ: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">ჯერ არაფერი</string>
     <string name="pair_added">ეს მოწყობილობა (%1$s) დამატებულია.</string>
     <string name="pair_added_passkey">ეს მოწყობილობა (%1$s) დამტკიცებებს თვითონ ვერ აწერს ხელს. დაამტკიცეთ ტელეფონზე ან პასკით.</string>
+    <string name="pair_already_connected">ეს კომპიუტერი უკვე დაკავშირებულია თქვენს ანგარიშთან.</string>
     <string name="pair_check_code_lead">თქვენი ტელეფონი გეკითხებათ, აჩვენებს თუ არა თქვენი მოწყობილობა (%1$s) ამ კოდს:</string>
     <string name="pair_code_expired">ამ კოდის ვადა ამოიწურა.</string>
     <string name="pair_device_name">tafs ამ მოწყობილობაზე (%1$s)</string>

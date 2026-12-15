@@ -139,6 +139,7 @@ export const he: Partial<Words> = {
   cr_not_counted_none: "לא נספר: אין",
   push_held_title: "taf ממתין לך",
   push_held_body: (action) => `${action} ממתין לתשובה שלך. שום דבר לא נשלח עד לאישור.`,
+  push_ask_body: "המחשב שלך מבקש אישור. אפשר לפתוח את tafs כדי לראות במה מדובר.",
   push_a_call: "קריאה",
   push_signed_out: (who, taf) => `${who} ניתק את ${taf} · יש להתחבר שוב`,
   push_a_provider: "ספק",

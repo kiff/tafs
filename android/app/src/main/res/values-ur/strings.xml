@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">منظور کرنے کے لیے %1$s چاہیے، اور اس %2$s پر ابھی کوئی سیٹ نہیں ہے۔ اسے %3$s میں سیٹ کریں، پھر لوٹ آئیں۔</string>
     <string name="approval_approving_needs_none_set_up">منظور کرنے کے لیے %1$s چاہیے، اور کوئی سیٹ نہیں ہے۔ اسے %2$s میں سیٹ کریں۔</string>
     <string name="approval_approving_needs_passcode_set_passcode">منظور کرنے کے لیے پاس کوڈ اور %1$s چاہییں۔ %2$s میں پاس کوڈ سیٹ کریں، پھر %3$s شامل کریں۔</string>
+    <string name="approval_ask_again">دوبارہ مانگیں</string>
+    <string name="approval_ask_approved_on">%1$s پر منظور کیا گیا۔</string>
     <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ اسے مسترد کیا جا سکتا ہے۔</string>
+    <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
+    <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
     <string name="approval_biometry_fingerprint">آپ کا فنگر پرنٹ</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %2$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔"</string>
     <string name="connect_picked_change">منتخب کریں کہ یہ کن فائلوں تک پہنچے</string>
     <string name="connect_picked_changing">فائلیں منتخب ہو رہی ہیں…</string>
+    <string name="connect_picked_in_browser">اپنے براؤزر میں فائلیں منتخب کریں، پھر ہو گیا پر کلک کریں۔</string>
     <string name="connect_picked_not_opened">فائلیں منتخب کرنے کا صفحہ نہیں کھلا۔ کچھ نہیں بدلا۔</string>
     <string name="connect_picked_nothing_picked">کوئی فائل منتخب نہیں ہوئی۔ کچھ نہیں بدلا۔</string>
     <string name="connect_picked_reaches">صرف ان تک رسائی ہے: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">ابھی کچھ نہیں</string>
     <string name="pair_added">یہ %1$s شامل ہو گیا۔</string>
     <string name="pair_added_passkey">یہ %1$s خود منظوریوں پر دستخط نہیں کر سکتا۔ اپنے فون پر منظور کریں، یا پاس کی کے ساتھ۔</string>
+    <string name="pair_already_connected">یہ کمپیوٹر پہلے ہی آپ کے اکاؤنٹ سے جڑا ہے۔</string>
     <string name="pair_check_code_lead">آپ کا فون پوچھتا ہے کہ کیا آپ کا %1$s یہ کوڈ دکھاتا ہے:</string>
     <string name="pair_code_expired">اس کوڈ کی مدت ختم ہو گئی۔</string>
     <string name="pair_device_name">اس %1$s پر tafs</string>

@@ -81,7 +81,13 @@
     <string name="approval_approving_asks_none_set_up">Tassyklamak %1$s soraýar, we bu %2$s-de heniz hiç biri gurnalmandyr. Ony %3$s bölüminde guruň, soňra gaýdyp geliň.</string>
     <string name="approval_approving_needs_none_set_up">Tassyklamak üçin %1$s gerek, we hiç biri gurnalmandyr. Ony %2$s bölüminde guruň.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tassyklamak üçin parol we %1$s gerek. %2$s bölüminde parol guruň, soňra %3$s goşuň.</string>
+    <string name="approval_ask_again">Täzeden soraň</string>
+    <string name="approval_ask_approved_on">%1$s enjamynda tassyklandy.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
+    <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
+    <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
     <string name="approval_biometry_fingerprint">barmak yzyňyz</string>
@@ -1298,6 +1304,7 @@
     <string name="connect_other_connections_stay_connected_no">" %1$s-y ulanýan beýleki taf-lar elýeterligini saklaýar. Eger başga hiç bir taf şol ýerdäki şol bir hasaby ulanmasa, giriş %2$s-da ýatyrylýar; ýogsa soňky aýrylanda."</string>
     <string name="connect_picked_change">Haýsy faýllara ýetjekdigini saýlaň</string>
     <string name="connect_picked_changing">Faýllar saýlanýar…</string>
+    <string name="connect_picked_in_browser">Faýllary brauzeriňizde saýlaň, soňra Taýýar düwmesine basyň.</string>
     <string name="connect_picked_not_opened">Faýl saýlamak sahypasy açylmady. Hiç zat üýtgemedi.</string>
     <string name="connect_picked_nothing_picked">Hiç bir faýl saýlanmady. Hiç zat üýtgemedi.</string>
     <string name="connect_picked_reaches">Diňe şulara ýetýär: %1$s</string>
@@ -2079,6 +2086,7 @@
     <string name="overview_nothing_yet">Heniz hiç zat ýok</string>
     <string name="pair_added">Bu %1$s goşuldy.</string>
     <string name="pair_added_passkey">Bu %1$s özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda ýa-da passkey bilen tassyklaň.</string>
+    <string name="pair_already_connected">Bu kompýuter eýýäm hasabyňyza birikdirilen.</string>
     <string name="pair_check_code_lead">Telefonyňyz %1$s-iňiziň bu kody görkezýändigini soraýar:</string>
     <string name="pair_code_expired">Bu koduň möhleti gutardy.</string>
     <string name="pair_device_name">Bu %1$s-däki tafs</string>

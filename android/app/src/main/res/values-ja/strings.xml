@@ -80,7 +80,13 @@
     <string name="approval_approving_asks_none_set_up">承認には%1$sが必要ですが、この%2$sにはまだ設定されていません。%3$sで設定してから戻ってください。</string>
     <string name="approval_approving_needs_none_set_up">承認には%1$sが必要ですが、設定されていません。%2$sで設定してください。</string>
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
+    <string name="approval_ask_again">もう一度依頼</string>
+    <string name="approval_ask_approved_on">%1$s で承認されました。</string>
     <string name="approval_ask_cant_approve_here">このリクエストはここでは承認できません。却下はできます。</string>
+    <string name="approval_ask_declined_on">%1$s で拒否されました。何も送信されていません。</string>
+    <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
+    <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
+    <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
     <string name="approval_biometry_fingerprint">指紋</string>
@@ -1251,6 +1257,7 @@
     <string name="connect_other_connections_stay_connected_no">%1$sを使う他のtafはアクセスを保持します。同じアカウントを使う他のtafがなければ、%2$sでサインインが取り消されます。あれば、最後のtafを外したときに取り消されます。</string>
     <string name="connect_picked_change">アクセスするファイルを選ぶ</string>
     <string name="connect_picked_changing">ファイルを選んでいます…</string>
+    <string name="connect_picked_in_browser">ブラウザでファイルを選んでから、完了をクリックしてください。</string>
     <string name="connect_picked_not_opened">ファイルを選ぶページが開きませんでした。何も変更されていません。</string>
     <string name="connect_picked_nothing_picked">ファイルが選ばれませんでした。何も変更されていません。</string>
     <string name="connect_picked_reaches">アクセスできるファイル：%1$s</string>
@@ -2007,6 +2014,7 @@
     <string name="overview_nothing_yet">まだありません</string>
     <string name="pair_added">この%1$sを追加しました。</string>
     <string name="pair_added_passkey">この%1$sは自分で承認に署名できません。スマートフォンかパスキーで承認してください。</string>
+    <string name="pair_already_connected">このコンピュータはすでにアカウントに接続されています。</string>
     <string name="pair_check_code_lead">スマートフォンで、%1$sにこのコードが表示されているか確認されます：</string>
     <string name="pair_code_expired">このコードは有効期限が切れました。</string>
     <string name="pair_device_name">この%1$sのtafs</string>

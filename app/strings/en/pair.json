@@ -1,6 +1,7 @@
 {
   "pair.added": "This {device} is added.",
   "pair.added_passkey": "This {device} can't sign approvals itself. Approve on your phone, or with a passkey.",
+  "pair.already_connected": "This computer is already connected to your account.",
   "pair.check_code_lead": "Your phone asks if your {device} shows this code:",
   "pair.code_expired": "This code expired.",
   "pair.device_name": "tafs on this {device}",

@@ -1,6 +1,7 @@
 {
   "pair.added": "Bu {device} goşuldy.",
   "pair.added_passkey": "Bu {device} özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda ýa-da passkey bilen tassyklaň.",
+  "pair.already_connected": "Bu kompýuter eýýäm hasabyňyza birikdirilen.",
   "pair.check_code_lead": "Telefonyňyz {device}-iňiziň bu kody görkezýändigini soraýar:",
   "pair.code_expired": "Bu koduň möhleti gutardy.",
   "pair.device_name": "Bu {device}-däki tafs",

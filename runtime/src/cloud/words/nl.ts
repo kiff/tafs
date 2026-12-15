@@ -607,6 +607,7 @@ export const nl: Words = {
   from_pay: "Na een aankoop",
   push_held_title: "Een taf wacht op jou",
   push_held_body: (action) => `${action} wacht op je antwoord. Er wordt niets verzonden tot je goedkeurt.`,
+  push_ask_body: "Je computer vraagt om je goedkeuring. Open tafs om te zien waarvoor.",
   push_a_call: "Een aanroep",
   push_signed_out: (who, taf) => `${who} heeft ${taf} uitgelogd · log opnieuw in`,
   push_a_provider: "Een provider",
