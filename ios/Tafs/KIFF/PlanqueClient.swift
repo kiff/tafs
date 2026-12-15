@@ -1116,21 +1116,38 @@ final class PlanqueClient {
         }
     }
 
-    /// One picture kept for an operation: the step it came before and when it was taken. The bytes come from `chromeScreenshot(step:)`.
+    /// One picture kept for an operation: the step it came before, when it was taken, and whether the cloud browser took
+    /// it (planque's `hosted`). The bytes come from `chromeScreenshot(step:)`.
     struct ChromeShotRef: Equatable, Identifiable {
         let step: String
         let takenAt: Date
+        var hosted = false
         var id: String { step }
 
-        /// planque's list as it answers (`{"shots":[{"step","taken_at","sha256"}]}`, oldest first): nil when it isn't that
-        /// shape; an entry without a step or a readable time is left out; the order is kept.
+        /// The line under the picture's row and in its sheet: "In the cloud browser" for one the cloud browser took, none
+        /// for one from the person's own Chrome.
+        var mark: String? { Self.mark(hosted: hosted) }
+        static func mark(hosted: Bool) -> String? { hosted ? Words.Chrome.shotFromCloud : nil }
+
+        /// planque's list as it answers (`{"shots":[{"step","taken_at","sha256","hosted"}]}`, oldest first): nil when it
+        /// isn't that shape; an entry without a step or a readable time is left out; the order is kept. `hosted` is only
+        /// there, as `true`, on a cloud browser's picture: absent, or anything but `true`, is the person's own Chrome.
         static func readList(_ data: Data) -> [ChromeShotRef]? {
-            struct Raw: Decodable { let step: String?; let taken_at: String? }
+            struct Raw: Decodable {
+                let step: String?; let taken_at: String?; let hosted: Bool?
+                enum CodingKeys: String, CodingKey { case step, taken_at, hosted }
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    step = try? c.decodeIfPresent(String.self, forKey: .step)
+                    taken_at = try? c.decodeIfPresent(String.self, forKey: .taken_at)
+                    hosted = try? c.decodeIfPresent(Bool.self, forKey: .hosted)
+                }
+            }
             struct List: Decodable { let shots: [Raw] }
             guard let list = try? JSONDecoder().decode(List.self, from: data) else { return nil }
             return list.shots.compactMap { shot in
                 guard let step = shot.step, !step.isEmpty, let at = shot.taken_at.flatMap({ ISO8601DateFormatter().date(from: $0) }) else { return nil }
-                return ChromeShotRef(step: step, takenAt: at)
+                return ChromeShotRef(step: step, takenAt: at, hosted: shot.hosted == true)
             }
         }
     }

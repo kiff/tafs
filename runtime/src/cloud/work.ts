@@ -243,7 +243,7 @@ export function allSent(tally: Run["tally"] | undefined): boolean {
  * time, then a clause for the calls that didn't go through and one for those whose outcome isn't known, by count only,
  * never a tool, an address or a refusal's words. None sent at all says so.
  */
-function endedLine(r: Run, at: When, lang: Lang): string | undefined {
+export function endedLine(r: Run, at: When, lang: Lang): string | undefined {
   if (allSent(r.tally)) return undefined;
   const { sent, missed, unknown } = missedOf(r.tally);
   const w = wordsIn(lang);

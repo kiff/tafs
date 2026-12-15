@@ -852,6 +852,7 @@
     <string name="chrome_replace_title">Zamenjuje</string>
     <string name="chrome_replace_unpairs">%1$s se razdvaja čim se ovaj upari.</string>
     <string name="chrome_shot_failed">Sliku nije bilo moguće učitati.</string>
+    <string name="chrome_shot_from_cloud">U pregledaču u oblaku</string>
     <string name="chrome_shot_kept">Čuva se 30 dana, zatim se briše.</string>
     <string name="chrome_shot_none">Za ovaj korak nije sačuvana nijedna slika.</string>
     <string name="chrome_shot_open">Pogledaj stranicu pre ovog koraka</string>

@@ -61,6 +61,7 @@
   "chrome.replace_title": "Sostituisce",
   "chrome.replace_unpairs": "{name} viene scollegato appena questo è collegato.",
   "chrome.shot_failed": "Non è stato possibile caricare l'immagine.",
+  "chrome.shot_from_cloud": "Nel browser cloud",
   "chrome.shot_kept": "Conservata per 30 giorni, poi eliminata.",
   "chrome.shot_none": "Per questo passaggio non è conservata nessuna immagine.",
   "chrome.shot_open": "Vedi la pagina prima di questo passaggio",

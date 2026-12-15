@@ -61,6 +61,7 @@
   "chrome.replace_title": "置き換え先",
   "chrome.replace_unpairs": "このChromeがペアリングされると、{name}のペアリングは解除されます。",
   "chrome.shot_failed": "画像を読み込めませんでした。",
+  "chrome.shot_from_cloud": "クラウドブラウザで",
   "chrome.shot_kept": "30日間保存され、その後削除されます。",
   "chrome.shot_none": "このステップの画像は保存されていません。",
   "chrome.shot_open": "このステップの前のページを見る",

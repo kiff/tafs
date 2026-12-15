@@ -25,17 +25,32 @@ struct ToolKindsSection: View {
                     Text("? " + Words.MayDo.Kind.unknownCount(count: unknown)).scaledFont(12, relativeTo: .caption)
                         .foregroundColor(Theme.amberText).accessibilityIdentifier("kinds.unknown-count")
                 }
-                ForEach(ToolKinds.groups(rows), id: \.kind) { group in
+                // One heading per kind and served rule: a kind can hold two (a lookup that asks, one that's closed).
+                ForEach(Array(ToolKinds.groups(rows).enumerated()), id: \.offset) { _, group in
                     VStack(alignment: .leading, spacing: 4) {
                         (Text(Self.name(group.kind)).font(.system(size: 13, weight: .semibold))
-                            + Text(verbatim: " · ") + Text(Self.rule(group.kind)))
+                            + Text(verbatim: " · ") + Text(group.rows.first.map(ToolKinds.rule) ?? ""))
                             .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.ink)
+                        // An access gate: which calls ask or are closed, and what the tool's other calls get.
+                        ForEach(Array((group.rows.first.map(ToolKinds.accessLines) ?? []).enumerated()), id: \.offset) { _, line in
+                            Text(line).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("kinds.access-line")
+                        }
                         ForEach(group.rows) { row in
                             Button { explained = explained == row.action ? nil : row.action } label: {
                                 HStack {
                                     Text(row.title).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.ink)
                                     Spacer()
+                                    if row.markedRead {
+                                        // KIFF's mark: the Card signs it a read the person said. No ✓, since it's the person's word.
+                                        Text(Words.MayDo.Kind.youSaidReads).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ink)
+                                            .accessibilityIdentifier("kinds.said-reads.\(row.action)")
+                                    } else {
                                     switch row.sureness {
+                                    // A gate KIFF didn't serve, or can't say yet: "not known" before any ✓ or guess, as Android.
+                                    case .known where row.gateNotKnown, .guessed where row.gateNotKnown, .unmarked where row.gateNotKnown:
+                                        Text("? " + Words.MayDo.Kind.unknown).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.amberText)
                                     case .known:
                                         Text("✓ " + Words.MayDo.Kind.known).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.ok)
                                     case .guessed:
@@ -48,12 +63,13 @@ struct ToolKindsSection: View {
                                     case .unmarked:
                                         EmptyView()
                                     }
+                                    }
                                 }
                             }
                             .buttonStyle(.plain)
-                            .disabled(row.sureness == .unmarked)
+                            .disabled(row.markedRead || (row.sureness == .unmarked && !row.gateNotKnown))
                             .accessibilityIdentifier("kinds.row.\(row.action)")
-                            if explained == row.action, row.sureness == .unknown {
+                            if explained == row.action, !row.markedRead, row.sureness == .unknown || row.gateNotKnown {
                                 unknownWhy(row)
                             } else if explained == row.action, row.sureness != .unmarked {
                                 Text(row.sureness == .known ? Words.MayDo.Kind.knownWhy(app: app) : Words.MayDo.Kind.guessedWhy)
@@ -74,9 +90,12 @@ struct ToolKindsSection: View {
     /// and only its OK keeps the pick. Said, Cancel takes it back.
     @ViewBuilder private func unknownWhy(_ row: ToolKindRow) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite)
-                .scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
-                .fixedSize(horizontal: false, vertical: true)
+            // Why, by the gate KIFF serves: asks each time, closed, not yet known whether it hands out access, or no gate.
+            if let why = ToolKinds.unknownWhy(row, app: app) {
+                Text(why).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("kinds.why.\(row.action)")
+            }
             if row.saidReads {
                 Button(Words.Common.cancel) { picks[row.action] = nil }
                     .scaledFont(12, weight: .semibold, relativeTo: .caption)
@@ -107,18 +126,6 @@ struct ToolKindsSection: View {
         case .irreversible: return Words.MayDo.Kind.irreversible
         case .delete: return Words.MayDo.Kind.delete
         case .money: return Words.MayDo.Category.money
-        }
-    }
-
-    /// How a kind runs, as the Card's rules have it: reads always allowed, a change on its own for this job, can't be
-    /// undone asks each time, deletes closed, money asks every time.
-    static func rule(_ kind: ToolKind) -> String {
-        switch kind {
-        case .read: return Words.MayDo.Kind.readRule
-        case .write: return Words.MayDo.Kind.changeRule
-        case .irreversible: return Words.MayDo.Kind.asksEach
-        case .delete: return Words.MayDo.Kind.closed
-        case .money: return Words.MayDo.Kind.asksAlways
         }
     }
 }
