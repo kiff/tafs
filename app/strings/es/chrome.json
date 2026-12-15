@@ -61,6 +61,7 @@
   "chrome.replace_title": "Reemplaza",
   "chrome.replace_unpairs": "{name} se desvincula en cuanto este quede vinculado.",
   "chrome.shot_failed": "No se pudo cargar la imagen.",
+  "chrome.shot_from_cloud": "En el navegador en la nube",
   "chrome.shot_kept": "Se guarda 30 días y luego se borra.",
   "chrome.shot_none": "No hay ninguna imagen guardada de este paso.",
   "chrome.shot_open": "Ver la página antes de este paso",

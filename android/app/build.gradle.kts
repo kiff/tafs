@@ -12,8 +12,8 @@ android {
     applicationId = "dev.kiff.tafs"
     minSdk = 30
     targetSdk = 37
-    versionCode = 193
-    versionName = "1.93.0"
+    versionCode = 194
+    versionName = "1.94.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 

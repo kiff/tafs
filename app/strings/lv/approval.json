@@ -96,6 +96,7 @@
     "other": "Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši {count} mēģinājumi."
   },
   "approval.security_key.wrong_pin_no_count": "Nepareizs PIN. Mēģini vēlreiz.",
+  "approval.sent_to_device": "Nosūtīts uz ierīci {device}. Apstiprini tur.",
   "approval.set_a_screen_lock": "Iestati šim tālrunim ekrāna bloķēšanu, lai apstiprinātu",
   "approval.settings_face_id_passcode_touch": "Iestatījumi → Face ID un piekļuves kods (Touch ID un piekļuves kods ierīcē ar Touch ID)",
   "approval.settings_path.face_id": "Iestatījumi → Face ID un piekļuves kods",

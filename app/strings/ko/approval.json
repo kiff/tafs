@@ -92,6 +92,7 @@
     "other": "PIN이 틀렸습니다. 키가 잠기기 전까지 {count}번 더 시도할 수 있습니다."
   },
   "approval.security_key.wrong_pin_no_count": "PIN이 틀렸습니다. 다시 시도하세요.",
+  "approval.sent_to_device": "{device}(으)로 보냈습니다. 그곳에서 승인하세요.",
   "approval.set_a_screen_lock": "승인하려면 이 휴대폰에 화면 잠금을 설정하세요",
   "approval.settings_face_id_passcode_touch": "설정 → Face ID 및 암호(Touch ID가 있는 기기에서는 Touch ID 및 암호)",
   "approval.settings_path.face_id": "설정 → Face ID 및 암호",

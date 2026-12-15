@@ -93,4 +93,21 @@ final class ChromeScreenshotTests: XCTestCase {
         XCTAssertNil(PlanqueClient.ChromeShotRef.readList(Data("{}".utf8)), "not the shape")
         XCTAssertNil(PlanqueClient.ChromeShotRef.readList(Data("nope".utf8)))
     }
+
+    func testTheCloudBrowsersPicturesAreMarkedAndAChromesAreNot() throws {
+        // planque's list, as it answers: `hosted` only on a cloud browser's picture, absent on a paired Chrome's.
+        let json = """
+        {"shots":[{"step":"op_1.1","taken_at":"2026-11-22T17:20:00Z","sha256":"aa","hosted":true},
+                  {"step":"op_1.2","taken_at":"2026-11-22T17:21:00Z","sha256":"bb"},
+                  {"step":"op_1.3","taken_at":"2026-11-22T17:22:00Z","sha256":"cc","hosted":false},
+                  {"step":"op_1.4","taken_at":"2026-11-22T17:23:00Z","sha256":"dd","hosted":"true"}]}
+        """
+        let shots = try XCTUnwrap(PlanqueClient.ChromeShotRef.readList(Data(json.utf8)))
+        XCTAssertEqual(shots.map(\.step), ["op_1.1", "op_1.2", "op_1.3", "op_1.4"], "a mark that doesn't read never drops the picture")
+        XCTAssertEqual(shots.map(\.hosted), [true, false, false, false], "only true is the cloud browser's")
+        XCTAssertEqual(shots.map(\.mark), [Words.Chrome.shotFromCloud, nil, nil, nil])
+        XCTAssertFalse(Words.Chrome.shotFromCloud.isEmpty)
+        XCTAssertEqual(PlanqueClient.ChromeShotRef.mark(hosted: true), Words.Chrome.shotFromCloud)
+        XCTAssertNil(PlanqueClient.ChromeShotRef.mark(hosted: false), "a paired Chrome's picture carries no line")
+    }
 }

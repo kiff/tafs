@@ -94,6 +94,7 @@
     "other": "Wrong PIN. {count} tries left before the key locks."
   },
   "approval.security_key.wrong_pin_no_count": "Wrong PIN. Try again.",
+  "approval.sent_to_device": "Sent to {device}. Approve it there.",
   "approval.set_a_screen_lock": "Set a screen lock on this phone to approve",
   "approval.settings_face_id_passcode_touch": "Settings → Face ID & Passcode (Touch ID & Passcode on a device with Touch ID)",
   "approval.settings_path.face_id": "Settings → Face ID & Passcode",

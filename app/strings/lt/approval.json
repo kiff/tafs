@@ -96,6 +96,7 @@
     "other": "Neteisingas PIN. Liko {count} bandymų, kol raktas bus užrakintas."
   },
   "approval.security_key.wrong_pin_no_count": "Neteisingas PIN. Bandykite dar kartą.",
+  "approval.sent_to_device": "Išsiųsta į įrenginį {device}. Patvirtinkite ten.",
   "approval.set_a_screen_lock": "Nustatykite šio telefono ekrano užraktą, kad galėtumėte tvirtinti",
   "approval.settings_face_id_passcode_touch": "Nustatymai → Face ID ir kodas (Touch ID ir kodas įrenginyje su Touch ID)",
   "approval.settings_path.face_id": "Nustatymai → Face ID ir kodas",

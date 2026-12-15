@@ -167,6 +167,7 @@
         <item quantity="other">PIN i gabuar. Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN i gabuar. Provoni sërish.</string>
+    <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Miratojeni atje.</string>
     <string name="approval_set_a_screen_lock">Vendosni një kyçje ekrani në këtë telefon për të miratuar</string>
     <string name="approval_settings_face_id_passcode_touch">Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)</string>
     <string name="approval_settings_path_face_id">Cilësimet → Face ID dhe kodi</string>
@@ -656,6 +657,17 @@
     </plurals>
     <string name="chat_file_unreadable">Ai skedar nuk u lexua dot.</string>
     <string name="chat_file_uploading">Po ngarkohet</string>
+    <string name="chat_handling_case_from">Burimi: %1$s</string>
+    <plurals name="chat_handling_more">
+        <item quantity="one">Edhe %1$s</item>
+        <item quantity="other">Edhe %1$s</item>
+    </plurals>
+    <string name="chat_handling_run">Ekzekutim i planifikuar</string>
+    <string name="chat_handling_run_scheduled">Orari: %1$s</string>
+    <string name="chat_handling_state_waiting_on_them">Në pritje të përgjigjes</string>
+    <string name="chat_handling_state_waiting_on_you">Ju pret</string>
+    <string name="chat_handling_state_working">Në punë</string>
+    <string name="chat_handling_title">Me çfarë po merrem</string>
     <string name="chat_held">Pret derisa të mbarojë, pastaj shkon si mesazhi juaj tjetër</string>
     <string name="chat_it_fallback">Ai</string>
     <string name="chat_it_lower">ai</string>
@@ -806,6 +818,7 @@
     <string name="chrome_replace_title">Zëvendëson</string>
     <string name="chrome_replace_unpairs">%1$s çiftohet përsëri vetëm kur ky të çiftohet.</string>
     <string name="chrome_shot_failed">Imazhi nuk u ngarkua dot.</string>
+    <string name="chrome_shot_from_cloud">Në shfletuesin në re</string>
     <string name="chrome_shot_kept">Ruhet 30 ditë, pastaj fshihet.</string>
     <string name="chrome_shot_none">Për këtë hap nuk është ruajtur asnjë imazh.</string>
     <string name="chrome_shot_open">Shiko faqen para këtij hapi</string>
@@ -2083,6 +2096,8 @@
     <string name="pair_refused_title">Telefoni juaj nuk e shtoi këtë pajisje (%1$s)</string>
     <string name="pair_steps">Në telefonin tuaj, hapni tafs, pastaj %1$s, %2$s, %3$s. Skanoni këtë kod.</string>
     <string name="pair_title">Shtoni këtë pajisje (%1$s) me telefonin tuaj</string>
+    <string name="pair_via_phone_lead">Kjo pajisje (%1$s) bën gjithçka tjetër. Kur diçka ka nevojë për miratimin tuaj, ajo pyet telefonin tuaj, dhe ju miratoni atje me gjurmën e gishtit ose fytyrën.</string>
+    <string name="pair_via_phone_title">Miratimi në telefonin tuaj</string>
     <string name="pair_view_only_add">Shtoni këtë pajisje (%1$s)</string>
     <string name="pair_view_only_lead">Kjo pajisje (%1$s) shfaq tafs-et tuaj, Ju pret dhe Regjistrin. Nuk mund të miratojë derisa ta shtoni me telefonin tuaj.</string>
     <string name="pair_view_only_title">Vetëm shikim</string>

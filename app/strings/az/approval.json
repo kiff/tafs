@@ -94,6 +94,7 @@
     "other": "Yanlış PIN. Açar kilidlənməzdən əvvəl {count} cəhd qalıb."
   },
   "approval.security_key.wrong_pin_no_count": "Yanlış PIN. Yenidən cəhd edin.",
+  "approval.sent_to_device": "{device} cihazına göndərildi. Orada təsdiq edin.",
   "approval.set_a_screen_lock": "Təsdiq etmək üçün bu telefonda ekran kilidi qurun",
   "approval.settings_face_id_passcode_touch": "Parametrlər → Face ID və parol (Touch ID olan cihazda Touch ID və parol)",
   "approval.settings_path.face_id": "Parametrlər → Face ID və parol",

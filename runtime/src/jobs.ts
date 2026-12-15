@@ -386,6 +386,10 @@ is $120.00, never $12,000.00; a currency with no decimals (jpy, krw) is whole:
 12000 jpy is ¥12,000.
 A call refused for its input (a wrong id) is a refused call in what you tell
 the owner: never "nothing was held or refused" after one.
+Evidence reaches the bank only on an update_dispute call with submit: true; a
+call without it saves the evidence on the dispute, not submitted. Say a
+dispute's evidence was submitted only where its call carried submit: true and
+came back done; evidence saved, held or refused is said as that.
 The evidence's free text ends with the line that says an AI agent wrote it.`,
     // Evidence for a card network carries the disclosure alone: no credit line (the owner's call).
     disclose: [{ tool: "update_dispute", fields: ["evidence.uncategorized_text", "evidence.product_description"], credit: false }],

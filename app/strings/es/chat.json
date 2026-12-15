@@ -48,6 +48,17 @@
   },
   "chat.file.unreadable": "No se pudo leer ese archivo.",
   "chat.file.uploading": "Subiendo",
+  "chat.handling.case_from": "Por {door}",
+  "chat.handling.more": {
+    "one": "{count} más",
+    "other": "{count} más"
+  },
+  "chat.handling.run": "Una ejecución programada",
+  "chat.handling.run_scheduled": "Programación: {job}",
+  "chat.handling.state_waiting_on_them": "Esperando respuesta",
+  "chat.handling.state_waiting_on_you": "Te necesita",
+  "chat.handling.state_working": "Trabajando en ello",
+  "chat.handling.title": "Lo que estoy gestionando",
   "chat.held": "Espera a que termine y luego va como tu próximo mensaje",
   "chat.it_fallback": "El taf",
   "chat.it_lower": "tu taf",

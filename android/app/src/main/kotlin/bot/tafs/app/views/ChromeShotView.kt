@@ -44,6 +44,7 @@ import kotlinx.coroutines.CancellationException
 
 const val CHROME_SHOT_SHEET = "chrome-shot-sheet"
 const val CHROME_SHOT_IMAGE = "chrome-shot-image"
+const val CHROME_SHOT_CLOUD = "chrome-shot-cloud"
 
 /** Where the sheet is: reading, a checked picture, none kept, or a read that failed or didn't check out. */
 sealed interface ChromeShotPhase {
@@ -93,6 +94,7 @@ fun ChromeShotSheet(load: suspend () -> ChromeScreenshot?, onClose: () -> Unit) 
             )
           }
           Text(takenAtWords(p.shot), style = scaled(13, color = Theme.dim))
+          shotMark(p.shot.hosted)?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.testTag(CHROME_SHOT_CLOUD)) }
           Text(Words.Chrome.shotKept, style = scaled(13, color = Theme.dim))
         }
         ChromeShotPhase.None -> Text(Words.Chrome.shotNone, style = scaled(15, color = Theme.dim))
@@ -101,6 +103,12 @@ fun ChromeShotSheet(load: suspend () -> ChromeScreenshot?, onClose: () -> Unit) 
     }
   }
 }
+
+/**
+ * Which browser took a step's picture, under its row in Activity and in its sheet: "In the cloud browser" for the cloud
+ * browser's, none for the person's own Chrome's.
+ */
+internal fun shotMark(hosted: Boolean): String? = if (hosted) Words.Chrome.shotFromCloud else null
 
 /** When the picture was taken, in this phone's zone and language, as iOS's abbreviated date with the time. */
 private fun takenAtWords(shot: ChromeScreenshot): String =

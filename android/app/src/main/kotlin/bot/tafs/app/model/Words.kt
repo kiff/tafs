@@ -194,6 +194,7 @@ object Words {
       fun wrongPin(count: Int): String = Res.p(R.plurals.approval_security_key_wrong_pin, count, Res.number(count))
       val wrongPinNoCount: String get() = Res.s(R.string.approval_security_key_wrong_pin_no_count)
     }
+    fun sentToDevice(device: String): String = Res.s(R.string.approval_sent_to_device, device)
     val setAScreenLock: String get() = Res.s(R.string.approval_set_a_screen_lock)
     val settingsFaceIdPasscodeTouch: String get() = Res.s(R.string.approval_settings_face_id_passcode_touch)
     object SettingsPath {
@@ -676,6 +677,16 @@ object Words {
       val unreadable: String get() = Res.s(R.string.chat_file_unreadable)
       val uploading: String get() = Res.s(R.string.chat_file_uploading)
     }
+    object Handling {
+      fun caseFrom(door: String): String = Res.s(R.string.chat_handling_case_from, door)
+      fun more(count: Int): String = Res.p(R.plurals.chat_handling_more, count, Res.number(count))
+      val run: String get() = Res.s(R.string.chat_handling_run)
+      fun runScheduled(job: String): String = Res.s(R.string.chat_handling_run_scheduled, job)
+      val stateWaitingOnThem: String get() = Res.s(R.string.chat_handling_state_waiting_on_them)
+      val stateWaitingOnYou: String get() = Res.s(R.string.chat_handling_state_waiting_on_you)
+      val stateWorking: String get() = Res.s(R.string.chat_handling_state_working)
+      val title: String get() = Res.s(R.string.chat_handling_title)
+    }
     val held: String get() = Res.s(R.string.chat_held)
     val itFallback: String get() = Res.s(R.string.chat_it_fallback)
     val itLower: String get() = Res.s(R.string.chat_it_lower)
@@ -823,6 +834,7 @@ object Words {
     val replaceTitle: String get() = Res.s(R.string.chrome_replace_title)
     fun replaceUnpairs(name: String): String = Res.s(R.string.chrome_replace_unpairs, name)
     val shotFailed: String get() = Res.s(R.string.chrome_shot_failed)
+    val shotFromCloud: String get() = Res.s(R.string.chrome_shot_from_cloud)
     val shotKept: String get() = Res.s(R.string.chrome_shot_kept)
     val shotNone: String get() = Res.s(R.string.chrome_shot_none)
     val shotOpen: String get() = Res.s(R.string.chrome_shot_open)
@@ -2146,6 +2158,10 @@ object Words {
     fun refusedTitle(device: String): String = Res.s(R.string.pair_refused_title, device, Words.demonstrative(device))
     fun steps(account: String, devices: String, pair: String): String = Res.s(R.string.pair_steps, account, devices, pair)
     fun title(device: String): String = Res.s(R.string.pair_title, device, Words.demonstrative(device))
+    object ViaPhone {
+      fun lead(device: String): String = Res.s(R.string.pair_via_phone_lead, device, Words.demonstrative(device, capital = true))
+      val title: String get() = Res.s(R.string.pair_via_phone_title)
+    }
     object ViewOnly {
       fun add(device: String): String = Res.s(R.string.pair_view_only_add, device, Words.demonstrative(device))
       fun lead(device: String): String = Res.s(R.string.pair_view_only_lead, device, Words.demonstrative(device, capital = true))

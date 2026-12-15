@@ -61,6 +61,7 @@
   "chrome.replace_title": "Lecseréli",
   "chrome.replace_unpairs": "{name} párosítása megszűnik, amint ez párosítva van.",
   "chrome.shot_failed": "A képet nem sikerült betölteni.",
+  "chrome.shot_from_cloud": "A felhőböngészőben",
   "chrome.shot_kept": "30 napig megőrizzük, utána töröljük.",
   "chrome.shot_none": "Ehhez a lépéshez nincs elmentett kép.",
   "chrome.shot_open": "A lap megtekintése e lépés előtt",

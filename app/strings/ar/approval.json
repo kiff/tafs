@@ -102,6 +102,7 @@
     "other": "رمز PIN خاطئ. تبقّت {count} محاولة قبل قفل المفتاح."
   },
   "approval.security_key.wrong_pin_no_count": "رمز PIN خاطئ. حاول مرة أخرى.",
+  "approval.sent_to_device": "أُرسل الطلب إلى {device}. تتم الموافقة عليه هناك.",
   "approval.set_a_screen_lock": "اضبط قفل الشاشة على هذا الهاتف لتوافق",
   "approval.settings_face_id_passcode_touch": "الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)",
   "approval.settings_path.face_id": "الإعدادات ← Face ID ورمز المرور",

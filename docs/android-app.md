@@ -287,8 +287,9 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   - **The slot** is one per card, never empty (`cardSlot`, `CardSlot`):
     - **Current plan** on the account's plan;
     - KIFF's item `scheduled_line` on a plan KIFF marks `scheduled`: the store already holds the account's move to it at the
-      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. A mark with
-      no line is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
+      renewal (a downgrade chosen in the period), so there's no Choose, which would ask for the same change again. The line
+      is read as drawn (`scheduledLine`: direction characters out, as every KIFF line); a mark with no line, or a line that
+      would show nothing, is drawn as any other card (vectors/plan-cards.json's `scheduled`; Android 1.84);
     - **Choose** where a tap would buy (`Offering.buyable`) and Play priced it with its period, else the app's
       not-priced line;
     - on any other card, KIFF's `words.billed_elsewhere` where another store bills the plan and KIFF sent it, else "Not
@@ -1695,7 +1696,10 @@ time** otherwise; `limits` **open, within the Card's limits**, or `opened_guard_
 safety limit (`gate_limit: guard`); `open` `opened_no_limit`. With `gate_when`, KIFF's own words for the values an opening holds
 for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed"). With `gate_why: access`, lines under the row
 say the calls that can give someone access ask (`access_asks`) or are closed (`access_closed`), then what the tool's other calls
-get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). A gate
+get (`access_else`, with `gate_else`'s rule), or, when every call can, `access_every` alone (`ToolKinds.accessLines`). They
+say the access calls ask or are closed only where KIFF serves `asks` or `closed`: under a gate KIFF can't say yet, or one this
+app doesn't know, only the other calls' line is drawn, never a softer one. A `gate_why` other than `access` says the gate
+covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
 stricter than a change (a signed kind below KIFF's floor drawn at its class), reads **? not known**, never a
 softer line, and says why (`unknown_why_hands_out`, `unknown_why_gate_missing`); a tool KIFF doesn't know says why by its gate
@@ -1705,8 +1709,18 @@ everything KIFF serves for them, so a refund that asks and a lookup that's close
 14 Dec drew both as "asks you every time", and KIFF refused the lookup). Rows come from the drafted grants' `tool_class`, `kind`, `kind_floor` and `kind_known`, read leniently (text only; a
 grant with no class isn't drawn). A row is **? guessed** when `kind_floor` is below its class, **✓ known** only when KIFF
 sends `kind_known: true`, and unmarked otherwise; a tool KIFF marks `kind_unknown` reads **? not known**, saying "{app} marks
-it as read-only: if it only reads, you can say so" only on a read floor and "it asks you each time" otherwise; a tap on a mark
-says why. A signed `kind` below `kind_floor`, which KIFF refuses, is drawn at the tool's class. The kinds a person may pick run from
+it as read-only: if it only reads, you can say so" only on a read floor whose drafted kind is above a read
+(`ToolKindRow.mayBeSaidToRead`) on a card that may still change, and "it asks you each time" otherwise, a confirmed
+draft's card included; a tap on a mark says why. A Card that already signs
+the tool a read offers no "It only reads" pick, since saying it again would change nothing: its why is the change's, and
+the read choice is drawn as "Reads". **Already signed "only reads":** where KIFF serves `gate_from: person_read` beside a
+`limits` gate for every call (no `gate_why`), the row says **you said it only reads** in place of "not known", with no
+why and nothing to pick or take back (`ToolKindRow.saidReads`). It sits under its class, never under Reads: KIFF
+classes the tool by its class, and only the person's word makes it count as a read. It's read from that mark alone, never from `kind` and
+`kind_from`: with no mark, or a mark beside any other gate or a value this app doesn't know, the row is drawn as its gate
+says (`ToolKindsTest.kiffsSaidReadsMarkIsDrawnOnlyBesideALimitsGateForEveryCall`,
+`itOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead`). A signed `kind` below `kind_floor`, which KIFF refuses, is drawn
+at the tool's class. The kinds a person may pick run from
 `kind_floor` up, never into money; on a read floor (a tool KIFF doesn't know that its app marks read-only), "it only
 reads" or the tool's own class and stricter, never a change, which KIFF refuses there. **The change sheet** (on,
 `KindPicking.ON`): a tap on a row that may change shows its kinds, the drafted one marked. A read-floor row (a tool KIFF
@@ -1891,7 +1905,12 @@ the route not chosen is still listed, and can be disconnected.
 **The ways' state** (docs/api.md, "The two ways"): when tafs cloud says the cloud browser isn't offered on the account
 (`available: false`), its card draws tafs cloud's `words.reason` where Connect would be; when no Chrome is paired
 (`paired: false`), the Chrome card reads "Pair a Chrome" and opens Account › Chrome, only where the account offers Chromes (planque lists them; `pairChromeIfOffered`), as the iPhone does. That card carries the confirm mark, since
-pairing is the person's own touch. When tafs cloud leaves `paired` out (it couldn't read the pairing, or it's a tafs cloud before it), the card offers no pairing on a guess; with neither field sent, the cards are as before.
+pairing is the person's own touch. When tafs cloud leaves `paired` out (it couldn't read the pairing, or it's a tafs cloud
+before it), the card offers pairing only where planque's own list was read and holds no Chrome (planque keeps the pairings, so
+that's no guess); with a Chrome in the list, or no list, it offers none. When planque's list couldn't be read, the Chrome card
+says why (`chromesError`, "Your Chromes couldn't be read: …") with Try again, which opens Account › Chrome to read it again, and
+Settings keeps its Chrome row, so the card is never left with nothing to say (as the Mac's, `b-da-chrome-card-dead-end`). A
+planque that doesn't offer Chromes (404) clears that why. With neither field sent, the cards are as before.
 
 **The list, as on iPhone and iPad** (Android 1.20.3):
 - **Yours, then Discover.** The account's own apps (connected, signed in, or to sign in again) come first under **Yours**,
@@ -2640,6 +2659,11 @@ The bytes are shown only when they're the kind planque says (a Chrome's WebP; fr
 (`ChromeScreenshot.read`), and only when it is the step asked for. Under the picture: when it was taken, and "Kept for 30 days, then deleted." A 404 reads "No
 picture is kept for this step" (none taken, past its 30 days, or planque's switch off). Anything else, including a picture
 that doesn't check out or planque not ready to be asked, reads "The picture couldn't be loaded", never as a picture.
+
+**Which browser took it.** planque's list marks a picture the cloud browser took with `hosted: true` (absent on a paired
+Chrome's). `ChromeShotRef.hosted` reads only `true` as the cloud browser's, and a mark that doesn't read never drops the
+picture. The receipt's row and `ChromeShotSheet` then say "In the cloud browser" (`chrome.shot_from_cloud`, `shotMark`);
+a paired Chrome's picture has no line. Test: `ChromeScreenshotTest.theCloudBrowsersPicturesAreMarkedAndAChromesAreNot`.
 
 A Record line's receipt (`ReceiptSheet`) opens it: the receipt asks planque for the pictures kept for the line's operation,
 KIFF's `proposal_id` (`GET /v1/accounts/{tenant}/chromes/screenshots?op=…`, device-signed with the query covered;

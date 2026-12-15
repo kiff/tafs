@@ -92,6 +92,7 @@
     "other": "PINが違います。キーがロックされるまで、あと{count}回試せます。"
   },
   "approval.security_key.wrong_pin_no_count": "PINが違います。もう一度お試しください。",
+  "approval.sent_to_device": "{device} に送信しました。そちらで承認してください。",
   "approval.set_a_screen_lock": "承認するには、このスマートフォンに画面ロックを設定してください",
   "approval.settings_face_id_passcode_touch": "設定 → Face IDとパスコード（Touch ID搭載デバイスではTouch IDとパスコード）",
   "approval.settings_path.face_id": "設定 → Face IDとパスコード",

@@ -61,6 +61,7 @@
   "chrome.replace_title": "Înlocuiește",
   "chrome.replace_unpairs": "{name} este dezasociat de îndată ce acesta este asociat.",
   "chrome.shot_failed": "Imaginea nu a putut fi încărcată.",
+  "chrome.shot_from_cloud": "În browserul din cloud",
   "chrome.shot_kept": "Păstrată 30 de zile, apoi ștearsă.",
   "chrome.shot_none": "Pentru acest pas nu este păstrată nicio imagine.",
   "chrome.shot_open": "Vezi pagina de dinainte de acest pas",

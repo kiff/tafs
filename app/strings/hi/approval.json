@@ -94,6 +94,7 @@
     "other": "गलत PIN। कुंजी लॉक होने से पहले {count} कोशिश बाकी है।"
   },
   "approval.security_key.wrong_pin_no_count": "गलत PIN। फिर कोशिश करें।",
+  "approval.sent_to_device": "{device} पर भेजा गया। वहाँ मंज़ूर करें।",
   "approval.set_a_screen_lock": "मंज़ूर करने के लिए इस फ़ोन पर स्क्रीन लॉक सेट करें",
   "approval.settings_face_id_passcode_touch": "सेटिंग → Face ID और पासकोड (Touch ID वाले डिवाइस पर Touch ID और पासकोड)",
   "approval.settings_path.face_id": "सेटिंग → Face ID और पासकोड",
