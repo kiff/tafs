@@ -124,6 +124,14 @@ describe("a taf's definition on kiff/agents", () => {
     expect(SHARED_INSTRUCTIONS).toContain("a refund refused on one charge\n  is never a refusal on another.");
   });
 
+  // The Tafs Live pilot (design/2026-12-15-tafs-live-study.md §2.3): a correction the owner writes while the taf works is
+  // taken at its next step, and the next browser act is planned from the page as it is now, never from the step planned before.
+  it("tells the taf to read the page again after the owner writes mid-run, before its next browser act", () => {
+    expect(SHARED_INSTRUCTIONS).toContain("- When the owner writes to you while you work, what they wrote comes before\n  the step you had planned:");
+    expect(SHARED_INSTRUCTIONS).toContain("read the page again before your next\n  browser act, and plan that act from what the page shows now and what they\n  wrote.");
+    expect(SHARED_INSTRUCTIONS).toContain("Never send the step you had planned before\n  their message unless what they wrote and the page still call for it.");
+  });
+
   // Eval 42788659962: a report said "six disputes" where its record, and its own list, had five submissions.
   // The count is kiff/agents' (agent.TallyNote opens it): the runner counts the run's calls, by tool, after each
   // turn that acted, so the number is one the taf read, not one it made.
