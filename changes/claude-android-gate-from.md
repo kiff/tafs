@@ -1,0 +1,1 @@
+- **Android:** a tool you already said only reads is marked "you said it only reads" on Setup's card, with nothing to pick again, and "It only reads" is offered only where the drafted kind is above a read ([Android app](docs/android-app.md)).
