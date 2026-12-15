@@ -104,6 +104,8 @@ EXTENSION_KEYS = {
     "report_thanks": "report.thanks",
     "report_what_wrong": "report.what_wrong",
     "resume": "knob.resume",
+    "steer_held": "chat.held",
+    "steer_reads_next": "chat.steer.taf_reads_next",
     "stop": "chat.stop",
     "taf_placeholder": "chat.message_taf",
     "unpair": "connect.v2.unpair_chrome",

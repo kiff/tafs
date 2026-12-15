@@ -192,6 +192,8 @@
   "settings_reads_title": { "message": "Coach, আপনার taf এবং আপনি যে পেজে আছেন" },
   "settings_title": { "message": "সেটিংস" },
   "setup_taf": { "message": "এই সাইটের জন্য নতুন taf সেট আপ করুন" },
+  "steer_held": { "message": "কাজ শেষ হওয়া পর্যন্ত অপেক্ষা করে, তারপর আপনার পরবর্তী বার্তা হিসেবে যায়" },
+  "steer_reads_next": { "message": "$TAF$ এটি পরবর্তী ধাপে পড়ে", "placeholders": { "taf": { "content": "$1" } } },
   "step_act_back": { "message": "ফিরে যাওয়া হয়েছে" },
   "step_act_check": { "message": "একটি বাক্সে টিক দেওয়া হয়েছে" },
   "step_act_click": { "message": "ক্লিক করা হয়েছে" },
