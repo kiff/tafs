@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Per approvare servono un codice e %1$s. Imposta un codice in %2$s, poi aggiungi %3$s.</string>
     <string name="approval_ask_again">Chiedi di nuovo</string>
     <string name="approval_ask_approved_on">Approvato su %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Approvato sul tuo telefono.</string>
     <string name="approval_ask_cant_approve_here">Questa richiesta non si può approvare qui. Puoi rifiutarla.</string>
     <string name="approval_ask_declined_on">Rifiutato su %1$s. Non è stato inviato nulla.</string>
+    <string name="approval_ask_declined_on_unnamed">Rifiutato sul tuo telefono. Non è stato inviato nulla.</string>
     <string name="approval_ask_no_answer">Nessuna risposta da %1$s. Non è stato inviato nulla.</string>
+    <string name="approval_ask_no_answer_unnamed">Nessuna risposta dal tuo telefono. Non è stato inviato nulla.</string>
     <string name="approval_ask_paused">Questo computer per ora non può chiedere a %1$s. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo.</string>
+    <string name="approval_ask_paused_unnamed">Questo computer per ora non può chiedere al tuo telefono. Sul telefono apri Dispositivi e consenti a questo computer di chiedere di nuovo.</string>
     <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>
     <string name="approval_biometry_face">lo sblocco con il volto</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errato. Riprova.</string>
     <string name="approval_sent_to_device">Inviato a %1$s. Approva lì.</string>
+    <string name="approval_sent_to_device_unnamed">Inviato al tuo telefono. Approva lì.</string>
     <string name="approval_set_a_screen_lock">Imposta un blocco schermo su questo telefono per approvare</string>
     <string name="approval_settings_face_id_passcode_touch">Impostazioni → Face ID e codice (Touch ID e codice su un dispositivo con Touch ID)</string>
     <string name="approval_settings_path_face_id">Impostazioni → Face ID e codice</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Associati</string>
     <string name="door_paired_senders_today_more_dropped">%1$s su %2$s da te e dai mittenti associati oggi. I successivi vengono scartati fino a domani.</string>
     <string name="door_paired_senders_today_text_only">%1$s su %2$s da te e dai mittenti associati oggi. Solo testo: gli allegati non vengono aperti, e la risposta lo dice.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credito al mese</item>
+        <item quantity="other">%1$s crediti al mese</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Sei responsabile di dire a chi chiama questo numero come usi le sue chiamate. Il DPA di KIFF copre ciò che KIFF e AWS ne fanno.</string>
+    <string name="door_phone_kind">Telefono</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minuto incluso</item>
+        <item quantity="other">%1$s minuti inclusi</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">ne resta %1$s</item>
+        <item quantity="other">ne restano %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Rilascia</string>
+    <string name="door_phone_renews">si rinnova il %1$s</string>
+    <string name="door_phone_type_local">locale</string>
+    <string name="door_phone_type_toll_free">numero verde</string>
+    <string name="door_phone_where">%1$s, %2$s · risponde questo taf</string>
+    <string name="door_phone_zero_credits">Crediti insufficienti per il mese di questa linea: accetta solo messaggi in segreteria fino al %1$s, poi viene rilasciata, e un numero rilasciato non si può recuperare. Aggiungi crediti per tenerla.</string>
     <string name="door_press_add_door">Premi %1$s per aggiungere una porta</string>
     <string name="door_press_close">Premi %1$s per chiudere la porta %2$s</string>
     <string name="door_press_open">Premi %1$s per aprire la porta %2$s</string>

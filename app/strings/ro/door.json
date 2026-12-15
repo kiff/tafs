@@ -153,6 +153,29 @@
   "door.paired": "Asociat",
   "door.paired_senders_today_more_dropped": "{limit} din {limit_2} de la dvs. și de la expeditorii asociați azi. Restul se pierd până mâine.",
   "door.paired_senders_today_text_only": "{today} din {limit} de la dvs. și de la expeditorii asociați azi. Doar text: atașamentele nu se deschid, iar răspunsul spune asta.",
+  "door.phone.credits_month": {
+    "one": "{count} credit pe lună",
+    "few": "{count} credite pe lună",
+    "other": "{count} de credite pe lună"
+  },
+  "door.phone.customer_duty": "Dumneavoastră trebuie să le spuneți celor care sună la acest număr cum le folosiți apelurile. DPA-ul KIFF acoperă ce fac KIFF și AWS cu ele.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} minut inclus",
+    "few": "{count} minute incluse",
+    "other": "{count} de minute incluse"
+  },
+  "door.phone.minutes_left": {
+    "one": "a rămas {count}",
+    "few": "au rămas {count}",
+    "other": "au rămas {count}"
+  },
+  "door.phone.release": "Eliberați",
+  "door.phone.renews": "se reînnoiește pe {date}",
+  "door.phone.type.local": "locală",
+  "door.phone.type.toll_free": "gratuită",
+  "door.phone.where": "{country}, {type} · răspunde acest taf",
+  "door.phone.zero_credits": "Nu sunt destule credite pentru luna acestei linii: până pe {date} primește doar mesaje vocale, apoi este eliberată, iar un număr eliberat nu mai poate fi recuperat. Adăugați credite ca s-o păstrați.",
   "door.press_add_door": "Apăsați {taf} pentru a adăuga o ușă",
   "door.press_close": "Apăsați {taf} pentru a închide {door}",
   "door.press_open": "Apăsați {taf} pentru a deschide {door}",
