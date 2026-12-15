@@ -278,4 +278,18 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(rows[0].kind, .irreversible, "the pick")
         XCTAssertEqual(ToolKinds.rule(rows[0]), Words.MayDo.Kind.readRule, "the drafted read's rule, as Android")
     }
+
+    /// An access gate KIFF can't say yet names nothing about the access calls, only what the other calls get; and a
+    /// `gate_why` this app doesn't know reads "not known", with no said-reads mark beside it.
+    func testAnAccessGateNotYetKnownAndAnUnknownGateWhyClaimNothing() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"a","tool_class":"irreversible","gate":"unknown","gate_why":"access","gate_else":"limits"},{"action":"b","tool_class":"irreversible","kind_floor":"read","kind":"read","gate":"limits","gate_why":"spend","gate_from":"person_read"}"#))
+        XCTAssertEqual(ToolKinds.accessLines(rows[0]), [Words.MayDo.Kind.accessElse(rule: Words.MayDo.Kind.openedLimits)])
+        XCTAssertTrue(rows[1].gateNotKnown, "a gate_why this app doesn't know")
+        XCTAssertFalse(rows[1].markedRead, "no said-reads mark beside it")
+        XCTAssertEqual(ToolKinds.rule(rows[1]), Words.MayDo.Kind.unknown)
+        XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyGateMissing)
+        // Every call hands out access, and KIFF can't say yet: no access line at all.
+        let every = ToolKinds.rows(try cards(#"{"action":"c","tool_class":"irreversible","gate":"unknown","gate_why":"access"}"#))
+        XCTAssertEqual(ToolKinds.accessLines(every[0]), [])
+    }
 }

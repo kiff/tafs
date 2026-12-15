@@ -96,7 +96,8 @@ enum ToolKinds {
                 let these = choices(floor: floor, toolClass: cls)
                 let pick = picks[g.action].flatMap { these.contains($0) ? $0 : nil }
                 let access = g.gateWhy == "access"
-                let gate = ToolKindRow.Gate.of(g.gate)
+                // A `gate_why` this app doesn't know (anything but `access`) is no gate it can draw: "not known", as Android.
+                let gate = g.gateWhy == nil || access ? ToolKindRow.Gate.of(g.gate) : .missing
                 rows.append(ToolKindRow(action: g.action, title: title, kind: pick ?? signed, toolClass: cls, sureness: sureness,
                                         choices: these, picked: pick != nil, gate: gate, gateWhen: g.gateWhen,
                                         access: access,
@@ -172,9 +173,10 @@ enum ToolKinds {
     /// tool's other calls get; or, when every call of the tool can give someone access, that alone. Empty otherwise.
     static func accessLines(_ row: ToolKindRow) -> [String] {
         guard row.access else { return [] }
-        guard let other = row.gateElse else { return [Words.MayDo.Kind.accessEvery] }
-        let first = row.gate == .closed ? Words.MayDo.Kind.accessClosed : Words.MayDo.Kind.accessAsks
-        return [first, Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
+        // Only a gate KIFF says asks or is closed names what the access calls do; one it can't say yet names nothing.
+        let first: [String] = row.gate == .asks ? [Words.MayDo.Kind.accessAsks] : row.gate == .closed ? [Words.MayDo.Kind.accessClosed] : []
+        guard let other = row.gateElse else { return first.isEmpty ? [] : [Words.MayDo.Kind.accessEvery] }
+        return first + [Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
     }
 
     /// Why a tool runs as its gate says, under a row KIFF doesn't know or whose gate isn't known: asks says it asks each time,
