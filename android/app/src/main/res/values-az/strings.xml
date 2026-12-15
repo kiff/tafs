@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Təsdiq üçün parol və %1$s lazımdır. Parolu burada qurun: %2$s, sonra əlavə edin: %3$s.</string>
     <string name="approval_ask_again">Yenidən istəyin</string>
     <string name="approval_ask_approved_on">%1$s cihazında təsdiqləndi.</string>
+    <string name="approval_ask_approved_on_unnamed">Telefonunuzda təsdiqləndi.</string>
     <string name="approval_ask_cant_approve_here">Bu sorğunu burada təsdiqləmək olmur. Onu rədd edə bilərsiniz.</string>
     <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonunuzda rədd edildi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə göndərilmədi.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə göndərilmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
+    <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz. Telefonda Cihazlar bölməsini açın və bu kompüterə yenidən istəməyə icazə verin.</string>
     <string name="approval_ask_wait_left">Üzünüz və ya barmaq izinizlə təsdiq edin. %1$s qalıb.</string>
     <string name="approval_asked_from_device">Bu sorğu %1$s cihazından gəlir.</string>
     <string name="approval_biometry_face">üzlə kilid açmanı</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Yenidən cəhd edin.</string>
     <string name="approval_sent_to_device">%1$s cihazına göndərildi. Orada təsdiq edin.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonunuza göndərildi. Orada təsdiq edin.</string>
     <string name="approval_set_a_screen_lock">Təsdiq etmək üçün bu telefonda ekran kilidi qurun</string>
     <string name="approval_settings_face_id_passcode_touch">Parametrlər → Face ID və parol (Touch ID olan cihazda Touch ID və parol)</string>
     <string name="approval_settings_path_face_id">Parametrlər → Face ID və parol</string>

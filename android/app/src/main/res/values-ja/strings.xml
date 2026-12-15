@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
     <string name="approval_ask_again">もう一度依頼</string>
     <string name="approval_ask_approved_on">%1$s で承認されました。</string>
+    <string name="approval_ask_approved_on_unnamed">スマートフォンで承認されました。</string>
     <string name="approval_ask_cant_approve_here">このリクエストはここでは承認できません。却下はできます。</string>
     <string name="approval_ask_declined_on">%1$s で拒否されました。何も送信されていません。</string>
+    <string name="approval_ask_declined_on_unnamed">スマートフォンで拒否されました。何も送信されていません。</string>
     <string name="approval_ask_no_answer">%1$s から応答がありません。何も送信されていません。</string>
+    <string name="approval_ask_no_answer_unnamed">スマートフォンから応答がありません。何も送信されていません。</string>
     <string name="approval_ask_paused">このコンピュータは現在 %1$s に依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
+    <string name="approval_ask_paused_unnamed">このコンピュータは現在スマートフォンに依頼できません。スマートフォンで「デバイス」を開き、このコンピュータからの依頼をもう一度許可してください。</string>
     <string name="approval_ask_wait_left">顔または指紋で確認してください。残り%1$s。</string>
     <string name="approval_asked_from_device">%1$s からのリクエストです。</string>
     <string name="approval_biometry_face">顔認証</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PINが違います。もう一度お試しください。</string>
     <string name="approval_sent_to_device">%1$s に送信しました。そちらで承認してください。</string>
+    <string name="approval_sent_to_device_unnamed">スマートフォンに送信しました。そちらで承認してください。</string>
     <string name="approval_set_a_screen_lock">承認するには、このスマートフォンに画面ロックを設定してください</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face IDとパスコード（Touch ID搭載デバイスではTouch IDとパスコード）</string>
     <string name="approval_settings_path_face_id">設定 → Face IDとパスコード</string>

@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Goedkeuren vereist een toegangscode en %1$s. Stel een toegangscode in via %2$s en voeg daarna %3$s toe.</string>
     <string name="approval_ask_again">Opnieuw vragen</string>
     <string name="approval_ask_approved_on">Goedgekeurd op %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Goedgekeurd op je telefoon.</string>
     <string name="approval_ask_cant_approve_here">Dit verzoek kan hier niet worden goedgekeurd. Je kunt het afwijzen.</string>
     <string name="approval_ask_declined_on">Geweigerd op %1$s. Er is niets verstuurd.</string>
+    <string name="approval_ask_declined_on_unnamed">Geweigerd op je telefoon. Er is niets verstuurd.</string>
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets verstuurd.</string>
+    <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets verstuurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen.</string>
+    <string name="approval_ask_paused_unnamed">Deze computer kan je telefoon voorlopig niets vragen. Open op de telefoon Apparaten en laat deze computer weer vragen.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
     <string name="approval_biometry_face">gezichtsontgrendeling</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Verkeerde pincode. Probeer het opnieuw.</string>
     <string name="approval_sent_to_device">Verstuurd naar %1$s. Keur het daar goed.</string>
+    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Keur het daar goed.</string>
     <string name="approval_set_a_screen_lock">Stel een schermvergrendeling in op deze telefoon om goed te keuren</string>
     <string name="approval_settings_face_id_passcode_touch">Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)</string>
     <string name="approval_settings_path_face_id">Instellingen → Face ID en toegangscode</string>

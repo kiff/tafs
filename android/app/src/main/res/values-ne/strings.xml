@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">स्वीकृत गर्न पासकोड र %1$s चाहिन्छ। %2$s मा पासकोड सेट गर्नुहोस्, त्यसपछि %3$s थप्नुहोस्।</string>
     <string name="approval_ask_again">फेरि माग्नुहोस्</string>
     <string name="approval_ask_approved_on">%1$s मा स्वीकृत गरियो।</string>
+    <string name="approval_ask_approved_on_unnamed">तपाईंको फोनमा स्वीकृत गरियो।</string>
     <string name="approval_ask_cant_approve_here">यो अनुरोध यहाँ स्वीकृत गर्न सकिँदैन। तपाईं यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <string name="approval_ask_declined_on">%1$s मा अस्वीकार गरियो। केही पठाइएन।</string>
+    <string name="approval_ask_declined_on_unnamed">तपाईंको फोनमा अस्वीकार गरियो। केही पठाइएन।</string>
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही पठाइएन।</string>
+    <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही पठाइएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
+    <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन। फोनमा उपकरणहरू खोल्नुहोस् र यो कम्प्युटरलाई फेरि माग्न दिनुहोस्।</string>
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>
     <string name="approval_biometry_face">अनुहारले अनलक</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">गलत PIN। फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_sent_to_device">%1$s मा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_sent_to_device_unnamed">तपाईंको फोनमा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।</string>
     <string name="approval_set_a_screen_lock">स्वीकृत गर्न यो फोनमा स्क्रिन लक सेट गर्नुहोस्</string>
     <string name="approval_settings_face_id_passcode_touch">सेटिङ → Face ID र पासकोड (Touch ID भएको उपकरणमा Touch ID र पासकोड)</string>
     <string name="approval_settings_path_face_id">सेटिङ → Face ID र पासकोड</string>

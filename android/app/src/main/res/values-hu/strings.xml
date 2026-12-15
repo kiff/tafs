@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
     <string name="approval_ask_approved_on">Jóváhagyva ezen: %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Jóváhagyva a telefonodon.</string>
     <string name="approval_ask_cant_approve_here">Ez a kérés itt nem hagyható jóvá. Elutasíthatod.</string>
     <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_declined_on_unnamed">Elutasítva a telefonodon. Semmi sem ment el.</string>
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem ment el.</string>
+    <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem ment el.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
+    <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól. A telefonon nyisd meg az Eszközöket, és engedd, hogy ez a számítógép újra kérhessen.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
     <string name="approval_biometry_face">arcalapú feloldás</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Hibás PIN-kód. Próbáld újra.</string>
     <string name="approval_sent_to_device">Elküldve ide: %1$s. Ott hagyd jóvá.</string>
+    <string name="approval_sent_to_device_unnamed">Elküldve a telefonodra. Ott hagyd jóvá.</string>
     <string name="approval_set_a_screen_lock">Állíts be képernyőzárat ezen a telefonon a jóváhagyáshoz</string>
     <string name="approval_settings_face_id_passcode_touch">Beállítások → Face ID és jelkód (Touch ID-s eszközön Touch ID és jelkód)</string>
     <string name="approval_settings_path_face_id">Beállítások → Face ID és jelkód</string>

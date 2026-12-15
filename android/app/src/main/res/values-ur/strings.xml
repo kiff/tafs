@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">منظور کرنے کے لیے پاس کوڈ اور %1$s چاہییں۔ %2$s میں پاس کوڈ سیٹ کریں، پھر %3$s شامل کریں۔</string>
     <string name="approval_ask_again">دوبارہ مانگیں</string>
     <string name="approval_ask_approved_on">%1$s پر منظور کیا گیا۔</string>
+    <string name="approval_ask_approved_on_unnamed">آپ کے فون پر منظور کیا گیا۔</string>
     <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_declined_on_unnamed">آپ کے فون پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
+    <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">غلط PIN۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_sent_to_device">%1$s کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
+    <string name="approval_sent_to_device_unnamed">آپ کے فون کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
     <string name="approval_set_a_screen_lock">منظور کرنے کے لیے اس فون پر اسکرین لاک سیٹ کریں</string>
     <string name="approval_settings_face_id_passcode_touch">سیٹنگز ← Face ID اور پاس کوڈ (Touch ID والے آلے پر Touch ID اور پاس کوڈ)</string>
     <string name="approval_settings_path_face_id">سیٹنگز ← Face ID اور پاس کوڈ</string>

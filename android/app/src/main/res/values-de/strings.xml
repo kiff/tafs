@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Zum Genehmigen brauchst du einen Code und %1$s. Lege unter %2$s einen Code fest und füge dann %3$s hinzu.</string>
     <string name="approval_ask_again">Erneut fragen</string>
     <string name="approval_ask_approved_on">Genehmigt auf %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Auf deinem Telefon genehmigt.</string>
     <string name="approval_ask_cant_approve_here">Diese Anfrage lässt sich hier nicht genehmigen. Du kannst sie ablehnen.</string>
     <string name="approval_ask_declined_on">Auf %1$s abgelehnt. Nichts wurde gesendet.</string>
+    <string name="approval_ask_declined_on_unnamed">Auf deinem Telefon abgelehnt. Nichts wurde gesendet.</string>
     <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde gesendet.</string>
+    <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde gesendet.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen.</string>
+    <string name="approval_ask_paused_unnamed">Dieser Computer kann dein Telefon vorerst nicht fragen. Öffne auf dem Telefon Geräte und erlaube diesem Computer, wieder zu fragen.</string>
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>
     <string name="approval_biometry_face">der Entsperrung per Gesicht</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Falsche PIN. Versuch es erneut.</string>
     <string name="approval_sent_to_device">An %1$s gesendet. Genehmige es dort.</string>
+    <string name="approval_sent_to_device_unnamed">An dein Telefon gesendet. Genehmige es dort.</string>
     <string name="approval_set_a_screen_lock">Richte eine Displaysperre auf diesem Telefon ein, um zu genehmigen</string>
     <string name="approval_settings_face_id_passcode_touch">Einstellungen → Face ID &amp; Code (Touch ID &amp; Code auf einem Gerät mit Touch ID)</string>
     <string name="approval_settings_path_face_id">Einstellungen → Face ID &amp; Code</string>

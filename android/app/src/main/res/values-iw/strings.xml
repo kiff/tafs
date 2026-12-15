@@ -84,10 +84,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
     <string name="approval_ask_again">לבקש שוב</string>
     <string name="approval_ask_approved_on">אושר ב-%1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">אושר בטלפון שלך.</string>
     <string name="approval_ask_cant_approve_here">אי אפשר לאשר כאן את הבקשה הזו. אפשר לדחות אותה.</string>
     <string name="approval_ask_declined_on">נדחה ב-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_declined_on_unnamed">נדחה בטלפון שלך. שום דבר לא נשלח.</string>
     <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא נשלח.</string>
+    <string name="approval_ask_no_answer_unnamed">אין תשובה מהטלפון שלך. שום דבר לא נשלח.</string>
     <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
+    <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע. בטלפון, יש לפתוח את התקנים ולאפשר למחשב הזה לבקש שוב.</string>
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
     <string name="approval_biometry_face">פתיחה בזיהוי פנים</string>
@@ -177,6 +181,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN שגוי. יש לנסות שוב.</string>
     <string name="approval_sent_to_device">הבקשה נשלחה אל %1$s. יש לאשר שם.</string>
+    <string name="approval_sent_to_device_unnamed">הבקשה נשלחה לטלפון שלך. יש לאשר שם.</string>
     <string name="approval_set_a_screen_lock">כדי לאשר יש להגדיר נעילת מסך בטלפון הזה</string>
     <string name="approval_settings_face_id_passcode_touch">הגדרות ← Face ID וקוד גישה (Touch ID וקוד גישה בהתקן עם Touch ID)</string>
     <string name="approval_settings_path_face_id">הגדרות ← Face ID וקוד גישה</string>

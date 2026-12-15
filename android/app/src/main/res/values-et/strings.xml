@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Kinnitamiseks on vaja pääsukoodi ja seda: %1$s. Määra pääsukood menüüs %2$s, siis lisa %3$s.</string>
     <string name="approval_ask_again">Küsi uuesti</string>
     <string name="approval_ask_approved_on">Kinnitatud seadmes %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Kinnitatud sinu telefonis.</string>
     <string name="approval_ask_cant_approve_here">Seda taotlust ei saa siin kinnitada. Saad selle tagasi lükata.</string>
     <string name="approval_ask_declined_on">Seadmes %1$s keelduti. Midagi ei saadetud.</string>
+    <string name="approval_ask_declined_on_unnamed">Sinu telefonis keelduti. Midagi ei saadetud.</string>
     <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei saadetud.</string>
+    <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei saadetud.</string>
     <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
+    <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida. Ava telefonis Seadmed ja luba sel arvutil uuesti küsida.</string>
     <string name="approval_ask_wait_left">Kinnita see näo või sõrmejäljega. %1$s jäänud.</string>
     <string name="approval_asked_from_device">Taotlus tuleb seadmest %1$s.</string>
     <string name="approval_biometry_face">näoga avamise</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Vale PIN-kood. Proovi uuesti.</string>
     <string name="approval_sent_to_device">Saadetud seadmesse %1$s. Kinnita seal.</string>
+    <string name="approval_sent_to_device_unnamed">Saadetud sinu telefoni. Kinnita seal.</string>
     <string name="approval_set_a_screen_lock">Kinnitamiseks sea sellele telefonile ekraanilukk</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID-ga seadmes Touch ID &amp; Passcode)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>

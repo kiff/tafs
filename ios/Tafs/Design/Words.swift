@@ -181,14 +181,22 @@ enum Words {
         static var askAgain: String { Words.line("approval.ask_again") }
         /// Approved on {device}.
         static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
+        /// Approved on your phone.
+        static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
         /// Declined on {device}. Nothing was sent.
         static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
+        /// Declined on your phone. Nothing was sent.
+        static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
         /// No answer from {device}. Nothing was sent.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// No answer from your phone. Nothing was sent.
+        static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now. On the phone, open Devices and let this computer ask again.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// This computer can't ask your phone for now. On the phone, open Devices and let this computer ask again.
+        static var askPausedUnnamed: String { Words.line("approval.ask_paused_unnamed") }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// This comes from {device}.
@@ -361,6 +369,8 @@ enum Words {
         }
         /// Sent to {device}. Approve it there.
         static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
+        /// Sent to your phone. Approve it there.
+        static var sentToDeviceUnnamed: String { Words.line("approval.sent_to_device_unnamed") }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }
         /// Settings → Face ID & Passcode (Touch ID & Passcode on a device with Touch ID)

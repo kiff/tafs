@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Одобрението изисква код за достъп и %1$s. Задайте код за достъп в %2$s, после добавете %3$s.</string>
     <string name="approval_ask_again">Поискайте отново</string>
     <string name="approval_ask_approved_on">Одобрено на %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Одобрено на телефона ви.</string>
     <string name="approval_ask_cant_approve_here">Тази заявка не може да бъде одобрена тук. Можете да я откажете.</string>
     <string name="approval_ask_declined_on">Отказано на %1$s. Нищо не беше изпратено.</string>
+    <string name="approval_ask_declined_on_unnamed">Отказано на телефона ви. Нищо не беше изпратено.</string>
     <string name="approval_ask_no_answer">Няма отговор от %1$s. Нищо не беше изпратено.</string>
+    <string name="approval_ask_no_answer_unnamed">Няма отговор от телефона ви. Нищо не беше изпратено.</string>
     <string name="approval_ask_paused">Засега този компютър не може да иска от %1$s. На телефона отворете Устройства и разрешете на този компютър да иска отново.</string>
+    <string name="approval_ask_paused_unnamed">Засега този компютър не може да иска от телефона ви. На телефона отворете Устройства и разрешете на този компютър да иска отново.</string>
     <string name="approval_ask_wait_left">Потвърдете с лицето си или с пръстов отпечатък. Остават %1$s.</string>
     <string name="approval_asked_from_device">Заявката идва от %1$s.</string>
     <string name="approval_biometry_face">отключване с лице</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Грешен ПИН код. Опитайте отново.</string>
     <string name="approval_sent_to_device">Изпратено до %1$s. Одобрете го там.</string>
+    <string name="approval_sent_to_device_unnamed">Изпратено до телефона ви. Одобрете го там.</string>
     <string name="approval_set_a_screen_lock">Задайте заключване на екрана на този телефон, за да одобрявате</string>
     <string name="approval_settings_face_id_passcode_touch">Настройки → Face ID и код (Touch ID и код на устройство с Touch ID)</string>
     <string name="approval_settings_path_face_id">Настройки → Face ID и код</string>

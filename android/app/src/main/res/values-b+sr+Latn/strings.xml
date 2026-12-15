@@ -84,10 +84,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru uređaja i: %1$s. Podesite šifru u: %2$s, pa dodajte: %3$s.</string>
     <string name="approval_ask_again">Zatražite ponovo</string>
     <string name="approval_ask_approved_on">Odobreno na uređaju %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Odobreno na vašem telefonu.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtev ovde nije moguće odobriti. Možete ga odbiti.</string>
     <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_declined_on_unnamed">Odbijeno na vašem telefonu. Ništa nije poslato.</string>
     <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_no_answer_unnamed">Nema odgovora sa vašeg telefona. Ništa nije poslato.</string>
     <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
+    <string name="approval_ask_paused_unnamed">Ovaj računar zasad ne može da traži od vašeg telefona. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
@@ -177,6 +181,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Pogrešan PIN. Pokušajte ponovo.</string>
     <string name="approval_sent_to_device">Poslato na uređaj %1$s. Odobrite tamo.</string>
+    <string name="approval_sent_to_device_unnamed">Poslato na vaš telefon. Odobrite tamo.</string>
     <string name="approval_set_a_screen_lock">Podesite zaključavanje ekrana na ovom telefonu da biste odobravali</string>
     <string name="approval_settings_face_id_passcode_touch">Podešavanja → Face ID i šifra (Touch ID i šifra na uređaju sa Touch ID-om)</string>
     <string name="approval_settings_path_face_id">Podešavanja → Face ID i šifra</string>

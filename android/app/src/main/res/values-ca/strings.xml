@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar necessita un codi d\'accés i %1$s. Configura un codi d\'accés a %2$s i després afegeix %3$s.</string>
     <string name="approval_ask_again">Torna a demanar</string>
     <string name="approval_ask_approved_on">Aprovat a %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Aprovat al teu telèfon.</string>
     <string name="approval_ask_cant_approve_here">Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.</string>
     <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_declined_on_unnamed">Rebutjat al teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
+    <string name="approval_ask_paused_unnamed">Ara per ara, aquest ordinador no pot demanar res al teu telèfon. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecte. Torna-ho a provar.</string>
     <string name="approval_sent_to_device">S\'ha enviat a %1$s. Aprova-ho allà.</string>
+    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Aprova-ho allà.</string>
     <string name="approval_set_a_screen_lock">Configura un bloqueig de pantalla en aquest telèfon per aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustos → Face ID i codi</string>

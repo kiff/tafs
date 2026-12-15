@@ -85,10 +85,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Schválenie potrebuje kód a %1$s. Nastavte kód v %2$s a potom pridajte %3$s.</string>
     <string name="approval_ask_again">Požiadať znova</string>
     <string name="approval_ask_approved_on">Schválené v zariadení %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Schválené vo vašom telefóne.</string>
     <string name="approval_ask_cant_approve_here">Túto žiadosť tu nemožno schváliť. Môžete ju odmietnuť.</string>
     <string name="approval_ask_declined_on">Odmietnuté v zariadení %1$s. Nič sa neodoslalo.</string>
+    <string name="approval_ask_declined_on_unnamed">Odmietnuté vo vašom telefóne. Nič sa neodoslalo.</string>
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neodoslalo.</string>
+    <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neodoslalo.</string>
     <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
+    <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón. V telefóne otvorte Zariadenia a povoľte tomuto počítaču znova žiadať.</string>
     <string name="approval_ask_wait_left">Potvrďte to tvárou alebo odtlačkom prsta. Zostáva %1$s.</string>
     <string name="approval_asked_from_device">Žiada o to zariadenie %1$s.</string>
     <string name="approval_biometry_face">odomknutie tvárou</string>
@@ -180,6 +184,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nesprávny PIN. Skúste to znova.</string>
     <string name="approval_sent_to_device">Odoslané do zariadenia %1$s. Schváľte to tam.</string>
+    <string name="approval_sent_to_device_unnamed">Odoslané do vášho telefónu. Schváľte to tam.</string>
     <string name="approval_set_a_screen_lock">Na schvaľovanie nastavte v tomto telefóne zámku obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavenia → Face ID a kód (Touch ID a kód na zariadení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavenia → Face ID a kód</string>

@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
     <string name="approval_ask_again">Побарај повторно</string>
     <string name="approval_ask_approved_on">Одобрено на %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Одобрено на твојот телефон.</string>
     <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можеш да го одбиеш.</string>
     <string name="approval_ask_declined_on">Одбиено на %1$s. Ништо не е испратено.</string>
+    <string name="approval_ask_declined_on_unnamed">Одбиено на твојот телефон. Ништо не е испратено.</string>
     <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е испратено.</string>
+    <string name="approval_ask_no_answer_unnamed">Нема одговор од твојот телефон. Ништо не е испратено.</string>
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара.</string>
+    <string name="approval_ask_paused_unnamed">Овој компјутер засега не може да бара од твојот телефон. На телефонот отвори Уреди и дозволи му на овој компјутер повторно да бара.</string>
     <string name="approval_ask_wait_left">Потврди со лице или со отпечаток од прст. Уште %1$s.</string>
     <string name="approval_asked_from_device">Барањето доаѓа од %1$s.</string>
     <string name="approval_biometry_face">отклучување со лице</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Погрешен PIN. Обиди се повторно.</string>
     <string name="approval_sent_to_device">Испратено до %1$s. Одобри таму.</string>
+    <string name="approval_sent_to_device_unnamed">Испратено до твојот телефон. Одобри таму.</string>
     <string name="approval_set_a_screen_lock">Постави заклучување на екранот на овој телефон за да одобруваш</string>
     <string name="approval_settings_face_id_passcode_touch">Поставки → Face ID и лозинка (Touch ID и лозинка на уред со Touch ID)</string>
     <string name="approval_settings_path_face_id">Поставки → Face ID и лозинка</string>

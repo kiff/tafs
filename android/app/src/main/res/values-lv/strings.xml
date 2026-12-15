@@ -84,10 +84,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Apstiprināšanai vajag piekļuves kodu un %1$s. Iestati piekļuves kodu: %2$s, tad pievieno %3$s.</string>
     <string name="approval_ask_again">Lūgt vēlreiz</string>
     <string name="approval_ask_approved_on">Apstiprināts ierīcē %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Apstiprināts tavā tālrunī.</string>
     <string name="approval_ask_cant_approve_here">Šo pieprasījumu šeit nevar apstiprināt. Vari to noraidīt.</string>
     <string name="approval_ask_declined_on">Noraidīts ierīcē %1$s. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika nosūtīts.</string>
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika nosūtīts.</string>
+    <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika nosūtīts.</string>
     <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
+    <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim. Tālrunī atver Ierīces un ļauj šim datoram atkal lūgt.</string>
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
     <string name="approval_biometry_face">sejas atbloķēšanu</string>
@@ -177,6 +181,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nepareizs PIN. Mēģini vēlreiz.</string>
     <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Apstiprini tur.</string>
+    <string name="approval_sent_to_device_unnamed">Nosūtīts uz tavu tālruni. Apstiprini tur.</string>
     <string name="approval_set_a_screen_lock">Iestati šim tālrunim ekrāna bloķēšanu, lai apstiprinātu</string>
     <string name="approval_settings_face_id_passcode_touch">Iestatījumi → Face ID un piekļuves kods (Touch ID un piekļuves kods ierīcē ar Touch ID)</string>
     <string name="approval_settings_path_face_id">Iestatījumi → Face ID un piekļuves kods</string>

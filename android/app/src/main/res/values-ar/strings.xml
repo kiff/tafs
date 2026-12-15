@@ -87,10 +87,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">تتطلب الموافقة رمز مرور و%1$s. اضبط رمز مرور من %2$s، ثم أضف %3$s.</string>
     <string name="approval_ask_again">اطلب مرة أخرى</string>
     <string name="approval_ask_approved_on">تمت الموافقة من %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">تمت الموافقة من هاتفك.</string>
     <string name="approval_ask_cant_approve_here">لا يمكن الموافقة على هذا الطلب هنا. يمكنك رفضه.</string>
     <string name="approval_ask_declined_on">رُفض الطلب من %1$s. لم يُرسل شيء.</string>
+    <string name="approval_ask_declined_on_unnamed">رُفض الطلب من هاتفك. لم يُرسل شيء.</string>
     <string name="approval_ask_no_answer">لا رد من %1$s. لم يُرسل شيء.</string>
+    <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم يُرسل شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
+    <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا. على الهاتف، افتح الأجهزة واسمح لهذا الكمبيوتر بأن يطلب مرة أخرى.</string>
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
     <string name="approval_biometry_face">فتح القفل بالوجه</string>
@@ -186,6 +190,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">رمز PIN خاطئ. حاول مرة أخرى.</string>
     <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. تتم الموافقة عليه هناك.</string>
+    <string name="approval_sent_to_device_unnamed">أُرسل الطلب إلى هاتفك. تتم الموافقة عليه هناك.</string>
     <string name="approval_set_a_screen_lock">اضبط قفل الشاشة على هذا الهاتف لتوافق</string>
     <string name="approval_settings_face_id_passcode_touch">الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)</string>
     <string name="approval_settings_path_face_id">الإعدادات ← Face ID ورمز المرور</string>

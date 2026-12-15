@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar requer um código e %1$s. Defina um código em %2$s e depois adicione %3$s.</string>
     <string name="approval_ask_again">Pedir de novo</string>
     <string name="approval_ask_approved_on">Aprovado em %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Aprovado no seu telefone.</string>
     <string name="approval_ask_cant_approve_here">Este pedido não pode ser aprovado aqui. Pode recusá-lo.</string>
     <string name="approval_ask_declined_on">Recusado em %1$s. Nada foi enviado.</string>
+    <string name="approval_ask_declined_on_unnamed">Recusado no seu telefone. Nada foi enviado.</string>
     <string name="approval_ask_no_answer">Sem resposta de %1$s. Nada foi enviado.</string>
+    <string name="approval_ask_no_answer_unnamed">Sem resposta do seu telefone. Nada foi enviado.</string>
     <string name="approval_ask_paused">Este computador não pode pedir nada a %1$s por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo.</string>
+    <string name="approval_ask_paused_unnamed">Este computador não pode pedir nada ao seu telefone por agora. No telefone, abra Dispositivos e deixe este computador pedir de novo.</string>
     <string name="approval_ask_wait_left">Confirme com o rosto ou a impressão digital. Faltam %1$s.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
     <string name="approval_biometry_face">desbloqueio facial</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errado. Tente novamente.</string>
     <string name="approval_sent_to_device">Enviado para %1$s. Aprove lá.</string>
+    <string name="approval_sent_to_device_unnamed">Enviado para o seu telefone. Aprove lá.</string>
     <string name="approval_set_a_screen_lock">Defina um bloqueio de ecrã neste telefone para aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Definições → Face ID e código (Touch ID e código num dispositivo com Touch ID)</string>
     <string name="approval_settings_path_face_id">Definições → Face ID e código</string>

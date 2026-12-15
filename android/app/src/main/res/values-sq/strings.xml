@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Miratimi kërkon një kod pajisjeje dhe: %1$s. Vendosni një kod te: %2$s, pastaj shtoni: %3$s.</string>
     <string name="approval_ask_again">Kërkoni përsëri</string>
     <string name="approval_ask_approved_on">U miratua te pajisja %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">U miratua te telefoni juaj.</string>
     <string name="approval_ask_cant_approve_here">Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.</string>
     <string name="approval_ask_declined_on">U refuzua te pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_declined_on_unnamed">U refuzua te telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
+    <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN i gabuar. Provoni sërish.</string>
     <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Miratojeni atje.</string>
+    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Miratojeni atje.</string>
     <string name="approval_set_a_screen_lock">Vendosni një kyçje ekrani në këtë telefon për të miratuar</string>
     <string name="approval_settings_face_id_passcode_touch">Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)</string>
     <string name="approval_settings_path_face_id">Cilësimet → Face ID dhe kodi</string>

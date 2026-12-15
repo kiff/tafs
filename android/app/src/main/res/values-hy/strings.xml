@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Հաստատումը պահանջում է կոդ և՝ %1$s։ Կարգավորեք կոդը՝ %2$s, ապա ավելացրեք՝ %3$s։</string>
     <string name="approval_ask_again">Կրկին խնդրել</string>
     <string name="approval_ask_approved_on">Հաստատվեց %1$s սարքում։</string>
+    <string name="approval_ask_approved_on_unnamed">Հաստատվեց ձեր հեռախոսում։</string>
     <string name="approval_ask_cant_approve_here">Այս հարցումը այստեղ հնարավոր չէ հաստատել։ Կարող եք մերժել այն։</string>
     <string name="approval_ask_declined_on">Մերժվեց %1$s սարքում։ Ոչինչ չուղարկվեց։</string>
+    <string name="approval_ask_declined_on_unnamed">Մերժվեց ձեր հեռախոսում։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
+    <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չուղարկվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
+    <string name="approval_ask_paused_unnamed">Այս համակարգիչը հիմա չի կարող խնդրել ձեր հեռախոսից։ Հեռախոսում բացեք Սարքեր և թույլ տվեք այս համակարգչին կրկին խնդրել։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
     <string name="approval_biometry_face">դեմքով ապակողպումը</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Սխալ PIN։ Փորձեք նորից։</string>
     <string name="approval_sent_to_device">Ուղարկվեց %1$s սարքին։ Հաստատեք այնտեղ։</string>
+    <string name="approval_sent_to_device_unnamed">Ուղարկվեց ձեր հեռախոսին։ Հաստատեք այնտեղ։</string>
     <string name="approval_set_a_screen_lock">Հաստատելու համար այս հեռախոսում կարգավորեք էկրանի կողպում</string>
     <string name="approval_settings_face_id_passcode_touch">Կարգավորումներ → Face ID և կոդ (Touch ID և կոդ՝ Touch ID ունեցող սարքում)</string>
     <string name="approval_settings_path_face_id">Կարգավորումներ → Face ID և կոդ</string>

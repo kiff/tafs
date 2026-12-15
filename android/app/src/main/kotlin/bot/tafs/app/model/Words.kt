@@ -106,10 +106,14 @@ object Words {
     fun approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String): String = Res.s(R.string.approval_approving_needs_passcode_set_passcode, either, kind, either2)
     val askAgain: String get() = Res.s(R.string.approval_ask_again)
     fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
+    val askApprovedOnUnnamed: String get() = Res.s(R.string.approval_ask_approved_on_unnamed)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
     fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
+    val askDeclinedOnUnnamed: String get() = Res.s(R.string.approval_ask_declined_on_unnamed)
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
+    val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
@@ -201,6 +205,7 @@ object Words {
       val wrongPinNoCount: String get() = Res.s(R.string.approval_security_key_wrong_pin_no_count)
     }
     fun sentToDevice(device: String): String = Res.s(R.string.approval_sent_to_device, device)
+    val sentToDeviceUnnamed: String get() = Res.s(R.string.approval_sent_to_device_unnamed)
     val setAScreenLock: String get() = Res.s(R.string.approval_set_a_screen_lock)
     val settingsFaceIdPasscodeTouch: String get() = Res.s(R.string.approval_settings_face_id_passcode_touch)
     object SettingsPath {
