@@ -2007,6 +2007,10 @@
     <string name="may_do_hands_to_you">Perduoda jums</string>
     <string name="may_do_heading">Ką šis taf gali daryti</string>
     <string name="may_do_kind_access">Suteikia prieigą</string>
+    <string name="may_do_kind_access_asks">Jis klausia jūsų dėl kiekvieno iškvietimo, kuris gali kam nors suteikti prieigą.</string>
+    <string name="may_do_kind_access_closed">Iškvietimai, kurie gali kam nors suteikti prieigą, uždaryti: Card jų neatidaro.</string>
+    <string name="may_do_kind_access_else">Kiti iškvietimai: %1$s.</string>
+    <string name="may_do_kind_access_every">Kiekvienas šio įrankio iškvietimas gali kam nors suteikti prieigą.</string>
     <string name="may_do_kind_asks_always">visada klausia jūsų</string>
     <string name="may_do_kind_asks_each">kaskart klausia jūsų</string>
     <string name="may_do_kind_change">Keičia</string>
@@ -2024,9 +2028,12 @@
     <string name="may_do_kind_known">žinoma</string>
     <string name="may_do_kind_known_why">KIFF patikrino %1$s. Galite padaryti griežčiau.</string>
     <string name="may_do_kind_open_on_card">Atidaryti Card</string>
+    <string name="may_do_kind_opened_guard_limit">atidaryta, tik su KIFF dienos saugos riba</string>
     <string name="may_do_kind_opened_limits">atidaryta, Card ribose</string>
+    <string name="may_do_kind_opened_no_limit">atidaryta, be Card ribos</string>
     <string name="may_do_kind_read">Skaito</string>
     <string name="may_do_kind_read_rule">visada leidžiama</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); kitais atvejais uždaryta</string>
     <string name="may_do_kind_say_reads">Tik skaito</string>
     <string name="may_do_kind_tool_says">Kaip jį apibūdina %1$s</string>
     <string name="may_do_kind_unknown">nežinoma</string>
@@ -2037,6 +2044,9 @@
         <item quantity="other">%1$s įrankių, kurių KIFF nežino</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$s jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF nežino, ką daro šis įrankis, o Card jo neatidaro, todėl taf negali jo naudoti.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF nežino, ką daro šis įrankis.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF žino, ką daro šis įrankis, bet dar nežino, ar iškvietimas gali kam nors suteikti prieigą, todėl negali pasakyti, ar klaus jūsų.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų. %1$s jį žymi kaip tik skaitomą: jei jis tik skaito, galite tai nurodyti, kai tvirtinate telefone ar iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF nežino, ką daro šis įrankis, todėl kaskart klausia jūsų.</string>
     <string name="may_do_kind_you_changed">pakeitėte jūs</string>

@@ -1875,6 +1875,10 @@
     <string name="may_do_hands_to_you">Te lo pasa a ti</string>
     <string name="may_do_heading">Lo que este taf puede hacer</string>
     <string name="may_do_kind_access">Da acceso</string>
+    <string name="may_do_kind_access_asks">Te pregunta por cada llamada que puede dar acceso a alguien.</string>
+    <string name="may_do_kind_access_closed">Las llamadas que pueden dar acceso a alguien están cerradas: la Card no las abre.</string>
+    <string name="may_do_kind_access_else">Otras llamadas: %1$s.</string>
+    <string name="may_do_kind_access_every">Cada llamada de esta herramienta puede dar acceso a alguien.</string>
     <string name="may_do_kind_asks_always">te pregunta siempre</string>
     <string name="may_do_kind_asks_each">te pregunta cada vez</string>
     <string name="may_do_kind_change">Cambia</string>
@@ -1892,9 +1896,12 @@
     <string name="may_do_kind_known">conocido</string>
     <string name="may_do_kind_known_why">Revisado por KIFF para %1$s. Puedes hacerlo más estricto.</string>
     <string name="may_do_kind_open_on_card">Abrir en la Card</string>
+    <string name="may_do_kind_opened_guard_limit">abierto, solo con el límite de seguridad diario de KIFF</string>
     <string name="may_do_kind_opened_limits">abierto, dentro de los límites de la Card</string>
+    <string name="may_do_kind_opened_no_limit">abierto, sin límite en la Card</string>
     <string name="may_do_kind_read">Lee</string>
     <string name="may_do_kind_read_rule">siempre permitido</string>
+    <string name="may_do_kind_rule_when">%1$s (%2$s); cerrado en otro caso</string>
     <string name="may_do_kind_say_reads">Solo lee</string>
     <string name="may_do_kind_tool_says">Cómo la describe %1$s</string>
     <string name="may_do_kind_unknown">desconocido</string>
@@ -1903,6 +1910,9 @@
         <item quantity="other">%1$s herramientas que KIFF no conoce</item>
     </plurals>
     <string name="may_do_kind_unknown_why">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. %1$s la marca como de solo lectura: si solo lee, puedes indicarlo.</string>
+    <string name="may_do_kind_unknown_why_closed_write">KIFF no sabe qué hace esta herramienta y la Card no la abre, así que el taf no puede usarla.</string>
+    <string name="may_do_kind_unknown_why_gate_missing">KIFF no sabe qué hace esta herramienta.</string>
+    <string name="may_do_kind_unknown_why_hands_out">KIFF sabe qué hace esta herramienta, pero aún no si una llamada puede dar acceso a alguien, así que no puede decir si te preguntará.</string>
     <string name="may_do_kind_unknown_why_phone">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez. %1$s la marca como de solo lectura: si solo lee, puedes indicarlo al aprobar en tu teléfono o iPad.</string>
     <string name="may_do_kind_unknown_why_write">KIFF no sabe qué hace esta herramienta, así que te pregunta cada vez.</string>
     <string name="may_do_kind_you_changed">lo cambiaste tú</string>
