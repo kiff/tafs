@@ -398,11 +398,12 @@ jobs:
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
     # With CLOUD_MAC_UI on, on the cloud Mac's UI runner (cloud-mac-ui: one standard user, logged in at the console, so
     # the simulator's accessibility reaches the test; a fresh runner each job, cleaned between jobs; no secrets), for what
-    # its loop takes, as test's runner: a pull request from this repository's own branches, a push to main, or a dispatch on
-    # main that uploads nothing. Else, and with it off, GitHub's macos-26: on 14 Dec a per-job CI user, with no console
-    # session, couldn't start a UI test ("Timed out waiting for AX loaded notification", run 49326312284).
-    # Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC_UI == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload)) && 'cloud-mac-ui' || 'macos-26' }}
+    # its loop takes: a pull request from this repository's own branches, a push to main, or any dispatch on main, a
+    # release's included. This job holds no signing and uploads nothing (the upload is its own job, on its own one-time
+    # runner), so a release's UI tests may run there too. Else, and with it off, GitHub's macos-26: on 14 Dec a per-job CI
+    # user, with no console session, couldn't start a UI test ("Timed out waiting for AX loaded notification", run
+    # 49326312284). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC_UI == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'cloud-mac-ui' || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
