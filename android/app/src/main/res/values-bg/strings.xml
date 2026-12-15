@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">Замества</string>
     <string name="chrome_replace_unpairs">%1$s се разкача, щом този бъде свързан.</string>
     <string name="chrome_shot_failed">Картината не можа да се зареди.</string>
+    <string name="chrome_shot_from_cloud">В облачния браузър</string>
     <string name="chrome_shot_kept">Пази се 30 дни, после се изтрива.</string>
     <string name="chrome_shot_none">За тази стъпка не е запазена картина.</string>
     <string name="chrome_shot_open">Виж страницата преди тази стъпка</string>

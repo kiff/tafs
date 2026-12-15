@@ -852,6 +852,7 @@
     <string name="chrome_replace_title">מחליף</string>
     <string name="chrome_replace_unpairs">התאמת %1$s תבוטל ברגע שזה יותאם.</string>
     <string name="chrome_shot_failed">לא הצלחנו לטעון את התמונה.</string>
+    <string name="chrome_shot_from_cloud">בדפדפן הענן</string>
     <string name="chrome_shot_kept">נשמרת 30 יום ואז נמחקת.</string>
     <string name="chrome_shot_none">לא נשמרה תמונה עבור השלב הזה.</string>
     <string name="chrome_shot_open">הצגת הדף לפני השלב הזה</string>

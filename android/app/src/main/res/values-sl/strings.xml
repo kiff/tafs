@@ -886,6 +886,7 @@
     <string name="chrome_replace_title">Nadomešča</string>
     <string name="chrome_replace_unpairs">%1$s se loči, ko je ta seznanjen.</string>
     <string name="chrome_shot_failed">Slike ni bilo mogoče naložiti.</string>
+    <string name="chrome_shot_from_cloud">V brskalniku v oblaku</string>
     <string name="chrome_shot_kept">Hranjeno 30 dni, nato izbrisano.</string>
     <string name="chrome_shot_none">Za ta korak ni shranjene nobene slike.</string>
     <string name="chrome_shot_open">Poglej stran pred tem korakom</string>

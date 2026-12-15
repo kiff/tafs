@@ -61,6 +61,7 @@
   "chrome.replace_title": "Солих",
   "chrome.replace_unpairs": "Энэ хосолмогц {name}-ийн хослол салгагдана.",
   "chrome.shot_failed": "Зургийг ачаалж чадсангүй.",
+  "chrome.shot_from_cloud": "Үүлэн хөтөчид",
   "chrome.shot_kept": "30 хоног хадгалагдаад дараа нь устгагдана.",
   "chrome.shot_none": "Энэ алхамд зориулж хадгалсан зураг алга.",
   "chrome.shot_open": "Энэ алхмын өмнөх хуудсыг харах",

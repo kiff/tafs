@@ -670,6 +670,131 @@
       }
     },
     {
+      "name": "kiff.dev: a plan the store already moves the account to at the renewal draws KIFF's scheduled line, ahead of cancel_first",
+      "from": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "scheduled",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      },
+      "set": {
+        "/items/1/scheduled": true,
+        "/items/1/scheduled_line": "You'll move to Solo Plus at your next renewal, on 9 January 2027."
+      }
+    },
+    {
+      "name": "kiff.dev: while another store bills the plan, the change it already holds draws KIFF's scheduled line, ahead of billed_elsewhere",
+      "from": "kiff.dev: a plan Google Play bills draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "scheduled",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      },
+      "set": {
+        "/items/1/scheduled": true,
+        "/items/1/scheduled_line": "You'll move to Solo Plus at your next renewal, on 9 January 2027."
+      }
+    },
+    {
+      "name": "kiff.dev: a scheduled mark with no line is drawn as any other card with no Choose",
+      "from": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "cancel_first",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      },
+      "set": {
+        "/items/1/scheduled": true
+      }
+    },
+    {
       "name": "Google Play: a pack is bought on its own, whatever Play holds",
       "from": "Google Play: a pack is bought on its own, whatever Play holds",
       "expect": {

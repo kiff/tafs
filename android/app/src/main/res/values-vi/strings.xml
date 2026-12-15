@@ -784,6 +784,7 @@
     <string name="chrome_replace_title">Thay thế</string>
     <string name="chrome_replace_unpairs">%1$s sẽ được hủy ghép đôi khi Chrome này được ghép đôi.</string>
     <string name="chrome_shot_failed">Không tải được ảnh.</string>
+    <string name="chrome_shot_from_cloud">Trong trình duyệt đám mây</string>
     <string name="chrome_shot_kept">Được lưu 30 ngày rồi xóa.</string>
     <string name="chrome_shot_none">Không có ảnh nào được lưu cho bước này.</string>
     <string name="chrome_shot_open">Xem trang trước bước này</string>

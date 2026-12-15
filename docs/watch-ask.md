@@ -54,6 +54,10 @@ message carries.
   job (renewing a domain is the taf that manages domains, not one that pays bills); one whose job is only near it
   doesn't count, so "more than one" is two tafs that each name it as their own. Coach never does, refuses or sets up the
   request itself (`ask-a-taf@3`). The skill's examples are jobs outside the Eval's Route tafs, so Route measures the rule.
+- **"{taf}: working." is the whole line.** Once the request is handed over, Coach's answer is that line alone: no
+  second sentence, no word on what the taf will do, and no promise to report back, since the taf's result comes back
+  to Coach and its own line answers then (`ask-a-taf@4`; agents Eval 49497330812's Route ran to 172 characters with "I'll
+  tell you when it's done").
 - **Handed over only as the request's own.** A watch conversation's `taf_task` finds its request from the chat kiff/agents
   names (`agent_session`). KIFF keeps a tool's schema from when it was connected, so a Coach connection made before
   `taf_task` asked for its chat never names one: then, while one of the person's requests is choosing its taf (Coach's

@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">Lecseréli</string>
     <string name="chrome_replace_unpairs">%1$s párosítása megszűnik, amint ez párosítva van.</string>
     <string name="chrome_shot_failed">A képet nem sikerült betölteni.</string>
+    <string name="chrome_shot_from_cloud">A felhőböngészőben</string>
     <string name="chrome_shot_kept">30 napig megőrizzük, utána töröljük.</string>
     <string name="chrome_shot_none">Ehhez a lépéshez nincs elmentett kép.</string>
     <string name="chrome_shot_open">A lap megtekintése e lépés előtt</string>

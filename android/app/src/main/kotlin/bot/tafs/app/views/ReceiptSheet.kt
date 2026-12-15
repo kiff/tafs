@@ -80,6 +80,7 @@ class ChromeShots(val list: suspend (String) -> List<bot.tafs.app.kiff.ChromeSho
 val LocalChromeShots = staticCompositionLocalOf<ChromeShots?> { null }
 
 const val RECEIPT_SHOT_OPEN = "receipt-shot-open"
+const val RECEIPT_SHOT_CLOUD = "receipt-shot-cloud"
 
 /** Reports a payment (taf id, receipt's trace id): true when tafs cloud took it; null signed out and in the sample. */
 val LocalReportPayment = staticCompositionLocalOf<(suspend (String, String) -> Boolean)?> { null }
@@ -230,10 +231,11 @@ fun ReceiptSheet(entry: RecordEntry, state: AppState, onClose: () -> Unit) {
         }
       }
       shots.forEach { shot ->
-        Text(
-          Words.Chrome.shotOpen, style = scaled(15, FontWeight.SemiBold, Theme.amber),
-          modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = { openShot = shot.step }).testTag(RECEIPT_SHOT_OPEN),
-        )
+        Column(Modifier.heightIn(min = 44.dp).tapping(onClick = { openShot = shot.step }).testTag(RECEIPT_SHOT_OPEN)) {
+          Text(Words.Chrome.shotOpen, style = scaled(15, FontWeight.SemiBold, Theme.amber))
+          // Which browser took it: the cloud browser's says so; the person's own Chrome's has no line.
+          shotMark(shot.hosted)?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.testTag(RECEIPT_SHOT_CLOUD)) }
+        }
       }
       entry.signature?.let { signature ->
         Panel(stroke = Theme.ok.copy(alpha = 0.4f)) {

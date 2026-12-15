@@ -818,6 +818,7 @@
     <string name="chrome_replace_title">ანაცვლებს</string>
     <string name="chrome_replace_unpairs">ამის დაწყვილებისთანავე %1$s გაუქმდება.</string>
     <string name="chrome_shot_failed">სურათის ჩატვირთვა ვერ მოხერხდა.</string>
+    <string name="chrome_shot_from_cloud">ღრუბლოვან ბრაუზერში</string>
     <string name="chrome_shot_kept">ინახება 30 დღე, შემდეგ წაიშლება.</string>
     <string name="chrome_shot_none">ამ ნაბიჯისთვის სურათი არ არის შენახული.</string>
     <string name="chrome_shot_open">იხილე გვერდი ამ ნაბიჯამდე</string>
