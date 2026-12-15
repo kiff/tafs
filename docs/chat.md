@@ -1193,12 +1193,16 @@ chat: served only while `TAFS_CHAT_HANDLING` is on (off by default), and no othe
 `TAFS_CHAT_HANDLING_TENANTS` set (tenant ids, `;` between them), only those accounts get it, as a test account does
 before everyone; on with no list, every account; off, none, whatever the list says.
 
-- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since}]`.
+- **`handling`** on `GET /v1/tafs/{id}/conversation`: `[{item, kind, state, line, since, door?}]`.
   - `item` is a case's id (`kind: "case"`) or a run's (`kind: "run"`). The apps open the item by its id for the rest.
   - `state` is `waiting_on_you`, `working` or `waiting_on_them`. `line` is tafs cloud's own words for that state, in the
     person's language ("Needs you", "Working on it", "Waiting for them"). It never holds a writer's name, subject or
     words, or a taf's reason.
   - `since` is when the item last moved.
+  - `door`, on a case only, is the door it came in by, in the person's language: "email" in each language's own word,
+    any other door by its app's name, as the case list's source line names it. The apps draw it as "From {door}"
+    (`chat.handling.case_from`). It's left out on a run, and on a case whose door can't be named. It's never the writer,
+    the subject or an address. Activity's case rows are unchanged.
 - **What it lists:** the taf's open cases (waiting on the person, working, or waiting on the other side), and its
   paused scheduled runs. A paused run a case stands for is listed once, as that case. A run paused on the person (a card
   for their answer, or a call KIFF holds for them) waits on them; one that waits on nothing but a vendor's event waits on
