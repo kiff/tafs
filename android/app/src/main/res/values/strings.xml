@@ -1577,7 +1577,7 @@
     <string name="door_phone_type_local">local</string>
     <string name="door_phone_type_toll_free">toll-free</string>
     <string name="door_phone_where">%1$s, %2$s · answered by this taf</string>
-    <string name="door_phone_zero_credits">Not enough credits for this line\'s month: it takes voicemail only until %1$s, then it\'s released, and a released number can\'t be got back. Add credits to keep it.</string>
+    <string name="door_phone_zero_credits">Not enough credits for this line\'s month: it takes voicemail only until %1$s, then it\'s released, and a released number can\'t be recovered. Add credits to keep it.</string>
     <string name="door_press_add_door">Press %1$s to add a door</string>
     <string name="door_press_close">Press %1$s to close %2$s</string>
     <string name="door_press_open">Press %1$s to open %2$s</string>

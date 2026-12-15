@@ -162,7 +162,7 @@
   "door.phone.type.local": "local",
   "door.phone.type.toll_free": "toll-free",
   "door.phone.where": "{country}, {type} · answered by this taf",
-  "door.phone.zero_credits": "Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be got back. Add credits to keep it.",
+  "door.phone.zero_credits": "Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be recovered. Add credits to keep it.",
   "door.press_add_door": "Press {taf} to add a door",
   "door.press_close": "Press {taf} to close {door}",
   "door.press_open": "Press {taf} to open {door}",
