@@ -158,3 +158,49 @@ class ComputerAskAlertTest {
     assertEquals(bot.tafs.app.push.Alert.WatchAsk("a_1"), bot.tafs.app.push.AlertPayload.parse(mapOf("kind" to "background", "change" to "watch_ask", "ask_id" to "a_1")))
   }
 }
+
+/**
+ * Which held calls a computer's Approve once may draw and sign (`heldAskable`): only one still held here, approvable once, read
+ * whole, not expired and answerable, and never a purchase, a sealed fill or Coach's install, which are approved only from their
+ * own card. Each refusal leaves the ask with Decline only, and nothing is sent.
+ */
+class HeldAskableTest {
+  private val now = java.time.Instant.parse("2026-12-15T17:00:00Z")
+  private fun call(change: (bot.tafs.app.model.HeldCall) -> bot.tafs.app.model.HeldCall = { it }) = change(
+    bot.tafs.app.model.HeldCall(
+      id = "h1", tafId = "taf_1", proposed = bot.tafs.app.model.ProposedAction(action = "send_reply", summary = "Send a reply"),
+      reason = "A reply to a customer", heldAt = now.minusSeconds(60), expiresAt = now.plusSeconds(3600), kiffId = "ce_1", accountingVersion = 3,
+    ),
+  )
+  private fun state(c: bot.tafs.app.model.HeldCall, keyLost: Boolean = false, keyed: Boolean = true) =
+    bot.tafs.app.app.AppState(mode = bot.tafs.app.app.Mode.kiff, sessionHasKey = keyed, approvalKeyLost = keyLost, held = listOf(c))
+
+  @Test fun aPlainHeldCallIsDrawn() {
+    assertEquals("h1", state(call()).heldAskable("ce_1", now)?.id)
+    assertNull("another hold", state(call()).heldAskable("ce_2", now))
+  }
+
+  @Test fun eachRefusalDrawsDeclineOnly() {
+    val refused = mapOf(
+      "a purchase" to state(call { it.copy(isPurchase = true) }),
+      "a sealed fill" to state(call { it.copy(needsRelease = true) }),
+      "Coach's install" to state(call { it.copy(install = bot.tafs.app.model.VersionInstall("taf_1", 2)) }),
+      "expired" to state(call { it.copy(expiresAt = now.minusSeconds(1)) }),
+      "not approvable once" to state(call { it.copy(approvableOnce = false) }),
+      "read in part" to state(call { it.copy(unreadable = true) }),
+      "no accounting version (can't be answered here)" to state(call { it.copy(accountingVersion = null) }),
+      "a session with no key" to state(call(), keyed = false),
+      "the approval key lost" to state(call(), keyLost = true),
+    )
+    for ((why, s) in refused) assertNull(why, s.heldAskable("ce_1", now))
+  }
+
+  @Test fun theComputersNameIsCleanedAndCapped() {
+    fun ask(name: String) = bot.tafs.app.kiff.Ask(id = "a", computer = "dev_mac", computerName = name)
+    assertEquals("Studio Mac", bot.tafs.app.views.askComputer(ask("\u202EStudio\u0007Mac\u202C")))
+    assertEquals("Studio Mac", bot.tafs.app.views.askComputer(ask("  Studio Mac\u200F ")))
+    assertEquals(64, bot.tafs.app.views.askComputer(ask("M".repeat(200))).length)
+    // No name from the Devices list: the device's id stands in.
+    assertEquals("dev_mac", bot.tafs.app.views.askComputer(ask("")))
+  }
+}
