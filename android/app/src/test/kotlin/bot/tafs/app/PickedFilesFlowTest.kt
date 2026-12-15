@@ -94,7 +94,7 @@ class PickedFilesFlowTest {
   /**
    * A session KIFF holds no approval key for (here a phone with none) opens no approval window (`holdWindow`), so its confirm
    * goes once, after one fingerprint for its presence that names the files, and carries exactly them; the approval key never
-   * signs it (qa-review on tafs#3481).
+   * signs it.
    */
   @Test fun withNoApprovalKeyTheConfirmIsTheDeviceKeysWithTheFilesAndNoWindow() = runTest {
     val keyless = object : bot.tafs.app.signing.ApprovalSigning by signer { override val approvalPublicKeyDER: ByteArray = ByteArray(0) }
