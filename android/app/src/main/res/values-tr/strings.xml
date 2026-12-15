@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Bir şeyi değiştirme</string>
     <string name="may_do_category_data_leaving">Dışarı çıkan veriler</string>
     <string name="may_do_category_money">Para</string>
-    <string name="may_do_category_read">Okuma veya gezinme</string>
-    <string name="may_do_category_search">Arama veya filtreleme</string>
+    <string name="may_do_category_read">Okuma veya gezinme, sonuç sayfaları dahil</string>
+    <string name="may_do_category_search">Sitenin arama kutusunda arama veya filtreleme</string>
     <string name="may_do_category_send">Gönderme veya yayınlama</string>
     <string name="may_do_category_sign_in">Oturum açma veya kimlik</string>
     <string name="may_do_goes_ahead">Sormadan devam eder</string>

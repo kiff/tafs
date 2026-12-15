@@ -72,6 +72,10 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     // with no full stop in between, so the line was cut mid-clause at "…ask…". It ends with the why, whole.
     const pay = whyOf("Refused by KIFF (refused: purchase_needs_way). Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay, among card_on_page, shop_page; nothing was bought")!;
     expect(pay).toBe("Refused by KIFF. Nothing was sent to the tool. KIFF said: this Card doesn't let this agent pay with a card made just for this order on the shop's page.");
+    // Only a colon with a space after it ends a clause: a time's colon ("17:30") never does, so a long reason with one and
+    // no stop is cut at a word, never at "…closed at 17.".
+    const time = whyOf("The shop answered that the order can't be placed now because its last pickup slot closed at 17:30 and the next opens tomorrow morning, so nothing was bought or held")!;
+    expect(time).toBe("The shop answered that the order can't be placed now because its last pickup slot closed at 17:30 and the next opens tomorrow morning, so nothing was bought…");
   });
 
   it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {

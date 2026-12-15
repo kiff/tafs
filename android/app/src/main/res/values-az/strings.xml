@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Nəyisə dəyişmək</string>
     <string name="may_do_category_data_leaving">Məlumatın çölə çıxması</string>
     <string name="may_do_category_money">Pul</string>
-    <string name="may_do_category_read">Oxuma və ya keçid</string>
-    <string name="may_do_category_search">Axtarış və ya filtr</string>
+    <string name="may_do_category_read">Oxuma və ya keçid, nəticə səhifələri daxil</string>
+    <string name="may_do_category_search">Saytın axtarış qutusunda axtarış və ya filtr</string>
     <string name="may_do_category_send">Göndərmə və ya dərc</string>
     <string name="may_do_category_sign_in">Giriş və ya şəxsiyyət</string>
     <string name="may_do_goes_ahead">Soruşmadan davam edir</string>

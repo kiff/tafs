@@ -464325,259 +464325,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "القراءة أو التنقل"
+            "value": "القراءة أو التنقل، بما فيها صفحات النتائج"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oxuma və ya keçid"
+            "value": "Oxuma və ya keçid, nəticə səhifələri daxil"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Четене или навигация"
+            "value": "Четене или навигация, включително страници с резултати"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "পড়া বা নেভিগেট করা"
+            "value": "পড়া বা নেভিগেট করা, ফলাফলের পাতাসহ"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llegir o navegar"
+            "value": "Llegir o navegar, pàgines de resultats incloses"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čtení nebo procházení"
+            "value": "Čtení nebo procházení, včetně stránek s výsledky"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lesen oder navigieren"
+            "value": "Lesen oder navigieren, auch Ergebnisseiten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read or navigate"
+            "value": "Read or navigate, results pages included"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer o navegar"
+            "value": "Leer o navegar, páginas de resultados incluidas"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lugemine või liikumine"
+            "value": "Lugemine või liikumine, ka tulemuste lehed"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire ou naviguer"
+            "value": "Lire ou naviguer, pages de résultats comprises"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "קריאה או ניווט"
+            "value": "קריאה או ניווט, כולל דפי תוצאות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पढ़ना या नेविगेट करना"
+            "value": "पढ़ना या नेविगेट करना, नतीजों के पेज भी"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čitanje ili kretanje"
+            "value": "Čitanje ili kretanje, uključujući stranice s rezultatima"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olvasás vagy navigálás"
+            "value": "Olvasás vagy navigálás, a találati oldalakat is beleértve"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Կարդալ կամ նավարկել"
+            "value": "Կարդալ կամ նավարկել, ներառյալ արդյունքների էջերը"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Membaca atau menjelajah"
+            "value": "Membaca atau menjelajah, termasuk halaman hasil"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leggere o navigare"
+            "value": "Leggere o navigare, pagine dei risultati incluse"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閲覧・移動"
+            "value": "閲覧・移動（結果ページを含む）"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კითხვა ან ნავიგაცია"
+            "value": "კითხვა ან ნავიგაცია, შედეგების გვერდების ჩათვლით"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "អាន ឬរុករក"
+            "value": "អាន ឬរុករក រួមទាំងទំព័រលទ្ធផល"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "읽기 또는 이동"
+            "value": "읽기 또는 이동(결과 페이지 포함)"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ອ່ານ ຫຼື ໄປຫາໜ້າ"
+            "value": "ອ່ານ ຫຼື ໄປຫາໜ້າ ລວມທັງໜ້າຜົນການຄົ້ນຫາ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skaitymas ar naršymas"
+            "value": "Skaitymas ar naršymas, įskaitant rezultatų puslapius"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lasīšana vai pārvietošanās"
+            "value": "Lasīšana vai pārvietošanās, ieskaitot rezultātu lapas"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Читање или движење"
+            "value": "Читање или движење, вклучително страници со резултати"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Унших эсвэл шилжих"
+            "value": "Унших эсвэл шилжих, үр дүнгийн хуудсыг оролцуулан"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "पढ्ने वा नेभिगेट गर्ने"
+            "value": "पढ्ने वा नेभिगेट गर्ने, नतिजाका पृष्ठहरू सहित"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lezen of navigeren"
+            "value": "Lezen of navigeren, ook resultatenpagina's"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czytanie lub nawigacja"
+            "value": "Czytanie lub nawigacja, w tym strony wyników"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ler ou navegar"
+            "value": "Ler ou navegar, incluindo páginas de resultados"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ler ou navegar"
+            "value": "Ler ou navegar, incluindo páginas de resultados"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Citire sau navigare"
+            "value": "Citire sau navigare, inclusiv pagini de rezultate"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čítanie alebo prechádzanie"
+            "value": "Čítanie alebo prechádzanie vrátane stránok s výsledkami"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Branje ali premikanje"
+            "value": "Branje ali premikanje, vključno s stranmi z rezultati"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lexim ose lundrim"
+            "value": "Lexim ose lundrim, përfshirë faqet e rezultateve"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čitanje ili kretanje"
+            "value": "Čitanje ili kretanje, uključujući stranice sa rezultatima"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อ่านหรือไปยังหน้าต่างๆ"
+            "value": "อ่านหรือไปยังหน้าต่างๆ รวมถึงหน้าผลลัพธ์"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Okamak ýa-da geçmek"
+            "value": "Okamak ýa-da geçmek, netije sahypalary hem"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Okuma veya gezinme"
+            "value": "Okuma veya gezinme, sonuç sayfaları dahil"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "پڑھنا یا نیویگیٹ کرنا"
+            "value": "پڑھنا یا نیویگیٹ کرنا، نتائج کے صفحات سمیت"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đọc hoặc điều hướng"
+            "value": "Đọc hoặc điều hướng, kể cả trang kết quả"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "閱讀或瀏覽"
+            "value": "閱讀或瀏覽（含結果頁面）"
           }
         }
       }
@@ -464588,259 +464588,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البحث أو التصفية"
+            "value": "البحث في مربع الموقع، أو التصفية"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Axtarış və ya filtr"
+            "value": "Saytın axtarış qutusunda axtarış və ya filtr"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Търсене или филтриране"
+            "value": "Търсене в полето на сайта или филтриране"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "খোঁজা বা ফিল্টার করা"
+            "value": "সাইটের বক্সে খোঁজা, বা ফিল্টার করা"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cercar o filtrar"
+            "value": "Cercar al quadre del lloc, o filtrar"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hledání nebo filtrování"
+            "value": "Hledání v poli webu nebo filtrování"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suchen oder filtern"
+            "value": "Im Suchfeld der Website suchen oder filtern"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Search or filter"
+            "value": "Search in a site's box, or filter"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar o filtrar"
+            "value": "Buscar en el cuadro del sitio, o filtrar"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otsing või filtreerimine"
+            "value": "Otsing saidi otsingukastis või filtreerimine"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher ou filtrer"
+            "value": "Rechercher dans le champ du site, ou filtrer"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חיפוש או סינון"
+            "value": "חיפוש בתיבה של האתר, או סינון"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "खोजना या फ़िल्टर करना"
+            "value": "साइट के बॉक्स में खोजना, या फ़िल्टर करना"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pretraživanje ili filtriranje"
+            "value": "Pretraživanje u okviru web-mjesta ili filtriranje"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keresés vagy szűrés"
+            "value": "Keresés a webhely keresőmezőjében vagy szűrés"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Որոնել կամ զտել"
+            "value": "Որոնել կայքի դաշտում կամ զտել"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mencari atau memfilter"
+            "value": "Mencari di kotak situs, atau memfilter"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cercare o filtrare"
+            "value": "Cercare nella casella del sito, o filtrare"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "検索・絞り込み"
+            "value": "サイトの検索欄での検索・絞り込み"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ძიება ან ფილტრაცია"
+            "value": "ძიება საიტის ველში ან ფილტრაცია"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ស្វែងរក ឬតម្រង"
+            "value": "ស្វែងរកក្នុងប្រអប់របស់គេហទំព័រ ឬតម្រង"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "검색 또는 필터"
+            "value": "사이트 검색창에서 검색 또는 필터"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຄົ້ນຫາ ຫຼື ກັ່ນຕອງ"
+            "value": "ຄົ້ນຫາໃນຊ່ອງຂອງເວັບໄຊ ຫຼື ກັ່ນຕອງ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paieška ar filtravimas"
+            "value": "Paieška svetainės laukelyje ar filtravimas"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meklēšana vai filtrēšana"
+            "value": "Meklēšana vietnes meklēšanas lodziņā vai filtrēšana"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пребарување или филтрирање"
+            "value": "Пребарување во полето на сајтот или филтрирање"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хайх эсвэл шүүх"
+            "value": "Сайтын хайлтын талбарт хайх эсвэл шүүх"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "खोज्ने वा फिल्टर गर्ने"
+            "value": "साइटको बाकसमा खोज्ने, वा फिल्टर गर्ने"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zoeken of filteren"
+            "value": "Zoeken in het zoekvak van de site, of filteren"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wyszukiwanie lub filtrowanie"
+            "value": "Wyszukiwanie w polu witryny lub filtrowanie"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pesquisar ou filtrar"
+            "value": "Pesquisar na caixa do site, ou filtrar"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar ou filtrar"
+            "value": "Buscar na caixa do site, ou filtrar"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Căutare sau filtrare"
+            "value": "Căutare în caseta site-ului sau filtrare"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hľadanie alebo filtrovanie"
+            "value": "Hľadanie v poli webu alebo filtrovanie"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iskanje ali filtriranje"
+            "value": "Iskanje v polju spletnega mesta ali filtriranje"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kërkim ose filtrim"
+            "value": "Kërkim në kutinë e sajtit ose filtrim"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pretraga ili filtriranje"
+            "value": "Pretraga u polju sajta ili filtriranje"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ค้นหาหรือกรอง"
+            "value": "ค้นหาในช่องของเว็บไซต์ หรือกรอง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gözlemek ýa-da süzmek"
+            "value": "Saýtyň gözleg meýdançasynda gözlemek ýa-da süzmek"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arama veya filtreleme"
+            "value": "Sitenin arama kutusunda arama veya filtreleme"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "تلاش کرنا یا فلٹر کرنا"
+            "value": "سائٹ کے باکس میں تلاش کرنا، یا فلٹر کرنا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tìm kiếm hoặc lọc"
+            "value": "Tìm kiếm trong ô của trang web, hoặc lọc"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "搜尋或篩選"
+            "value": "在網站的搜尋框中搜尋或篩選"
           }
         }
       }

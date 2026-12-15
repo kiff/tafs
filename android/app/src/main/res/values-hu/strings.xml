@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Valami módosítása</string>
     <string name="may_do_category_data_leaving">Kimenő adatok</string>
     <string name="may_do_category_money">Pénz</string>
-    <string name="may_do_category_read">Olvasás vagy navigálás</string>
-    <string name="may_do_category_search">Keresés vagy szűrés</string>
+    <string name="may_do_category_read">Olvasás vagy navigálás, a találati oldalakat is beleértve</string>
+    <string name="may_do_category_search">Keresés a webhely keresőmezőjében vagy szűrés</string>
     <string name="may_do_category_send">Küldés vagy közzététel</string>
     <string name="may_do_category_sign_in">Bejelentkezés vagy személyazonosság</string>
     <string name="may_do_goes_ahead">Kérdés nélkül halad</string>

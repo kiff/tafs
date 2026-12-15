@@ -1880,8 +1880,8 @@
     <string name="may_do_category_change">Bir zady üýtgetmek</string>
     <string name="may_do_category_data_leaving">Maglumatlaryň daşary çykmagy</string>
     <string name="may_do_category_money">Pul</string>
-    <string name="may_do_category_read">Okamak ýa-da geçmek</string>
-    <string name="may_do_category_search">Gözlemek ýa-da süzmek</string>
+    <string name="may_do_category_read">Okamak ýa-da geçmek, netije sahypalary hem</string>
+    <string name="may_do_category_search">Saýtyň gözleg meýdançasynda gözlemek ýa-da süzmek</string>
     <string name="may_do_category_send">Ibermek ýa-da çap etmek</string>
     <string name="may_do_category_sign_in">Giriş ýa-da şahsyýet</string>
     <string name="may_do_goes_ahead">Soramazdan dowam edýär</string>
