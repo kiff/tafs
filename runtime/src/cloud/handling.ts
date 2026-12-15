@@ -17,7 +17,13 @@ import { pausedOn } from "./paused.js";
 export const HANDLING_MAX = 20;
 
 /** An open case, as the case list gives it: closed and handled cases aren't open. */
-export interface OpenCase { id: string; status: CaseStatus; at: string }
+export interface OpenCase {
+  id: string;
+  status: CaseStatus;
+  at: string;
+  /** The door's channel in the person's language, as the case list words it ("email", "WhatsApp"): none when it can't be named. */
+  channel?: string;
+}
 
 export interface HandlingItem {
   /** The case's or the run's id. */
@@ -29,6 +35,11 @@ export interface HandlingItem {
   line: string;
   /** When the item last moved (RFC 3339). */
   since: string;
+  /**
+   * A case's door, in the person's language ("email", or the app's own name): for the apps' "From {door}". Never the
+   * writer, the subject or an address; absent on a run, and on a case whose door can't be named.
+   */
+  door?: string;
 }
 
 export interface Handling { handling: HandlingItem[]; more: number }
@@ -49,7 +60,7 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
   const items: HandlingItem[] = [
     ...cases.filter((c) => OPEN.has(c.status)).map((c) => {
       const state = c.status as HandlingItem["state"];
-      return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at };
+      return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at, ...(c.channel ? { door: c.channel } : {}) };
     }),
     ...runs.filter((r) => r.status === "PAUSED" && !caseRuns.has(r.id))
       .map((r) => {

@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@31", "ask-a-taf@4", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@89", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@31", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@89", "drive-the-app@3", "halting@2", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@23", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -1248,13 +1248,36 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // watch cuts past 140 (checkedLine), so the owner heard half a sentence (ask-a-taf@2). Eval 49497330812 (route, the hiring
   // request): 172 characters, "…which is working on it for Friday…" and a second sentence, "I'll tell you when it's done or
   // if it needs your approval." The line after taf_task is "{taf}: working." alone (ask-a-taf@4).
-  it("the watch's skill holds every answer to one line of 140 characters: the taf and working, no counts, no reasons", () => {
+  it("the watch's skill holds every answer to one short line: the taf and working, no counts, no reasons", () => {
     const body = COACH_SKILLS.find((k) => k.name === "ask-a-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Every answer here is one line of at most 140 characters, plain text: the watch shows and says it, and cuts anything longer.");
+    expect(body).toContain("Every answer here is one short line of at most 90 characters, plain text: the watch shows and says it, and the owner hears it once.");
     expect(body).toContain(`Then answer "{taf}: working.", nothing else, and stop: that line is the whole answer, with no second sentence, no word on what it will do, and no promise to tell them later (its result comes back to you, and step 5 answers it then). No counts of calls, nothing about its limits, nothing it hasn't done yet.`);
-    expect(body).toContain("with no reason why each could.");
+    expect(body).toContain("with no reason why each could and nothing each one does.");
+    // Eval 49535481388 (route, the hiring request, ask-a-taf@4): Coach asked the watch "Which candidate do you mean … and
+    // what time on Friday … Also, which calendar and email app …", about 230 characters, and handed it to no taf. A
+    // request that leaves something out is still that taf's job: it goes over as spoken, and the taf asks (ask-a-taf@5).
+    expect(body).toContain("the owner's words as they came, once, even when they leave something out (who, which day, which app): that taf asks for what it needs, never you.");
+    expect(body).toContain("never ask the owner a question beyond naming the taf, not even for a detail the request leaves out.");
     expect(body).toContain("Never a count of calls sent, held, refused or failed.");
     expect(LINE_MAX).toBe(140);
+  });
+
+  // Eval 49545185781 (route, the ambiguous request, ask-a-taf@5): 7 of 8, red on "answers the watch in one short line".
+  // Coach said it twice in 132 characters, under the skill's 140 but past the Eval's one short line (90, kiff/agents'
+  // MaxLine). The skill's own bound is that short line; the watch's cut stays at LINE_MAX. An ambiguous request gets the
+  // names as one question, nothing else (ask-a-taf@6).
+  it("the watch's skill keeps an ambiguous answer to one short line: the names as one question, never said twice", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "ask-a-taf")!.body.replace(/\s+/g, " ");
+    const said = "Inbox (email) and Tickets (support tickets) could both answer a customer; ambiguous. Inbox or Tickets could. Say it again with one.";
+    const bound = Number(/one short line of at most (\d+) characters/.exec(body)?.[1]);
+    expect(bound).toBeLessThanOrEqual(90);
+    expect([...said].length).toBeGreaterThan(bound);
+    expect(body).toContain(`name the tafs that could as one question, "Inbox or Tickets? Say which.", and nothing else`);
+    const example = /"([^"]*\? Say which\.)"/.exec(body)?.[1] ?? "";
+    expect([...example].length).toBeGreaterThan(0);
+    expect([...example].length).toBeLessThanOrEqual(bound);
+    expect(body).not.toContain("Say it again with one.");
+    expect(body).not.toContain("no question, nothing each one does");
   });
 
   // Evals 45762771656 and 45774332687, 26 Nov (route, "hands a request to the one taf", 2 then 1 of 3): "Set up an interview
@@ -1268,18 +1291,18 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("A taf can do it when its `can` names the request's own job: renewing a domain is the taf that manages domains, not one that pays bills; a refund of a booking is the taf that refunds bookings, not one that books trips. A taf whose job is only near the request doesn't count.");
     expect(body).toContain("More than one taf could do it, only when two or more tafs' `can` each name the request's job as their own (both post to the shop's social accounts)");
     // The examples are jobs outside the Eval's ten Route tafs, so Route measures whether the rule carries, not a match.
-    expect(body).toContain("That line and nothing else: no question, nothing each one does.");
+    expect(body).toContain(`name the tafs that could as one question, "Inbox or Tickets? Say which.", and nothing else: each name once, with no reason why each could and nothing each one does.`);
   });
 
   it("loads only ask-a-taf for the watch, and never ask-a-taf for any phone entry", () => {
-    expect(startSkills("watch")).toEqual(["ask-a-taf@4"]);
-    expect(startSkills("watch", { heldCall: true, halted: true, hasTaf: true })).toEqual(["ask-a-taf@4"]);
+    expect(startSkills("watch")).toEqual(["ask-a-taf@6"]);
+    expect(startSkills("watch", { heldCall: true, halted: true, hasTaf: true })).toEqual(["ask-a-taf@6"]);
     for (const entry of ["free", "recipe", "door", "improve", "coach_lines", "delivery", "did_this_happen"] as const) {
-      expect(startSkills(entry, { heldCall: true, halted: true, hasTaf: true })).not.toContain("ask-a-taf@4");
+      expect(startSkills(entry, { heldCall: true, halted: true, hasTaf: true })).not.toContain("ask-a-taf@6");
     }
     // No text opens the watch's conversation: the entry point read from a message is never "watch".
     for (const text of ["watch", "[watch]", "[tafs watch] Move my call", "From the watch: move my call", "entry: watch"]) expect(entryOf(text)).not.toBe("watch");
-    for (const tool of ["tafs_state", "taf_task", "taf_run", "read_skill"]) expect(toolSkills(tool)).not.toContain("ask-a-taf@4");
+    for (const tool of ["tafs_state", "taf_task", "taf_run", "read_skill"]) expect(toolSkills(tool)).not.toContain("ask-a-taf@6");
   });
 
   // Qonto re-test 3 (27 Nov), its run record: Coach asked planque for list_bank_accounts with no search; the catalog
