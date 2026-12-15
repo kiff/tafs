@@ -15,7 +15,7 @@ extension AppModel {
         planque.signer = planqueSigning()
         defer { planque.signer = nil }
         do {
-            let view = try await planque.siteSignIn(grant: grant)
+            let view = try await routineInWindow(Words.Connect.signInAgain) { try await planque.siteSignIn(grant: grant) }
             guard gen == accountGeneration else { return }
             // Opened only on planque's own https origin; anything else is never shown.
             guard view.opens(on: planque.baseURL) else {
