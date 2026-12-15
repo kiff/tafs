@@ -756,7 +756,8 @@ reads `{cases: []}`.
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
   taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
   letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
-  bidi controls, a soft hyphen) ignored; only a marked line changes, so every other line goes exactly as written. The
+  bidi controls, a soft hyphen, the deprecated shaping controls U+206A to U+206F and the tag characters U+E0000 to
+  U+E007F) ignored; only a marked line changes, so every other line goes exactly as written. The
   same holds for `TAFS_FOR_OWNER`. A kind tafs doesn't know proposes nothing. Only the run of the case's latest message
   proposes. `archive` counts only with nothing else written: it sends nothing, and the case offers Archive or Keep;
   Archive is still the owner's tap. With an answer written, `archive` proposes nothing and the answer goes as any other.

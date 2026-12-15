@@ -6,6 +6,7 @@ import { changeDoors, type DoorsContext, doorsOf, update } from "./doors.js";
 import { anyHeld, waitsToStart } from "./hold.js";
 import { API_DOOR, type APIDraft, type APIRequestState, type Door, doorKeys } from "./model.js";
 import { errorKind } from "../logsafe.js";
+import { UNSEEN } from "../plain.js";
 
 /** Why a request ended or waits: a fixed code, never words (it goes to the log line). */
 export type APIRequestReason = "closed" | "revoked" | "halted" | "waits_for_credits" | "not_started" | "run_failed" | "bad_outcome" | "held_for_owner";
@@ -388,7 +389,7 @@ export async function startNext(ctx: DoorsContext, tenant: string, taf: string, 
  */
 export function requestInput(draft: APIDraft, r: Pick<APIRequest, "input">): string {
   const fence = `----- request data ${randomBytes(9).toString("hex")} -----`;
-  const clean = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202A-\u202E\u2066-\u2069\u200E\u200F]/g, "");
+  const clean = (s: string) => s.replace(UNSEEN, "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202A-\u202E\u2066-\u2069\u200E\u200F]/g, "");
   const lines = draft.fields.map((f) => `${f.name}: ${JSON.stringify(typeof r.input[f.name] === "string" ? clean(r.input[f.name] as string) : r.input[f.name])}`);
   return [
     `[door api · from ${clean(draft.name).replace(/[\]\n]/g, " ")} · a request from another application the owner connected: nobody reads your words; do the job below within your Cards, then answer it with request_outcome]`,

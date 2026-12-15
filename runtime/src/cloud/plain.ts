@@ -18,17 +18,21 @@ export function line(s: string): string {
 }
 
 /**
- * The characters a reader can't see (a soft hyphen, zero-width characters, bidi controls). A mark is matched as it reads,
- * without them, so one placed inside the word still counts.
+ * The characters a reader can't see: a soft hyphen, zero-width characters, bidi controls, the deprecated shaping controls
+ * U+206A to U+206F, and the tag characters U+E0000 to U+E007F, which draw nothing and can carry words no person sees (as
+ * brand.ts HIDDEN reads an address). A mark is matched as it reads, without them, so one placed inside the word still counts.
  */
-export const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+export const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
 
 /**
- * What a stranger's file name or subject loses on any door before a knock, case or prompt takes it: INVISIBLE's characters, the
- * deprecated shaping controls U+206A to U+206F, and the tag characters U+E0000 to U+E007F, which draw nothing and can carry words
- * no person sees (as brand.ts HIDDEN reads an address).
+ * INVISIBLE's characters that neither break words nor turn text around: the soft hyphen, U+061C, U+180E, U+2060 to U+2064,
+ * the deprecated shaping controls, U+FEFF and the tag block. A line cleaned its own way for its own use (a space for a
+ * zero-width space or a direction mark, say) takes these out too, with nothing in their place.
  */
-export const HIDDEN_IN_NAMES = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
+export const UNSEEN = /[\u00ad\u061c\u180e\u2060-\u2064\u206a-\u206f\ufeff\u{e0000}-\u{e007f}]/gu;
+
+/** What a stranger's file name or subject loses on any door before a knock, case or prompt takes it: INVISIBLE's characters. */
+export const HIDDEN_IN_NAMES = INVISIBLE;
 
 /** What may stand between a mark's words: up to three characters that aren't letters, digits or a line end (`_`, `\_`, a dash, a dot). */
 const MARK_GAP = "[^a-z0-9\\n]{0,3}";

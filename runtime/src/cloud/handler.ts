@@ -86,9 +86,10 @@ import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { withoutMarks } from "./plain.js";
-import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { UNSEEN, withoutMarks } from "./plain.js";
+import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
+import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
@@ -448,6 +449,12 @@ export interface Deps {
    * nothing else in the chat changes. `true` is on for every account.
    */
   chatHandling?: boolean | ChatHandlingAccess;
+  /**
+   * State lines in the taf's chat (chatlines.ts: TAFS_CHAT_STATE_LINES, and TAFS_CHAT_STATE_LINES_TENANTS for some
+   * accounts only). Off, missing, or an account not in the list: the conversation read serves no `chat_lines` field,
+   * nothing is kept, and nothing else in the chat changes. `true` is on for every account.
+   */
+  chatLines?: boolean | ChatLinesAccess;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
   events?: EventLog;
   /** Where a person's report of an answer is kept and sent (reports.ts). Missing: reports aren't taken here. */
@@ -1693,8 +1700,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    const handling = await chatHandling(event, me, taf, doors, deps);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}) };
+    const work = openWork(event, me, taf, deps);
+    const handling = await chatHandling(event, me, taf, doors, deps, work);
+    const lines = await chatLines(event, me, taf, doors, deps, work);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -3973,22 +3982,58 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
  * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
  * that fails gives an empty list, never a failed chat.
  */
-async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps): Promise<Handling | undefined> {
+/**
+ * The taf's cases and runs, read once for the blocks beside its chat (the running list and the state lines), each block
+ * taking what it needs and neither reading the other's output. Read only when a block asks; a store that fails to read
+ * comes back undefined, so a block can tell "none" from "not read".
+ */
+interface OpenWork {
+  cases?: Array<{ id: string; status: CaseStatus; at: string }>;
+  caseRuns?: Set<string>;
+  runs?: Run[];
+}
+
+function openWork(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): () => Promise<OpenWork> {
+  let read: Promise<OpenWork> | undefined;
+  return () => read ??= (async () => {
+    const [cases, caseRuns, runs] = await Promise.all([
+      deps.doors ? listCases({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
+        { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).then((l) => l.cases, () => undefined) : Promise.resolve([]),
+      deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys()), () => undefined) : Promise.resolve(new Set<string>()),
+      // The paused runs on their own: a taf whose runs can't be read still lists its cases.
+      jobRuns(me, taf, deps).catch(() => undefined),
+    ]);
+    return { ...(cases ? { cases } : {}), ...(caseRuns ? { caseRuns } : {}), ...(runs ? { runs } : {}) };
+  })();
+}
+
+async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps, work: () => Promise<OpenWork>): Promise<Handling | undefined> {
   if (!handlingFor(deps.chatHandling, me.tenantID)) return undefined;
   const none: Handling = { handling: [], more: 0 };
   if (!manages || taf.job === SETUP_JOB) return none;
   try {
     const w = wordsIn(langOf(event));
-    const [cases, caseRuns, runs] = await Promise.all([
-      deps.doors ? listCases({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
-        { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).then((l) => l.cases) : Promise.resolve([]),
-      deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys())) : Promise.resolve(new Set<string>()),
-      // The paused runs on their own: a taf whose runs can't be read still lists its cases.
-      jobRuns(me, taf, deps).catch(() => [] as Run[]),
-    ]);
-    return handlingOf(cases, runs, caseRuns, w);
+    const { cases, caseRuns, runs } = await work();
+    // A runs read that fails leaves the runs out; anything else that fails gives an empty list.
+    if (!cases || !caseRuns) return none;
+    return handlingOf(cases, runs ?? [], caseRuns, w);
   } catch {
     return none;
+  }
+}
+
+/**
+ * The state lines (chatlines.ts): this read's lines, kept, then served in the reader's language. Someone who doesn't
+ * manage the taf reads none, and nothing is kept for them. A store that fails gives none, never a failed chat.
+ */
+async function chatLines(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps, work: () => Promise<OpenWork>): Promise<ChatLine[] | undefined> {
+  if (!linesFor(deps.chatLines, me.tenantID)) return undefined;
+  if (!manages || taf.job === SETUP_JOB || !deps.coach) return [];
+  try {
+    const lines = await keepLines(deps.coach, me.tenantID, taf.id, seenFrom(await work()), deps.now?.() ?? new Date());
+    return servedLines(lines, wordsIn(langOf(event)));
+  } catch {
+    return [];
   }
 }
 
@@ -5176,8 +5221,8 @@ async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants
 }
 
 /** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
-function shownLabel(label: string | undefined): string {
-  const flat = (label ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu, " ").replace(/\s+/g, " ").trim();
+export function shownLabel(label: string | undefined): string {
+  const flat = (label ?? "").replace(UNSEEN, "").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu, " ").replace(/\s+/g, " ").trim();
   return [...flat].length > 60 ? `${[...flat].slice(0, 59).join("").trimEnd()}…` : flat;
 }
 

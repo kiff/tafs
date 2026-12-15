@@ -1,6 +1,7 @@
 import type { CaseStatus } from "./doors/cases.js";
 import type { Run } from "./agents.js";
 import type { Words } from "./words/index.js";
+import { pausedOn } from "./paused.js";
 
 /**
  * "What I'm handling": the taf's open work, served beside its chat (`handling` on GET /v1/tafs/{id}/conversation), so the
@@ -39,7 +40,7 @@ const OPEN: ReadonlySet<CaseStatus> = new Set(["waiting_on_you", "working", "wai
  * stands for it (`caseRuns`, the runs a case started): then the case says it. Items that wait on the person come first, then
  * the rest, each newest first; at most HANDLING_MAX, the rest counted.
  */
-export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "status" | "updated">[], caseRuns: ReadonlySet<string>, w: Words): Handling {
+export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "status" | "updated" | "requirements">[], caseRuns: ReadonlySet<string>, w: Words): Handling {
   const lineOf: Record<HandlingItem["state"], string> = {
     waiting_on_you: w.case_state_waiting_on_you,
     working: w.case_state_working,
@@ -51,7 +52,11 @@ export function handlingOf(cases: readonly OpenCase[], runs: readonly Pick<Run, 
       return { item: c.id, kind: "case" as const, state, line: lineOf[state], since: c.at };
     }),
     ...runs.filter((r) => r.status === "PAUSED" && !caseRuns.has(r.id))
-      .map((r) => ({ item: r.id, kind: "run" as const, state: "waiting_on_you" as const, line: lineOf.waiting_on_you, since: r.updated })),
+      .map((r) => {
+        // Paused on the person needs them; paused on nothing but the vendor's event waits on them (paused.ts).
+        const state = pausedOn(r) === "you" ? "waiting_on_you" as const : "waiting_on_them" as const;
+        return { item: r.id, kind: "run" as const, state, line: lineOf[state], since: r.updated };
+      }),
   ];
   const first = (i: HandlingItem) => (i.state === "waiting_on_you" ? 0 : 1);
   items.sort((a, b) => first(a) - first(b) || b.since.localeCompare(a.since));
