@@ -143,6 +143,26 @@
   "door.paired": "Paired",
   "door.paired_senders_today_more_dropped": "{limit} of {limit_2} from you and paired senders today. More are dropped until tomorrow.",
   "door.paired_senders_today_text_only": "{today} of {limit} from you and paired senders today. Text only: attachments aren't opened, and the reply says so.",
+  "door.phone.credits_month": {
+    "one": "{count} credit a month",
+    "other": "{count} credits a month"
+  },
+  "door.phone.customer_duty": "You're responsible for telling the people who call this number how you use their calls. KIFF's DPA covers what KIFF and AWS do with them.",
+  "door.phone.kind": "Phone",
+  "door.phone.minutes_included": {
+    "one": "{count} minute included",
+    "other": "{count} minutes included"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} left",
+    "other": "{count} left"
+  },
+  "door.phone.release": "Release",
+  "door.phone.renews": "renews {date}",
+  "door.phone.type.local": "local",
+  "door.phone.type.toll_free": "toll-free",
+  "door.phone.where": "{country}, {type} · answered by this taf",
+  "door.phone.zero_credits": "Not enough credits for this line's month: it takes voicemail only until {date}, then it's released, and a released number can't be recovered. Add credits to keep it.",
   "door.press_add_door": "Press {taf} to add a door",
   "door.press_close": "Press {taf} to close {door}",
   "door.press_open": "Press {taf} to open {door}",

@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar necessita un codi d\'accés i %1$s. Configura un codi d\'accés a %2$s i després afegeix %3$s.</string>
     <string name="approval_ask_again">Torna a demanar</string>
     <string name="approval_ask_approved_on">Aprovat a %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Aprovat al teu telèfon.</string>
     <string name="approval_ask_cant_approve_here">Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.</string>
     <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_declined_on_unnamed">Rebutjat al teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha enviat res.</string>
+    <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha enviat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
+    <string name="approval_ask_paused_unnamed">Ara per ara, aquest ordinador no pot demanar res al teu telèfon. Al telèfon, obre Dispositius i deixa que aquest ordinador torni a demanar.</string>
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
     <string name="approval_biometry_face">el desbloqueig facial</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecte. Torna-ho a provar.</string>
     <string name="approval_sent_to_device">S\'ha enviat a %1$s. Aprova-ho allà.</string>
+    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Aprova-ho allà.</string>
     <string name="approval_set_a_screen_lock">Configura un bloqueig de pantalla en aquest telèfon per aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustos → Face ID i codi</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Aparellat</string>
     <string name="door_paired_senders_today_more_dropped">%1$s de %2$s teus i de remitents aparellats avui. Els següents es descarten fins demà.</string>
     <string name="door_paired_senders_today_text_only">%1$s de %2$s teus i de remitents aparellats avui. Només text: els fitxers adjunts no s\'obren, i la resposta ho diu.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s crèdit al mes</item>
+        <item quantity="other">%1$s crèdits al mes</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Ets responsable de dir a qui truca a aquest número com fas servir les seves trucades. El DPA de KIFF cobreix el que KIFF i AWS en fan.</string>
+    <string name="door_phone_kind">Telèfon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut inclòs</item>
+        <item quantity="other">%1$s minuts inclosos</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">en queda %1$s</item>
+        <item quantity="other">en queden %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Allibera</string>
+    <string name="door_phone_renews">es renova el %1$s</string>
+    <string name="door_phone_type_local">local</string>
+    <string name="door_phone_type_toll_free">gratuïta</string>
+    <string name="door_phone_where">%1$s, %2$s · l\'atén aquest taf</string>
+    <string name="door_phone_zero_credits">No hi ha prou crèdits per al mes d\'aquesta línia: només pren missatges de veu fins al %1$s, després s\'allibera, i un número alliberat no es pot recuperar. Afegeix crèdits per conservar-la.</string>
     <string name="door_press_add_door">Prem %1$s per afegir una porta</string>
     <string name="door_press_close">Prem %1$s per tancar %2$s</string>
     <string name="door_press_open">Prem %1$s per obrir %2$s</string>

@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
     <string name="approval_ask_again">फिर से माँगें</string>
     <string name="approval_ask_approved_on">%1$s पर मंज़ूर किया गया।</string>
+    <string name="approval_ask_approved_on_unnamed">आपके फ़ोन पर मंज़ूर किया गया।</string>
     <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
     <string name="approval_ask_declined_on">%1$s पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
+    <string name="approval_ask_declined_on_unnamed">आपके फ़ोन पर अस्वीकार किया गया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
+    <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ नहीं भेजा गया।</string>
     <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
+    <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता। फ़ोन पर डिवाइस खोलें और इस कंप्यूटर को फिर से माँगने दें।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
     <string name="approval_biometry_face">चेहरे से अनलॉक</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">गलत PIN। फिर कोशिश करें।</string>
     <string name="approval_sent_to_device">%1$s पर भेजा गया। वहाँ मंज़ूर करें।</string>
+    <string name="approval_sent_to_device_unnamed">आपके फ़ोन पर भेजा गया। वहाँ मंज़ूर करें।</string>
     <string name="approval_set_a_screen_lock">मंज़ूर करने के लिए इस फ़ोन पर स्क्रीन लॉक सेट करें</string>
     <string name="approval_settings_face_id_passcode_touch">सेटिंग → Face ID और पासकोड (Touch ID वाले डिवाइस पर Touch ID और पासकोड)</string>
     <string name="approval_settings_path_face_id">सेटिंग → Face ID और पासकोड</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">जोड़ा गया</string>
     <string name="door_paired_senders_today_more_dropped">आज आपसे और जोड़े गए भेजने वालों से %2$s में से %1$s। और कल तक छोड़ दिए जाते हैं।</string>
     <string name="door_paired_senders_today_text_only">आज आपसे और जोड़े गए भेजने वालों से %2$s में से %1$s। केवल टेक्स्ट: संलग्नक नहीं खोले जाते, और उत्तर यह बताता है।</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">हर महीने %1$s क्रेडिट</item>
+        <item quantity="other">हर महीने %1$s क्रेडिट</item>
+    </plurals>
+    <string name="door_phone_customer_duty">इस नंबर पर कॉल करने वालों को यह बताना आपकी ज़िम्मेदारी है कि आप उनकी कॉल का इस्तेमाल कैसे करते हैं। KIFF का DPA वह कवर करता है जो KIFF और AWS उनके साथ करते हैं।</string>
+    <string name="door_phone_kind">फ़ोन</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s मिनट शामिल</item>
+        <item quantity="other">%1$s मिनट शामिल</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s बाकी</item>
+        <item quantity="other">%1$s बाकी</item>
+    </plurals>
+    <string name="door_phone_release">छोड़ें</string>
+    <string name="door_phone_renews">%1$s को नवीनीकरण</string>
+    <string name="door_phone_type_local">स्थानीय</string>
+    <string name="door_phone_type_toll_free">टोल-फ़्री</string>
+    <string name="door_phone_where">%1$s, %2$s · इसका जवाब यह taf देता है</string>
+    <string name="door_phone_zero_credits">इस लाइन के महीने के लिए काफ़ी क्रेडिट नहीं हैं: %1$s तक यह सिर्फ़ वॉइसमेल लेती है, फिर छोड़ दी जाती है, और छोड़ा गया नंबर वापस नहीं मिल सकता। इसे रखने के लिए क्रेडिट जोड़ें।</string>
     <string name="door_press_add_door">द्वार जोड़ने के लिए %1$s दबाएँ</string>
     <string name="door_press_close">%2$s बंद करने के लिए %1$s दबाएँ</string>
     <string name="door_press_open">%2$s खोलने के लिए %1$s दबाएँ</string>

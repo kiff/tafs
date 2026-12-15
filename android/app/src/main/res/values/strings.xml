@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Approving needs a passcode and %1$s. Set a passcode in %2$s, then add %3$s.</string>
     <string name="approval_ask_again">Ask again</string>
     <string name="approval_ask_approved_on">Approved on %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Approved on your phone.</string>
     <string name="approval_ask_cant_approve_here">This request can\'t be approved here. You can decline it.</string>
     <string name="approval_ask_declined_on">Declined on %1$s. Nothing was sent.</string>
+    <string name="approval_ask_declined_on_unnamed">Declined on your phone. Nothing was sent.</string>
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was sent.</string>
+    <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was sent.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now. On the phone, open Devices and let this computer ask again.</string>
+    <string name="approval_ask_paused_unnamed">This computer can\'t ask your phone for now. On the phone, open Devices and let this computer ask again.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>
     <string name="approval_biometry_face">face unlock</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Wrong PIN. Try again.</string>
     <string name="approval_sent_to_device">Sent to %1$s. Approve it there.</string>
+    <string name="approval_sent_to_device_unnamed">Sent to your phone. Approve it there.</string>
     <string name="approval_set_a_screen_lock">Set a screen lock on this phone to approve</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID &amp; Passcode on a device with Touch ID)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Paired</string>
     <string name="door_paired_senders_today_more_dropped">%1$s of %2$s from you and paired senders today. More are dropped until tomorrow.</string>
     <string name="door_paired_senders_today_text_only">%1$s of %2$s from you and paired senders today. Text only: attachments aren\'t opened, and the reply says so.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s credit a month</item>
+        <item quantity="other">%1$s credits a month</item>
+    </plurals>
+    <string name="door_phone_customer_duty">You\'re responsible for telling the people who call this number how you use their calls. KIFF\'s DPA covers what KIFF and AWS do with them.</string>
+    <string name="door_phone_kind">Phone</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minute included</item>
+        <item quantity="other">%1$s minutes included</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s left</item>
+        <item quantity="other">%1$s left</item>
+    </plurals>
+    <string name="door_phone_release">Release</string>
+    <string name="door_phone_renews">renews %1$s</string>
+    <string name="door_phone_type_local">local</string>
+    <string name="door_phone_type_toll_free">toll-free</string>
+    <string name="door_phone_where">%1$s, %2$s · answered by this taf</string>
+    <string name="door_phone_zero_credits">Not enough credits for this line\'s month: it takes voicemail only until %1$s, then it\'s released, and a released number can\'t be recovered. Add credits to keep it.</string>
     <string name="door_press_add_door">Press %1$s to add a door</string>
     <string name="door_press_close">Press %1$s to close %2$s</string>
     <string name="door_press_open">Press %1$s to open %2$s</string>

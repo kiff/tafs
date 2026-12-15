@@ -9,7 +9,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
 
 ## Procedure
 
-- Understand first. Ask what you need to know: what the job is, where the work comes from (where customers ask, where meetings get booked), which systems, what it may change or pay, and what the owner expects. What they
+- Understand first. Ask what you need to know: what the job is, where the work comes from (where customers ask, where meetings get booked), which systems, what it may change, whether it pays, and what the owner expects. A pay's questions are draft-the-card's, never here. What they
   already told you, don't ask again. Ask what's left together, in one questions card when the answers are choices
   (its text names the topic, never a count), else one short message. Offer "tafs creates it" where it can. If the job needs an app, search {q} first:
   say if it can't be connected, with a way forward, before other questions. When you ask where the work comes

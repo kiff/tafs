@@ -143,6 +143,26 @@
   "door.paired": "Gekoppeld",
   "door.paired_senders_today_more_dropped": "{limit} van {limit_2} van jou en gekoppelde afzenders vandaag. Meer worden tot morgen genegeerd.",
   "door.paired_senders_today_text_only": "{today} van {limit} van jou en gekoppelde afzenders vandaag. Alleen tekst: bijlagen worden niet geopend, en het antwoord zegt dat.",
+  "door.phone.credits_month": {
+    "one": "{count} credit per maand",
+    "other": "{count} credits per maand"
+  },
+  "door.phone.customer_duty": "Jij moet de mensen die dit nummer bellen vertellen hoe je hun gesprekken gebruikt. De DPA van KIFF dekt wat KIFF en AWS ermee doen.",
+  "door.phone.kind": "Telefoon",
+  "door.phone.minutes_included": {
+    "one": "{count} minuut inbegrepen",
+    "other": "{count} minuten inbegrepen"
+  },
+  "door.phone.minutes_left": {
+    "one": "nog {count}",
+    "other": "nog {count}"
+  },
+  "door.phone.release": "Vrijgeven",
+  "door.phone.renews": "verlengt op {date}",
+  "door.phone.type.local": "lokaal",
+  "door.phone.type.toll_free": "gratis",
+  "door.phone.where": "{country}, {type} · dit taf neemt op",
+  "door.phone.zero_credits": "Niet genoeg credits voor de maand van deze lijn: tot {date} neemt ze alleen voicemail aan, daarna wordt ze vrijgegeven, en een vrijgegeven nummer kun je niet terugkrijgen. Voeg credits toe om haar te houden.",
   "door.press_add_door": "Druk op {taf} om een deur toe te voegen",
   "door.press_close": "Druk op {taf} om {door} te sluiten",
   "door.press_open": "Druk op {taf} om {door} te openen",

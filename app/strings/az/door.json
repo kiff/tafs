@@ -143,6 +143,26 @@
   "door.paired": "Cütləşib",
   "door.paired_senders_today_more_dropped": "Bu gün sizdən və cütləşmiş göndərənlərdən {limit_2} içindən {limit}. Çoxu sabaha qədər atılır.",
   "door.paired_senders_today_text_only": "Bu gün sizdən və cütləşmiş göndərənlərdən {limit} içindən {today}. Yalnız mətn: əlavələr açılmır və cavab bunu bildirir.",
+  "door.phone.credits_month": {
+    "one": "ayda {count} kredit",
+    "other": "ayda {count} kredit"
+  },
+  "door.phone.customer_duty": "Bu nömrəyə zəng edənlərə zənglərindən necə istifadə etdiyinizi demək sizin məsuliyyətinizdədir. KIFF-in DPA-sı KIFF və AWS-in onlarla nə etdiyini əhatə edir.",
+  "door.phone.kind": "Telefon",
+  "door.phone.minutes_included": {
+    "one": "{count} dəqiqə daxildir",
+    "other": "{count} dəqiqə daxildir"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} qalıb",
+    "other": "{count} qalıb"
+  },
+  "door.phone.release": "Burax",
+  "door.phone.renews": "{date} tarixində yenilənir",
+  "door.phone.type.local": "yerli",
+  "door.phone.type.toll_free": "pulsuz",
+  "door.phone.where": "{country}, {type} · bu taf cavab verir",
+  "door.phone.zero_credits": "Bu xəttin ayı üçün kredit çatmır: {date} tarixinədək yalnız səsli poçt qəbul edir, sonra buraxılır və buraxılmış nömrəni geri almaq olmur. Saxlamaq üçün kredit əlavə edin.",
   "door.press_add_door": "Qapı əlavə etmək üçün {taf} üzərinə basın",
   "door.press_close": "{door} qapısını bağlamaq üçün {taf} üzərinə basın",
   "door.press_open": "{door} qapısını açmaq üçün {taf} üzərinə basın",

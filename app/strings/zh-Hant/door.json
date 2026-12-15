@@ -133,6 +133,23 @@
   "door.paired": "已配對",
   "door.paired_senders_today_more_dropped": "今天來自您和已配對寄件者的有 {limit} / {limit_2}。超出的部分會捨棄，直到明天。",
   "door.paired_senders_today_text_only": "今天來自您和已配對寄件者的有 {today} / {limit}。僅限文字：不會開啟附件，回覆中會說明。",
+  "door.phone.credits_month": {
+    "other": "每月 {count} 點額度"
+  },
+  "door.phone.customer_duty": "您有責任告知撥打此號碼的人，您如何使用他們的通話。KIFF 的 DPA 涵蓋 KIFF 與 AWS 對這些通話的處理。",
+  "door.phone.kind": "電話",
+  "door.phone.minutes_included": {
+    "other": "含 {count} 分鐘"
+  },
+  "door.phone.minutes_left": {
+    "other": "剩 {count}"
+  },
+  "door.phone.release": "釋出",
+  "door.phone.renews": "{date} 續期",
+  "door.phone.type.local": "市話",
+  "door.phone.type.toll_free": "免付費",
+  "door.phone.where": "{country}，{type} · 由這個 taf 接聽",
+  "door.phone.zero_credits": "額度不足以支付這條線路的月費：在 {date} 前只接收語音留言，之後釋出，釋出的號碼無法取回。請新增額度以保留它。",
   "door.press_add_door": "按下 {taf} 以新增門",
   "door.press_close": "按下 {taf} 以關閉{door}",
   "door.press_open": "按下 {taf} 以開啟{door}",

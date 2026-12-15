@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">ການອະນຸມັດຕ້ອງການລະຫັດຜ່ານ ແລະ %1$s. ຕັ້ງລະຫັດຜ່ານໃນ %2$s ແລ້ວເພີ່ມ %3$s.</string>
     <string name="approval_ask_again">ຂໍອີກຄັ້ງ</string>
     <string name="approval_ask_approved_on">ອະນຸມັດໃນ %1$s ແລ້ວ.</string>
+    <string name="approval_ask_approved_on_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ.</string>
     <string name="approval_ask_cant_approve_here">ຄຳຂໍນີ້ບໍ່ສາມາດອະນຸມັດຢູ່ບ່ອນນີ້ໄດ້. ທ່ານສາມາດປະຕິເສດໄດ້.</string>
     <string name="approval_ask_declined_on">ປະຕິເສດໃນ %1$s ແລ້ວ. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
+    <string name="approval_ask_declined_on_unnamed">ປະຕິເສດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="approval_ask_no_answer">ບໍ່ມີຄຳຕອບຈາກ %1$s. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
+    <string name="approval_ask_no_answer_unnamed">ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="approval_ask_paused">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$s ບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ.</string>
+    <string name="approval_ask_paused_unnamed">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກໂທລະສັບຂອງທ່ານບໍ່ໄດ້. ໃນໂທລະສັບ, ເປີດ ອຸປະກອນ ແລ້ວອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ.</string>
     <string name="approval_ask_wait_left">ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$s.</string>
     <string name="approval_asked_from_device">ຄຳຂໍນີ້ມາຈາກ %1$s.</string>
     <string name="approval_biometry_face">ການປົດລັອກດ້ວຍໃບໜ້າ</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ຜິດ. ລອງໃໝ່.</string>
     <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
+    <string name="approval_sent_to_device_unnamed">ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
     <string name="approval_set_a_screen_lock">ຕັ້ງການລັອກໜ້າຈໍໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ</string>
     <string name="approval_settings_face_id_passcode_touch">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ (Touch ID ແລະ ລະຫັດຜ່ານໃນອຸປະກອນທີ່ມີ Touch ID)</string>
     <string name="approval_settings_path_face_id">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">ຈັບຄູ່ແລ້ວ</string>
     <string name="door_paired_senders_today_more_dropped">%1$s ຈາກ %2$s ຈາກທ່ານ ແລະ ຜູ້ສົ່ງທີ່ຈັບຄູ່ໃນມື້ນີ້. ອັນທີ່ເກີນຖືກຖິ້ມຈົນຮອດມື້ອື່ນ.</string>
     <string name="door_paired_senders_today_text_only">%1$s ຈາກ %2$s ຈາກທ່ານ ແລະ ຜູ້ສົ່ງທີ່ຈັບຄູ່ໃນມື້ນີ້. ຂໍ້ຄວາມເທົ່ານັ້ນ: ໄຟລ໌ແນບບໍ່ຖືກເປີດ, ແລະ ຄຳຕອບບອກແນວນັ້ນ.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s ເຄຣດິດຕໍ່ເດືອນ</item>
+    </plurals>
+    <string name="door_phone_customer_duty">ທ່ານມີໜ້າທີ່ບອກຜູ້ທີ່ໂທມາເບີນີ້ວ່າທ່ານໃຊ້ການໂທຂອງເຂົາເຈົ້າແນວໃດ. DPA ຂອງ KIFF ກວມເອົາສິ່ງທີ່ KIFF ແລະ AWS ເຮັດກັບການໂທເຫຼົ່ານັ້ນ.</string>
+    <string name="door_phone_kind">ໂທລະສັບ</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">ລວມ %1$s ນາທີ</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">ເຫຼືອ %1$s</item>
+    </plurals>
+    <string name="door_phone_release">ປ່ອຍຄືນ</string>
+    <string name="door_phone_renews">ຕໍ່ອາຍຸວັນທີ %1$s</string>
+    <string name="door_phone_type_local">ພາຍໃນ</string>
+    <string name="door_phone_type_toll_free">ໂທຟຣີ</string>
+    <string name="door_phone_where">%1$s, %2$s · taf ນີ້ຮັບສາຍ</string>
+    <string name="door_phone_zero_credits">ເຄຣດິດບໍ່ພໍສຳລັບເດືອນຂອງສາຍນີ້: ຮອດວັນທີ %1$s ສາຍຈະຮັບແຕ່ຂໍ້ຄວາມສຽງ, ແລ້ວຖືກປ່ອຍຄືນ, ແລະ ໝາຍເລກທີ່ປ່ອຍຄືນແລ້ວເອົາຄືນບໍ່ໄດ້. ເພີ່ມເຄຣດິດເພື່ອຮັກສາສາຍນີ້ໄວ້.</string>
     <string name="door_press_add_door">ກົດ %1$s ເພື່ອເພີ່ມປະຕູ</string>
     <string name="door_press_close">ກົດ %1$s ເພື່ອປິດ %2$s</string>
     <string name="door_press_open">ກົດ %1$s ເພື່ອເປີດ %2$s</string>
