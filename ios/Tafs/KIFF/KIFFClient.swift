@@ -1674,6 +1674,24 @@ final class KIFFClient {
             /// floor, and counted.
             var kindUnknownFlag: LooseBool?
             var kindUnknown: Bool { kindUnknownFlag?.value == true }
+            /// What KIFF does with the grant's calls on its Card (`gate`: none, closed, asks, limits, open or unknown), served by
+            /// KIFF (kiff/cloud handlers/card_gate.go) and never worked out here; with, for an access gate (`gate_why: access`),
+            /// what the tool's other calls get (`gate_else`), the values an opening holds for in KIFF's words (`gate_when`), and
+            /// whether the only count `limits` rests on is KIFF's daily safety limit (`gate_limit: guard`). Each read leniently.
+            var gateText: Loose?
+            var gateWhyText: Loose?
+            var gateElseText: Loose?
+            var gateWhenText: Loose?
+            var gateLimitText: Loose?
+            /// Where a `limits` gate's read comes from (`gate_from: person_read`): the Card signs this tool a read the person
+            /// said, and KIFF counts it. KIFF's mark, drawn "you said it only reads"; never worked out here.
+            var gateFromText: Loose?
+            var gate: String? { gateText?.value }
+            var gateWhy: String? { gateWhyText?.value }
+            var gateElse: String? { gateElseText?.value }
+            var gateWhen: String? { gateWhenText?.value }
+            var gateLimit: String? { gateLimitText?.value }
+            var gateFrom: String? { gateFromText?.value }
             /// A boolean, or nothing when it's of another shape.
             struct LooseBool: Decodable, Equatable {
                 let value: Bool?
@@ -1695,6 +1713,7 @@ final class KIFFClient {
             enum CodingKeys: String, CodingKey {
                 case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
                 case kindText = "kind", toolClassText = "tool_class", kindFloorText = "kind_floor", kindKnownFlag = "kind_known", kindUnknownFlag = "kind_unknown"
+                case gateText = "gate", gateWhyText = "gate_why", gateElseText = "gate_else", gateWhenText = "gate_when", gateLimitText = "gate_limit", gateFromText = "gate_from"
             }
         }
         struct Aggregate: Decodable, Equatable {
