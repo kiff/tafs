@@ -6683,8 +6683,9 @@ describe("the taf's state lines", () => {
 });
 
 describe("the taf's running list", () => {
-  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana") {
-    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } },
+  async function read(w: World, on: boolean | { on: boolean; tenants?: string[] }, token = "ana", lang?: string) {
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } },
+      headers: { Authorization: `Bearer ${token}`, ...(lang ? { "accept-language": lang } : {}) } },
       { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
     return JSON.parse(r.body) as Record<string, any>;
   }
@@ -6714,8 +6715,23 @@ describe("the taf's running list", () => {
     const w = await heldCase();
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     const { handling } = await read(w, true);
-    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String) }]);
+    expect(handling).toEqual([{ item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email" }]);
     expect(JSON.stringify(handling)).not.toMatch(/Ben|ben@|4471|Order|refund/i);
+  });
+
+  // The apps draw a case's row as "From {door}" (chat.handling.case_from): the door is named in the person's language,
+  // as the case list's source line names it, so a right-to-left line never carries the English word.
+  it("names a case's door in the person's language, as the case list does, and never the writer's address", async () => {
+    const w = await heldCase();
+    for (const lang of ["ar", "de"]) {
+      const { handling } = await read(w, true, "ana", lang);
+      const cases = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana", headers: { "accept-language": lang } })).body.cases as Array<Record<string, unknown>>;
+      expect(handling[0].door).toBe(wordsIn(lang).door_name("email", "email"));
+      expect(cases[0]!.source_line).toContain(handling[0].door);
+      // Activity's rows stay as they were: the channel is the running list's alone.
+      expect(cases[0]).not.toHaveProperty("channel");
+      expect(handling[0].door).not.toMatch(/@|ben/i);
+    }
   });
 
   it("serves it only to an account in TAFS_CHAT_HANDLING_TENANTS when there's a list, and to none while the switch is off", async () => {
