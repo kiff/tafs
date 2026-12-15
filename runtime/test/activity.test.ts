@@ -192,7 +192,8 @@ describe("Activity pages from the source", () => {
     const s = source(Array.from({ length: 30 }, (_, i) => call(i))); const first = await activityPage(input(), s.net);
     await expect(activityPage(input(`cursor=${first.next_cursor}`, "another-person"), s.net)).rejects.toMatchObject({ status: 400 });
     await expect(activityPage(input(`filter=done&cursor=${first.next_cursor}`), s.net)).rejects.toMatchObject({ status: 400 });
-    await expect(activityPage(input("limit=1000000"), s.net)).rejects.toMatchObject({ status: 400 });
+    // A limit past the page is served as 20, never refused: every list pages at 20.
+    expect((await activityPage(input("limit=1000000"), s.net)).entries.length).toBeLessThanOrEqual(20);
   });
   it("does not call an allowed-but-unknown action done, and never shows another agent's row", async () => {
     expect(activityMatches(call(0, "unknown"), "done")).toBe(false);

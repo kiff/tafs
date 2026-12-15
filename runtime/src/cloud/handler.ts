@@ -1,3 +1,4 @@
+import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
@@ -87,7 +88,7 @@ import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
-import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
+import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
@@ -1449,6 +1450,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (action === "work") return runsPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
+  if (action === "activity" && parts.length === 6 && parts[4] === "sections") return sectionRoute(event, method, parts[5] ?? "", me, taf, deps);
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
@@ -16932,6 +16934,29 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
  * (which sends nothing: it discards a held reply or ignores a knock, as those routes allow during a drive), Archive and
  * Undo stay open.
  */
+/**
+ * One of Activity's sections (record-sections.ts), a page at a time: `GET /v1/tafs/{id}/activity/sections/{cases |
+ * unknown}?cursor=`, for those who manage the taf (anyone else reads an empty section, as the case list answers them).
+ * Runs stay on Activity's own route, with its filters and cursor.
+ */
+async function sectionRoute(event: HTTPEvent, method: string, kind: string, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (method !== "GET" || !(SECTION_KINDS as readonly string[]).includes(kind)) throw new HTTPError(404, "not found");
+  const k = kind as SectionKind;
+  const lang = langOf(event);
+  const title = sectionTitle(k, wordsIn(lang));
+  if (!deps.doors || !await managesTaf(event, me, taf, deps)) return { kind: k, title, entries: [] };
+  const ctx = { ...doorContext(deps), lang, zone: me.timeZone ?? "UTC" };
+  const owner: Owner = { tenant: me.tenantID, say: (text) => startMessage(event, me, taf, text, deps) };
+  const rows = k === "cases" ? await caseRecords(ctx, owner, taf) : await knockRecords(ctx, owner, taf);
+  const cursor = new URLSearchParams(event.rawQueryString ?? "").get("cursor") ?? undefined;
+  try {
+    return sectionPage(k, title, rows, cursor);
+  } catch (err) {
+    if (err instanceof SectionCursorError) throw new HTTPError(400, err.message);
+    throw err;
+  }
+}
+
 async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.doors) throw new HTTPError(404, "not found");
   const ctx = { ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" };

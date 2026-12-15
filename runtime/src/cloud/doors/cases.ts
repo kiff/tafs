@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { tellChange } from "../push.js";
-import { type Words, wordsIn } from "../words/index.js";
+import { type Lang, type Words, wordsIn } from "../words/index.js";
+import { type SectionEntry, whenOf } from "../record-sections.js";
 import type { Taf } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { replySubject } from "./email.js";
@@ -565,6 +566,42 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date, lang: string, zone: 
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
       ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: replyPrompt(w, c.name, c.from) } : {}) })),
   };
+}
+
+/**
+ * The taf's cases as Activity's record rows (record-sections.ts): each says its state and where it came in, opens the
+ * case, and for one waiting on the person names where its answer is. Its title is the case's subject as the case list
+ * serves it, or where it came in when it has none.
+ */
+export async function caseRecords(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<SectionEntry[]> {
+  const w = wordsIn(ctx.lang ?? "en");
+  const lang = (ctx.lang ?? "en") as Lang;
+  return (await listed(ctx, owner, taf)).map(({ row }) => ({
+    id: row.id, kind: "case" as const, title: row.subject ?? row.source_line, line: row.state.label, source_line: row.source_line,
+    ...whenOf(row.at, ctx.zone ?? "UTC", ctx.now, lang, w), at: row.at, open: { screen: "case" as const, taf: taf.id, case: row.id },
+    ...(row.status === "waiting_on_you" ? { link: w.act_answer_in_chat(taf.name) } : {}),
+  }));
+}
+
+/**
+ * Messages from senders the door doesn't know, as Activity's record rows: one that waits, or was ignored, said in tafs
+ * cloud's own words ("An unknown sender wrote", "By email · not paired · nothing was done"), never the sender's name,
+ * address, subject or words; it opens the door's page, where its Do it, Pair and Ignore are. tafs cloud's own mail,
+ * a door's count line, and a message acted on or paired (which went on as a run or a case) are left out.
+ */
+export async function knockRecords(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<SectionEntry[]> {
+  const w = wordsIn(ctx.lang ?? "en");
+  const lang = (ctx.lang ?? "en") as Lang;
+  const knocks = await knocksOf(ctx.doors.store, owner.tenant, taf.id);
+  return knocks.filter((k) => !k.ours && !k.rest && (k.state === "open" || k.state === "ignored")).map((k) => ({
+    id: k.id, kind: "knock" as const, title: w.act_knock_unknown, line: w.act_knock_line(doorSourceLine(k.app, w)),
+    ...whenOf(k.at, ctx.zone ?? "UTC", ctx.now, lang, w), at: k.at, open: { screen: "door" as const, taf: taf.id, door: k.door },
+  }));
+}
+
+/** A door's kind as a line names where a message came in ("By email", "By WhatsApp"). */
+export function doorSourceLine(kind: string, w: Words): string {
+  return w.from_door(kind === "email" ? w.door_name("email", "email") : DOOR_CHANNELS[kind]);
 }
 
 /** The taf's cases for Activity: waiting on the owner first, then the rest by their latest activity. */

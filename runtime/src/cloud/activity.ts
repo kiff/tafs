@@ -324,8 +324,10 @@ export async function activityPage(input: { token: string; tenant: string; subje
   const lang = input.lang ?? "en";
   const filter = input.query.get("filter") ?? "all";
   if (!ACTIVITY_FILTERS.some((f) => f.id === filter)) throw new ActivityError(400, "filter is all, done, held or refused");
-  const take = Number(input.query.get("limit") ?? 20);
-  if (!Number.isInteger(take) || take < 1 || take > 50) throw new ActivityError(400, "limit is 1 to 50");
+  // Every list pages at 20: a larger limit is served as 20, so an app that asked for more still reads a page.
+  const asked = Number(input.query.get("limit") ?? 20);
+  if (!Number.isInteger(asked) || asked < 1) throw new ActivityError(400, "limit is 1 to 20");
+  const take = Math.min(asked, 20);
   const tools = (input.query.get("tools") ?? "").split(",").filter(Boolean);
   if (tools.length > 100 || tools.some((t) => !/^[A-Za-z0-9_.-]{1,128}$/.test(t))) throw new ActivityError(400, "invalid app actions");
   const from = input.query.get("from");
