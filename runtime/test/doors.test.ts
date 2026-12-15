@@ -6854,3 +6854,42 @@ describe("a phone door (POST /v1/doors/call)", () => {
     expect((await callHook(w, "../x")).status).toBe(502);
   });
 });
+
+describe("a phone number to propose (GET /v1/tafs/{id}/phone/available)", () => {
+  const found = (n: number) => Array.from({ length: n }, (_, i) => `+57601555${String(i).padStart(4, "0")}`);
+  function withPhone(w: World, numbers = found(8)) {
+    const asked: Array<{ country: string; type: string }> = [];
+    const deps = { ...depsOf(w), phone: { async available(country: string, type: "local" | "toll_free") { asked.push({ country, type }); return numbers; } } };
+    const get = (query: string, token = "ana") => handle({ rawPath: `/v1/tafs/${REFUNDS}/phone/available`, rawQueryString: query, requestContext: { http: { method: "GET" } },
+      headers: { Authorization: `Bearer ${token}` } }, deps).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> }));
+    return { get, asked };
+  }
+
+  it("lists at most 5 numbers in the country and type asked, with the line's credits, never a money figure", async () => {
+    const { get, asked } = withPhone(world());
+    const r = await get("country=CO&type=local");
+    expect(r.status).toBe(200);
+    expect(r.body.numbers).toHaveLength(5);
+    expect(r.body.numbers[0]).toEqual({ number: "+576015550000", country: "CO", type: "local" });
+    expect(r.body.line).toEqual({ credits_a_month: 2000, minutes_included: 300, credits_a_minute: 20 });
+    expect(JSON.stringify(r.body)).not.toMatch(/\$|US|USD|€|0\.0/);
+    expect(asked).toEqual([{ country: "CO", type: "local" }]);
+  });
+
+  it("offers only the lines KIFF prices, and never Ecuador's toll-free", async () => {
+    const { get, asked } = withPhone(world());
+    expect((await get("country=EC&type=local")).body.line).toEqual({ credits_a_month: 4000, minutes_included: 300, credits_a_minute: 20 });
+    expect((await get("country=CO&type=toll_free")).body.line).toEqual({ credits_a_month: 5000, minutes_included: 250, credits_a_minute: 20 });
+    for (const q of ["country=EC&type=toll_free", "country=US&type=local", "country=CO&type=mobile", "country=CO", ""]) {
+      expect((await get(q)).status, q).toBe(400);
+    }
+    expect(asked).toHaveLength(2);
+  });
+
+  it("is for those who manage the taf, and isn't there where phone lines are off", async () => {
+    const w = world();
+    expect((await withPhone(w).get("country=CO&type=local", "viewer")).status).toBe(404);
+    const off = await send(w, "GET", `/v1/tafs/${REFUNDS}/phone/available`, { token: "ana", query: "country=CO&type=local" });
+    expect(off.status).toBe(404);
+  });
+});
