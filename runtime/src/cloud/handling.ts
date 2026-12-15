@@ -117,10 +117,10 @@ function openItems(cases: readonly OpenCase[], runs: readonly Pick<Run, "id" | "
 }
 
 /**
- * The running list's full page (the owner's yes on work#1114): the items that need the person first, on the first page
- * only, then every other, closed cases included, newest first, in tafs cloud's groups: today and this week in the
+ * The running list's full page: the items that need the person first, then every other, closed cases included, newest
+ * first, 20 to a page, in tafs cloud's groups: today and this week in the
  * account's time zone (the day a Card's day is), the week starting on the person's locale's first day (CLDR), and the
- * rest earlier. The cursor is a keyset on (since, item), so a newer item never shifts a later page. The apps draw the
+ * rest earlier. The cursor is a keyset on (since, item) and the part it ended in, so a newer item never shifts a later page. The apps draw the
  * titles and never count a week themselves. Each row opens its item.
  */
 export function handlingPage(input: {
