@@ -78,3 +78,23 @@ describe("who gets the running list (TAFS_CHAT_HANDLING, TAFS_CHAT_HANDLING_TENA
   });
 });
 
+describe("a paused run in the running list", () => {
+  it("waits on the person unless it waits on nothing but the vendor's event, which waits on them", () => {
+    const w = wordsIn("en");
+    const at = (h: number) => new Date(Date.UTC(2026, 11, 15, h)).toISOString();
+    const event = { call_id: "c", tool: "t", input: {}, operation: "o", expires: at(9), kind: "event" };
+    const card = { call_id: "d", tool: "t", input: {}, operation: "o", expires: at(9), kind: "card" };
+    const got = handlingOf([], [
+      { id: "r-event", status: "PAUSED", updated: at(3), requirements: [event] },
+      { id: "r-card", status: "PAUSED", updated: at(2), requirements: [event, card] },
+      { id: "r-unread", status: "PAUSED", updated: at(1) },
+    ], new Set(), w);
+    expect(got.handling.map((i) => [i.item, i.state, i.line])).toEqual([
+      ["r-card", "waiting_on_you", "Needs you"],
+      ["r-unread", "waiting_on_you", "Needs you"],
+      ["r-event", "waiting_on_them", "Waiting for them"],
+    ]);
+  });
+});
+
+
