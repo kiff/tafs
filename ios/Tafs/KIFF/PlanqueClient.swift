@@ -833,7 +833,7 @@ final class PlanqueClient {
     /// Any app event: the server-supplied filters go in the same signed request as its
     /// account and event. No device-specific filters or defaults are added.
     func subscribe(grantID: String, account: String, slug: String, config: [String: JSONValue],
-                   signedBy: @escaping @MainActor (Data) throws -> String) async throws -> String {
+                   signedBy: (@MainActor (Data) throws -> String)? = nil) async throws -> String {
         struct Body: Encodable { let account: String; let slug: String; let config: [String: JSONValue] }
         struct Response: Decodable { let id: String?; let trigger: String? }
         let body = try JSONEncoder().encode(Body(account: account, slug: slug, config: config))

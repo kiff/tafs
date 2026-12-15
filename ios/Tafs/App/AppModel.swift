@@ -1601,8 +1601,10 @@ final class AppModel: ObservableObject {
               Self.chromeKIFFDevice(read) != nil else { return .proofFailed }
         let claimed: PlanqueClient.ChromePairingClaimed
         do {
-            claimed = try await planque.claimChromePairing(lookup: code.lookup, phoneKey: ChromePairing.base64URL(phoneKey),
-                                                           phoneProof: unclaimed.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+            claimed = try await routineInWindow(Words.Chrome.pair) {
+                try await planque.claimChromePairing(lookup: code.lookup, phoneKey: ChromePairing.base64URL(phoneKey),
+                                                     phoneProof: unclaimed.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+            }
         } catch {
             return failed(error)
         }
@@ -1638,7 +1640,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            let opened = try await planque.openChromePairing()
+            let opened = try await routineInWindow(Words.Chrome.pair) { try await planque.openChromePairing() }
             return ChromePairingInProgress(pairing: opened.pairing, lookup: opened.lookup, secret: ChromePairing.newSecret())
         } catch {
             chromesError = Words.Chrome.pairNotStarted(why: "\(error.localizedDescription)")
@@ -1744,7 +1746,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.confirmChromePairing(p.pairing, confirmation)
+            _ = try await routineInWindow { try await planque.confirmChromePairing(p.pairing, confirmation) }
         } catch {
             chromesError = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             return false
@@ -1878,7 +1880,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            try await planque.switchChrome(grant: grant.id, to: chrome.id, sitesSignature: signature)
+            try await routineInWindow { try await planque.switchChrome(grant: grant.id, to: chrome.id, sitesSignature: signature) }
         } catch {
             chromesError = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             return false
@@ -3680,8 +3682,15 @@ final class AppModel: ObservableObject {
     func approveAsk(_ ask: Ask, reason: String) async -> Bool {
         // A held call's Approve once is Needs you's own answer, behind its own prompt, over KIFF's record of the call,
         // naming the ask: the phone never signs the computer's bytes.
-        if case .approveOnce? = askAct(ask), case .held(let call)? = askFrames[ask.id] {
+        if case .approveOnce? = askAct(ask), case .held(let drawn)? = askFrames[ask.id] {
             askError = nil
+            // The hold as the phone holds it now, not as the frame drew it: one gone, changed past what a computer may
+            // ask, or past its end reaches no Face ID. KIFF would refuse it anyway; this says so first.
+            guard let call = held.first(where: { $0.kiffID == drawn.kiffID }), Self.askableHeld(call, now: clock()) else {
+                askError = Words.Approval.askCantApproveHere
+                await loadAsks()
+                return false
+            }
             await answer(call, with: .approveOnce, ask: ask.id)
             let done = !held.contains(where: { $0.kiffID == call.kiffID })
             if !done, let why = lastError { askError = why }
@@ -3908,7 +3917,9 @@ final class AppModel: ObservableObject {
         defer { planque.signer = nil }
         let trigger: String
         do {
-            trigger = try await planque.subscribe(grantID: grant.id, account: account, slug: PlanqueClient.slackMessageTrigger, channels: [channel.id])
+            trigger = try await routineInWindow {
+                try await planque.subscribe(grantID: grant.id, account: account, slug: PlanqueClient.slackMessageTrigger, channels: [channel.id])
+            }
         } catch {
             lastError = Words.Door.slackDidNotSubscribe(`where`: "\(where_)", why: "\(error.localizedDescription)")
             return false
@@ -3977,7 +3988,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.giveKey(grant, key: key, words: words)
+            _ = try await routineInWindow { try await planque.giveKey(grant, key: key, words: words) }
         } catch {
             lastError = Words.Connect.keyNotGiven(why: "\(error.localizedDescription)")
             return false
@@ -4106,11 +4117,15 @@ final class AppModel: ObservableObject {
                 }
                 guard gen == accountGeneration else { return false }
                 planque.tenant = tenant
-                let subscription = try await planque.subscribe(grantID: approval.grant, account: account,
-                    slug: approval.event, config: approval.config, signedBy: { [self] bytes in
-                        guard gen == accountGeneration else { throw CancellationError() }
-                        return try signer.signConfirmed(bytes)
-                    })
+                // The client's own signer, not a per-call one, so the window holds (planque's routine route).
+                planque.signer = { [self] bytes in
+                    guard gen == accountGeneration else { throw CancellationError() }
+                    return try signer.signConfirmed(bytes)
+                }
+                defer { planque.signer = nil }
+                let subscription = try await routineInWindow {
+                    try await planque.subscribe(grantID: approval.grant, account: account, slug: approval.event, config: approval.config)
+                }
                 guard gen == accountGeneration else { return false }
                 receipt = EventSubscriptionReceipt(version: version, approval: approval, subscription: subscription)
                 eventSubscriptionReceipts[tafID, default: [:]][item.id] = receipt
@@ -5634,7 +5649,7 @@ final class AppModel: ObservableObject {
         kiff.setupSigner = { try signer.signConfirmed($0) }
         defer { kiff.setupSigner = nil; planque.signer = nil }
         do {
-            try await planque.eraseAccount()
+            try await routineInWindow { try await planque.eraseAccount() }
         } catch {
             deleteAccountError = Words.Settings.DeleteAccount.connectionsLeft(why: "\(error.localizedDescription)")
             return false
@@ -6501,6 +6516,7 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.runFailed = thread.failed
             chatStates[tafID]?.results = thread.results
             chatStates[tafID]?.handling = thread.handling
+            chatStates[tafID]?.handlingCount = thread.handlingCount
             chatStates[tafID]?.runEnded = thread.ended
             chatStates[tafID]?.voiceAvailable = thread.voiceAvailable
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
@@ -6858,6 +6874,8 @@ final class AppModel: ObservableObject {
         var results: [TafsCloud.RunResult] = []
         /// The taf's running list, as the thread serves it (`handling`, `more`): nil draws nothing.
         var handling: TafsCloud.Handling?
+        /// The running list's one line, when tafs cloud sends `handling_count`: a tap opens the full page.
+        var handlingCount: TafsCloud.HandlingCount?
         /// How the latest run ended with no answer, as the thread says (`ended`): tafs cloud's words, the chat's last line.
         var runEnded: TafsCloud.RunEnded?
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
@@ -8857,6 +8875,8 @@ final class AppModel: ObservableObject {
         /// anything (a long vendor sign-in, say): a new Face ID opens a new window, and only that call is made again.
         /// An approve is never sent twice.
         func inWindow<T>(_ call: () async throws -> T) async throws -> T {
+            // No window opened (a drive, a KIFF without windows): the approval key, under this connection's Face ID.
+            guard windowed else { return try await withApprovalKey(call) }
             useWindow(windowed, reconfirm: confirmConnect)
             defer { useWindow(false, reconfirm: {}) }
             do {
@@ -11483,7 +11503,11 @@ final class AppModel: ObservableObject {
                     if takesWindow && !windowed { windowed = try await openWindow(for: s.id, agent: windowAgent) }
                     guard gen == accountGeneration else { return }
                     useWindow(windowed, reconfirm: confirm)
+                    // No window opened: planque's calls go with the approval key under this Face ID, never the device key alone.
+                    let before = planque.signer
+                    if !windowed && sessionHasApprovalKey { planque.signer = { try signer.signApprovalConfirmed($0) } }
                     var made = await makeAskedCall(ask, tenant: tenant, gen: gen)
+                    planque.signer = before
                     // planque says the window ended before anything was done: a new one, behind Face ID, and the call once more.
                     if windowed && made.windowEnded {
                         kiff.window = nil
@@ -11500,7 +11524,11 @@ final class AppModel: ObservableObject {
                         if windowAvailable { reopened = try await openWindow(for: s.id, agent: windowAgent) }
                         guard gen == accountGeneration else { return }
                         useWindow(reopened, reconfirm: confirm)
+                        // No new window: the approval key under this Face ID, as on the first try; never the device key alone.
+                        let before = planque.signer
+                        if !reopened && sessionHasApprovalKey { planque.signer = { try signer.signApprovalConfirmed($0) } }
                         made = await makeAskedCall(ask, tenant: tenant, gen: gen)
+                        planque.signer = before
                     }
                     useWindow(false, reconfirm: confirm)
                     came = made
@@ -12050,6 +12078,66 @@ final class AppModel: ObservableObject {
         windowClosing = Task { [weak self] in await self?.closeWindow() }
     }
 
+    /// One of planque's routine routes (its `s.signed`: a door's subscription, a key, the picker, a Chrome's pairing or
+    /// switch, Sign in again, Watch the run, the account's erase) outside a connect step. With `PLANQUE_WINDOW_REQUIRED`
+    /// on, planque takes those only with the approval key, or with the device key inside an open approval window. Call it
+    /// after the step's own Face ID (`signer.sign(_:reason:grants: true)`), or give `reason` and it takes that Face ID
+    /// itself. The window held is used; else that Face ID opens one for this call, closed after it. A phone that can't
+    /// hold one (a drive, no approval key here, a KIFF without windows) signs the call with its approval key under the
+    /// same Face ID. Never the device key alone. A window that ended before planque read the call: one more Face ID, one
+    /// new window, the call once more; KIFF opening none then stops, with nothing sent again.
+    func routineInWindow<T>(_ reason: String? = nil, _ call: () async throws -> T) async throws -> T {
+        let signer = self.signer
+        // Neither a window nor the approval key to sign with: the call goes as before, and planque decides (`withApprovalKey`).
+        guard windowAvailable || sessionHasApprovalKey else { return try await call() }
+        if let reason { _ = try await signer.sign(Data("tafs.routine.v1|\(kiff.tenant ?? "")".utf8), reason: reason, grants: true) }
+        // No window to hold: the approval key signs this one call, under the Face ID just taken.
+        guard windowAvailable else { return try await withApprovalKey(call) }
+        let held = kiff.window != nil
+        if !held {
+            // The caller's own signer comes back after (Delete account erases KIFF's side next with it).
+            let setupBefore = kiff.setupSigner
+            kiff.setupSigner = { try signer.signConfirmed($0) }
+            defer { kiff.setupSigner = setupBefore }
+            // A KIFF without windows: the approval key, as with no window.
+            guard try await openWindow() else { return try await withApprovalKey(call) }
+        }
+        let reconfirm: @MainActor () async throws -> Void = { _ = try await signer.sign(Data("tafs.routine.v1|\(self.kiff.tenant ?? "")".utf8),
+                                                                                         reason: reason ?? Words.Approval.approve, grants: true) }
+        useWindow(true, reconfirm: reconfirm)
+        defer {
+            useWindow(false, reconfirm: {})
+            if !held { Task { [weak self] in await self?.closeWindow() } }
+        }
+        do {
+            return try await call()
+        } catch PlanqueClient.PlanqueError.windowRequired {
+            kiff.window = nil
+            useWindow(false, reconfirm: {})
+            try await reconfirm()
+            // The caller's own signer comes back after (Delete account erases KIFF's side next with it).
+            let setupBefore = kiff.setupSigner
+            kiff.setupSigner = { try signer.signConfirmed($0) }
+            defer { kiff.setupSigner = setupBefore }
+            guard try await openWindow() else { throw PlanqueClient.PlanqueError.windowRequired }
+            useWindow(true, reconfirm: reconfirm)
+            return try await call()
+        }
+    }
+
+    /// planque's routine calls with no window held (a drive, a KIFF without windows): signed by the approval key under the
+    /// Face ID this step just took. A phone with no approval key can open no window either: its call goes as before, and
+    /// planque decides. With `PLANQUE_WINDOW_REQUIRED` on it refuses (`window_required`), and the phone says the window
+    /// ended; with it off, nothing changes for that phone.
+    func withApprovalKey<T>(_ call: () async throws -> T) async throws -> T {
+        guard sessionHasApprovalKey else { return try await call() }
+        let signer = self.signer
+        let before = planque.signer
+        planque.signer = { try signer.signApprovalConfirmed($0) }
+        defer { planque.signer = before }
+        return try await call()
+    }
+
     /// Closes the held window at KIFF, signed by the device key. Forgotten here whether or not KIFF
     /// heard: a window it still holds ends at its own time, and the next approval asks again.
     func closeWindow() async {
@@ -12132,7 +12220,7 @@ final class AppModel: ObservableObject {
         let link: URL
         planque.signer = { try signer.signConfirmed($0) }
         do {
-            link = try await planque.askPicking(grantID: grant.id)
+            link = try await routineInWindow { try await planque.askPicking(grantID: grant.id) }
         } catch {
             planque.signer = nil
             pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
@@ -12163,7 +12251,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do {
-            _ = try await planque.setPicked(grantID: grant.id, picked: ids)
+            _ = try await routineInWindow { try await planque.setPicked(grantID: grant.id, picked: ids) }
         } catch {
             pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
             await refreshConnections()

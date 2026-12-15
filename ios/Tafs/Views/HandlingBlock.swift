@@ -10,7 +10,7 @@ struct HandlingBlock: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(Words.Chat.Handling.title).scaledFont(13, weight: .semibold, relativeTo: .subheadline)
                 .foregroundColor(Theme.ink).accessibilityAddTraits(.isHeader)
-            ForEach(handling.rows) { row in line(row).accessibilityIdentifier("handling.row") }
+            ForEach(handling.rows) { row in Line(row: row).accessibilityIdentifier("handling.row") }
             if handling.more > 0 {
                 Text(Words.Chat.Handling.more(count: handling.more)).scaledFont(12, relativeTo: .caption)
                     .foregroundColor(Theme.dim).accessibilityIdentifier("handling.more")
@@ -21,7 +21,13 @@ struct HandlingBlock: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(Theme.ink.opacity(0.04)))
     }
 
-    private func line(_ row: TafsCloud.Handling.Row) -> some View {
+    /// One row, as the chat's block and the full page draw it: its state as served, what names it, and its time.
+    struct Line: View {
+        let row: TafsCloud.Handling.Row
+        var body: some View { HandlingBlock.line(row) }
+    }
+
+    fileprivate static func line(_ row: TafsCloud.Handling.Row) -> some View {
         HStack(spacing: 8) {
             Text(verbatim: row.line).scaledFont(11, weight: .semibold, relativeTo: .caption2).foregroundColor(Self.tone(row.state))
                 .padding(.horizontal, 7).padding(.vertical, 2)
