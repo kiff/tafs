@@ -1395,6 +1395,27 @@ final class TafsCloud {
         var voiceAvailable: Bool? = nil
         /// The taf's running list (`handling`, `more`), only while its block's switch is on: nil draws nothing.
         var handling: Handling? = nil
+        /// How the latest run ended when it finished with no answer while a call wasn't sent or its outcome isn't known
+        /// (`ended: {run, words}`, docs/chat.md): tafs cloud's words, the chat's last line. Nil from a tafs cloud of before it.
+        var ended: RunEnded? = nil
+    }
+
+    /// A run that finished with no answer of its own while a call wasn't sent or its outcome isn't known, in tafs cloud's
+    /// words: the line Activity gives the same run ("Ended at 11:23 · 1 action's outcome isn't known").
+    struct RunEnded: Equatable {
+        let run: String
+        let words: String
+
+        /// `ended` as the thread sends it: `{run, words}`. One without a run or words, or of another shape, is none.
+        struct Lenient: Decodable {
+            let ended: RunEnded?
+            init(from decoder: Decoder) throws {
+                struct Wire: Decodable { let run: String?; let words: String? }
+                let w = try? Wire(from: decoder)
+                guard let run = Handling.shown(w?.run), let words = Handling.shown(w?.words) else { ended = nil; return }
+                ended = RunEnded(run: run, words: words)
+            }
+        }
     }
 
     /// A run that ended without an answer, in tafs cloud's words (never the agent's).
@@ -1589,6 +1610,7 @@ final class TafsCloud {
             /// The running list, its own block: one that can't be read is none, never a failed chat.
             var handling: LenientHandling? = nil
             var more: Handling.Count? = nil
+            var ended: RunEnded.Lenient? = nil
         }
         struct LenientHandling: Decodable {
             let served: Handling.Served?
@@ -1609,7 +1631,8 @@ final class TafsCloud {
                       loopCards: (r.components ?? []).compactMap(\.loop), questions: (r.components ?? []).compactMap(\.question),
                       failed: r.failed?.failed,
                       results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)), voiceAvailable: r.voice?.available,
-                      handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) })
+                      handling: r.handling?.served.map { Handling(rows: $0.rows, more: r.more?.count ?? 0) },
+                      ended: r.ended?.ended)
     }
 
     /// What tafs cloud did with a message written to the run at work.

@@ -61,4 +61,17 @@ final class HandlingTests: XCTestCase {
         XCTAssertTrue(TafsCloud.Handling(rows: [], more: 0).isEmpty)
         XCTAssertFalse(TafsCloud.Handling(rows: [], more: 2).isEmpty, "more alone is still a list")
     }
+
+    /// How a silent run ended (`ended: {run, words}`, docs/chat.md): read leniently, words drawn as served.
+    func testARunsEndIsReadLeniently() throws {
+        func ended(_ json: String) throws -> TafsCloud.RunEnded? {
+            try JSONDecoder().decode(TafsCloud.RunEnded.Lenient.self, from: Data(json.utf8)).ended
+        }
+        XCTAssertEqual(try ended(#"{"run":"r1","words":"Ended at 11:23 · 1 action's outcome isn't known"}"#),
+                       TafsCloud.RunEnded(run: "r1", words: "Ended at 11:23 · 1 action's outcome isn't known"))
+        XCTAssertNil(try ended(#"{"run":"r1"}"#), "no words: nothing drawn")
+        XCTAssertNil(try ended(#"{"words":"Ended"}"#), "no run: nothing drawn")
+        XCTAssertNil(try ended(#""done""#), "another shape is none, never a failed chat")
+        XCTAssertEqual(try ended(#"{"run":"r1","words":"Ended\u202E here"}"#)?.words, "Ended here")
+    }
 }
