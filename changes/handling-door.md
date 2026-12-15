@@ -1,1 +1,0 @@
-- **The running list beside a taf's chat names the door each case came in by** (tafs cloud). Each case now carries its door in your language, such as "email", so the apps can show "From email" ([docs/chat.md](../docs/chat.md#what-im-handling)). It's still behind its own switch.
