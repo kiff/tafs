@@ -248,4 +248,12 @@ describe("handlingPage (the running list's full page)", () => {
     // A card's answer is in the chat, not a hold: Needs you opens at the top.
     expect(items.find((i) => i.item === "r-card")?.open).toEqual({ screen: "needs_you", taf: "taf_1", run: "r-card" });
   });
+
+  it("names each case row by its handle, and a run's row by none, in both the chat's list and the full page", () => {
+    const cases: OpenCase[] = [{ id: "c1", status: "working", at: at(1), handle: "Case 7" }, { id: "c2", status: "handled", at: at(2) }];
+    const items = page({ cases, runs: [run("r1", "PAUSED", 3)], caseRuns: new Set() }).groups.flatMap((g) => g.items);
+    expect(items.find((i) => i.item === "c1")).toMatchObject({ handle: "Case 7" });
+    expect(items.find((i) => i.item === "c2")).not.toHaveProperty("handle");
+    expect(items.find((i) => i.item === "r1")).not.toHaveProperty("handle");
+  });
 });
