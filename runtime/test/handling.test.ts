@@ -153,7 +153,7 @@ describe("handlingPage (the running list's full page)", () => {
     expect(en.groups.find((g) => g.group === "this_week")!.items.map((i) => i.item)).toEqual(["c-wed", "c-sun"]);
   });
 
-  it("lists closed cases with their own lines, and every row opens its item: a case, or the taf's Activity at a run", () => {
+  it("lists closed cases with their own lines, and every row opens its item: a case, Needs you's card for a run waiting on the person, or Activity's record of a run waiting on others", () => {
     const got = page({
       cases: [{ id: "c1", status: "handled", at: "2026-12-17T08:00:00Z", channel: "email" }, { id: "c2", status: "closed", at: "2026-12-17T07:00:00Z" }],
       runs: [run("r1", "PAUSED", 1), run("r-run", "RUNNING", 2), run("r-case", "PAUSED", 3)],
@@ -166,8 +166,12 @@ describe("handlingPage (the running list's full page)", () => {
       ["c2", "closed", "Closed"],
     ]);
     expect(items[1]).toMatchObject({ kind: "case", door: "email", open: { screen: "case", taf: "taf_1", case: "c1" } });
-    expect(items[0]).toMatchObject({ kind: "run", open: { screen: "activity", taf: "taf_1", run: "r1" } });
+    // Activity is a record with no buttons (the 14 Dec ruling), so a run waiting on the person opens where its answer is.
+    expect(items[0]).toMatchObject({ kind: "run", open: { screen: "needs_you", taf: "taf_1", run: "r1" } });
     expect(items[0]).not.toHaveProperty("door");
+    // A run waiting on someone else has nothing for the person to do: it opens its record.
+    const vendor = page({ cases: [], runs: [{ ...run("r2", "PAUSED", 1), requirements: [{ call_id: "c", tool: "desk_reply", input: {}, operation: "", expires: "2026-12-17T13:00:00Z", kind: "event", wait: { grant: "g", event: "E", key: "k", words: "w" } }] as never }], caseRuns: new Set() });
+    expect(vendor.groups.flatMap((g) => g.items)[0]).toMatchObject({ kind: "run", state: "waiting_on_them", open: { screen: "activity", taf: "taf_1", run: "r2" } });
   });
 
   it("pages the rest with a cursor that a newer item never shifts, Needs you on the first page only", () => {
