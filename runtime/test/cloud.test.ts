@@ -11251,6 +11251,22 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(said).not.toContain("Chrome");
   });
 
+  it("starts a setup with the browser taf's rules when the hosted browser is offered, before the account has a taf on websites", async () => {
+    // A first shopping taf was drafted with Open a page and Read a page only: a-browser-taf, which names browse_product, came
+    // only with a taf on websites already on the account. The start's own Hosted browser line now brings it.
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    expect([...w.tafs.held.values()].some((t) => t.browse !== undefined)).toBe(false);
+    const hosted = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: false } }), { status: 200 }));
+    await send(hosted, `/v1/tafs/${COACH}/messages`, { text: "find products on shop.example under 20 euros", new_chat: true });
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@");
+    // Without the hosted browser, the same start doesn't load it.
+    const none = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
+    await send(none, `/v1/tafs/${COACH}/messages`, { text: "find products on shop.example under 20 euros", new_chat: true });
+    expect(w.agents.calls.at(-1)).toContain("skills=");
+    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+  });
+
   it("says planque's hosted browser after the connections, and that it never pays while paying is off (kiff/tafs#2238)", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
