@@ -209,6 +209,8 @@ export interface Held {
   id?: string; kind?: string; action?: string; title?: string; status?: string; count?: number; proposal_id?: string;
   created_at?: string; last_at?: string; accounting_version?: number;
   breaches?: Array<{ outcome?: string; unit?: string; card_unit?: string }>;
+  /** For a held money call, what it moves, as KIFF read it (brief.ts heldMoves reads it). */
+  moves?: unknown;
 }
 
 /** The colours the app has for tafs (`Theme.tafColors`). */

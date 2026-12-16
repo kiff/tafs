@@ -860,6 +860,7 @@
     <string name="chrome_pair_match_yes">Áno, zobrazuje</string>
     <string name="chrome_pair_no_code_read">Fotoaparát nenačítal žiadny kód. Naskenujte ho znova alebo zadajte kód ručne.</string>
     <string name="chrome_pair_not_started">Párovanie sa nepodarilo spustiť: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome sa páruje v telefóne. Otvorte tafs v telefóne a potom Účet › Chrome › Spárovať Chrome a postupujte podľa krokov.</string>
     <string name="chrome_pair_prompt">Spárovať %1$s s vašimi tafmi</string>
     <string name="chrome_pair_proof_failed">Tento kód nevytvoril Chrome, ktorý môžete spárovať. Nič sa nespárovalo.</string>
     <string name="chrome_pair_scan_body">Vo svojom Chrome otvorte bočný panel tafs a namierte fotoaparát na jeho kód.</string>
@@ -2190,6 +2191,8 @@
         <item quantity="many">Ešte %1$s vás potrebuje</item>
         <item quantity="other">Ešte %1$s vás potrebuje</item>
     </plurals>
+    <string name="needs_you_moves">Suma: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nedokázal prečítať sumu.</string>
     <string name="needs_you_no_gives_card_room_back">Nie vráti jeho Card priestor. Odpoveď vyžaduje %1$s.</string>
     <string name="needs_you_nothing">Nič na vás nečaká.</string>
     <string name="needs_you_nothing_sent">Nič sa neodošle, kým neschválite.</string>

@@ -1,0 +1,1 @@
+- **A door taf's note to the owner is in the owner's language (tafs cloud):** the door's words now name the account's kept language, English included, so a writer's Spanish no longer sets the language of the note the owner reads in Needs you ([docs/doors.md](../docs/doors.md)).

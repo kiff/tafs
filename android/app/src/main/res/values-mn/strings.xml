@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Тийм, харуулж байна</string>
     <string name="chrome_pair_no_code_read">Камер код уншсангүй. Дахин уншуулах эсвэл оронд нь кодыг бичнэ үү.</string>
     <string name="chrome_pair_not_started">Хослуулалтыг эхлүүлж чадсангүй: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome-ыг утаснаасаа хослуулна. Утсан дээрээ tafs-ийг нээгээд Бүртгэл › Chrome › Chrome хослуулах руу орж, тэнд байгаа алхмуудыг дагана уу.</string>
     <string name="chrome_pair_prompt">%1$s-ийг таны taf-уудтай хослуулах</string>
     <string name="chrome_pair_proof_failed">Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй.</string>
     <string name="chrome_pair_scan_body">Chrome-доо tafs-ын хажуугийн самбарыг нээгээд камераа түүний код руу чиглүүлнэ үү.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Дахиад %1$s таныг хүлээж байна</item>
         <item quantity="other">Дахиад %1$s таныг хүлээж байна</item>
     </plurals>
+    <string name="needs_you_moves">Дүн: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF дүнг уншиж чадсангүй.</string>
     <string name="needs_you_no_gives_card_room_back">Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад %1$s шаардана.</string>
     <string name="needs_you_nothing">Таныг юу ч хүлээхгүй байна.</string>
     <string name="needs_you_nothing_sent">Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.</string>

@@ -5,6 +5,7 @@ import { LABEL_COLORS } from "./labels.js";
 import type { CardInForce, CardListed } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
 import listedFile from "./coach-listed.json" with { type: "json" };
+import { phoneLinesOn } from "./doors/phone-connect.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -401,7 +402,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -424,7 +425,8 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
-      tools: g.tools.map((t) => {
+      // Only the tools this account is offered (coachOffers): never a row for one it isn't given.
+      tools: g.tools.filter((t) => !opts.offered || opts.offered(t)).map((t) => {
         const card = COACH_CARDS.find((c) => c.actions.includes(t));
         if (!card) throw new Error(`coach tools step: ${t} is on no Card`);
         return { name: word(`cts_${t}`), does: [word(`cts_${t}_does`), limit(t)].filter(Boolean).join(" "), why: word(`cts_${t}_why`),
@@ -489,6 +491,21 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
 }
 
 /**
+ * Which of Coach's tools an account is offered: every one, but the phone line's only where phone lines are offered to it
+ * (TAFS_PHONE_TENANTS, phoneLinesOn), as every other phone path reads it. Counted among Coach's tools everywhere, it put
+ * every account without phone lines back at "Give Coach its tools" (the Play review account, 16 Dec).
+ */
+export function coachOffers(tenant: string | undefined): (tool: string) => boolean {
+  const phone = phoneLinesOn(tenant);
+  return (tool) => tool !== "taf_phone_line" || phone;
+}
+
+/** Coach's Cards an account is offered: those whose every action is a tool it's offered (`coachOffers`). */
+export function coachCardsOffered(offered: (tool: string) => boolean): typeof COACH_CARDS {
+  return COACH_CARDS.filter((c) => c.actions.every(offered));
+}
+
+/**
  * What giving Coach its tools still needs, from the account's connections: the tools to connect, or
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
@@ -496,11 +513,12 @@ function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
  * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
  * isn't the tool's, is connected again here, replacing it: `replace` names those.
  */
-export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missing: ToolDef[]; replace: string[]; taken?: string } {
+export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered: (tool: string) => boolean = () => true): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
   const missing: ToolDef[] = [];
   const replace: string[] = [];
   for (const t of TOOLS) {
+    if (!offered(t.name)) continue;
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
@@ -604,13 +622,13 @@ export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInFo
  * The draft of Coach's Cards (KIFF's POST /v1/me/agent-drafts), labelled "Coach", for Coach's KIFF
  * agent: the phone signs and sends it as it is, and a signed submit is the owner's one confirmation.
  */
-export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>): { agent_id: string; label: string; cards: unknown[] } {
+export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, offered: (tool: string) => boolean = () => true): { agent_id: string; label: string; cards: unknown[] } {
   return {
     agent_id: agentID,
     label: "Coach",
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
-    cards: COACH_CARDS.filter((c) => !only || only.has(c.id)).map((c) => ({
+    cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
       id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
       // Signed once with the ceiling: KIFF then adds each listed tool newly connected to it, with no new signature.

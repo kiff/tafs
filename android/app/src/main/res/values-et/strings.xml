@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Jah, näitab</string>
     <string name="chrome_pair_no_code_read">Kaamera ei lugenud koodi. Skanni uuesti või sisesta kood käsitsi.</string>
     <string name="chrome_pair_not_started">Sidumist ei õnnestunud alustada: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome seotakse telefonist. Ava tafs oma telefonis, siis Konto › Chrome › Seo Chrome, ja järgi seal olevaid samme.</string>
     <string name="chrome_pair_prompt">Seo %1$s oma tafidega</string>
     <string name="chrome_pair_proof_failed">Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud.</string>
     <string name="chrome_pair_scan_body">Ava oma Chrome\'is tafsi külgpaneel ja suuna kaamera selle koodile.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Veel %1$s vajab sind</item>
         <item quantity="other">Veel %1$s vajavad sind</item>
     </plurals>
+    <string name="needs_you_moves">Summa: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF ei saanud summat lugeda.</string>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>

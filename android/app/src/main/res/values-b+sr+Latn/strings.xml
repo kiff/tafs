@@ -826,6 +826,7 @@
     <string name="chrome_pair_match_yes">Da, prikazuje</string>
     <string name="chrome_pair_no_code_read">Kamera nije pročitala kod. Skenirajte ponovo ili umesto toga unesite kod.</string>
     <string name="chrome_pair_not_started">Uparivanje nije moglo da počne: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome se uparuje na telefonu. Otvorite tafs na telefonu, zatim Nalog › Chrome › Uparite Chrome i pratite korake.</string>
     <string name="chrome_pair_prompt">Uparite %1$s sa svojim tafsom</string>
     <string name="chrome_pair_proof_failed">Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.</string>
     <string name="chrome_pair_scan_body">U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu.</string>
@@ -2115,6 +2116,8 @@
         <item quantity="few">Još %1$s čekaju vas</item>
         <item quantity="other">Još %1$s čeka vas</item>
     </plurals>
+    <string name="needs_you_moves">Iznos: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nije mogao da pročita iznos.</string>
     <string name="needs_you_no_gives_card_room_back">Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: %1$s.</string>
     <string name="needs_you_nothing">Ništa ne čeka vas.</string>
     <string name="needs_you_nothing_sent">Ništa se ne šalje dok ne odobrite.</string>

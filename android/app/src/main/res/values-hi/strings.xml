@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">हाँ, दिख रहा है</string>
     <string name="chrome_pair_no_code_read">कैमरे ने कोई कोड नहीं पढ़ा। फिर से स्कैन करें, या इसके बजाय कोड टाइप करें।</string>
     <string name="chrome_pair_not_started">जोड़ना शुरू नहीं हो सका: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome फ़ोन से जोड़ा जाता है। अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें, और वहाँ दिए गए चरणों का पालन करें।</string>
     <string name="chrome_pair_prompt">%1$s को अपने tafs से जोड़ें</string>
     <string name="chrome_pair_proof_failed">यह कोड किसी ऐसे Chrome ने नहीं बनाया जिसे आप जोड़ सकें। कुछ नहीं जोड़ा गया।</string>
     <string name="chrome_pair_scan_body">अपने Chrome में tafs साइड पैनल खोलें, फिर कैमरा उसके कोड की ओर करें।</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">%1$s और को आपकी ज़रूरत है</item>
         <item quantity="other">%1$s और को आपकी ज़रूरत है</item>
     </plurals>
+    <string name="needs_you_moves">राशि: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF राशि नहीं पढ़ सका।</string>
     <string name="needs_you_no_gives_card_room_back">अस्वीकार करना उसके Card को जगह लौटा देता है। उत्तर देने के लिए %1$s चाहिए।</string>
     <string name="needs_you_nothing">आपके लिए कुछ इंतज़ार में नहीं है।</string>
     <string name="needs_you_nothing_sent">आपके मंज़ूर करने तक कुछ नहीं भेजा जाता।</string>

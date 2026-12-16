@@ -808,6 +808,7 @@ object Words {
     val pairMatchYes: String get() = Res.s(R.string.chrome_pair_match_yes)
     val pairNoCodeRead: String get() = Res.s(R.string.chrome_pair_no_code_read)
     fun pairNotStarted(why: String): String = Res.s(R.string.chrome_pair_not_started, why)
+    val pairOnPhone: String get() = Res.s(R.string.chrome_pair_on_phone)
     fun pairPrompt(name: String): String = Res.s(R.string.chrome_pair_prompt, name)
     val pairProofFailed: String get() = Res.s(R.string.chrome_pair_proof_failed)
     val pairScanBody: String get() = Res.s(R.string.chrome_pair_scan_body)
@@ -2083,6 +2084,8 @@ object Words {
       val to: String get() = Res.s(R.string.needs_you_mail_to)
     }
     fun moreNeedYou(count: Int): String = Res.p(R.plurals.needs_you_more_need_you, count, Res.number(count))
+    fun moves(amount: String): String = Res.s(R.string.needs_you_moves, amount)
+    val movesUnread: String get() = Res.s(R.string.needs_you_moves_unread)
     fun noGivesCardRoomBack(biometry: String): String = Res.s(R.string.needs_you_no_gives_card_room_back, biometry)
     val nothing: String get() = Res.s(R.string.needs_you_nothing)
     val nothingSent: String get() = Res.s(R.string.needs_you_nothing_sent)

@@ -1,0 +1,1 @@
+- **Words for computers (shared strings):** `chrome.pair_on_phone` says where a Chrome is paired, in every shipped language: "Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there." The Mac, Windows and Linux draw it on their Pair a Chrome in place of the line that only said this device can't approve.

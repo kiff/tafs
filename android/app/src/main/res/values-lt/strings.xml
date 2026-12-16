@@ -860,6 +860,7 @@
     <string name="chrome_pair_match_yes">Taip, rodoma</string>
     <string name="chrome_pair_no_code_read">Kamera nenuskaitė kodo. Nuskaitykite dar kartą arba įveskite kodą.</string>
     <string name="chrome_pair_not_started">Nepavyko pradėti susiejimo: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome susiejama telefone. Atidarykite tafs telefone, tada Paskyra › Chrome › Susieti Chrome, ir atlikite ten nurodytus veiksmus.</string>
     <string name="chrome_pair_prompt">Susieti %1$s su jūsų taf</string>
     <string name="chrome_pair_proof_failed">Šio kodo nesukūrė „Chrome“, kurį galite susieti. Niekas nesusieta.</string>
     <string name="chrome_pair_scan_body">Savo „Chrome“ atidarykite „tafs“ šoninį skydelį ir nukreipkite kamerą į jo kodą.</string>
@@ -2190,6 +2191,8 @@
         <item quantity="many">Dar %1$s laukia jūsų</item>
         <item quantity="other">Dar %1$s laukia jūsų</item>
     </plurals>
+    <string name="needs_you_moves">Suma: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nepavyko perskaityti sumos.</string>
     <string name="needs_you_no_gives_card_room_back">„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: %1$s.</string>
     <string name="needs_you_nothing">Niekas jūsų nelaukia.</string>
     <string name="needs_you_nothing_sent">Niekas nesiunčiama, kol nepatvirtinsite.</string>

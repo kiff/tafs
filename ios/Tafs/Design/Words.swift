@@ -1493,6 +1493,8 @@ enum Words {
         static var pairNoCodeRead: String { Words.line("chrome.pair_no_code_read") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
+        /// Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there.
+        static var pairOnPhone: String { Words.line("chrome.pair_on_phone") }
         /// Pair {name} with your tafs
         static func pairPrompt(name: String) -> String { Words.line("chrome.pair_prompt", name) }
         /// This code wasn't made by a Chrome you can pair. Nothing was paired.
@@ -3893,6 +3895,10 @@ enum Words {
         }
         /// {count} more need you
         static func moreNeedYou(count: Int) -> String { Words.count("needs_you.more_need_you", count) }
+        /// Amount: {amount}
+        static func moves(amount: String) -> String { Words.line("needs_you.moves", amount) }
+        /// KIFF couldn't read the amount.
+        static var movesUnread: String { Words.line("needs_you.moves_unread") }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.

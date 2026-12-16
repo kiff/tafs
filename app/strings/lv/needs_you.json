@@ -75,6 +75,8 @@
     "one": "Vēl {count} gaida tevi",
     "other": "Vēl {count} gaida tevi"
   },
+  "needs_you.moves": "Summa: {amount}",
+  "needs_you.moves_unread": "KIFF nevarēja nolasīt summu.",
   "needs_you.no_gives_card_room_back": "“Nē” atdod tā Card rezervi atpakaļ. Atbildot prasīs {biometry}.",
   "needs_you.nothing": "Nekas tevi negaida.",
   "needs_you.nothing_sent": "Nekas netiek nosūtīts, kamēr tu neapstiprini.",

@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Ja, genau</string>
     <string name="chrome_pair_no_code_read">Die Kamera hat keinen Code gelesen. Scanne noch einmal oder gib den Code stattdessen ein.</string>
     <string name="chrome_pair_not_started">Das Koppeln konnte nicht beginnen: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome wird über dein Telefon gekoppelt. Öffne tafs auf deinem Telefon, dann Konto › Chrome › Chrome koppeln, und folge dort den Schritten.</string>
     <string name="chrome_pair_prompt">%1$s mit deinen tafs koppeln</string>
     <string name="chrome_pair_proof_failed">Dieser Code stammt nicht von einem Chrome, das du koppeln kannst. Es wurde nichts gekoppelt.</string>
     <string name="chrome_pair_scan_body">Öffne die tafs-Seitenleiste in deinem Chrome und richte die Kamera auf ihren Code.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Noch %1$s braucht dich</item>
         <item quantity="other">Noch %1$s brauchen dich</item>
     </plurals>
+    <string name="needs_you_moves">Betrag: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF konnte den Betrag nicht lesen.</string>
     <string name="needs_you_no_gives_card_room_back">„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach %1$s.</string>
     <string name="needs_you_nothing">Nichts braucht dich.</string>
     <string name="needs_you_nothing_sent">Nichts wird gesendet, bevor du genehmigst.</string>

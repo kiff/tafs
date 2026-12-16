@@ -758,6 +758,7 @@
     <string name="chrome_pair_match_yes">是，有顯示</string>
     <string name="chrome_pair_no_code_read">相機未讀取到代碼。請重新掃描，或改為輸入代碼。</string>
     <string name="chrome_pair_not_started">無法開始配對：%1$s</string>
+    <string name="chrome_pair_on_phone">Chrome 須在手機上配對。請在手機上開啟 tafs，前往「帳號 › Chrome › 配對 Chrome」，並依照該處的步驟操作。</string>
     <string name="chrome_pair_prompt">將 %1$s 與您的 tafs 配對</string>
     <string name="chrome_pair_proof_failed">這個代碼不是由您可配對的 Chrome 產生。未配對任何項目。</string>
     <string name="chrome_pair_scan_body">在您的 Chrome 中開啟 tafs 側邊面板，再將相機對準其中的代碼。</string>
@@ -1965,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">還有 %1$s 項需要您</item>
     </plurals>
+    <string name="needs_you_moves">金額：%1$s</string>
+    <string name="needs_you_moves_unread">KIFF 無法讀取金額。</string>
     <string name="needs_you_no_gives_card_room_back">選「否」會把額度還給它的 Card。回覆需要%1$s。</string>
     <string name="needs_you_nothing">沒有需要您處理的項目。</string>
     <string name="needs_you_nothing_sent">在您核准之前不會傳送任何內容。</string>

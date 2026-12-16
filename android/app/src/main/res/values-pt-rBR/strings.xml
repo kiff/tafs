@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Sim, mostra</string>
     <string name="chrome_pair_no_code_read">A câmera não leu nenhum código. Escaneie de novo ou digite o código.</string>
     <string name="chrome_pair_not_started">Não foi possível começar a associação: %1$s</string>
+    <string name="chrome_pair_on_phone">Os Chrome são associados pelo celular. Abra o tafs no celular e, depois, Conta › Chrome › Associar um Chrome, e siga os passos.</string>
     <string name="chrome_pair_prompt">Associar %1$s aos seus tafs</string>
     <string name="chrome_pair_proof_failed">Este código não foi criado por um Chrome que você possa associar. Nada foi associado.</string>
     <string name="chrome_pair_scan_body">Abra o painel lateral do tafs no seu Chrome e aponte a câmera para o código.</string>
@@ -2040,6 +2041,8 @@
         <item quantity="one">Mais %1$s precisa de você</item>
         <item quantity="other">Mais %1$s precisam de você</item>
     </plurals>
+    <string name="needs_you_moves">Valor: %1$s</string>
+    <string name="needs_you_moves_unread">O KIFF não conseguiu ler o valor.</string>
     <string name="needs_you_no_gives_card_room_back">Não devolve a margem ao seu Card. Responder pede %1$s.</string>
     <string name="needs_you_nothing">Nada precisa de você.</string>
     <string name="needs_you_nothing_sent">Nada é enviado até aprovar.</string>
