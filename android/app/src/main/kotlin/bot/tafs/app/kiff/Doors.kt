@@ -118,7 +118,12 @@ data class DoorText(
   /** An email door that proves who writes: tafs cloud's lines for "answers anyone proven" and "sends its replies by itself". */
   @SerialName("proven_senders") val provenSenders: DoorSettingText? = null,
   val replies: DoorSettingText? = null,
-)
+  /** Pairing's ⓘ sheet, as served: read apart ([pairSheetShown]), so a sheet that isn't whole takes nothing else with it. */
+  @SerialName("pair_sheet") val pairSheet: kotlinx.serialization.json.JsonElement? = null,
+) {
+  /** Pairing's ⓘ sheet, only when tafs cloud serves it whole. */
+  val pairSheetShown: SettingSheet? get() = SettingSheet.read(pairSheet)
+}
 
 /**
  * One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, and the fingerprint prompt's words
@@ -130,8 +135,13 @@ data class DoorSettingText(
   val title: String = "",
   val line: String = "",
   @SerialName("on_prompt") val onPrompt: String = "",
+  /** Its ⓘ sheet, as served: read apart ([sheetShown]), so a sheet that isn't whole takes nothing else with it. */
+  val sheet: kotlinx.serialization.json.JsonElement? = null,
 ) {
   val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+
+  /** Its ⓘ sheet, only when tafs cloud serves it whole. */
+  val sheetShown: SettingSheet? get() = SettingSheet.read(sheet)
 }
 
 /** An app a door can open on here. */

@@ -1320,6 +1320,13 @@ class AppModel(
   fun moreNeedYouSeen() { _moreNeedYou.value = null }
 
   /**
+   * Halt all's words from tafs cloud's last read of the account's halt ([bot.tafs.app.kiff.HaltAllWords]): its ⓘ sheet and Resume's
+   * line on what runs first. Apart from AppState, at its size limit; none until read, and none for a taf's own halt.
+   */
+  private val _haltWords = MutableStateFlow(bot.tafs.app.kiff.HaltAllWords())
+  val haltWords: StateFlow<bot.tafs.app.kiff.HaltAllWords> = _haltWords
+
+  /**
    * The person's picks on the change sheet (design/coach-tool-kinds.md §3), by draft and tool: only a kind the row offers
    * ([bot.tafs.app.model.ToolKinds.pick]). The setup approval's confirm carries them. Apart from AppState, at its size limit; emptied
    * when the account changes.
@@ -2035,6 +2042,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _haltWords.value = bot.tafs.app.kiff.HaltAllWords()
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
@@ -2343,7 +2351,7 @@ class AppModel(
         cardUnitExceptions = read.home.cardUnitExceptions.orEmpty().filterNot { it.id in s.dismissedCardUnits },
         yourTurns = read.home.yourTurns.orEmpty().filter { t ->
           t.grant.isNotBlank() && t.hand.isNotBlank() && t.words.title.isNotBlank() && t.words.open.isNotBlank() && t.words.notNow.isNotBlank()
-        },
+        } + read.home.heldSends.orEmpty().filter(::drawableHeldSend),
         signIns = read.home.signIns.orEmpty(),
         yourSteps = read.home.yourSteps.orEmpty().filterNot { it.handoff in s.answeredSteps },
         coachWaiting = read.home.coachWaiting.orEmpty().filter { it.session.isNotBlank() && it.words.line.isNotBlank() && it.session !in s.settingAside },
@@ -2760,6 +2768,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _haltWords.value = bot.tafs.app.kiff.HaltAllWords()
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
@@ -6136,7 +6145,15 @@ class AppModel(
     }
   }
 
-  fun closeSiteSignIn() = _state.update { it.copy(siteSignIn = null) }
+  /**
+   * Closes a view planque opened (a sign-in, a Your turn, a held send), then reads Home again: a send pressed or put off on
+   * planque's page leaves its row only when tafs cloud says so, never on the app's own guess.
+   */
+  fun closeSiteSignIn(): kotlinx.coroutines.Job? {
+    val open = _state.value.siteSignIn != null
+    _state.update { it.copy(siteSignIn = null) }
+    return if (open) scope.launch { refresh() } else null
+  }
 
   /** A sign-in item's key: its connection and site. */
   /** Later on a sign-in that needs the owner soon: tafs cloud hides it for the whole account until the next check. */
@@ -6182,9 +6199,23 @@ class AppModel(
     _state.update { it.copy(siteSignIn = view) }
   }
 
+  /**
+   * A send the hosted browser held for the person (`held_sends`), drawn with Your turn only with tafs cloud's words for it: a held
+   * send with its title, Open and Not now; one planque couldn't show with its title and OK. Open asks planque for the hand's view,
+   * signed, as a Your turn does: planque's page shows what it would send, with Send it and Don't send. Not now (or OK) declines it.
+   */
+  private fun drawableHeldSend(t: bot.tafs.app.kiff.YourTurn): Boolean {
+    if (t.grant.isBlank() || t.hand.isBlank() || t.words.title.isBlank()) return false
+    return when (t.kind) {
+      bot.tafs.app.kiff.YourTurn.SEND -> t.words.open.isNotBlank() && t.words.notNow.isNotBlank()
+      bot.tafs.app.kiff.YourTurn.SEND_NOT_SHOWN -> t.words.ok.isNotBlank()
+      else -> false
+    }
+  }
+
   /** Not now on a handed step: signed, nothing kept, and the row goes. */
   suspend fun declineYourTurn(turn: bot.tafs.app.kiff.YourTurn) = answerTurn(turn) {
-    deviceSigned(signer) { routineInWindow(turn.words.notNow.ifBlank { turn.words.title.ifBlank { Words.Connect.signInAgain } }) { planque.handDecline(turn.grant, turn.hand) } }
+    deviceSigned(signer) { routineInWindow(turn.words.notNow.ifBlank { turn.words.ok.ifBlank { turn.words.title.ifBlank { Words.Connect.signInAgain } } }) { planque.handDecline(turn.grant, turn.hand) } }
     _state.update { s -> s.copy(yourTurns = s.yourTurns.filterNot { it.hand == turn.hand }) }
   }
 
@@ -11446,12 +11477,19 @@ class AppModel(
     return true
   }
 
-  /** Reads where a halt stands. */
+  /** Reads where a halt stands; the account's, with Halt all's words beside it. */
   suspend fun refreshHalt(tafId: String?) {
     val key = haltKey(tafId)
     if (_state.value.mode != Mode.kiff || key == null) return
     val generation = accountGeneration
-    val halt = attempt { cloud.halted(key.ifEmpty { null }) } ?: return
+    if (key.isEmpty()) {
+      val read = attempt { cloud.haltedRead(null) } ?: return
+      if (generation != accountGeneration) return
+      _haltWords.value = bot.tafs.app.kiff.HaltAllWords.of(read)
+      _state.update { it.copy(halts = it.halts + ("" to read.halt), haltError = null) }
+      return
+    }
+    val halt = attempt { cloud.halted(key) } ?: return
     if (generation == accountGeneration) _state.update { it.copy(halts = it.halts + (tafId.orEmpty() to halt), haltError = null) }
   }
 

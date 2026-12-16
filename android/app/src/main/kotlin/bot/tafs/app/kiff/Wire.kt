@@ -224,7 +224,24 @@ data class YourTurn(
   val expires: String? = null,
   val taf: YourTurnTaf? = null,
   val words: YourTurnWords,
-)
+  /**
+   * `turn` for a handed step (`your_turns`); `send` for a send the hosted browser held for the person, or `send_not_shown` for
+   * one it couldn't show (`held_sends`). A held send opens the same signed view, where planque's page shows what it would send,
+   * with Send it and Don't send.
+   */
+  val kind: String = TURN,
+  /** A held send's destination host, as tafs cloud names it. */
+  val to: String = "",
+) {
+  /** A held send planque couldn't show: tafs cloud's line and OK only, which puts it off. */
+  val notShown: Boolean get() = kind == SEND_NOT_SHOWN
+
+  companion object {
+    const val TURN = "turn"
+    const val SEND = "send"
+    const val SEND_NOT_SHOWN = "send_not_shown"
+  }
+}
 
 @Serializable
 data class YourTurnTaf(val id: String = "", val name: String = "")
@@ -371,9 +388,13 @@ data class YourTurnWords(
   val until: String = "",
   val open: String = "",
   @SerialName("not_now") val notNow: String = "",
+  /** A held send's line: what it is and that nothing was sent yet. */
+  val line: String = "",
+  /** A held send planque couldn't show: its one button. */
+  val ok: String = "",
 )
 
-/** Home's `your_turns`, one at a time: one that can't be read, or has no words to draw, is left out. */
+/** Home's `your_turns` and `held_sends`, one at a time: one that can't be read, or has no words to draw, is left out. */
 object EachYourTurn : EachReadable<YourTurn>(YourTurn.serializer())
 
 /** One door's light on Home: how many knocks wait at it for the owner (docs/doors.md). */
@@ -426,6 +447,8 @@ data class Home(
   @SerialName("card_unit_exceptions") val cardUnitExceptions: List<CardUnitException>? = null,
   /** Steps a taf handed its owner in planque's hosted browser ("Your turn"), in tafs cloud's words; absent while it's off. */
   @SerialName("your_turns") @Serializable(with = EachYourTurn::class) val yourTurns: List<YourTurn>? = null,
+  /** Sends the hosted browser held for the person (tafs cloud's `held_sends`), drawn as Your turn is. */
+  @SerialName("held_sends") @Serializable(with = EachYourTurn::class) val heldSends: List<YourTurn>? = null,
   /** A cloud browser sign-in that needs the owner, or holds a run (docs/api.md, "Needs you, and the run that waits"). */
   @SerialName("sign_ins") @Serializable(with = EachSignInItem::class) val signIns: List<SignInItem>? = null,
   /** A taf's fill and click refused because it's closed on its Card, with its one action (docs/api.md): Needs you draws them. */

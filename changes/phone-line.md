@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach can propose a phone number as a taf's door. tafs cloud picks the number, and the owner confirms the callers' notice and approves the taf's phone Card in tafs. Then the taf claims that one number, and KIFF asks the owner again before anything is charged. See [docs/doors.md](docs/doors.md).

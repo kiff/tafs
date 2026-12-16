@@ -456,6 +456,19 @@ export async function activeCards(token: string, doFetch: Fetch = fetch, base = 
 /** A Card in force as KIFF lists it: what happens past its limits, and its limits. Either may be missing from a listing. */
 export interface CardInForce { on_exceed?: string; aggregates?: Array<{ quantity?: string; limit?: number; window?: string; per?: string | null; origin?: string | null }> }
 
+/**
+ * The numbers a Card in force allows its grant on `action` to name (`resources` on `number`), or undefined when that Card
+ * isn't in force: a phone Card's number, read back so a claim never runs on a Card for another number.
+ */
+export async function cardNumbersInForce(token: string, id: string, action: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<string[] | undefined> {
+  const out = await ask<{ mandates?: Array<{ id?: unknown; active?: unknown; grants?: Array<{ action?: unknown; resources?: { parameter?: unknown; values?: unknown } | null }> | null }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
+  const m = (out.mandates ?? []).find((c) => c.id === id && c.active === true);
+  if (!m) return undefined;
+  const g = (m.grants ?? []).find((x) => x.action === action);
+  const r = g?.resources;
+  return r && r.parameter === "number" && Array.isArray(r.values) ? r.values.filter((v): v is string => typeof v === "string") : [];
+}
+
 /** The account's Cards in force by id, with their terms, from one read of KIFF's list (`active` false doesn't count). */
 export async function cardsInForce(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Map<string, CardInForce>> {
   const out = await ask<{ mandates?: Array<{ id?: unknown; active?: unknown; on_exceed?: unknown; aggregates?: unknown }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);

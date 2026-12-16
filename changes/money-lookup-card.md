@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach puts a money lookup (a charge or payment read) on a Card of its own, which asks each time, from the first draft of a taf's Cards, so setting up a money taf isn't refused for it. See [docs/coach.md](docs/coach.md).

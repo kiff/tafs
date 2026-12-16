@@ -47,6 +47,7 @@ import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.KnobWire
+import bot.tafs.app.kiff.pauseSheetShown
 import bot.tafs.app.model.KnobWords
 import bot.tafs.app.model.AppRoute
 import bot.tafs.app.model.RecordEntry
@@ -304,12 +305,16 @@ internal fun StartsWhenSheet(taf: Taf, knob: KnobWire, state: AppState, actions:
       state.knobErrors[taf.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
       // Every start at once: off for a taf that works from its chat (tafs cloud's `can_pause`).
       if (manages) {
-        OutlineButton(
-          if (taf.paused) SetupWords.RESUME_EVERY else SetupWords.PAUSE_EVERY,
-          { work { actions.setPaused(taf.id, !taf.paused); actions.doors.loadKnob(taf.id) } },
-          Modifier.fillMaxWidth().confirms(),
-          enabled = knob.canPause && !busy,
-        )
+        // Pause every start's ⓘ beside it, only with tafs cloud's whole sheet, and only where Pause applies.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          OutlineButton(
+            if (taf.paused) SetupWords.RESUME_EVERY else SetupWords.PAUSE_EVERY,
+            { work { actions.setPaused(taf.id, !taf.paused); actions.doors.loadKnob(taf.id) } },
+            Modifier.weight(1f).confirms(),
+            enabled = knob.canPause && !busy,
+          )
+          if (knob.canPause) SheetInfo(knob.pauseSheetShown, SHEET_PAUSE)
+        }
       }
     }
   }

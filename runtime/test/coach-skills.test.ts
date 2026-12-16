@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@35", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@95", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@24", "set-up-a-taf@25", "the-dial@11", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@35", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@97", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@25", "set-up-a-taf@25", "the-dial@12", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -205,10 +205,46 @@ describe("Coach's skills, as files", () => {
       // this skill alone asks a pay's questions, how they pay first, and its purchase grant and rule name the ways first.
       // set-up-a-taf: 2620 from @25, for a door taf's rules from what could go wrong (never a count) and its set-up
       // ending with its door, who may write asked in the same flow (a desk whose door was never turned on, 16 Dec).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4375, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
+      // the-dial at 2,500 (@12), 16 Dec: a phone number as a taf's door, proposed with taf_phone_line, which picks the number.
+      // draft-the-card at 4,445 (@96), 16 Dec: a money lookup's Card from the first draft (Setup alone, run 49782150662,
+      // refused as money_lookup on get_charge, its grant with no money opening): the rule only "To change a Card in force"
+      // carried, now for a new draft too.
+      // the-dial at 2,500 (@12), 16 Dec: a phone number as a taf's door, proposed with taf_phone_line, which picks the number.
+      // name-the-tools at 2,210 (@25), 16 Dec: a tools request sent again at once with what planque said it lacks.
+      // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
+      // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4530, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
+  });
+
+  it("sends a tools request again at once with what planque said it lacks, before any notice", () => {
+    // Setup alone 49794504345: planque answered 400 for create_refund's missing unit_lookup, and Coach went on to the notice.
+    const body = COACH_SKILLS.find((s) => s.name === "name-the-tools")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("When planque answers a tools request with what it lacks (a money tool's unit_lookup), add exactly that to the same request and send it again at once, before any rules notice or confirm.");
+  });
+
+  it("says a rules notice holds one rule per tool, its limits each with its own over, the currency on the rule", () => {
+    // Setup alone 49794504345: show refused the notice for "currency" on a limit, then for two rules on create_refund.
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A rules notice has one rule per tool: every limit on that tool goes in that rule's limits, each with its own over");
+    expect(body).toContain("a money rule's currency goes on the rule, never on a limit");
+  });
+
+  it("drafts a money lookup on a Card of its own from the first draft, each of kiff_card's four checks said there", () => {
+    // Setup alone, run 49782150662: a first draft put get_charge on the reads Card, with no money opening, and KIFF's gate
+    // refused it as money_lookup (approval.ts moneyLookupsOff: opens, then shared, asks and on_exceed).
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body;
+    const rule = body.slice(body.indexOf("A money lookup"));
+    const sentence = rule.slice(0, rule.indexOf("each lookup asks first.") + "each lookup asks first.".length);
+    expect(sentence.length).toBeGreaterThan("A money lookup".length);
+    expect(sentence).toContain("never on the reads Card: from the first draft, a Card of money lookups alone");
+    expect(sentence).toContain('each grant opens [{class: "money"}] alone, no per_action_max');
+    expect(sentence).toContain("only total count 0 calendar_day");
+    expect(sentence).toContain('on_exceed "owner"');
+    // Said before the reads Card's own rule, so a first draft meets it first.
+    expect(body.indexOf("A money lookup")).toBeLessThan(body.indexOf("Reads go on a Card of their own"));
   });
 });
 
@@ -474,7 +510,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
   });
 
-  // In earlier runs (the-dial@11), Coach asked for a channel's id, said a door made at install still waited for
+  // In earlier runs (the-dial@12), Coach asked for a channel's id, said a door made at install still waited for
   // approval, and offered the owner's own Slack after they declined the bot.
   it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
@@ -1435,17 +1471,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@95", "halting@2", "name-the-tools@24", "set-up-a-taf@25", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@95", "improve-a-taf@12", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@97", "halting@2", "name-the-tools@25", "set-up-a-taf@25", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@97", "improve-a-taf@12", "name-the-tools@25"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@95", "halting@2", "name-the-tools@24", "set-up-a-taf@25", "the-tafs@4", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@95", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@97", "halting@2", "name-the-tools@25", "set-up-a-taf@25", "the-tafs@4", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@97", "halting@2", "improve-a-taf@12", "name-the-tools@25", "the-tafs@4"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@35", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@95", "halting@2", "improve-a-taf@12", "name-the-tools@24", "the-tafs@4"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@35", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@97", "halting@2", "improve-a-taf@12", "name-the-tools@25", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
@@ -1500,7 +1536,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@11"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@12"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@4"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@2"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -1544,5 +1580,13 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("Its door is the owner's to turn on, on its doors in tafs");
     // Plant: the step dropped from the skill, the check fails.
     expect(endsWithDoor(body.replace('the plan\'s last step is "Turn on its email door"', ""))).toBe(false);
+  });
+
+  it("proposes a phone line only through taf_phone_line, which picks the number, and never says the full number", () => {
+    const body = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("taf_phone_line {taf, country, type}");
+    expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
+    expect(body).toContain("Never say the full number.");
+    expect(body).toContain("confirm the callers' notice");
   });
 });

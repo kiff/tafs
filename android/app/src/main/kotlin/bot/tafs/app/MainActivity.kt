@@ -1504,7 +1504,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     }
     // Halt all beside a tablet's sidebar, as the iPad's; a taf's own Halt stays a sheet over its page.
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides (wide && haltTaf == null)) {
-      if (haltOpen) HaltSheet(haltTaf, state, account, onClose = { haltOpen = false })
+      if (haltOpen) HaltSheet(haltTaf, state, account, model.haltWords.collectAsState().value, onClose = { haltOpen = false })
     }
     versionsTaf?.let { taf ->
       VersionsSheet(taf, state, versionActions, onOpenTrial = { versionsTaf = null; trialTaf = taf; tab = Tab.Tafs; openTaf = taf }, onClose = { versionsTaf = null }, goBacks = goBacks)

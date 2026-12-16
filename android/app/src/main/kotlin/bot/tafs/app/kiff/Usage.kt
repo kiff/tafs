@@ -175,7 +175,24 @@ data class Halt(
 }
 
 @Serializable
-internal data class HaltResponse(val halt: Halt)
+internal data class HaltResponse(
+  val halt: Halt,
+  /** Halt all's ⓘ sheet (the account's halt only), as served: read apart, so one that isn't whole takes nothing with it. */
+  val sheet: kotlinx.serialization.json.JsonElement? = null,
+  /** Resume's line on what runs first once it's resumed, in tafs cloud's words, only when something waits. */
+  @kotlinx.serialization.SerialName("held_line") val heldLine: String? = null,
+)
+
+/**
+ * Halt all's words from tafs cloud (`GET /v1/halt`): its ⓘ sheet, only when served whole, and Resume's line on what runs first,
+ * only when something waits. Neither is ever the app's own; with none, nothing is drawn.
+ */
+data class HaltAllWords(val sheet: SettingSheet? = null, val heldLine: String? = null) {
+  internal companion object {
+    fun of(read: HaltResponse): HaltAllWords =
+      HaltAllWords(SettingSheet.read(read.sheet), read.heldLine?.trim()?.takeIf { it.isNotEmpty() })
+  }
+}
 
 /** tafs cloud's answer to a payment's report: when KIFF first kept it, and the taf's halt as `GET /v1/tafs/{id}/halt` reads it. */
 @kotlinx.serialization.Serializable
