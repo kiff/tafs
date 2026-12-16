@@ -1,1 +1,0 @@
-- iPhone and iPad: Halt all and Pause every start have an ⓘ that opens their sheet in tafs cloud's words (what it does, why it starts off, what could go wrong, when it's safe), drawn only when tafs cloud sends a whole one.

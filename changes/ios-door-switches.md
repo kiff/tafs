@@ -1,1 +1,2 @@
+- iPhone and iPad: Halt all and Pause every start have an ⓘ that opens their sheet in tafs cloud's words (what it does, why it starts off, what could go wrong, when it's safe), drawn only when tafs cloud sends a whole one.
 - iPhone and iPad: an email door that proves who writes shows its two answer settings, Answers any proven address and Sends its replies by itself, in tafs cloud's words with their ⓘ. Turning one on asks Face ID; turning it off is a tap.
