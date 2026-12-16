@@ -85,11 +85,17 @@ final class ApprovalFlowTests: XCTestCase {
         XCTAssertGreaterThan(again, 0, "the flow names a refusal a phone signs again")
     }
 
-    /// The flow's open question is what a phone does after `window_required`. The iPhone signs KIFF's own once more with
-    /// Face ID (in `signedAgainWithApprovalKey`); when the question is answered, this test is where the iPhone's answer goes.
-    func testTheOpenQuestionIsStillTheOneThisAppAnswersByItsOwnRule() throws {
-        let open = (try flow()["open"] as? [[String: Any]]) ?? []
-        XCTAssertEqual(open.compactMap { $0["id"] as? String }, ["what-a-phone-does-after-window-required"])
-        XCTAssertTrue(KIFFClient.signedAgainWithApprovalKey.contains(KIFFClient.windowRequired))
+    /// The flow's answer to what a phone does after tafs cloud's `window_required` (the window ended before the report): it
+    /// signs nothing again, and the owner taps Approve again (`approve_again`). The card report is a plain send
+    /// (`TafsCloud.approvalReport`), so its refusal shows on the card and the setup thread is read again. KIFF's own
+    /// `window_required` on a call inside a running step is a different refusal: `KIFFClient` signs that once more behind Face ID.
+    func testAfterTafsCloudsWindowRequiredThePhoneApprovesAgain() throws {
+        XCTAssertEqual(((try flow()["open"] as? [[String: Any]]) ?? []).count, 0, "the flow's open question is answered")
+        let ended = try list("reports").filter { ($0["expect"] as? [String: Any])?["code"] as? String == KIFFClient.windowRequired }
+        XCTAssertFalse(ended.isEmpty)
+        for report in ended {
+            XCTAssertEqual((report["expect"] as? [String: Any])?["phone"] as? String, "approve_again", report["id"] as? String ?? "?")
+        }
+        XCTAssertTrue(KIFFClient.signedAgainWithApprovalKey.contains(KIFFClient.windowRequired), "KIFF's own, inside a running step")
     }
 }
