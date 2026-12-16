@@ -1,0 +1,26 @@
+{
+  "about": "GET /v1/tafs/{id}/handling in German, once the case is closed: no `need_you` group, the case in `today` with the closed state and its line. The case id is a placeholder. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "groups": [
+      {
+        "group": "today",
+        "title": "Heute",
+        "items": [
+          {
+            "item": "c-0000000000000000000000",
+            "kind": "case",
+            "state": "closed",
+            "line": "Geschlossen",
+            "since": "2026-10-24T09:00:00.000Z",
+            "door": "E-Mail",
+            "open": {
+              "screen": "case",
+              "taf": "taf-aaaa0000000000000000",
+              "case": "c-0000000000000000000000"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
