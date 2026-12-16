@@ -52,7 +52,11 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
     }
     const event = parse(req.body) as { type?: unknown; data?: { call_id?: unknown } } | undefined;
     if (event?.type !== "call.received" || typeof event.data?.call_id !== "string") return ok({ ignored: true });
-    if (!/^[A-Za-z0-9-]{1,100}$/.test(event.data.call_id)) return fail(502, "try again");
+    // A signed event naming no call id we could read never will be: ignored, so it isn't sent again. Its shape alone is logged.
+    if (!/^[A-Za-z0-9-]{1,100}$/.test(event.data.call_id)) {
+      console.error(`call door: not a call id; shape ${idShape(event.data.call_id)}`);
+      return ok({ ignored: true });
+    }
     let outcome: Outcome;
     try {
       const c = await provider.call(event.data.call_id);

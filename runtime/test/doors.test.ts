@@ -6960,6 +6960,15 @@ describe("a phone door's call", () => {
     expect(JSON.stringify(knocks)).not.toContain("12345678");
   });
 
+  it("answers a signed call naming no call id it could read as ignored, so it isn't sent again", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const res = await callHook(w, "not/a call id");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ignored: true });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
   it("isn't offered as a door to add: a number comes only with its claim", async () => {
     const w = world();
     const offered = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.apps as Array<{ id: string }>;
