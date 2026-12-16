@@ -1,0 +1,1 @@
+- **tafs cloud:** a phone door's greeting sheet says why an opening with `<`, `>`, `&`, `{` or `}` can't be saved (`markup`), in all 44 of its languages, for the apps to show under the field while Save stays off.
