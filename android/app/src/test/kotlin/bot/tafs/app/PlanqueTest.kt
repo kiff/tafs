@@ -2762,7 +2762,7 @@ class PlanqueTest {
     assertEquals("No fingerprint for the next 4 minutes", m.state.value.windowWords)
   }
 
-  // MARK: planque's routine calls, each in a window or under the approval key (PLANQUE_WINDOW_REQUIRED, the owner's yes 15 Dec)
+  // MARK: planque's routine calls, each in a window or under the approval key (planque's PLANQUE_WINDOW_REQUIRED)
 
   /** KIFF opening the approval window a routine call takes, and closing it after (the fake repeats its last answer). */
   private fun windowsOpen() {
