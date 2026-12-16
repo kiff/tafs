@@ -1,3 +1,5 @@
+import { exponentOf } from "./buying.js";
+
 /**
  * The Card as lines by category (design/card-lines.md, building protect-the-job §4): a draft carries the lines the person
  * reads, each in one of four groups and naming one category, and tafs cloud checks their ids against what the Cards do,
@@ -69,24 +71,39 @@ function holdsEveryCall(card: Card): boolean {
   return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
 }
 
-/** The figures the owner gave, as a person reads them: an amount in its units (20400 minor units is 204), a count as is. */
-function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[] }>): number[] {
+/**
+ * The figures the owner gave, as a person reads them: an amount in its currency's units (20400 EUR minor units is 204;
+ * 1500 JPY is 1500), a count as is. An amount in a currency whose units aren't known writes no figure at all.
+ */
+function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[]; currency?: string }>): number[] {
   const out: number[] = [];
   for (const r of rules) for (const l of r.limits ?? []) {
     if (l.origin === "proposed") continue;
-    if (fold(l.quantity).startsWith("sum(")) out.push(l.limit / 100);
-    out.push(l.limit);
+    if (!fold(l.quantity).startsWith("sum(")) {
+      out.push(l.limit);
+      continue;
+    }
+    const exp = exponentOf(r.currency ?? "");
+    if (exp !== null) out.push(l.limit / 10 ** exp);
   }
   return out;
 }
 
-/** The numbers a line's words say, each with how it was written: "204,00" and "1.500" are read as 204 and 1500. */
+/**
+ * The numbers a line's words say, each with how it was written. A separator before exactly three digits groups thousands
+ * ("1.500", "1,500", "1 500" are 1500); before one or two it's the decimal mark ("204,00" is 204, "1.5" is 1.5).
+ */
 function numbersIn(words: string): Array<{ written: string; value: number }> {
   return [...words.matchAll(/\d(?:[\d.,  ]*\d)?/g)].map((m) => {
     const written = m[0];
-    const compact = written.replace(/[  ]/g, "");
-    const decimal = /^(\d+)[.,](\d{2})$/.exec(compact);
-    return { written, value: decimal ? Number(decimal[1]) + Number(decimal[2]) / 100 : Number(compact.replace(/[.,]/g, "")) };
+    const parts = written.split(/[.,  ]/);
+    let whole = parts[0] ?? "";
+    let frac = "";
+    for (const p of parts.slice(1)) {
+      if (p.length === 3 && frac === "") whole += p;
+      else frac = p;
+    }
+    return { written, value: Number(whole) + (frac ? Number(frac) / 10 ** frac.length : 0) };
   });
 }
 
@@ -97,7 +114,7 @@ function numbersIn(words: string): Array<{ written: string; value: number }> {
 export function cardLinesOff(input: {
   cards: readonly unknown[];
   tools: ReadonlyArray<{ name?: string; tool?: string; read_only?: boolean }>;
-  rules: ReadonlyArray<{ limits?: Limit[] }>;
+  rules: ReadonlyArray<{ limits?: Limit[]; currency?: string }>;
   lines: readonly CardLine[];
   doors: ReadonlyArray<{ id: string; replies?: "ask" | "auto" }>;
 }): LinesOff | undefined {
@@ -117,14 +134,21 @@ export function cardLinesOff(input: {
 
   // What the Cards open, and whether a Card holds every call of a category.
   const readOnly = new Set(tools.filter((t) => t.read_only).map((t) => fold(t.name || t.tool)));
-  const opened = new Map<LineCategory, { held: boolean }>();
+  // Every Card covering a call applies, so a tool's calls are held when any Card covering it holds every call; a category
+  // asks only when every tool in it is held, since its one line speaks for all of them.
+  const heldTool = new Map<string, { category: LineCategory; held: boolean }>();
   for (const raw of cards) {
     const card = raw as Card;
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
-      const category = categoryOf(g, readOnly.has(fold(g.action)));
-      const seen = opened.get(category) ?? { held: false };
-      opened.set(category, { held: seen.held || holdsEveryCall(card) });
+      const action = fold(g.action);
+      const seen = heldTool.get(action);
+      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) });
     }
+  }
+  const opened = new Map<LineCategory, { held: boolean }>();
+  for (const { category, held } of heldTool.values()) {
+    const seen = opened.get(category);
+    opened.set(category, { held: (seen?.held ?? true) && held });
   }
 
   const own = lines.filter((l) => l.door === undefined);
@@ -156,4 +180,32 @@ export function cardLinesOff(input: {
     if (!figures.some((f) => Math.abs(f - n.value) < 1e-9)) return { code: "line_figure", figure: n.written };
   }
   return undefined;
+}
+
+/**
+ * Whether the Card's lines are checked at Approve for this account (`TAFS_CARD_LINES`): `on` for every account, or the
+ * accounts it's on for, joined with `+` (or `;`), as `TAFS_PHONE_TENANTS` is. Unset or `off`, no account: a draft is
+ * signed as before, with or without lines.
+ */
+export function cardLinesOn(tenant?: string): boolean {
+  const v = (process.env.TAFS_CARD_LINES ?? "").trim();
+  if (v === "on") return true;
+  if (!v || v === "off" || !tenant) return false;
+  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
+}
+
+/** What Coach hears for a refusal: what's wrong with the lines, in the check's own terms, and what to draft instead. */
+export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
+  switch (off.code) {
+    case "lines_none": return "the draft carries no lines: beside its Cards it needs the Card's lines, one per category the Cards open plus one unclear line, each {group, category, words}.";
+    case "line_shape": return `line ${off.index + 1} isn't {group, category, words}: a group (goes_ahead, asks_first, hands_to_you, cant), a category (read, search, change, send, identity, data_out, money, closed, unclear) and one sentence.`;
+    case "door_line": return `the door "${off.door}" needs exactly one line of its own (door: "${off.door}", category send): goes_ahead when it answers on its own, asks_first when its replies wait for the owner; and a line names only a door that replies.`;
+    case "line_missing": return `the Cards open ${off.category}, and no line says so: add one line for ${off.category}, in the group its Cards make true.`;
+    case "line_twice": return `${off.category} has two lines: keep one.`;
+    case "line_not_live": return `${off.category} can't go ahead yet, whatever the Card does: its line goes under asks_first.`;
+    case "line_group": return `the line for ${off.category} is in a group its Cards don't make true: put it under ${(off.want ?? []).join(" or ")}.`;
+    case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;
+    case "unclear_line": return `one unclear line, under ${off.want}: ${off.want === "cant" ? "no Card holds a call it can't read, so it doesn't do it" : "a Card holds such calls for the owner"}.`;
+    case "line_figure": return `a line says "${off.figure}", which isn't one of the owner's own figures: write only a figure the owner gave, never one you worked out or KIFF's own count.`;
+  }
 }

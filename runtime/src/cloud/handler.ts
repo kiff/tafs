@@ -6543,6 +6543,12 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
+    // The Card's lines name each door that replies (card-lines.ts): the doors of the taf the draft's agent is.
+    doorsOf: async (agent) => {
+      const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
+      if (!taf || !deps.doors) return [];
+      return (await doorsOf(deps.doors.store, me.tenantID, taf.id)).filter((d) => d.open && ["email", "whatsapp", "slack", "telegram"].includes(d.kind)).map((d) => ({ id: d.id, replies: d.replies ?? "ask" }));
+    },
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
     removedAgent: async (agent, askedOn) => {
       const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);

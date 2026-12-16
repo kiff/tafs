@@ -3,6 +3,7 @@ import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
 import { covers, grantSuffix, guardCountWritten, isCheckoutPay, isGuard, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
+import { type CardLine, cardLinesOff, cardLinesOn, linesOffWords } from "./card-lines.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
  * phone says the person tapped Approve; tafs cloud reads planque's grant and
@@ -244,6 +245,16 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
   if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
+  // The Card's lines (the card-lines design): where they're on for the account, a draft is signed only with lines that say
+  // what its Cards do, checked by id, never by the words. KIFF refuses lines that say less than its Cards let through.
+  if (cardLinesOn(ctx.tenant)) {
+    const agreed = ctx.rulesAgreement ? await ctx.rulesAgreement() : undefined;
+    const rules = agreed?.state === "agreed" ? agreed.rules : [];
+    const doors = (await ctx.doorsOf?.(draft.agent)) ?? [];
+    const tools = [grant, ...others].flatMap((g) => g.request.tools ?? []);
+    const off = draft.lines?.length ? cardLinesOff({ cards: draft.cards, tools, rules, lines: draft.lines as CardLine[], doors }) : { code: "lines_none" as const };
+    if (off) return withTheRest({ outcome: "answered" as const, answer: `failed: ${linesOffWords(off)} Draft it again that way, and change nothing else.`, note: W.rulesFigures(vendor), code: "card_lines" }, await alsoFailing(grant, others, draft, ctx));
+  }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
   // without its Cards, or Cards in force that can't be read, isn't signed on trust.
@@ -1408,6 +1419,8 @@ export interface DecideContext {
    */
   toolsAndCards?: boolean;
   tenant: string;
+  /** The doors of the taf a draft's agent is, with whether each replies: a door that replies has its own line on the Card. */
+  doorsOf?: (agent: string) => Promise<Array<{ id: string; replies?: "ask" | "auto" }>>;
   taf: string;
   component: string;
   token: string;

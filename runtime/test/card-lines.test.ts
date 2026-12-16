@@ -138,6 +138,41 @@ describe("a Card's lines by category, checked by id", () => {
     expect(shop({ cards: chrome })).toMatchObject({ code: "line_missing", category: "search" });
   });
 
+  // Reviews of the first head: a line's figure is in its currency's units, read with its own decimal mark, and one line
+  // for a category asks only when every tool in it is held.
+  it("reads the owner's amounts in their currency's units, and never a minor unit or another currency's scale", () => {
+    expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 20400 each" } : l)) })).toMatchObject({ code: "line_figure", figure: "20400" });
+    const yen = [{ ...REFUND_RULES[0]!, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 1500 }] }];
+    const say = (words: string) => refunds({ rules: yen, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
+    expect(say("Refunds up to ¥1,500 each")).toBeUndefined();
+    expect(say("Refunds up to ¥15 each")).toMatchObject({ code: "line_figure", figure: "15" });
+    const unknown = [{ ...REFUND_RULES[0]!, currency: "XXZ" }];
+    expect(refunds({ rules: unknown })).toMatchObject({ code: "line_figure" });
+  });
+
+  it("reads a decimal mark before one or two digits, and a thousands group before three", () => {
+    const rules = [{ tool: "browse_read", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 15 }] }];
+    const say = (words: string) => shop({ rules, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words } : l)) });
+    expect(say("Reads 1.5 pages")).toMatchObject({ code: "line_figure", figure: "1.5" });
+    expect(say("Reads up to 15 pages a day")).toBeUndefined();
+    const big = [{ tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 1500 }] }];
+    expect(shop({ rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1.500 pages a day" } : l)) })).toBeUndefined();
+  });
+
+  it("draws a category as asking only when every tool in it is held: one Card holding a change never speaks for another", () => {
+    const cards = [
+      { id: "a", subject: AGENT, domain: "gateway", on_exceed: "owner", grants: [{ action: "update_order", tool_class: "write" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+      { id: "b", subject: AGENT, domain: "gateway", on_exceed: "refuse", grants: [{ action: "delete_customer", tool_class: "delete" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] },
+    ];
+    const lines = (group: CardLine["group"]): CardLine[] => [{ group, category: "change", words: "Changes orders and customers" }, { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const off = (group: CardLine["group"]) => cardLinesOff({ cards, tools: [], rules: [], lines: lines(group), doors: [] });
+    expect(off("asks_first")).toMatchObject({ code: "line_group", category: "change" });
+    expect(off("goes_ahead")).toBeUndefined();
+    // Both held: it asks.
+    const both = [cards[0]!, { ...cards[1]!, on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+    expect(cardLinesOff({ cards: both, tools: [], rules: [], lines: lines("asks_first"), doors: [] })).toBeUndefined();
+  });
+
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:
   it.todo("a price check's Card can search from its first version: the wall is anticipated up front (protect-the-job §0.3)");
   it.todo("Coach never asks a technical choice (Chrome's search box or the hosted browser): it picks the path that works and says so");
