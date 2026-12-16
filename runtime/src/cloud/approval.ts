@@ -230,7 +230,12 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
   // A money lookup (a read KIFF classes money) on its own Card, opening money, asking each call: else KIFF refuses it unasked.
   const lookup = moneyLookupsOff(draft.cards, [grant, ...others]);
-  if (lookup) return { outcome: "answered", answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" };
+  if (lookup) {
+    // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
+    // circles (Setup alone, three runs), each fix meeting the next check.
+    const rest = await alsoFailing(grant, others, draft, ctx);
+    return { outcome: "answered", answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${rest.length ? `Also, in the same draft: ${rest.map((r, i) => `(${i + 1}) ${r}`).join(" ")} Draft it again with every one of these fixed at once, and change nothing else.` : "Draft it again that way, and change nothing else."}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" };
+  }
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
   if (lowered) return { outcome: "answered", answer: `failed: the Card signs "${lowered.tool}" as ${lowered.kind}, below its class (${lowered.toolClass}). A draft never lowers a kind. Draft it again with "${lowered.tool}" at ${lowered.toolClass} or stricter, or with no kind, and change nothing else.`, note: W.kindLowered(lowered.tool), code: "kind_lowered" };
@@ -341,6 +346,20 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   const ruled = await rulesChecked(grant, others, draft.cards, ctx);
   if (ruled) return ruled;
   return { draft: draft as NonNullable<typeof draft> & { version: string } };
+}
+
+/**
+ * What the money and rules checks also refuse in a draft already refused for an earlier check, each as its own sentence
+ * without "failed:", so one answer names every fix. Each check reads the same Cards; one that can't be read adds nothing.
+ */
+async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<string[]> {
+  const out: string[] = [];
+  for (const check of [() => moneyChecked(grant, others, draft, ctx), () => rulesChecked(grant, others, draft.cards ?? [], ctx)]) {
+    const d = await check().catch(() => undefined);
+    const answer = d && "answer" in d && typeof d.answer === "string" ? d.answer : "";
+    if (answer.startsWith("failed: ")) out.push(answer.slice("failed: ".length).trim());
+  }
+  return out;
 }
 
 /**

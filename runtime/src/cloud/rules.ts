@@ -491,7 +491,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t)) continue;
       const covering = cards.filter((raw) => covers(raw, name));
-      if (!covering.length) continue;
+      if (!covering.length || moneyLookup(t, cards, name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) {
@@ -581,6 +581,19 @@ function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): Agr
 function covers(raw: unknown, name: string): boolean {
   const card = raw as { grants?: unknown };
   return Array.isArray(card.grants) && card.grants.some((x) => fold((x as { action?: unknown }).action) === name);
+}
+
+/**
+ * Whether a tool is a money lookup on these Cards: one planque marks read-only that KIFF shows as class money on a Card
+ * covering it (a charge or payment read). Its Card is moneyLookupsOff's alone (count 0, held for the owner, money opened),
+ * so the rules' on_exceed and figure checks leave it: a notice that wrote it as a read refusing past a limit would
+ * otherwise contradict the only Card KIFF runs it under, and no draft could pass both (Setup alone, 49801994722).
+ */
+function moneyLookup(t: { read_only?: boolean }, cards: readonly unknown[], name: string): boolean {
+  return t.read_only === true && cards.some((raw) => {
+    const g = (raw as { grants?: unknown }).grants;
+    return Array.isArray(g) && g.some((x) => fold((x as { action?: unknown }).action) === name && fold((x as { tool_class?: unknown }).tool_class) === "money");
+  });
 }
 
 /**
@@ -1194,7 +1207,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
   for (const g of grants) {
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
-      if (!name || isCheckoutPay(t)) continue;
+      if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
       if (!rule?.limits) continue;

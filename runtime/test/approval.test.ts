@@ -3887,6 +3887,28 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect((await notice()).lines).toBeUndefined();
   });
 
+  // Setup alone (runs 49794504345, 49801994722), replayed: the notice wrote the charge lookup as a read that refuses, and
+  // the lookup's Card must hold each call. A right lookup Card is signed whatever over the notice gave it, and a draft
+  // refused for its lookup hears every other money and rules fix in the same answer, never one per redraft.
+  it("signs a right money lookup Card whatever over the notice gave it, and names every fix a refused lookup draft needs at once", async () => {
+    const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
+    const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
+      grants: [{ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }], ...g }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
+    const rulesWithLookup = [...RULES, { tool: "get_charge", over: "refuse" }];
+    const ok = await setUp("refuse", withLookup);
+    (ok.s.drafts.drf_1.cards as unknown[]).push(lookupCard());
+    ok.rules("rules-1", rulesWithLookup);
+    expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    const both = await setUp("owner", withLookup);
+    (both.s.drafts.drf_1.cards as unknown[]).push(lookupCard({ opens: undefined }));
+    both.rules("rules-1", rulesWithLookup);
+    const r = await both.tap();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
+    expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
+    expect(String(r.answer)).toContain("Also, in the same draft: (1) the rules the owner agreed say \"Refund a charge\" refuses past its limit, and the draft's Card for it has on_exceed \"owner\".");
+    expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
+  });
+
   it("a Card whose on_exceed is the agreed rule's is signed; one that isn't is refused, and Coach hears the fix", async () => {
     const ok = await setUp("refuse");
     ok.rules("rules-1", RULES);
