@@ -72,3 +72,35 @@ export function greetingText(opening: unknown, language: unknown, business: unkn
   if (text.length > MAX) throw new GreetingError(400, `the greeting: at most ${MAX} characters`);
   return { text, busy: fill(busyLine), language: lang };
 }
+
+/**
+ * The phone door's greeting setting in words, for the apps' sheet: its title, what it does, the field's hint and the
+ * phone's prompt when it's signed. By the person's language; a language without them gets none, and the apps draw no
+ * sheet then, never their own words; the other languages are added as they are written.
+ */
+export const GREETING_SHEET: Readonly<Record<string, { title: string; line: string; hint: string; on_prompt: string }>> = {
+  en: {
+    title: "Greeting",
+    line: "What callers hear before they leave a message. You write the opening; the line after it, saying an AI assistant reads the messages and how the call is kept, is always said.",
+    hint: "You've reached Acme's orders line.",
+    on_prompt: "Set what callers hear on this taf's phone number",
+  },
+};
+
+/**
+ * The greeting setting's words on a phone door's view (`words.greeting`), or none: none where greetings aren't offered,
+ * the account has no name to say, or the person's language has no words for the sheet yet. Each language offered is one
+ * a greeting can be set in today, named in the person's language from the platform's locale data, with tafs cloud's
+ * own line in it, the business named; `fixed_line` is that line in the greeting's language, or else the first offered.
+ */
+export function greetingWords(lang: string, set: { language: string } | undefined, business: string | undefined) {
+  const sheet = GREETING_SHEET[lang] ?? GREETING_SHEET[lang.split("-")[0]!];
+  const name = said(business);
+  if (!sheet || !name || name.length > NAME || /[<>&{}]/.test(name)) return undefined;
+  let names: Intl.DisplayNames | undefined;
+  try { names = new Intl.DisplayNames([lang], { type: "language" }); } catch { names = undefined; }
+  const languages = GREETING_LANGUAGES.filter((code) => !GREETING_NOT_YET.has(code) && PHONE_GREETING_LINE[code.split("-")[0]!])
+    .map((code) => ({ code, name: names?.of(code) ?? code, fixed_line: PHONE_GREETING_LINE[code.split("-")[0]!]!.replaceAll("{business}", name) }));
+  const current = languages.find((l) => l.code === set?.language) ?? languages[0]!;
+  return { ...sheet, fixed_line: current.fixed_line, languages };
+}

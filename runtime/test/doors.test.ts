@@ -7145,6 +7145,34 @@ describe("a phone door's call", () => {
     expect(greets.at(-1)).toEqual([NUMBER, null]);
   });
 
+  // The apps draw the greeting's sheet only from tafs cloud's words (`words.greeting`), never their own: its fixed line
+  // is the callers' notice, so it's served, in the language the greeting is set in, with the account's name.
+  it("serves the greeting's words on a phone door's view only where a greeting can be set, in tafs cloud's words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const phone = async (lang?: string) => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", ...(lang ? { headers: { "accept-language": lang } } : {}) })).body
+      .doors.find((d: { id: string }) => d.id === "phone").words.greeting) as Record<string, any> | undefined;
+    // Greetings not offered here: no words, so no sheet.
+    expect(await phone()).toBeUndefined();
+    w.config.email!.greet = async () => undefined;
+    // No name to say: none either.
+    expect(await phone()).toBeUndefined();
+    w.brand = brandStore();
+    const g = (await phone())!;
+    expect(g).toMatchObject({ title: "Greeting", on_prompt: "Set what callers hear on this taf's phone number" });
+    expect(g.languages.map((l: { code: string }) => l.code)).toEqual(["es-US", "es-MX", "es-ES", "en-US", "en-GB", "fr-FR", "pt-BR", "de-DE", "it-IT"]);
+    expect(g.languages.find((l: { code: string }) => l.code === "de-DE").name).toBe("German (Germany)");
+    // The first offered while none is set, with the account's name, never the placeholder.
+    expect(g.fixed_line).toBe(g.languages[0].fixed_line);
+    expect(g.fixed_line).toContain("trabaja para Acme support");
+    expect(JSON.stringify(g)).not.toContain("{business}");
+    // A language without the sheet's words yet: none, never English in its place.
+    expect(await phone("ja")).toBeUndefined();
+    // An email door never carries them.
+    await emailDoor(w);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "email").words.greeting).toBeUndefined();
+  });
+
   it("refuses a greeting on any door but a phone's", async () => {
     const w = world();
     await emailDoor(w);

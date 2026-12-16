@@ -19,7 +19,7 @@ import { eventLog, logEvent } from "../events.js";
 import { type Concern, concernsOf, concernWords, givenIDs, hostEnds, hostsIn } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
-import { GreetingError, greetingText } from "./greeting.js";
+import { GreetingError, greetingText, greetingWords } from "./greeting.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
 import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, steerTaken, untakenSteer } from "./steer.js";
@@ -121,6 +121,16 @@ export const SLACK_BOT_ENTRY = "connector:composio:slackbot";
 /** A Slack bot connection: by planque's entry, else its connector's toolkit, never a vendor name (as the apps tell it). */
 export function slackBotGrant(g: ApprovalGrant): boolean {
   return (g as { entry?: unknown }).entry === SLACK_BOT_ENTRY || g.request.connector?.toolkit === "slackbot";
+}
+
+/**
+ * The name a phone door's greeting says, where a greeting can be set at all (chutchut takes greetings here): the
+ * account's own, from its brand kit. None otherwise, and a door's view then serves no greeting words.
+ */
+async function greetingsFor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string): Promise<string | undefined> {
+  if (!cfg.email?.greet) return undefined;
+  const kit = (await brandOf(ctx, tenant))?.kit;
+  return kit?.name || kit?.company.legal_name || undefined;
 }
 
 /** The account's signed brand kit, or none: a kit that can't be read leaves the mail plain, never unsent. */
@@ -1677,7 +1687,8 @@ async function sendThrough(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, 
 /* ------------------------------------------------------------------ the owner */
 
 /** A door as the app shows it, with today's counts: from keys, and from everyone else. */
-export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en", taf = "") {
+/** `business`: the account's name, where a phone door's greeting can be set (greetingsFor); none, no greeting words. */
+export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en", taf = "", business?: string) {
   if (d.kind === "api") return apiDoorView(d, today, lang);
   return {
     id: d.id, app: d.app, kind: d.kind, label: app?.label ?? d.app, open: d.open, address: d.address,
@@ -1687,7 +1698,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     others_today: today.others, others_limit: DOOR.othersPerDay,
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
     ...(d.kind === "phone" ? { greeting: d.greeting ?? null } : {}),
-    words: doorWords(d, app, today, lang, taf),
+    words: { ...doorWords(d, app, today, lang, taf), ...(d.kind === "phone" && business ? (() => { const g = greetingWords(lang, d.greeting, business); return g ? { greeting: g } : {}; })() : {}) },
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
     ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}), ...(d.link ? { link: d.link } : {}),
       ...(d.channelName ? { channel_name: d.channelName } : {}), ...(d.appName ? { app_name: d.appName } : {}) } : {}),
@@ -1883,6 +1894,7 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   await keepOwnSubject(store, owner, taf.id);
   const doors = await doorsOf(store, owner.tenant, taf.id);
   const counts = await Promise.all(doors.map((d) => todayOf(store, owner.tenant, taf.id, d.id, ctx.now)));
+  const business = doors.some((d) => d.kind === "phone") ? await greetingsFor(ctx, cfg, owner.tenant) : undefined;
   // While cases are kept, what a case covers (its held reply, its writer, its knock) is still listed here, marked with
   // its case's id: an app that draws cases leaves a marked item to its case, and a build that draws none sees it as
   // before. Answering it either way is the same answer, taken once.
@@ -1909,7 +1921,7 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
     cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), ...(h.set_aside ? { set_aside: true } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name, h.reply.to, h.needs),
   }, caseOf(h)));
   return {
-    doors: doors.map((d, i) => doorView(d, appOf(cfg, d.app), counts[i], ctx.lang, taf.name)),
+    doors: doors.map((d, i) => doorView(d, appOf(cfg, d.app), counts[i], ctx.lang, taf.name, business)),
     apps: offered(cfg, ctx.lang),
     knocks,
     replies,
@@ -2006,7 +2018,7 @@ export async function addDoor(ctx: DoorsContext, owner: Owner, taf: Taf, body: R
     await closeDoor(ctx, cfg, owner.tenant, door, { retire: false }).catch(() => undefined);
     throw err;
   }
-  return { door: doorView(door, app, undefined, ctx.lang, taf.name) };
+  return { door: doorView(door, app, undefined, ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 async function connectWhatsApp(ctx: DoorsContext, cfg: DoorsConfig, owner: Owner, taf: Taf, body: Record<string, unknown>, now: string): Promise<Door> {
@@ -2046,7 +2058,7 @@ async function withDoor(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, c
 export async function setOpen(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, open: boolean) {
   const cfg = await ctx.doors.config();
   const d = await withDoor(ctx, owner, taf, id, (door, doors) => doors.map((x) => (x.id === door.id ? { ...x, open } : x)));
-  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name) };
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 /**
@@ -2066,7 +2078,7 @@ export async function setAnswers(ctx: DoorsContext, owner: Owner, taf: Taf, id: 
       ...x, ...(replies !== undefined ? { replies } : {}), ...(provenSenders !== undefined ? { provenSenders } : {}),
     } : x));
   });
-  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name) };
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 /**
@@ -2103,7 +2115,7 @@ export async function setGreeting(ctx: DoorsContext, owner: Owner, taf: Taf, id:
     const { greeting: _old, ...rest } = y;
     return greeting ? { ...rest, greeting } : rest;
   }));
-  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name) };
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 /** Pairs a sender with a door that can prove who writes. */
@@ -2127,13 +2139,13 @@ export async function pair(ctx: DoorsContext, owner: Owner, taf: Taf, id: string
     const named = name && name.toLowerCase() !== key && name.replace(/\D/g, "") !== key ? name : "";
     return doors.map((x) => (x.id === door.id ? { ...x, keys: [...x.keys, { id: key, ...(named ? { name: named } : {}), added: ctx.now.toISOString() }] } : x));
   });
-  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name) };
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 export async function unpair(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, key: string) {
   const cfg = await ctx.doors.config();
   const d = await withDoor(ctx, owner, taf, id, (door, doors) => doors.map((x) => (x.id === door.id ? { ...x, keys: x.keys.filter((k) => k.id !== key.toLowerCase()) } : x)));
-  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name) };
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang, taf.name, await greetingsFor(ctx, cfg, owner.tenant)) };
 }
 
 /** Removes a door: its address or number stops being the taf's. */
