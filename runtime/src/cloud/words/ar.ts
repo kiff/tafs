@@ -243,6 +243,9 @@ export const ar: Partial<Words> = {
   push_installed_unattended_body: "ثبّته Coach: تغيّرت تعليماته فقط، وبقيت Card كما هي. يمكنك الرجوع خلال 24 ساعة، ما لم يتغيّر هو أو Card الخاصة به قبل ذلك.",
   go_back_label: "رجوع",
   go_back_refused: (n: number) => `لم يُرجَع أي شيء. ثبّت النسخة ${n} من «النسخ» بدلًا من ذلك.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `من النسخة ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `من النسخة ${n}: ${missing.length === 1 ? `لا تتضمن تغيير النسخة ${missing[0]}` : `لا تتضمن تغييرات النسخ ${new Intl.ListFormat("ar", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "خطوتك",
   your_step_done: "تم",
   your_step_skip: "تخطّيها",

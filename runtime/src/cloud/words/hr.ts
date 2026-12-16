@@ -24,6 +24,9 @@ export const hr: Words = {
   push_installed_unattended_body: "Instalirao ju je Coach: promijenile su se samo upute, a Card su iste. Možete se vratiti u roku od 24 sata, osim ako se prije toga promijene ona ili njezine Card.",
   go_back_label: "Vrati natrag",
   go_back_refused: (n: number) => `Ništa nije vraćeno. Umjesto toga instalirajte verziju ${n} u odjeljku Verzije.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Iz verzije ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Iz verzije ${n}: ${missing.length === 1 ? `bez promjene iz verzije ${missing[0]}` : `bez promjena iz verzija ${new Intl.ListFormat("hr", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Vaš korak",
   your_step_done: "Gotovo",
   your_step_skip: "Preskočite",
