@@ -1,0 +1,1 @@
+- **Coach:** a taf that writes is offered a sign-in its owner already made, and planque says whether it covers the writes, so a person isn't asked to sign in again (and left with a second account at the app) when one sign-in serves both. See [docs/coach.md](docs/coach.md).
