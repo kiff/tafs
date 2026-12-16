@@ -2050,6 +2050,8 @@
         <item quantity="one">Уште %1$s те чека</item>
         <item quantity="other">Уште %1$s те чекаат</item>
     </plurals>
+    <string name="needs_you_moves">Износ: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF не можеше да го прочита износот.</string>
     <string name="needs_you_no_gives_card_room_back">Не му го враќа просторот на неговиот Card. Одговарањето бара %1$s.</string>
     <string name="needs_you_nothing">Ништо не те чека.</string>
     <string name="needs_you_nothing_sent">Ништо не се испраќа додека не одобриш.</string>

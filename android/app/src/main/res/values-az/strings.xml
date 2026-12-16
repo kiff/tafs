@@ -2050,6 +2050,8 @@
         <item quantity="one">Daha %1$s sizi gözləyir</item>
         <item quantity="other">Daha %1$s sizi gözləyir</item>
     </plurals>
+    <string name="needs_you_moves">Məbləğ: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF məbləği oxuya bilmədi.</string>
     <string name="needs_you_no_gives_card_room_back">«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün %1$s tələb olunur.</string>
     <string name="needs_you_nothing">Sizi gözləyən heç nə yoxdur.</string>
     <string name="needs_you_nothing_sent">Siz təsdiq edənə qədər heç nə göndərilmir.</string>

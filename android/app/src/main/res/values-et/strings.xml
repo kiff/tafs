@@ -2050,6 +2050,8 @@
         <item quantity="one">Veel %1$s vajab sind</item>
         <item quantity="other">Veel %1$s vajavad sind</item>
     </plurals>
+    <string name="needs_you_moves">Summa: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF ei saanud summat lugeda.</string>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>

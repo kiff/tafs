@@ -2125,6 +2125,8 @@
         <item quantity="few">Încă %1$s vă așteaptă</item>
         <item quantity="other">Încă %1$s vă așteaptă</item>
     </plurals>
+    <string name="needs_you_moves">Sumă: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nu a putut citi suma.</string>
     <string name="needs_you_no_gives_card_room_back">Nu îi redă Cardului spațiul. Răspunsul cere %1$s.</string>
     <string name="needs_you_nothing">Nimic nu vă așteaptă.</string>
     <string name="needs_you_nothing_sent">Nimic nu se trimite până nu aprobați.</string>

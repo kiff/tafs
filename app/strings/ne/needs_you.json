@@ -71,6 +71,8 @@
     "one": "अरू {count} ले तपाईंलाई पर्खिरहेको छ",
     "other": "अरू {count} ले तपाईंलाई पर्खिरहेका छन्"
   },
+  "needs_you.moves": "रकम: {amount}",
+  "needs_you.moves_unread": "KIFF ले रकम पढ्न सकेन।",
   "needs_you.no_gives_card_room_back": "नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन {biometry} चाहिन्छ।",
   "needs_you.nothing": "तपाईंलाई कुनै कुराले पर्खिरहेको छैन।",
   "needs_you.nothing_sent": "तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।",
