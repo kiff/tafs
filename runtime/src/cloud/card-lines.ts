@@ -113,9 +113,9 @@ function cardFigures(cards: readonly unknown[], actions: readonly string[], exps
 }
 
 /** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
-/** A Card set to refuse whose count is 0 a day: it lets no call through. */
+/** A Card that doesn't come home (set to refuse, or with no policy, as KIFF reads it) whose count is 0 a day: it lets no call through. */
 function refusesEveryCall(card: Card): boolean {
-  if (card.on_exceed !== "refuse") return false;
+  if (fold(card.on_exceed) === "owner") return false;
   const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; window?: unknown; per?: unknown }>;
   return totals.some((a) => fold(a.quantity) === "count" && a.limit === 0 && fold(a.window) === "calendar_day" && !fold(a.per));
 }

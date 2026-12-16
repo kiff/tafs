@@ -93,6 +93,10 @@ describe("a Card's lines by category, checked by id", () => {
     // Every covering Card applies (KIFF's mandate Request): one that refuses every call shuts the tool, whatever another
     // Card lets through, so the line stays under Can't.
     expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
+    // KIFF reads a Card with no on_exceed as one that refuses (no policy), so at 0 it shuts too; one that comes home asks.
+    const { on_exceed: _gone, ...noPolicy } = shut[0]!;
+    expect(refunds({ cards: [noPolicy, REFUND_CARDS[0]], lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
+    expect(refunds({ cards: [{ ...shut[0]!, on_exceed: "owner" }, REFUND_CARDS[0]], lines: lines("cant") })).toEqual({ code: "line_group", category: "read", want: ["asks_first"] });
   });
 
   it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {
