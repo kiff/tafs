@@ -8,8 +8,8 @@
   "people.add_to_group": "Dodajte {who} u grupu: {group}",
   "people.as_manager": "Kao voditelj grupe",
   "people.count": {
-    "few": "{count} osobe",
     "one": "{count} osoba",
+    "few": "{count} osobe",
     "other": "{count} osoba"
   },
   "people.create": "Napravite",
