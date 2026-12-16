@@ -76,7 +76,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
-import { confirmPhoneNotice, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
+import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -14876,7 +14876,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     // A line proposed: tafs cloud picks the number from the search, never Coach's words, and claims nothing. The owner
     // confirms the callers' notice and signs the taf's phone Card in tafs (phone_connect); the claim then asks them again.
     const cfg = deps.doors ? await deps.doors.config() : undefined;
-    if (!cfg?.phone || !deps.doors || !deps.coach) throw new ToolRefusal("phone numbers aren't offered here yet: say so, and propose nothing");
+    if (!cfg?.phone || !deps.doors || !deps.coach || !phoneLinesOn(call.tenant)) throw new ToolRefusal("phone numbers aren't offered here yet: say so, and propose nothing");
     if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no doors");
     if ((await doorsOf(deps.doors.store, call.tenant, taf.id)).some((d) => d.kind === "phone")) {
@@ -15221,7 +15221,7 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 async function phoneSearchRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
   const cfg = deps.doors ? await deps.doors.config() : undefined;
-  if (!cfg?.phone || !deps.coach) throw new HTTPError(404, "phone doors aren't offered here yet");
+  if (!cfg?.phone || !deps.coach || !phoneLinesOn(me.tenantID)) throw new HTTPError(404, "phone doors aren't offered here yet");
   const q = new URLSearchParams(event.rawQueryString ?? "");
   const country = q.get("country") ?? "", type = q.get("type") ?? "";
   if (!(PHONE_LINES as readonly string[]).includes(`${country}:${type}`)) throw new HTTPError(400, `KIFF has no phone line for a ${type || "?"} number in ${country || "?"}`);
@@ -15249,7 +15249,7 @@ function phoneRelayURL(event: HTTPEvent, deps: Deps): string {
  * phone doors aren't served, nothing is proposed, or KIFF didn't answer.
  */
 async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors: ReadonlyArray<{ kind?: unknown }>, deps: Deps): Promise<{ phone_connect?: unknown }> {
-  if (!deps.coach || !deps.doors || doors.some((d) => d.kind === "phone")) return {};
+  if (!deps.coach || !deps.doors || !phoneLinesOn(tenant) || doors.some((d) => d.kind === "phone")) return {};
   const cfg = await deps.doors.config();
   const url = phoneRelayURL(event, deps);
   if (!cfg.phone || !url) return {};
@@ -15283,7 +15283,7 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
   need(me, "cards.manage");
   const cfg = deps.doors ? await deps.doors.config() : undefined;
-  if (!cfg?.phone || !deps.coach || !deps.doors) throw new HTTPError(404, "phone doors aren't offered here yet");
+  if (!cfg?.phone || !deps.coach || !deps.doors || !phoneLinesOn(me.tenantID)) throw new HTTPError(404, "phone doors aren't offered here yet");
   if ((await doorsOf(deps.doors.store, me.tenantID, taf.id)).some((d) => d.kind === "phone")) throw new HTTPError(409, `${taf.name} has a phone number already`);
   const now = deps.now?.() ?? new Date();
   const p = await phoneProposal(deps.coach, me.tenantID, taf.id, now);
@@ -15304,11 +15304,21 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     throw err;
   }
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
-  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again.
-  if (!(await deps.coach.once(`${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`, new Date(p.until)))) {
+  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
+  // a run kiff/agents refused moves on, so that press can be made again with no new proposal.
+  const claimKey = `${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`;
+  const attempt = Number((await deps.coach.get(`${claimKey}#attempt`)) ?? 0);
+  if (!(await deps.coach.once(`${claimKey}#${attempt}`, new Date(p.until)))) {
     throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
   }
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
+  // Only kiff/agents' own refusal (a 4xx, read before agentsCall turns it into tafs cloud's answer) says no run started, so
+  // nothing was asked or held, and the next press may start one. A 5xx or a dropped connection may have started it
+  // (startRun has no idempotency key): the once stays, so a run that exists is never started twice, and the proposal
+  // lapsing (p.until) frees the number for a new one.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }).catch(async (err: unknown) => {
+    if (err instanceof AgentsError && err.status < 500) await deps.coach!.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
+    throw err;
+  }));
   return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 
@@ -15327,6 +15337,7 @@ async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const r = await servePhoneMCP(rawBody(event), headers, {
     audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
     tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
+    tenantOn: phoneLinesOn,
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
