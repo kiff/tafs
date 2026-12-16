@@ -653,7 +653,7 @@ export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => 
  * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go): a tool
  * planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is refused
  * unless every Card covering it opens money for it, and a call past a count above 0 can't be approved. A lookup runs on its
- * own within the job (the owner's "one fingerprint for the job, no counts shown", the PM's ruling of 16 Dec, which replaced
+ * own within the job (the owner's "one fingerprint for the job, no counts shown", ruled 16 Dec, which replaced
  * "each lookup asks"): it sits on a Card of the money lookups alone, its grant opening money and nothing else, whose only
  * total is KIFF's own count (isKiffsGuard), never shown, and past it a lookup is refused. A refund's Card never covers it.
  * The Refunds desk, 14 Dec: the lookups' Card opened nothing, then sat under the refund's totals, and KIFF refused the

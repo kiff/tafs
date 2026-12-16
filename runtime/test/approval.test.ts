@@ -988,7 +988,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   });
 
   // A payments lookup (planque: read-only; KIFF: money, its answer carries a receipt link) runs on its own within the job
-  // (the owner's rulings, read by the PM on 16 Dec: "one fingerprint for the job, Cards as protections, no counts shown").
+  // (the owner's rulings, 16 Dec: "one fingerprint for the job, Cards as protections, no counts shown").
   // On the Refunds desk, 14 Dec, version 1's Card opened nothing for them and KIFF refused the first lookup as closed;
   // version 2 left them under the refund's totals, and KIFF refused it again. They sit on a Card of their own: each grant
   // opens money and nothing else, its only total is KIFF's own count (never shown to the owner), and past it a lookup is
