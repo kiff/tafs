@@ -4275,10 +4275,11 @@ describe("a door that answers any proven sender", () => {
     const w = world();
     await emailDoor(w, "ask");
     const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
-    expect(en.proven_senders).toEqual({ title: "Answers any proven address",
+    // Each also carries its ⓘ sheet (a door's switch sheets, below).
+    expect(en.proven_senders).toMatchObject({ title: "Answers any proven address",
       line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
       on_prompt: "Let this taf answer anyone whose address is proven" });
-    expect(en.replies).toEqual({ title: "Sends its replies by itself",
+    expect(en.replies).toMatchObject({ title: "Sends its replies by itself",
       line: "Replies to your paired senders go out without waiting for you, up to 20 a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.", on_prompt: "Let this taf send its replies by itself" });
     const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
     expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
@@ -6885,5 +6886,34 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
+// starts as it does, what could go wrong, and when to use it, with the taf's name and the door's own limits.
+describe("a door's switch sheets", () => {
+  it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const view = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
+    const name = w.tafs.held.get(`t_acme#${REFUNDS}`)!.name;
+    expect(view.proven_senders.sheet).toEqual({ title: "Answers any proven address", sections: [
+      { heading: "What it does", text: `Mail from someone you haven't paired can start ${name}, if the door proves the mail really comes from that address. Up to 3 a day from one address, and 30 a day in all. Anything else waits for you under Unknown senders, and nothing runs.` },
+      { heading: "Why it starts off", text: `${name} acts for you. A stranger who can start it can ask it for what it does.` },
+      { heading: "What could go wrong", text: `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${name} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.` },
+      { heading: "When to turn it on", text: "For a desk that answers the public, when its Card can't move money or send by itself." },
+    ] });
+    expect(view.replies.sheet).toEqual({ title: "Sends its replies by itself", sections: [
+      { heading: "What it does", text: "A reply to someone you paired goes out without waiting for you, up to 20 a day. Replies to anyone else, and any past 20, always wait for you." },
+      { heading: "Why it starts off", text: `What ${name} writes goes out in your name. Off, you read every reply before it leaves.` },
+      { heading: "What could go wrong", text: "A wrong reply reaches someone you paired before you see it." },
+      { heading: "When to turn it on", text: `For routine answers to people you trust, once ${name}'s drafts have been right for a while.` },
+    ] });
+    expect(view.pair_sheet).toEqual({ title: "Pair someone", sections: [
+      { heading: "What it does", text: `That person's mail starts ${name} as yours does, when the door proves it's from them. You and everyone you pair share 20 starts a day. Their replies wait for you unless "Sends its replies by itself" is on.` },
+      { heading: "Why no one is paired at first", text: `Anyone you pair can give ${name} work in your name, within its Card.` },
+      { heading: "What could go wrong", text: `Anyone who can send from that address can start ${name}. Pair one person, not a shared inbox or a list.` },
+      { heading: "When to pair", text: `A colleague or client you'd let ask ${name} directly.` },
+    ] });
   });
 });
