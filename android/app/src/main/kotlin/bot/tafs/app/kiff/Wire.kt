@@ -888,6 +888,8 @@ data class CardException(
   val details: JsonElement? = null,
   val amount: JsonElement? = null,
   @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** For a held money call, what it moves as KIFF read it (KIFF's `moves`), read apart ([bot.tafs.app.model.HeldMoves.read]). */
+  val moves: JsonElement? = null,
   /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
   @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
   /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */

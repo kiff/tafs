@@ -432,6 +432,7 @@ object KiffMapping {
       id = heldId(e.id),
       tafId = e.subject,
       proposed = ProposedAction(e.action, summary, amountOf(e)),
+      moves = bot.tafs.app.model.HeldMoves.read(e.moves),
       reason = if (installs != null) "" else visible(reason),
       // The same words with KIFF's line breaks kept, for the card only: a per-send ask names each thing that leaves on a line of its own.
       reasonLines = if (installs != null) null else visibleLines(reason).takeIf { '\n' in it },

@@ -527,6 +527,31 @@ object SecondStep {
     Words.NeedsYou.secondStep(reason.trim().trimEnd('.'))
 }
 
+/**
+ * What a held money call moves, as KIFF served it (`moves`): [read] with KIFF's own [text] ("€20.00"), or not read, when KIFF
+ * couldn't read an amount in a currency. Read only in KIFF's shape ([read]); anything else is none, and the card is as before.
+ */
+@Serializable
+data class HeldMoves(val read: Boolean, val text: String? = null) {
+  companion object {
+    fun read(v: kotlinx.serialization.json.JsonElement?): HeldMoves? {
+      val o = v as? kotlinx.serialization.json.JsonObject ?: return null
+      val read = (o["read"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content
+      if (read == "false") return HeldMoves(false)
+      if (read != "true") return null
+      fun num(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
+      val minor = num("minor") ?: return null
+      val scale = num("scale")?.takeIf { it >= 0 } ?: return null
+      val currency = (o["currency"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      // Without direction characters, as every line the person signs from: KIFF's amount can't be reordered on the card.
+      val text = (o["text"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.let(bot.tafs.app.kiff.KiffMapping::visible)
+      if (currency == null || !Regex("^[A-Z]{3}$").matches(currency) || text.isNullOrBlank()) return null
+      if (minor < 0) return null
+      return HeldMoves(true, text)
+    }
+  }
+}
+
 /** An action outside the Card, waiting for the owner. */
 @Serializable
 data class HeldCall(
@@ -544,6 +569,8 @@ data class HeldCall(
   @Serializable(with = InstantAsString::class) val expiresAt: Instant,
   /** KIFF's id for this held call, when it came from KIFF. */
   val kiffId: String? = null,
+  /** What a held money call moves, as KIFF read it; none for a call that isn't money, or from an older KIFF. */
+  val moves: HeldMoves? = null,
   /** The proposal KIFF held, which its record files the call under. */
   val proposalId: String? = null,
   /** KIFF's accounting version for the hold, signed with the answer. */

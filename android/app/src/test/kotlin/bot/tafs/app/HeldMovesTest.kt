@@ -1,0 +1,92 @@
+package bot.tafs.app
+
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertTextEquals
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.kiff.CardExceptions
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.KiffMapping
+import bot.tafs.app.model.Res
+import bot.tafs.app.views.HeldCallCard
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A held money call's amount is KIFF's own (`moves`, its held view): drawn in KIFF's words when KIFF read it in a currency, none
+ * at all when KIFF couldn't, and as before when KIFF sends no `moves` (a call that isn't money, or an older KIFF). Never a figure
+ * the phone works out from the call's parameters in its place, and never from the taf's words.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class, qualifiers = "en-w400dp-h900dp-port")
+class HeldMovesTest {
+  @get:Rule val compose = createComposeRule()
+
+  private val state = bot.tafs.app.app.AppState(
+    mode = bot.tafs.app.app.Mode.kiff, sessionHasKey = true,
+    kiffAccount = bot.tafs.app.kiff.Account("t_acme", "acme", capabilities = listOf("holds.answer", "cards.manage")),
+  )
+
+  private fun draw(call: bot.tafs.app.model.HeldCall) {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    compose.setContent { TafsTheme { HeldCallCard(call, state.copy(held = listOf(call))) { _, _ -> } } }
+  }
+
+  // Parameters say 9,999 (in an undeclared unit) and the taf's words name another amount: only KIFF's `moves` is drawn.
+  private fun held(moves: String?) = KiffMapping.held(
+    KiffClient.json.decodeFromString<CardExceptions>(
+      """{"exceptions":[{"id":"ce_1","subject":"taf_1","action":"create_refund","title":"Refund a payment","status":"held",
+        "reason_text":"Asks you each time","created_at":"2026-11-28T19:00:00Z","parameters":{"amount":999900},
+        "breaches":[{"outcome":"limit_reached","quantity":"sum(amount)"}],"taf_reason":"Refund €999.00 to the customer",
+        "arguments":{"charge":"ch_1"}${moves?.let { ",\"moves\":$it" } ?: ""}}]}""",
+    ).exceptions.single(),
+  )
+
+  @Test fun anAmountKiffReadIsDrawnInKiffsWordsAndSaidWithItsLabel() {
+    val call = held("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}""")
+    assertEquals("€20.00", call.moves?.text)
+    draw(call)
+    compose.onNodeWithTag("held-amount").assertContentDescriptionEquals("Amount: €20.00")
+  }
+
+  @Test fun anAmountKiffCouldntReadIsSaidNeverOneWorkedOutOnThePhone() {
+    val call = held("""{"read":false}""")
+    draw(call)
+    compose.onAllNodesWithTag("held-amount").assertCountEquals(0)
+    compose.onNodeWithTag("held-amount-unread").assertTextEquals(bot.tafs.app.model.Words.NeedsYou.movesUnread)
+  }
+
+  @Test fun noMovesDrawsTheAmountAsBefore() {
+    val call = held(null)
+    assertNull(call.moves)
+    draw(call)
+    compose.onAllNodesWithTag("held-amount").assertCountEquals(1)
+  }
+
+  // KIFF's shape only: anything else reads as no `moves`, so the card is as before, never a half-read amount.
+  @Test fun movesNotInKiffsShapeReadsAsNone() {
+    for (bad in listOf(
+      """{"read":true,"minor":2000,"currency":"EUR","scale":2}""",
+      """{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}""",
+      """{"read":true,"minor":"2000","currency":"EUR","scale":2,"text":"€20.00"}""",
+      """{"read":true,"minor":2000,"currency":"EUR","scale":-1,"text":"€20.00"}""",
+      """{"read":"yes"}""",
+      """["€20.00"]""",
+      """{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202E\u200F"}""",
+    )) assertNull(bad, held(bad).moves)
+    // Direction characters are taken out of KIFF's amount, as from every line the person signs from.
+    assertEquals("€20.00", held("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202E€20.00"}""").moves?.text)
+    assertEquals(false, held("""{"read":false}""").moves?.read)
+  }
+}

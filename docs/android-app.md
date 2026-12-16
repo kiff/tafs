@@ -713,6 +713,14 @@ sheet with no saved workflow says so once, under a Workflow line of its own (`wo
 
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
 
+**A held money call's amount is KIFF's own** (`moves` on the held call, `HeldMoves`): with `read: true`, the large figure is
+KIFF's `text` ("€20.00"), and a screen reader says it as "Amount: €20.00" (`needs_you.moves`). With `read: false` (KIFF couldn't
+read an amount in a currency), "KIFF couldn't read the amount." stands in its place (`needs_you.moves_unread`), never a figure
+worked out on the phone, with KIFF's reason as before.
+With no `moves` (a call that isn't money, or an older KIFF), the card is as below. `moves` is read only in KIFF's shape
+(`read`, then `minor`, `currency` as three capitals, `scale` and `text`); anything else is none. Its text loses direction
+characters, as every line the person signs from.
+
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
 badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn

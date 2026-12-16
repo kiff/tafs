@@ -1,0 +1,1 @@
+- Android: a held money call shows the amount KIFF read, in KIFF's words, and says so when KIFF couldn't read it.

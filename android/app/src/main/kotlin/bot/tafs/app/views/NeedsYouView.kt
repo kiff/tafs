@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppModel
@@ -426,7 +428,19 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase whose words can't be read: said so, never drawn as an ordinary call, never approved.
         Text(Words.Purchase.unreadable, style = scaled(14, color = Theme.soft))
       } else {
-        call.proposed.amount?.let { Text(it.formatted, style = scaled(44, FontWeight.Bold, Theme.ink, display = true)) }
+        // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency, said as "Amount: …"; when KIFF
+        // couldn't, that's said in its place, never a figure worked out here. With no `moves`, as before.
+        val moves = call.moves
+        val amountStyle = scaled(44, FontWeight.Bold, Theme.ink, display = true)
+        when {
+          moves?.read == true && moves.text != null -> Text(
+            moves.text,
+            style = amountStyle,
+            modifier = Modifier.testTag("held-amount").semantics { contentDescription = Words.NeedsYou.moves(moves.text) },
+          )
+          moves?.read == false -> Text(Words.NeedsYou.movesUnread, style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("held-amount-unread"))
+          else -> call.proposed.amount?.let { Text(it.formatted, style = amountStyle, modifier = Modifier.testTag("held-amount")) }
+        }
         Text(call.proposed.summary, style = scaled(16, FontWeight.SemiBold, Theme.ink))
         if (call.proposed.context.isNotEmpty()) Text(call.proposed.context, style = scaled(14, color = Theme.soft))
       }
