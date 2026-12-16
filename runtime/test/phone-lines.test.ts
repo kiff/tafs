@@ -287,6 +287,52 @@ describe("the phone door's claim relay: what a failed claim leaves behind", () =
     expect(await doorsOf(w.doors, "t_desk", "taf-desk")).toEqual([expect.objectContaining({ address: NUMBER, lineID: "line_1" })]);
   });
 
+  it("claims one number when one taf's two claims come at the same moment, and leaves nothing of the other", async () => {
+    let free: () => void = () => undefined;
+    const slow = new Promise<void>((r) => { free = r; });
+    let n = 0;
+    const w = world({ claim: async () => { const id = `line_${++n}`; await slow; return id; } });
+    await offered(w);
+    const first = w.call("phone_number_claim", w.claim());
+    const second = w.call("phone_number_claim", w.claim({ number: "+5716015678" }));
+    await new Promise((r) => setTimeout(r, 10));
+    free();
+    const answers = await Promise.all([first, second]);
+    expect(answers.filter((r) => !r.isError)).toHaveLength(1);
+    expect(answers.find((r) => r.isError)!.content[0]!.text).toMatch(/already claiming|phone door/);
+    expect(w.calls.filter((c) => c.startsWith("claim"))).toHaveLength(1);
+    const doors = await doorsOf(w.doors, "t_desk", "taf-desk");
+    expect(doors).toHaveLength(1);
+    const other = doors[0]!.address === NUMBER ? "+5716015678" : NUMBER;
+    expect(await w.doors.get(doorKeys.route(`phone:${other}`))).toBeUndefined();
+    // The claim key goes once the claim is done: a later claim reads the door, not a claim under way.
+    const again = await w.call("phone_number_claim", w.claim({ number: other }));
+    expect(again.content[0]!.text).toMatch(/release it first/);
+  });
+
+  it("files no second phone door even when two claims got past the claim key, and gives the later number back", async () => {
+    let free: () => void = () => undefined;
+    const slow = new Promise<void>((r) => { free = r; });
+    let n = 0;
+    const w = world({ claim: async () => { const id = `line_${++n}`; await slow; return id; } });
+    await offered(w);
+    // As if the claim key weren't there: both claims pass it, and both read no door yet.
+    const create = w.doors.create;
+    w.doors.create = async (k, v, at) => (k.includes("#phone#claiming#") ? true : create(k, v, at));
+    const first = w.call("phone_number_claim", w.claim());
+    const second = w.call("phone_number_claim", w.claim({ number: "+5716015678" }));
+    await new Promise((r) => setTimeout(r, 10));
+    free();
+    const answers = await Promise.all([first, second]);
+    expect(answers.filter((r) => !r.isError)).toHaveLength(1);
+    const doors = await doorsOf(w.doors, "t_desk", "taf-desk");
+    expect(doors).toHaveLength(1);
+    const lost = doors[0]!.lineID === "line_1" ? "line_2" : "line_1";
+    expect(w.calls.some((c) => c.startsWith(`release ${lost} `) && c.endsWith("-undo"))).toBe(true);
+    const other = doors[0]!.address === NUMBER ? "+5716015678" : NUMBER;
+    expect(await w.doors.get(doorKeys.route(`phone:${other}`))).toBeUndefined();
+  });
+
   it("leaves no route behind when the door can't be filed, so the number can be claimed again", async () => {
     const w = world();
     await offered(w);
