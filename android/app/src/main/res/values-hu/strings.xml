@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Igen, ezt</string>
     <string name="chrome_pair_no_code_read">A kamera nem olvasott be kódot. Olvasd be újra, vagy írd be inkább a kódot.</string>
     <string name="chrome_pair_not_started">A párosítás nem indult el: %1$s</string>
+    <string name="chrome_pair_on_phone">A Chrome-ot a telefonodról párosíthatod. Nyisd meg a tafst a telefonodon, majd: Fiók › Chrome › Chrome párosítása, és kövesd a lépéseket.</string>
     <string name="chrome_pair_prompt">%1$s párosítása a tafjaiddal</string>
     <string name="chrome_pair_proof_failed">Ezt a kódot nem olyan Chrome készítette, amelyet párosíthatsz. Semmi nem lett párosítva.</string>
     <string name="chrome_pair_scan_body">Nyisd meg a tafs oldalpanelt a Chrome-odban, majd irányítsd a kamerát a kódjára.</string>

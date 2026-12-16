@@ -758,6 +758,7 @@
     <string name="chrome_pair_match_yes">はい、表示されています</string>
     <string name="chrome_pair_no_code_read">カメラがコードを読み取れませんでした。もう一度スキャンするか、代わりにコードを入力してください。</string>
     <string name="chrome_pair_not_started">ペアリングを開始できませんでした: %1$s</string>
+    <string name="chrome_pair_on_phone">Chromeのペアリングはスマートフォンで行います。スマートフォンでtafsを開き、「アカウント › Chrome › Chromeをペアリング」へ進んで、表示される手順に従ってください。</string>
     <string name="chrome_pair_prompt">%1$sをtafsとペアリング</string>
     <string name="chrome_pair_proof_failed">このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。</string>
     <string name="chrome_pair_scan_body">Chromeでtafsのサイドパネルを開き、カメラをそのコードに向けてください。</string>
