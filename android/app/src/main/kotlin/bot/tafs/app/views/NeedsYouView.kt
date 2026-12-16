@@ -208,7 +208,7 @@ fun NeedsYouView(
   onOpenCoach: ((bot.tafs.app.kiff.CoachWaiting) -> Unit)? = null,
   /** Sets a Coach chat aside, or all with null: tafs cloud's "not now". Null where it can't be done (sample mode). */
   onSetAside: ((String?) -> Unit)? = null,
-  /** Opens a taf on Activity, where its doors' knocks are answered. Null where there are no doors (sample mode): no knock rows. */
+  /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
@@ -741,7 +741,7 @@ internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
   }
 }
 
-/** A taf with knocks waiting at its doors: its name and how many, one tap to its Activity, where they're answered. */
+/** A taf with knocks waiting at its doors: its name and how many, one tap to its doors in Setup, where they're answered. */
 @Composable
 private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
