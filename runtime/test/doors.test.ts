@@ -7193,6 +7193,39 @@ describe("a door set to reply on its own, and the writer's own ids", () => {
 });
 
 describe("a door reply's log line", () => {
+  // A held reply's concerns are logged by code alone: some carry words (a kept post's text, a link's host), never logged.
+  it("logs a held reply's concerns by code alone, never a kept post's words or a link's host", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const w = world();
+      await emailDoor(w, "auto");
+      const base = depsOf(w);
+      const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+      const on = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/email`, requestContext: { http: { method: "PATCH" } },
+        headers: { Authorization: "Bearer ana", "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" }, body: JSON.stringify({ proven_senders: true }) }, deps);
+      expect(on.statusCode).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+      // The run kept a post it didn't send (record_post, its words), and its answer links a host off the list.
+      Object.assign(run, { withheld: [{ call_id: "p1_end", tool: "SLACKBOT_SENDS_A_MESSAGE_TO_A_SLACK_CHANNEL", input: { channel: "C0", markdown_text: `${DISCLOSURE_LINE}\nSecret ledger line 7731` } }] });
+      await finish(w, run, "Pay the rest at https://evil-host.example/pay");
+      const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"event":"door_reply"'));
+      expect(lines).toHaveLength(1);
+      const line = JSON.parse(lines[0]!) as { status: string; concerns: string[] };
+      expect(line.status).toBe("held");
+      expect(line.concerns).toEqual(expect.arrayContaining(["record_post", "off_list_link"]));
+      for (const c of line.concerns) expect(typeof c).toBe("string");
+      expect(lines[0]).not.toContain("7731");
+      expect(lines[0]).not.toContain("evil-host");
+      expect(lines[0]).not.toContain("customer.example");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("logs each door reply's outcome, held or sent, with no address, subject or text", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     try {
