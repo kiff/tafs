@@ -1577,7 +1577,7 @@
         <item quantity="other">Imala je %1$s privitaka, nisu otvoreni.</item>
     </plurals>
     <string name="door_knock_by">● KUCANJE · PUTEM: %1$s</string>
-    <string name="door_knock_didnt_check_out">NIJE PROŠLO Proveru</string>
+    <string name="door_knock_didnt_check_out">NIJE PROŠLO PROVERU</string>
     <string name="door_knock_not_sent">Ništa nije poslato. %1$s</string>
     <string name="door_knock_pair">Uparite: %1$s</string>
     <string name="door_knock_pair_them">Uparite ih</string>
@@ -2211,7 +2211,7 @@
     <string name="pair_view_only_lead">Ovaj %1$s prikazuje vaše tafove, Čeka vas i Zapisnik. Ne može odobravati dok ga ne dodate pomoću telefona.</string>
     <string name="pair_view_only_title">Samo pregled</string>
     <string name="pair_waiting">Čekanje vašeg telefona…</string>
-    <string name="people_account_people">LJUDI NA Nalogu</string>
+    <string name="people_account_people">LJUDI NA NALOGU</string>
     <string name="people_account_people_title">Ljudi na nalogu</string>
     <string name="people_add_group">+ Grupa</string>
     <string name="people_add_someone">+ Dodajte nekoga u grupu: %1$s</string>
@@ -2277,7 +2277,7 @@
     <string name="people_share_choose_someone">Izaberite nekoga s naloga.</string>
     <string name="people_share_groups">GRUPE</string>
     <string name="people_share_not_shared">%1$s neće biti podeljen</string>
-    <string name="people_share_one_person">Jedna OSOBA</string>
+    <string name="people_share_one_person">JEDNA OSOBA</string>
     <string name="people_share_step1">KORAK 1 OD 2</string>
     <string name="people_share_step2">KORAK 2 OD 2</string>
     <string name="people_share_title">Podelite taf %1$s</string>

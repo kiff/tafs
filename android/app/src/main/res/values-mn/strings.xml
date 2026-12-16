@@ -1882,7 +1882,7 @@
     </plurals>
     <string name="knob_no_requests">Одоогоор хүсэлт алга.</string>
     <string name="knob_no_stops">, зогсолтгүй</string>
-    <string name="knob_not_live">ноорог · V%1$s · ИДЭВХГҮЙ</string>
+    <string name="knob_not_live">НООРОГ · V%1$s · ИДЭВХГҮЙ</string>
     <string name="knob_not_read_back">Өөрчлөлт хийгдсэн боловч буцааж уншиж чадсангүй. Товчлуурыг дахин унших бол товшино уу.</string>
     <string name="knob_not_recorded">Холболт сонсож байгаа ч товчлуур үүнийг одоохондоо бүртгээгүй. Бүртгүүлэхийн тулд дахин зөвшөөрнө үү.</string>
     <string name="knob_one_confirmation">Нэг баталгаажуулалт гурван цагирагийг бүгдийг нь тохируулна.</string>
