@@ -9774,6 +9774,9 @@ class AppModel(
         if (generation != accountGeneration) return false
         fail(AnswerRefusals.answerRefusedWords(e))
         AnswerRefusals.lastingRefusal(e)?.let { code -> _state.update { it.copy(unanswerable = it.unanswerable + (call.id to code)) } }
+        // A conflict (answered on another device, or its hold ended): Your brief is read again, so a decision tafs cloud no longer
+        // lists leaves it now, not at the next full refresh.
+        if (e is KiffError.Server && e.status == 409) loadBrief()
         return false
       }
     }

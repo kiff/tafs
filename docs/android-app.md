@@ -1218,6 +1218,10 @@ line: the phone counts nothing.
 
 ## When something doesn't go through
 
+**A held call answered elsewhere.** When KIFF refuses an answer with a conflict (409: answered on another device, or its hold
+ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
+tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
+
 **A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
 line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
 `{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.

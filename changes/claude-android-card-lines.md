@@ -1,1 +1,1 @@
-- Android: a draft's served lines are drawn in their groups (Goes ahead, Asks you first, Hands to you, Can't), each with its category's label; a draft with none is drawn as before. In Needs you, a held reply can be set aside.
+- Android: a draft's served lines are drawn in their groups (Goes ahead, Asks you first, Hands to you, Can't), each with its category's label; a draft with none is drawn as before. In Needs you, a held reply can be set aside, and a decision answered on another device leaves Your brief at once.
