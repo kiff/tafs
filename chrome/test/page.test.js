@@ -1486,7 +1486,7 @@ test("an act on a ref needs its own aim in the page: none, or an aim at another 
   assert.equal(await page.evaluate(() => window.__saved), 1, "clicked once, through its aim");
 });
 
-test("the person's pointer moving past 16 px while the taf aims at an act is told as their input; a smaller move, or one with no aim, is not", { skip: !playwright }, async () => {
+test("the person's pointer moving past 16 px while the taf aims at an act is told as a move, once an aim; a smaller move, or one with no aim, is not", { skip: !playwright }, async () => {
   const page = await openWithSigns();
   await page.evaluate(() => {
     globalThis.__owner = [];
@@ -1508,9 +1508,10 @@ test("the person's pointer moving past 16 px while the taf aims at an act is tol
   await page.mouse.move(330, 300, { steps: 3 });
   assert.equal(await told(), 1, "past 16 px");
   const [m] = await page.evaluate(() => globalThis.__owner);
-  assert.ok(typeof m.at === "number" && !m.secret && !m.personal && !m.field && !m.held, "its time, and nothing about any field");
-  // Past ownerInput's 2 s throttle, so each case below would be told if it counted.
-  await page.waitForTimeout(2100);
+  assert.deepEqual(m, { type: "owner_input", move: true }, "a move: no time, nothing about any field, never a held submit");
+  await page.mouse.move(100, 100, { steps: 3 });
+  await page.mouse.move(500, 500, { steps: 3 });
+  assert.equal(await told(), 1, "once an aim");
   // The aim spent by its act: moving afterwards is a resting hand again.
   await page.evaluate(() => (globalThis.__owner = []));
   await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]);
@@ -1537,6 +1538,44 @@ test("the person's pointer moving past 16 px while the taf aims at an act is tol
   await page.mouse.move(606, 600);
   assert.equal(await told(), 0, "a small move after a synthetic one far off");
   await page.close();
+});
+
+// A move during an aim only pauses. Under the run's held fence, a submit right after it is left to the fence, as one with no
+// input of the person's is: a hand on the mouse as the taf's act fires never makes that act's send theirs. Their press is.
+test("under a held fence, a submit right after the person's pointer moves during an aim is left to the fence; one right after their press is held for them", { skip: !playwright }, async () => {
+  for (const [what, touch, heldForThem] of [
+    ["a move", (page) => page.mouse.move(330, 300, { steps: 3 }), false],
+    ["a press", (page) => page.mouse.down().then(() => page.mouse.up()), true],
+  ]) {
+    const page = await openWithSigns();
+    await page.evaluate(() => {
+      globalThis.__owner = [];
+      globalThis.__submits = 0;
+      globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+      document.querySelector("form").addEventListener("submit", (e) => (e.preventDefault(), globalThis.__submits++));
+      // Off the button, so the press lands on the page and not on Save.
+      document.body.style.minHeight = "2000px";
+      TafsPage.setHeld(true);
+    });
+    const read = await page.evaluate(() => TafsPage.read());
+    const save = read.controls.find((c) => c.label === "Save");
+    await page.mouse.move(300, 300);
+    assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+    await page.mouse.move(301, 301);
+    await touch(page);
+    // The taf's act sends the form (Chrome marks every submit trusted, whoever started it).
+    await page.evaluate(() => document.querySelector("form").requestSubmit());
+    const owner = await page.evaluate(() => globalThis.__owner);
+    const submits = await page.evaluate(() => globalThis.__submits);
+    if (heldForThem) {
+      assert.ok(owner.some((m) => m.held === true), what + ": page.js holds the submit for the person until the fence lifts");
+      assert.equal(submits, 0, what + ": no page listener told yet");
+    } else {
+      assert.deepEqual(owner, [{ type: "owner_input", move: true }], what + ": told as a move, and nothing held for the person");
+      assert.equal(submits, 1, what + ": the submit goes on to the page and the fence, as the act's");
+    }
+    await page.close();
+  }
 });
 
 test("before an act the pointer goes to the element's middle with its words, outlined; the act lands there, through the pointer", { skip: !playwright }, async () => {

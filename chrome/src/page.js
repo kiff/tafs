@@ -1963,21 +1963,30 @@
   // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
   for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
   // While the taf aims at an act (`aim`, until the act spends it), the person's pointer moving more than MOVE_PX from where it
-  // first moved is their input too: they've reached for the page as it's about to act. Outside an aim, a hand resting on the
+  // first moved pauses the run: they've reached for the page as it's about to act. Outside an aim, a hand resting on the
   // mouse never pauses a run. Only a trusted move counts: the taf's own acts are synthetic, so they never pause themselves.
+  // A move only pauses (`move`, runner.js `ownerInput`). It isn't the person acting on the page, so it never does what their
+  // key, press, wheel or paste does: it doesn't lift the held fence or claim its stopped sends (no `at`), and it doesn't mark
+  // a submit right after it as theirs (`personAt`). A hand resting on the mouse as the taf's act fires never lifts the fence
+  // for the send that act makes. Told once an aim.
   const MOVE_PX = 16;
   let movedFrom = null;
+  let moveTold = false;
   addEventListener(
     "pointermove",
     (e) => {
-      if (!aimed || !e.isTrusted || e.composedPath().some(ourBar)) return;
+      if (!aimed || moveTold || !e.isTrusted || e.composedPath().some(ourBar)) return;
       if (!movedFrom) {
         movedFrom = { x: e.clientX, y: e.clientY };
         return;
       }
       if (Math.hypot(e.clientX - movedFrom.x, e.clientY - movedFrom.y) <= MOVE_PX) return;
-      movedFrom = null;
-      ownerInput(e);
+      moveTold = true;
+      try {
+        chrome.runtime.sendMessage({ type: "owner_input", move: true });
+      } catch {
+        // the extension is reloading: nothing to tell
+      }
     },
     { capture: true, passive: true },
   );
@@ -2466,6 +2475,7 @@
     root.TafsSigns.point(r, words);
     aimed = { ref, readId, el: found.el, ...middleOf(found.el) };
     movedFrom = null;
+    moveTold = false;
     return { ok: true };
   }
 
