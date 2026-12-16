@@ -88,7 +88,7 @@ import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
-import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
+import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
@@ -183,6 +183,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/runs
  *   GET  /v1/tafs/{id}/runs/{session}   the run's report
  *   GET  /v1/tafs/{id}/conversation     the thread: the owner's messages and the taf's
+ *   GET  /v1/tafs/{id}/handling         the running list's full page: grouped, newest first, by cursor
  *   GET  /v1/tafs/{id}/conversation/{session}  one chat of it (kiff/tafs#73)
  *   GET  /v1/tafs/{id}/chats            the taf's chats, newest first, each by what the owner asked (kiff/tafs#73, #82)
  *   POST /v1/tafs/{id}/chats/{session}/archive  hide a chat from the list and the thread (kiff/tafs#82)
@@ -1678,6 +1679,29 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const run = (await jobRuns(me, taf, deps)).find((r) => r.session === session);
     if (!run) throw new HTTPError(404, "no such run");
     return { session, report: report(run, langOf(event)) };
+  }
+  if (parts.length === 4 && method === "GET" && action === "handling") {
+    // The running list's full page (handling.ts handlingPage): there only while the list is on for the account, and
+    // read as the chat's list is, for someone who manages the taf.
+    if (!handlingFor(deps.chatHandling, me.tenantID)) throw new HTTPError(404, "not found");
+    if (taf.job === SETUP_JOB || !(await managesTaf(event, me, taf, deps))) return { groups: [] };
+    const { cases, caseRuns, runs } = await openWork(event, me, taf, deps)();
+    if (!cases || !caseRuns) throw new HTTPError(503, "the list can't be read now");
+    const lang = langOf(event), w = wordsIn(lang);
+    const q = new URLSearchParams(event.rawQueryString ?? "");
+    const cursor = q.get("cursor") || undefined, limit = q.get("limit");
+    try {
+      return handlingPage({
+        taf: taf.id, cases, runs: runs ?? [], caseRuns, w,
+        // "Needs you" and "Today" are the words the case list and Activity already use.
+        titles: { need_you: w.case_state_waiting_on_you, today: w.act_today, this_week: w.handling_group_this_week, earlier: w.handling_group_earlier },
+        now: deps.now?.() ?? new Date(), zone: me.timeZone ?? "UTC", lang,
+        ...(cursor ? { cursor } : {}), ...(limit !== null ? { limit: Number(limit) } : {}),
+      });
+    } catch (e) {
+      if (e instanceof HandlingCursorError) throw new HTTPError(400, "not a cursor of this list");
+      throw e;
+    }
   }
   if (parts.length === 4 && method === "GET" && action === "conversation") {
     const managing = managesTaf(event, me, taf, deps);
@@ -4016,7 +4040,10 @@ async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manage
     const { cases, caseRuns, runs } = await work();
     // A runs read that fails leaves the runs out; anything else that fails gives an empty list.
     if (!cases || !caseRuns) return none;
-    return handlingOf(cases, runs ?? [], caseRuns, w);
+    // The chat's line, whole, from every open item (never the first HANDLING_MAX): none when nothing is open.
+    const count = handlingCountOf(cases, runs ?? [], caseRuns), lang = langOf(event);
+    const line = w.handling_line(count.open, count.need_you, plural(lang, count.open), plural(lang, count.need_you));
+    return { ...handlingOf(cases, runs ?? [], caseRuns, w), ...(count.open ? { handling_count: { ...count, line } } : {}) };
   } catch {
     return none;
   }

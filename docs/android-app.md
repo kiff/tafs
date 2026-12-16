@@ -1415,7 +1415,10 @@ the app asks the fingerprint once and sends the install once more, signed; backe
 dropped. The same holds for a switch whose Card KIFF confirmed already: its fingerprint is only presence and `…/live` goes
 unsigned, so where tafs cloud finds no Card to go by and answers `signature_required`, the install is sent once more, signed by
 the approval key (`VersionsTest`). It never sends it again unsigned, and any other refusal is said as for any install; tafs
-cloud's own words show for `signature_required`, `critical_key_required` and `view_only` (`ErrorWords.CLOUD_WORDED`). Signing out or switching accounts
+cloud's own words show for `signature_required`, `critical_key_required`, `window_required` and `view_only` (`ErrorWords.CLOUD_WORDED`). A
+card's report that tafs cloud refuses with `window_required` (the approval window ended before the report) says so on the
+card, the setup thread is read again, and nothing is signed or sent again: the owner taps Approve again, as
+`contracts/flows/approval.json` says (`PlanqueTest`). Signing out or switching accounts
 answers an open tap with Cancel. Coach's held install, and a
 version whose Card KIFF still has to confirm, keep their fingerprints. **A view-only session** (KIFF's `approval_mode: view`)
 installs nothing, on a tap or signed: Versions offers it no Install and says `approval.view_only` instead, and the model begins
