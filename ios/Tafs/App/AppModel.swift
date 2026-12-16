@@ -11740,8 +11740,8 @@ final class AppModel: ObservableObject {
         let tools: Came
         do {
             let approved = try await planque.approve(approveRequest, signature: signature, with: confirmHash)
-            // The vendor sign-in's confirm after it is a routine route: in a window, or under the approval key.
-            tools = try await routineInWindow { try await self.connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen) }
+            // No window while the person is at the vendor's page: only the confirm after it opens one (in `connectedAfter`).
+            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
         } catch VendorSignIn.SignInError.cancelled {
             return Came(result: "sign_in_closed")
         } catch {
@@ -12267,7 +12267,7 @@ final class AppModel: ObservableObject {
             // A fresh sign-in planque holds for this phone to confirm, with its one-use code:
             // confirmed here, then reported as planque answers it (unconfirmed, it's revoked).
             if approved.status == "signed_in", let code = approved.confirmCode {
-                let confirmed = try await confirmSignIn(grantID: grantID, vendor: nil, code: code)
+                let confirmed = try await routineInWindow { try await self.confirmSignIn(grantID: grantID, vendor: nil, code: code) }
                 return confirmed.connected || confirmed.listed ? Came(result: confirmed.status == "listed" ? "listed" : "connected")
                     : Came(result: "not_connected", status: confirmed.status)
             }
@@ -12279,7 +12279,8 @@ final class AppModel: ObservableObject {
         guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
         // Back from the vendor: connected only once planque says so, never because the page closed.
         connectStep = Words.Coach.checkingSignIn
-        let connected = try await confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code)
+        // The confirm is a routine route: its window opens now, after the vendor's page, so a slow sign-in can't outlast it.
+        let connected = try await routineInWindow { try await self.confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code) }
         return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackConnection(status: "\(connected.status)"))
     }
 

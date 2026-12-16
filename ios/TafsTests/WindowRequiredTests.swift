@@ -13,8 +13,8 @@ final class WindowRequiredTests: XCTestCase {
                           "startRunWatch", "approveReask"]
 
     /// Functions whose every planque call runs inside a window or under the approval key, set by their caller: Coach's
-    /// asked call (`useWindow`, else the approval key) and the connect step's confirm (only through `inWindow`).
-    static let windowedScopes = ["func makeAskedCall(", "func connectedAfter(", "func confirmSignIn("]
+    /// asked call (`useWindow`, else the approval key) and the sign-in's confirm (only through a window).
+    static let windowedScopes = ["func makeAskedCall(", "func confirmSignIn("]
 
     /// The routine calls in `text` that are in no window and under no approval key: `file:line` and the line.
     static func unwindowed(_ text: String, file: String) -> [String] {
@@ -39,7 +39,7 @@ final class WindowRequiredTests: XCTestCase {
 
     /// The steps whose planque calls are windowed by their caller: every call to one must itself be in a window, under
     /// the approval key, or inside another windowed step. (Coach's asked call sets its window a few lines before it.)
-    static let windowedSteps = ["connectedAfter", "confirmSignIn"]
+    static let windowedSteps = ["confirmSignIn"]
 
     /// The calls in `text` to a windowed step that run in no window: `file:line` and the line.
     static func unwindowedSteps(_ text: String, file: String) -> [String] {
@@ -67,11 +67,36 @@ final class WindowRequiredTests: XCTestCase {
         var found: [String] = []
         for file in files { found += Self.unwindowedSteps(try String(contentsOf: file, encoding: .utf8), file: file.lastPathComponent) }
         XCTAssertEqual(found, [], "a windowed step called with the device key alone")
-        // The plant: the tools-and-Card approve's sign-in, called bare, is found; in a window, it isn't.
-        let bare = "    private func approveToolsAndCard() async throws {\n        tools = try await connectedAfter(approved, grantID: g, tenant: t, gen: n)\n    }"
+        // The plant: the sign-in's confirm, called bare, is found; in a window, it isn't.
+        let bare = "    private func connectedAfter() async throws {\n        let connected = try await confirmSignIn(grantID: g, vendor: nil, code: c)\n    }"
         XCTAssertEqual(Self.unwindowedSteps(bare, file: "Plant.swift").count, 1, "found")
-        let wrapped = bare.replacingOccurrences(of: "try await connectedAfter(", with: "try await routineInWindow { try await self.connectedAfter(")
+        let wrapped = bare.replacingOccurrences(of: "try await confirmSignIn(", with: "try await routineInWindow { try await self.confirmSignIn(")
         XCTAssertEqual(Self.unwindowedSteps(wrapped, file: "Plant.swift"), [], "in a window")
+    }
+
+    /// The steps that send the person to the vendor's page: a window around one would run out while they sign in (five
+    /// minutes), and its retry would send them to the vendor a second time. Only the confirm after it is windowed.
+    static let vendorSteps = ["connectedAfter", "signInAtVendor"]
+
+    /// The lines in `text` that open a window around a vendor step: `file:line` and the line.
+    static func windowsAroundTheVendor(_ text: String, file: String) -> [String] {
+        let step = try! NSRegularExpression(pattern: #"[iI]nWindow\b.*\b(\#(vendorSteps.joined(separator: "|")))\("#)
+        return text.components(separatedBy: "\n").enumerated().compactMap { i, line in
+            step.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) == nil ? nil
+                : "\(file):\(i + 1): \(line.trimmingCharacters(in: .whitespaces))"
+        }
+    }
+
+    func testNoWindowIsOpenWhileThePersonIsAtTheVendor() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App")
+        let files = try FileManager.default.contentsOfDirectory(at: app, includingPropertiesForKeys: nil).filter { $0.pathExtension == "swift" }
+        var found: [String] = []
+        for file in files { found += Self.windowsAroundTheVendor(try String(contentsOf: file, encoding: .utf8), file: file.lastPathComponent) }
+        XCTAssertEqual(found, [], "a window open across the vendor's sign-in")
+        // The plant: the whole sign-in in a window is found; the call alone isn't.
+        let wrapped = "        tools = try await routineInWindow { try await self.connectedAfter(approved, grantID: g, tenant: t, gen: n) }"
+        XCTAssertEqual(Self.windowsAroundTheVendor(wrapped, file: "Plant.swift").count, 1, "found")
+        XCTAssertEqual(Self.windowsAroundTheVendor("        tools = try await connectedAfter(approved, grantID: g, tenant: t, gen: n)", file: "Plant.swift"), [], "bare")
     }
 
     func testEveryRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey() throws {
