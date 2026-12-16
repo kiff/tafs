@@ -486,17 +486,17 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
   });
 
   // Since kiff/cloud#656 and #664, KIFF's draft read also writes what it does with each grant's calls, for the apps' "may
-  // do" row (gate, gate_why, gate_else, gate_from, gate_limit). Read as terms, they refused every money draft as money_cards,
+  // do" row (gate, gate_why, gate_else, gate_when, gate_from, gate_limit). Read as terms, they refused every money draft as money_cards,
   // the prescribed Cards included: the Eval's Setup chat over the refunds taf (agents run 49720116756) looped on it.
   it("the Cards a refusal prescribes pass as KIFF shows them with each grant's gate", () => {
     const gated = (c: MoneyCard) => {
       const card = shown(c) as Record<string, unknown> & { grants: Array<Record<string, unknown>> };
       return { ...card, grants: card.grants.map((g) => ({ ...g, tool_class: "money", kind_floor: "money", kind_known: true, app: "stripe",
-        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_from: "person_read", gate_limit: "guard" })) };
+        gate: "limits", gate_why: "over_limit", gate_else: "owner", gate_when: "when it asks", gate_from: "person_read", gate_limit: "guard" })) };
     };
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(gated)], agreed, AGENT)).toBeUndefined();
     // Each alone, too: a gate field KIFF writes is never a term.
-    for (const f of ["gate", "gate_why", "gate_else", "gate_from", "gate_limit"]) {
+    for (const f of ["gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"]) {
       const one = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, [f]: "x" })) }));
       expect(moneyCardsOff([stripe], [shown(readsCard), ...one], agreed, AGENT), f).toBeUndefined();
     }

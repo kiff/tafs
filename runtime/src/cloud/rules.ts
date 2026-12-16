@@ -874,10 +874,10 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // Card that lowers a kind, the digest of the lines that say so (kinds_said). Each is for the apps to draw, read only:
 // read as terms, they made every money draft KIFF showed differ from the Cards its refusal prescribes. Since kiff/cloud#656
 // and #664, KIFF also writes on each grant what it does with the grant's calls, for the apps' "may do" row (gate, gate_why,
-// gate_else, gate_from, gate_limit): read only, and missed here, they made every money draft money_cards again (the
+// gate_else, gate_when, gate_from, gate_limit: KIFF's inForceGrantKeys, pinned there by its own test): read only, and missed here, they made every money draft money_cards again (the
 // Eval's Setup chat over the refunds taf, agents run 49720116756).
 const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_from", "gate_limit"];
+const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit"];
 const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */
