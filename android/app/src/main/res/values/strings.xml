@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Yes, it does</string>
     <string name="chrome_pair_no_code_read">The camera didn\'t read a code. Scan again, or type the code instead.</string>
     <string name="chrome_pair_not_started">Pairing couldn\'t start: %1$s</string>
+    <string name="chrome_pair_on_phone">Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there.</string>
     <string name="chrome_pair_prompt">Pair %1$s with your tafs</string>
     <string name="chrome_pair_proof_failed">This code wasn\'t made by a Chrome you can pair. Nothing was paired.</string>
     <string name="chrome_pair_scan_body">Open the tafs side panel in your Chrome, then point the camera at its code.</string>
