@@ -16,6 +16,8 @@
  * - A door that replies has its own line: `goes_ahead` on `auto`, `asks_first` on `ask`.
  */
 
+import { exponentOf } from "./buying.js";
+
 export type LineGroup = "goes_ahead" | "asks_first" | "hands_to_you" | "cant";
 export type LineCategory = "read" | "search" | "change" | "send" | "identity" | "data_out" | "money" | "closed" | "unclear";
 export interface CardLine { group: LineGroup; category: LineCategory; words: string; door?: string }
@@ -70,11 +72,17 @@ function holdsEveryCall(card: Card): boolean {
 }
 
 /** The figures the owner gave, as a person reads them: an amount in its units (20400 minor units is 204), a count as is. */
-function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[] }>): number[] {
+function ownersFigures(rules: ReadonlyArray<{ currency?: string; limits?: Limit[] }>): number[] {
   const out: number[] = [];
   for (const r of rules) for (const l of r.limits ?? []) {
     if (l.origin === "proposed") continue;
-    if (fold(l.quantity).startsWith("sum(")) out.push(l.limit / 100);
+    if (fold(l.quantity).startsWith("sum(")) {
+      // An amount is said in its currency's units (¥5000 is 5000, €204 is 20400 minor units), never in minor units; a
+      // currency whose exponent isn't known gives no figure, so no amount can be written for it.
+      const exponent = exponentOf(typeof r.currency === "string" ? r.currency : "");
+      if (exponent !== null) out.push(l.limit / 10 ** exponent);
+      continue;
+    }
     out.push(l.limit);
   }
   return out;
@@ -97,7 +105,7 @@ function numbersIn(words: string): Array<{ written: string; value: number }> {
 export function cardLinesOff(input: {
   cards: readonly unknown[];
   tools: ReadonlyArray<{ name?: string; tool?: string; read_only?: boolean }>;
-  rules: ReadonlyArray<{ limits?: Limit[] }>;
+  rules: ReadonlyArray<{ currency?: string; limits?: Limit[] }>;
   lines: readonly CardLine[];
   doors: ReadonlyArray<{ id: string; replies?: "ask" | "auto" }>;
 }): LinesOff | undefined {

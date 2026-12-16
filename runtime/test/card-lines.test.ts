@@ -106,6 +106,15 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ rules: proposed })).toMatchObject({ code: "line_figure", figure: "408" });
     // A figure the owner gave is said in their currency's units: €204 is 20400 minor units, and "204,00" is the same figure.
     expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 204,00 € each and 408 € a day, 1 per payment" } : l)) })).toBeUndefined();
+    // Never the minor units themselves, and in a currency's own exponent: ¥5000 is 5000, never 50.
+    const money = (words: string) => REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l));
+    expect(refunds({ lines: money("Refunds up to 20400 € each and 408 € a day, 1 per payment") })).toMatchObject({ code: "line_figure", figure: "20400" });
+    const yen = [{ ...REFUND_RULES[0]!, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000 }, { quantity: "count", window: "lifetime", limit: 1 }] }];
+    expect(refunds({ rules: yen, lines: money("Refunds up to ¥5000 each, 1 per payment") })).toBeUndefined();
+    expect(refunds({ rules: yen, lines: money("Refunds up to ¥50 each, 1 per payment") })).toMatchObject({ code: "line_figure", figure: "50" });
+    // A currency whose exponent isn't known writes no amount.
+    const unknown = [{ ...REFUND_RULES[0]!, currency: "XYZ" }];
+    expect(refunds({ rules: unknown })).toMatchObject({ code: "line_figure", figure: "204" });
   });
 
   it("gives a replying door its own line: Goes ahead on auto, Asks you first on ask", () => {
