@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -113,15 +116,18 @@ private fun Board.roundRect(l: Float, t: Float, r: Float, b: Float, tl: Float, t
 
 /** [path] blurred ([sigma], the board's pixels) and dropped by [dy]: a soft shadow or a glow. Never under [clipOut]. */
 private fun Board.blurred(path: Path, color: Color, sigma: Float, dy: Float, clipOut: Path? = null) {
-  val paint = Paint().apply { this.color = color }
   // Skia's blur radius for a sigma (SkBlurMask::ConvertRadiusToSigma, inverted).
   val radius = ((d(sigma) - 0.5f) / 0.57735f).coerceAtLeast(0.5f)
-  paint.asFrameworkPaint().maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
+  // The mask filter is the platform's own, so the blur is drawn with the platform's paint on the platform's canvas.
+  val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+    this.color = color.toArgb()
+    maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
+  }
   scope.drawIntoCanvas { canvas ->
     canvas.save()
     if (clipOut != null) canvas.clipPath(clipOut, ClipOp.Difference)
     canvas.translate(0f, d(dy))
-    canvas.drawPath(path, paint)
+    canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
     canvas.restore()
   }
 }
