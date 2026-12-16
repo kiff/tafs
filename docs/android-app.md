@@ -1556,6 +1556,28 @@ account's halt only.
   in run first, oldest first"), only when tafs cloud sends one. Halt all's words are kept apart from AppState, at its
   size limit (`AppModel.haltWords`, read with the account's halt in `refreshHalt`), and cleared with the account.
 
+## A phone door's greeting
+
+A phone door's own greeting, what every caller hears first (docs/doors.md), is a panel under the door's settings
+(`DoorGreetingPanel`), drawn only on a phone door and only with tafs cloud's whole words for it (`words.greeting`:
+`title`, `line`, `hint`, `fixed_line`, `on_prompt` and the `languages` a greeting can be set in today, each with its
+`name` and its own `fixed_line`; `GreetingText.read`). A language tafs cloud has no sheet words for gets no panel, never
+English in its place, and the app adds no words of its own but **Save**.
+
+- The field takes the opening, one line of at most 300 characters; the languages are tafs cloud's, the one set (or the
+  first) picked. Under them, tafs cloud's own line for the language picked, drawn as it is: callers hear it after the
+  opening, and nobody edits it here.
+- **Save** shows once the opening or its language changed. It signs `PATCH /v1/tafs/{id}/doors/{door}` with
+  `{"greeting": {"opening", "language"}}`, those exact bytes, behind the fingerprint in tafs cloud's `on_prompt` words
+  (`AppModel.setDoorGreeting`); a closed prompt sends nothing. The door tafs cloud answers replaces the one shown; a
+  refusal (no brand name, a language not offered yet) is shown in tafs cloud's words, and the greeting stays as it was.
+- An opening with `<`, `>`, `&`, `{` or `}` (which tafs cloud refuses) is never sent: Save stays off
+  (`greetingHasMarkup`), with tafs cloud's `markup` words under the field when it serves them, and nothing of the app's own
+  when it doesn't.
+- While a greeting is set, tafs cloud's `clear` words go back to the line's own greeting with `{"greeting": null}`, a tap,
+  never signed (`clearDoorGreeting`). Without those words there's no such button. `DoorGreetingTest` and
+  `DoorGreetingPanelTest` cover both.
+
 ## Allow this from now on
 
 A held call's third answer ([allow-from-now-on.md](allow-from-now-on.md)): change the Card so calls

@@ -772,6 +772,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       giveDoorTools = model::giveDoorTools,
       givePhoneStep = model::givePhoneStep,
       setAnswers = { taf, door, replies, proven, reason -> model.setDoorAnswers(taf, door, replies, proven, reason) },
+      setGreeting = { taf, door, opening, language, reason -> model.setDoorGreeting(taf, door, opening, language, reason) },
+      clearGreeting = { taf, door -> model.clearDoorGreeting(taf, door) },
       dismissError = model::dismissDoorsError,
       loadKnob = model::loadKnob,
       runNow = { taf -> model.runNow(taf); model.loadKnob(taf) },
