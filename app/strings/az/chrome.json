@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Bəli, göstərir",
   "chrome.pair_no_code_read": "Kamera kodu oxumadı. Yenidən skan edin və ya əvəzində kodu yazın.",
   "chrome.pair_not_started": "Cütləşmə başlaya bilmədi: {why}",
+  "chrome.pair_on_phone": "Chrome telefondan cütləşdirilir. tafs-ı telefonunuzda açın, sonra: Hesab › Chrome › Chrome cütləşdirin, və oradakı addımları izləyin.",
   "chrome.pair_prompt": "{name} cihazını tafs-ınızla cütləşdirin",
   "chrome.pair_proof_failed": "Bu kodu cütləşdirə biləcəyiniz Chrome yaratmayıb. Heç nə cütləşdirilmədi.",
   "chrome.pair_scan_body": "Chrome-unuzda tafs yan panelini açın, sonra kameranı onun koduna tutun.",

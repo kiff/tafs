@@ -231,6 +231,13 @@ export interface Reply {
   done?: string[];
   /** The case its message belongs to (cases.ts): a reply sent goes on its timeline. */
   case?: string;
+  /** The ids the writer's message carried, as digests (guard.ts, givenIDs): the reply may quote them back to them. */
+  given?: string[];
+  /**
+   * The owner's message went to their run at work, under this key (steer.ts): its answer is the reply only if that run
+   * read it; else it starts a run of its own once that one ends.
+   */
+  steer?: string;
 }
 
 /** How a door's reply went, for the chat's stamp. */
@@ -380,6 +387,8 @@ export const doorKeys = {
   reply: (tenant: string, ref: string) => `${tenant}#door-reply#${ref}`,
   sending: (tenant: string, ref: string) => `${tenant}#door-sending#${ref}`,
   pending: (tenant: string, taf: string) => `${tenant}#door-pending#${taf}`,
+  /** The door replies owed by a run the owner's door messages were written to while it worked (steer.ts): their refs. */
+  steered: (tenant: string, run: string) => `${tenant}#door-steered#${run}`,
   /** A door's reply waiting for the owner to send it, by its run. */
   heldReply: (tenant: string, taf: string, run: string) => `${tenant}#door-held-reply#${taf}#${run}`,
   /** The runs whose reply waits for the owner, per taf: what Needs you and the taf's Activity read. */

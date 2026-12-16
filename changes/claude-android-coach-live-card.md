@@ -1,0 +1,1 @@
+- **Android:** a card Coach sends again under the same id, such as the updated rules' Agree, is open to answer at once, not drawn as already answered until the chat is reopened. See [docs/chat.md](docs/chat.md).

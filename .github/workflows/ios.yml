@@ -78,6 +78,26 @@ permissions:
   contents: read
 
 jobs:
+  # The App Store scripts' tests (beta testers, store status, store release) against canned App Store Connect answers.
+  # They need no Mac, so they run here on every run as well as in `test`: a change to a script is read even while no Mac
+  # runner is up. No key, no network to Apple.
+  store-scripts:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event.action != 'labeled' || github.event.label.name == 'ios-full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the Beta testers script
+        run: ruby ios/scripts/test_asc_beta.rb
+      - name: Test the store status script
+        run: ruby ios/scripts/test_asc_status.rb
+      - name: Test the store release script
+        run: ruby ios/scripts/test_asc_release.rb
+
   # What a run needs, from what it changes: the tests, the iPad's list tests
   # and the screenshots each cost a macOS runner. A pull request or a push to
   # main runs the iPad's only for its layout, and a pull request a key set of
@@ -262,18 +282,42 @@ jobs:
             exit 1
           fi
 
+  # Each cloud Mac job's own one-time label. With CLOUD_MAC (or CLOUD_MAC_UI) on, and only for this repository's own
+  # code (a pull request from its own branches, a push to main, a dispatch on main), the job gets cloud-mac-<32 random
+  # hex> (cloud-mac-ui-<hex> for the UI tests), and the cloud Mac makes a runner with exactly that label for that job
+  # alone. Anything else, a fork's pull request included, gets GitHub's macos-26. The label is not a secret: a fork's
+  # pull request runs its own copy of this file. What keeps a fork's job off the cloud Mac is GitHub's approval for
+  # outside contributors and the cloud Mac's own check of each run (docs/mac-app.md, "The cloud Mac").
+  mac-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ci: ${{ steps.label.outputs.ci }}
+      ui: ${{ steps.label.outputs.ui }}
+    steps:
+      - name: One label per job
+        id: label
+        env:
+          OWN: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+          CLOUD_MAC: ${{ vars.CLOUD_MAC }}
+          CLOUD_MAC_UI: ${{ vars.CLOUD_MAC_UI }}
+        run: |
+          one() { if [ "$OWN" = true ] && [ "$2" = on ]; then echo "$1-$(openssl rand -hex 16)"; else echo macos-26; fi; }
+          echo "ci=$(one cloud-mac "$CLOUD_MAC")" >> "$GITHUB_OUTPUT"
+          echo "ui=$(one cloud-mac-ui "$CLOUD_MAC_UI")" >> "$GITHUB_OUTPUT"
+
   # The unit tests (TafsTests) on every change to the app. The iPhone's UI tests (TafsUITests) are the ui-tests job's,
   # so a UI failure never reads as a unit failure, and the other way round. A draft runs nothing on macOS: the tests
   # run once it's ready for review. A manual run skips them when main already passed them with the same app
   # (changes.tested).
   test:
-    needs: changes
+    needs: [changes, mac-label]
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true' && needs.changes.outputs.code != 'false'
-    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain), only
+    # With CLOUD_MAC on, on a cloud Mac runner made for this job alone by its own label (mac-label: its own macOS user, no signing keychain), only
     # for what its loop takes: a pull request from this repository's own branches, a push to main, or a dispatch on main,
     # a release's included, so the release's own tests build with the Xcode it ships with (27). Else, and for a fork's
     # pull request, a tag or another branch, GitHub's macos-26. Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'cloud-mac-ci' || 'macos-26' }}
+    runs-on: ${{ needs.mac-label.outputs.ci }}
     # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -357,20 +401,20 @@ jobs:
   # beside a green test, never hidden: no continue-on-error. A release (testflight) waits for this job as before.
   ui-tests:
     name: ui-tests
-    needs: [changes, test]
+    needs: [changes, test, mac-label]
     if: >-
       !cancelled()
       && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
       && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
-    # With CLOUD_MAC_UI on, on the cloud Mac's UI runner (cloud-mac-ui: one standard user, logged in at the console, so
+    # With CLOUD_MAC_UI on, on a cloud Mac UI runner made for this job alone by its own label (mac-label: one standard user, logged in at the console, so
     # the simulator's accessibility reaches the test; a fresh runner each job, cleaned between jobs; no secrets), for what
     # its loop takes: a pull request from this repository's own branches, a push to main, or any dispatch on main, a
     # release's included. This job holds no signing and uploads nothing (the upload is its own job, on its own one-time
     # runner), so a release's UI tests may run there too. Else, and with it off, GitHub's macos-26: on 14 Dec a per-job CI
     # user (on a `ui-ax` host), with no console session, couldn't start a UI test ("Timed out waiting for AX loaded notification", run
     # 49326312284). Only pull_request, never pull_request_target.
-    runs-on: ${{ vars.CLOUD_MAC_UI == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && 'cloud-mac-ui' || 'macos-26' }}
+    runs-on: ${{ needs.mac-label.outputs.ui }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

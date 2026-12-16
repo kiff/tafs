@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} a las ${t.hm}` : t.day ? `el ${t.day} a las ${t.hm}` : `a las ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("es", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -166,7 +166,7 @@ export const es: Words = {
   approval_items_not_ready: "Esta Card dejaría al taf guardar elementos, pero las herramientas de elementos de tu cuenta aún no están listas. No se aprobó nada.",
   approval_item_cards: "Las Cards de elementos de este borrador no son como las da tafs cloud. No se aprobó nada. Coach lo redacta de nuevo.",
   approval_stray: (tool: string) => `Esta Card también dejaría al taf usar «${tool}», que ninguna conexión suya le da. No se aprobó nada. Coach la redacta de nuevo.`,
-  approval_money_lookups: (tool: string) => `En este borrador, «${tool}» no está en una Card propia que te pregunte antes de cada consulta de pagos. No se aprobó nada. Coach lo redacta de nuevo.`,
+  approval_money_lookups: (tool: string) => `En este borrador, «${tool}» no está en una Card propia para consultar pagos dentro del trabajo. No se aprobó nada. Coach lo redacta de nuevo.`,
   approval_kind_lowered: (tool: string) => `Esta Card dejaría que «${tool}» te pregunte menos de lo que indica KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_browse_act_opens: (tool: string) => `Esta Card no diría que «${tool}» te pregunta en el móvil antes de cada relleno o clic, como hace KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_no_card: `Este borrador no tiene ninguna Card, así que no cubre ninguna herramienta del taf. No se aprobó nada. Coach lo redacta de nuevo.`,
@@ -436,7 +436,7 @@ export const es: Words = {
   brief_hold_question: (taf) => `${taf} espera tu aprobación`,
   brief_hold_meanwhile: "No se hace nada hasta que respondas.",
   brief_step_meanwhile: "Su ejecución espera este paso.",
-  brief_by: (t) => (t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
+  brief_by: (t) => (t.rel ? `${t.day}, antes de las ${t.hm}` : t.day ? `antes del ${t.day} a las ${t.hm}` : `antes de las ${t.hm}`),
   brief_connection_question: (vendor) => `${vendor}: vuelve a iniciar sesión`,
   brief_sign_in_again: "Volver a iniciar sesión",
   brief_connection_meanwhile: (taf, vendor) => `${taf} no puede acceder a ${vendor} hasta entonces.`,

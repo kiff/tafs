@@ -1,7 +1,7 @@
 import { type When, type Words, wider } from "./en.js";
 
 /** "at" a time, as the language says it with and without a weekday (docs/languages.md). */
-const at = (t: When) => (t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
+const at = (t: When) => (t.rel ? `${t.day} um ${t.hm}` : t.day ? `am ${t.day} um ${t.hm}` : `um ${t.hm}`);
 /** A list joined as the language joins one ("A, B und C"), and a line's first letter capitalized. */
 const list = (xs: string[]) => new Intl.ListFormat("de", { type: "conjunction" }).format(xs);
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -166,7 +166,7 @@ export const de: Words = {
   approval_items_not_ready: "Diese Card würde den taf Elemente aufbewahren lassen, aber die Element-Werkzeuge deines Kontos sind noch nicht bereit. Es wurde nichts genehmigt.",
   approval_item_cards: "Die Element-Cards in diesem Entwurf sind nicht so, wie tafs cloud sie gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_stray: (tool: string) => `Diese Card würde dem taf auch „${tool}“ erlauben, das keine seiner Verbindungen gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
-  approval_money_lookups: (tool: string) => `In diesem Entwurf steht „${tool}“ nicht auf einer eigenen Card, die dich vor jeder Zahlungsabfrage fragt. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
+  approval_money_lookups: (tool: string) => `In diesem Entwurf steht „${tool}“ nicht auf einer eigenen Card für Zahlungsabfragen im Rahmen der Aufgabe. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
   approval_kind_lowered: (tool: string) => `Diese Card würde „${tool}“ dich seltener fragen lassen, als KIFF es vorsieht. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_browse_act_opens: (tool: string) => `Diese Card würde nicht sagen, dass „${tool}“ dich vor jedem Ausfüllen oder Klicken auf deinem Handy fragt, wie KIFF es tut. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_no_card: `Dieser Entwurf enthält keine Card und deckt damit kein Werkzeug des tafs ab. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,

@@ -1110,6 +1110,22 @@ class TafsCloud(
   /** A taf's doors, the apps a door can open on here, and the knocks waiting for the owner. */
   suspend fun doors(id: String): DoorsRead = get("/v1/tafs/${escaped(id)}/doors")
 
+  /**
+   * The person confirms the callers' notice for the taf's proposed phone line (docs/doors.md, "A line proposed, signed and
+   * claimed"): kept on the proposal until it lapses. A 404 is a proposal that lapsed (`phone_line_lapsed`).
+   */
+  suspend fun phoneNotice(id: String) {
+    send("POST", "/v1/tafs/${escaped(id)}/phone/notice", jsonBody())
+  }
+
+  /**
+   * Starts the taf's run that claims the number on its phone Card. KIFF holds the line's month and asks the person for the claim
+   * itself, as every call of that Card: nothing is claimed or charged until they approve it. A 409 is a step not given yet.
+   */
+  suspend fun phoneClaim(id: String) {
+    send("POST", "/v1/tafs/${escaped(id)}/phone/claim", jsonBody())
+  }
+
   /** What removing a taf takes with it, in tafs cloud's words, for the confirmation before the fingerprint. Nothing is ended. */
   suspend fun removal(id: String): RemovalPreview = get("/v1/tafs/${escaped(id)}/removal")
 

@@ -1,0 +1,1 @@
+- **tafs cloud:** the Cards Setup builds for a money write open money on each grant, and a drafted money Card must too. Before this, the check held them to no opening, so KIFF refused every call before any limit. See [docs/coach.md](docs/coach.md).

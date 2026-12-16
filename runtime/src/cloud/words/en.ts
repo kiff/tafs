@@ -1,10 +1,17 @@
-/** A time as a line says it: hours and minutes, and the weekday when it isn't today ("Fri"), in the language. */
-export interface When { hm: string; day?: string }
+/**
+ * A time as a line says it: hours and minutes, and its day when it isn't today, in the language, by the served date rule
+ * (work.ts dayOf): a weekday ("Fri") or a date ("Sun 13 Dec"); or, with `rel`, the language's own word for yesterday,
+ * which a line says without an article ("gestern um 09:00", never "am gestern").
+ */
+export interface When { hm: string; day?: string; rel?: true }
 
 /** A run's count of its calls, from its record (kiff/agents' `tally`, summed over its tools). */
 export interface Counted { sent: number; held: number; refused: number; failed: number; unknown: number }
 
-const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
+const bare = (t: When) => (t.rel ? `${t.hm} ${t.day}` : t.day ? `${t.day} ${t.hm}` : t.hm);
+/** A time naming a run or a check: "the Wed 09:00 run", and yesterday's as "yesterday's 09:00 run"; `The` starts a line. */
+const the = (t: When) => (t.rel ? `${t.day}'s ${t.hm}` : `the ${bare(t)}`);
+const The = (t: When) => { const x = the(t); return x.charAt(0).toUpperCase() + x.slice(1); };
 const list = (xs: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(xs);
 const day = (d: number) => new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d)));
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
@@ -186,7 +193,7 @@ export const en = {
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
-  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own that asks you before each payment lookup. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -391,16 +398,16 @@ export const en = {
   work_replied_at: (t: When) => `Replied at ${bare(t)}`,
   work_reply_not_sent: (why: string) => `Reply not sent: ${why}`,
   work_provider_refused: "the provider didn't take it",
-  work_skipped_busy: (t: When) => `Skipped the ${bare(t)} run: the last one was still working`,
-  work_skipped_late: (t: When) => `Skipped the ${bare(t)} run: it came too late to run`,
-  work_skipped_too_large: (t: When) => `Skipped the ${bare(t)} run: its work was too big for one run`,
-  work_skipped_credits: (t: When) => `Skipped the ${bare(t)} run: your account's tafs wait for credits`,
-  work_skipped_sign_in: (t: When) => `Held the ${bare(t)} run: its saved sign-in at a site stopped working`,
-  work_skipped_switching: (t: When) => `Skipped the ${bare(t)} run: its taf was switching versions`,
-  work_check_failed: (t: When, app?: string) => `The ${bare(t)} check couldn't read ${app ?? "the app"}`,
-  work_check_stuck: (t: When) => `The ${bare(t)} check failed`,
-  work_run_retrying: (t: When) => `The ${bare(t)} run didn't finish: its work goes to the next run`,
-  work_run_unfinished: (t: When) => `The ${bare(t)} run stopped part-way: what it was working on won't be tried again`,
+  work_skipped_busy: (t: When) => `Skipped ${the(t)} run: the last one was still working`,
+  work_skipped_late: (t: When) => `Skipped ${the(t)} run: it came too late to run`,
+  work_skipped_too_large: (t: When) => `Skipped ${the(t)} run: its work was too big for one run`,
+  work_skipped_credits: (t: When) => `Skipped ${the(t)} run: your account's tafs wait for credits`,
+  work_skipped_sign_in: (t: When) => `Held ${the(t)} run: its saved sign-in at a site stopped working`,
+  work_skipped_switching: (t: When) => `Skipped ${the(t)} run: its taf was switching versions`,
+  work_check_failed: (t: When, app?: string) => `${The(t)} check couldn't read ${app ?? "the app"}`,
+  work_check_stuck: (t: When) => `${The(t)} check failed`,
+  work_run_retrying: (t: When) => `${The(t)} run didn't finish: its work goes to the next run`,
+  work_run_unfinished: (t: When) => `${The(t)} run stopped part-way: what it was working on won't be tried again`,
   health_streak: (n: number) => `Its last ${n} scheduled runs couldn't start`,
   health_streak_one: "Its last scheduled run couldn't start",
   health_check_failing: (n: number, since: string, app?: string) => `The scheduled check couldn't read ${app ?? "the app"} ${n} times in a row, since ${since}`,

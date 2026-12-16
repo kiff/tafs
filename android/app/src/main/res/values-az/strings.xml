@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Bəli, göstərir</string>
     <string name="chrome_pair_no_code_read">Kamera kodu oxumadı. Yenidən skan edin və ya əvəzində kodu yazın.</string>
     <string name="chrome_pair_not_started">Cütləşmə başlaya bilmədi: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome telefondan cütləşdirilir. tafs-ı telefonunuzda açın, sonra: Hesab › Chrome › Chrome cütləşdirin, və oradakı addımları izləyin.</string>
     <string name="chrome_pair_prompt">%1$s cihazını tafs-ınızla cütləşdirin</string>
     <string name="chrome_pair_proof_failed">Bu kodu cütləşdirə biləcəyiniz Chrome yaratmayıb. Heç nə cütləşdirilmədi.</string>
     <string name="chrome_pair_scan_body">Chrome-unuzda tafs yan panelini açın, sonra kameranı onun koduna tutun.</string>
