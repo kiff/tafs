@@ -241,6 +241,9 @@ describe("a Card's lines by category, checked by id", () => {
     expect(say("Refunds a payment the job names, one refund per payment")).toMatchObject({ code: "money_figures_unsaid", figure: "204" });
     expect(say("Refunds up to €204 each, one refund per payment")).toMatchObject({ code: "money_figures_unsaid", figure: "408" });
     expect(say("Refunds up to €204 each and €408 a day, one refund per payment")).toBeUndefined();
+    // An amount in the agreed rules that no Card holds is still one the person agrees to: the line names it too.
+    const more = [{ ...REFUND_RULES[0]!, limits: [...REFUND_RULES[0]!.limits, { quantity: "sum(amount)", window: "rolling_7d", limit: 100000 }] }];
+    expect(refunds({ rules: more })).toMatchObject({ code: "money_figures_unsaid", figure: "1000" });
     // No currency to say them in: refused, never drawn as bare minor units.
     expect(refunds({ rules: [{ ...REFUND_RULES[0]!, currency: undefined as never }] })).toMatchObject({ code: "money_figures_unsaid" });
   });

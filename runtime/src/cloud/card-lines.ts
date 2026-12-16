@@ -213,7 +213,9 @@ export function cardLinesOff(input: {
     const currency = rules.find((r) => typeof r.currency === "string" && r.currency)?.currency ?? "";
     const exp = exponentOf(currency);
     const said = numbersIn(moneyLine.words).map((n) => n.value);
-    for (const amount of moneyAmounts(cards, heldTool)) {
+    // The agreed rules' own amounts too, whatever the Cards hold: a figure the person agrees to on the tap is one they saw.
+    const agreedAmounts = rules.flatMap((r) => (r.limits ?? []).filter((l) => fold(l.quantity).startsWith("sum(") && !l.per).map((l) => l.limit));
+    for (const amount of new Set([...moneyAmounts(cards, heldTool), ...agreedAmounts])) {
       const value = exp === null ? undefined : amount / 10 ** exp;
       if (value === undefined || !said.some((v) => Math.abs(v - value) < 1e-9)) return { code: "money_figures_unsaid", figure: String(value ?? amount) };
     }
