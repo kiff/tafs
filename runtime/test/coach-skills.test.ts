@@ -216,10 +216,10 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
       // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
-      // connect-an-app at 2,630 (@46), 16 Dec: a reuse carries the setup reads, so Setup reads the reused app before the rules.
+      // connect-an-app at 2,640 (@46), 16 Dec: a reuse carries the setup reads, and the first tools request names them read-only, so Setup reads the reused app before the rules.
       // set-up-a-taf at 2,700 (@26), 16 Dec: a job that starts when something happens wakes on it (the app's event, else a
       // check), or Coach says it works only when asked (the lead-triage taf, set up with no watch on its form).
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2700, "connect-an-app": 2630, "draft-the-card": 4790, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2500 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2700, "connect-an-app": 2640, "draft-the-card": 4790, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -849,7 +849,7 @@ describe("Coach's core", () => {
     // anything more, a wasted round per setup (iPad, 14 Nov).
     // A reused sign-in's reads for setting up go with the reuse, as on a first request: without them Setup's read Card never
     // named the reused app, and Coach's first read of it was refused (the lead-triage taf's Trello board, 16 Dec).
-    expect(body).toContain("Request {reuse: that grant's id, name, taf_name, tools: [], setup_reads: the reads you make before the rules, if any}, nothing more (planque refuses entry or uses with it): the owner then approves the new taf's tools alone, with no new sign-in or key.");
+    expect(body).toContain("Request {reuse: that grant's id, name, taf_name, tools: [], setup_reads: the reads you make before the rules, if any}, nothing more (planque refuses entry or uses with it): the owner then approves the new taf's tools alone, with no new sign-in or key. Its first tools request names those reads too, read-only.");
     // An approval always names its grant, the Card's alone too (Coach left it out and the card was refused);
     // and a new sign-in asks only for what the taf's tools need.
     expect(body).toContain("Show an approval with the grant: every approval names it, the Card alone too.");
