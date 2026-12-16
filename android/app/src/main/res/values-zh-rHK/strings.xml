@@ -1966,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">還有 %1$s 項需要您</item>
     </plurals>
+    <string name="needs_you_moves">金額：%1$s</string>
+    <string name="needs_you_moves_unread">KIFF 無法讀取金額。</string>
     <string name="needs_you_no_gives_card_room_back">選「否」會把額度還給它的 Card。回覆需要%1$s。</string>
     <string name="needs_you_nothing">沒有需要您處理的項目。</string>
     <string name="needs_you_nothing_sent">在您核准之前不會傳送任何內容。</string>
