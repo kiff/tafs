@@ -1,0 +1,4 @@
+- **Two checks now run on every Coach replay ([runtime/test/coach-replay.test.ts](../runtime/test/coach-replay.test.ts)):**
+  - Every Agree names the rules it agrees to, from a notice shown before it. A set-up's Agree with no rules is a card the person can't answer.
+  - A set-up of a taf with no app (it works only from its door) ends with a result naming its door. A taf set up with no door is one nobody can reach.
+  - Each check carries the failing chat it must catch, so it is red on that chat and on every replay that holds one.

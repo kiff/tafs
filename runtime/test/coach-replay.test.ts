@@ -585,6 +585,56 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(savedUnasked(of({ owner: "Remember x", calls: [read] }, { owner: "Yes", calls: [save(3)] }))).toEqual(["turn 2: save at version 3 with no read in an earlier turn"]);
   });
 
+  // A card the person answers is whole whatever was asked: an Agree names the rules it agrees to (`agrees`, an earlier
+  // notice in the same chat), so the rules the person agreed to are the ones on screen and never an empty notice. A
+  // confirm with an "agree" option and no such notice is the card the person can't answer.
+  const shown = (r: Replay) => r.turns.flatMap((t) => t.calls).filter((c) => c.tool === "show" && !c.is_error).map((c) => c.input);
+  const agreesToNothing = (r: Replay) => {
+    const notices = new Set<string>();
+    const out: string[] = [];
+    for (const card of shown(r)) {
+      if (card.type === "notice" && typeof card.id === "string") notices.add(card.id);
+      const agree = card.type === "confirm" && Array.isArray(card.options) && card.options.some((o) => (o as { value?: unknown })?.value === "agree");
+      if (agree && !(typeof card.agrees === "string" && notices.has(card.agrees))) out.push(`${String(card.id)}: an Agree with no rules shown before it`);
+    }
+    return out;
+  };
+  it("names the rules on every Agree it shows, from a notice shown before it", () => {
+    for (const f of files) expect(agreesToNothing(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
+    const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    const rules = card({ type: "notice", id: "rules", title: "Proposed rules", text: "It never sends." });
+    const agree = (agrees?: string) => card({ type: "confirm", id: "agree", text: "Agree to these rules?", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }], ...(agrees ? { agrees } : {}) });
+    expect(agreesToNothing(of(rules, agree("rules")))).toEqual([]);
+    // A set-up's Agree that named no rules: the person saw an empty Agree and had to type their answer.
+    expect(agreesToNothing(of(rules, agree()))).toEqual(["agree: an Agree with no rules shown before it"]);
+    // One that names rules never shown.
+    expect(agreesToNothing(of(agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
+    // A refused notice isn't shown, so it can't be agreed to.
+    expect(agreesToNothing(of({ ...rules, is_error: true }, agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
+  });
+
+  // A set-up ends with what the taf needs to run, whatever was asked: a taf with no app works only from its door (its
+  // approval names a draft and no grant), so its result says which door, `taf.door`. A result without one is a taf the
+  // person can't reach, set up as done.
+  const doorless = (r: Replay) => {
+    const cards = shown(r);
+    const noApp = cards.some((c) => c.type === "approval" && typeof c.draft === "string" && c.grant === undefined);
+    return cards.filter((c) => noApp && c.type === "result" && !((c.taf as { door?: unknown } | undefined)?.door)).map((c) => `${String(c.id)}: a taf with no app set up with no door`);
+  };
+  it("ends a set-up of a taf with no app with its door", () => {
+    for (const f of files) expect(doorless(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
+    const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
+    const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
+    const approval = (grant?: string) => card({ type: "approval", id: "approve", draft: "drf_1", ...(grant ? { grant } : {}) });
+    const result = (door?: string) => card({ type: "result", id: "done", text: "Set up.", taf: { name: "Mail desk", draft: "drf_1", ...(door ? { door } : {}) } });
+    expect(doorless(of(approval(), result("email")))).toEqual([]);
+    // The result a person got: set up and done, reachable by nothing.
+    expect(doorless(of(approval(), result()))).toEqual(["done: a taf with no app set up with no door"]);
+    // A taf with an app starts from its app's work: no door asked.
+    expect(doorless(of(approval("grt_1"), result()))).toEqual([]);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
