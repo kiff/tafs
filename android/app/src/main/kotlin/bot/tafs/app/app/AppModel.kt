@@ -4365,7 +4365,6 @@ class AppModel(
    * One page of a taf's Activity section ([bot.tafs.app.kiff.TafsCloud.activitySection]): no section where tafs cloud serves
    * none yet, so Activity draws its case list; the error in the person's words when the read failed.
    */
-  // Not wired yet: tafs cloud doesn't serve GET /v1/tafs/{id}/activity/sections/{kind}. MainActivity wires it once it does.
   suspend fun loadActivitySection(tafId: String, kind: String, cursor: String?): bot.tafs.app.kiff.SectionRead {
     val id = _state.value.taf(tafId)?.cloudId ?: return bot.tafs.app.kiff.SectionRead()
     return try {
