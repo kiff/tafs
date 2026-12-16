@@ -70,6 +70,8 @@ export interface PhoneMCPConfig {
   log?: (msg: string, err?: unknown) => void;
   /** Whether phone lines are offered to the permit's account (TAFS_PHONE_TENANTS); absent, every account the settings serve. */
   tenantOn?: (tenant: string) => boolean;
+  /** Clears a number's own greeting in the provider (doors/greeting.ts), so a released number never says this business's. */
+  unGreet?: (number: string) => Promise<void>;
 }
 
 const offerKey = (tenant: string, number: string) => `${tenant}#phone-offer#${number}`;
@@ -301,5 +303,7 @@ async function release(cfg: PhoneMCPConfig, p: Permit, taf: string, number: stri
   }
   await changeDoors(cfg.doors, p.tenant, taf, (doors) => doors.filter((d) => d !== undefined && !(d.kind === "phone" && d.address === number)));
   await cfg.doors.remove(doorKeys.route(route));
+  // Its greeting names this business: cleared, so the number says the line's own if Connect gives it to someone else.
+  if (door.greeting && cfg.unGreet) await cfg.unGreet(number).catch((err) => cfg.log?.("phone greeting not cleared", err));
   return text(`Released ${number}: it's no longer this taf's door.`);
 }

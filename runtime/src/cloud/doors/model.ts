@@ -118,6 +118,12 @@ export interface Door {
   phoneNumberID?: string;
   /** A phone door's number, as Amazon Connect names it at its claim (doors/phone.ts): what its release gives back. */
   lineID?: string;
+  /**
+   * A phone door's own greeting, as its flow says it before recording (doors/greeting.ts): the owner's opening and
+   * tafs cloud's line saying an AI answers and how the call is kept, in one of the voices' languages. None: the
+   * instance's own greeting.
+   */
+  greeting?: { opening: string; language: string };
   /** A Slack or Telegram door's connection in planque (the grant whose bot it listens through); a Slack door's channel. */
   grant?: string;
   channel?: string;
