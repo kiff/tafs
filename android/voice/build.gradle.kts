@@ -7,7 +7,7 @@ plugins {
 
 android {
   namespace = "bot.tafs.voice"
-  compileSdk { version = release(37) { minorApiLevel = 0 } }
+  compileSdk { version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
     // Android 11 and Wear OS 3, as both apps.

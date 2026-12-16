@@ -21,7 +21,7 @@ android {
       }
     }
   }
-  compileSdk { version = release(37) { minorApiLevel = 0 } }
+  compileSdk { version = release(37) { minorApiLevel = 1 } }
 
   defaultConfig {
     // The phone's package: the Data Layer only joins a watch app and a phone app with the same package and signing key.

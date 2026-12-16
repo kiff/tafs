@@ -6,7 +6,7 @@ plugins {
 
 android {
   namespace = "bot.tafs.app"
-  compileSdk { version = release(37) { minorApiLevel = 0 } }
+  compileSdk { version = release(37) { minorApiLevel = 1 } }
   defaultConfig {
     // Play's package for the app. The namespace and the Kotlin packages stay bot.tafs.app.
     applicationId = "dev.kiff.tafs"
