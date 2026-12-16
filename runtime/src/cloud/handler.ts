@@ -4882,12 +4882,11 @@ export function retriedResults(components: ThreadComponent[], now: Date, lang: L
 
 /**
  * A ways question's options (rules.ts waysQuestionOf) drawn in tafs cloud's words for their values (pay-way-words.ts),
- * never the labels Coach wrote: what the owner reads beside a box is the way its tick signs. The card's other questions,
- * and a language tafs has no words for yet, are left as shown.
+ * never the labels Coach wrote: what the owner reads beside a box is the way its tick signs, in English where tafs has no
+ * words for the reader's language yet. The card's other questions are left as shown.
  */
 export function waysQuestionWords(components: ThreadComponent[], lang: Lang): void {
   const words = payWayWords(lang);
-  if (!words) return;
   for (const c of components) {
     const card = c.component as Record<string, unknown> | null | undefined;
     const question = card ? waysQuestionOf(card) : undefined;

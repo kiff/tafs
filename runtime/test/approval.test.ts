@@ -3993,8 +3993,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   });
 
   // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
-  // in the reader's language where tafs has them, so a label can't describe another way than the one its tick signs. A
-  // language with no words for the ways yet keeps the card as Coach showed it.
+  // in the reader's language where tafs has them and in English where it has none yet, so a label can't describe another way
+  // than the one its tick signs, in any language.
   it("draws the ways question's options in tafs cloud's words for their values, never Coach's", async () => {
     const t = await setUp("owner");
     t.w.agents.show(t.w.stored, { type: "questions", id: "pay", questions: [
@@ -4015,9 +4015,10 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
       // Another question on the same card is Coach's, as shown.
       "kinds.stationery": "Stationery" });
-    // A language with tafs cloud's words gets them; one with none yet (Khmer) keeps Coach's.
+    // A language with tafs cloud's words gets them; one with none yet (Khmer) reads the English words, never Coach's.
     expect((await read("de"))["ways.shop_page"]).toBe("Die eigene Seite des Shops, wo du selbst bezahlst");
-    expect((await read("km"))["ways.shop_page"]).toBe("A card made for this order");
+    expect(await read("km")).toEqual({ ...(await read("en")), "kinds.stationery": "Stationery" });
+    expect(Object.values(await read("km"))).not.toContain("A card made for this order");
   });
 
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
