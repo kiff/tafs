@@ -1,7 +1,7 @@
 import { hasItemCards, ITEM_ACTIONS, ITEM_CARD_BODIES, itemCardsCheck, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { errorKind } from "./logsafe.js";
-import { grantSuffix, guardCountWritten, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
+import { covers, grantSuffix, guardCountWritten, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection, unreadGrantFields } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -313,8 +313,12 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
       if (money.outcome !== "answered") return money;
       // Only what the rules check says of another tool: the money Cards it prescribes already fix their own tool's figures.
       const tool = /^failed: "([^"]+)"/.exec(money.answer)?.[1];
-      const rest = (await alsoFailing(grant, others, draft, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
-      return withTheRest(money, rest);
+      // The rules check reads the draft as it will be once those Cards are in: the rules check names only its first
+      // failure, and the money tool's own figures, which its Cards fix, would otherwise hide another tool's behind them.
+      const { given, ...refused } = money;
+      const fixed = given ? [...(draft.cards ?? []).filter((raw) => !covers(raw, given.action)), ...given.cards] : draft.cards;
+      const rest = (await alsoFailing(grant, others, { ...draft, cards: fixed }, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
+      return withTheRest(refused, rest, { whole: true });
     }
     // A limit for each item drafted as one lifetime count on the whole tool stops the taf after its first item
     // (Eval 43402441612: "one invoice per order, ever" signed as 1 create_invoice in the Card's life). Never signed.
@@ -357,12 +361,16 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
 
 /**
  * A refusal with the other fixes the same draft needs (alsoFailing) after it, so Coach makes them all in one redraft: its
- * own "Draft it again that way, and change nothing else." becomes the list and one instruction for all of it.
+ * own "Draft it again that way, and change nothing else." becomes the list and one instruction for all of it. A refusal
+ * whose fix comes after its "Draft it again" (money_cards: the exact Cards, then the owner's rules as agreed) is kept
+ * whole (`whole`), with the list after it: cut there, Coach would hear that its Cards are given, and not the Cards.
  */
-export function withTheRest<D extends { answer?: string }>(d: D, rest: string[]): D {
+export function withTheRest<D extends { answer?: string }>(d: D, rest: string[], how: { whole?: boolean } = {}): D {
   if (!rest.length || typeof d.answer !== "string") return d;
+  const list = rest.map((r, i) => `(${i + 1}) ${r}`).join(" ");
+  if (how.whole) return { ...d, answer: `${d.answer.trim()} Also, in the same draft: ${list} Draft it again with every one of these fixed at once, and change nothing else.` };
   const own = d.answer.replace(/\s*Draft it again[^]*$/, "").trim();
-  return { ...d, answer: `${own} Also, in the same draft: ${rest.map((r, i) => `(${i + 1}) ${r}`).join(" ")} Draft it again with every one of these fixed at once, and change nothing else.` };
+  return { ...d, answer: `${own} Also, in the same draft: ${list} Draft it again with every one of these fixed at once, and change nothing else.` };
 }
 
 /**
@@ -434,7 +442,7 @@ function copiedCap(cards: MoneyCard[]): boolean {
  * A draft that differs is refused with the Cards to draft in its place, exactly; rules that give no Cards KIFF signs are
  * shown again, with what they lack.
  */
-async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Decision & { code?: string } | undefined> {
+async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<Decision & { code?: string; given?: { action: string; cards: unknown[] } } | undefined> {
   if (!ctx.rulesAgreement) return undefined;
   const W = approvalWords(ctx.lang);
   let agreement: RulesAgreement | undefined;
@@ -454,7 +462,7 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
   // first time, where it otherwise reads as Coach drafting the wrong Cards again and again.
   const unread = unreadGrantFields(draft.cards ?? []);
   if (unread.length) console.log(JSON.stringify({ event: "money_cards_unread_fields", tool: off.action, fields: unread }));
-  return { outcome: "answered", answer: `failed: "${off.tool}" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "${off.action}", the other Cards as they are, and nothing else changed: ${JSON.stringify(off.cards)}.${copiedCap(off.cards) ? " The held Card carries each call's refused cap too: KIFF needs every Card on a money tool to limit its amount, and a call past it is refused." : ""} These are the owner's rules as agreed: never ask them to change a rule for it.`, note: W.rulesFigures(off.tool), code: "money_cards" };
+  return { outcome: "answered", answer: `failed: "${off.tool}" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "${off.action}", the other Cards as they are, and nothing else changed: ${JSON.stringify(off.cards)}.${copiedCap(off.cards) ? " The held Card carries each call's refused cap too: KIFF needs every Card on a money tool to limit its amount, and a call past it is refused." : ""} These are the owner's rules as agreed: never ask them to change a rule for it.`, note: W.rulesFigures(off.tool), code: "money_cards", given: { action: off.action.trim().toLowerCase(), cards: off.cards } };
 }
 
 /**

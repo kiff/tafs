@@ -4447,6 +4447,20 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(off.s.checks).toEqual([]);
     });
 
+    // Setup alone (49801994722), replayed the other way round: money_cards refuses first, and another tool's rules fix comes
+    // after its whole answer, the exact Cards included (qa-review: cut at its "Draft it again", the Cards were lost).
+    it("a money_cards refusal keeps its exact Cards when another tool's rules fix comes in the same answer", async () => {
+      const off = await setUp("refuse");
+      setFigures(off.s, 50000, [dayTotal(5000)]);
+      (off.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[1]!.on_exceed = "owner";
+      off.rules("rules-1", FIGURED);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
+      expect(String(r.answer)).toContain(`${MONEY_CARDS([REFUSED_CARD(500, 5000)])} These are the owner's rules as agreed: never ask them to change a rule for it. Also, in the same draft: (1) the rules the owner agreed say "List charges" refuses past its limit, and the draft's Card for it has on_exceed "owner".`);
+      expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
+      expect(off.s.checks).toEqual([]);
+    });
+
     // Setup alone (49801994722), replayed: a draft refused for its charge lookup's Card hears its refund's money_cards fix in
     // the same answer (alsoFailing runs moneyChecked as well as the rules checks), never one fix per redraft.
     it("a draft off on its lookup's Card and on its refund's figures hears both fixes in one answer", async () => {

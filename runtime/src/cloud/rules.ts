@@ -578,7 +578,7 @@ function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): Agr
 }
 
 /** Whether a drafted Card covers a tool (its KIFF name, folded). */
-function covers(raw: unknown, name: string): boolean {
+export function covers(raw: unknown, name: string): boolean {
   const card = raw as { grants?: unknown };
   return Array.isArray(card.grants) && card.grants.some((x) => fold((x as { action?: unknown }).action) === name);
 }

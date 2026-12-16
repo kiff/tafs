@@ -59,11 +59,20 @@ describe("a browser's fill and click, replayed", () => {
 });
 
 describe("one answer for every fix (withTheRest)", () => {
-  // Run 49801994722's money_cards then rules_on_exceed: the second now comes in the first's answer.
+  // A lookup's refusal, then the rules' refusal of another tool: the second comes in the first's answer.
   it("puts the other checks' refusals after the first, with one instruction for all of them", () => {
-    const first = { outcome: "answered" as const, note: "n", answer: `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give. Draft it again with exactly these Cards, and change nothing else.` };
-    const out = withTheRest(first, [`the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card.`]);
-    expect(out.answer).toBe(`failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give. Also, in the same draft: (1) the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card. Draft it again with every one of these fixed at once, and change nothing else.`);
+    const first = { outcome: "answered" as const, note: "n", answer: `failed: "get_charge_k3" only reads, but KIFF classes it money, so its grant opens money. Draft it again that way, and change nothing else.` };
+    const out = withTheRest(first, [`the rules the owner agreed say "Refund a charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card.`]);
+    expect(out.answer).toBe(`failed: "get_charge_k3" only reads, but KIFF classes it money, so its grant opens money. Also, in the same draft: (1) the rules the owner agreed say "Refund a charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card. Draft it again with every one of these fixed at once, and change nothing else.`);
     expect(withTheRest(first, [])).toBe(first);
+  });
+
+  // Run 49801994722's money_cards then rules_on_exceed: money_cards' fix is the Cards after its "Draft it again", so its
+  // answer is kept whole and the rest comes after it, never cut to "its Cards are the ones the rules give" with no Cards.
+  it("keeps a money_cards answer whole, its exact Cards and all, with the rest after it", () => {
+    const first = { outcome: "answered" as const, note: "n", answer: `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "refund_charge_k3", the other Cards as they are, and nothing else changed: [{"id":"x"}]. These are the owner's rules as agreed: never ask them to change a rule for it.` };
+    const out = withTheRest(first, [`the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card.`], { whole: true });
+    expect(out.answer).toBe(`${first.answer} Also, in the same draft: (1) the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card. Draft it again with every one of these fixed at once, and change nothing else.`);
+    expect(withTheRest(first, [], { whole: true })).toBe(first);
   });
 });
