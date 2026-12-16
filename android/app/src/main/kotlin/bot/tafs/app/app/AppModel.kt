@@ -6738,19 +6738,34 @@ class AppModel(
   }
 
   /**
+   * Whether planque holds [g]'s sign-in, so the approval run again with no tap is answered with its confirm code and no page:
+   * signed in, or connected. A grant only listed may hold none, and running its approval again would open a vendor's page
+   * unasked, so it never counts.
+   */
+  internal fun listSignInHeld(g: bot.tafs.app.kiff.Grant): Boolean = g.signedIn == true || g.connected
+
+  /**
+   * Whether the list's watch runs the approval again by itself: only for a sign-in planque came to hold after this approval
+   * started ([listSignInHeld] now, not when it started). A grant already held then (Sign in again on a connected one) reads
+   * held at once, and running it again would open a new vendor's page with no tap.
+   */
+  internal fun listWatchReruns(heldAtStart: Boolean, now: bot.tafs.app.kiff.Grant): Boolean = !heldAtStart && listSignInHeld(now)
+
+  /**
    * While the sheet's approval waits on the vendor's page, planque's grants are read again (3 s apart for a minute, then 10 s, as
    * for a card). A sign-in that finished with no link back to tafs (the person backed out, then signed in) shows there: planque
    * says it holds the sign-in, and the approval runs again ([reopenSignIn]), which planque answers with its confirm code, no page.
    * Before, nothing on the sheet read planque again, and it stayed on "Approving…".
    */
   private suspend fun watchListSignIn(grantId: String) {
+    val heldAtStart = _state.value.grants.firstOrNull { it.id == grantId }?.let(::listSignInHeld) == true
     for (wait in CARD_GRANT_READ_DELAYS) {
       delay(wait)
       if (!_state.value.vendorPageOpen) continue
       refreshConnections()
       val g = _state.value.grants.firstOrNull { it.id == grantId } ?: continue
-      if (g.signedIn == true || g.connected || g.listed) {
-        reopenSignIn()
+      if (listWatchReruns(heldAtStart, g)) {
+        reopenSignIn(auto = true)
         return
       }
     }
@@ -7344,8 +7359,9 @@ class AppModel(
    * signed in with its confirm code (the signed-in path, no page), and any other with a fresh link. Where no approval can run
    * again, the same page opens, as before.
    */
-  fun reopenSignIn() {
-    val again = signInRestart ?: return vendorSignIn.reopen()
+  fun reopenSignIn(auto: Boolean = false) {
+    // Run with no tap (the list's watch): only an approval run again, which planque answers with its confirm code, never a page.
+    val again = signInRestart ?: return if (auto) Unit else vendorSignIn.reopen()
     signInRestart = null
     scope.launch {
       vendorSignIn.replace()

@@ -176,6 +176,10 @@ object KiffMapping {
       // from ("Works from its doors and its chat" for one with an open door), the app's own only where it sends none.
       h.state == "working" && h.unscheduled == true ->
         taf.copy(state = TafState.idle, now = h.work?.line?.takeIf { it.isNotBlank() }?.let(::visible) ?: Words.Taf.Now.worksFromChat)
+      // On, with no run open (`state` says the taf is on; its work says whether a run is open): never "Working" then, but tafs
+      // cloud's line for what's next ("Next run Thu 19:00"). A tafs cloud that sends no work is read as before.
+      h.state == "working" && h.work != null && h.work.status != "working" && h.work.line.isNotBlank() ->
+        taf.copy(state = TafState.idle, now = visible(h.work.line))
       h.state == "working" -> taf.copy(
         state = TafState.working,
         // tafs cloud's words, with the day when it isn't today; the app's own format only where an older tafs cloud sends none.

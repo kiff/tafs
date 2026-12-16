@@ -1,0 +1,1 @@
+- Android: a taf that's on but has no run open no longer shows "Working"; it shows what's next, in tafs cloud's words ("Next run Thu 19:00"). And Connect apps never opens an app's sign-in page by itself: when it checks again on a sign-in, it only confirms one that's already done.

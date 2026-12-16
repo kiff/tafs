@@ -1229,6 +1229,32 @@ class PlanqueTest {
     assertTrue(transport.requestsTo(approve).isEmpty())
   }
 
+  // The Connect apps sheet's watch runs the approval again with no tap: only for a grant planque holds signed in or connected, whose
+  // answer is a confirm code and no page. A grant only listed may hold no sign-in, and its approval would open a vendor's page
+  // unasked. With no approval to run again, the watch opens nothing; Open again, a tap, still opens the same page.
+  @Test fun theListsWatchNeverOpensAVendorsPageWithNoTap() = runTest {
+    reads()
+    var reopened = 0
+    val signIn = object : bot.tafs.app.kiff.VendorSignIn {
+      override suspend fun signIn(url: String): String = kotlinx.coroutines.awaitCancellation()
+      override fun reopen() { reopened++ }
+    }
+    val m = model(signIn, scope = backgroundScope)
+    fun held(json: String) = m.listSignInHeld(bot.tafs.app.kiff.KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(json))
+    assertFalse(held(grant("g1", "listed")))
+    assertFalse(held(grant("g1", "approved")))
+    assertTrue(held(grant("g1", "connected")))
+    assertTrue(held(grant("g1", "approved", extra = ""","signed_in":true""")))
+    // Sign in again on a connection already held: it reads held from the first look, so the watch never runs it again.
+    val connected = bot.tafs.app.kiff.KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(grant("g1", "connected"))
+    assertFalse(m.listWatchReruns(heldAtStart = true, now = connected))
+    assertTrue(m.listWatchReruns(heldAtStart = false, now = connected))
+    m.reopenSignIn(auto = true)
+    assertEquals(0, reopened)
+    m.reopenSignIn()
+    assertEquals(1, reopened)
+  }
+
   // Open again on an approval card (tafs cloud's asked call): the page given up is reported to no one, and the card's approval
   // runs again, asking tafs cloud once more; planque, holding the sign-in, answers signed_in, and that is what's reported.
   @Test fun openAgainOnAnApprovalCardReportsOnlyTheApprovalThatRanAgain() = runTest {
