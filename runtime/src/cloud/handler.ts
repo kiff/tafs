@@ -5735,15 +5735,22 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
     const r = await deps.agents.getRun(me.tenantID, taf.id, run);
     // Times as the thread's are (milliseconds): kiff/agents writes nanoseconds, which the app can't read.
     // The owner's own door message written to the run (doors/steer.ts) shows as their words, without the door's line.
-    let untaken = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ text: parseDoorMessage(text)?.text ?? text, at: iso(at) }));
+    const unread = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ door: parseDoorMessage(text), text, at: iso(at) }));
+    let untaken = unread.map(({ door, text, at }) => ({ text: door?.text ?? text, at }));
     let notSent: Array<{ text: string; at: string; why: string }> = [];
+    // Over, a door message the run never read isn't waiting any more: the door started a run of its own with it, or, the
+    // run stopped, nothing (doors/steer.ts). Stopped, it shows as not sent, as a chat's own message does.
+    if (OVER.has(r.status) && unread.some((m) => m.door)) {
+      if (r.status === "CANCELLED") notSent = unread.filter((m) => m.door).map((m) => ({ text: m.door!.text, at: m.at, why: NOT_SENT_WORDS.stopped }));
+      untaken = unread.filter((m) => !m.door).map(({ text, at }) => ({ text, at }));
+    }
     if (OVER.has(r.status) && deps.coach) {
       const steered = await deps.coach.get(steerKeys.run(me.tenantID, run));
       if (r.status === "CANCELLED") {
         // Stopped: what a run written to with `hold` never read, and what waited for it, isn't sent.
         const unsent = await deps.coach.get(steerKeys.unsent(me.tenantID, run));
         const kept = (Array.isArray(unsent) ? unsent : []) as Array<{ text: string; at: string }>;
-        notSent = [...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }));
+        notSent = [...notSent, ...[...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }))];
         if (steered) untaken = [];
       } else if (steered) {
         // Over: what a run written to with `hold` never read has joined what's held (settleChat), and shows there.
