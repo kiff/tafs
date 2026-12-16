@@ -1,0 +1,3 @@
+Novidades:
+• Quando você conecta o Google Sheets só aos arquivos que escolhe, sua digital confirma exatamente esses arquivos, pelo nome.
+• Um Google Sheets conectado mostra os arquivos que ele alcança, e você pode escolher outros.

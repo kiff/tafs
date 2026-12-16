@@ -1218,12 +1218,41 @@ before everyone; on with no list, every account; off, none, whatever the list sa
 - **Computed on each read, never stored:** a case that's handled or closed leaves the list on the next read.
 - **Who sees it:** someone who manages the taf. Anyone else reads an empty list. A runs read that fails leaves the runs
   out; anything else that fails gives an empty list, never a failed chat.
+- **`handling_count`** on the same read: `{open, need_you, line}`, from every open item (never only the first 20). `line`
+  is the chat's line whole, in the person's language, from `handling_line` ("Handling 11 · 2 need you", "Handling 3"):
+  each language puts its own order, separator and plurals, and no app joins them. With nothing open it isn't served.
+
+### The full page
+
+`GET /v1/tafs/{id}/handling?cursor=&limit=`, under the same switch (off, or an account not in the list: 404) and for the
+same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, items}], next?}`.
+
+- **Items** are the chat's items with closed cases too (`state` also `handled` or `closed`, with "Handled" and "Closed"),
+  each with `open`: `{screen: "case", taf, case}`; for a run waiting on the person, `{screen: "needs_you", taf, run, hold?}`,
+  Needs you at that run's card, where its answer is (`hold`: KIFF's id for the first held call it waits on, the id Needs
+  you's held cards are keyed by; none for a card, whose answer is in the chat, and then Needs you opens at the top) (Activity is a record with no buttons); for a run waiting on
+  someone else, `{screen: "activity", taf, run}`, its record.
+- **Groups:** `need_you` comes first and holds the items waiting on the person, whatever their date. Then
+  `today`, `this_week` and `earlier`, newest first: today is the calendar day in the account's time zone (the day a
+  Card's day is), and the week starts on the first weekday of the person's locale (CLDR; Monday when it can't say).
+  `title` is tafs cloud's word for each ("Needs you", "Today", "This week", "Earlier"). The apps draw the titles and
+  never count a week themselves.
+- **Paging:** 20 items a page (every list pages at 20); `limit` 1–20 (20 when none, anything else
+  clamped). The items waiting on the person count in the 20 and come first, so past 20 of them they go on, under the
+  same `need_you` group, on the next page. `next` is an opaque keyset on (`since`, `item`) and which part it ended in, so
+  a newer item never shifts a later page; a cursor tafs cloud didn't make is a 400. An app refreshes the head with no
+  cursor, and de-duplicates by `item` across pages, keeping the newest.
+- A taf keeps its newest 100 cases, so a page holds at most a few pages' worth.
 - **How the apps draw it (Mac, Android, iPhone and iPad):** a block above the thread, drawn only when a list is served and
   not empty, so with the switch off there's none. Each row shows its `line` as served, then what names it in the account's
   own words only: a case's door ("From email", `chat.handling.case_from`, only once `door` is served) or "A scheduled run"
   (`chat.handling.run`, since a schedule has no name that is words in every language), and when it last moved; `more`
   shows as "N more" (`chat.handling.more`). On the Mac and Android a case's row opens the case; on the iPhone and iPad a
-  row opens nothing yet; a run's opens nothing anywhere. A row with no id, no line or an unknown kind is left out, and the
+  row opens nothing yet. On Android a run's row opens what its `open` names: the run's own steps over the taf's Activity,
+  or, for a run waiting on the person, Needs you, where its answer is (at the top: Android doesn't scroll to `hold`'s card
+  yet). Elsewhere a run's row opens nothing. A row whose target names another taf, or a screen the build doesn't know,
+  opens nothing and draws no chevron. On Android a read of the page that fails says why with Try again (the head again when
+  none was read, else the next page) (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an unknown kind is left out, and the
   rest still draw; a list that can't be read is none. Direction marks are dropped from what's shown, and a line of only
   marks is none. On the Mac and Android the block is capped in height and scrolls on its own, so the thread stays in
   view; on the iPhone and iPad it's the thread's first item and scrolls with it. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it, and drops all of them on an account change.

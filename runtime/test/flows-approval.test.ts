@@ -74,6 +74,15 @@ describe("contracts/flows/approval.json, as tafs cloud marks a card and checks i
     for (const r of flow.reports) if (r.expect.code === "critical_key_required") expect(r.expect.phone, r.id).toBe("fingerprint");
   });
 
+  // The flow's answer to what a phone does after tafs cloud's own `window_required` (the window ended before the report):
+  // it signs nothing again, and the owner taps Approve again. Its key, so no runner reads an unknown one.
+  it("says a phone approves again after tafs cloud's window_required, and names only the moves it knows", () => {
+    const ended = flow.reports.filter((r) => r.expect.code === "window_required");
+    expect(ended.length).toBeGreaterThan(0);
+    for (const r of ended) expect(r.expect.phone, r.id).toBe("approve_again");
+    for (const r of flow.reports) if (r.expect.phone !== undefined) expect(["fingerprint", "approve_again"], r.id).toContain(r.expect.phone);
+  });
+
   it("leaves the open cases to the file: each names its question", () => {
     for (const o of flow.open) expect(o.question.length, o.id).toBeGreaterThan(0);
   });

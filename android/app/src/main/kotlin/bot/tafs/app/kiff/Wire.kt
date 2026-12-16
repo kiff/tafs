@@ -669,6 +669,8 @@ data class WireThread(
   val handling: JsonElement? = null,
   /** How many more items the running list holds past the served ones. */
   val more: JsonElement? = null,
+  /** The running list's line in the chat (`{open, need_you, line}`), only while something is open: read apart, see [bot.tafs.app.model.HandlingPage.Count]. */
+  @kotlinx.serialization.SerialName("handling_count") val handlingCount: JsonElement? = null,
   /** A chat run that ended with no answer while a call wasn't sent or its outcome isn't known (`{run, words}`), read apart. */
   val ended: JsonElement? = null,
   /** Whether Talk can be drawn on this taf's chat (`{available, why?}`), read apart: see [TafsCloud.Thread.voice]. */

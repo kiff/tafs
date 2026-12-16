@@ -18,7 +18,16 @@ extension TafsCloud {
             let since: Date?
             /// A case's door, by its name in the person's language as tafs cloud serves it ("Email"): never a writer's words.
             let door: String?
+            /// What a tap opens, as tafs cloud says (the full page's rows; every row opens something there): nil when it
+            /// says nothing the app can open.
+            var open: Open? = nil
             var id: String { item }
+        }
+
+        /// A row's `open`: a case of a taf, or a run's activity. Only these two, each with its ids.
+        enum Open: Equatable {
+            case caseItem(taf: String, id: String)
+            case run(taf: String, id: String)
         }
 
         let rows: [Row]
@@ -53,7 +62,8 @@ extension TafsCloud {
         /// One served row: nil when it has no id, no known kind or no line.
         struct One: Decodable {
             let row: Row?
-            enum Keys: String, CodingKey { case item, kind, state, line, since, door }
+            enum Keys: String, CodingKey { case item, kind, state, line, since, door, open }
+            struct Opens: Decodable { let screen: String?; let taf: String?; let `case`: String?; let run: String? }
             init(from decoder: Decoder) throws {
                 guard let c = try? decoder.container(keyedBy: Keys.self) else { row = nil; return }
                 func text(_ key: Keys) -> String? { Handling.shown((try? c.decodeIfPresent(String.self, forKey: key)) ?? nil) }
@@ -71,8 +81,16 @@ extension TafsCloud {
                 case "waiting_on_them": state = .waitingOnThem
                 default: state = .other
                 }
+                var opens: Open?
+                if let o = (try? c.decodeIfPresent(Opens.self, forKey: .open)) ?? nil, let taf = Handling.shown(o.taf) {
+                    switch o.screen {
+                    case "case": opens = Handling.shown(o.case).map { .caseItem(taf: taf, id: $0) }
+                    case "activity": opens = Handling.shown(o.run).map { .run(taf: taf, id: $0) }
+                    default: opens = nil
+                    }
+                }
                 row = Row(item: item, kind: kind, state: state, line: line, since: text(.since).flatMap(HomeTaf.time),
-                          door: kind == .caseItem ? text(.door) : nil)
+                          door: kind == .caseItem ? text(.door) : nil, open: opens)
             }
         }
 

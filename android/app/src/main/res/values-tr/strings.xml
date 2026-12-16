@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
     <string name="approval_ask_again">Yeniden iste</string>
     <string name="approval_ask_approved_on">%1$s cihazında onaylandı.</string>
+    <string name="approval_ask_approved_on_unnamed">Telefonunuzda onaylandı.</string>
     <string name="approval_ask_cant_approve_here">Bu istek burada onaylanamaz. Reddedebilirsiniz.</string>
     <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey gönderilmedi.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey gönderilmedi.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
+    <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez. Telefonda Cihazlar\'ı açın ve bu bilgisayarın yeniden istemesine izin verin.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
     <string name="approval_biometry_face">yüz tanıma</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Tekrar deneyin.</string>
     <string name="approval_sent_to_device">%1$s cihazına gönderildi. Orada onaylayın.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonunuza gönderildi. Orada onaylayın.</string>
     <string name="approval_set_a_screen_lock">Onaylamak için bu telefonda bir ekran kilidi ayarlayın</string>
     <string name="approval_settings_face_id_passcode_touch">Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)</string>
     <string name="approval_settings_path_face_id">Ayarlar → Face ID ve Parola</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Eşleştirildi</string>
     <string name="door_paired_senders_today_more_dropped">Bugün sizden ve eşleştirilmiş gönderenlerden %1$s / %2$s. Fazlası yarına kadar bırakılır.</string>
     <string name="door_paired_senders_today_text_only">Bugün sizden ve eşleştirilmiş gönderenlerden %1$s / %2$s. Yalnızca metin: ekler açılmaz ve yanıt bunu belirtir.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">ayda %1$s kredi</item>
+        <item quantity="other">ayda %1$s kredi</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bu numarayı arayanlara aramalarını nasıl kullandığınızı söylemek sizin sorumluluğunuzdadır. KIFF\'in DPA\'sı, KIFF ve AWS\'nin bunlarla ne yaptığını kapsar.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s dakika dahil</item>
+        <item quantity="other">%1$s dakika dahil</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s kaldı</item>
+        <item quantity="other">%1$s kaldı</item>
+    </plurals>
+    <string name="door_phone_release">Bırak</string>
+    <string name="door_phone_renews">%1$s tarihinde yenilenir</string>
+    <string name="door_phone_type_local">yerel</string>
+    <string name="door_phone_type_toll_free">ücretsiz</string>
+    <string name="door_phone_where">%1$s, %2$s · bu taf yanıtlar</string>
+    <string name="door_phone_zero_credits">Bu hattın ayı için yeterli kredi yok: %1$s tarihine kadar yalnızca sesli mesaj alır, ardından bırakılır ve bırakılan bir numara geri alınamaz. Hattı tutmak için kredi ekleyin.</string>
     <string name="door_press_add_door">Kapı eklemek için %1$s üzerine basın</string>
     <string name="door_press_close">%2$s kapısını kapatmak için %1$s üzerine basın</string>
     <string name="door_press_open">%2$s kapısını açmak için %1$s üzerine basın</string>

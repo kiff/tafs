@@ -947,7 +947,7 @@ class KiffClient(
    * approval key behind the fingerprint, and never inside an approval window, which never covers a pairing.
    */
   suspend fun pair(qr: PairQr): Pairing =
-    json.decodeFromString(PairingBody.serializer(), String(sendJson("POST", PAIRINGS, qr.body(), inWindow = false))).pairing
+    Pairing.read(sendJson("POST", PAIRINGS, qr.body(), inWindow = false))
 
   /**
    * Deletes the account in KIFF (kiff/tafs#185): its keys stop at once, and KIFF erases its data after its grace window.

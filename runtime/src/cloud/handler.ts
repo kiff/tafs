@@ -34,7 +34,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -74,6 +74,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
+import { servePhoneMCP } from "./doors/phone.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -85,10 +86,10 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
-import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
+import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
-import { type ChatHandlingAccess, type Handling, handlingFor, handlingOf } from "./handling.js";
+import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
@@ -183,6 +184,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/runs
  *   GET  /v1/tafs/{id}/runs/{session}   the run's report
  *   GET  /v1/tafs/{id}/conversation     the thread: the owner's messages and the taf's
+ *   GET  /v1/tafs/{id}/handling         the running list's full page: grouped, newest first, by cursor
  *   GET  /v1/tafs/{id}/conversation/{session}  one chat of it (kiff/tafs#73)
  *   GET  /v1/tafs/{id}/chats            the taf's chats, newest first, each by what the owner asked (kiff/tafs#73, #82)
  *   POST /v1/tafs/{id}/chats/{session}/archive  hide a chat from the list and the thread (kiff/tafs#82)
@@ -276,6 +278,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/planque/hands              planque's signed note that a hand-over was answered, handed to kiff/agents unread (no sign-in: kiff/agents checks the signature)
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
+ *   POST /v1/doors/phone/mcp            a phone door's claim and release (phone_number_claim, phone_number_release), through KIFF's gateway only, each with its permit (doors/phone.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
  *   POST /v1/tafs/{id}/doors            {app, code?, phone_number_id?, waba_id?}: turn a door on (a taf has none until then)
@@ -289,7 +292,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/cases            the taf's mail threads from its doors, one case each: status, the proposal's kind, the actions allowed now
  *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
  *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
- *   POST /v1/doors/email | /v1/doors/whatsapp  the doors' webhooks (no sign-in: each provider's signature is the check)
+ *   POST /v1/doors/email | /v1/doors/whatsapp | /v1/doors/call  the doors' webhooks (no sign-in: each provider's signature is the check; a call's is chutchut's, and the call is read back from it)
  *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
  *   GET  /doors/whatsapp/connect        the page WhatsApp's signup runs in
@@ -865,6 +868,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
+    if (event.rawPath === "/v1/doors/phone/mcp") return await phoneMCPRoute(event, deps);
     if (event.rawPath === "/v1/items/mcp") return await itemsMCPRoute(event, deps);
     // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
     if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
@@ -1679,6 +1683,29 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (!run) throw new HTTPError(404, "no such run");
     return { session, report: report(run, langOf(event)) };
   }
+  if (parts.length === 4 && method === "GET" && action === "handling") {
+    // The running list's full page (handling.ts handlingPage): there only while the list is on for the account, and
+    // read as the chat's list is, for someone who manages the taf.
+    if (!handlingFor(deps.chatHandling, me.tenantID)) throw new HTTPError(404, "not found");
+    if (taf.job === SETUP_JOB || !(await managesTaf(event, me, taf, deps))) return { groups: [] };
+    const { cases, caseRuns, runs } = await openWork(event, me, taf, deps)();
+    if (!cases || !caseRuns) throw new HTTPError(503, "the list can't be read now");
+    const lang = langOf(event), w = wordsIn(lang);
+    const q = new URLSearchParams(event.rawQueryString ?? "");
+    const cursor = q.get("cursor") || undefined, limit = q.get("limit");
+    try {
+      return handlingPage({
+        taf: taf.id, cases, runs: runs ?? [], caseRuns, w,
+        // "Needs you" and "Today" are the words the case list and Activity already use.
+        titles: { need_you: w.case_state_waiting_on_you, today: w.act_today, this_week: w.handling_group_this_week, earlier: w.handling_group_earlier },
+        now: deps.now?.() ?? new Date(), zone: me.timeZone ?? "UTC", lang,
+        ...(cursor ? { cursor } : {}), ...(limit !== null ? { limit: Number(limit) } : {}),
+      });
+    } catch (e) {
+      if (e instanceof HandlingCursorError) throw new HTTPError(400, "not a cursor of this list");
+      throw e;
+    }
+  }
   if (parts.length === 4 && method === "GET" && action === "conversation") {
     const managing = managesTaf(event, me, taf, deps);
     // The week-one note, when it's due: read beside the rest, at most WEEK_ONE_READ_MS, and never a reason the
@@ -2167,7 +2194,21 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
   if (method === "GET") {
     const [kiff, runtime] = await Promise.all([inKIFF(() => haltedInKIFF(token, agent, deps.fetch, deps.kiffBase)),
       agentsCall(() => deps.agents.halted(me.tenantID, taf?.id))]);
-    return { halt: haltView(kiff, runtime) };
+    // What runs first once it's resumed (Halt all's sheet, Resume): the doors' mail and app events kept meanwhile.
+    const tafIDs = taf ? [taf.id] : (await deps.tafs.list(me.tenantID).catch(() => [] as Taf[])).filter((t) => !t.removing).map((t) => t.id);
+    const held_count = deps.doors ? await heldCount(deps.doors.store, me.tenantID, tafIDs, deps.now?.() ?? new Date()) : 0;
+    // Halt all's ⓘ sheet (the account's, not a taf's) and Resume's line on what runs first, in tafs cloud's words:
+    // served only in a language that has them, so the app shows none rather than another language's.
+    const w = wordsIn(langOf(event)) as Partial<ReturnType<typeof wordsIn>>;
+    const sheet = !taf && hasOwnWords(langOf(event), "sheet_halt_does") && typeof w.sheet_halt_resume_held === "function" ? {
+      sheet: { title: w.sheet_halt_title, sections: [
+        { heading: w.sheet_heading_does, text: w.sheet_halt_does },
+        { heading: w.sheet_halt_heading_waits, text: w.sheet_halt_waits },
+        { heading: w.sheet_halt_heading_safe, text: w.sheet_halt_safe },
+      ] },
+      ...(held_count > 0 ? { held_line: w.sheet_halt_resume_held(held_count, plural(langOf(event), held_count)) } : {}),
+    } : {};
+    return { halt: haltView(kiff, runtime), held_count, ...sheet };
   }
   need(me, "cards.manage");
   if (method === "POST") {
@@ -4016,7 +4057,10 @@ async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manage
     const { cases, caseRuns, runs } = await work();
     // A runs read that fails leaves the runs out; anything else that fails gives an empty list.
     if (!cases || !caseRuns) return none;
-    return handlingOf(cases, runs ?? [], caseRuns, w);
+    // The chat's line, whole, from every open item (never the first HANDLING_MAX): none when nothing is open.
+    const count = handlingCountOf(cases, runs ?? [], caseRuns), lang = langOf(event);
+    const line = w.handling_line(count.open, count.need_you, plural(lang, count.open), plural(lang, count.need_you));
+    return { ...handlingOf(cases, runs ?? [], caseRuns, w), ...(count.open ? { handling_count: { ...count, line } } : {}) };
   } catch {
     return none;
   }
@@ -7672,7 +7716,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
-  const told = notify ?? await tafChatNotify(event, me, taf, deps);
+  const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
   await markTyped(me, taf, run, at.said, deps);
@@ -8977,17 +9021,21 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions.find((x) => x.live)?.n, () => undefined),
     titlesOf(event, me, taf, deps),
   ]);
-  // What went unanswered while the tafs waited for credits, on its door's or event's stop for 7 days (doors/hold.ts).
+  // What went unanswered while the tafs waited for credits or a halt's resume, on its door's or event's stop for 7 days
+  // (doors/hold.ts). Said as a halt when every line it counts waited for one.
   const unanswered = deps.doors ? await unansweredOf({ doors: deps.doors, now }, me.tenantID, taf.id).catch(() => []) : [];
-  const count = (f: (u: Unanswered) => boolean) => unanswered.filter(f).length;
   const lang = langOf(event);
+  const line = (f: (u: Unanswered) => boolean, what: "message" | "event") => {
+    const lines = unanswered.filter(f);
+    return lines.length ? unansweredWords(lines.length, what, lang, lines.every((u) => u.why === "halted") ? "halted" : "credits") : undefined;
+  };
   const shownDoors = doors.map((d) => {
-    const n = count((u) => u.kind === "door" && u.door === d.id);
-    return n ? { ...d, unanswered: unansweredWords(n, "message", lang) } : d;
+    const said = line((u) => u.kind === "door" && u.door === d.id, "message");
+    return said ? { ...d, unanswered: said } : d;
   });
   const unansweredEvents = [...new Set(unanswered.filter((u) => u.kind === "app_event").map((u) => `${u.grant}\u0000${u.event}`))].map((k) => {
     const [grant = "", event = ""] = k.split("\u0000");
-    return { grant, event, line: unansweredWords(count((u) => u.kind === "app_event" && u.grant === grant && u.event === event), "event", lang) };
+    return { grant, event, line: line((u) => u.kind === "app_event" && u.grant === grant && u.event === event, "event")! };
   });
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);
@@ -9737,7 +9785,7 @@ async function checkCall(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   const ai = await aiBound(event, deps);
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
   const sent = await withCoachSkills(me, setup, at, input, event, deps);
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai));
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)));
   return { setup: setup.id, session: run.session, new_session: true, run: run.id };
 }
 
@@ -9803,7 +9851,8 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
     throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
   }
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+  // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
   return { setup: setup.id, session: run.session, new_session: true };
 }
 
@@ -10969,6 +11018,8 @@ export class StreamTiming {
   private readonly began = Date.now();
   private last = this.began;
   private readonly steps: Array<[string, number]> = [];
+  /** The skills the run started with, as name@version: our own names, never the person's words. */
+  private started: readonly string[] = [];
   readonly cold = !streamedOnce;
   constructor(private readonly log: (line: string) => void = console.log) {
     streamedOnce = true;
@@ -10979,6 +11030,11 @@ export class StreamTiming {
     const t = Date.now();
     this.steps.push([step, t - this.last]);
     this.last = t;
+  }
+
+  /** The skills the run starts with (try 5, 15 Dec: which skill wrote a card is read from the run's line). */
+  skills(refs: readonly string[] | undefined): void {
+    this.started = refs ?? [];
   }
 
   /** The stream's body, as sent, timed: its first words and its end, then the log line. */
@@ -10997,6 +11053,7 @@ export class StreamTiming {
       line.first_words_ms = words ?? null;
       line.end_ms = Date.now() - this.began;
       line.whole = whole;
+      line.skills = this.started;
       this.log(JSON.stringify(line));
     }
   }
@@ -11112,7 +11169,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // Coach's runs are announced when they pause, so a result it shows is
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
-        const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
+        const notify = await runNotify(event, me, taf, deps);
         const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
         // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
@@ -11121,6 +11178,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
         const input = page ? withPageRead(said, page.host) : said;
         timing.mark("skills");
+        timing.skills(at.skills);
         const began = deps.now?.() ?? new Date();
         run = deps.agents.streamRun(me.tenantID, taf.id, input, at, ai, notify);
         first = await run.next();
@@ -12388,12 +12446,12 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Each taf's doors, for its avatar's rim: a read that fails shows none.
   const lights = await Promise.all(tafs.map(async (t) => deps.doors
     ? doorLights(deps.doors.store, me.tenantID, t.id, deps.now?.() ?? new Date(), (who) => wordsIn(langOf(event)).door_reply_waiting(who, t.name),
-      (await onCases(doorContext(deps), me.tenantID, t.id).catch(() => undefined))?.ids).catch(() => [])
+      (await onCases(doorContext(deps), me.tenantID, t.id).catch(() => undefined))?.ids, wordsIn(langOf(event)).coach_waiting_set_aside).catch(() => [])
     : []));
   // A door reply waiting for the owner to send it: one line in Needs you each. Each taf's door light carries its
   // newest reply's line, in the person's language, so Needs you shows it as the notification says it.
   // Held replies the apps can send (a writer the taf couldn't answer isn't counted until the apps draw it).
-  const heldReplies = (await Promise.all(tafs.map((t) => deps.doors ? heldRepliesOf(deps.doors.store, me.tenantID, t.id).catch(() => []) : []))).flat().filter((h) => !h.cant_do);
+  const heldReplies = (await Promise.all(tafs.map((t) => deps.doors ? heldRepliesOf(deps.doors.store, me.tenantID, t.id).catch(() => []) : []))).flat().filter((h) => !h.cant_do && !h.set_aside);
   // Each taf's versions, kept a minute: the Cards its live version was approved with show as one Card, and its last change.
   const versionsOf = await Promise.all(tafs.map((t) => keptVersions(deps, me.tenantID, t.id, now)));
   // Labels (labels.ts): each taf's that the account still has. One that can't be read leaves the filter row out, never the list.
@@ -12523,13 +12581,14 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
-  // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the tafs with a
-  // knock at a door. A "Did this happen?" list KIFF can't give leaves the count out: the apps then
+  // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the rest below. A knock
+  // from someone not paired isn't one (the 15 Dec ruling): it waits on nothing of the owner's, and stays on the
+  // door's light and in the doors list. A "Did this happen?" list KIFF can't give leaves the count out: the apps then
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
+      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -12542,7 +12601,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns, ...refusals, ...repliesWaiting].map((s) => s.taf.id));
   const withRelevance = listed.map((v, i) => {
     const t = tafs[i]!;
-    const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: lights[i]!.some((d) => d.knocks > 0),
+    // A knock from someone not paired waits on nothing of the owner's (the 15 Dec ruling): it stays on the door's light and in
+    // the taf's doors list, never in Needs you, so it doesn't make the taf relevant now either.
+    const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: false,
       lastRun: v.last_run, lastChange: (v as { last_change?: string }).last_change }, now);
     return { ...v, relevant_now: why !== undefined, ...(why ? { relevant_because: why } : {}) };
   });
@@ -15055,6 +15116,31 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /**
+ * POST /v1/doors/phone/mcp: a phone door's claim and release (doors/phone.ts), reached only through KIFF's gateway,
+ * each call with KIFF's permit. Off (404) unless the doors secret names the phone role, the desk's instance and the
+ * door's flow.
+ */
+async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether phone doors are on.
+  await fromGateway(event, deps);
+  const cfg = await deps.doors.config();
+  if (!cfg.phone) throw new HTTPError(404, "not found");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const headers: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(event.headers ?? {})) headers[k.toLowerCase()] = v;
+  const r = await servePhoneMCP(rawBody(event), headers, {
+    audience: `${self}/v1/doors/phone/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach, doors: deps.doors.store, lines: cfg.phone,
+    tafOf: async (tenant, agent) => (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing)?.id,
+    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
+  });
+  return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
  * What a taf can read as it writes an item, kept on that version (items.ts `tafReach`): its doors now or ever (a door
  * store that can't be read counts as a door), its app events, the check it has or once had, every version's wakes, its
  * sources, and its tools, which only grow. Setup (Coach) reads the owner's whole account, so it's always outside. No
@@ -15414,7 +15500,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" });
+    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" }, undefined, coachNotify(tenant, deps));
   return true;
 }
 
@@ -15522,7 +15608,7 @@ class CardNotApproved extends Error {
  * own name. A refusal (4xx) is answered as failed, so Coach hands over again; a
  * server error isn't answered, and the next note or the sweep tries again.
  */
-async function handOver(tenant: string, agent: string, run: string, deps: Deps): Promise<{ took: boolean; pending: boolean }> {
+async function handOver(tenant: string, agent: string, run: string, deps: Deps, giveUp = false): Promise<{ took: boolean; pending: boolean }> {
   const tafs = await deps.tafs.list(tenant);
   const coach = tafs.find((t) => t.job === SETUP_JOB && !t.removing);
   if (!coach || coach.id !== agent || !deps.coach) return { took: false, pending: false };
@@ -15568,7 +15654,15 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
         // A card that asks for this very draft decides, however long it takes; the 15 minutes are for any other.
         if (!draftAsked(r, card.taf?.draft) && await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
-      } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+      } else {
+        console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+        // Server errors past the hand-over's first hour: answered failed, in the account's language, so Coach tells the
+        // owner and can hand over again, never a wait that only an app's read or a week ends.
+        if (giveUp) {
+          console.log(JSON.stringify({ event: "handover_gave_up", run: r.id, card: card.id }));
+          return { failed: wordsIn(await languageKept(tenant, deps)).handover_not_finished };
+        }
+      }
       // Not told: it may still pass. The hold goes, and the sweep tries again.
       await deps.coach!.remove(held).catch(() => undefined);
       pending = true;
@@ -16194,19 +16288,57 @@ export async function sweepHandOvers(deps: Deps): Promise<Array<{ run: string; p
     const key = `${p.tenant}#${p.run}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (p.tries > 0 && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
+    // Past its first hour, the next try is its last: answered failed if the error holds, never left to the backoff.
+    const since = p.since ?? p.tried;
+    const giveUp = now.getTime() - Date.parse(since) >= HANDOVER_FIRST_HOUR_MS;
+    if (p.tries > 0 && !giveUp && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
       await keepHandOver(p, deps);
       continue;
     }
-    const { pending } = await handOver(p.tenant, p.agent, p.run, deps).catch((err) => {
+    const { pending } = await handOver(p.tenant, p.agent, p.run, deps, giveUp).catch((err) => {
       console.error(`handover sweep ${p.run}: ${errorKind(err)}`);
       return { took: false, pending: true };
     });
-    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since: p.since ?? p.tried }, deps);
+    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since }, deps);
     console.log(JSON.stringify({ event: "handover_sweep", run: p.run, tries: p.tries + 1, pending }));
     out.push({ run: p.run, pending });
   }
+  // Every Coach run paused on a result no hand-over has taken: its note never came (a route that set none, a note
+  // lost), and no app has read the chat. Handed over here, so nothing waits on an app (the test account: 12 of 12 waits
+  // ended only at an app's read). One read of each account's paused runs; a run just paused is left to its note.
+  for (const tenant of await deps.tafs.tenants().catch(() => [] as string[])) {
+    const coach = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).find((t) => t.job === SETUP_JOB && !t.removing);
+    if (!coach) continue;
+    const paused = await deps.agents.pausedRuns(tenant, "show").catch((err) => {
+      console.warn(`handover scan ${tenant}: ${errorKind(err)}`);
+      return [] as Run[];
+    });
+    for (const r of paused) {
+      const key = `${tenant}#${r.id}`;
+      if (r.agent !== coach.id || seen.has(key) || !openResult(r)) continue;
+      const pausedAt = Date.parse(r.updated);
+      if (Number.isFinite(pausedAt) && now.getTime() - pausedAt < HANDOVER_NOTE_GRACE_MS) continue;
+      seen.add(key);
+      const { took, pending } = await handOver(tenant, coach.id, r.id, deps).catch((err) => {
+        console.error(`handover scan ${r.id}: ${errorKind(err)}`);
+        return { took: false, pending: true };
+      });
+      if (!took && !pending) continue;
+      const since = Number.isFinite(pausedAt) ? r.updated : now.toISOString();
+      if (pending) await keepHandOver({ tenant, agent: coach.id, run: r.id, tries: 1, tried: now.toISOString(), since }, deps);
+      console.log(JSON.stringify({ event: "handover_scan", run: r.id, pending }));
+      out.push({ run: r.id, pending });
+    }
+  }
   return out;
+}
+
+/** How long a paused Coach run is left to its own note before the sweep hands its result over (sweepHandOvers). */
+const HANDOVER_NOTE_GRACE_MS = 60_000;
+
+/** Whether a run waits on a result card no one has answered. */
+function openResult(r: Pick<Run, "requirements">): boolean {
+  return (r.requirements ?? []).some((q) => q.kind === "card" && !q.answered && (q.input as { type?: unknown } | undefined)?.type === "result");
 }
 
 /**
@@ -17965,6 +18097,25 @@ interface TafChatRef { person: string; taf: string }
 const tafChatRef = (tenant: string, ref: string) => `${tenant}#taf-chat-ref#${ref}`;
 /** How long a chat run's ref is kept: past any run's end, so a late note still finds it. */
 const TAF_CHAT_REF_MS = 2 * 24 * 3600_000;
+
+/**
+ * The note a person's chat run starts with, whichever route its message came by (the stream, or a plain send from an app
+ * that doesn't stream). Coach's runs are announced when they pause, so a result it shows is handed over by tafs cloud
+ * with no app open (handOver): a send without it waited until an app next read the chat (a new version made eleven
+ * minutes late, 16 Dec). Any other taf's chat run says when it answers, for the person's watch (tafChatNotify).
+ */
+async function runNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Notify | undefined> {
+  if (taf.job === SETUP_JOB) return coachNotify(me.tenantID, deps);
+  return tafChatNotify(event, me, taf, deps);
+}
+
+/**
+ * The note every Coach run is started with, whichever route starts it: kiff/agents tells tafs cloud when it pauses or
+ * ends, so a result is handed over then (handOver), with no app open. None without tafs cloud's own address.
+ */
+function coachNotify(tenant: string, deps: Deps): Notify | undefined {
+  return deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(tenant) } : undefined;
+}
 
 /**
  * Where a person's chat run with a taf (never Coach's: its runs have their own notes) says it answered, paused or ended,

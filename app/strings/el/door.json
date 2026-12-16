@@ -143,6 +143,26 @@
   "door.paired": "Σε σύζευξη",
   "door.paired_senders_today_more_dropped": "{limit} από {limit_2} από εσένα και αποστολείς σε σύζευξη σήμερα. Τα επόμενα απορρίπτονται μέχρι αύριο.",
   "door.paired_senders_today_text_only": "{today} από {limit} από εσένα και αποστολείς σε σύζευξη σήμερα. Μόνο κείμενο: τα συνημμένα δεν ανοίγονται, και η απάντηση το αναφέρει.",
+  "door.phone.credits_month": {
+    "one": "{count} μονάδα τον μήνα",
+    "other": "{count} μονάδες τον μήνα"
+  },
+  "door.phone.customer_duty": "Εσύ πρέπει να λες σε όσους καλούν αυτόν τον αριθμό πώς χρησιμοποιείς τις κλήσεις τους. Η DPA της KIFF καλύπτει τι κάνουν η KIFF και η AWS με αυτές.",
+  "door.phone.kind": "Τηλέφωνο",
+  "door.phone.minutes_included": {
+    "one": "{count} λεπτό περιλαμβάνεται",
+    "other": "{count} λεπτά περιλαμβάνονται"
+  },
+  "door.phone.minutes_left": {
+    "one": "απομένει {count}",
+    "other": "απομένουν {count}"
+  },
+  "door.phone.release": "Αποδέσμευση",
+  "door.phone.renews": "ανανεώνεται στις {date}",
+  "door.phone.type.local": "τοπικός",
+  "door.phone.type.toll_free": "χωρίς χρέωση",
+  "door.phone.where": "{country}, {type} · απαντά αυτό το taf",
+  "door.phone.zero_credits": "Δεν υπάρχουν αρκετές μονάδες για τον μήνα αυτής της γραμμής: έως τις {date} δέχεται μόνο φωνητικά μηνύματα, μετά αποδεσμεύεται, και ένας αριθμός που αποδεσμεύτηκε δεν ανακτάται. Πρόσθεσε μονάδες για να την κρατήσεις.",
   "door.press_add_door": "Πάτησε το {taf} για να προσθέσεις πόρτα",
   "door.press_close": "Πάτησε το {taf} για να κλείσεις την πόρτα {door}",
   "door.press_open": "Πάτησε το {taf} για να ανοίξεις την πόρτα {door}",

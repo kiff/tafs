@@ -1,0 +1,3 @@
+Nowości:
+• Gdy łączysz Google Sheets tylko z wybranymi plikami, odcisk palca potwierdza dokładnie te pliki, z ich nazwami.
+• Połączone Google Sheets pokazuje pliki, do których ma dostęp, i możesz wybrać inne.

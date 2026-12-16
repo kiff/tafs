@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Miratimi kërkon një kod pajisjeje dhe: %1$s. Vendosni një kod te: %2$s, pastaj shtoni: %3$s.</string>
     <string name="approval_ask_again">Kërkoni përsëri</string>
     <string name="approval_ask_approved_on">U miratua te pajisja %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">U miratua te telefoni juaj.</string>
     <string name="approval_ask_cant_approve_here">Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.</string>
     <string name="approval_ask_declined_on">U refuzua te pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_declined_on_unnamed">U refuzua te telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u dërgua.</string>
+    <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u dërgua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
+    <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin. Në telefon, hapni Pajisjet dhe lejojeni këtë kompjuter të kërkojë përsëri.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
     <string name="approval_biometry_face">zhbllokimin me fytyrë</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN i gabuar. Provoni sërish.</string>
     <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Miratojeni atje.</string>
+    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Miratojeni atje.</string>
     <string name="approval_set_a_screen_lock">Vendosni një kyçje ekrani në këtë telefon për të miratuar</string>
     <string name="approval_settings_face_id_passcode_touch">Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)</string>
     <string name="approval_settings_path_face_id">Cilësimet → Face ID dhe kodi</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Çiftuar</string>
     <string name="door_paired_senders_today_more_dropped">%1$s nga %2$s nga ju dhe dërguesit e çiftuar sot. Më shumë hidhen poshtë deri nesër.</string>
     <string name="door_paired_senders_today_text_only">%1$s nga %2$s nga ju dhe dërguesit e çiftuar sot. Vetëm tekst: bashkëngjitjet nuk hapen, dhe përgjigjja e thotë këtë.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit në muaj</item>
+        <item quantity="other">%1$s kredite në muaj</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Ju duhet t\'u tregoni njerëzve që telefonojnë këtë numër si i përdorni thirrjet e tyre. DPA e KIFF mbulon atë që bëjnë KIFF dhe AWS me to.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minutë e përfshirë</item>
+        <item quantity="other">%1$s minuta të përfshira</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">ka mbetur %1$s</item>
+        <item quantity="other">kanë mbetur %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Lirojeni</string>
+    <string name="door_phone_renews">rinovohet më %1$s</string>
+    <string name="door_phone_type_local">lokale</string>
+    <string name="door_phone_type_toll_free">pa pagesë</string>
+    <string name="door_phone_where">%1$s, %2$s · përgjigjet ky taf</string>
+    <string name="door_phone_zero_credits">Nuk ka kredite të mjaftueshme për muajin e kësaj linje: deri më %1$s merr vetëm postë zanore, pastaj lirohet, dhe një numër i liruar nuk mund të rikthehet. Shtoni kredite për ta mbajtur.</string>
     <string name="door_press_add_door">Shtypni %1$s për të shtuar një portë</string>
     <string name="door_press_close">Shtypni %1$s për të mbyllur %2$s</string>
     <string name="door_press_open">Shtypni %1$s për të hapur %2$s</string>

@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">核准需要密碼和%1$s。請在%2$s中設定密碼，然後新增%3$s。</string>
     <string name="approval_ask_again">再次請求</string>
     <string name="approval_ask_approved_on">已在 %1$s 上核准。</string>
+    <string name="approval_ask_approved_on_unnamed">已在您的手機上核准。</string>
     <string name="approval_ask_cant_approve_here">無法在這裡核准此請求，但可以拒絕。</string>
     <string name="approval_ask_declined_on">已在 %1$s 上拒絕。未傳送任何內容。</string>
+    <string name="approval_ask_declined_on_unnamed">已在您的手機上拒絕。未傳送任何內容。</string>
     <string name="approval_ask_no_answer">%1$s 沒有回應。未傳送任何內容。</string>
+    <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未傳送任何內容。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
+    <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。請在手機上開啟「裝置」，允許這部電腦再次請求。</string>
     <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>
     <string name="approval_biometry_face">臉部解鎖</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN 錯誤。請再試一次。</string>
     <string name="approval_sent_to_device">已傳送到 %1$s。請在那裡核准。</string>
+    <string name="approval_sent_to_device_unnamed">已傳送到您的手機。請在那裡核准。</string>
     <string name="approval_set_a_screen_lock">請在這部手機上設定螢幕鎖定以進行核准</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face ID 與密碼（具備 Touch ID 的裝置為 Touch ID 與密碼）</string>
     <string name="approval_settings_path_face_id">設定 → Face ID 與密碼</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">已配對</string>
     <string name="door_paired_senders_today_more_dropped">今天來自您和已配對寄件者的有 %1$s / %2$s。超出的部分會捨棄，直到明天。</string>
     <string name="door_paired_senders_today_text_only">今天來自您和已配對寄件者的有 %1$s / %2$s。僅限文字：不會開啟附件，回覆中會說明。</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">每月 %1$s 點額度</item>
+    </plurals>
+    <string name="door_phone_customer_duty">您有責任告知撥打此號碼的人，您如何使用他們的通話。KIFF 的 DPA 涵蓋 KIFF 與 AWS 對這些通話的處理。</string>
+    <string name="door_phone_kind">電話</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">含 %1$s 分鐘</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">剩 %1$s</item>
+    </plurals>
+    <string name="door_phone_release">釋出</string>
+    <string name="door_phone_renews">%1$s 續期</string>
+    <string name="door_phone_type_local">市話</string>
+    <string name="door_phone_type_toll_free">免付費</string>
+    <string name="door_phone_where">%1$s，%2$s · 由這個 taf 接聽</string>
+    <string name="door_phone_zero_credits">額度不足以支付這條線路的月費：在 %1$s 前只接收語音留言，之後釋出，釋出的號碼無法取回。請新增額度以保留它。</string>
     <string name="door_press_add_door">按下 %1$s 以新增門</string>
     <string name="door_press_close">按下 %1$s 以關閉%2$s</string>
     <string name="door_press_open">按下 %1$s 以開啟%2$s</string>

@@ -143,6 +143,26 @@
   "door.paired": "जोडिएको",
   "door.paired_senders_today_more_dropped": "आज तपाईं र जोडिएका पठाउनेहरूबाट {limit_2} मध्ये {limit}। बाँकी भोलिसम्म छोडिन्छन्।",
   "door.paired_senders_today_text_only": "आज तपाईं र जोडिएका पठाउनेहरूबाट {limit} मध्ये {today}। केवल पाठ: संलग्नहरू खोलिँदैनन्, र जवाफले यो भन्छ।",
+  "door.phone.credits_month": {
+    "one": "मासिक {count} क्रेडिट",
+    "other": "मासिक {count} क्रेडिट"
+  },
+  "door.phone.customer_duty": "यो नम्बरमा फोन गर्नेहरूलाई उनीहरूका कल तपाईं कसरी प्रयोग गर्नुहुन्छ भनी बताउनु तपाईंको जिम्मेवारी हो। KIFF को DPA ले KIFF र AWS ले तिनीहरूसँग के गर्छन् भन्ने समेट्छ।",
+  "door.phone.kind": "फोन",
+  "door.phone.minutes_included": {
+    "one": "{count} मिनेट समावेश",
+    "other": "{count} मिनेट समावेश"
+  },
+  "door.phone.minutes_left": {
+    "one": "{count} बाँकी",
+    "other": "{count} बाँकी"
+  },
+  "door.phone.release": "छाड्नुहोस्",
+  "door.phone.renews": "{date} मा नवीकरण",
+  "door.phone.type.local": "स्थानीय",
+  "door.phone.type.toll_free": "टोल-फ्री",
+  "door.phone.where": "{country}, {type} · यो taf ले जवाफ दिन्छ",
+  "door.phone.zero_credits": "यो लाइनको महिनाका लागि पर्याप्त क्रेडिट छैन: {date} सम्म यसले भ्वाइसमेल मात्र लिन्छ, त्यसपछि छाडिन्छ, र छाडिएको नम्बर फिर्ता पाउन सकिँदैन। राख्न क्रेडिट थप्नुहोस्।",
   "door.press_add_door": "ढोका थप्न {taf} थिच्नुहोस्",
   "door.press_close": "{door} बन्द गर्न {taf} थिच्नुहोस्",
   "door.press_open": "{door} खोल्न {taf} थिच्नुहोस्",

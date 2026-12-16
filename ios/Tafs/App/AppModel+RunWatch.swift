@@ -9,7 +9,7 @@ extension AppModel {
         planque.tenant = tenant
         planque.signer = planqueSigning()
         defer { planque.signer = nil }
-        return try await planque.startRunWatch(grantID: grant)
+        return try await routineInWindow(Words.WatchRun.open) { try await planque.startRunWatch(grantID: grant) }
     }
 
     /// One poll of that link.

@@ -82,10 +82,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Persetujuan memerlukan kode sandi dan %1$s. Atur kode sandi di %2$s, lalu tambahkan %3$s.</string>
     <string name="approval_ask_again">Minta lagi</string>
     <string name="approval_ask_approved_on">Disetujui di %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Disetujui di ponsel Anda.</string>
     <string name="approval_ask_cant_approve_here">Permintaan ini tidak dapat disetujui di sini. Anda dapat menolaknya.</string>
     <string name="approval_ask_declined_on">Ditolak di %1$s. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_declined_on_unnamed">Ditolak di ponsel Anda. Tidak ada yang dikirim.</string>
     <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang dikirim.</string>
+    <string name="approval_ask_no_answer_unnamed">Tidak ada jawaban dari ponsel Anda. Tidak ada yang dikirim.</string>
     <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi.</string>
+    <string name="approval_ask_paused_unnamed">Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda. Di ponsel, buka Perangkat dan izinkan komputer ini meminta lagi.</string>
     <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>
     <string name="approval_biometry_face">buka kunci dengan wajah</string>
@@ -171,6 +175,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN salah. Coba lagi.</string>
     <string name="approval_sent_to_device">Dikirim ke %1$s. Setujui di sana.</string>
+    <string name="approval_sent_to_device_unnamed">Dikirim ke ponsel Anda. Setujui di sana.</string>
     <string name="approval_set_a_screen_lock">Atur kunci layar di ponsel ini untuk menyetujui</string>
     <string name="approval_settings_face_id_passcode_touch">Pengaturan → Face ID &amp; Kode Sandi (Touch ID &amp; Kode Sandi di perangkat dengan Touch ID)</string>
     <string name="approval_settings_path_face_id">Pengaturan → Face ID &amp; Kode Sandi</string>
@@ -1494,6 +1499,23 @@
     <string name="door_paired">Dipasangkan</string>
     <string name="door_paired_senders_today_more_dropped">%1$s dari %2$s dari Anda dan pengirim yang dipasangkan hari ini. Selebihnya dibuang sampai besok.</string>
     <string name="door_paired_senders_today_text_only">%1$s dari %2$s dari Anda dan pengirim yang dipasangkan hari ini. Hanya teks: lampiran tidak dibuka, dan balasan menyebutkannya.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="other">%1$s kredit per bulan</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Anda bertanggung jawab memberi tahu orang yang menelepon nomor ini cara Anda memakai panggilan mereka. DPA KIFF mencakup apa yang dilakukan KIFF dan AWS dengan panggilan itu.</string>
+    <string name="door_phone_kind">Telepon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="other">termasuk %1$s menit</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="other">sisa %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Lepaskan</string>
+    <string name="door_phone_renews">diperpanjang %1$s</string>
+    <string name="door_phone_type_local">lokal</string>
+    <string name="door_phone_type_toll_free">bebas pulsa</string>
+    <string name="door_phone_where">%1$s, %2$s · dijawab taf ini</string>
+    <string name="door_phone_zero_credits">Kredit tidak cukup untuk bulan saluran ini: sampai %1$s saluran hanya menerima pesan suara, lalu dilepas, dan nomor yang sudah dilepas tidak dapat diambil kembali. Tambahkan kredit untuk mempertahankannya.</string>
     <string name="door_press_add_door">Tekan %1$s untuk menambahkan pintu</string>
     <string name="door_press_close">Tekan %1$s untuk menutup %2$s</string>
     <string name="door_press_open">Tekan %1$s untuk membuka %2$s</string>

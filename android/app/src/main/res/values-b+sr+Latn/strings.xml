@@ -84,10 +84,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru uređaja i: %1$s. Podesite šifru u: %2$s, pa dodajte: %3$s.</string>
     <string name="approval_ask_again">Zatražite ponovo</string>
     <string name="approval_ask_approved_on">Odobreno na uređaju %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Odobreno na vašem telefonu.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtev ovde nije moguće odobriti. Možete ga odbiti.</string>
     <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_declined_on_unnamed">Odbijeno na vašem telefonu. Ništa nije poslato.</string>
     <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije poslato.</string>
+    <string name="approval_ask_no_answer_unnamed">Nema odgovora sa vašeg telefona. Ništa nije poslato.</string>
     <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
+    <string name="approval_ask_paused_unnamed">Ovaj računar zasad ne može da traži od vašeg telefona. Na telefonu otvorite Uređaje i dozvolite ovom računaru da ponovo traži.</string>
     <string name="approval_ask_wait_left">Potvrdite licem ili otiskom prsta. Preostalo: %1$s.</string>
     <string name="approval_asked_from_device">Traži ga uređaj %1$s.</string>
     <string name="approval_biometry_face">otključavanje licem</string>
@@ -177,6 +181,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Pogrešan PIN. Pokušajte ponovo.</string>
     <string name="approval_sent_to_device">Poslato na uređaj %1$s. Odobrite tamo.</string>
+    <string name="approval_sent_to_device_unnamed">Poslato na vaš telefon. Odobrite tamo.</string>
     <string name="approval_set_a_screen_lock">Podesite zaključavanje ekrana na ovom telefonu da biste odobravali</string>
     <string name="approval_settings_face_id_passcode_touch">Podešavanja → Face ID i šifra (Touch ID i šifra na uređaju sa Touch ID-om)</string>
     <string name="approval_settings_path_face_id">Podešavanja → Face ID i šifra</string>
@@ -1612,6 +1617,29 @@
     <string name="door_paired">Upareno</string>
     <string name="door_paired_senders_today_more_dropped">%1$s od %2$s od vas i uparenih pošiljatelja danas. Ostale se odbacuju do sutra.</string>
     <string name="door_paired_senders_today_text_only">%1$s od %2$s od vas i uparenih pošiljatelja danas. Samo tekst: privici se ne otvaraju, a odgovor to kaže.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s kredit mesečno</item>
+        <item quantity="few">%1$s kredita mesečno</item>
+        <item quantity="other">%1$s kredita mesečno</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Vi ste dužni da kažete ljudima koji zovu ovaj broj kako koristite njihove pozive. DPA kompanije KIFF pokriva šta KIFF i AWS rade s njima.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut uključen</item>
+        <item quantity="few">%1$s minuta uključena</item>
+        <item quantity="other">%1$s minuta uključeno</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">preostaje %1$s</item>
+        <item quantity="few">preostaju %1$s</item>
+        <item quantity="other">preostaje %1$s</item>
+    </plurals>
+    <string name="door_phone_release">Oslobodi</string>
+    <string name="door_phone_renews">obnavlja se %1$s</string>
+    <string name="door_phone_type_local">lokalni</string>
+    <string name="door_phone_type_toll_free">besplatni</string>
+    <string name="door_phone_where">%1$s, %2$s · odgovara ovaj taf</string>
+    <string name="door_phone_zero_credits">Nema dovoljno kredita za mesec ove linije: do %1$s prima samo govornu poštu, zatim se oslobađa, a oslobođeni broj ne može da se vrati. Dodajte kredite da biste je zadržali.</string>
     <string name="door_press_add_door">Pritisnite %1$s da dodate vrata</string>
     <string name="door_press_close">Pritisnite %1$s da zatvorite: %2$s</string>
     <string name="door_press_open">Pritisnite %1$s da otvorite: %2$s</string>

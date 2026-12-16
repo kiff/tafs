@@ -1,0 +1,1 @@
+- **One taf's two phone number claims at the same moment claim one number** (tafs cloud): the second is refused before Amazon Connect is called, and one that gets past that check gives its number back instead of replacing the first door ([doors.md](docs/doors.md)).

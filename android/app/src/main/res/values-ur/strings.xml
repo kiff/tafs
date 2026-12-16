@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">منظور کرنے کے لیے پاس کوڈ اور %1$s چاہییں۔ %2$s میں پاس کوڈ سیٹ کریں، پھر %3$s شامل کریں۔</string>
     <string name="approval_ask_again">دوبارہ مانگیں</string>
     <string name="approval_ask_approved_on">%1$s پر منظور کیا گیا۔</string>
+    <string name="approval_ask_approved_on_unnamed">آپ کے فون پر منظور کیا گیا۔</string>
     <string name="approval_ask_cant_approve_here">اس درخواست کو یہاں منظور نہیں کیا جا سکتا۔ اسے مسترد کیا جا سکتا ہے۔</string>
     <string name="approval_ask_declined_on">%1$s پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_declined_on_unnamed">آپ کے فون پر مسترد کیا گیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
+    <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ نہیں بھیجا گیا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
+    <string name="approval_ask_paused_unnamed">یہ کمپیوٹر ابھی آپ کے فون سے نہیں مانگ سکتا۔ فون پر ڈیوائسز کھولیں اور اس کمپیوٹر کو دوبارہ مانگنے دیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>
     <string name="approval_biometry_face">چہرے سے ان لاک</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">غلط PIN۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_sent_to_device">%1$s کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
+    <string name="approval_sent_to_device_unnamed">آپ کے فون کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
     <string name="approval_set_a_screen_lock">منظور کرنے کے لیے اس فون پر اسکرین لاک سیٹ کریں</string>
     <string name="approval_settings_face_id_passcode_touch">سیٹنگز ← Face ID اور پاس کوڈ (Touch ID والے آلے پر Touch ID اور پاس کوڈ)</string>
     <string name="approval_settings_path_face_id">سیٹنگز ← Face ID اور پاس کوڈ</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">جوڑا ہوا</string>
     <string name="door_paired_senders_today_more_dropped">آج آپ اور جوڑے گئے بھیجنے والوں کی طرف سے %2$s میں سے %1$s۔ مزید کل تک چھوڑ دیے جاتے ہیں۔</string>
     <string name="door_paired_senders_today_text_only">آج آپ اور جوڑے گئے بھیجنے والوں کی طرف سے %2$s میں سے %1$s۔ صرف متن: منسلکات نہیں کھولے جاتے، اور جواب میں یہ بتایا جاتا ہے۔</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">ماہانہ %1$s کریڈٹ</item>
+        <item quantity="other">ماہانہ %1$s کریڈٹس</item>
+    </plurals>
+    <string name="door_phone_customer_duty">اس نمبر پر کال کرنے والوں کو یہ بتانا آپ کی ذمہ داری ہے کہ آپ ان کی کالیں کیسے استعمال کرتے ہیں۔ KIFF کا DPA اس کا احاطہ کرتا ہے جو KIFF اور AWS ان کے ساتھ کرتے ہیں۔</string>
+    <string name="door_phone_kind">فون</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s منٹ شامل</item>
+        <item quantity="other">%1$s منٹ شامل</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s باقی</item>
+        <item quantity="other">%1$s باقی</item>
+    </plurals>
+    <string name="door_phone_release">چھوڑیں</string>
+    <string name="door_phone_renews">%1$s کو تجدید</string>
+    <string name="door_phone_type_local">مقامی</string>
+    <string name="door_phone_type_toll_free">ٹول فری</string>
+    <string name="door_phone_where">%1$s، %2$s · اس کا جواب یہ taf دیتا ہے</string>
+    <string name="door_phone_zero_credits">اس لائن کے مہینے کے لیے کافی کریڈٹس نہیں: %1$s تک یہ صرف وائس میل لیتی ہے، پھر چھوڑ دی جاتی ہے، اور چھوڑا گیا نمبر واپس نہیں مل سکتا۔ اسے رکھنے کے لیے کریڈٹس شامل کریں۔</string>
     <string name="door_press_add_door">دروازہ شامل کرنے کے لیے %1$s کو دبائیں</string>
     <string name="door_press_close">%2$s بند کرنے کے لیے %1$s کو دبائیں</string>
     <string name="door_press_open">%2$s کھولنے کے لیے %1$s کو دبائیں</string>

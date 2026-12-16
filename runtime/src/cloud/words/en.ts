@@ -69,6 +69,14 @@ export const en = {
   coach_waiting_clear_title: (n: number) => `End ${n} waiting Coach chats?`,
   coach_waiting_clear_text: "Nothing is approved or sent. Each chat ends, and a connection it asked for that no taf uses is withdrawn.",
   coach_waiting_clear_no: "Keep them",
+  // Coach's offer of a phone line for a taf's phone door (the phone line in credits): the label shape "({country}, {type})" so
+  // no language inflects a country, and the figures already said, from the door's own plurals (door.phone.*), so no plural
+  // logic here. Nothing is bought until the person approves the Card; add_credits when the balance can't pay the first month.
+  coach_phone_propose: (country: string, type: string, creditsMonth: string, minutesIncluded: string, rate: string) => `I suggest a phone line (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, then ${rate} a minute. Pick one:`,
+  coach_phone_toll_free_instead: "Toll-free instead",
+  coach_phone_another_country: "Another country",
+  coach_phone_nothing_bought: "Nothing is bought until you approve the Card.",
+  coach_phone_add_credits: (creditsMonth: string, balance: string) => `Add credits to get this line. It needs: ${creditsMonth}. You have: ${balance}.`,
   // A new taf's result answered as not made because its draft was never approved: the owner reads it on the result's
   // card, and Coach asks for the approval. A taf with no app has no Card, so its line names none.
   setup_card_not_approved: (taf: string) => `${taf} isn't set up yet: its Card wasn't approved. Approve it to finish.`,
@@ -811,6 +819,12 @@ export const en = {
   // Two or more at once, in one push: either count can be 0, never both.
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered: your tafs waited for credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "event" : "message"}${form === "one" ? "" : "s"} went unanswered while halted`,
+  unanswered_door_halted: (who: string, door: string) => `A message by ${door} from ${who} went unanswered while halted.`,
+  unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
@@ -907,6 +921,27 @@ export const en = {
   handling_line: (open: number, needYou: number, _formOpen: Intl.LDMLPluralRule, formNeedYou: Intl.LDMLPluralRule) => (needYou > 0 ? `Handling ${open} · ${(formNeedYou === "one" ? `${needYou} needs you` : `${needYou} need you`)}` : `Handling ${open}`),
   handling_group_this_week: "This week",
   handling_group_earlier: "Earlier",
+  // The support taf's lines: the running list's row, a case's thread, Activity's sections.
+  case_handle: (n: number) => `Case ${n}`,
+  case_nudge_ready: (who: string) => `A reply to ${who} is ready. Not sent yet.`,
+  case_review: "Review",
+  handling_row_line: (door: string, since: string) => `${door} · since ${since}`,
+  handling_empty: "Nothing open right now.",
+  case_files_in: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file came with it` : `${n} files came with it`),
+  case_files_out: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} file goes with the reply` : `${n} files go with the reply`),
+  case_show_original: "Show the original",
+  case_reply_title: "The reply",
+  case_sent_update: (taf: string) => `Sent. ${taf} goes on when they answer.`,
+  case_redrafted: "Redrafted",
+  act_section_cases: "Cases",
+  act_section_knocks: "Unknown senders",
+  act_section_runs: "Runs",
+  act_answer_in_chat: (taf: string) => `Answer in ${taf}'s chat`,
+  act_knock_unknown: "An unknown sender wrote",
+  act_knock_line: (door: string) => `${door} · not paired · nothing was done`,
+  act_empty: "Nothing has happened yet.",
+  act_empty_line: (taf: string) => `Every case ${taf} handles, and every run, shows here.`,
+  shown_stays: "What's shown stays.",
   act_end: "Nothing older in this view",
   record_hint: "Search by order, invoice, amount or action",
   record_removed: (name: string) => `${name} (removed)`,
@@ -1071,6 +1106,42 @@ export const en = {
   door_replies_title: "Sends its replies by itself",
   door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
+  // Each door switch's ⓘ sheet (doors.ts switchSheet): its headings, then each section, with the taf's name and the
+  // door's own limits. Every line says what the code does, nothing more.
+  sheet_heading_does: "What it does",
+  sheet_heading_why_off: "Why it starts off",
+  sheet_heading_risk: "What could go wrong",
+  sheet_heading_safe: "When to turn it on",
+  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Mail from someone you haven't paired can start ${taf}, if the door proves the mail really comes from that address. Up to ${perSender} a day from one address, and ${perDay} a day in all. Anything else waits for you under Unknown senders, and nothing runs.`,
+  sheet_proven_why_off: (taf: string) => `${taf} acts for you. A stranger who can start it can ask it for what it does.`,
+  sheet_proven_risk: (taf: string) => `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${taf} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.`,
+  sheet_proven_safe: "For a desk that answers the public, when its Card can't move money or send by itself.",
+  sheet_replies_does: (n: number) => `A reply to someone you paired goes out without waiting for you, up to ${n} a day. Replies to anyone else, and any past ${n}, always wait for you.`,
+  sheet_replies_why_off: (taf: string) => `What ${taf} writes goes out in your name. Off, you read every reply before it leaves.`,
+  sheet_replies_risk: "A wrong reply reaches someone you paired before you see it.",
+  sheet_replies_safe: (taf: string) => `For routine answers to people you trust, once ${taf}'s drafts have been right for a while.`,
+  sheet_pair_title: "Pair someone",
+  sheet_pair_heading_why_off: "Why no one is paired at first",
+  sheet_pair_heading_safe: "When to pair",
+  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Replies to them wait for you unless "${replies}" is on.`,
+  sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
+  sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
+  sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
+  // Pause every start's sheet, beside its button on Starts when (knob.ts pause_sheet).
+  sheet_pause_title: "Pause every start",
+  sheet_pause_heading_not_stop: "What it doesn't stop",
+  sheet_pause_heading_safe: "When to use it",
+  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later.`,
+  sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
+  sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
+  // Halt all's ⓘ sheet (E) and Resume's held count: what waits while halted runs on its own once resumed, oldest first (tafs#3513).
+  sheet_halt_title: "Halt all",
+  sheet_halt_heading_waits: "What waits",
+  sheet_halt_heading_safe: "When to use it",
+  sheet_halt_does: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume.",
+  sheet_halt_waits: "Mail to their doors and app events wait, up to 48 hours. When you resume, they run on their own, oldest first. To keep a door's mail from running, close its door before you resume.",
+  sheet_halt_safe: "When a taf does what it shouldn't and everything has to stop now. To stop one taf starting on its own, use Pause every start.",
+  sheet_halt_resume_held: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 message waits: it runs as soon as you resume." : `${n} messages wait: they run as soon as you resume, oldest first.`),
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,

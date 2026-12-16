@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Approuver nécessite un code et %1$s. Définissez un code dans %2$s, puis ajoutez %3$s.</string>
     <string name="approval_ask_again">Redemander</string>
     <string name="approval_ask_approved_on">Approuvé sur l\'appareil %1$s.</string>
+    <string name="approval_ask_approved_on_unnamed">Approuvé sur votre téléphone.</string>
     <string name="approval_ask_cant_approve_here">Cette demande ne peut pas être approuvée ici. Vous pouvez la refuser.</string>
     <string name="approval_ask_declined_on">Refusé sur l\'appareil %1$s. Rien n\'a été envoyé.</string>
+    <string name="approval_ask_declined_on_unnamed">Refusé sur votre téléphone. Rien n\'a été envoyé.</string>
     <string name="approval_ask_no_answer">Pas de réponse de l\'appareil %1$s. Rien n\'a été envoyé.</string>
+    <string name="approval_ask_no_answer_unnamed">Pas de réponse de votre téléphone. Rien n\'a été envoyé.</string>
     <string name="approval_ask_paused">Cet ordinateur ne peut plus rien demander à l\'appareil %1$s pour l\'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau.</string>
+    <string name="approval_ask_paused_unnamed">Cet ordinateur ne peut plus rien demander à votre téléphone pour l\'instant. Sur le téléphone, ouvrez Appareils et autorisez cet ordinateur à demander à nouveau.</string>
     <string name="approval_ask_wait_left">Confirmez avec votre visage ou votre empreinte digitale. %1$s restant.</string>
     <string name="approval_asked_from_device">Cette demande vient de l\'appareil %1$s.</string>
     <string name="approval_biometry_face">le déverrouillage par le visage</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Code PIN incorrect. Réessayez.</string>
     <string name="approval_sent_to_device">Envoyé à l\'appareil %1$s. Approuvez là-bas.</string>
+    <string name="approval_sent_to_device_unnamed">Envoyé à votre téléphone. Approuvez là-bas.</string>
     <string name="approval_set_a_screen_lock">Définissez un verrouillage d\'écran sur ce téléphone pour approuver</string>
     <string name="approval_settings_face_id_passcode_touch">Réglages → Face ID et code (Touch ID et code sur un appareil avec Touch ID)</string>
     <string name="approval_settings_path_face_id">Réglages → Face ID et code</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Associés</string>
     <string name="door_paired_senders_today_more_dropped">%1$s sur %2$s de vous et des expéditeurs associés aujourd\'hui. Les suivants sont ignorés jusqu\'à demain.</string>
     <string name="door_paired_senders_today_text_only">%1$s sur %2$s de vous et des expéditeurs associés aujourd\'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">%1$s crédit par mois</item>
+        <item quantity="other">%1$s crédits par mois</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Il vous revient de dire aux personnes qui appellent ce numéro comment vous utilisez leurs appels. Le DPA de KIFF couvre ce que KIFF et AWS en font.</string>
+    <string name="door_phone_kind">Téléphone</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minute comprise</item>
+        <item quantity="other">%1$s minutes comprises</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s restante</item>
+        <item quantity="other">%1$s restantes</item>
+    </plurals>
+    <string name="door_phone_release">Libérer</string>
+    <string name="door_phone_renews">se renouvelle le %1$s</string>
+    <string name="door_phone_type_local">locale</string>
+    <string name="door_phone_type_toll_free">gratuite</string>
+    <string name="door_phone_where">%1$s, %2$s · ce taf y répond</string>
+    <string name="door_phone_zero_credits">Pas assez de crédits pour le mois de cette ligne : elle ne prend que des messages vocaux jusqu\'au %1$s, puis elle est libérée, et un numéro libéré ne peut pas être récupéré. Ajoutez des crédits pour la garder.</string>
     <string name="door_press_add_door">Appuyez sur %1$s pour ajouter une porte</string>
     <string name="door_press_close">Appuyez sur %1$s pour fermer la porte %2$s</string>
     <string name="door_press_open">Appuyez sur %1$s pour ouvrir la porte %2$s</string>

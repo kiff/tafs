@@ -83,10 +83,14 @@
     <string name="approval_approving_needs_passcode_set_passcode">Tassyklamak üçin parol we %1$s gerek. %2$s bölüminde parol guruň, soňra %3$s goşuň.</string>
     <string name="approval_ask_again">Täzeden soraň</string>
     <string name="approval_ask_approved_on">%1$s enjamynda tassyklandy.</string>
+    <string name="approval_ask_approved_on_unnamed">Telefonyňyzda tassyklandy.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
     <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat iberilmedi.</string>
+    <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat iberilmedi.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
+    <string name="approval_ask_paused_unnamed">Bu kompýuter häzirlikçe telefonyňyzdan sorap bilmeýär. Telefonda Enjamlary açyň we bu kompýuteriň täzeden soramagyna rugsat beriň.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
     <string name="approval_biometry_face">ýüz bilen açmak</string>
@@ -174,6 +178,7 @@
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Ýalňyş PIN. Täzeden synanyşyň.</string>
     <string name="approval_sent_to_device">%1$s enjamyna iberildi. Şol ýerde tassyklaň.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonyňyza iberildi. Şol ýerde tassyklaň.</string>
     <string name="approval_set_a_screen_lock">Tassyklamak üçin bu telefonda ekran gulpuny guruň</string>
     <string name="approval_settings_face_id_passcode_touch">Sazlamalar → Face ID we parol (Touch ID bar enjamda Touch ID we parol)</string>
     <string name="approval_settings_path_face_id">Sazlamalar → Face ID we parol</string>
@@ -1553,6 +1558,26 @@
     <string name="door_paired">Goşalanan</string>
     <string name="door_paired_senders_today_more_dropped">Şu gün siz we goşalanan iberijiler tarapyndan %2$s-dan %1$s. Has köpüsi ertire çenli taşlanýar.</string>
     <string name="door_paired_senders_today_text_only">Şu gün siz we goşalanan iberijiler tarapyndan %2$s-dan %1$s. Diňe tekst: goşundylar açylmaýar, we jogap muny aýdýar.</string>
+    <plurals name="door_phone_credits_month">
+        <item quantity="one">aýda %1$s kredit</item>
+        <item quantity="other">aýda %1$s kredit</item>
+    </plurals>
+    <string name="door_phone_customer_duty">Bu belgä jaň edýänlere jaňlaryny nähili ulanýandygyňyzy aýtmak siziň jogapkärçiligiňizdir. KIFF-iň DPA-sy KIFF-iň we AWS-iň olar bilen näme edýändigini öz içine alýar.</string>
+    <string name="door_phone_kind">Telefon</string>
+    <plurals name="door_phone_minutes_included">
+        <item quantity="one">%1$s minut girýär</item>
+        <item quantity="other">%1$s minut girýär</item>
+    </plurals>
+    <plurals name="door_phone_minutes_left">
+        <item quantity="one">%1$s galdy</item>
+        <item quantity="other">%1$s galdy</item>
+    </plurals>
+    <string name="door_phone_release">Boşat</string>
+    <string name="door_phone_renews">%1$s senesinde täzelenýär</string>
+    <string name="door_phone_type_local">ýerli</string>
+    <string name="door_phone_type_toll_free">mugt</string>
+    <string name="door_phone_where">%1$s, %2$s · bu taf jogap berýär</string>
+    <string name="door_phone_zero_credits">Bu liniýanyň aýy üçin kredit ýetenok: %1$s senesine çenli diňe ses poçtasyny kabul edýär, soň boşadylýar we boşadylan belgini yzyna alyp bolmaýar. Saklamak üçin kredit goşuň.</string>
     <string name="door_press_add_door">Gapy goşmak üçin %1$s-a basyň</string>
     <string name="door_press_close">%2$s ýapmak üçin %1$s-a basyň</string>
     <string name="door_press_open">%2$s açmak üçin %1$s-a basyň</string>
