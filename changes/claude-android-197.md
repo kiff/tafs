@@ -1,0 +1,1 @@
+- Android 197 (1.97.0): the switches' ⓘ sheets, and a computer that's already connected, in the store notes.

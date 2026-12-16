@@ -1,0 +1,3 @@
+Nouveau :
+• Les interrupteurs qui changent ce que font vos tafs (les réponses d’une porte e-mail, Associer quelqu’un, Mettre en pause chaque démarrage, Tout bloquer) ont un ⓘ qui les explique.
+• Si vous scannez le QR d’un ordinateur déjà connecté, l’app vous le dit et n’ajoute rien.

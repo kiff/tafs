@@ -1,0 +1,3 @@
+Nowości:
+• Przełączniki, które zmieniają to, co robią Twoje tafy (odpowiedzi drzwi e-mail, Powiąż kogoś, Wstrzymaj każdy start, Zablokuj wszystko), mają ⓘ, które je wyjaśnia.
+• Gdy zeskanujesz kod QR komputera, który jest już połączony, aplikacja to powie i nic nie doda.

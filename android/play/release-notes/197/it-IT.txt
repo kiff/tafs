@@ -1,0 +1,3 @@
+Novità:
+• Gli interruttori che cambiano ciò che fanno i tuoi taf (le risposte di una porta email, Associa qualcuno, Metti in pausa ogni avvio, Blocca tutto) hanno una ⓘ che li spiega.
+• Se scansioni il QR di un computer già collegato, l’app te lo dice e non aggiunge nulla.

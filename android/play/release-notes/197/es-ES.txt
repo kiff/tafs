@@ -1,0 +1,3 @@
+Novedades:
+• Los interruptores que cambian lo que hacen tus tafs (las respuestas de una puerta de correo, Vincular a alguien, Pausar todos los inicios, Bloquear todo) tienen una ⓘ que los explica.
+• Si escaneas el QR de un ordenador que ya está conectado, la app te lo dice y no añade nada.
