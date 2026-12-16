@@ -771,6 +771,9 @@ Home's row for halting every taf shows with tafs to halt, or whenever the accoun
 holds, the row offers **Resume** behind the fingerprint, the halt row's own resume, in place of a
 Retry that can't work. A resume that didn't go says why under it. Resumed, Retry is back
 (`AppState.unsentWaitsOnHalt`).
+**Resume all reads each halted taf again** (`resumeHalt(null)`): once KIFF and tafs cloud have both taken the
+account's resume, every taf still drawn as not running is read again from tafs cloud (`refreshHalt`), so a taf halted only
+because the account was isn't still drawn halted after a resume every service took.
 
 **Run now that finds nothing new is no failure** (`runNowQuiet`): a taf that checks first answers
 `session: null` with `outcome: "quiet"` and tafs cloud's `words`, shown as they are under Run now until
