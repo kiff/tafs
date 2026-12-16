@@ -21,7 +21,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, line, proposalLines, withoutMarks } from "../plain.js";
-import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, tookSteer, untakenSteer } from "./steer.js";
+import { type DoorSteerSwitch, doorSteerOn, ownerRunAtWork, steerRefused, steerTaken, untakenSteer } from "./steer.js";
 import { caseID, casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -542,11 +542,12 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   let run: Run;
   // The owner writing while a run of theirs works in the taf: it goes to that run, read at its next step, and its answer
   // goes back by this door once that run ends (steer.ts). A writer's message never does.
-  const steered = owner ? await steerOwnerRun(ctx, cfg, tenant, taf.id, owner, input, key, ref) : undefined;
-  if (steered) {
-    run = steered;
-  } else {
-    try {
+  let steered: Run | undefined;
+  try {
+    steered = owner ? await steerOwnerRun(ctx, cfg, tenant, taf.id, owner, input, key) : undefined;
+    if (steered) {
+      run = steered;
+    } else {
       try {
         run = await ctx.agents.startRun(tenant, taf.id, input, { ...where, requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
       } catch (err) {
@@ -556,10 +557,10 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
         if (!((owner || prior?.session) && err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429) || waitsToStart(err)) throw err;
         run = await ctx.agents.startRun(tenant, taf.id, input, { requester, dedupKey: key, source: door.kind }, ai?.period ? ai : undefined, notify);
       }
-    } catch (err) {
-      await forgetReply(ctx, tenant, taf.id, ref).catch(() => undefined);
-      throw err;
     }
+  } catch (err) {
+    await forgetReply(ctx, tenant, taf.id, ref).catch(() => undefined);
+    throw err;
   }
   started();
   // The phones of the account read the taf again, so the message shows in an open chat.
@@ -585,7 +586,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
  * sent again is taken once. None when the switch is off for the account, nothing of theirs works, or the run won't take
  * it (it ended meanwhile, or holds as many as it takes): the message then starts its own run, as before.
  */
-async function steerOwnerRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: string, owner: string, input: string, key: string, ref: string): Promise<Run | undefined> {
+async function steerOwnerRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: string, owner: string, input: string, key: string): Promise<Run | undefined> {
   if (!doorSteerOn(cfg.ownerSteer, tenant) || !ctx.agents.steerRun) return undefined;
   const atWork = ownerRunAtWork(await ctx.agents.runs(tenant, taf, true, 20).catch(() => []), owner);
   if (!atWork) return undefined;
@@ -856,7 +857,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   }
   if (r.status !== "COMPLETED" && r.status !== "ERROR" && r.status !== "CANCELLED") return;
   // Written to a run at work: its answer is the reply only if it read the message (steer.ts).
-  if (reply.steer && !tookSteer(r, reply.steer)) {
+  if (reply.steer && steerTaken(r, reply.steer) === false) {
     if (!(await store.create(doorKeys.sending(tenant, ref), 1, new Date(ctx.now.getTime() + 10 * 60_000)))) return;
     try {
       await steerNotTaken(ctx, tenant, ref, { ...reply, steer: reply.steer }, r);

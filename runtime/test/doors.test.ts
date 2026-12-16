@@ -7318,6 +7318,33 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
   });
 
+  it("a kiff/agents that keeps no key on the message: the run's answer still goes back by email", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-nokey@mail.acme.example>", text: "Only those delivering by Friday." }));
+    const [m] = steered(w, chat);
+    delete m!.key;
+    m!.taken = true;
+    await ends(w, chat, "Two of the three deliver by Friday.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday.");
+  });
+
+  it("a write kiff/agents fails outright leaves nothing owed, so the provider's next try runs it", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await atWork(w);
+    w.agents.fail.set("steerRun", new AgentsError(502, "kiff/agents is down"));
+    const r = await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }));
+    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(((await w.store.get(doorKeys.pending("t_acme", REFUNDS))) as { refs?: string[] } | undefined)?.refs ?? []).toEqual([]);
+    // The provider sends it again: this time it's written to the run.
+    expect((await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
+  });
+
   it("a run that ended between the read and the write: the message starts its own run", async () => {
     const w = world();
     await emailDoor(w);

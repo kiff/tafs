@@ -35,11 +35,13 @@ export function ownerRunAtWork(runs: ReadonlyArray<Run>, owner: string): Run | u
 }
 
 /**
- * Whether the run took the message written to it under `key`: an entry kiff/agents keeps on the run, marked taken at a
- * checkpoint. An entry with no key (a kiff/agents from before it) reads as taken when its text is the message's.
+ * Whether the run took the message written to it under `key`, as kiff/agents keeps it on the run, marked taken at a
+ * checkpoint: undefined when the run keeps no entry under that key (a kiff/agents that keeps no keys), which reads as
+ * read, so its answer goes back as before rather than nothing going.
  */
-export function tookSteer(r: Pick<Run, "steering">, key: string, text?: string): boolean {
-  return (r.steering ?? []).some((s) => s.taken === true && (s.key ? s.key === key : text !== undefined && s.text === text));
+export function steerTaken(r: Pick<Run, "steering">, key: string): boolean | undefined {
+  const mine = (r.steering ?? []).find((s) => s.key === key);
+  return mine ? mine.taken === true : undefined;
 }
 
 /** The words of the message written to the run under `key`, if it never took them: what a run of its own then starts with. */
