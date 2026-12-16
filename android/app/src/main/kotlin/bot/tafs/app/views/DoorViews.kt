@@ -531,13 +531,16 @@ internal fun DoorGreetingPanel(taf: Taf, door: Door, busy: Boolean, actions: Doo
   var language by remember(door.id, door.greeting) { mutableStateOf(door.greeting?.language?.takeIf { it in offered } ?: offered.first()) }
   val trimmed = opening.trim()
   val changed = trimmed != door.greeting?.opening || language != door.greeting?.language
-  val ready = trimmed.isNotEmpty() && changed && !busy
+  // Markup is refused by tafs cloud, so it's never sent behind the fingerprint: Save stays off, with tafs cloud's reason when served.
+  val markup = bot.tafs.app.kiff.greetingHasMarkup(trimmed)
+  val ready = trimmed.isNotEmpty() && changed && !busy && !markup
   Panel(Modifier.testTag(DOOR_GREETING)) {
     Text(w.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     Text(w.line, style = scaled(13, color = Theme.soft))
     Box(Modifier.testTag(DOOR_GREETING_FIELD)) {
       Field(opening, { opening = it.replace(Regex("\\s+"), " ").take(bot.tafs.app.kiff.GREETING_OPENING_MAX) }, w.hint)
     }
+    if (markup && w.markup.isNotBlank()) Text(w.markup, style = scaled(13, color = Theme.amberText), modifier = Modifier.testTag(DOOR_GREETING_MARKUP))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
       w.languages.forEach { l ->
         val picked = l.code == language
@@ -572,6 +575,7 @@ const val DOOR_GREETING_LANGUAGE = "door-greeting-language-"
 const val DOOR_GREETING_FIXED = "door-greeting-fixed"
 const val DOOR_GREETING_SAVE = "door-greeting-save"
 const val DOOR_GREETING_CLEAR = "door-greeting-clear"
+const val DOOR_GREETING_MARKUP = "door-greeting-markup"
 
 /**
  * An email door's answer settings (docs/doors.md): "answers anyone proven" and "sends its replies by itself", each a switch drawn

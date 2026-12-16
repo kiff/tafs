@@ -21,6 +21,7 @@ import bot.tafs.app.model.Taf
 import bot.tafs.app.views.DOOR_GREETING
 import bot.tafs.app.views.DOOR_GREETING_CLEAR
 import bot.tafs.app.views.DOOR_GREETING_FIELD
+import bot.tafs.app.views.DOOR_GREETING_MARKUP
 import bot.tafs.app.views.DOOR_GREETING_FIXED
 import bot.tafs.app.views.DOOR_GREETING_LANGUAGE
 import bot.tafs.app.views.DOOR_GREETING_SAVE
@@ -56,12 +57,12 @@ class DoorGreetingPanelTest {
         "fixed_line":"$fixed","on_prompt":"Set what every caller to Refunds hears first",CLEAR
         "languages":[{"code":"en-US","name":"English (United States)"},{"code":"es-US","name":"Spanish (United States)","fixed_line":"$fijo"}]}}"""
 
-  private fun door(kind: String = "phone", greeting: String = "null", withWords: Boolean = true, clear: Boolean = true): Door =
+  private fun door(kind: String = "phone", greeting: String = "null", withWords: Boolean = true, clear: Boolean = true, markup: Boolean = false): Door =
     KiffClient.json.decodeFromString(
       Door.serializer(),
       """{"id":"door_ph","app":"$kind","kind":"$kind","label":"Phone","open":true,"address":"+573000000000","proof":"none","how":"",
           "keys":[],"today":0,"limit":20,"resting":false,"greeting":$greeting""" +
-        (if (withWords) "," + words.replace("CLEAR", if (clear) "\"clear\":\"Use the line's own greeting\"," else "") else "") + "}",
+        (if (withWords) "," + words.replace("CLEAR", (if (clear) "\"clear\":\"Use the line's own greeting\"," else "") + (if (markup) "\"markup\":\"$markupWhy\"," else "")) else "") + "}",
     )
 
   private val set = mutableListOf<List<String>>()
@@ -122,6 +123,51 @@ class DoorGreetingPanelTest {
     show(door(greeting = """{"opening":"You've reached Acme","language":"es-US"}""", clear = false))
     compose.onNodeWithTag(DOOR_GREETING).assertIsDisplayed()
     compose.onNodeWithTag(DOOR_GREETING_CLEAR).assertDoesNotExist()
+  }
+
+  private val markupWhy = "A greeting can't hold < > or &."
+  private fun type(text: String) =
+    compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(DOOR_GREETING_FIELD))).performTextInput(text)
+
+  // tafs cloud refuses markup in a greeting, so an opening with <, > or & is never sent behind the fingerprint: Save stays off,
+  // with tafs cloud's reason under the field when it serves one, and nothing of the app's own when it doesn't.
+  @Test fun anOpeningWithMarkupCantBeSavedAndSaysWhyInTafsCloudsWords() {
+    for (bad in listOf("Call <b>us</b>", "Tom & Jerry's shop", "a > b")) {
+      assertTrue(bad, bot.tafs.app.kiff.greetingHasMarkup(bad))
+    }
+    show(door(markup = true))
+    type("Tom & Jerry's shop")
+    compose.onNodeWithTag(DOOR_GREETING_SAVE).assertIsNotEnabled()
+    compose.onNodeWithTag(DOOR_GREETING_MARKUP).assertIsDisplayed()
+    compose.onNodeWithText(markupWhy).assertIsDisplayed()
+    compose.onNodeWithTag(DOOR_GREETING_SAVE).performClick()
+    compose.waitForIdle()
+    assertTrue(set.isEmpty())
+  }
+
+  @Test fun withoutTafsCloudsReasonSaveIsStillOffAndNothingIsSaid() {
+    show(door())
+    type("Call <b>us</b>")
+    compose.onNodeWithTag(DOOR_GREETING_SAVE).assertIsNotEnabled()
+    compose.onNodeWithTag(DOOR_GREETING_MARKUP).assertDoesNotExist()
+  }
+
+  // Lines are joined into one, and the opening stops at its 300 characters.
+  @Test fun anOpeningIsOneLineAndStopsAtItsLimit() {
+    show(door())
+    type("Hello\n\nthere   friend")
+    type("x".repeat(400))
+    compose.onNodeWithTag(DOOR_GREETING_SAVE).assertIsEnabled().performClick()
+    compose.waitForIdle()
+    val sent = set.single()[2]
+    assertTrue(sent, sent.startsWith("Hello there friend"))
+    assertEquals(bot.tafs.app.kiff.GREETING_OPENING_MAX, sent.length)
+  }
+
+  @Test fun saveIsOffWhileTheDoorIsBusy() {
+    show(door(), busy = true)
+    type("You've reached Acme")
+    compose.onNodeWithTag(DOOR_GREETING_SAVE).assertIsNotEnabled()
   }
 
   @Test fun nothingIsSentWhileTheDoorIsBusy() {

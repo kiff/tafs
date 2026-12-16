@@ -100,6 +100,11 @@ data class GreetingText(
   val hint: String = "",
   @SerialName("fixed_line") val fixedLine: String = "",
   @SerialName("on_prompt") val onPrompt: String = "",
+  /**
+   * Why an opening with markup can't be saved, in tafs cloud's words: drawn under the field while the opening holds `<`, `>` or
+   * `&` (Save is off then, with or without them: tafs cloud refuses markup in a greeting).
+   */
+  val markup: String = "",
   /** Clearing it, back to the line's own greeting: offered only while a greeting is set, and only with these words. */
   val clear: String = "",
   val languages: List<GreetingLanguage> = emptyList(),
@@ -122,6 +127,9 @@ data class GreetingLanguage(val code: String, val name: String, @SerialName("fix
 
 /** The opening at most, as tafs cloud takes it (doors/greeting.ts): the field stops there. */
 const val GREETING_OPENING_MAX = 300
+
+/** An opening tafs cloud refuses: it may not hold markup (`<`, `>` or `&`), so it's never sent. */
+fun greetingHasMarkup(opening: String): Boolean = opening.any { it == '<' || it == '>' || it == '&' }
 
 /** Setting a phone door's greeting: the greeting alone, as tafs cloud requires, in the exact bytes that are signed. */
 fun doorGreetingBody(opening: String, language: String): ByteArray =
