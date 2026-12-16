@@ -339,6 +339,10 @@ const WORK_CHECK = { tool: WORK_TOOL, arguments: { status: "open" }, items: "dat
 /** The door bots' posts every definition's disclosure names after the taf's own sending tools. */
 const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.fields] }));
 
+// Phone lines offered to every account here, as these tests were written; the test that reads TAFS_PHONE_TENANTS sets its own.
+beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "on"; });
+afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
+
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
     const r = await call(world(), "GET", "/v1/jobs");
@@ -3948,6 +3952,46 @@ describe("Setup (kiff/agents#91)", () => {
     } finally {
       delete process.env.TAFS_COACH_START_ONE;
     }
+  });
+
+  // tafs#3535 put the phone line's tool and its Card among Coach's, so every account without phone lines was asked to
+  // "Give Coach its tools" again (the Play review account, 16 Dec). Phone lines are only the accounts TAFS_PHONE_TENANTS
+  // names, as every other phone path reads it: Coach's tools and Cards count the phone's only there.
+  it("counts the phone line's tool and Card among Coach's only on an account phone lines are offered to", async () => {
+    const w = world();
+    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+    const mcp = "https://tafs.test/v1/mcp";
+    const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
+    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
+    w.account.mandates = COACH_CARDS.filter((c) => c.id !== "coach-taf-phone").map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    // Unset, off, or another account named: nothing is missing, so no step and no tap.
+    for (const v of [undefined, "off", "t_other"]) {
+      if (v === undefined) delete process.env.TAFS_PHONE_TENANTS; else process.env.TAFS_PHONE_TENANTS = v;
+      expect(await tools(), String(v)).toEqual({ state: "given" });
+    }
+    // Offered to this account: the phone's tool to give, alone, and its Card once it's connected.
+    for (const v of ["on", "t_acme"]) {
+      process.env.TAFS_PHONE_TENANTS = v;
+      const asked = await tools();
+      expect(asked.state, v).toBe("to_give");
+      expect(asked.connect.body.connections.map((c: { name: string }) => c.name), v).toEqual(["taf_phone_line"]);
+    }
+    // Where it isn't offered, the step lists no row for it either.
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    w.account.connections = [];
+    const rows = (await tools()).coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool));
+    expect(rows).not.toContain("taf_phone_line");
+    expect(rows).toContain("taf_dial");
+    process.env.TAFS_PHONE_TENANTS = "on";
+    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
+    w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
+    const card = await tools();
+    expect(card.card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-taf-phone"]);
+    // A first start's Cards and tools leave the phone's out too, where it isn't offered.
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
+    expect(await tools()).toEqual({ state: "given" });
   });
 
   it("adds the account's item tools to Coach's connect batch, only with items on at a configured address", async () => {
