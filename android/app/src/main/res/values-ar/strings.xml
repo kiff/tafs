@@ -551,6 +551,15 @@
     <string name="card_card_got_room_call_needed">حصلت Card الخاصة به على المساحة التي احتاجها هذا الطلب، حتى يُعاد ضبط ذلك الإجمالي</string>
     <string name="card_card_not_issued">"لم تُصدر الـ Card. "</string>
     <string name="card_card_revoked">أُلغيت الـ Card</string>
+    <string name="card_category_change">تغيير شيء ما</string>
+    <string name="card_category_closed">التغيير أو الإرسال أو خروج البيانات</string>
+    <string name="card_category_data_out">خروج البيانات</string>
+    <string name="card_category_identity">تسجيل الدخول أو الهوية</string>
+    <string name="card_category_money">المال</string>
+    <string name="card_category_read">القراءة أو التنقل، بما فيها صفحات النتائج</string>
+    <string name="card_category_search">البحث في مربع الموقع، أو التصفية</string>
+    <string name="card_category_send">الإرسال أو النشر</string>
+    <string name="card_category_unclear">غير واضح</string>
     <string name="card_check_always_asks">%1$s: يسألك دائمًا</string>
     <string name="card_check_never_allowed">%1$s: غير مسموح أبدًا</string>
     <string name="card_check_not_on_card">ليس في Card هذا الـ taf</string>

@@ -506,6 +506,15 @@
     <string name="card_card_got_room_call_needed">Tā Card saņēma rezervi, kas bija vajadzīga šim izsaukumam, līdz šī kopsumma tiek atiestatīta</string>
     <string name="card_card_not_issued">"Card netika izsniegta. "</string>
     <string name="card_card_revoked">Card atsaukta</string>
+    <string name="card_category_change">Kaut kā mainīšana</string>
+    <string name="card_category_closed">Mainīšana, sūtīšana vai datu aiziešana ārā</string>
+    <string name="card_category_data_out">Dati, kas aiziet ārā</string>
+    <string name="card_category_identity">Pierakstīšanās vai identitāte</string>
+    <string name="card_category_money">Nauda</string>
+    <string name="card_category_read">Lasīšana vai pārvietošanās, ieskaitot rezultātu lapas</string>
+    <string name="card_category_search">Meklēšana vietnes meklēšanas lodziņā vai filtrēšana</string>
+    <string name="card_category_send">Sūtīšana vai publicēšana</string>
+    <string name="card_category_unclear">Neskaidrs</string>
     <string name="card_check_always_asks">%1$s: vienmēr jautā tev</string>
     <string name="card_check_never_allowed">%1$s: nekad nav atļauts</string>
     <string name="card_check_not_on_card">Nav šī taf Card</string>

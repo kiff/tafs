@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Its Card got the room this call needed, until that total resets</string>
     <string name="card_card_not_issued">"The Card was not issued. "</string>
     <string name="card_card_revoked">Card revoked</string>
+    <string name="card_category_change">Change something</string>
+    <string name="card_category_closed">Change, send or data leaving</string>
+    <string name="card_category_data_out">Data leaving</string>
+    <string name="card_category_identity">Sign in or identity</string>
+    <string name="card_category_money">Money</string>
+    <string name="card_category_read">Read or navigate, results pages included</string>
+    <string name="card_category_search">Search in a site\'s box, or filter</string>
+    <string name="card_category_send">Send or publish</string>
+    <string name="card_category_unclear">Unclear</string>
     <string name="card_check_always_asks">%1$s: always asks you</string>
     <string name="card_check_never_allowed">%1$s: never allowed</string>
     <string name="card_check_not_on_card">Not on this taf\'s Card</string>

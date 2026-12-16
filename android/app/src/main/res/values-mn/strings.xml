@@ -491,6 +491,15 @@
     <string name="card_card_got_room_call_needed">Түүний Card энэ дуудлагад хэрэгтэй зайг тэр нийт дүн шинэчлэгдэх хүртэл авсан</string>
     <string name="card_card_not_issued">"Card олгогдоогүй. "</string>
     <string name="card_card_revoked">Card хүчингүй болсон</string>
+    <string name="card_category_change">Ямар нэг зүйл өөрчлөх</string>
+    <string name="card_category_closed">Өөрчлөх, илгээх эсвэл өгөгдөл гадагш гарах</string>
+    <string name="card_category_data_out">Өгөгдөл гадагш гарах</string>
+    <string name="card_category_identity">Нэвтрэлт эсвэл таних тэмдэг</string>
+    <string name="card_category_money">Мөнгө</string>
+    <string name="card_category_read">Унших эсвэл шилжих, үр дүнгийн хуудсыг оролцуулан</string>
+    <string name="card_category_search">Сайтын хайлтын талбарт хайх эсвэл шүүх</string>
+    <string name="card_category_send">Илгээх эсвэл нийтлэх</string>
+    <string name="card_category_unclear">Тодорхойгүй</string>
     <string name="card_check_always_asks">%1$s: үргэлж танаас асууна</string>
     <string name="card_check_never_allowed">%1$s: хэзээ ч зөвшөөрөгдөхгүй</string>
     <string name="card_check_not_on_card">Энэ taf-ын Card дээр алга</string>
