@@ -316,7 +316,7 @@ describe("the email door", () => {
 
   it("a paired sender's email starts a run in the taf's chat, and the answer goes back in the same thread", async () => {
     const w = world();
-    await emailDoor(w);
+    const door = await emailDoor(w);
     await pairBen(w);
     const id = mail(w, { from: BEN, attachments: 2, messageID: "<m1@mail.acme.example>", references: "<m0@mail.acme.example>" });
     const r = await emailHook(w, id);
@@ -330,6 +330,11 @@ describe("the email door", () => {
     expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner");
     // One conversation, one item: the run is told its case's key.
     expect(input.text).toMatch(/; if you keep an item for this conversation, its key is c-[A-Za-z0-9_-]{22}: create it once, and when that key is taken, update the item it names\]/);
+    // That key is the case's: this door, this writer and the thread's root, so a follow-up in the thread gets the same one
+    // and another thread its own.
+    const key = caseIDOf(door.id, "ben@partner.example", "<m0@mail.acme.example>");
+    expect(input.text).toContain(`its key is ${key}:`);
+    expect(caseIDOf(door.id, "ben@partner.example", "<m9@mail.acme.example>")).not.toBe(key);
     expect(input.text).toContain("Please refund order 4471");
     expect(input.text).toContain("only its text was read");
 
