@@ -419,6 +419,11 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
     // proves the mail is theirs, it isn't a machine's, and they and the door are within the day's runs; else a knock.
     const proven = !key && !a.ours && await provenRuns(ctx, tenant, taf.id, door, app, a);
     const who = key ? "keys" : "others";
+    // A phone door past its day's calls rests: a call never knocks, so its voicemail's words are kept nowhere.
+    if (door.kind === "phone" && !proven) {
+      await countDropped(ctx, tenant, taf, door, app, who);
+      return "resting";
+    }
     if (!proven && !(await store.bump(doorKeys.day(tenant, taf.id, door.id, day(ctx.now), who), key ? DOOR.keysPerDay : DOOR.othersPerDay, addDays(ctx.now, 2)))) {
       await countDropped(ctx, tenant, taf, door, app, who);
       return "resting";
@@ -571,7 +576,7 @@ async function countDropped(ctx: DoorsContext, tenant: string, taf: Taf, door: D
   if (first) {
     await tellOwner(ctx, tenant, taf, (w) => who === "keys"
       ? w.door_full_keys(w.door_name(app.id, app.label), DOOR.keysPerDay)
-      : w.door_full_others(w.door_name(app.id, app.label), DOOR.othersPerDay), id);
+      : w.door_full_others(w.door_name(app.id, app.label), door.kind === "phone" ? DOOR.callsPerDay : DOOR.othersPerDay), id);
   }
 }
 

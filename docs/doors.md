@@ -606,7 +606,8 @@ here: "Add a door" doesn't offer it, and `POST /v1/tafs/{id}/doors` refuses it.
   language. **The full number never reaches tafs cloud**: it stays in chutchut, for a person's call back.
 - The taf takes it as any door's message, named "caller ending 4567", with the voicemail's words as its text: a case
   "By phone". A phone door answers whoever calls, within its day (`DOOR.callsPerDay`, 20, chutchut's own limit per
-  door too): a call is never a key's and never knocks. A call no one could hear starts nothing; the same call twice
+  door too): a call is never a key's and never knocks. Past its day, a call rests: it starts nothing, its words are
+  kept nowhere, and the day's line counts it as dropped. A call no one could hear starts nothing; the same call twice
   starts one run.
 - The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
 

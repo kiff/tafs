@@ -6948,6 +6948,18 @@ describe("a phone door's call", () => {
     expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
   });
 
+  it("rests past its day's calls: call 21 starts nothing and never knocks with the voicemail's words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    // The day's calls are used, as 20 calls leave them.
+    await w.store.put(doorKeys.day("t_acme", REFUNDS, "phone", NOW.toISOString().slice(0, 10), "calls"), DOOR.callsPerDay);
+    expect((await callHook(w, call(w, { transcript: "Mi número de cuenta es 12345678." }))).body).toEqual({ outcome: "resting" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    const knocks = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ text: string; rest?: string; dropped?: number }>;
+    expect(knocks).toEqual([expect.objectContaining({ text: "", rest: "others", dropped: 1 })]);
+    expect(JSON.stringify(knocks)).not.toContain("12345678");
+  });
+
   it("isn't offered as a door to add: a number comes only with its claim", async () => {
     const w = world();
     const offered = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.apps as Array<{ id: string }>;
