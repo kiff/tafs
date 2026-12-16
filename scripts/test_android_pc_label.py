@@ -35,7 +35,8 @@ class ReleaseBuildOnThePCByItsOwnLabel(unittest.TestCase):
         out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "pc-label-out-%d" % os.getpid())
         open(out, "w").close()
         subprocess.run(["bash", "-c", script], check=True, env={**os.environ, "OWN": own, "PC_CI": pc, "GITHUB_OUTPUT": out})
-        got = dict(l.split("=", 1) for l in open(out).read().split())
+        with open(out, encoding="utf-8") as f:
+            got = dict(l.split("=", 1) for l in f.read().split())
         os.remove(out)
         return got
 
