@@ -671,6 +671,10 @@ export function keptCoachGuard(text: unknown): boolean {
   return /\b(read|check|list)\b[^.]*\b(catalog|tools?)\b[^.]*\bbefore\b/i.test(line) || /\bbefore (selecting|choosing|adding|asking for) (this|an|the) (action|tool)\b/i.test(line)
     // The request's own shape, as planque checks it ("fixed argument … must be a dotted path with a JSON value"): Coach wrote it.
     || /\bargument\b[^.]*\b(?:is not a valid|must be|needs)\b|\bdotted path\b/i.test(line)
+    // A field the request left out that the entry needs ("base is required: the region, one of …"): Coach asked wrong, and
+    // asks again (the owner's lead-triage job, 16 Dec: Typeform's key entry with no region, then its sign-in 5 s later, under
+    // a red "Coach couldn't connect the app yet").
+    || /^(?:planque answered 400: )?[a-z_]+ is required\b/i.test(line)
     // What a request takes, as planque says it ("reusing a managed app's sign-in takes agent, agent_name and tools: [] alone",
     // "grant is planque's grant id"): Coach asked wrong and asks again, never the person's app (Android 85, 14 Nov).
     || /\btakes\b[^.]*\balone\b/i.test(line) || /\bgrant is\b[^.]*\bgrant id\b/i.test(line)
