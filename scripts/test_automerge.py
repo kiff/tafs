@@ -49,7 +49,7 @@ def yes(who, at=AFTER, commit=HEAD):
 
 CHECKS = [
     run("test"),
-    run("ui-tests (host-blocked)"),
+    run("ui-tests"),
     run("ipad", conclusion="skipped"),
     run("references", workflow="References"),
 ]
@@ -211,9 +211,9 @@ class Decide(unittest.TestCase):
                  run("changelog", workflow="References")]
         self.assertEqual(self.decide(checks=quick), (False, "ios", "its lane's iOS/test hasn't run on its latest commit"))
         # Skipped isn't run.
-        skipped = quick + [run("test", conclusion="skipped"), run("ui-tests (host-blocked)")]
+        skipped = quick + [run("test", conclusion="skipped"), run("ui-tests")]
         self.assertFalse(self.decide(checks=skipped)[0])
-        self.assertTrue(self.decide(checks=quick + [run("test"), run("ui-tests (host-blocked)")])[0])
+        self.assertTrue(self.decide(checks=quick + [run("test"), run("ui-tests")])[0])
         # Android's are its unit tests and its screens' tests: both.
         android, qa = ["android/app/src/main/kotlin/A.kt"], APPROVALS
         author = pr(user={"login": "gabosarmiento"})
@@ -311,17 +311,17 @@ class Decide(unittest.TestCase):
         self.assertEqual(sorted(CONFIG["lanes"]), ["android", "ios"])
         self.assertEqual(CONFIG["lanes"]["ios"], ["ios/", "docs/ios-app.md"])
         self.assertEqual(CONFIG["lanes"]["android"], ["android/", "docs/android-app.md"])
-        self.assertEqual(CONFIG["required"], {"ios": ["iOS/test", "iOS/ui-tests (host-blocked)"], "android": ["Android/test", "Android/ui"]})
+        self.assertEqual(CONFIG["required"], {"ios": ["iOS/test", "iOS/ui-tests"], "android": ["Android/test", "Android/ui"]})
         self.assertEqual(CONFIG["release"], ["android/*/build.gradle.kts", "android/*.gradle.kts", "android/gradle.properties",
                                              "android/gradle/*", "android/gradlew*", "android/play/*", "android/*.sh"])
 
     def test_the_ui_tests_are_required_and_a_skipped_or_missing_one_waits(self):
         # The iPhone's screens' tests, skipped (no screen changed, or the change couldn't be told) or not
         # there at all: the change hasn't had them, and it waits for a maintainer.
-        unit = [c for c in CHECKS if c["name"] != "ui-tests (host-blocked)"]
-        self.assertEqual(self.decide(checks=unit)[2], "its lane's iOS/ui-tests (host-blocked) hasn't run on its latest commit")
-        self.assertEqual(self.decide(checks=unit + [run("ui-tests (host-blocked)", conclusion="skipped")])[2],
-                         "its lane's iOS/ui-tests (host-blocked) hasn't run on its latest commit")
+        unit = [c for c in CHECKS if c["name"] != "ui-tests"]
+        self.assertEqual(self.decide(checks=unit)[2], "its lane's iOS/ui-tests hasn't run on its latest commit")
+        self.assertEqual(self.decide(checks=unit + [run("ui-tests", conclusion="skipped")])[2],
+                         "its lane's iOS/ui-tests hasn't run on its latest commit")
         # Android's screens' tests, the same.
         author, files = pr(user={"login": THIRD}), ["android/app/src/main/kotlin/A.kt"]
         no_ui = [c for c in ANDROID_CHECKS if c["name"] != "ui"]
@@ -393,7 +393,7 @@ class Pass(unittest.TestCase):
         with mock.patch.object(automerge, "gh", lambda path: next(a for s, a in answers.items() if path.startswith(s))):
             _, _, _, _, checks = automerge.read("kiff/tafs", 772)
         self.assertEqual([(c["name"], c["workflow"], c["suite_created_at"]) for c in checks],
-                         [("test", "iOS", SUITE), ("ui-tests (host-blocked)", "iOS", SUITE), ("ipad", "iOS", SUITE),
+                         [("test", "iOS", SUITE), ("ui-tests", "iOS", SUITE), ("ipad", "iOS", SUITE),
                           ("references", "References", "2026-01-05T10:00:05Z")])
         # A check whose suite is no workflow's (another app's) gets neither.
         answers[f"repos/kiff/tafs/commits/{HEAD}/check-runs"] = {"check_runs": [{"name": "deploy", "status": "completed", "conclusion": "success", "check_suite": {"id": 99}}]}
