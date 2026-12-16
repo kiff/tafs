@@ -77,7 +77,7 @@ auto-merge: every condition below must hold, and anything else waits for a maint
   author" means another login.
 - **Every check on its latest commit finished and passed,** and GitHub says it can be merged. When
   it touches an app's code, that app's own tests must be among them and have succeeded (`required`
-  in `.github/automerge.json`, each as workflow/job: `iOS/test` and `iOS/ui-tests (host-blocked)`;
+  in `.github/automerge.json`, each as workflow/job: `iOS/test` and `iOS/ui-tests`;
   `Android/test` and `Android/ui`). A job of the same name in another workflow (Chrome's, tafs
   cloud's and Android's are all `test`) isn't the one required. They start later than the quick
   checks, so a commit with only those green hasn't been tested yet, and waits. A required job that

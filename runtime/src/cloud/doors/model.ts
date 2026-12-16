@@ -268,6 +268,11 @@ export interface HeldReply {
    * owner can give, of the kinds in `needs` when it named any.
    */
   cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
+  /**
+   * The owner set it aside: it leaves Needs you and the door's light, stays in the doors list, and can still be sent or
+   * answered from there. Nothing is sent by setting it aside.
+   */
+  set_aside?: true;
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
   /**

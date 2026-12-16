@@ -746,6 +746,13 @@ reads `{cases: []}`.
   them, so `receipt\u202Efdp.exe` reads `receiptfdp.exe`. A name left empty is dropped. A writer's name keeps its own rule (above).
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.
+- **A knock isn't in Needs you:** a message from someone not paired waits on nothing of the owner's (15 Dec). It stays on
+  the door's light (`knocks`) and in the doors list, where Do it, Pair and Ignore are, and it never counts in Needs you
+  or makes its taf relevant now.
+- **A held reply can be set aside:** `POST /v1/tafs/{id}/doors/replies/{run}` with `{action: "set_aside"}` sends nothing
+  and keeps the reply. It leaves Needs you and the door's light (`replies`, `reply_line`), and stays in the doors list,
+  marked `set_aside: true`, to send or answer from there as before. Home's door light carries `reply_run` and
+  `reply_set_aside` (the button's words) beside `reply_line`, so Needs you's row sets it aside.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
   (`GET /v1/tafs/{id}/conversation`, its `knocks`) still list a held reply, a writer the taf couldn't answer or a knock
   that a case covers, marked with that case's id (`case`, `contracts/doors-covered.json`). An app that draws cases
