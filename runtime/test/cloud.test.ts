@@ -339,6 +339,10 @@ const WORK_CHECK = { tool: WORK_TOOL, arguments: { status: "open" }, items: "dat
 /** The door bots' posts every definition's disclosure names after the taf's own sending tools. */
 const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.fields] }));
 
+// Phone lines offered to every account here, as these tests were written; the test that reads TAFS_PHONE_TENANTS sets its own.
+beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "on"; });
+afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
+
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
     const r = await call(world(), "GET", "/v1/jobs");
@@ -996,7 +1000,7 @@ describe("tafs cloud", () => {
     expect(r.status).toBe(200);
     expect(r.body.skipped).toEqual([
       { due: "2026-10-29T09:00:00.000Z", why: "busy", words: "Skipped the 09:00 run: the last one was still working" },
-      { due: "2026-10-28T09:00:00.000Z", why: "missed", words: "Skipped the Wed 09:00 run: it came too late to run" },
+      { due: "2026-10-28T09:00:00.000Z", why: "missed", words: "Skipped yesterday's 09:00 run: it came too late to run" },
     ]);
   });
 
@@ -1053,7 +1057,7 @@ describe("tafs cloud", () => {
     expect(capped.body.summary.line).not.toMatch(/^Next run/);
     w.agents.runs.unshift({ tenant: "t_acme", id: "r3", agent: RAE, session: "s3", trigger: "schedule", status: "COMPLETED", stop: "answered", cost_micro_usd: 0, turns: 2, created: "2026-10-29T10:10:00Z", updated: "2026-10-29T10:12:00Z" } as never);
     const fine = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
-    expect(fine.body.summary).toEqual({ status: "idle", line: "Next run Fri 12:30", needs_you: 0 });
+    expect(fine.body.summary).toEqual({ status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 });
   });
 
   // A check that names a tool none of the taf's connections has now (kiff/agents' no_tool) says so, naming the read, on its
@@ -1158,12 +1162,12 @@ describe("tafs cloud", () => {
     expect(page.status).toBe(200);
     expect(page.body.health).toBeUndefined();
     expect(page.body.skipped).toEqual([]);
-    expect(page.body.summary.line).toBe("Next run Fri 12:30");
+    expect(page.body.summary.line).toBe("Next run Fri 16 Oct 12:30");
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect(home.status).toBe(200);
     const rae = home.body.tafs.find((t: { id: string }) => t.id === RAE);
     expect(rae.health).toBeUndefined();
-    expect(rae.work).toEqual({ status: "idle", line: "Next run Fri 12:30", needs_you: 0 });
+    expect(rae.work).toEqual({ status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 });
     // A read that never answers doesn't hold the list: it comes without the health.
     vi.useFakeTimers();
     try {
@@ -1181,7 +1185,7 @@ describe("tafs cloud", () => {
 
   it("lists only the caller's account's tafs, as the app reads them", async () => {
     const r = await call(world(), "GET", "/v1/tafs", { token: "ana" });
-    expect(r.body.tafs).toEqual([{ id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 12:30", last_run: null, results: ["door_reply"], time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC" }]);
+    expect(r.body.tafs).toEqual([{ id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 16 Oct 12:30", last_run: null, results: ["door_reply"], time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC" }]);
     expect(r.body.removing).toEqual([]);
   });
 
@@ -2582,7 +2586,7 @@ describe("the home list", () => {
     // The owner is around (kiff/tafs#210): what isn't urgent is told quietly, not kept for later.
     expect(await w.slots.held(`present#t_acme`)).toBe(true);
     expect(r.body.tafs).toEqual([{
-      id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 12:30", last_run: null, results: ["door_reply"],
+      id: RAE, name: "Rae", job: "refunds", kiff_agent: "rae", status: "active", next_run: "2026-10-16T12:30:00.000Z", next_run_words: "Next run Fri 16 Oct 12:30", last_run: null, results: ["door_reply"],
       time_zone: "UTC", time_zone_words: "Times in UTC", schedule_time_zone: "UTC",
       // A custom name with no saved job never borrows the starter template's description.
       job_summary: "Ask Coach to describe this taf's job",
@@ -2592,7 +2596,7 @@ describe("the home list", () => {
       // Nothing of it waits, and it neither ran nor changed in the last 24 hours: not in a "relevant now" sidebar.
       relevant_now: false,
       // Where its work stands, in words (docs/reliability.md).
-      work: { status: "idle", line: "Next run Fri 12:30", needs_you: 0 },
+      work: { status: "idle", line: "Next run Fri 16 Oct 12:30", needs_you: 0 },
       // Its health over its recent work (health.ts): nothing against it.
       health: { level: "healthy", lines: [] },
       card: {
@@ -3948,6 +3952,66 @@ describe("Setup (kiff/agents#91)", () => {
     } finally {
       delete process.env.TAFS_COACH_START_ONE;
     }
+  });
+
+  // tafs#3535 put the phone line's tool and its Card among Coach's, so every account without phone lines was asked to
+  // "Give Coach its tools" again (the Play review account, 16 Dec). Phone lines are only the accounts TAFS_PHONE_TENANTS
+  // names, as every other phone path reads it: Coach's tools and Cards count the phone's only there.
+  it("counts the phone line's tool and Card among Coach's only on an account phone lines are offered to", async () => {
+    const w = world();
+    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+    const mcp = "https://tafs.test/v1/mcp";
+    const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
+    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
+    w.account.mandates = COACH_CARDS.filter((c) => c.id !== "coach-taf-phone").map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    // Unset, off, or another account named: nothing is missing, so no step and no tap.
+    for (const v of [undefined, "off", "t_other"]) {
+      if (v === undefined) delete process.env.TAFS_PHONE_TENANTS; else process.env.TAFS_PHONE_TENANTS = v;
+      expect(await tools(), String(v)).toEqual({ state: "given" });
+    }
+    // Offered to this account: the phone's tool to give, alone, and its Card once it's connected.
+    for (const v of ["on", "t_acme"]) {
+      process.env.TAFS_PHONE_TENANTS = v;
+      const asked = await tools();
+      expect(asked.state, v).toBe("to_give");
+      expect(asked.connect.body.connections.map((c: { name: string }) => c.name), v).toEqual(["taf_phone_line"]);
+    }
+    // Where it isn't offered, the step lists no row for it either.
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    w.account.connections = [];
+    const rows = (await tools()).coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool));
+    expect(rows).not.toContain("taf_phone_line");
+    expect(rows).toContain("taf_dial");
+    process.env.TAFS_PHONE_TENANTS = "on";
+    w.account.connections = TOOLS.filter((t) => t.name !== "taf_phone_line").map((t) => ({ name: t.name, url: mcp, control: true }));
+    w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
+    const card = await tools();
+    expect(card.card.body.cards.map((c: { id: string }) => c.id)).toEqual(["coach-taf-phone"]);
+  });
+
+  it("leaves the phone line's tool and Card out of a first start, where phone lines aren't offered", async () => {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
+    const start = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.start;
+    const parts = (s: { requests: Array<{ id: string; body: { connections?: Array<{ name: string }>; cards?: Array<{ id: string }> } }>; coach_tools_step: { groups: Array<{ tools: Array<{ tool: string }> }> } }) => ({
+      tools: s.requests.find((r) => r.id === "connect")!.body.connections!.map((c) => c.name),
+      cards: s.requests.find((r) => r.id === "draft")!.body.cards!.map((c) => c.id),
+      rows: s.coach_tools_step.groups.flatMap((g) => g.tools.map((t) => t.tool)),
+    });
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      process.env.TAFS_PHONE_TENANTS = "t_other";
+      const off = parts(await start());
+      expect(off.tools).not.toContain("taf_phone_line");
+      expect(off.tools).toContain("taf_dial");
+      expect(off.cards).not.toContain("coach-taf-phone");
+      expect(off.cards).toEqual(COACH_CARDS.filter((c) => c.id !== "coach-taf-phone").map((c) => c.id));
+      expect(off.rows).not.toContain("taf_phone_line");
+      process.env.TAFS_PHONE_TENANTS = "t_acme";
+      const on = parts(await start());
+      expect(on.tools).toContain("taf_phone_line");
+      expect(on.cards).toEqual(COACH_CARDS.map((c) => c.id));
+    } finally { delete process.env.TAFS_COACH_START_ONE; }
   });
 
   it("adds the account's item tools to Coach's connect batch, only with items on at a configured address", async () => {

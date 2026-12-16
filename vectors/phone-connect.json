@@ -322,6 +322,38 @@
     }
    },
    "ok": false
+  },
+  {
+   "name": "card, a draft for another agent",
+   "on": "card",
+   "set": {
+    "/agent_id": "other-agent"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another domain",
+   "on": "card",
+   "set": {
+    "/cards/0/domain": "mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, counting credits not calls",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/quantity": "sum(credits)"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another window",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/window": "calendar_week"
+   },
+   "ok": false
   }
  ]
 }

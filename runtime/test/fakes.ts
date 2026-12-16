@@ -745,7 +745,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
         if (said !== undefined) return r;
       }
       if (r.status !== "PENDING" && r.status !== "RUNNING" && r.status !== "PAUSED") throw new AgentsError(409, "the run has ended, or was asked to stop");
-      r.steering = [...(r.steering ?? []), { text, at: now().toISOString() }];
+      r.steering = [...(r.steering ?? []), { text, at: now().toISOString(), ...(dedupKey ? { key: dedupKey } : {}) }];
       saids.push({ how: "steer", run: id, text, ...(said ? { said } : {}) });
       if (dedupKey) steeredKeys.set(`${tenant}#${agent}#${dedupKey}`, { run: id, text });
       if (steerLost.err) { const err = steerLost.err; steerLost.err = undefined; throw err; }
