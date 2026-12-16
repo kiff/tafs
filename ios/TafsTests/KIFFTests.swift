@@ -644,6 +644,27 @@ final class KIFFTests: XCTestCase {
         XCTAssertEqual(blank.now, Words.Taf.Now.worksFromChat, "a blank line is none")
         XCTAssertNil(blank.workLine, "so its runs say the app's own words")
     }
+
+    /// "Working" only while a run is open (tafs cloud's (2b)): a scheduled taf that's on between runs reads ready, in tafs
+    /// cloud's `work.line`; one with a run open reads working; a list without `work` keeps `state` as before.
+    func testAScheduledTafReadsWorkingOnlyWhileARunIsOpen() throws {
+        func taf(_ work: String) throws -> Taf {
+            let json = #"""
+            {"id":"taf-4","name":"Digest","job":"digest","kiff_agent":"digest-k1","status":"active","next_run":null,"last_run":null,
+             "color":1,"state":"working","waiting":0,\#(work)
+             "card":{"ids":["m1"],"active":true,"expires":null,"tools":[],"rules":[],"used":{},"usage_unknown":[]}}
+            """#
+            return KIFFMapping.taf(try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8)), id: UUID(), owner: "You")
+        }
+        let between = try taf(#""work":{"status":"idle","line":"Next run Thu 19:00"},"#)
+        XCTAssertEqual(between.state, .idle)
+        XCTAssertEqual(between.now, "Next run Thu 19:00")
+        XCTAssertEqual(try taf(#""work":{"status":"working","line":"Running now"},"#).state, .working)
+        XCTAssertEqual(try taf("").state, .working, "no work: as before")
+        XCTAssertEqual(try taf(#""work":"busy","#).state, .working, "a work that doesn't read: as before")
+        XCTAssertFalse(KIFFMapping.betweenRuns(nil))
+        XCTAssertTrue(KIFFMapping.betweenRuns(TafsCloud.TafWork.Summary(status: "idle")))
+    }
 }
 
 /// Each signed request carries its own time (kiff/tafs#245): two in the same second were the

@@ -1,0 +1,1 @@
+- **iPhone and iPad: a taf reads as working only while a run is open.** A taf that's on between runs reads as ready, in tafs cloud's own line ("Next run Thu 19:00"), as on the Mac and Android. A list without tafs cloud's work status reads as before.
