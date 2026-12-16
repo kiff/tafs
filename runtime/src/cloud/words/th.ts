@@ -725,6 +725,12 @@ export const th: Words = {
   unanswered_event: (name: string) => `เหตุการณ์จาก ${name} ไม่ได้รับคำตอบ: taf ของคุณรอเครดิตอยู่`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `ข้อความ ${messages} รายการ` : "", events ? `เหตุการณ์ ${events} รายการ` : ""].filter(Boolean).join(" และ ")}ไม่ได้รับคำตอบ: taf ของคุณรอเครดิตอยู่`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${event ? "เหตุการณ์" : "ข้อความ"} ${n} รายการไม่ได้รับคำตอบ ขณะที่ taf หรือบัญชีถูกหยุด`,
+  unanswered_door_halted: (who: string, door: string) => `ข้อความผ่าน ${door} จาก ${who} ไม่ได้รับคำตอบ: taf หรือบัญชีถูกหยุดอยู่`,
+  unanswered_event_halted: (name: string) => `เหตุการณ์จาก ${name} ไม่ได้รับคำตอบ: taf หรือบัญชีถูกหยุดอยู่`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `ข้อความ ${messages} รายการ` : "", events ? `เหตุการณ์ ${events} รายการ` : ""].filter(Boolean).join(" และ ")}ไม่ได้รับคำตอบ: taf หรือบัญชีถูกหยุดอยู่`,
   delivered: (name: string, t: When) => `ส่งถึง ${name} แล้ว ${bare(t)}`,
   handed: (name: string, t: When) => `ส่งต่อให้ ${name} แล้ว ${bare(t)}`,
   handed_waiting: (name: string) => `ส่งต่อให้ ${name} · รอคุณอยู่`,

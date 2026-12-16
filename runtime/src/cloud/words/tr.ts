@@ -725,6 +725,12 @@ export const tr: Words = {
   unanswered_event: (name: string) => `${name} kaynaklı bir olay yanıtsız kaldı: taf'larınız kredi bekliyordu.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ileti` : "", events ? `${events} olay` : ""].filter(Boolean).join(" ve ")} yanıtsız kaldı: taf'larınız kredi bekliyordu.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `taf veya hesap durdurulmuşken ${n} ${event ? "olay" : "ileti"} yanıtsız kaldı`,
+  unanswered_door_halted: (who: string, door: string) => `${who} kişisinden ${door} üzerinden gelen bir ileti yanıtsız kaldı: taf veya hesap durdurulmuştu.`,
+  unanswered_event_halted: (name: string) => `${name} kaynaklı bir olay yanıtsız kaldı: taf veya hesap durdurulmuştu.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ileti` : "", events ? `${events} olay` : ""].filter(Boolean).join(" ve ")} yanıtsız kaldı: taf veya hesap durdurulmuştu.`,
   delivered: (name: string, t: When) => `${name} hedefine teslim edildi, ${bare(t)}`,
   handed: (name: string, t: When) => `${name} hedefine devredildi, ${bare(t)}`,
   handed_waiting: (name: string) => `${name} hedefine devredildi · sizi bekliyor`,

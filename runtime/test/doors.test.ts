@@ -2152,10 +2152,10 @@ describe("while the account's tafs wait for credits", () => {
     }
     // Refused: the first two hold the taf's later one behind it; the third says it unanswered, and the next runs.
     for (let i = 0; i < 2; i++) {
-      w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+      w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
       expect(await sweepHeld(depsOf(w))).toEqual([]);
     }
-    w.agents.fail.set("startRun", new AgentsError(409, "halted", undefined, "halted"));
+    w.agents.fail.set("startRun", new AgentsError(400, "the input is past kiff/agents' bound", undefined, "too_long"));
     expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 1, unanswered: 1, waiting: false }]);
     expect(started(w)).toHaveLength(1);
     expect(started(w)[0]).toContain("Good one.");
@@ -6861,6 +6861,104 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// Halt all said "Work that was waiting stays waiting", but a door's mail while halted was refused (kiff/agents' 409
+// `halted`), answered 502, and left to the mail service's retries: past them, lost. It's kept as mail that waits for
+// credits is, and starts once the taf or the account is resumed, a proven sender's too.
+describe("a door's mail while its taf or its account is halted", () => {
+  const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+  const DOOR_PATH = `/v1/tafs/${REFUNDS}/doors/email`;
+  const answersProven = async (w: World) => {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: DOOR_PATH, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...SIGNED }, body: JSON.stringify({ proven_senders: true }) }, deps);
+    expect(r.statusCode).toBe(200);
+  };
+  const started = (w: World) => w.agents.runs.filter((r) => r.agent === REFUNDS).reverse()
+    .map((r) => (w.agents.events.get(r.session)![0]!.body as { text: string }).text);
+
+  it("keeps a paired sender's and a proven sender's mail, sends nothing back, and starts both in order once resumed", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answersProven(w);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "First: refund order 1." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 60_000));
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Second: where is my invoice?" }))).body).toEqual({ outcome: "held" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    expect(w.outbox).toHaveLength(0);
+    expect(w.pushed).toHaveLength(0);
+    // Still halted: the sweep starts nothing, and a halt is never counted as a try, however long it lasts.
+    for (let i = 1; i <= 5; i++) {
+      w.at(new Date(NOW.getTime() + i * 3600_000));
+      expect(await sweepHeld(depsOf(w))).toEqual([]);
+    }
+    // Resumed: both start, in the order they came, the proven sender's too.
+    w.agents.halts.delete("t_acme|");
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 2, unanswered: 0, waiting: false }]);
+    const texts = started(w);
+    expect(texts).toHaveLength(2);
+    expect(texts[0]).toContain("First: refund order 1.");
+    expect(texts[1]).toContain("Second: where is my invoice?");
+    expect(await sweepHeld(depsOf(w))).toEqual([]);
+  });
+
+  it("says how many kept messages run first once it's resumed, beside the halt, for the account and for one taf", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Past its 48 hours an item won't run, only be said unanswered: it isn't counted, even before the sweep.
+    w.at(new Date(NOW.getTime() + 48 * 3600_000 + 1000));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    w.at(NOW);
+    // Resumed: they ran, and none is kept.
+    w.agents.halts.delete("t_acme|");
+    await sweepHeld(depsOf(w));
+    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+  });
+
+  it("starts nothing at the resume for a kept proven sender's mail that reads spoofed or automatic", async () => {
+    for (const mark of [{ spoofed: true }, { auto: true }]) {
+      const w = world();
+      await emailDoor(w, "ask");
+      await answersProven(w);
+      w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+      expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Where is my invoice?" }))).body).toEqual({ outcome: "held" });
+      // The kept arrival, as it would read had the mail been marked: only the replay's own check stands in the way.
+      for (const [k, v] of w.store.held) {
+        const item = v.value as { arrival?: Record<string, unknown> } | undefined;
+        if (item?.arrival && typeof item.arrival === "object") w.store.held.set(k, { ...v, value: { ...item, arrival: { ...item.arrival, ...mark } } });
+      }
+      w.agents.halts.delete("t_acme|");
+      await sweepHeld(depsOf(w));
+      expect(w.agents.runs.filter((r) => r.agent === REFUNDS), JSON.stringify(mark)).toHaveLength(0);
+    }
+  });
+
+  it("a taf's own halt keeps its mail; past 48 hours it's said unanswered while halted", async () => {
+    const w = world();
+    await emailDoor(w);
+    await pairBen(w);
+    w.agents.halts.set(`t_acme|${REFUNDS}`, { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 2." }))).body).toEqual({ outcome: "held" });
+    w.at(new Date(NOW.getTime() + 48 * 3600_000));
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 1, waiting: false }]);
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+    // Said as it was: halted, never "waited for credits".
+    expect(w.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body)).toEqual(["A message by email from Ben went unanswered while halted."]);
+    const knob = await send(w, "GET", `/v1/tafs/${REFUNDS}/knob`, { token: "ana" });
+    expect((knob.body.wakes as Array<{ kind: string; words: string }>).find((s) => s.kind === "door")!.words).toMatch(/ · 1 message went unanswered while halted$/);
   });
 });
 

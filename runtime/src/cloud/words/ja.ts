@@ -732,6 +732,12 @@ export const ja: Words = {
   unanswered_event: (name: string) => `${name}からのイベントが未回答になりました：tafsがクレジットを待っていました。`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `メッセージ${messages}件` : "", events ? `イベント${events}件` : ""].filter(Boolean).join("と")}が未回答になりました：tafsがクレジットを待っていました。`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `tafまたはアカウントが遮断されている間に、${event ? "イベント" : "メッセージ"}${n}件が未回答になりました`,
+  unanswered_door_halted: (who: string, door: string) => `${door}経由の${who}からのメッセージが未回答になりました：tafまたはアカウントが遮断されていました。`,
+  unanswered_event_halted: (name: string) => `${name}からのイベントが未回答になりました：tafまたはアカウントが遮断されていました。`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `メッセージ${messages}件` : "", events ? `イベント${events}件` : ""].filter(Boolean).join("と")}が未回答になりました：tafまたはアカウントが遮断されていました。`,
   delivered: (name: string, t: When) => `${at(t)}${name}へ配信`,
   handed: (name: string, t: When) => `${at(t)}${name}へ引き渡し`,
   handed_waiting: (name: string) => `${name}へ引き渡し・あなたを待っています`,

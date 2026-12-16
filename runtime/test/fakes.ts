@@ -501,6 +501,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       startRules(at);
       const waiting = credits.get(tenant);
       if (waiting) throw new AgentsError(409, `${waiting}: the account's tafs wait for credits`, undefined, waiting);
+      // Halted, the agent or its whole account: nothing of it runs until it's resumed, as kiff/agents refuses it.
+      if (halted(tenant, agent).halted) throw new AgentsError(409, "halted: this agent, or its whole account, is halted; nothing of it runs until it is resumed", undefined, "halted");
       if (!agents.has(k(tenant, agent))) throw gone();
       // A new session's skills are the definition's, by name and version, as kiff/agents checks them (skill_not_named).
       if (at.skills?.length && !at.session) {
