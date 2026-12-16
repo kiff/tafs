@@ -16,7 +16,7 @@ import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
-import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
@@ -90,11 +90,18 @@ function world() {
   const secrets = memorySecrets();
   const inbox = new Map<string, ReceivedEmail>();
   const outbox: OutgoingEmail[] = [];
+  // The calls chutchut's phone door filed, by call id, as its provider read gives them (GET /calls/{id}).
+  const calls = new Map<string, ReceivedCall>();
   const email: EmailProvider = {
     async received(id) {
       const e = inbox.get(id);
       if (!e) throw new Error("no such email");
       return e;
+    },
+    async call(id) {
+      const c = calls.get(id);
+      if (!c) throw new Error("no such call");
+      return c;
     },
     async send(e) {
       // The provider sends once per idempotency key.
@@ -125,7 +132,7 @@ function world() {
   ];
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
   return {
-    agents, tafs, store, secrets, inbox, outbox, waSent, config, pushed, devices,
+    agents, tafs, store, secrets, inbox, calls, outbox, waSent, config, pushed, devices,
     /** Set: the account's deletion was accepted, and nothing of it may run. */
     deleting: false,
     /** Set: the AI-data consent is required, kept in this store (consent.ts). */
@@ -6885,5 +6892,68 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// A phone number is a taf's door (design: the phone door): chutchut files a caller's voicemail and tells tafs cloud by
+// its signed call.received webhook, with the call's id alone. tafs cloud reads the call (its door, the caller's last 4
+// digits, the transcript), and the desk taf takes it as a case "By phone", whoever called, within the door's day. The
+// full number never reaches tafs cloud.
+describe("a phone door's call", () => {
+  const NUMBER = "+5716011234";
+  function callHook(w: World, callID: string, opts: { secret?: string } = {}) {
+    const raw = JSON.stringify({ type: "call.received", created_at: NOW.toISOString(), data: { call_id: callID } });
+    const id = `msg_${callID}`;
+    const ts = String(Math.floor(w.now().getTime() / 1000));
+    const key = Buffer.from((opts.secret ?? EMAIL_SECRET).slice("whsec_".length), "base64");
+    const sig = createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+    return send(w, "POST", "/v1/doors/call", { raw, headers: { "svix-id": id, "svix-timestamp": ts, "svix-signature": `v1,${sig}` } });
+  }
+  let c = 0;
+  function call(w: World, opts: { door?: string; transcript?: string; heard?: boolean; language?: string } = {}) {
+    const id = `3f1c2a4e-0000-4000-8000-${String(++c).padStart(12, "0")}`;
+    w.calls.set(id, parseCall({ object: "call", id, door: opts.door ?? NUMBER, caller_last4: "4567", created_at: w.now().toISOString(), seconds: 42,
+      heard: opts.heard ?? true, transcript: opts.transcript ?? "Hola, quiero saber qué datos míos tienen.", ...(opts.language ? { language: opts.language } : { language: "es" }) }));
+    return id;
+  }
+  // A phone door is made by a number's claim (the relay); here, as that claim leaves it.
+  async function phoneDoor(w: World) {
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
+    await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
+  }
+
+  it("files a call as a case by phone and starts the taf on its transcript, whoever called, never with the full number", async () => {
+    const w = world();
+    w.config.keepCases = true;
+    await phoneDoor(w);
+    const id = call(w);
+    expect((await callHook(w, id)).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    const input = (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("Hola, quiero saber qué datos míos tienen.");
+    expect(input).toContain("4567");
+    const cases = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ source_line?: string }>;
+    expect(cases[0]).toMatchObject({ source_line: "By phone" });
+    // The same call again starts nothing.
+    expect((await callHook(w, id)).body).toEqual({ outcome: "seen" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(1);
+  });
+
+  it("refuses an unsigned call, ignores a number that's no door, and starts nothing for a call no one could hear", async () => {
+    const w = world();
+    await phoneDoor(w);
+    expect((await callHook(w, call(w), { secret: "whsec_" + Buffer.from("not-the-secret").toString("base64") })).status).toBe(401);
+    expect((await callHook(w, call(w, { door: "+593200000000" }))).body).toEqual({ outcome: "unknown" });
+    expect((await callHook(w, call(w, { heard: false, transcript: "" }))).body).toEqual({ outcome: "empty" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(0);
+  });
+
+  it("isn't offered as a door to add: a number comes only with its claim", async () => {
+    const w = world();
+    const offered = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.apps as Array<{ id: string }>;
+    expect(offered.map((o) => o.id)).toContain("email");
+    expect(offered.map((o) => o.id)).not.toContain("phone");
+    // Nor added by hand.
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "phone" } })).status).toBe(400);
   });
 });
