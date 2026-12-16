@@ -1593,7 +1593,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
   });
 
-  // dev-android, the desk test account (13:38:44Z): the phone's report after the sign-in's fingerprint got a 404, and Approve
+  // The desk test account (13:38:44Z): the phone's report after the sign-in's fingerprint got a 404, and Approve
   // again read "Already approved". A report of an ask already settled answers that outcome, failed ones too.
   it("a report of an ask already settled answers what settled it, only when KIFF says this phone signed it, and only while an ask is kept", async () => {
     const s = services();
