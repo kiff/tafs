@@ -1,0 +1,327 @@
+{
+ "about": "A taf's phone line steps, as the doors read offers them (docs/doors.md, \"A line proposed, signed and claimed\"): before a phone signs `phone_connect.connect.body` or submits `phone_connect.card.body`, it checks the shape against `phone_connect.line`, so it never signs a relay tool or a Card looser than the step says. `base` is the app's own configured tafs cloud address, never one read from the body. A connection: only `phone_number_claim` or `phone_number_release`, named exactly so (one each per account), each at most once, at `<base>/v1/doors/phone/mcp` for both `url` and `audience`, `mode` verify, `control` true, `idempotency_argument` op, `resource_argument` number; the claim alone declares `amount_argument` credits and `amount_unit` credits; no other key. The Card: exactly one, `phone-line-<taf>` (the taf's id without `taf-`, lowercase, letters and digits, at most 40), its `subject` the taf's KIFF agent, domain gateway, on_exceed owner, a count of 0 a calendar day; two grants, the claim and the release, each opening money alone, each on `number` with exactly the line's number; the claim capped at the line's credits a call. `set` replaces (or, null, removes) the value at each JSON pointer in the offered body; `ok` says whether the check passes.",
+ "base": "https://cloud.tafs.example",
+ "taf": {
+  "id": "taf-de5c0000000000000000",
+  "name": "Support desk",
+  "kiff_agent": "desk-ab12"
+ },
+ "line": {
+  "number": "+5716011234",
+  "country": "CO",
+  "type": "local",
+  "credits": 2000
+ },
+ "connect": {
+  "connections": [
+   {
+    "name": "phone_number_claim",
+    "url": "https://cloud.tafs.example/v1/doors/phone/mcp",
+    "tool": "phone_number_claim",
+    "mode": "verify",
+    "audience": "https://cloud.tafs.example/v1/doors/phone/mcp",
+    "control": true,
+    "idempotency_argument": "op",
+    "resource_argument": "number",
+    "amount_argument": "credits",
+    "amount_unit": "credits"
+   },
+   {
+    "name": "phone_number_release",
+    "url": "https://cloud.tafs.example/v1/doors/phone/mcp",
+    "tool": "phone_number_release",
+    "mode": "verify",
+    "audience": "https://cloud.tafs.example/v1/doors/phone/mcp",
+    "control": true,
+    "idempotency_argument": "op",
+    "resource_argument": "number"
+   }
+  ]
+ },
+ "card": {
+  "agent_id": "desk-ab12",
+  "label": "Support desk",
+  "cards": [
+   {
+    "id": "phone-line-de5c0000000000000000",
+    "subject": "desk-ab12",
+    "domain": "gateway",
+    "on_exceed": "owner",
+    "hold_expiry": "10m",
+    "grants": [
+     {
+      "action": "phone_number_claim",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "resources": {
+       "parameter": "number",
+       "values": [
+        "+5716011234"
+       ]
+      },
+      "per_action_max": [
+       {
+        "quantity": "sum(credits)",
+        "max": 2000
+       }
+      ]
+     },
+     {
+      "action": "phone_number_release",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "resources": {
+       "parameter": "number",
+       "values": [
+        "+5716011234"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 0,
+      "window": "calendar_day"
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "connect as offered",
+   "on": "connect",
+   "set": {},
+   "ok": true
+  },
+  {
+   "name": "connect, the release alone",
+   "on": "connect",
+   "set": {
+    "/connections/0": null
+   },
+   "ok": true
+  },
+  {
+   "name": "connect at another host",
+   "on": "connect",
+   "set": {
+    "/connections/0/url": "https://elsewhere.example/v1/doors/phone/mcp",
+    "/connections/0/audience": "https://elsewhere.example/v1/doors/phone/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect at the door send's path",
+   "on": "connect",
+   "set": {
+    "/connections/1/url": "https://cloud.tafs.example/v1/doors/mcp",
+    "/connections/1/audience": "https://cloud.tafs.example/v1/doors/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, audience not the url",
+   "on": "connect",
+   "set": {
+    "/connections/0/audience": "https://elsewhere.example/v1/doors/phone/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, control mode",
+   "on": "connect",
+   "set": {
+    "/connections/0/mode": "control"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, not the control server's",
+   "on": "connect",
+   "set": {
+    "/connections/1/control": false
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, a per-taf name",
+   "on": "connect",
+   "set": {
+    "/connections/0/name": "phone_number_claim_de5c0000000000000000"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, the claim's credits undeclared",
+   "on": "connect",
+   "set": {
+    "/connections/0/amount_argument": null
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, the claim's amount in money",
+   "on": "connect",
+   "set": {
+    "/connections/0/amount_unit": "EUR"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, an amount on the release",
+   "on": "connect",
+   "set": {
+    "/connections/1/amount_argument": "credits",
+    "/connections/1/amount_unit": "credits"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, resource not the number",
+   "on": "connect",
+   "set": {
+    "/connections/0/resource_argument": "country"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, another tool",
+   "on": "connect",
+   "set": {
+    "/connections/1/tool": "door_send",
+    "/connections/1/name": "door_send"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, an extra key",
+   "on": "connect",
+   "set": {
+    "/connections/0/read_only": true
+   },
+   "ok": false
+  },
+  {
+   "name": "card as offered",
+   "on": "card",
+   "set": {},
+   "ok": true
+  },
+  {
+   "name": "card for another agent",
+   "on": "card",
+   "set": {
+    "/cards/0/subject": "other-agent"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another taf's id",
+   "on": "card",
+   "set": {
+    "/cards/0/id": "phone-line-ffff0000000000000000"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another number",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values/0": "+5716019999"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, two numbers",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values/1": "+5716019999"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, the release on another number",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/1/resources/values/0": "+5716019999"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, any number",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources": null
+   },
+   "ok": false
+  },
+  {
+   "name": "card, the claim past the month",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/per_action_max/0/max": 4000
+   },
+   "ok": false
+  },
+  {
+   "name": "card, the claim uncapped",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/per_action_max": null
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a claim that doesn't ask",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/limit": 1
+   },
+   "ok": false
+  },
+  {
+   "name": "card, refused instead of asked",
+   "on": "card",
+   "set": {
+    "/cards/0/on_exceed": "refuse"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, opens more than money",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/opens/1": {
+     "class": "irreversible"
+    }
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another tool",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/1/action": "door_send"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a second Card",
+   "on": "card",
+   "set": {
+    "/cards/1": {
+     "id": "phone-line-de5c0000000000000000"
+    }
+   },
+   "ok": false
+  }
+ ]
+}

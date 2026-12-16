@@ -280,6 +280,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
  *   GET  /v1/tafs/{id}/phone/available  ?country=&type=: the numbers Connect has free for a line KIFF prices, offered to this account for 30 minutes; claims nothing (Coach's number search)
+ *   POST /v1/tafs/{id}/phone/notice | claim  the callers' notice confirmed for a proposed line; then the taf's run that claims its Card's number (doors/phone-connect.ts)
  *   POST /v1/doors/phone/mcp            a phone door's claim and release (phone_number_claim, phone_number_release), through KIFF's gateway only, each with its permit (doors/phone.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks

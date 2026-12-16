@@ -642,6 +642,32 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - `GET /v1/tafs/{id}/phone/available?country=&type=` serves it to the people who manage the taf:
     `{country, type, numbers, offered_minutes}`. It claims and charges nothing.
   - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
+- **A line proposed, signed and claimed** (`doors/phone-connect.ts`, design §0b steps 1 to 3). Nothing here claims or
+  charges: the claim is the relay's, on KIFF's decision.
+  - **Coach proposes** with `taf_phone_line {taf, country, type}` (its Card `coach-taf-phone`, 20 a day, asks nothing).
+    tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
+    taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
+    (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
+  - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
+    phone door, for the people who manage it. `words` (`title`, `intro`) and `line` (`number`, `country`, `type`,
+    `credits`, `until`) always, then one step at a time:
+    - `notice`: the callers' notice to confirm first (`POST /v1/tafs/{taf}/phone/notice`): that callers are told an AI
+      answers and how a call is kept, before the number is given out. Nothing is connected or drafted before it.
+    - `connect`: the batch for KIFF's gateway, for whichever of the account's two relay connections it lacks at this
+      server: `phone_number_claim` and `phone_number_release`, named exactly as KIFF's class table and credit hold name
+      them, one each per account, in verify mode at `/v1/doors/phone/mcp`, marked `control`, with `op` as the
+      idempotency argument and `number` as the resource argument, the claim declaring `credits` as its amount in
+      credits; and `lines`, one per tool.
+    - `card`: the taf's phone Card (`phone-line-<taf>`), drafted by tafs cloud and worded by KIFF, as the door's send
+      Cards are. One Card for this taf alone: both tools open `money`, both on the one proposed `number`, the claim
+      capped at the line's month in credits, a count of 0 a calendar day held for the owner, so every claim and release
+      asks them.
+    - `claim: true`, once that Card is in force.
+  - **The claim** (`POST /v1/tafs/{taf}/phone/claim`, managers): with the notice confirmed and the Card in force, tafs
+    cloud starts the taf's run, offered `phone_number_claim` alone, to claim the Card's number. Its words name the
+    number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
+    person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
+    notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
