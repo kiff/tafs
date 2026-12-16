@@ -1,1 +1,0 @@
-- **The question that asks how you pay always says what each choice signs.** Each payment choice is written by tafs itself, so its words always match the way your tick allows.

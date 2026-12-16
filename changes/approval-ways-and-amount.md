@@ -1,0 +1,1 @@
+- **What you approve says what it signs.** The question that asks how you pay draws each choice in tafs's own words for the way its tick allows, and your brief shows, beside a money call's Approve, the amount and currency KIFF read for it, or that KIFF couldn't read how much ([coach.md](../docs/coach.md), [api.md](../docs/api.md)).
