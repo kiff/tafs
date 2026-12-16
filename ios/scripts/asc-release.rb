@@ -62,7 +62,10 @@ module AscRelease
   # A subscription submitted with the version is in one of these once it went in.
   IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW].freeze
   RELEASABLE = %w[PENDING_DEVELOPER_RELEASE].freeze
-  SUBMITTABLE = %w[PREPARE_FOR_SUBMISSION].freeze
+  # A version that can be changed and sent to review: new, or taken back out of review by its developer (`withdraw`).
+  SUBMITTABLE = %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED].freeze
+  # How many times `withdraw` reads the version back while App Store Connect cancels its review (waiting between reads).
+  WITHDRAW_READS = 12
   # A screenshot folder per device, its display type and the PNG sizes App Store Connect takes for it (portrait and
   # landscape), by platform.
   SHOT_TYPES = {
@@ -81,8 +84,8 @@ module AscRelease
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
   def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, shots: {}, put: nil,
-          wait: ->(_) {}, out: $stdout)
-    raise Failure, "the action is release, submit, prepare, listing, version-listing or screenshots" unless %w[release submit prepare listing version-listing screenshots].include?(action)
+          wait: ->(_) {}, out: $stdout, rename_to: nil)
+    raise Failure, "the action is release, submit, prepare, listing, version-listing, screenshots or withdraw" unless %w[release submit prepare listing version-listing screenshots withdraw].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
     raise Failure, "the confirmation doesn't match the version: nothing was done" unless confirm.to_s == version.to_s
@@ -91,6 +94,7 @@ module AscRelease
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
     return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
+    return withdraw(api, app_id, platform, version, rename_to, versions.first, wait, out) if action == "withdraw"
     return screenshots(api, put, wait, platform, version, shots, versions.first, out) if action == "screenshots"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out, version_only: true) if action == "version-listing"
@@ -285,7 +289,7 @@ module AscRelease
     raise Failure, "#{problems.join("; ")}: nothing was written" unless problems.empty?
     raise Failure, "no #{label} in App Store Connect: nothing was written" unless existing
     state = existing.dig("attributes", "appStoreState").to_s
-    raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was written" unless SUBMITTABLE.include?(state)
+    raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was written" unless SUBMITTABLE.include?(state)
     vid = existing["id"]
     infos = api.("get", "/v1/apps/#{app_id}/appInfos", "the app info")[1]["data"] || []
     info_state = ->(i) { i.dig("attributes", "state") || i.dig("attributes", "appStoreState") }
@@ -487,13 +491,50 @@ module AscRelease
   end
 
   # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
+  # Takes a version out of App Review so a newer build goes in its place (App Store Connect keeps one open version per
+  # platform), as removing it from review and renaming it does in the console. It stops before any write unless the version
+  # is WAITING_FOR_REVIEW, the one submission waiting for review holds it alone, and `rename_to` is a later version that
+  # doesn't exist yet. Then it cancels that submission, reads the version back until it's DEVELOPER_REJECTED, renames it,
+  # and reads the name back. The build, What's New and the rest stay for `prepare`. The cancel can't be undone: the version
+  # goes to the back of App Review's queue when it's submitted again.
+  def withdraw(api, app_id, platform, version, rename_to, existing, wait, out)
+    label = "#{PLATFORMS[platform]} #{version}"
+    raise Failure, "withdraw needs the version it becomes, like 1.3.4: nothing was withdrawn" unless rename_to.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
+    raise Failure, "#{rename_to} doesn't come after #{version}: nothing was withdrawn" unless Gem::Version.new(rename_to) > Gem::Version.new(version)
+    v = existing or raise Failure, "no #{label} in App Store Connect: nothing was withdrawn"
+    state = v.dig("attributes", "appStoreState").to_s
+    raise Failure, "#{label} is #{state}, not WAITING_FOR_REVIEW: nothing was withdrawn" unless state == "WAITING_FOR_REVIEW"
+    taken = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{rename_to}", "the new version")[1]["data"] || []
+    raise Failure, "#{PLATFORMS[platform]} #{rename_to} already exists: nothing was withdrawn" unless taken.empty?
+    open = api.("get", "/v1/reviewSubmissions?filter[app]=#{app_id}&filter[platform]=#{platform}&filter[state]=WAITING_FOR_REVIEW", "the submission in review")[1]["data"] || []
+    raise Failure, "#{open.size} #{PLATFORMS[platform]} submissions wait for review, not one: nothing was withdrawn" unless open.size == 1
+    sub = open.first
+    items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items?include=#{ITEM_TARGETS.join(",")}", "its items")[1]["data"] || []
+    raise Failure, "the submission in review holds #{items.size} item(s), not #{label} alone: nothing was withdrawn" unless items.map { |i| item_target(i) } == [v["id"]]
+    api.("patch", "/v1/reviewSubmissions/#{sub["id"]}", "withdrawing",
+         { data: { type: "reviewSubmissions", id: sub["id"], attributes: { canceled: true } } })
+    out.puts "#{label}: withdrawn from review"
+    now = nil
+    1.upto(WITHDRAW_READS) do |n|
+      now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")
+      break if now == "DEVELOPER_REJECTED"
+      wait.(n) if n < WITHDRAW_READS
+    end
+    raise Failure, "#{label} reads #{now || "unknown"}, not DEVELOPER_REJECTED: not renamed (look at it in App Store Connect)" unless now == "DEVELOPER_REJECTED"
+    api.("patch", "/v1/appStoreVersions/#{v["id"]}", "renaming",
+         { data: { type: "appStoreVersions", id: v["id"], attributes: { versionString: rename_to } } })
+    back = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the name after")[1].dig("data", "attributes", "versionString")
+    raise Failure, "#{label} reads #{back.inspect} after the rename, not #{rename_to}" unless back == rename_to
+    out.puts "#{label}: now #{PLATFORMS[platform]} #{rename_to}, DEVELOPER_REJECTED, ready for prepare"
+  end
+
   def prepare(api, app_id, platform, version, build, whats_new, existing, out)
     label = "#{PLATFORMS[platform]} #{version}"
     raise Failure, "the build is its number, like 4792" unless build.to_s.match?(/\A\d{1,9}\z/)
     raise Failure, "no What's New for #{version}: nothing was prepared" if whats_new.empty?
     if existing
       state = existing.dig("attributes", "appStoreState").to_s
-      raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was changed" unless SUBMITTABLE.include?(state)
+      raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was changed" unless SUBMITTABLE.include?(state)
       vid = existing["id"]
       api.("patch", "/v1/appStoreVersions/#{vid}", "setting manual release",
            { data: { type: "appStoreVersions", id: vid, attributes: { releaseType: "MANUAL" } } })
@@ -571,7 +612,7 @@ module AscRelease
     raise Failure, "no locale named: nothing was uploaded" if shots.empty?
     v = existing or raise Failure, "no #{label} in App Store Connect: nothing was uploaded"
     state = v.dig("attributes", "appStoreState").to_s
-    raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was uploaded" unless SUBMITTABLE.include?(state)
+    raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was uploaded" unless SUBMITTABLE.include?(state)
     shots.each do |locale, devices|
       raise Failure, "#{locale} has no screenshots for #{label}: nothing was uploaded" if devices.empty?
       devices.each do |device, files|
@@ -715,7 +756,7 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list, device_list = ARGV
+    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list, device_list, rename_to = ARGV
     products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
     raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
@@ -748,7 +789,7 @@ if $PROGRAM_NAME == __FILE__
     end
     shots = action == "screenshots" ? AscRelease.load_shots(folder, platform, locale_list, device_list) : {}
     AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing,
-                   shots: shots, put: put, wait: ->(n) { sleep(n == 1 ? 5 : 10) })
+                   shots: shots, put: put, wait: ->(n) { sleep(n == 1 ? 5 : 10) }, rename_to: rename_to)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e

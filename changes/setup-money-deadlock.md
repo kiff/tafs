@@ -1,0 +1,1 @@
+- **tafs cloud:** a money taf's setup no longer loops on its charge lookup. A lookup's Card is checked only against its own shape (each lookup asks first), and the rules notice writes it the same way. A refused draft now names every money and rules fix at once.

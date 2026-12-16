@@ -112,7 +112,7 @@
     "other": "Imala je {count} privitaka, nisu otvoreni."
   },
   "door.knock.by": "● KUCANJE · PUTEM: {app}",
-  "door.knock.didnt_check_out": "NIJE PROŠLO Proveru",
+  "door.knock.didnt_check_out": "NIJE PROŠLO PROVERU",
   "door.knock.not_sent": "Ništa nije poslato. {why}",
   "door.knock.pair": "Uparite: {name}",
   "door.knock.pair_them": "Uparite ih",
