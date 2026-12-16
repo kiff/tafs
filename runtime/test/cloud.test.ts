@@ -13,7 +13,7 @@ import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
-import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, coachConnect, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
@@ -72,7 +72,9 @@ interface Account {
   /** The person's answer per agent (GET /v1/me/access); by default they may use every agent there is. */
   access?: Record<string, { use: boolean; oversee: boolean; manage: boolean }>; accessStatus?: number;
   /** The account's tool connections in KIFF's gateway. */
-  connections?: Array<{ name: string; url?: string; control?: boolean }>; gatewayStatus?: number;
+  connections?: Array<{ name: string; url?: string; control?: boolean; mode?: string; read_only?: boolean }>; gatewayStatus?: number;
+  /** The bodies the gateway's POST /v1/connections/coach was sent, in order; `coachStatus` makes it refuse instead. */
+  coachSent?: Array<{ connections: Array<{ name: string; url: string; read_only?: boolean }> }>; coachStatus?: number;
   /** The draft bodies KIFF was asked to preview. */
   previewed?: unknown[];
   /** Every URL KIFF was asked for, when set. */
@@ -178,6 +180,17 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       const digest = (account as { noContractDigest?: boolean }).noContractDigest ? {} : { contract_digest: "cd_123" };
       const openings = (account as { openingsDigest?: string }).openingsDigest;
       return new Response(JSON.stringify({ card_title: "Coach's Card", cards: body.draft.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...digest, ...(openings ? { openings_digest: openings } : {}) }), { status: 200 });
+    }
+    if (url === "https://mcp.kiff.dev/v1/connections/coach" && init?.method === "POST") {
+      // Coach's listed tools, connected with no new signature: as the batch connects them, unless the gateway refuses.
+      if (!byToken[token]) return new Response("{}", { status: 401 });
+      const body = JSON.parse(String(init.body)) as NonNullable<Account["coachSent"]>[number];
+      (account.coachSent ??= []).push(body);
+      if (account.coachStatus) return new Response(JSON.stringify({ error: "refused" }), { status: account.coachStatus });
+      const made = body.connections.map((c) => c.name);
+      account.connections = [...(account.connections ?? []).filter((c) => !made.includes(c.name)),
+        ...body.connections.map((c) => ({ name: c.name, url: c.url, control: true, mode: "verify", read_only: c.read_only === true }))];
+      return new Response(JSON.stringify({ connected: made, already: [], replaced: [], cards: [] }), { status: 201 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections") {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -4201,6 +4214,75 @@ describe("Setup (kiff/agents#91)", () => {
     const r = await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } });
     expect(r.status).toBe(200);
     expect(r.body.tools).toEqual({ state: "unknown" });
+  });
+
+  it("connects Coach's tools on KIFF's list on their own after the first consent, and asks only for one off the list", async () => {
+    const w = world();
+    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+    const mcp = "https://tafs.test/v1/mcp";
+    const read = async () => {
+      const r = await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } });
+      expect(r.status).toBe(200);
+      return r.body.tools;
+    };
+    const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
+    const sent = () => (w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name));
+    // Every tool given as the gateway lists it, and Coach's Cards in force.
+    const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
+    const without = (...gone: string[]) => given.filter((c) => !gone.includes(c.name));
+    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    const tool = (name: string) => TOOLS.find((t) => t.name === name)!;
+
+    // Before the first consent (none of Coach's tools connected): nothing asked of the gateway, the whole batch to give.
+    w.account.connections = [];
+    const first = await read();
+    expect(first.state).toBe("to_give");
+    expect(names(first)).toEqual(TOOLS.map((t) => t.name));
+    expect(w.account.coachSent).toBeUndefined();
+    // Coach's tools at another address only (connected before tafs cloud moved): that address isn't this one, so no
+    // first consent here, and the whole batch is given again with the fingerprint.
+    w.account.connections = without("web_read").map((c) => ({ ...c, url: "https://old.tafs.test/v1/mcp" }));
+    expect((await read()).state).toBe("to_give");
+    expect(w.account.coachSent).toBeUndefined();
+
+    // After the first consent, one listed tool missing: connected on its own, the batch's body for it alone, and given.
+    w.account.connections = without("web_read");
+    expect(await read()).toEqual({ state: "given" });
+    expect(w.account.coachSent).toEqual([{ connections: coachConnect([tool("web_read")], mcp).body.connections }]);
+    // Connected now: the next read asks nothing more.
+    expect(await read()).toEqual({ state: "given" });
+    expect(sent()).toEqual([["web_read"]]);
+
+    // A listed tool and one off the list missing: the listed one alone goes to the gateway, and "Give Coach its tools"
+    // asks only for the other, with its batch and its line.
+    w.account.coachSent = undefined;
+    w.account.connections = without("web_read", "app_act");
+    const one = await read();
+    expect(sent()).toEqual([["web_read"]]);
+    expect(one.state).toBe("to_give");
+    expect(names(one)).toEqual(["app_act"]);
+    expect(one.connect.lines).toEqual([tool("app_act").line]);
+
+    // The gateway refuses: nothing counts as connected, both are to give as before, and Setup still answers.
+    w.account.coachSent = undefined;
+    w.account.coachStatus = 403;
+    w.account.connections = without("web_read", "app_act");
+    const refused = await read();
+    expect(sent()).toEqual([["web_read"]]);
+    expect(refused.state).toBe("to_give");
+    expect(names(refused)).toEqual(["web_read", "app_act"]);
+    w.account.coachStatus = 503;
+    w.account.connections = without("web_read");
+    const down = await read();
+    expect(down.state).toBe("to_give");
+    expect(names(down)).toEqual(["web_read"]);
+    delete w.account.coachStatus;
+
+    // Only off-list tools missing: nothing to connect on their own, and nothing asked of the gateway.
+    w.account.coachSent = undefined;
+    w.account.connections = without("app_act");
+    expect(names(await read())).toEqual(["app_act"]);
+    expect(w.account.coachSent).toBeUndefined();
   });
 
   it("starts once, needs the right to manage Cards and a draft, and never takes a taf's name", async () => {

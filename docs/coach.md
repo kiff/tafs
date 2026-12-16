@@ -102,6 +102,11 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    are its `lines` and KIFF's own preview of the Cards. `given` sends nothing; `taken`
    names the vendor's tool that holds one of Coach's names, and `unknown` asks to try
    again, both sending nothing. A replaced connection's line says what it replaces.
+   **After the account's first consent** (Coach's tools on KIFF's list, `runtime/src/cloud/coach-listed.json`, a copy of
+   kiff/cloud's `contract/coach.json`, already connected here as the control server in verify mode), a missing tool on
+   that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
+   the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
+   every missing tool is to give, as before.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was

@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -12,6 +13,41 @@ import { memorySlots } from "./fakes.js";
 import { HOST, ISSUER, ME, RAE, SETUP, T, world } from "./coach-world.js";
 
 const CONTRACTS = new URL("../../contracts/", import.meta.url);
+
+describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", () => {
+  it("is KIFF's file byte for byte: a change to the list comes from KIFF's file, never from tafs cloud", () => {
+    // The sha-256 of kiff/cloud's contract/coach.json. When KIFF's file changes, this copy and this hash change with it.
+    const bytes = readFileSync(new URL("../src/cloud/coach-listed.json", import.meta.url));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("ab269587478955692758879b1cd13aa192de5b68b90bfa3caf4fa724217d5db2");
+    expect([...COACH_LISTED]).toEqual([
+      ["tafs_state", "read"], ["taf_run", "read"], ["taf_check", "read"], ["taf_estimate", "read"], ["taf_offering", "read"],
+      ["web_read", "read"], ["app_look", "read"], ["taf_dial", "draft"], ["taf_door_api", "draft"], ["taf_labels", "draft"],
+      ["mission_create", "draft"], ["mission", "draft"], ["business_context", "draft"], ["version_try", "trial"],
+      ["run_stop", "reduce"], ["taf_pause", "reduce"]]);
+    // Never on it: what sends outside, makes a version live or acts in an app stays a person's yes.
+    for (const n of ["version_install", "taf_task", "taf_results", "app_act"]) expect(COACH_LISTED.has(n)).toBe(false);
+    // Each listed name is one of Coach's tools here, with the list's read mark: else the gateway refuses the whole request.
+    for (const [name, kind] of COACH_LISTED) expect(TOOLS.find((t) => t.name === name)?.read === true, name).toBe(kind === "read");
+  });
+
+  it("splits the missing tools into the listed and the rest, and finds the first consent where the gateway does", () => {
+    const by = (...names: string[]) => names.map((n) => TOOLS.find((t) => t.name === n)!);
+    expect(coachListed(by("web_read", "app_act", "taf_dial", "version_install"))).toEqual({ listed: by("web_read", "taf_dial"), unlisted: by("app_act", "version_install") });
+    const mcp = "https://tafs.test/v1/mcp";
+    const at = (name: string, url = mcp, more: Record<string, unknown> = {}) => ({ name, url, control: true, mode: "verify", ...more });
+    expect(coachFirstConsent([], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state")], mcp)).toBe(true);
+    // Only a listed tool counts: Coach's tools off the list (taf_task) gave nothing the list connects with.
+    expect(coachFirstConsent([at("taf_task")], mcp)).toBe(false);
+    // As the control server, in verify mode, at this address, and the listed ones all at one address.
+    expect(coachFirstConsent([at("tafs_state", mcp, { control: false })], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state", mcp, { mode: undefined })], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
+    expect(coachFirstConsent([at("tafs_state"), at("taf_run", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
+    // A vendor's tool at another address, off the control server, isn't one of Coach's: it changes nothing.
+    expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
+  });
+});
 
 describe("Coach's tools are reached only through KIFF's gateway (its control transport)", () => {
   const TRANSPORT = "control-transport-0123456789";

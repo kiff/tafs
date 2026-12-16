@@ -4,6 +4,7 @@ import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from
 import { LABEL_COLORS } from "./labels.js";
 import type { CardInForce } from "./kiff.js";
 import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
+import listedFile from "./coach-listed.json" with { type: "json" };
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -434,7 +435,38 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
 }
 
 /** A connection in KIFF's gateway, as tafs cloud reads it: `input_schema` is the tool's schema as KIFF kept it when connected. */
-export interface GatewayConnection { name: string; url?: string; control?: boolean; read_only?: unknown; input_schema?: unknown }
+export interface GatewayConnection { name: string; url?: string; control?: boolean; mode?: unknown; read_only?: unknown; input_schema?: unknown }
+
+/**
+ * KIFF's list of Coach's own tools, by name, with each one's kind: coach-listed.json is kiff/cloud's contract/coach.json
+ * byte for byte (its hash pinned in coach.test.ts). After the account's first consent KIFF connects a tool on it with no new
+ * signature (`POST /v1/connections/coach`); any other stays the person's yes. Only KIFF's file changes it.
+ */
+export const COACH_LISTED: ReadonlyMap<string, string> = new Map(listedFile.tools.map((t) => [t.name, t.kind]));
+
+/**
+ * The missing tools KIFF connects on its own (on its list, with the list's read mark: else the gateway refuses the whole
+ * request) and the rest, each in its order.
+ */
+export function coachListed(missing: ToolDef[]): { listed: ToolDef[]; unlisted: ToolDef[] } {
+  const on = (t: ToolDef) => COACH_LISTED.has(t.name) && (COACH_LISTED.get(t.name) === "read") === (t.read === true);
+  return { listed: missing.filter(on), unlisted: missing.filter((t) => !on(t)) };
+}
+
+/**
+ * Whether the account's first consent gave Coach its tools here, as KIFF's gateway decides it (its `coachHome`): the
+ * listed tools it has as the control server in verify mode are all at one address, and that's this server (`mcp`). None
+ * there, or two addresses, is no first consent. The gateway also checks the address is a platform control host.
+ */
+export function coachFirstConsent(there: GatewayConnection[], mcp: string): boolean {
+  let home = "";
+  for (const c of there) {
+    if (!COACH_LISTED.has(c.name) || c.control !== true || c.mode !== "verify" || !c.url) continue;
+    if (home && home !== c.url) return false;
+    home = c.url;
+  }
+  return home === mcp;
+}
 
 /**
  * Whether KIFF kept a tool's schema from before it asked for its chat (SESSION_ARG): kiff/agents then never says the chat,

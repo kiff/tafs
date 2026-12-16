@@ -417,6 +417,15 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
 }
 
 /**
+ * Coach's own tools on KIFF's list, connected by KIFF's gateway with no new signature once the account's first consent gave
+ * Coach its tools (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
+ * nothing was connected.
+ */
+export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
+  await ask<unknown>(token, "POST", "/v1/connections/coach", body, doFetch, base);
+}
+
+/**
  * KIFF's words for a draft's Cards over tools a batch is about to connect: the gateway checks each connection as
  * the batch would (its probe included), stores nothing, and has KIFF word the draft against the account's tools
  * plus these ones. A connection the batch would refuse is refused here, in the batch's words.
