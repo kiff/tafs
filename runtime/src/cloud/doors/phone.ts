@@ -226,6 +226,22 @@ async function claim(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string
   if ((await cfg.doors.get(doorKeys.route(route))) !== undefined) return refused("that number is a door already");
   // One phone door a taf: a second claim would leave the first number claimed with no door to release it by.
   if ((await doorsOf(cfg.doors, p.tenant, taf)).some((d) => d.kind === "phone")) return refused("this taf has a phone door: release it first");
+  // One claim under way a taf, written before Connect is called, so two claims at once never both reach it. It goes when
+  // this claim ends, done or refused; past its time, a crashed claim's key no longer holds the taf.
+  const claiming = claimingKey(p.tenant, taf);
+  if (!(await cfg.doors.create(claiming, { op: p.op }, new Date(cfg.now().getTime() + OP_KEPT_MS)))) {
+    return refused("this taf is already claiming a number: wait for that claim's answer");
+  }
+  try {
+    return await claimOnce(cfg, p, taf, number, route, refused);
+  } finally {
+    await cfg.doors.remove(claiming).catch((e) => cfg.log?.("phone claim key not removed", e));
+  }
+}
+
+const claimingKey = (tenant: string, taf: string) => `${tenant}#phone#claiming#${taf}`;
+
+async function claimOnce(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string, route: string, refused: (why: string) => Answer): Promise<Answer> {
   let lineID: string;
   try {
     lineID = await cfg.lines.claim(number, p.op);
@@ -240,7 +256,12 @@ async function claim(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string
     if (!(await cfg.doors.create(doorKeys.route(route), { tenant: p.tenant, taf, door: "phone" }))) throw new Error("route taken");
     routed = true;
     const door: Door = { id: "phone", kind: "phone", app: "phone", open: true, address: number, route, keys: [], created: cfg.now().toISOString(), lineID };
-    await changeDoors(cfg.doors, p.tenant, taf, (doors) => [...doors.filter((d) => d.id !== "phone"), door]);
+    // Filed only where the taf has no phone door, read in the same conditional write: a claim that got past the claim key
+    // never replaces another number's door, and goes through the undo below instead.
+    await changeDoors(cfg.doors, p.tenant, taf, (doors) => {
+      if (doors.some((d) => d.kind === "phone")) throw new Error("the taf has a phone door");
+      return [...doors, door];
+    });
   } catch (err) {
     cfg.log?.("phone line not filed", err);
     // The route this claim wrote goes with it, so the number can be claimed again.
