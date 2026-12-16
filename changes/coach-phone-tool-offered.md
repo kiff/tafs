@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach's phone-line tool and its Card are among the tools Coach is given only on an account phone lines are offered to, so no other account is asked to "Give Coach its tools" again for it. See [docs/doors.md](docs/doors.md).
