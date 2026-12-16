@@ -333,6 +333,8 @@ enum KIFFMapping {
         call.proposalID = e.proposalID
         // A held mail send KIFF named whole: drawn as it will leave, in place of the reason's lines.
         call.mail = e.mail
+        // A money call's amount, as KIFF read it: its words, never a figure worked out here (cloud#736).
+        call.moves = e.movesField?.value
         // KIFF's ask can run to several lines (a send's recipients, subject and message): the card alone keeps them.
         let lines = visibleLines(reason)
         call.reasonLines = lines.contains("\n") ? lines : nil

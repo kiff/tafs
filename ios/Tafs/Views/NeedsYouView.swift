@@ -336,7 +336,16 @@ struct HeldCallCard: View {
                 // A purchase this app can't read: its name only, and nothing approved here.
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
             } else {
-                if let amount = call.proposed.amount {
+                // A money call's amount is KIFF's own (`moves`): its words when KIFF read it in a currency; when KIFF couldn't,
+                // that's said in its place, never a figure worked out here. With no `moves`, as before (as Android's).
+                if let moves = call.moves, moves.read, let text = moves.text {
+                    Text(Words.shown(text, direction)).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                        .accessibilityIdentifier("held.amount")
+                } else if call.moves?.read == false {
+                    Text(Words.NeedsYou.movesUnread).scaledFont(16, weight: .semibold).foregroundColor(Theme.amberText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("held.amount-unread")
+                } else if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
                 Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)

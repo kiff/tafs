@@ -1,0 +1,59 @@
+import XCTest
+@testable import Tafs
+
+/// A held money call's amount is KIFF's own (`moves`, cloud#736), as Android's HeldMovesTest: drawn in KIFF's words when KIFF
+/// read it in a currency, "couldn't read" when it couldn't, and as before when there's no `moves` or it doesn't read.
+@MainActor
+final class HeldMovesTests: XCTestCase {
+    private func held(moves: String?, parameters: String = #"{"amount":999900}"#) throws -> KIFFClient.CardException {
+        let movesKey = moves.map { #","moves":\#($0)"# } ?? ""
+        let json = """
+        {"id":"ce_7","proposal_id":"p7","subject":"refunds","action":"stripe.refund","entity_id":"call_7","title":"Refund a payment",
+          "status":"held","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"amount","limit":4000}],
+          "parameters":\(parameters),"parameter_units":{"amount":{"unit":"EUR","scale":2}},
+          "created_at":"2026-12-16T18:00:00Z","expires_at":"2099-12-16T18:10:00Z","accounting_version":1\(movesKey)}
+        """
+        return try KIFFClient.decoder.decode(KIFFClient.CardException.self, from: Data(json.utf8))
+    }
+
+    func testAMoneyCallKIFFReadCarriesKIFFsOwnTextAndNeverOneWorkedOutHere() throws {
+        let e = try held(moves: #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#)
+        XCTAssertEqual(e.movesField?.value, HeldMoves(read: true, text: "€20.00"))
+        let call = KIFFMapping.held(e, tafID: UUID())
+        XCTAssertEqual(call.moves?.text, "€20.00", "KIFF's text, not the €9,999.00 in its parameters")
+        XCTAssertEqual(Words.NeedsYou.moves(amount: "€20.00"), "Amount: €20.00")
+    }
+
+    func testAMoneyCallKIFFCouldntReadSaysSoAndShowsNoFigure() throws {
+        let call = KIFFMapping.held(try held(moves: #"{"read":false}"#), tafID: UUID())
+        XCTAssertEqual(call.moves, HeldMoves(read: false, text: nil))
+        XCTAssertEqual(Words.NeedsYou.movesUnread, "KIFF couldn't read the amount.")
+    }
+
+    func testMovesOfAnotherShapeIsNoneAndTheHoldStillReads() throws {
+        for bad in [#""€20""#, #"{"read":"true","minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}"#,
+                    #"{"read":true,"minor":2000,"currency":"eur","scale":2,"text":"€20.00"}"#,
+                    #"{"read":true,"minor":-5,"currency":"EUR","scale":2,"text":"€20.00"}"#,
+                    #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"  "}"#,
+                    #"{"read":true,"minor":2000,"currency":"EUR","text":"€20.00"}"#] {
+            let e = try held(moves: bad)
+            XCTAssertNil(e.movesField?.value, bad)
+            XCTAssertNil(KIFFMapping.held(e, tafID: UUID()).moves, bad)
+        }
+        XCTAssertNil(KIFFMapping.held(try held(moves: nil), tafID: UUID()).moves, "an older KIFF: as before")
+    }
+
+    func testKIFFsTextLosesDirectionCharactersBeforeItsDrawn() throws {
+        let e = try held(moves: #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"‮€20.00"}"#)
+        XCTAssertEqual(e.movesField?.value?.text, "€20.00")
+    }
+
+    func testTheCardDrawsKIFFsAmountFirstThenCouldntReadThenTheOldFigure() throws {
+        let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
+        let kiff = try XCTUnwrap(src.range(of: "if let moves = call.moves, moves.read, let text = moves.text {"))
+        let unread = try XCTUnwrap(src.range(of: "} else if call.moves?.read == false {"))
+        let old = try XCTUnwrap(src.range(of: "} else if let amount = call.proposed.amount {"))
+        XCTAssertTrue(kiff.lowerBound < unread.lowerBound && unread.lowerBound < old.lowerBound)
+    }
+}
