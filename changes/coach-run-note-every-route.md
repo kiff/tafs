@@ -1,0 +1,1 @@
+- **A Coach result is made with no app open** (tafs cloud): a message sent to Coach without the stream now starts a run that says when it pauses, as a streamed one does, so a new taf or a new version is handed over at once, not when an app next opens the chat ([coach.md](docs/coach.md)).

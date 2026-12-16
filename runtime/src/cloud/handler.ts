@@ -7672,7 +7672,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const said = taf.job === SETUP_JOB ? coached : withOwnCredits(withPersonTime(coached, personZone(event, me), deps.now?.() ?? new Date()), await own);
   // The page's host goes in the message kiff/agents keeps, so a later turn knows this one read it (withPageRead).
   const input = page ? withPageRead(said, page.host) : said;
-  const told = notify ?? await tafChatNotify(event, me, taf, deps);
+  const told = notify ?? await runNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
   await markTyped(me, taf, run, at.said, deps);
@@ -11120,7 +11120,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         // Coach's runs are announced when they pause, so a result it shows is
         // handed over by tafs cloud with no phone needed (handOver).
         // Any other taf's chat run says when it answers, so the person's phones tell their watch (tafChatNotify).
-        const notify = taf.job === SETUP_JOB && deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : await tafChatNotify(event, me, taf, deps);
+        const notify = await runNotify(event, me, taf, deps);
         const own = ownCredits(event, me, taf, deps);
         const coached = await withCoachSkills(me, taf, at, text, event, deps);
         // A taf's message says the person's own date and time, as startMessage's does (Coach's says the account's zone),
@@ -17977,6 +17977,17 @@ interface TafChatRef { person: string; taf: string }
 const tafChatRef = (tenant: string, ref: string) => `${tenant}#taf-chat-ref#${ref}`;
 /** How long a chat run's ref is kept: past any run's end, so a late note still finds it. */
 const TAF_CHAT_REF_MS = 2 * 24 * 3600_000;
+
+/**
+ * The note a person's chat run starts with, whichever route its message came by (the stream, or a plain send from an app
+ * that doesn't stream). Coach's runs are announced when they pause, so a result it shows is handed over by tafs cloud
+ * with no app open (handOver): a send without it waited until an app next read the chat (a new version made eleven
+ * minutes late, 16 Dec). Any other taf's chat run says when it answers, for the person's watch (tafChatNotify).
+ */
+async function runNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Notify | undefined> {
+  if (taf.job === SETUP_JOB) return deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : undefined;
+  return tafChatNotify(event, me, taf, deps);
+}
 
 /**
  * Where a person's chat run with a taf (never Coach's: its runs have their own notes) says it answered, paused or ended,

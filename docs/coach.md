@@ -1048,7 +1048,9 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   they're given, never signed with it (iPhone and iPad: `AppModel.toolsBodies`; Windows: tafs-windows#163).
 
 When a run Coach handed a taf pauses or ends, kiff/agents tells tafs cloud
-(`POST /v1/runs/ended`). tafs cloud reads the run back from kiff/agents rather than
+(`POST /v1/runs/ended`). Every Coach run started from a person's message carries that note, whichever route the message
+came by (the stream, or a plain send from an app that doesn't stream: `runNotify`), so a result Coach shows, a new taf
+or a new version, is handed over with no app open, never when an app next reads the chat. tafs cloud reads the run back from kiff/agents rather than
 trust the note, and Coach hears it in its run at work, or at its next turn. kiff/agents
 sends a note at least once, so tafs cloud acts on each at most once: before it tells Coach, keeps
 the chat's line or notifies the phones, it claims the run's state as read back (an ended run by its
