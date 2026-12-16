@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">ہاں، دکھ رہا ہے</string>
     <string name="chrome_pair_no_code_read">کیمرے نے کوئی کوڈ نہیں پڑھا۔ دوبارہ اسکین کریں، یا اس کے بجائے کوڈ ٹائپ کریں۔</string>
     <string name="chrome_pair_not_started">جوڑنا شروع نہیں ہو سکا: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome فون سے جوڑا جاتا ہے۔ اپنے فون پر tafs کھولیں، پھر اکاؤنٹ › Chrome › Chrome جوڑیں، اور وہاں دیے گئے مراحل پر عمل کریں۔</string>
     <string name="chrome_pair_prompt">%1$s کو اپنے tafs سے جوڑیں</string>
     <string name="chrome_pair_proof_failed">یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔</string>
     <string name="chrome_pair_scan_body">اپنے Chrome میں tafs کا سائیڈ پینل کھولیں، پھر کیمرا اس کے کوڈ کی طرف کریں۔</string>

@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Có, đúng vậy",
   "chrome.pair_no_code_read": "Máy ảnh không đọc được mã nào. Hãy quét lại, hoặc nhập mã thay thế.",
   "chrome.pair_not_started": "Không thể bắt đầu ghép đôi: {why}",
+  "chrome.pair_on_phone": "Chrome được ghép đôi từ điện thoại. Hãy mở tafs trên điện thoại, rồi vào Tài khoản › Chrome › Ghép đôi một Chrome, và làm theo các bước ở đó.",
   "chrome.pair_prompt": "Ghép đôi {name} với tafs của bạn",
   "chrome.pair_proof_failed": "Mã này không phải do một Chrome bạn có thể ghép đôi tạo ra. Không có gì được ghép đôi.",
   "chrome.pair_scan_body": "Mở bảng bên tafs trong Chrome của bạn, rồi hướng camera vào mã của nó.",
