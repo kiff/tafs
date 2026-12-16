@@ -1041,3 +1041,114 @@ class AscScreenshotsTest < Minitest::Test
     assert_match(/a screenshot reads FAILED/, err.message)
   end
 end
+
+class AscWithdrawTest < Minitest::Test
+  APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
+  OLD = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.3.3"
+  NEW = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.3.4"
+  OPEN = "/v1/reviewSubmissions?filter[app]=SECRET-APP&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW"
+  ITEMS = "/v1/reviewSubmissions/SECRET-S/items?include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion"
+
+  # A fake App Store Connect for withdraw: the version reads WAITING_FOR_REVIEW until its submission is cancelled, then
+  # DEVELOPER_REJECTED after `settles` reads; a rename sticks unless `keeps_name`.
+  def fake(state: "WAITING_FOR_REVIEW", subs: 1, items: ["SECRET-V"], new_exists: false, settles: 1, keeps_name: false)
+    calls = []
+    v = { "state" => state, "name" => "1.3.3", "cancelled" => false, "reads" => 0 }
+    api = lambda do |method, path, _label = nil, body = nil, _ok = []|
+      calls << [method, path, body]
+      case "#{method} #{path}"
+      when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
+      when "get #{OLD}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => v["state"] } }] }]
+      when "get #{NEW}" then [200, { "data" => new_exists ? [{ "id" => "SECRET-V2" }] : [] }]
+      when "get #{OPEN}" then [200, { "data" => Array.new(subs) { |i| { "id" => i.zero? ? "SECRET-S" : "SECRET-S#{i}" } } }]
+      when "get #{ITEMS}"
+        [200, { "data" => items.map { |id| { "relationships" => { "appStoreVersion" => { "data" => { "id" => id } } } } } }]
+      when "patch /v1/reviewSubmissions/SECRET-S" then v["cancelled"] = true; [200, { "data" => {} }]
+      when "get /v1/appStoreVersions/SECRET-V"
+        if v["cancelled"]
+          v["reads"] += 1
+          v["state"] = "DEVELOPER_REJECTED" if v["reads"] >= settles
+        end
+        [200, { "data" => { "attributes" => { "appStoreState" => v["state"], "versionString" => v["name"] } } }]
+      when "patch /v1/appStoreVersions/SECRET-V"
+        v["name"] = body.dig(:data, :attributes, :versionString) unless keeps_name
+        [200, { "data" => {} }]
+      else raise "unexpected #{method} #{path}"
+      end
+    end
+    [api, calls]
+  end
+
+  def withdraw(api, rename_to: "1.3.4", out: StringIO.new)
+    AscRelease.run(api, "withdraw", "IOS", "1.3.3", "1.3.3", rename_to: rename_to, out: out)
+  end
+
+  def writes(calls)
+    calls.reject { |m, _| m == "get" }
+  end
+
+  def test_withdraw_cancels_the_review_then_renames_the_version_and_reads_both_back
+    api, calls = fake(settles: 2)
+    out = StringIO.new
+    withdraw(api, out: out)
+    assert_equal [["patch", "/v1/reviewSubmissions/SECRET-S", { data: { type: "reviewSubmissions", id: "SECRET-S", attributes: { canceled: true } } }],
+                  ["patch", "/v1/appStoreVersions/SECRET-V", { data: { type: "appStoreVersions", id: "SECRET-V", attributes: { versionString: "1.3.4" } } }]],
+                 writes(calls)
+    assert_includes out.string, "iPhone and iPad 1.3.3: withdrawn from review"
+    assert_includes out.string, "now iPhone and iPad 1.3.4, DEVELOPER_REJECTED"
+    refute_match(/SECRET/, out.string)
+  end
+
+  def test_withdraw_writes_nothing_unless_the_version_waits_for_review_alone
+    [[{ state: "PREPARE_FOR_SUBMISSION" }, /not WAITING_FOR_REVIEW/],
+     [{ state: "IN_REVIEW" }, /not WAITING_FOR_REVIEW/],
+     [{ subs: 0 }, /0 iPhone and iPad submissions wait for review, not one/],
+     [{ subs: 2 }, /2 iPhone and iPad submissions/],
+     [{ items: ["SECRET-V", "SECRET-IAP"] }, /holds 2 item\(s\), not iPhone and iPad 1.3.3 alone/],
+     [{ items: ["SECRET-OTHER"] }, /holds 1 item\(s\)/],
+     [{ new_exists: true }, /1.3.4 already exists/]].each do |args, message|
+      api, calls = fake(**args)
+      e = assert_raises(AscRelease::Failure) { withdraw(api) }
+      assert_match message, e.message
+      assert_empty writes(calls), "#{args}: wrote before refusing"
+    end
+  end
+
+  def test_withdraw_needs_a_later_version_to_become
+    [nil, "", "1.3", "1.3.3", "1.2.9", "1.3.4 ", "v1.3.4"].each do |to|
+      api, calls = fake
+      assert_raises(AscRelease::Failure) { withdraw(api, rename_to: to) }
+      assert_empty writes(calls), "#{to.inspect}: wrote"
+    end
+  end
+
+  def test_a_version_that_never_reads_developer_rejected_isnt_renamed
+    api, calls = fake(settles: AscRelease::WITHDRAW_READS + 1)
+    e = assert_raises(AscRelease::Failure) { withdraw(api) }
+    assert_match(/reads WAITING_FOR_REVIEW, not DEVELOPER_REJECTED: not renamed/, e.message)
+    assert_equal ["/v1/reviewSubmissions/SECRET-S"], writes(calls).map { |_, p| p }
+  end
+
+  def test_a_rename_that_doesnt_read_back_stops_the_run
+    api, = fake(keeps_name: true)
+    e = assert_raises(AscRelease::Failure) { withdraw(api) }
+    assert_match(/reads "1.3.3" after the rename, not 1.3.4/, e.message)
+  end
+
+  def test_prepare_and_submit_take_a_version_its_developer_took_out_of_review
+    assert_includes AscRelease::SUBMITTABLE, "DEVELOPER_REJECTED"
+    assert_includes AscRelease::SUBMITTABLE, "PREPARE_FOR_SUBMISSION"
+    refute_includes AscRelease::SUBMITTABLE, "WAITING_FOR_REVIEW"
+  end
+
+  def test_the_workflow_offers_withdraw_and_checks_rename_to_before_the_key
+    flow = YAML.safe_load(File.read(File.expand_path("../../.github/workflows/store-release.yml", __dir__)), aliases: true)
+    on = flow["on"] || flow[true]
+    assert_includes on.dig("workflow_dispatch", "inputs", "mode", "options"), "withdraw"
+    steps = flow.dig("jobs", "release", "steps")
+    check = steps.index { |s| s["run"].to_s.include?("withdraw needs rename_to") }
+    key = steps.index { |s| s["name"] == "Write the App Store Connect key" }
+    assert check && key && check < key, "rename_to is checked before the key is written"
+    assert_includes steps.find { |s| s["name"] == "Release or submit" }["run"], %("$DEVICES" "$RENAME_TO")
+  end
+end

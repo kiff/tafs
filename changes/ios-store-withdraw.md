@@ -1,0 +1,1 @@
+- The App Store release workflow has a `withdraw` mode: it takes the version waiting for review out of review and renames it, so a newer build goes in its place without a web sign-in. `prepare` and `submit` take a version taken out of review by its developer.
