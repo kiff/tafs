@@ -1213,7 +1213,7 @@ export const zhHant: Words = {
   pl_claim_button: "取得此號碼",
   pl_open: "開啟電話步驟",
   pl_claimed: (taf: string, last4: string) => `${taf} 已有電話號碼，結尾為 ${last4}。`,
-  pl_lapsed: "這個號碼的提議已結束，沒有保留任何號碼。Coach 可以提議另一個號碼。",
+  pl_lapsed: "這個號碼的提議已結束，沒有取得任何號碼。Coach 可以提議另一個號碼。",
   pl_waiting: (last4: string) => `結尾為 ${last4} 的號碼正在等待核准。`,
   pl_claim: "取得：為此 taf 的電話門取得號碼，僅在您於其 Card 核准取得後進行。",
   pl_release: "釋出：歸還該號碼，僅在您核准後進行。無法復原。",

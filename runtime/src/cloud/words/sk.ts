@@ -1213,7 +1213,7 @@ export const sk: Words = {
   pl_claim_button: "Rezervovať toto číslo",
   pl_open: "Otvoriť krok s telefónom",
   pl_claimed: (taf: string, last4: string) => `${taf} má svoje telefónne číslo končiace na ${last4}.`,
-  pl_lapsed: "Ponuka tohto čísla skončila a nič nebolo zabrané. Coach môže navrhnúť iné.",
+  pl_lapsed: "Ponuka tohto čísla skončila a nič nebolo zarezervované. Coach môže navrhnúť iné.",
   pl_waiting: (last4: string) => `Číslo končiace na ${last4} čaká na schválenie.`,
   pl_claim: "Rezervovať: získa číslo pre telefónne dvere tohto tafu, až keď schválite rezerváciu na jeho Card.",
   pl_release: "Uvoľniť: vráti toto číslo, až keď to schválite. Nedá sa to vrátiť späť.",

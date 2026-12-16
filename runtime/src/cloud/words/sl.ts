@@ -1213,7 +1213,7 @@ export const sl: Words = {
   pl_claim_button: "Rezerviraj to številko",
   pl_open: "Odpri korak s telefonom",
   pl_claimed: (taf: string, last4: string) => `${taf} ima svojo telefonsko številko, ki se konča na ${last4}.`,
-  pl_lapsed: "Ponudba za to številko je potekla in nič ni bilo zasedeno. Coach lahko predlaga drugo.",
+  pl_lapsed: "Ponudba za to številko je potekla in nič ni bilo rezervirano. Coach lahko predlaga drugo.",
   pl_waiting: (last4: string) => `Številka, ki se konča na ${last4}, čaka na odobritev.`,
   pl_claim: "Rezerviraj: pridobi številko za telefonska vrata tega tafa, šele ko odobrite rezervacijo na njegovi Card.",
   pl_release: "Sprosti: vrne to številko, šele ko to odobrite. Tega ni mogoče razveljaviti.",

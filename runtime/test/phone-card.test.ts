@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phoneLineCardOf, phoneLineShown, phoneLinesWaiting, PHONE_LINE_ROUTE } from "../src/cloud/doors/phone-card.js";
+import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, PHONE_LINE_ROUTE } from "../src/cloud/doors/phone-card.js";
 
 /*
  * A proposed phone line as a card in Coach's chat and a line in Needs you (b-tc-coach-approvals): every approval a Coach
@@ -46,5 +46,16 @@ describe("a proposed phone line in Needs you", () => {
     ], NOW, "en");
     expect(waiting).toEqual([{ taf: { id: "taf-desk", name: "Desk" }, last4: "4821", expires: "2026-12-16T23:30:00.000Z", route: "taf/taf-desk/setup/starts-when",
       words: { title: "Give Desk a phone number", line: "A number ending in 4821 waits to be approved.", open: "Open the phone step" } }]);
+  });
+});
+
+describe("a phone line card that's claimed", () => {
+  it("is claimed only by a phone door whose own number ends in the card's digits", () => {
+    expect(phoneLineClaimed([{ kind: "phone", address: "+57 601 601 4821" }], "4821")).toBe(true);
+    // The case: 4821's offer lapsed, then 5678 was proposed and claimed. Card 4821 never reads as the taf's number.
+    expect(phoneLineClaimed([{ kind: "phone", address: "+5716015678" }], "4821")).toBe(false);
+    expect(phoneLineClaimed([{ kind: "email", address: "desk4821@tafs.example" }], "4821")).toBe(false);
+    expect(phoneLineClaimed([{ kind: "phone" }], "4821")).toBe(false);
+    expect(phoneLineClaimed([{ kind: "phone", address: "+5716014821" }], "")).toBe(false);
   });
 });

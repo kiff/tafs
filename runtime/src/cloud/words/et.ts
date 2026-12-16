@@ -1213,7 +1213,7 @@ export const et: Words = {
   pl_claim_button: "Broneeri see number",
   pl_open: "Ava telefoni samm",
   pl_claimed: (taf: string, last4: string) => `${taf} sai oma telefoninumbri, mis lõpeb numbritega ${last4}.`,
-  pl_lapsed: "Selle numbri pakkumine lõppes ja midagi ei võetud. Coach saab pakkuda teise.",
+  pl_lapsed: "Selle numbri pakkumine lõppes ja midagi ei broneeritud. Coach saab pakkuda teise.",
   pl_waiting: (last4: string) => `Number, mis lõpeb numbritega ${last4}, ootab kinnitamist.`,
   pl_claim: "Broneeri: võtab numbri selle tafi telefoniukse jaoks alles siis, kui kinnitad broneeringu tema Cardil.",
   pl_release: "Vabasta: annab selle numbri tagasi alles siis, kui sa selle kinnitad. Seda ei saa tagasi võtta.",

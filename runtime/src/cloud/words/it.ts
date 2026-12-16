@@ -1220,7 +1220,7 @@ export const it: Words = {
   pl_claim_button: "Prenota questo numero",
   pl_open: "Apri il passaggio del telefono",
   pl_claimed: (taf: string, last4: string) => `${taf} ha il suo numero di telefono, che termina con ${last4}.`,
-  pl_lapsed: "L'offerta per questo numero è scaduta e non è stato riservato nulla. Coach può proporne un altro.",
+  pl_lapsed: "L'offerta per questo numero è scaduta e non è stato prenotato nulla. Coach può proporne un altro.",
   pl_waiting: (last4: string) => `Un numero che termina con ${last4} è in attesa di approvazione.`,
   pl_claim: "Prenota: ottiene il numero per la porta telefonica di questo taf, solo quando approvi la prenotazione sulla sua Card.",
   pl_release: "Rilascia: restituisce quel numero, solo quando lo approvi. Non si può annullare.",

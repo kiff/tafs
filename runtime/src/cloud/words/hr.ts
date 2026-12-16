@@ -1213,7 +1213,7 @@ export const hr: Words = {
   pl_claim_button: "Rezerviraj ovaj broj",
   pl_open: "Otvori korak za telefon",
   pl_claimed: (taf: string, last4: string) => `${taf} ima svoj telefonski broj koji završava na ${last4}.`,
-  pl_lapsed: "Ponuda za ovaj broj je istekla i ništa nije zauzeto. Coach može predložiti drugi.",
+  pl_lapsed: "Ponuda za ovaj broj je istekla i ništa nije rezervirano. Coach može predložiti drugi.",
   pl_waiting: (last4: string) => `Broj koji završava na ${last4} čeka odobrenje.`,
   pl_claim: "Rezerviraj: dobiva broj za telefonska vrata ovog tafa, tek kad odobrite rezervaciju na njegovoj Card.",
   pl_release: "Otpusti: vraća taj broj, tek kad to odobrite. To se ne može poništiti.",

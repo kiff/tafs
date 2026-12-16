@@ -1213,7 +1213,7 @@ export const vi: Words = {
   pl_claim_button: "Đăng ký số này",
   pl_open: "Mở bước điện thoại",
   pl_claimed: (taf: string, last4: string) => `${taf} đã có số điện thoại, kết thúc bằng ${last4}.`,
-  pl_lapsed: "Đề nghị cho số này đã hết hạn và chưa giữ số nào. Coach có thể đề xuất số khác.",
+  pl_lapsed: "Đề nghị cho số này đã hết hạn và chưa đăng ký số nào. Coach có thể đề xuất số khác.",
   pl_waiting: (last4: string) => `Một số kết thúc bằng ${last4} đang chờ phê duyệt.`,
   pl_claim: "Đăng ký: lấy số cho cửa điện thoại của taf này, chỉ khi bạn phê duyệt việc đăng ký trên Card của nó.",
   pl_release: "Trả lại: trả lại số đó, chỉ khi bạn phê duyệt. Không thể hoàn tác.",

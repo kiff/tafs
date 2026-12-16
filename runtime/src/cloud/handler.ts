@@ -79,7 +79,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
-import { phoneLineCardOf, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
+import { phoneLineCardOf, phoneLineClaimed, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
 import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
@@ -4282,7 +4282,7 @@ export interface ThreadUsage {
 
 /**
  * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
- * taf's doors step; claimed (the taf has its phone door); or lapsed. A store that can't be read leaves the card waiting
+ * taf's doors step; claimed (the taf has a phone door with this card's own number); or lapsed. A store that can't be read leaves the card waiting
  * while its offer lasts, never claimed.
  */
 async function phoneLineCardsShown(components: ThreadComponent[], tenant: string, deps: Deps, lang: Lang): Promise<void> {
@@ -4291,7 +4291,7 @@ async function phoneLineCardsShown(components: ThreadComponent[], tenant: string
   const now = deps.now?.() ?? new Date();
   await Promise.all(cards.map(async (c) => {
     const card = c.component as PhoneLineCard;
-    const hasDoor = deps.doors ? (await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => [])).some((d) => d.kind === "phone") : false;
+    const hasDoor = deps.doors ? phoneLineClaimed(await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => []), card.last4) : false;
     const live = Date.parse(card.expires) > now.getTime() && (!deps.coach || (await phoneProposal(deps.coach, tenant, card.taf.id, now).catch(() => undefined)) !== undefined);
     const state = hasDoor ? "claimed" : live ? "waiting" : "lapsed";
     const { answer, ...shown } = phoneLineShown(card, state, lang);
@@ -12719,8 +12719,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
     const p = await phoneProposal(deps.coach!, me.tenantID, t.id, now).catch(() => undefined);
     if (!p) return undefined;
-    const claimed = (await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(() => [])).some((d) => d.kind === "phone");
-    return { taf: { id: t.id, name: t.name }, last4: p.number.slice(-4), until: p.until, claimed };
+    const last4 = p.number.replace(/\D/g, "").slice(-4);
+    const claimed = phoneLineClaimed(await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(() => []), last4);
+    return { taf: { id: t.id, name: t.name }, last4, until: p.until, claimed };
   })).then((all) => all.filter((x): x is NonNullable<typeof x> => x !== undefined)), now, langOf(event)) : [];
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the rest below. A knock

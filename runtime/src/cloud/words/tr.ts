@@ -1213,7 +1213,7 @@ export const tr: Words = {
   pl_claim_button: "Bu numarayı al",
   pl_open: "Telefon adımını aç",
   pl_claimed: (taf: string, last4: string) => `${taf} artık ${last4} ile biten telefon numarasına sahip.`,
-  pl_lapsed: "Bu numaranın teklifi sona erdi ve hiçbir şey ayrılmadı. Coach başka bir numara önerebilir.",
+  pl_lapsed: "Bu numaranın teklifi sona erdi ve hiçbir numara alınmadı. Coach başka bir numara önerebilir.",
   pl_waiting: (last4: string) => `${last4} ile biten bir numara onay bekliyor.`,
   pl_claim: "Al: numarayı bu taf'ın telefon kapısı için alır, ancak Card'ında alma işlemini onayladığınızda.",
   pl_release: "Bırak: o numarayı geri verir, ancak siz onayladığınızda. Geri alınamaz.",

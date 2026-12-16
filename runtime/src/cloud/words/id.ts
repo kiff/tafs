@@ -1213,7 +1213,7 @@ export const id: Words = {
   pl_claim_button: "Klaim nomor ini",
   pl_open: "Buka langkah telepon",
   pl_claimed: (taf: string, last4: string) => `${taf} sudah punya nomor teleponnya, yang berakhiran ${last4}.`,
-  pl_lapsed: "Penawaran nomor ini sudah berakhir, dan tidak ada yang diambil. Coach bisa mengusulkan nomor lain.",
+  pl_lapsed: "Penawaran nomor ini sudah berakhir, dan tidak ada yang diklaim. Coach bisa mengusulkan nomor lain.",
   pl_waiting: (last4: string) => `Nomor yang berakhiran ${last4} menunggu persetujuan.`,
   pl_claim: "Klaim: mengambil nomor untuk pintu telepon taf ini, hanya setelah Anda menyetujui klaim di Card-nya.",
   pl_release: "Lepaskan: mengembalikan nomor itu, hanya setelah Anda menyetujuinya. Tidak bisa dibatalkan.",

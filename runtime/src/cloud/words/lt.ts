@@ -1213,7 +1213,7 @@ export const lt: Words = {
   pl_claim_button: "Rezervuoti šį numerį",
   pl_open: "Atidaryti telefono žingsnį",
   pl_claimed: (taf: string, last4: string) => `${taf} turi savo telefono numerį, kuris baigiasi ${last4}.`,
-  pl_lapsed: "Šio numerio pasiūlymas baigėsi, ir niekas nebuvo užimta. Coach gali pasiūlyti kitą.",
+  pl_lapsed: "Šio numerio pasiūlymas baigėsi, ir niekas nebuvo rezervuota. Coach gali pasiūlyti kitą.",
   pl_waiting: (last4: string) => `Numeris, kuris baigiasi ${last4}, laukia patvirtinimo.`,
   pl_claim: "Rezervuoti: gauna numerį šio taf telefono durims, tik kai patvirtinate rezervaciją jo Card.",
   pl_release: "Atlaisvinti: grąžina šį numerį, tik kai tai patvirtinate. To negalima atšaukti.",

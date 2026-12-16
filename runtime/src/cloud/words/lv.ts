@@ -1213,7 +1213,7 @@ export const lv: Words = {
   pl_claim_button: "Rezervēt šo numuru",
   pl_open: "Atvērt tālruņa soli",
   pl_claimed: (taf: string, last4: string) => `${taf} ir savs tālruņa numurs, kas beidzas ar ${last4}.`,
-  pl_lapsed: "Šī numura piedāvājums ir beidzies, un nekas netika aizņemts. Coach var piedāvāt citu.",
+  pl_lapsed: "Šī numura piedāvājums ir beidzies, un nekas netika rezervēts. Coach var piedāvāt citu.",
   pl_waiting: (last4: string) => `Numurs, kas beidzas ar ${last4}, gaida apstiprinājumu.`,
   pl_claim: "Rezervēt: iegūst numuru šī taf tālruņa durvīm, tikai kad tu apstiprini rezervēšanu tā Card.",
   pl_release: "Atbrīvot: atdod šo numuru, tikai kad tu to apstiprini. To nevar atsaukt.",

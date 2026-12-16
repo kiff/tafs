@@ -3,6 +3,7 @@ import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js"
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
+import { doorKeys } from "../src/cloud/doors/model.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0b, steps 1 to 3): tafs cloud picks the
@@ -142,6 +143,8 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
       return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: !opts.inactive,
         grants: [{ action: "phone_number_claim", resources: { parameter: "number", values: [number] } }, { action: "phone_number_release", resources: { parameter: "number", values: [number] } }] }] : [] }), { status: 200 });
     }
+    if (u.includes("/v1/me/did-this-happen")) return new Response(JSON.stringify({ calls: [] }), { status: 200 });
+    if (u.includes("/v1/me/card-exceptions")) return new Response(JSON.stringify({ exceptions: [] }), { status: 200 });
     if (u.endsWith("/v1/me/agent-drafts/preview")) {
       previews.push(JSON.parse(String(init?.body)));
       return new Response(JSON.stringify({ card_title: "Desk", cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }] }), { status: 200 });
@@ -389,5 +392,46 @@ describe("TAFS_PHONE_TENANTS: phone lines only for the accounts it names", () =>
     expect(phoneLinesOn(undefined)).toBe(true);
     process.env.TAFS_PHONE_TENANTS = "t_desk";
     expect(phoneLinesOn(undefined)).toBe(false);
+  });
+});
+
+describe("a proposed line in Home's Needs you", () => {
+  const phoneDoor = (number: string) => ({ doors: [{ id: "phone", kind: "phone", app: "phone", open: true, address: number, route: "r1", keys: [], created: NOW.toISOString(), lineID: "line_1" }] });
+
+  it("lists the line that waits, counted in Needs you, and nothing with no proposal", async () => {
+    const w = world();
+    expect((await w.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    await w.propose();
+    const home = (await w.call("GET", "/v1/home")).body;
+    expect(home.phone_lines).toEqual([expect.objectContaining({ taf: { id: TAF, name: "Desk" }, last4: "1234", route: `taf/${TAF}/setup/starts-when` })]);
+    expect(home.needs_you).toMatchObject({ count: 1 });
+  });
+
+  it("drops it once the taf has a phone door with that number, and keeps it beside a door with another number", async () => {
+    const claimed = world();
+    await claimed.propose();
+    await claimed.doors.put(doorKeys.doors("t_desk", TAF), phoneDoor("+5716011234"));
+    const done = (await claimed.call("GET", "/v1/home")).body;
+    expect(done.phone_lines).toBeUndefined();
+    expect(done.needs_you?.count ?? 0).toBe(0);
+    const other = world();
+    await other.propose();
+    await other.doors.put(doorKeys.doors("t_desk", TAF), phoneDoor("+5716015678"));
+    expect((await other.call("GET", "/v1/home")).body.phone_lines).toHaveLength(1);
+  });
+
+  it("lists nothing once the offer lapsed, where phone lines aren't on for the account, or to someone who doesn't manage the taf", async () => {
+    const lapsed = world();
+    await lapsed.propose();
+    lapsed.deps.now = () => new Date("2026-12-16T10:31:00Z");
+    expect((await lapsed.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    const off = world();
+    await off.propose();
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    expect((await off.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    process.env.TAFS_PHONE_TENANTS = "t_desk";
+    const viewer = world();
+    await viewer.propose();
+    expect((await viewer.call("GET", "/v1/home", "vi")).body.phone_lines).toBeUndefined();
   });
 });

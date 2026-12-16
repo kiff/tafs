@@ -36,6 +36,15 @@ export function phoneLineCardOf(text: unknown): PhoneLineCard | undefined {
   return { type: "phone_line", id: `phone-line-${id}`, taf: { id, name: typeof a.taf === "string" ? a.taf : "" }, last4, credits, expires };
 }
 
+/**
+ * Whether the line ending in `last4` was claimed: a phone door of the taf whose own number ends in those digits. A phone
+ * door for another number (a later proposal claimed after this one lapsed) leaves this one unclaimed, so a card never
+ * names digits the taf didn't get.
+ */
+export function phoneLineClaimed(doors: ReadonlyArray<{ kind: string; address?: string }>, last4: string): boolean {
+  return /^\d{4}$/.test(last4) && doors.some((d) => d.kind === "phone" && (d.address ?? "").replace(/\D/g, "").endsWith(last4));
+}
+
 /** The card as the apps draw it, in the person's language: the route while it waits, its outcome once it doesn't. */
 export function phoneLineShown(card: PhoneLineCard, state: PhoneLineState, lang: Lang) {
   const w = wordsIn(lang);

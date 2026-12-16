@@ -1220,7 +1220,7 @@ export const pl: Words = {
   pl_claim_button: "Zarezerwuj ten numer",
   pl_open: "Otwórz krok z telefonem",
   pl_claimed: (taf: string, last4: string) => `${taf} ma swój numer telefonu, kończący się na ${last4}.`,
-  pl_lapsed: "Oferta tego numeru wygasła i nic nie zostało zajęte. Coach może zaproponować inny.",
+  pl_lapsed: "Oferta tego numeru wygasła i nic nie zostało zarezerwowane. Coach może zaproponować inny.",
   pl_waiting: (last4: string) => `Numer kończący się na ${last4} czeka na zatwierdzenie.`,
   pl_claim: "Zarezerwuj: pobiera numer dla drzwi telefonicznych tego tafa, dopiero gdy zatwierdzisz rezerwację w jego Card.",
   pl_release: "Zwolnij: oddaje ten numer, dopiero gdy to zatwierdzisz. Tego nie można cofnąć.",
