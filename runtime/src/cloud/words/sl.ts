@@ -157,6 +157,7 @@ export const sl: Words = {
   check_dropped_hourly: "Njegovo preverjanje ni moglo prebrati aplikacije, zato zdaj teče brez preverjanja, največ enkrat na uro. Coach lahko preverjanje popravi.",
   approval_cards_unread: "Card še ni bilo mogoče preveriti. Preberite ga znova in nato odobrite.",
   approval_uncovered: (tool: string) => `Ta Card ne pokriva orodja „${tool}“, ki ga je taf dobil, zato bi bil vsak njegov klic zavrnjen. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_ask_refused: (tool: string) => `Ta Card bi zavrnil vsak klic orodja „${tool}“, za katerega KIFF najprej vpraša vas. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_items_not_ready: "Ta Card bi tafu dovolil hraniti elemente, a orodja za elemente vašega računa še niso pripravljena. Nič ni bilo odobreno.",
   approval_item_cards: "Cardi za elemente v tem osnutku niso takšni, kot jih daje tafs cloud. Nič ni bilo odobreno. Coach ga pripravi znova.",
   approval_stray: (tool: string) => `Ta Card bi tafu dovolil tudi orodje „${tool}“, ki ga ne daje nobena njegova povezava. Nič ni bilo odobreno. Coach ga pripravi znova.`,

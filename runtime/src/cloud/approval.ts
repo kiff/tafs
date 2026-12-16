@@ -94,7 +94,7 @@ export interface ApprovalGrant {
  * refused one and then its redraft (Eval 43690861487's Refunds). The rest (no draft, a removed taf, another app first,
  * a read that didn't come back) wait for the owner's tap, as before.
  */
-export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
+export const REDRAFT_CODES: ReadonlySet<string> = new Set(["money_lookup", "ask_refused", "rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_guard_count", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
   "pay_purchase", "pay_ways", "pay_ways_unasked", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens", "kind_lowered", "item_cards"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
@@ -234,6 +234,11 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
+  }
+  // A call KIFF asks the owner for, on Cards that would refuse that ask: every call of it would be refused.
+  const refusedAsk = askRefusedOff(draft.cards);
+  if (refusedAsk) {
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${ASK_REFUSED(refusedAsk.tool)} Draft it again that way, and change nothing else.`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
   // The reads' Card counts KIFF's own 10,000 a day, never the owner's: drafted unmarked, KIFF draws it as a limit the owner
   // set ("10,000 calls a day"), a count the owner's rules never have (no counts shown: the owner's rulings, 16 Dec).
@@ -699,6 +704,34 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
   return undefined;
 }
 
+/** What Coach hears when a Card would refuse KIFF's ask for a call (askRefusedOff). */
+export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each call of "${tool}" (its draft says so: a class it hasn't reviewed, or money), and holds that ask only on a Card that comes home; on a Card set to refuse, the ask is refused, so every call of "${tool}" would be. Put "${tool}" on a Card whose on_exceed is "owner", so each call waits for the owner instead of being refused, with every other rule kept.`;
+
+/**
+ * The first tool KIFF asks the owner for, as its draft shows it (gate "asks", or gate_else "asks" for the calls of a tool
+ * that hands out access on some), that no Card covering it holds for the owner. KIFF holds its ask only where a covering
+ * Card comes home (on_exceed "owner"); beside Cards set to refuse alone it refuses the ask (mandate withOwnerAsk), so the
+ * taf is refused at that tool's first call. The lead-triage taf, 16 Dec: its board read, which KIFF classes irreversible
+ * until its row is reviewed, sat on the reads Card set to refuse, and its first read was refused (class_asks_owner).
+ * Only KIFF's word on the grant is read, never a class guessed here.
+ */
+export function askRefusedOff(cards: unknown[]): { tool: string } | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  const comesHome = new Set<string>();
+  const asks: string[] = [];
+  for (const raw of cards) {
+    const card = raw as { on_exceed?: unknown; grants?: unknown };
+    for (const g of (Array.isArray(card.grants) ? card.grants : []) as Array<Record<string, unknown>>) {
+      const action = typeof g.action === "string" ? g.action.trim() : "";
+      if (!action) continue;
+      if (fold(card.on_exceed) === "owner") comesHome.add(fold(action));
+      if (fold(g.gate) === "asks" || (fold(g.gate_why) === "access" && fold(g.gate_else) === "asks")) asks.push(action);
+    }
+  }
+  const tool = asks.find((a) => !comesHome.has(fold(a)));
+  return tool ? { tool } : undefined;
+}
+
 /**
  * The first read on a Card of reads alone whose count is KIFF's own 10,000 a day drafted unmarked: KIFF draws an unmarked
  * count as a limit the owner set, and the owner's rules give a read none ("KIFF adds it"). Marked `origin: "guard"`, it's
@@ -1079,6 +1112,7 @@ export function approvalWords(lang: Lang = "en") {
     browseActOpens: w.approval_browse_act_opens,
     kindLowered: w.approval_kind_lowered,
     moneyLookups: w.approval_money_lookups,
+    askRefused: w.approval_ask_refused,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,

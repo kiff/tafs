@@ -157,6 +157,7 @@ export const vi: Words = {
   check_dropped_hourly: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy không kiểm tra, tối đa mỗi giờ một lần. Coach có thể sửa bước kiểm tra.",
   approval_cards_unread: "Chưa kiểm tra được Card. Hãy đọc lại, rồi phê duyệt.",
   approval_uncovered: (tool: string) => `Card này không bao gồm công cụ "${tool}" mà taf được cấp, nên mọi lượt gọi của nó sẽ bị từ chối. Chưa có gì được phê duyệt. Coach soạn lại.`,
+  approval_ask_refused: (tool: string) => `Card này sẽ từ chối mọi lượt gọi "${tool}", là công cụ KIFF luôn hỏi bạn trước. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_items_not_ready: "Card này sẽ cho taf lưu các mục, nhưng công cụ mục của tài khoản bạn chưa sẵn sàng. Chưa có gì được phê duyệt.",
   approval_item_cards: "Các Card mục trong bản nháp này không đúng như tafs cloud cung cấp. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_stray: (tool: string) => `Card này cũng cho phép taf dùng công cụ "${tool}" mà không kết nối nào của nó cấp. Chưa có gì được phê duyệt. Coach soạn lại.`,

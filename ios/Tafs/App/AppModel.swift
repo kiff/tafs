@@ -9210,6 +9210,15 @@ final class AppModel: ObservableObject {
             // A card answered here is the thread's once it holds the answer.
             let held = Set(setupThread.components.filter { $0.answer != nil }.map(\.ref))
             if !answered.isDisjoint(with: held) { answered.subtract(held) }
+            // A card Coach sends again under the same ref with other words (the updated rules' confirm, say) is a new ask:
+            // it opens to be answered, not drawn as taken until the chat is reopened. Sent again unchanged, it stays taken.
+            if !answered.isEmpty {
+                let before = Dictionary(oldValue.components.map { ($0.ref, $0.component) }, uniquingKeysWith: { _, last in last })
+                let asksAgain = setupThread.components.filter { shown in
+                    shown.answer == nil && answered.contains(shown.ref) && before[shown.ref].map { $0 != shown.component } == true
+                }.map(\.ref)
+                if !asksAgain.isEmpty { answered.subtract(asksAgain) }
+            }
             followHandOvers()
         }
     }
