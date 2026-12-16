@@ -7184,7 +7184,7 @@ describe("a phone door's call", () => {
     for (const lang of LANGUAGES) {
       const sheet = GREETING_SHEET[lang];
       expect(sheet, lang).toBeDefined();
-      for (const key of ["title", "line", "hint", "on_prompt", "clear"] as const) {
+      for (const key of ["title", "line", "hint", "on_prompt", "clear", "markup"] as const) {
         expect(sheet![key].length, `${lang} ${key}`).toBeGreaterThan(0);
         if (lang !== "en") expect(sheet![key], `${lang} ${key}`).not.toBe(GREETING_SHEET.en![key]);
       }
