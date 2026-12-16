@@ -255,7 +255,9 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   if (cardLinesOn(ctx.tenant)) {
     const agreed = ctx.rulesAgreement ? await ctx.rulesAgreement() : undefined;
     const rules = agreed?.state === "agreed" ? agreed.rules : [];
-    const doors = (await ctx.doorsOf?.(draft.agent)) ?? [];
+    // The taf's doors decide its door lines: one that can't be read leaves the lines unchecked, so the card is read again.
+    let doors: Awaited<ReturnType<NonNullable<DecideContext["doorsOf"]>>>;
+    try { doors = (await ctx.doorsOf?.(draft.agent)) ?? []; } catch { return { outcome: "read_again", note: W.cardsUnread, code: "doors_unread" }; }
     const tools = [grant, ...others].flatMap((g) => g.request.tools ?? []);
     const off = draft.lines?.length ? cardLinesOff({ cards: draft.cards, tools, rules, lines: draft.lines as CardLine[], doors }) : { code: "lines_none" as const };
     if (off) return withTheRest({ outcome: "answered" as const, answer: `failed: ${linesOffWords(off)} Draft it again that way, and change nothing else.`, note: W.cardLines, code: "card_lines" }, await alsoFailing(grant, others, draft, ctx));

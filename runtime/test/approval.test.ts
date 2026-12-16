@@ -1577,6 +1577,27 @@ describe("a half-made connection from an earlier conversation: resumed only for 
     });
     const DRAFT = { grant: "g_1", draft: "drf_1", shown_draft: "v3" };
 
+    // A doors read that fails while the lines are checked: the card is read again, never an error thrown out of the check.
+    it("reads the card again when the taf's doors can't be read for its lines", async () => {
+      const s = services();
+      const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
+      const g = grant({ status: "connected" }, { tools });
+      s.grants = [g];
+      const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
+        aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
+      const lines = [{ group: "goes_ahead", category: "read", words: "Looks up the customers the job needs" },
+        { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], lines };
+      const was = process.env.TAFS_CARD_LINES;
+      process.env.TAFS_CARD_LINES = "on";
+      try {
+        const doorsOf = async () => { throw new Error("doors store down"); };
+        expect(await checkDraft(DRAFT, ctxOf(s, { doorsOf }), [g as unknown as ApprovalGrant])).toMatchObject({ outcome: "read_again", code: "doors_unread" });
+      } finally {
+        if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+      }
+    });
+
     it("another taf's draft over an earlier grant: refused on the read too, before a card is drawn", async () => {
       const s = services();
       const g = resumed();
