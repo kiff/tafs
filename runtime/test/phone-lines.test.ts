@@ -8,7 +8,7 @@ import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, 
 import { type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 
 // The phone door's claim relay (design §0b): KIFF decides each claim and release and signs it; tafs cloud checks the
-// signature, the replay and the tenant, then makes the Connect call. Each of qa-kiff's conditions has its test here.
+// signature, the replay and the tenant, then makes the Connect call. Each condition of the Security read has its test here.
 
 const ISSUER = "https://kiff.test";
 const AUD = "https://tafs.test/v1/doors/phone/mcp";
@@ -275,7 +275,7 @@ describe("the phone door's claim relay: the money is KIFF's (condition 4, with c
   });
 });
 
-describe("the phone door's claim relay: a release Connect denies fails closed (qa-kiff, the role with release denied)", () => {
+describe("the phone door's claim relay: a release Connect denies fails closed (the role holds no release yet)", () => {
   it("keeps the number filed as the tenant's door and says the release waits for a person", async () => {
     const w = world({ release: async () => { throw new PhoneLineError("denied", "AccessDeniedException"); } });
     await offered(w);
