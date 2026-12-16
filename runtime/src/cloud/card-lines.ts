@@ -26,7 +26,7 @@ const GROUPS: readonly string[] = ["goes_ahead", "asks_first", "hands_to_you", "
 const CATEGORIES: readonly string[] = ["read", "search", "change", "send", "identity", "data_out", "money", "closed", "unclear"];
 
 /** The categories whose enforcement is live: only these may be drawn under Goes ahead. */
-export const LIVE_CATEGORIES: readonly LineCategory[] = ["read", "change", "send", "money"];
+export const LIVE_CATEGORIES: readonly LineCategory[] = ["read", "search", "change", "send", "money"];
 
 export type LinesOff =
   | { code: "line_shape"; index: number }

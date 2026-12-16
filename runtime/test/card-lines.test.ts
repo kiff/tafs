@@ -85,10 +85,23 @@ describe("a Card's lines by category, checked by id", () => {
   });
 
   it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {
-    expect(LIVE_CATEGORIES).not.toContain("search");
+    expect(LIVE_CATEGORIES).not.toContain("data_out");
+    const out = [{ ...SHOP_CARDS[0]!, grants: [...SHOP_CARDS[0]!.grants, { action: "acme_share_link", tool_class: "write", gate: "limits", gate_why: "access" }] }];
+    const lines: CardLine[] = [...SHOP_LINES, { group: "goes_ahead", category: "data_out", words: "Shares a link to the list" }];
+    expect(shop({ cards: out, lines })).toMatchObject({ code: "line_not_live", category: "data_out" });
+  });
+
+  // A step on a page goes ahead where the Cards let it run, as the owner asked; asks first where a Card holds it.
+  it("draws search as going ahead where the Cards let a page step run, and asking first where a Card holds it", () => {
+    expect(LIVE_CATEGORIES).toContain("search");
     const act = [{ ...SHOP_CARDS[0]!, grants: [...SHOP_CARDS[0]!.grants, { action: "browse_act_4vxj", tool_class: "irreversible" }] }];
-    const lines: CardLine[] = [...SHOP_LINES, { group: "goes_ahead", category: "search", words: "Searches each shop" }];
-    expect(shop({ cards: act, lines })).toMatchObject({ code: "line_not_live", category: "search" });
+    const search = (group: CardLine["group"]): CardLine[] => [...SHOP_LINES, { group, category: "search", words: "Searches each shop for the item" }];
+    expect(shop({ cards: act, lines: search("goes_ahead") })).toBeUndefined();
+    expect(shop({ cards: act, lines: search("asks_first") })).toMatchObject({ code: "line_group", category: "search" });
+    const held = [...act, { id: "h", subject: "agt_shop", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_act_4vxj", tool_class: "irreversible" }],
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+    expect(shop({ cards: held, lines: search("asks_first") })).toBeUndefined();
+    expect(shop({ cards: held, lines: search("goes_ahead") })).toMatchObject({ code: "line_group", category: "search" });
   });
 
   it("wants one unclear line: under Asks you first only where a Card holds such calls, else under Can't", () => {
@@ -139,7 +152,7 @@ describe("a Card's lines by category, checked by id", () => {
       aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
     const asks: CardLine = { group: "asks_first", category: "search", words: "Searches each shop through its own box, asking you each time" };
     expect(shop({ cards: chrome, lines: [...SHOP_LINES, asks] })).toBeUndefined();
-    expect(shop({ cards: chrome, lines: [...SHOP_LINES, { ...asks, group: "goes_ahead" }] })).toMatchObject({ code: "line_not_live", category: "search" });
+    expect(shop({ cards: chrome, lines: [...SHOP_LINES, { ...asks, group: "goes_ahead" }] })).toMatchObject({ code: "line_group", category: "search", want: ["asks_first"] });
     expect(shop({ cards: chrome })).toMatchObject({ code: "line_missing", category: "search" });
   });
 
