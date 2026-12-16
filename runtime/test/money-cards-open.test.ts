@@ -45,4 +45,19 @@ describe("a money write's Cards open money (S7, replayed)", () => {
       expect(moneyCardsOff([grant], drafted, RULES, "agt_refunds"), JSON.stringify(opens)).toBeDefined();
     }
   });
+
+  it("builds no Card and opens nothing for a read-only tool beside the money write, even one whose rule carries an amount", () => {
+    // A money lookup is on a Card of its own, never on the write's Cards: a slip that
+    // built one here would open money on the lookup's grant, under the write's figures.
+    const both = { id: "grt_rfndaaaa", request: { tools: [
+      { tool: "stripe_refund", name: "stripe_refund_rfnd", title: "Stripe refund" },
+      { tool: "stripe_get_charge", name: "stripe_get_charge_rfnd", title: "Get a charge", read_only: true },
+    ] } } as never;
+    const rules = [...(RULES as unknown as object[]), { tool: "stripe_get_charge", over: "refuse", currency: "EUR",
+      limits: [{ quantity: "sum(amount)", window: "call", limit: 20400 }] }] as never;
+    const built = cardsFromRules([both], rules, "agt_refunds") as Array<{ action: string; cards?: Card[] }>;
+    expect(built.map((m) => m.action)).toEqual(["stripe_refund_rfnd"]);
+    const granted = built.flatMap((m) => m.cards ?? []).flatMap((c) => c.grants.map((g) => g.action));
+    expect(granted).not.toContain("stripe_get_charge_rfnd");
+  });
 });
