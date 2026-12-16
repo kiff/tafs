@@ -731,6 +731,12 @@ export const es: Words = {
   unanswered_event: (name) => `Un evento de ${name} quedó sin respuesta: tus tafs esperaban créditos.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "mensaje" : "mensajes"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" y ")} quedaron sin respuesta: tus tafs esperaban créditos.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "evento" : "eventos") : form === "one" ? "mensaje" : "mensajes"} ${form === "one" ? "quedó" : "quedaron"} sin respuesta mientras el taf o la cuenta estaba bloqueado`,
+  unanswered_door_halted: (who, door) => `Un mensaje de ${who} por ${door} quedó sin respuesta: el taf o la cuenta estaba bloqueado.`,
+  unanswered_event_halted: (name) => `Un evento de ${name} quedó sin respuesta: el taf o la cuenta estaba bloqueado.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "mensaje" : "mensajes"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" y ")} quedaron sin respuesta: el taf o la cuenta estaba bloqueado.`,
   delivered: (name, t) => `Entregado a ${name} ${at(t)}`,
   handed: (name, t) => `Pasado a ${name} ${at(t)}`,
   handed_waiting: (name) => `Pasado a ${name} · esperándote`,

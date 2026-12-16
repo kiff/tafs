@@ -725,6 +725,12 @@ export const hr: Words = {
   unanswered_event: (name: string) => `Događaj iz ${name} ostao je bez odgovora: vaši su tafovi čekali kredite.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "poruka" : mf === "few" ? "poruke" : "poruka"}` : "", events ? `${events} ${ef === "one" ? "događaj" : ef === "few" ? "događaja" : "događaja"}` : ""].filter(Boolean).join(" i ")} ostalo je bez odgovora: vaši su tafovi čekali kredite.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "događaj je ostao" : form === "few" ? "događaja su ostala" : "događaja je ostalo") : (form === "one" ? "poruka je ostala" : form === "few" ? "poruke su ostale" : "poruka je ostalo")} bez odgovora dok je taf ili račun bio zaustavljen`,
+  unanswered_door_halted: (who: string, door: string) => `Poruka preko ${door} od ${who} ostala je bez odgovora: taf ili račun bio je zaustavljen.`,
+  unanswered_event_halted: (name: string) => `Događaj iz ${name} ostao je bez odgovora: taf ili račun bio je zaustavljen.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "poruka" : mf === "few" ? "poruke" : "poruka"}` : "", events ? `${events} ${ef === "one" ? "događaj" : ef === "few" ? "događaja" : "događaja"}` : ""].filter(Boolean).join(" i ")} ostalo je bez odgovora: taf ili račun bio je zaustavljen.`,
   delivered: (name: string, t: When) => `Dostavljeno: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Predano: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Predano: ${name} · čeka vas`,

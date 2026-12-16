@@ -793,6 +793,11 @@ export const ur: Partial<Words> = {
   unanswered_door: (who, door) => `${who} کی طرف سے ${door} کے ذریعے آئے ایک پیغام کا جواب نہیں دیا گیا: آپ کے tafs کریڈٹس کے منتظر تھے۔`,
   unanswered_event: (name) => `${name} کی طرف سے ایک ایونٹ کا جواب نہیں دیا گیا: آپ کے tafs کریڈٹس کے منتظر تھے۔`,
   unanswered_many: (messages, mf, events, ef) => `${[messages ? `${messages} ${mf === "one" ? "پیغام" : "پیغامات"}` : "", events ? `${events} ${ef === "one" ? "ایونٹ" : "ایونٹس"}` : ""].filter(Boolean).join(" اور ")} کا جواب نہیں دیا گیا: آپ کے tafs کریڈٹس کے منتظر تھے۔`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "ایونٹ" : "ایونٹس") : (form === "one" ? "پیغام" : "پیغامات")} کا جواب نہیں دیا گیا جب taf یا اکاؤنٹ روکا ہوا تھا`,
+  unanswered_door_halted: (who, door) => `${who} کی طرف سے ${door} کے ذریعے آئے ایک پیغام کا جواب نہیں دیا گیا: taf یا اکاؤنٹ روکا ہوا تھا۔`,
+  unanswered_event_halted: (name) => `${name} کی طرف سے ایک ایونٹ کا جواب نہیں دیا گیا: taf یا اکاؤنٹ روکا ہوا تھا۔`,
+  unanswered_many_halted: (messages, mf, events, ef) => `${[messages ? `${messages} ${mf === "one" ? "پیغام" : "پیغامات"}` : "", events ? `${events} ${ef === "one" ? "ایونٹ" : "ایونٹس"}` : ""].filter(Boolean).join(" اور ")} کا جواب نہیں دیا گیا: taf یا اکاؤنٹ روکا ہوا تھا۔`,
   delivered: (name, t) => `${bare(t)} پر ${name} کو پہنچایا`,
   handed: (name, t) => `${bare(t)} پر ${name} کے حوالے کیا`,
   handed_waiting: (name) => `${name} کے حوالے کیا · آپ کا منتظر`,

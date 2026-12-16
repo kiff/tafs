@@ -731,6 +731,12 @@ export const pl: Words = {
   unanswered_event: (name) => `Zdarzenie z ${name} zostało bez odpowiedzi: Twoje tafs czekały na kredyty.`,
   unanswered_many: (messages, _mf, events, _ef) =>
     `Bez odpowiedzi, gdy Twoje tafs czekały na kredyty: ${[messages ? `wiadomości: ${messages}` : "", events ? `zdarzenia: ${events}` : ""].filter(Boolean).join(", ")}.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, _form, event) => `${event ? "Zdarzenia" : "Wiadomości"} bez odpowiedzi, gdy taf lub konto było zablokowane: ${n}`,
+  unanswered_door_halted: (who, door) => `Wiadomość od: ${who} przez ${door} została bez odpowiedzi: taf lub konto było zablokowane.`,
+  unanswered_event_halted: (name) => `Zdarzenie z ${name} zostało bez odpowiedzi: taf lub konto było zablokowane.`,
+  unanswered_many_halted: (messages, _mf, events, _ef) =>
+    `Bez odpowiedzi, gdy taf lub konto było zablokowane: ${[messages ? `wiadomości: ${messages}` : "", events ? `zdarzenia: ${events}` : ""].filter(Boolean).join(", ")}.`,
   delivered: (name, t) => `Dostarczono do: ${name} ${at(t)}`,
   handed: (name, t) => `Przekazano do: ${name} ${at(t)}`,
   handed_waiting: (name) => `Przekazano do: ${name} · czeka na Ciebie`,
