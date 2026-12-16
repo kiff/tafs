@@ -1,0 +1,1 @@
+- **Android:** a taf's Activity reads its record from tafs cloud's sections, its cases and the senders its door doesn't know, 20 rows a page with no buttons, and keeps drawing its case list where tafs cloud doesn't serve them yet ([android-app.md](../docs/android-app.md)).

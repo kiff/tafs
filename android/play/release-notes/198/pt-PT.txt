@@ -1,0 +1,4 @@
+Novidades:
+• A Atividade de um taf mostra o registo em secções e carrega mais à medida que desliza.
+• Um cartão que o Coach envia novamente num chat pode ser respondido.
+• Quando retoma os seus tafs, nenhum continua a aparecer como bloqueado.

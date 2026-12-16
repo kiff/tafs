@@ -651,6 +651,21 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   number tafs cloud doesn't hold, is refused before Connect is called.
   - **If Connect denies the release** (tafs cloud's role can't release yet): the number stays the taf's door, its month
     isn't given back, and the answer says a person releases it.
+  - Every release clears the number's own greeting in chutchut, whether the door's record has one or not, so the number
+    never says this business's words for anyone Connect gives it to next. A claim clears it first, before the number is
+    attached: a number released by hand, or whose clear failed, comes back with none. A claim whose clear fails doesn't
+    stand: the number is given back and never filed as the taf's door.
+- **A phone door's own greeting** (`PATCH /v1/tafs/{taf}/doors/{door}` with `greeting: {opening, language}`, or `null`
+  to clear it): what its flow says before it records. The owner writes the opening; tafs cloud adds its own line after
+  it, which the owner can't edit or leave out: an AI assistant working for the business reads the messages and prepares
+  the replies, and how the call is kept (voicemail as built: three minutes, recorded and transcribed by Amazon Web
+  Services in the United States, the recording deleted within a day). The business is the account's own name, from its
+  brand kit; with none, the greeting is refused. The door's busy line, for a day past its limits, is set with it.
+  - Only a language the flow's voices speak and whose lines are worded (es, en, fr, pt, de and it; fr-CA waits until Canada's privacy section is served; `doors/greeting.ts`); one line,
+    at most 1,000 characters, with no `<`, `>`, `&`, `{` or `}`.
+  - Setting it takes the phone's signature, since every caller hears it; clearing it doesn't.
+  - chutchut takes it first (`PUT` or `DELETE /phone/greetings/{number}`): a greeting it didn't take is never kept as
+    the door's. Removing the door clears it too. The door's view carries `greeting` (`{opening, language}` or `null`).
 - **The search** (`offerNumbers`): Connect's free numbers for a line KIFF prices (CO local, EC local, CO toll-free), at
   most 10, offered to the account for 30 minutes. It's read-only, for Coach's proposal.
   - `GET /v1/tafs/{id}/phone/available?country=&type=` serves it to the people who manage the taf:
