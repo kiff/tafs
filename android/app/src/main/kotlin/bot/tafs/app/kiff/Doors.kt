@@ -78,9 +78,62 @@ data class Door(
   val counts: DoorCounts? = null,
   /** A door "From another application" (`api`): the last request's state and when. None on any other door. */
   @SerialName("last_request") val lastRequest: DoorLastRequest? = null,
+  /** A phone door's own greeting, as tafs cloud keeps it: the owner's opening and its language. None: the line's own greeting. */
+  val greeting: DoorGreeting? = null,
 ) {
   val holdsKeys: Boolean get() = proof == "proven"
 }
+
+/** What a phone door says first: the owner's [opening], in [language], before tafs cloud's own line (docs/doors.md). */
+@Serializable
+data class DoorGreeting(val opening: String, val language: String)
+
+/**
+ * A phone door's greeting sheet, in tafs cloud's words: its name and line, the field's hint, tafs cloud's own line said after
+ * the opening (drawn as it is, never edited), the fingerprint prompt's words, and the languages a greeting can be set in today.
+ * Drawn only [whole]: no words callers hear, and no signed change, come from the app's own words.
+ */
+@Serializable
+data class GreetingText(
+  val title: String = "",
+  val line: String = "",
+  val hint: String = "",
+  @SerialName("fixed_line") val fixedLine: String = "",
+  @SerialName("on_prompt") val onPrompt: String = "",
+  /** Clearing it, back to the line's own greeting: offered only while a greeting is set, and only with these words. */
+  val clear: String = "",
+  val languages: List<GreetingLanguage> = emptyList(),
+) {
+  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && fixedLine.isNotBlank() && onPrompt.isNotBlank() &&
+    languages.isNotEmpty() && languages.all { it.code.isNotBlank() && it.name.isNotBlank() }
+
+  /** tafs cloud's own line as callers would hear it in [language]: that language's, else the sheet's. */
+  fun fixedLineIn(language: String): String = languages.firstOrNull { it.code == language }?.fixedLine?.takeIf { it.isNotBlank() } ?: fixedLine
+
+  companion object {
+    /** The sheet's words, only when tafs cloud serves them whole; anything else (absent, partial, another shape) draws no sheet. */
+    fun read(json: kotlinx.serialization.json.JsonElement?): GreetingText? =
+      json?.let { runCatching { KiffClient.json.decodeFromJsonElement(serializer(), it) }.getOrNull() }?.takeIf { it.whole }
+  }
+}
+
+@Serializable
+data class GreetingLanguage(val code: String, val name: String, @SerialName("fixed_line") val fixedLine: String = "")
+
+/** The opening at most, as tafs cloud takes it (doors/greeting.ts): the field stops there. */
+const val GREETING_OPENING_MAX = 300
+
+/** Setting a phone door's greeting: the greeting alone, as tafs cloud requires, in the exact bytes that are signed. */
+fun doorGreetingBody(opening: String, language: String): ByteArray =
+  KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+    put("greeting", kotlinx.serialization.json.buildJsonObject {
+      put("opening", kotlinx.serialization.json.JsonPrimitive(opening))
+      put("language", kotlinx.serialization.json.JsonPrimitive(language))
+    })
+  }).toByteArray()
+
+/** Clearing it: the line's own greeting again. Never signed. */
+val GREETING_CLEAR_BODY: ByteArray = """{"greeting":null}""".toByteArray()
 
 @Serializable
 data class DoorCounts(val today: Int? = null, val waiting: Int? = null)
@@ -120,9 +173,14 @@ data class DoorText(
   val replies: DoorSettingText? = null,
   /** Pairing's ⓘ sheet, as served: read apart ([pairSheetShown]), so a sheet that isn't whole takes nothing else with it. */
   @SerialName("pair_sheet") val pairSheet: kotlinx.serialization.json.JsonElement? = null,
+  /** A phone door's greeting sheet, as served: read apart ([greetingShown]), so words that aren't whole take nothing else with them. */
+  val greeting: kotlinx.serialization.json.JsonElement? = null,
 ) {
   /** Pairing's ⓘ sheet, only when tafs cloud serves it whole. */
   val pairSheetShown: SettingSheet? get() = SettingSheet.read(pairSheet)
+
+  /** The greeting sheet's words, only when tafs cloud serves them whole. */
+  val greetingShown: GreetingText? get() = GreetingText.read(greeting)
 }
 
 /**

@@ -1,7 +1,10 @@
 package bot.tafs.app.views
 
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
@@ -133,6 +136,9 @@ class DoorActions(
    * tap. Only one of the two is given at a time.
    */
   val setAnswers: suspend (String, Door, String?, Boolean?, String) -> Unit = { _, _, _, _, _ -> },
+  /** A phone door's greeting (taf, door, opening, language, the fingerprint's words): set behind the fingerprint; cleared a tap. */
+  val setGreeting: suspend (String, Door, String, String, String) -> Unit = { _, _, _, _, _ -> },
+  val clearGreeting: suspend (String, Door) -> Unit = { _, _ -> },
 )
 
 /**
@@ -506,7 +512,66 @@ private fun DoorPanels(taf: Taf, door: Door, doors: TafDoors, myEmail: String?, 
     Text(Words.Door.removeDoor, style = scaled(14, FontWeight.Medium, Theme.no), modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(onClick = onRemove).padding(top = 8.dp))
   }
   DoorAnswers(taf, door, doors.busy, actions)
+  DoorGreetingPanel(taf, door, doors.busy, actions)
 }
+
+/**
+ * A phone door's own greeting (docs/doors.md): what every caller hears first. Drawn only with tafs cloud's whole words for it
+ * ([bot.tafs.app.kiff.GreetingText]). The owner writes the opening (at most [bot.tafs.app.kiff.GREETING_OPENING_MAX] characters)
+ * and picks one of the languages tafs cloud offers today; tafs cloud's own line follows it, drawn read-only, as callers hear it.
+ * Save asks for the fingerprint in tafs cloud's prompt; clearing it is a tap.
+ */
+@Composable
+internal fun DoorGreetingPanel(taf: Taf, door: Door, busy: Boolean, actions: DoorActions) {
+  if (door.kind != "phone") return
+  val w = door.words?.greetingShown ?: return
+  val scope = rememberCoroutineScope()
+  val offered = w.languages.map { it.code }
+  var opening by remember(door.id, door.greeting) { mutableStateOf(door.greeting?.opening.orEmpty()) }
+  var language by remember(door.id, door.greeting) { mutableStateOf(door.greeting?.language?.takeIf { it in offered } ?: offered.first()) }
+  val trimmed = opening.trim()
+  val changed = trimmed != door.greeting?.opening || language != door.greeting?.language
+  val ready = trimmed.isNotEmpty() && changed && !busy
+  Panel(Modifier.testTag(DOOR_GREETING)) {
+    Text(w.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    Text(w.line, style = scaled(13, color = Theme.soft))
+    Box(Modifier.testTag(DOOR_GREETING_FIELD)) {
+      Field(opening, { opening = it.replace(Regex("\\s+"), " ").take(bot.tafs.app.kiff.GREETING_OPENING_MAX) }, w.hint)
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      w.languages.forEach { l ->
+        val picked = l.code == language
+        Text(
+          l.name,
+          style = scaled(13, FontWeight.Medium, if (picked) Theme.ink else Theme.soft),
+          modifier = Modifier.heightIn(min = 44.dp).testTag(DOOR_GREETING_LANGUAGE + l.code)
+            .semantics { selected = picked; role = Role.RadioButton }
+            .tapping { language = l.code }.padding(horizontal = 8.dp, vertical = 10.dp),
+        )
+      }
+    }
+    // tafs cloud's own line, after the opening: callers hear it as it is, and nobody edits it here.
+    Text(w.fixedLineIn(language), style = scaled(12, color = Theme.dim), modifier = Modifier.testTag(DOOR_GREETING_FIXED))
+    PrimaryButton(Words.Common.save, { scope.launch { actions.setGreeting(taf.id, door, trimmed, language, w.onPrompt) } },
+      Modifier.fillMaxWidth().testTag(DOOR_GREETING_SAVE), enabled = ready)
+    if (door.greeting != null && w.clear.isNotBlank()) {
+      Text(
+        w.clear,
+        style = scaled(14, FontWeight.Medium, Theme.soft),
+        modifier = Modifier.heightIn(min = 44.dp).testTag(DOOR_GREETING_CLEAR)
+          .tapping { if (!busy) scope.launch { actions.clearGreeting(taf.id, door) } }.padding(top = 8.dp),
+      )
+    }
+  }
+}
+
+/** Test tags for a phone door's greeting panel. */
+const val DOOR_GREETING = "door-greeting"
+const val DOOR_GREETING_FIELD = "door-greeting-field"
+const val DOOR_GREETING_LANGUAGE = "door-greeting-language-"
+const val DOOR_GREETING_FIXED = "door-greeting-fixed"
+const val DOOR_GREETING_SAVE = "door-greeting-save"
+const val DOOR_GREETING_CLEAR = "door-greeting-clear"
 
 /**
  * An email door's answer settings (docs/doors.md): "answers anyone proven" and "sends its replies by itself", each a switch drawn
