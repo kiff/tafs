@@ -62,6 +62,21 @@ export interface DoorsConfig {
   phone?: PhoneLines;
 }
 
+/**
+ * The doors a doors config turns on, by name only, in a fixed order: what tafs cloud logs once it reads the doors secret
+ * at a cold start, so the settings put in are read back without a call, and with no value of any of them.
+ */
+export function loadedDoors(cfg: DoorsConfig): string[] {
+  const on: Array<[string, boolean]> = [
+    ["email", Boolean(cfg.email && cfg.emailDomain)],
+    ["mail_and_call_webhook", Boolean(cfg.emailWebhookSecret)],
+    ["whatsapp", Boolean(cfg.whatsapp)],
+    ["slack", Boolean(cfg.planqueHandoffSecret)],
+    ["phone", Boolean(cfg.phone)],
+  ];
+  return on.filter(([, yes]) => yes).map(([name]) => name);
+}
+
 export interface DoorsDeps {
   store: DoorStore;
   secrets: DoorSecrets;

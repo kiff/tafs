@@ -74,7 +74,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
-import { servePhoneMCP } from "./doors/phone.js";
+import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -278,6 +278,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   POST /v1/planque/hands              planque's signed note that a hand-over was answered, handed to kiff/agents unread (no sign-in: kiff/agents checks the signature)
  *   POST /v1/mcp                        Coach's tools, through KIFF's gateway only (no sign-in: each call's KIFF permit is the check; kiff/tafs#206)
  *   POST /v1/doors/mcp                  a door's own send (door_answer, door_send), through KIFF's gateway only, the same way (doors/send.ts)
+ *   GET  /v1/tafs/{id}/phone/available  ?country=&type=: the numbers Connect has free for a line KIFF prices, offered to this account for 30 minutes; claims nothing (Coach's number search)
  *   POST /v1/doors/phone/mcp            a phone door's claim and release (phone_number_claim, phone_number_release), through KIFF's gateway only, each with its permit (doors/phone.ts)
  *   POST /v1/runs/ended                 kiff/agents' note that a task Coach handed a taf, or a door's run, paused or ended (no sign-in: an unknown ref is dropped, and the run is read back)
  *   GET  /v1/tafs/{id}/doors            the taf's doors, the apps a door can open on here, and its open knocks
@@ -1453,6 +1454,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (action === "work") return runsPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
+  if (parts.length === 5 && method === "GET" && action === "phone" && parts[4] === "available") return phoneSearchRoute(event, me, taf, deps);
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
@@ -15120,6 +15122,29 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
  * each call with KIFF's permit. Off (404) unless the doors secret names the phone role, the desk's instance and the
  * door's flow.
  */
+/**
+ * Coach's number search for a phone door (design/2026-12-15-phone-door.md §1): the numbers Connect has free for a line
+ * KIFF prices, offered to this account for PHONE_OFFER_MINUTES, for the people who manage the taf. It claims and charges
+ * nothing: a claim is KIFF's, through the phone relay, on the owner's signed approval. A search Connect doesn't answer is
+ * a 502, never an empty list.
+ */
+async function phoneSearchRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
+  const cfg = deps.doors ? await deps.doors.config() : undefined;
+  if (!cfg?.phone || !deps.coach) throw new HTTPError(404, "phone doors aren't offered here yet");
+  const q = new URLSearchParams(event.rawQueryString ?? "");
+  const country = q.get("country") ?? "", type = q.get("type") ?? "";
+  if (!(PHONE_LINES as readonly string[]).includes(`${country}:${type}`)) throw new HTTPError(400, `KIFF has no phone line for a ${type || "?"} number in ${country || "?"}`);
+  try {
+    const numbers = await offerNumbers({ lines: cfg.phone, store: deps.coach, now: deps.now ?? (() => new Date()) }, me.tenantID, country, type);
+    return { country, type, numbers, offered_minutes: PHONE_OFFER_MINUTES };
+  } catch (err) {
+    if (err instanceof PhoneLineError && err.kind === "refused") throw new HTTPError(400, err.message);
+    console.error("phone search:", errorKind(err));
+    throw new HTTPError(502, "Amazon Connect didn't answer the search; try again");
+  }
+}
+
 async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");

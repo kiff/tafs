@@ -639,6 +639,11 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     isn't given back, and the answer says a person releases it.
 - **The search** (`offerNumbers`): Connect's free numbers for a line KIFF prices (CO local, EC local, CO toll-free), at
   most 10, offered to the account for 30 minutes. It's read-only, for Coach's proposal.
+  - `GET /v1/tafs/{id}/phone/available?country=&type=` serves it to the people who manage the taf:
+    `{country, type, numbers, offered_minutes}`. It claims and charges nothing.
+  - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
+- **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
+  from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
   holds four actions on the support desk's instance. The doors secret names the role, the instance and the door's flow
   (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.

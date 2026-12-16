@@ -1,0 +1,1 @@
+- **tafs cloud:** Coach's number search for a phone door, `GET /v1/tafs/{id}/phone/available`. It lists the numbers Amazon Connect has free for a line KIFF prices (Colombia or Ecuador), for the people who manage the taf, and claims and charges nothing. A cold start also logs which doors are turned on, by name only. See [docs/doors.md](docs/doors.md).
