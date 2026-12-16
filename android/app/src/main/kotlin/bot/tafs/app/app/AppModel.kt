@@ -1400,6 +1400,62 @@ class AppModel(
    * while tafs cloud serves none, so nothing is drawn. Apart from AppState.
    */
   private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
+
+  /** Each taf's running-list line, by taf, as its latest thread read served it; absent when nothing is open. */
+  private val _handlingCounts = MutableStateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>>(emptyMap())
+  val handlingCounts: StateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>> = _handlingCounts
+
+  /** The running list's full page, by taf, while it's open: the pages read so far, joined, and why the last read failed. */
+  data class HandlingPages(
+    val pages: List<bot.tafs.app.model.HandlingPage> = emptyList(),
+    val loading: Boolean = false,
+    val error: String? = null,
+    /** Which opening of the page this is: a read started by an earlier one is dropped when it answers. */
+    val opening: Long = 0,
+  ) {
+    val page: bot.tafs.app.model.HandlingPage get() = bot.tafs.app.model.HandlingPage.join(pages)
+  }
+  private val _handlingPages = MutableStateFlow<Map<String, HandlingPages>>(emptyMap())
+  val handlingPages: StateFlow<Map<String, HandlingPages>> = _handlingPages
+
+  /** Opens [tafId]'s running list: its head, read now (tafs cloud's groups and words), and nothing kept from before. */
+  suspend fun openHandlingPage(tafId: String) {
+    val opening = ++handlingOpenings
+    _handlingPages.update { it + (tafId to HandlingPages(loading = true, opening = opening)) }
+    readHandling(tafId, null, opening)
+  }
+  private var handlingOpenings = 0L
+
+  /** The next page of [tafId]'s running list, when there's one and no read is under way. */
+  suspend fun moreHandling(tafId: String) {
+    val now = _handlingPages.value[tafId] ?: return
+    val next = now.pages.lastOrNull()?.next ?: return
+    if (now.loading) return
+    _handlingPages.update { it + (tafId to now.copy(loading = true, error = null)) }
+    readHandling(tafId, next, now.opening)
+  }
+
+  /** The running list's page closed: nothing of it is kept. */
+  fun closeHandlingPage(tafId: String) = _handlingPages.update { it - tafId }
+
+  private suspend fun readHandling(tafId: String, cursor: String?, opening: Long) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    val generation = accountGeneration
+    val read = try {
+      if (cloudId == null) null else cloud.handlingPage(cloudId, cursor)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == accountGeneration) _handlingPages.update { all -> all[tafId]?.takeIf { it.opening == opening }?.let { all + (tafId to it.copy(loading = false, error = ErrorWords.of(e))) } ?: all }
+      return
+    }
+    if (generation != accountGeneration) return
+    _handlingPages.update { all ->
+      // Closed meanwhile, or opened again: this read was the old opening's.
+      val now = all[tafId]?.takeIf { it.opening == opening } ?: return@update all
+      all + (tafId to now.copy(pages = if (read == null) now.pages else now.pages + read, loading = false, error = null))
+    }
+  }
   val handling: StateFlow<Map<String, bot.tafs.app.model.Handling>> = _handling
 
   /**
@@ -1980,6 +2036,8 @@ class AppModel(
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _handlingCounts.value = emptyMap()
+    _handlingPages.value = emptyMap()
     _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
@@ -2703,6 +2761,8 @@ class AppModel(
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
+    _handlingCounts.value = emptyMap()
+    _handlingPages.value = emptyMap()
     _runEnded.value = emptyMap()
     _reaskCards.value = emptyMap()
     reaskAsks.clear()
@@ -3832,6 +3892,7 @@ class AppModel(
     // Never from inside that stream's own reads: its end is about to come, with how the run ended.
     // The running list, as this read served it: none served (its switch off) leaves none drawn.
     if (tafId != COACH_CHAT) _handling.update { all -> thread.handling?.let { all + (tafId to it) } ?: (all - tafId) }
+    if (tafId != COACH_CHAT) _handlingCounts.update { all -> thread.handlingCount?.let { all + (tafId to it) } ?: (all - tafId) }
     _runEnded.update { all -> thread.ended?.let { all + (tafId to it) } ?: (all - tafId) }
     if (tafId == COACH_CHAT) {
       readApprovals()
@@ -4280,6 +4341,22 @@ class AppModel(
       if (e is CloudError && e.status == 409 && more) {
         _state.update { it.copy(activityPages = it.activityPages - key) }; loadActivityPage(tafId, filter, false, selection)
       } else _state.update { it.copy(activityPages = it.activityPages + (key to old.copy(error = ErrorWords.of(e)).without(it.dismissedCardUnits))) }
+    }
+  }
+
+  /**
+   * One page of a taf's Activity section ([bot.tafs.app.kiff.TafsCloud.activitySection]): no section where tafs cloud serves
+   * none yet, so Activity draws its case list; the error in the person's words when the read failed.
+   */
+  // Not wired yet: tafs cloud doesn't serve GET /v1/tafs/{id}/activity/sections/{kind}. MainActivity wires it once it does.
+  suspend fun loadActivitySection(tafId: String, kind: String, cursor: String?): bot.tafs.app.kiff.SectionRead {
+    val id = _state.value.taf(tafId)?.cloudId ?: return bot.tafs.app.kiff.SectionRead()
+    return try {
+      bot.tafs.app.kiff.SectionRead(cloud.activitySection(id, kind, cursor))
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      bot.tafs.app.kiff.SectionRead(error = ErrorWords.of(e))
     }
   }
 
@@ -10782,39 +10859,6 @@ class AppModel(
   fun closeCase(tafId: String) = updateDoors(tafId) { it.copy(openCase = null) }
 
   /**
-   * An action taken from a case's card in Activity ([bot.tafs.app.kiff.DoorCases.onCard]): only one the card offers, never a signed
-   * one, so nothing here asks for the fingerprint. Do it carries the owner's words as `say`. After it, or a refusal, the list is read
-   * again; no thread is open to read.
-   */
-  suspend fun actOnCaseRow(tafId: String, row: bot.tafs.app.kiff.CaseRow, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
-    val cloudId = _state.value.taf(tafId)?.cloudId
-    if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
-    if (action !in bot.tafs.app.kiff.DoorCases.onCard(row)) return false
-    val body = when (action.id) {
-      "do_it" -> bot.tafs.app.kiff.DoorCases.body("do_it", say = text?.trim()?.takeIf { it.isNotEmpty() } ?: return false)
-      else -> bot.tafs.app.kiff.DoorCases.body(action.id)
-    }
-    val generation = accountGeneration
-    updateDoors(tafId) { it.copy(busy = true) }
-    try {
-      cloud.actOnCase(cloudId, row.id, body, null)
-      if (generation != accountGeneration) return false
-      updateDoors(tafId) { it.copy(error = null) }
-      loadDoors(tafId)
-      return true
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      if (generation != accountGeneration) return false
-      updateDoors(tafId) { it.copy(error = ErrorWords.of(e)) }
-      loadDoors(tafId)
-      return false
-    } finally {
-      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
-    }
-  }
-
-  /**
    * Takes one of a case's actions, as tafs cloud offers it (docs/doors.md#cases). Send and Reply myself are signed with the approval
    * key, under tafs cloud's prompt words for them, over the exact bytes sent: Send carries this phone's own hash of the draft it drew
    * (nothing is signed when that isn't tafs cloud's), or the owner's edit and its hash; Reply myself the owner's words and theirs.
@@ -11667,15 +11711,18 @@ class AppModel(
     val before = _state.value.devices.map { it.id }.toSet()
     scope.launch {
       var paired = false
+      var already = false
       try {
         pairComputer(qr)?.let { p ->
           paired = true
+          already = p.alreadyPaired
           _state.update { it.copy(pairLine = bot.tafs.app.kiff.pairedLine(qr, p)) }
         }
       } finally {
         _state.update { it.copy(pairBusy = false) }
       }
-      if (paired) followPairedDevice(before)
+      // An already-paired computer adds no device: nothing to follow.
+      if (paired && !already) followPairedDevice(before)
     }
   }
 

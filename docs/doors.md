@@ -593,6 +593,24 @@ first registration; changing it later means registering the number again.
 within the window. Left: the business's verification (the owner's), templates for
 writing first (not planned for doors).
 
+## Phone
+
+A phone number is a taf's door. It's claimed for the taf through KIFF (the phone app's relay, built next), never added
+here: "Add a door" doesn't offer it, and `POST /v1/tafs/{id}/doors` refuses it.
+
+- **A call** reaches chutchut's phone door on Amazon Connect, which files the caller's voicemail, transcribed, and tells
+  tafs cloud by its signed `call.received` webhook (`POST /v1/doors/call`, signed as the email door's crossing is, with
+  the same secret), carrying the call's id alone.
+- tafs cloud reads the call from the provider (`GET /calls/{id}`): the number called (the door, routed
+  `phone:<number>`), the caller's last 4 digits, when, how long, whether anything was heard, the words and their
+  language. **The full number never reaches tafs cloud**: it stays in chutchut, for a person's call back.
+- The taf takes it as any door's message, named "caller ending 4567", with the voicemail's words as its text: a case
+  "By phone". A phone door answers whoever calls, within its day (`DOOR.callsPerDay`, 20, chutchut's own limit per
+  door too): a call is never a key's and never knocks. Past its day, a call rests: it starts nothing, its words are
+  kept nowhere, and the day's line counts it as dropped. A call no one could hear starts nothing; the same call twice
+  starts one run.
+- The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in
@@ -786,15 +804,17 @@ reads `{cases: []}`.
   case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
   ([data.md](data.md)). A case with a reply waiting for the owner (a held draft) is never dropped from the newest 100: an
   older case with nothing waiting goes instead, so the list can pass 100 while drafts wait.
-- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
-  them, above its knocks and held replies, each as a card drawn the way an item's is (frame 2 of the typed-items mockup):
+- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity is its record. It lists its cases as tafs
+  cloud serves Activity's sections, each row opening the case's screen; where it serves none yet, its case list as tafs cloud
+  orders it, each case as a card drawn the way an item's is, without the card's buttons. Its knocks and held replies are at
+  its doors, in Setup ([android-app.md](android-app.md)). A case's card is drawn the way an item's is (frame 2 of the typed-items mockup):
   its subject (else who wrote), then its pill, its quote and its facts when tafs cloud serves them on the row in an item's
   shapes (`state`, else `status_line` as a neutral pill; `preview`; `facts`, those marked `card`), each read leniently so one
-  that doesn't read is left out, never the list. Then the actions the card offers (`DoorCases.onCard`: Do it, Pair, Close,
-  Archive, Keep and Undo, never a signed one; Do it opens the owner's words first), and last who wrote, by which app, and
-  when. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `holding_line` for a run paused on a call KIFF holds for the owner, `knock_gone_line`) sit under the title,
-  as served. A case waiting on the owner has the amber edge. Send, Edit, Reply myself and Connect an app stay on the thread; a tap
-  elsewhere on the card opens it. The thread draws each message, then the taf's reason under
+  that doesn't read is left out, never the list. Last, who wrote, by which app, and when. The card draws no buttons: a case's
+  actions (Do it, Pair, Close, Archive, Keep and Undo; Do it opens the owner's words first) are on its screen, with the
+  thread. tafs cloud's lines for why it waits (`unsent_line` for a reply given up on, `holding_line` for a run paused on a call KIFF holds for the owner, `knock_gone_line`) sit under the title,
+  as served. A case waiting on the owner has the amber edge. A tap on the card opens its screen, where Send, Edit, Reply myself and
+  Connect an app are too. The thread draws each message, then the taf's reason under
   its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
   cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
   and only the buttons in `actions` that this build can take. An
