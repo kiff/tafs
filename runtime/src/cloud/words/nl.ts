@@ -163,6 +163,7 @@ export const nl: Words = {
   check_dropped_hourly: "De controle kon de app niet lezen, dus hij draait voorlopig zonder controle, hooguit één keer per uur. Coach kan de controle herstellen.",
   approval_cards_unread: "De Card kon nog niet worden gecontroleerd. Lees hem opnieuw en keur hem dan goed.",
   approval_uncovered: (tool: string) => `Deze Card dekt "${tool}" niet, terwijl het taf het heeft gekregen, dus elke aanroep ervan zou worden geweigerd. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
+  approval_ask_refused: (tool: string) => `Deze Card zou elke aanroep van "${tool}" weigeren, waarvoor KIFF jou eerst om toestemming vraagt. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_items_not_ready: "Deze Card zou het taf onderdelen laten bewaren, maar de tools voor onderdelen van je account zijn nog niet klaar. Er is niets goedgekeurd.",
   approval_item_cards: "De Cards voor onderdelen in dit concept zijn niet zoals tafs cloud ze geeft. Er is niets goedgekeurd. Coach stelt het opnieuw op.",
   approval_stray: (tool: string) => `Deze Card zou het taf ook "${tool}" laten gebruiken, wat geen van zijn koppelingen geeft. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,

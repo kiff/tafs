@@ -163,6 +163,7 @@ export const fr: Words = {
   check_dropped_hourly: "Sa vérification n'a pas pu lire l'app, il tourne donc sans vérification pour l'instant, au plus une fois par heure. Coach peut corriger la vérification.",
   approval_cards_unread: "La Card n'a pas encore pu être vérifiée. Relisez-la, puis approuvez.",
   approval_uncovered: (tool: string) => `Cette Card ne couvre pas « ${tool} », que le taf a reçu : chacun de ses appels serait refusé. Rien n'a été approuvé. Coach la rédige à nouveau.`,
+  approval_ask_refused: (tool: string) => `Cette Card refuserait chaque appel de « ${tool} », pour lequel KIFF vous demande d'abord. Rien n'a été approuvé. Coach la rédige à nouveau.`,
   approval_items_not_ready: "Cette Card permettrait au taf de garder des éléments, mais les outils d'éléments de votre compte ne sont pas encore prêts. Rien n'a été approuvé.",
   approval_item_cards: "Les Cards d'éléments de ce brouillon ne sont pas telles que tafs cloud les donne. Rien n'a été approuvé. Coach le rédige à nouveau.",
   approval_stray: (tool: string) => `Cette Card permettrait aussi au taf d'utiliser « ${tool} », qu'aucune de ses connexions ne lui donne. Rien n'a été approuvé. Coach la rédige à nouveau.`,

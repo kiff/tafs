@@ -384,7 +384,7 @@ export function guardCountWritten(said: readonly string[], rules: readonly Agree
  * The ways question of a questions card, by its id: the one question whose options are the four ways (buy-route.ts WAYS),
  * each once and nothing else, by their values. A card's words never make it one: its options are data the app sends back.
  */
-function waysQuestionOf(c: Record<string, unknown>): string | undefined {
+export function waysQuestionOf(c: Record<string, unknown>): string | undefined {
   if (c.type !== "questions" || !Array.isArray(c.questions)) return undefined;
   for (const q of c.questions as unknown[]) {
     const { id, options } = (q ?? {}) as { id?: unknown; options?: unknown };

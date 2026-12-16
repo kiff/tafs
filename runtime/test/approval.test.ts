@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
-import { wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
+import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, ASK_REFUSED, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -1044,6 +1045,28 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("list_payments", "on_exceed");
     // A tool that moves money isn't a lookup, and a read KIFF classes read keeps its reads Card.
     draw([reads, refund, lookups(), { ...refund, id: "c4", grants: [{ action: "create_refund", tool_class: "money", opens: [{ class: "money" }] }] }]);
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // KIFF asks the owner before some calls (its draft says gate "asks") and holds that ask only on a Card that comes home; on
+  // Cards set to refuse alone, every call is refused. The lead-triage taf, 16 Dec: its board read, unreviewed and so
+  // irreversible to KIFF, sat on the reads Card set to refuse, and its first read was refused.
+  it("refuses a draft whose Cards would refuse KIFF's ask for a call, so Coach puts it on a Card that holds it for the owner", async () => {
+    const s = services();
+    const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const boards = { action: "list_boards", tool_class: "irreversible", gate: "asks" };
+    const reads = (grants: unknown[], on_exceed = "refuse") => ({ id: "c1", subject: "refunds-x", grants, on_exceed, aggregates: [guard] });
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
+    expect(REDRAFT_CODES.has("ask_refused")).toBe(true);
+    draw([reads([boards, { action: "get_card", tool_class: "read" }])]);
+    const r = await ask();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("list_boards") });
+    expect(r.answer).toContain(ASK_REFUSED("list_boards"));
+    // Held for the owner, on its own Card or with the reads, it's signed.
+    draw([reads([{ action: "get_card", tool_class: "read" }]), { ...reads([boards], "owner"), id: "c2" }]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
@@ -4028,6 +4051,38 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
     }
+  });
+
+  // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
+  // in the reader's language where tafs has them and in English where it has none yet, so a label can't describe another way
+  // than the one its tick signs, in any language.
+  it("draws the ways question's options in tafs cloud's words for their values, never Coach's", async () => {
+    const t = await setUp("owner");
+    t.w.agents.show(t.w.stored, { type: "questions", id: "pay", questions: [
+      { id: "ways", text: "How do you pay?", multi: true, options: [
+        { value: "shop_page", label: "A card made for this order" }, { value: "chrome_ready", label: "Paid for you" },
+        { value: "shop_system", label: "x" }, { value: "card_on_page", label: "y" }] },
+      { id: "kinds", text: "Which shops?", options: [{ value: "stationery", label: "Stationery" }] }] });
+    const read = async (lang: string) => {
+      const r = await t.w.call("GET", CHAT, undefined, { "accept-language": lang });
+      const card = (r.body.components as Array<{ component: { id?: string; questions?: Array<{ id: string; options: Array<{ value: string; label: string }> }> } }>)
+        .find((c) => c.component.id === "pay")!.component;
+      return Object.fromEntries(card.questions!.flatMap((q) => q.options.map((o) => [`${q.id}.${o.value}`, o.label])));
+    };
+    expect(await read("en")).toEqual({
+      "ways.shop_page": "The shop's own page, where you pay yourself",
+      "ways.chrome_ready": "Your Chrome, where you pay yourself",
+      "ways.shop_system": "A card made just for this order, through the shop's own system",
+      "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
+      // Another question on the same card is Coach's, as shown.
+      "kinds.stationery": "Stationery" });
+    // Each language reads its own words (German, Khmer); none keeps Coach's.
+    expect((await read("de"))["ways.shop_page"]).toBe("Die eigene Seite des Shops, wo du selbst bezahlst");
+    expect((await read("km"))["ways.shop_page"]).toBe("ទំព័រផ្ទាល់របស់ហាង ដែលអ្នកបង់ប្រាក់ដោយខ្លួនឯង");
+    expect(Object.values(await read("km"))).not.toContain("A card made for this order");
+    // Every language tafs speaks has the four, each its own; one added later with none yet reads English's, never Coach's.
+    for (const lang of LANGUAGES) expect(Object.keys(PAY_WAY_WORDS[lang] ?? {}).sort(), lang).toEqual(["card_on_page", "chrome_ready", "shop_page", "shop_system"]);
+    expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never

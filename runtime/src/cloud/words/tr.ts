@@ -157,6 +157,7 @@ export const tr: Words = {
   check_dropped_hourly: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan, saatte en fazla bir kez çalışıyor. Coach kontrolü düzeltebilir.",
   approval_cards_unread: "Card henüz kontrol edilemedi. Tekrar okuyun, sonra onaylayın.",
   approval_uncovered: (tool: string) => `Bu Card, taf'a verilen "${tool}" aracını kapsamıyor, bu yüzden o aracın her çağrısı reddedilirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
+  approval_ask_refused: (tool: string) => `Bu Card, KIFF'in önce size sorduğu "${tool}" aracının her çağrısını reddederdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_items_not_ready: "Bu Card taf'ın öğe saklamasına izin verirdi, ancak hesabınızın öğe araçları henüz hazır değil. Hiçbir şey onaylanmadı.",
   approval_item_cards: "Bu taslaktaki öğe Card'ları tafs cloud'un verdiği gibi değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_stray: (tool: string) => `Bu Card, taf'ın hiçbir bağlantısının vermediği "${tool}" aracını da kullanmasına izin verirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,

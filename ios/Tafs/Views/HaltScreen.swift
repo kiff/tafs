@@ -46,6 +46,8 @@ struct HaltScreen: View {
                         }
                     }
                 }
+                // Halt all's sheet, in tafs cloud's words, when it sends one (`GET /v1/halt` `sheet`).
+                if let sheet = h.sheet { HStack { Spacer(); InfoSheetButton(sheet: sheet) } }
                 switch h.state {
                 case .running:
                     Button(busy ? Words.Taf.Halt.halting : (tafID == nil ? Words.Halt.allNow : Words.Halt.now)) { halt() }
