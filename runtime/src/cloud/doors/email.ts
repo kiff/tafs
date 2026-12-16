@@ -63,6 +63,35 @@ export interface OutgoingEmail {
 export interface EmailProvider {
   received(id: string): Promise<ReceivedEmail>;
   send(email: OutgoingEmail): Promise<void>;
+  /** A phone door's call, as chutchut files it (GET /calls/{id}): only a provider with phone doors has it. */
+  call?(id: string): Promise<ReceivedCall>;
+}
+
+/**
+ * A call to a phone door, as chutchut gives it to tafs cloud: the number called (the door), the caller's last 4 digits
+ * only (the full number stays in chutchut, for a person's call back), when and how long, whether anything was heard,
+ * the voicemail's words and their language. Never the recording.
+ */
+export interface ReceivedCall {
+  id: string;
+  door: string;
+  callerLast4: string;
+  createdAt: string;
+  seconds: number;
+  heard: boolean;
+  transcript: string;
+  language?: string;
+}
+
+/** The provider's call, read defensively: a field it doesn't send is empty, and last 4 digits are digits, at most 4. */
+export function parseCall(raw: unknown): ReceivedCall {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  const s = (v: unknown) => (typeof v === "string" ? v : "");
+  const last4 = s(r.caller_last4).replace(/\D/g, "").slice(-4);
+  const seconds = typeof r.seconds === "number" && Number.isFinite(r.seconds) && r.seconds >= 0 ? Math.round(r.seconds) : 0;
+  const language = s(r.language).trim();
+  return { id: s(r.id), door: s(r.door), callerLast4: last4, createdAt: s(r.created_at), seconds, heard: r.heard === true, transcript: s(r.transcript),
+    ...(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/.test(language) ? { language } : {}) };
 }
 
 export class EmailError extends Error {
@@ -103,6 +132,15 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
       if (!res.ok) throw new EmailError(res.status, `the email provider answered ${res.status}`);
       return parseReceived(await res.json());
     },
+    // Only through a provider of our own (chutchut): Resend has no phone doors.
+    ...(base !== API ? {
+      async call(id: string) {
+        if (!/^[A-Za-z0-9-]{1,100}$/.test(id)) throw new EmailError(400, "not a call id");
+        const res = await doFetch(`${base}/calls/${id}`, { headers });
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
+        return parseCall(await res.json());
+      },
+    } : {}),
     async send(e) {
       const res = await doFetch(`${base}/emails`, {
         method: "POST",

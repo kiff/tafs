@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { AgentsError, type AIBound, type AttachmentRef, type CardsInForce, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
+import type { DoorStore } from "../src/cloud/doors/model.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
 
 /** kiff/agents' rules for a run start's source and dedup_key, as the shared vector says them. */
@@ -500,6 +501,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       startRules(at);
       const waiting = credits.get(tenant);
       if (waiting) throw new AgentsError(409, `${waiting}: the account's tafs wait for credits`, undefined, waiting);
+      // Halted, the agent or its whole account: nothing of it runs until it's resumed, as kiff/agents refuses it.
+      if (halted(tenant, agent).halted) throw new AgentsError(409, "halted: this agent, or its whole account, is halted; nothing of it runs until it is resumed", undefined, "halted");
       if (!agents.has(k(tenant, agent))) throw gone();
       // A new session's skills are the definition's, by name and version, as kiff/agents checks them (skill_not_named).
       if (at.skills?.length && !at.session) {
@@ -1027,4 +1030,36 @@ export function withAccess(f: typeof fetch, agents: readonly string[]): typeof f
   const body = JSON.stringify({ agents: Object.fromEntries(agents.map((a) => [a, { use: true, oversee: false, manage: true }])) });
   return (async (url: RequestInfo | URL, init?: RequestInit) =>
     String(url).endsWith("/v1/me/access") ? new Response(body, { status: 200 }) : f(url as never, init)) as typeof fetch;
+}
+
+/** A door store in memory, with expiries against `now`. */
+export function memoryDoorStore(now: () => Date): DoorStore & { held: Map<string, { value: unknown; until?: number }> } {
+  const held = new Map<string, { value: unknown; until?: number }>();
+  const live = (k: string) => {
+    const v = held.get(k);
+    return v && (v.until === undefined || v.until > now().getTime()) ? v : undefined;
+  };
+  return {
+    held,
+    async get(k) { return structuredClone(live(k)?.value); },
+    async put(k, value, at) { held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) }); },
+    async create(k, value, at) {
+      if (live(k)) return false;
+      held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) });
+      return true;
+    },
+    async remove(k) { held.delete(k); },
+    async swap(k, prev, next, at) {
+      const now = live(k);
+      if (prev === undefined ? now !== undefined : JSON.stringify(now?.value) !== JSON.stringify(prev)) return false;
+      held.set(k, { value: structuredClone(next), ...(at ? { until: at.getTime() } : {}) });
+      return true;
+    },
+    async bump(k, max, at) {
+      const n = (live(k)?.value as number | undefined) ?? 0;
+      if (n >= max) return false;
+      held.set(k, { value: n + 1, until: at.getTime() });
+      return true;
+    },
+  };
 }

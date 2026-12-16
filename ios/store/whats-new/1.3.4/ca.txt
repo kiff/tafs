@@ -1,0 +1,30 @@
+Cada dia s'acumulen les mateixes feines. Un tiquet que espera a l'endemà es converteix en un client enfadat. Un client potencial que espera un dia compra en un altre lloc. Un paquet que arriba tard i que ningú no esmenta es converteix en una sol·licitud de reemborsament.
+
+Amb tafs, delegues aquestes feines. Explica-li la feina a Coach amb les teves paraules, o tria'n una de ja feta. Coach, l'assistent d'IA de tafs, connecta les teves apps i crea un taf: un agent d'IA, o company d'equip d'IA, que fa aquesta feina cada dia, perquè dediquis el teu temps a la feina que de debò t'agrada.
+
+PER QUÈ EL POTS DEIXAR FER
+Cada taf treballa dins d'un Card que signes tu: què fa pel seu compte, què et pregunta abans i què no fa mai. KIFF comprova cada acció amb el seu Card, fora de la IA, abans que arribi a les teves apps. Cap truc per correu ni cap prompt enginyós no el pot empènyer més enllà dels teus límits. Tot el que és gran espera el teu sí, amb Face ID o Touch ID. Sense resposta, és un no.
+
+FEINES QUE POTS DELEGAR AVUI
+• Cap tiquet no espera: respon cada tiquet d'assistència el mateix dia i et passa tot el que promet diners.
+• No perdis mai un client potencial per una resposta lenta: converteix cada formulari nou en una oportunitat i envia una primera resposta abans d'una hora.
+• Avisa els clients abans que preguntin: els avisa quan un paquet arriba tard. Els reenviaments esperen el teu sí.
+• Retén els clients que es donen de baixa: ofereix el que permet el teu Card, i qualsevol cosa més t'espera a tu.
+N'hi ha més en camí: respondre preguntes sobre comandes de la teva botiga, donar les apps als nous membres de l'equip i treure-les als que marxen, reserves i rebuts. Cada límit el pots canviar tu.
+
+QUÈ VEUS
+• Et necessita: el que espera el teu sí.
+• Registre: tot el que han fet els teus taf, del més recent al més antic, amb un rebut per a cada acció que s'ha completat.
+• Xat: pregunta a un taf què ha fet, o digues-li què ha de fer diferent, i segueix la seva feina mentre avança.
+• Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
+
+NOVETATS DE LA 1.3.4
+• El que gestiona un taf: quan tafs cloud ho activi per al teu compte, una línia al xat d'un taf dirà en què treballa i com va acabar una execució que no va dir res, i obrirà la llista completa, de 20 en 20.
+• Un ordinador que vas afegir des d'aquest dispositiu li demana que aprovi el que no pot aprovar ell mateix, i aquest dispositiu mostra exactament el que signes.
+• Baixa les meves dades mostra A punt encara que no se sàpiga la mida del fitxer.
+
+NOVETATS DE LA 1.3.3
+• Parla fa un to curt quan comença a escoltar, i tocs suaus mentre el taf treballa.
+• Quan aproves una configuració, una eina que KIFF no coneix es marca com a «desconegut». Si la seva app la marca com de només lectura, pots dir «Només llegeix».
+• Amb CarPlay, tocar un taf ara inicia la seva trucada encara que el cotxe hagi obert tafs. Si no pot, la pantalla del cotxe diu per què.
+• Baixa les meves dades avisa si la sessió acaba mentre es prepara, i dona al fitxer el nom del dia que ho vas demanar.

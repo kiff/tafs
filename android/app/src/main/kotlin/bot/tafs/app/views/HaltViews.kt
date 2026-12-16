@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppState
@@ -98,7 +99,12 @@ internal val HALT_POLLS_MS: List<Long> = listOf(500L, 1_000L) + List(59) { 2_000
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HaltSheet(tafId: String?, state: AppState, actions: AccountActions, onClose: () -> Unit) {
+fun HaltSheet(
+  tafId: String?, state: AppState, actions: AccountActions,
+  /** Halt all's words from tafs cloud (its ⓘ sheet, Resume's held line): drawn for the account's halt only. */
+  words: bot.tafs.app.kiff.HaltAllWords = bot.tafs.app.kiff.HaltAllWords(),
+  onClose: () -> Unit,
+) {
   val h = state.haltOf(tafId)
   val name = tafId?.let { state.taf(it)?.name } ?: Words.Taf.Halt.allTafs
   // What's under way, a halt or a resume: each button says its own, even once the sheet has turned to the other's button.
@@ -128,7 +134,11 @@ fun HaltSheet(tafId: String?, state: AppState, actions: AccountActions, onClose:
     // Its height is fixed: what the halt becomes (running, halting, halted) doesn't resize a sheet already measured.
     Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding()) {
       Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(if (tafId == null) Words.Taf.Halt.titleAll else Words.Taf.Halt.title, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))
+        Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
+          Text(if (tafId == null) Words.Taf.Halt.titleAll else Words.Taf.Halt.title, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))
+          // Halt all's ⓘ, only with tafs cloud's whole sheet; a taf's own halt has none.
+          if (tafId == null) SheetInfo(words.sheet, SHEET_HALT)
+        }
         if (!bot.tafs.app.drive.LocalDrawnBeside.current) Text(Words.Common.done, style = scaled(17, FontWeight.SemiBold, Theme.amber), modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onClose).padding(top = 8.dp))
       }
       Column(
@@ -159,12 +169,16 @@ fun HaltSheet(tafId: String?, state: AppState, actions: AccountActions, onClose:
             { scope.launch { underway = Underway.Halting; actions.halt(tafId); underway = null; follow() } },
             Modifier.fillMaxWidth().confirms(), color = Theme.no, enabled = !busy,
           )
-          h.halted -> if (!HaltWords.resumesWithAccount(h, tafId)) ApprovalGate {
-            OutlineButton(
-              if (busy) underway!!.words else Words.Taf.Halt.resumeWith(LocalBiometry.current),
-              { scope.launch { underway = Underway.Resuming; actions.resumeHalt(tafId); underway = null } },
-              Modifier.fillMaxWidth(), enabled = !busy,
-            )
+          h.halted -> if (!HaltWords.resumesWithAccount(h, tafId)) {
+            // Beside Resume, what runs first once it's resumed, in tafs cloud's words, when anything waits: the account's only.
+            if (tafId == null) words.heldLine?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(HALT_HELD_LINE)) }
+            ApprovalGate {
+              OutlineButton(
+                if (busy) underway!!.words else Words.Taf.Halt.resumeWith(LocalBiometry.current),
+                { scope.launch { underway = Underway.Resuming; actions.resumeHalt(tafId); underway = null } },
+                Modifier.fillMaxWidth(), enabled = !busy,
+              )
+            }
           }
           else -> {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -216,3 +230,6 @@ fun HaltRow(tafId: String?, h: Halt, onClick: () -> Unit, modifier: Modifier = M
     }
   }
 }
+
+/** Test tag: Resume's line on what runs first once it's resumed. */
+const val HALT_HELD_LINE = "halt-held-line"

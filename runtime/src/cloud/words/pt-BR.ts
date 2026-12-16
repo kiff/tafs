@@ -405,6 +405,12 @@ export const ptBR: Words = {
   unanswered_event: (name) => `Um evento de ${name} ficou sem resposta: seus tafs esperavam por créditos.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: seus tafs esperavam por créditos.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "evento ficou" : "eventos ficaram") : form === "one" ? "mensagem ficou" : "mensagens ficaram"} sem resposta enquanto o taf ou a conta estava bloqueado`,
+  unanswered_door_halted: (who, door) => `Uma mensagem de ${who} por ${door} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_event_halted: (name) => `Um evento de ${name} ficou sem resposta: o taf ou a conta estava bloqueado.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "mensagem" : "mensagens"}` : "", events ? `${events} ${ef === "one" ? "evento" : "eventos"}` : ""].filter(Boolean).join(" e ")} ficaram sem resposta: o taf ou a conta estava bloqueado.`,
   handed_waiting: (name) => `Passado a ${name} · esperando por você`,
   handoff_already_acted: "já tinha agido: verifique sua página antes de enviar novamente",
   handoff_maybe_acted: "pode já ter agido: verifique sua página antes de enviar novamente",

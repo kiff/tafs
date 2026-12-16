@@ -208,7 +208,7 @@ fun NeedsYouView(
   onOpenCoach: ((bot.tafs.app.kiff.CoachWaiting) -> Unit)? = null,
   /** Sets a Coach chat aside, or all with null: tafs cloud's "not now". Null where it can't be done (sample mode). */
   onSetAside: ((String?) -> Unit)? = null,
-  /** Opens a taf on Activity, where its doors' knocks are answered. Null where there are no doors (sample mode): no knock rows. */
+  /** Opens a taf at its doors (Setup), where its knocks are answered. Null where there are no doors (sample mode): no knock rows. */
   onOpenKnocks: ((String) -> Unit)? = null,
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
@@ -741,7 +741,7 @@ internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
   }
 }
 
-/** A taf with knocks waiting at its doors: its name and how many, one tap to its Activity, where they're answered. */
+/** A taf with knocks waiting at its doors: its name and how many, one tap to its doors in Setup, where they're answered. */
 @Composable
 private fun KnockedRow(
   taf: bot.tafs.app.model.Taf,
@@ -763,7 +763,9 @@ private fun KnockedRow(
 
 /**
  * "Your turn on {site}": the taf's ask in quotes, when it's open until, then Open and Not now, every word tafs cloud's. The step
- * itself is done in planque's live view, which Open asks for, signed, each time.
+ * itself is done in planque's live view, which Open asks for, signed, each time. A send the hosted browser held (`held_sends`)
+ * draws the same way, with its line: its view is planque's page with what it would send, Send it and Don't send. One planque
+ * couldn't show has only its OK.
  */
 @Composable
 private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answer: (bot.tafs.app.kiff.YourTurn, Boolean) -> Unit) {
@@ -771,10 +773,17 @@ private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answe
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag("your-turn-" + turn.hand)) {
     Text(bot.tafs.app.kiff.KiffMapping.visible(w.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (w.ask.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.ask), style = scaled(14, color = Theme.ink))
+    // A held send's line: what it is, and that nothing was sent yet.
+    if (w.line.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.line), style = scaled(14, color = Theme.ink))
     if (w.until.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.until), style = scaled(13, color = Theme.amberText))
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      PrimaryButton(w.open, { answer(turn, true) }, Modifier.weight(1f), enabled = !busy)
-      OutlineButton(w.notNow, { answer(turn, false) }, Modifier.weight(1f), enabled = !busy)
+    if (turn.notShown) {
+      // One planque couldn't show: its OK puts it off, as Not now does.
+      OutlineButton(w.ok, { answer(turn, false) }, Modifier.fillMaxWidth(), enabled = !busy)
+    } else {
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PrimaryButton(w.open, { answer(turn, true) }, Modifier.weight(1f), enabled = !busy)
+        OutlineButton(w.notNow, { answer(turn, false) }, Modifier.weight(1f), enabled = !busy)
+      }
     }
   }
 }

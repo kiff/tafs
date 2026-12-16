@@ -52,6 +52,8 @@ class DeleteAccountTest {
 
   @Test fun itErasesTafsCloudThenPlanqueThenKiffLastBehindOneConfirmationAndSignsOut() = runTest {
     reads()
+    // KIFF opens the approval window that one fingerprint signs; planque's erase, a routine route, goes in it.
+    transport.answer("POST /v1/me/window", 201, """{"window":{"id":"win_delete_0123456789abcdef","expires":"2026-10-28T09:05:00Z","open":true}}""")
     transport.answer(cloud, 200, """{"done":true}""")
     transport.answer(planque, 200)
     transport.answer(kiff, 200)
@@ -62,7 +64,9 @@ class DeleteAccountTest {
     val o = order()
     assertTrue(o.indexOf(cloud) < o.indexOf(planque))
     assertTrue("KIFF last: it ends this session", o.indexOf(planque) < o.indexOf(kiff))
-    assertNotNull("planque takes it only signed", transport.requestsTo(planque).single().headers["Planque-Device-Signature"])
+    val erase = transport.requestsTo(planque).single().headers.getValue("Planque-Device-Signature")
+    assertTrue("planque's erase goes in the window: $erase", erase.contains(",v2=") && erase.contains(",w=win_delete_0123456789abcdef,"))
+    assertTrue("the window opened before anything was erased", transport.requests.indexOfFirst { it.url.endsWith("/v1/me/window") } < transport.requests.indexOfFirst { it.url.contains(cloud.substringAfter(" ")) })
     assertNotNull("KIFF takes it only signed", transport.requestsTo(kiff).single().headers["KIFF-Device-Signature"])
     assertEquals(Mode.signedOut, m.state.value.mode)
   }
