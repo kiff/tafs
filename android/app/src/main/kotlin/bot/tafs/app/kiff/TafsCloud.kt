@@ -634,6 +634,9 @@ class TafsCloud(
   /** Where a halt stands: kiff/agents, KIFF and planque each say whether they hold it. */
   suspend fun halted(id: String?): Halt = get<HaltResponse>(haltPath(id)).halt
 
+  /** As [halted], with Halt all's words beside it ([HaltWords]): what the account's halt reads. */
+  internal suspend fun haltedRead(id: String?): HaltResponse = get(haltPath(id))
+
   /**
    * "Report this payment" (docs/record.md): KIFF marks the receipt reported and halts its taf, and tafs cloud halts it in kiff/agents
    * too. No signature, since it only takes authority away. Again, the same answer.

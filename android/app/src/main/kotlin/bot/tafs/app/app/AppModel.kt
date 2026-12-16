@@ -1320,6 +1320,13 @@ class AppModel(
   fun moreNeedYouSeen() { _moreNeedYou.value = null }
 
   /**
+   * Halt all's words from tafs cloud's last read of the account's halt ([bot.tafs.app.kiff.HaltAllWords]): its ⓘ sheet and Resume's
+   * line on what runs first. Apart from AppState, at its size limit; none until read, and none for a taf's own halt.
+   */
+  private val _haltWords = MutableStateFlow(bot.tafs.app.kiff.HaltAllWords())
+  val haltWords: StateFlow<bot.tafs.app.kiff.HaltAllWords> = _haltWords
+
+  /**
    * The person's picks on the change sheet (design/coach-tool-kinds.md §3), by draft and tool: only a kind the row offers
    * ([bot.tafs.app.model.ToolKinds.pick]). The setup approval's confirm carries them. Apart from AppState, at its size limit; emptied
    * when the account changes.
@@ -2035,6 +2042,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _haltWords.value = bot.tafs.app.kiff.HaltAllWords()
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
@@ -2760,6 +2768,7 @@ class AppModel(
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
+    _haltWords.value = bot.tafs.app.kiff.HaltAllWords()
     _pickedFiles.value = PickedFilesState()
     _kindPreviews.value = emptyMap()
     _handling.value = emptyMap()
@@ -11446,12 +11455,19 @@ class AppModel(
     return true
   }
 
-  /** Reads where a halt stands. */
+  /** Reads where a halt stands; the account's, with Halt all's words beside it. */
   suspend fun refreshHalt(tafId: String?) {
     val key = haltKey(tafId)
     if (_state.value.mode != Mode.kiff || key == null) return
     val generation = accountGeneration
-    val halt = attempt { cloud.halted(key.ifEmpty { null }) } ?: return
+    if (key.isEmpty()) {
+      val read = attempt { cloud.haltedRead(null) } ?: return
+      if (generation != accountGeneration) return
+      _haltWords.value = bot.tafs.app.kiff.HaltAllWords.of(read)
+      _state.update { it.copy(halts = it.halts + ("" to read.halt), haltError = null) }
+      return
+    }
+    val halt = attempt { cloud.halted(key) } ?: return
     if (generation == accountGeneration) _state.update { it.copy(halts = it.halts + (tafId.orEmpty() to halt), haltError = null) }
   }
 
