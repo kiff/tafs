@@ -32,11 +32,13 @@ export type LinesOff =
   | { code: "line_shape"; index: number }
   | { code: "door_line"; door: string }
   | { code: "line_missing" | "line_twice" | "line_not_live" | "line_group" | "line_unopened"; category: LineCategory; want?: LineGroup[] }
+  | { code: "ask_refused"; action: string }
   | { code: "unclear_line"; want: LineGroup }
   | { code: "unclear_unheld" }
   | { code: "money_figures_unsaid"; figure: string }
   | { code: "money_card_unagreed"; amount: number }
-  | { code: "line_figure"; figure: string };
+  | { code: "line_figure"; figure: string }
+  | { code: "figure_elsewhere"; figure: string; category: LineCategory };
 
 interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown; opens?: unknown }
 interface Card { on_exceed?: unknown; grants?: unknown; aggregates?: unknown }
@@ -85,6 +87,30 @@ function moneyAmounts(cards: readonly unknown[], tools: ReadonlyMap<string, { ca
     }
   }
   return [...out];
+}
+
+/**
+ * The figures the Cards covering these tools hold, as a person reads them: a count as is, an amount in each of the rules'
+ * currencies' units (the Cards keep minor units).
+ */
+function cardFigures(cards: readonly unknown[], actions: readonly string[], exps: readonly number[]): number[] {
+  const out: number[] = [];
+  const add = (quantity: unknown, value: unknown) => {
+    if (typeof value !== "number") return;
+    if (fold(quantity).startsWith("sum(")) for (const e of exps) out.push(value / 10 ** e);
+    else out.push(value);
+  };
+  for (const raw of cards) {
+    const card = raw as Card;
+    const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<Grant & { per_action_max?: unknown }>;
+    const mine = grants.filter((g) => actions.includes(fold(g.action)));
+    if (!mine.length) continue;
+    for (const g of mine) for (const c of (Array.isArray(g.per_action_max) ? g.per_action_max : []) as Array<{ quantity?: unknown; max?: unknown }>) add(c.quantity, c.max);
+    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; origin?: unknown }>) {
+      if (fold(a.origin) !== "guard") add(a.quantity, a.limit);
+    }
+  }
+  return out;
 }
 
 /** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
@@ -165,6 +191,19 @@ export function cardLinesOff(input: {
   // categories: data_out for the calls that hand out, and its own class's for the rest, held as gate_else says.
   const otherCalls = new Map<string, { category: LineCategory; held: boolean }>();
   const opensMoneyTool = new Set<string>();
+  // KIFF's ask (gate "asks") is held for the owner only where a Card covering the call comes home (on_exceed "owner"); with
+  // none, a Card set to refuse refuses the ask (KIFF's withOwnerAsk). So that word holds a call only beside such a Card.
+  const comesHome = new Set<string>();
+  const kiffAsks = new Set<string>();
+  for (const raw of cards) {
+    const card = raw as Card;
+    for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
+      const action = fold(g.action);
+      if (fold(card.on_exceed) === "owner") comesHome.add(action);
+      if (fold(g.gate) === "asks" || (fold(g.gate_why) === "access" && fold(g.gate_else) === "asks")) kiffAsks.add(action);
+    }
+  }
+  for (const action of kiffAsks) if (!comesHome.has(action)) return { code: "ask_refused", action };
   for (const raw of cards) {
     const card = raw as Card;
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
@@ -252,6 +291,16 @@ export function cardLinesOff(input: {
   for (const l of lines) for (const n of numbersIn(l.words)) {
     if (!figures.some((f) => Math.abs(f - n.value) < 1e-9)) return { code: "line_figure", figure: n.written };
   }
+  // A line's figure is its own Cards': "on its own up to 20 a day" over sends is a figure a Card covering a send holds, never
+  // one agreed for another kind of call, so a line never promises a limit the calls it speaks for don't have.
+  const exps = [...new Set(rules.map((r) => exponentOf(r.currency ?? "")).filter((e): e is number => e !== null))];
+  for (const l of own) {
+    if (l.group === "cant" || l.category === "closed" || l.category === "unclear") continue;
+    const held = cardFigures(cards, [...heldTool, ...otherCalls].filter(([, t]) => t.category === l.category).map(([a]) => a), exps);
+    for (const n of numbersIn(l.words)) {
+      if (!held.some((f) => Math.abs(f - n.value) < 1e-9)) return { code: "figure_elsewhere", figure: n.written, category: l.category };
+    }
+  }
   return undefined;
 }
 
@@ -275,6 +324,8 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "door_line": return `the door "${off.door}" needs exactly one line of its own (door: "${off.door}", category send): goes_ahead when it answers on its own, asks_first when its replies wait for the owner; and a line names only a door that replies.`;
     case "line_missing": return `the Cards open ${off.category}, and no line says so: add one line for ${off.category}, in the group its Cards make true.`;
     case "line_twice": return `${off.category} has two lines: keep one.`;
+    case "figure_elsewhere": return `The ${off.category} line says ${off.figure}, and no Card covering those calls holds that figure: a line's figures are its own calls' limits. Say the figure on the line of the calls it limits, or leave it off.`;
+    case "ask_refused": return `KIFF asks the owner before each call of ${off.action}, and no Card covering it holds that ask for them (on_exceed "owner"), so the Card would refuse every call instead of asking: put ${off.action} on a Card that asks the owner (over: owner), or leave it off.`;
     case "line_not_live": return `${off.category} can't go ahead yet, whatever the Card does: its line goes under asks_first.`;
     case "line_group": return `the line for ${off.category} is in a group its Cards don't make true: put it under ${(off.want ?? []).join(" or ")}.`;
     case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;

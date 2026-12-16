@@ -1,0 +1,1 @@
+- **tafs cloud:** the Card's lines keep their promise: a line that asks you first is signed only beside a Card that holds those calls for you, and a figure on a line is one its own calls' Card holds (`ask_refused`, `figure_elsewhere`). See [docs/coach.md](docs/coach.md).
