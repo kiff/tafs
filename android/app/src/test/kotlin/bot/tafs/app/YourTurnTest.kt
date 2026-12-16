@@ -31,9 +31,10 @@ class YourTurnTest {
       "taf":{"id":"taf_1","name":"Refunds"},"words":{"title":"Your turn on shop.example","ask":"“Accept the cookies, please”",
       "until":"Open until 07:40","open":"Open","not_now":"Not now"}}"""
 
-  private fun reads(turns: String = "[$turn]") {
+  private fun reads(turns: String = "[$turn]", held: String? = null) {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme"}""")
-    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[],"your_turns":$turns}""")
+    val sends = held?.let { ""","held_sends":$it""" }.orEmpty()
+    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[],"your_turns":$turns$sends}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
     transport.answer("GET /v1/me/access", 200, """{"agents":{}}""")
@@ -97,6 +98,60 @@ class YourTurnTest {
     val m = model()
     m.openYourTurn(m.state.value.yourTurns.single())
     assertNull(m.state.value.siteSignIn)
+    assertTrue(m.state.value.yourTurns.isEmpty())
+  }
+
+  // MARK: A send the hosted browser held (`held_sends`)
+
+  private val heldSend = """{"grant":"g_7","hand":"hh_1","kind":"send","to":"shop.example","site":"shop.example","since":"2026-11-28T06:20:00Z",
+      "expires":"2026-11-28T06:40:00Z","taf":{"id":"taf_1","name":"Buyer"},"words":{"title":"Send to shop.example?",
+      "line":"Your taf filled this in. Nothing was sent yet.","until":"Waits until 07:40","open":"Open","not_now":"Not now"}}"""
+  private val notShown = """{"grant":"g_8","hand":"hh_2","kind":"send_not_shown","to":"shop.example","site":"shop.example",
+      "since":"2026-11-28T06:20:00Z","expires":"2026-11-28T06:40:00Z","taf":{"id":"taf_1","name":"Buyer"},
+      "words":{"title":"A send to shop.example couldn't be shown","line":"Nothing was sent.","ok":"OK"}}"""
+
+  /**
+   * Home's `held_sends` are drawn with Your turn, in tafs cloud's words: a held send with its title, line, Open and Not now, and
+   * one planque couldn't show with its OK. One without its words, or of a kind the app doesn't know, is left out.
+   * Plant: dropping `held_sends` from the home read fails it.
+   */
+  @Test fun homeListsHeldSendsWithYourTurnInTafsCloudsWords() = runTest {
+    reads("[]", """[$heldSend,$notShown,{"grant":"g_9","hand":"hh_3","kind":"send","words":{"title":"T","open":"Open"}},
+      {"grant":"g_9","hand":"hh_4","kind":"other","words":{"title":"T","ok":"OK"}},{"bad":true}]""")
+    val turns = model().state.value.yourTurns
+    assertEquals(listOf("hh_1", "hh_2"), turns.map { it.hand })
+    val send = turns[0]
+    assertEquals("send", send.kind)
+    assertEquals("Your taf filled this in. Nothing was sent yet.", send.words.line)
+    assertEquals("Open", send.words.open)
+    assertTrue("one planque couldn't show has only its OK", turns[1].notShown)
+    assertEquals("OK", turns[1].words.ok)
+  }
+
+  /** A held send's Open asks planque for the hand's view, signed, and opens planque's page, which has Send it and Don't send. */
+  @Test fun aHeldSendsOpenAsksForItsViewSignedAndOpensIt() = runTest {
+    reads("[]", "[$heldSend]")
+    transport.answer(view, 200, """{"view":"https://planque.kiff.dev/browser/view/tok_9","expires":"2026-11-28T06:40:00Z","site":"shop.example",
+      "kind":"send","digest":"sha256:abc","method":"POST","origin":"https://shop.example","to":"shop.example","path":"/cart",
+      "fields":[{"name":"item","value":"blue-pen"},{"name":"qty","value":"1"}]}""")
+    val m = model()
+    m.openYourTurn(m.state.value.yourTurns.single())
+    assertTrue("device-signed", transport.requestsTo(view).single().headers.getValue("Planque-Device-Signature").startsWith("t="))
+    assertEquals("https://planque.kiff.dev/browser/view/tok_9", m.state.value.siteSignIn?.view)
+    // Closing the view reads Home again: a send pressed on planque's page leaves its row only when tafs cloud says so.
+    val homes = transport.requestsTo("GET /v1/home").size
+    m.closeSiteSignIn()?.join()
+    assertTrue("Home read again", transport.requestsTo("GET /v1/home").size > homes)
+  }
+
+  /** One planque couldn't show: its OK declines it, signed, and the row goes. */
+  @Test fun aSendThatCouldntBeShownIsPutOffWithItsOk() = runTest {
+    reads("[]", "[$notShown]")
+    val declineShown = "POST /v1/accounts/t_01/grants/g_8/hands/hh_2/decline"
+    transport.answer(declineShown, 200, """{"ok":true}""")
+    val m = model()
+    m.declineYourTurn(m.state.value.yourTurns.single())
+    assertTrue(transport.requestsTo(declineShown).single().headers.containsKey("Planque-Device-Signature"))
     assertTrue(m.state.value.yourTurns.isEmpty())
   }
 }
