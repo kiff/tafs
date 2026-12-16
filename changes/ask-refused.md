@@ -1,0 +1,1 @@
+- **tafs cloud:** a call KIFF asks you about before it runs is never put on a Card that would refuse that ask: such a draft isn't signed, and Coach drafts that call on a Card that holds it for you (`ask_refused`). See [docs/coach.md](docs/coach.md).

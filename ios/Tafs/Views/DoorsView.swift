@@ -143,7 +143,11 @@ struct DoorsView: View {
                 Text(settings).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim)
                     .frame(maxWidth: .infinity)
             }
-            if let door { panel(door) } else if focus != nil {
+            if let door {
+                panel(door)
+                // The email door's answer settings, for whoever manages the taf (design/door-switches-apple-mockup).
+                if manages, door.hasAnswerSettings { DoorAnswerSettings(door: door, doors: doors) }
+            } else if focus != nil {
                 Text(Words.Door.doorRemoved).scaledFont(15).foregroundColor(Theme.soft)
             } else if manages, knob == nil { addPanel } else if !manages {
                 Text(Words.Door.noDoorYet(taf: "\(taf.name)"))

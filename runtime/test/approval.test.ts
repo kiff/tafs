@@ -4,7 +4,7 @@ import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, ASK_REFUSED, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf, TYPED, typedKey } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -1045,6 +1045,28 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await refused("list_payments", "on_exceed");
     // A tool that moves money isn't a lookup, and a read KIFF classes read keeps its reads Card.
     draw([reads, refund, lookups(), { ...refund, id: "c4", grants: [{ action: "create_refund", tool_class: "money", opens: [{ class: "money" }] }] }]);
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // KIFF asks the owner before some calls (its draft says gate "asks") and holds that ask only on a Card that comes home; on
+  // Cards set to refuse alone, every call is refused. The lead-triage taf, 16 Dec: its board read, unreviewed and so
+  // irreversible to KIFF, sat on the reads Card set to refuse, and its first read was refused.
+  it("refuses a draft whose Cards would refuse KIFF's ask for a call, so Coach puts it on a Card that holds it for the owner", async () => {
+    const s = services();
+    const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const boards = { action: "list_boards", tool_class: "irreversible", gate: "asks" };
+    const reads = (grants: unknown[], on_exceed = "refuse") => ({ id: "c1", subject: "refunds-x", grants, on_exceed, aggregates: [guard] });
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
+    expect(REDRAFT_CODES.has("ask_refused")).toBe(true);
+    draw([reads([boards, { action: "get_card", tool_class: "read" }])]);
+    const r = await ask();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("list_boards") });
+    expect(r.answer).toContain(ASK_REFUSED("list_boards"));
+    // Held for the owner, on its own Card or with the reads, it's signed.
+    draw([reads([{ action: "get_card", tool_class: "read" }]), { ...reads([boards], "owner"), id: "c2" }]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
