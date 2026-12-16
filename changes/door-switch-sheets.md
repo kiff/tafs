@@ -1,0 +1,1 @@
+- **Each email door switch, and pairing, has an ⓘ sheet** (tafs cloud): what it does, why it starts as it does, what could go wrong, and when to use it, with the taf's name and the door's own limits, served in tafs cloud's words for the apps to draw ([doors.md](docs/doors.md)).

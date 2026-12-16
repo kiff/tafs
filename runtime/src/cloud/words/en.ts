@@ -1100,6 +1100,27 @@ export const en = {
   door_replies_title: "Sends its replies by itself",
   door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
+  // Each door switch's ⓘ sheet (doors.ts switchSheet): its headings, then each section, with the taf's name and the
+  // door's own limits. Every line says what the code does, nothing more.
+  sheet_heading_does: "What it does",
+  sheet_heading_why_off: "Why it starts off",
+  sheet_heading_risk: "What could go wrong",
+  sheet_heading_safe: "When to turn it on",
+  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Mail from someone you haven't paired can start ${taf}, if the door proves the mail really comes from that address. Up to ${perSender} a day from one address, and ${perDay} a day in all. Anything else waits for you under Unknown senders, and nothing runs.`,
+  sheet_proven_why_off: (taf: string) => `${taf} acts for you. A stranger who can start it can ask it for what it does.`,
+  sheet_proven_risk: (taf: string) => `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${taf} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.`,
+  sheet_proven_safe: "For a desk that answers the public, when its Card can't move money or send by itself.",
+  sheet_replies_does: (n: number) => `A reply to someone you paired goes out without waiting for you, up to ${n} a day. Replies to anyone else, and any past ${n}, always wait for you.`,
+  sheet_replies_why_off: (taf: string) => `What ${taf} writes goes out in your name. Off, you read every reply before it leaves.`,
+  sheet_replies_risk: "A wrong reply reaches someone you paired before you see it.",
+  sheet_replies_safe: (taf: string) => `For routine answers to people you trust, once ${taf}'s drafts have been right for a while.`,
+  sheet_pair_title: "Pair someone",
+  sheet_pair_heading_why_off: "Why no one is paired at first",
+  sheet_pair_heading_safe: "When to pair",
+  sheet_pair_does: (taf: string, n: number, replies: string) => `That person's mail starts ${taf} as yours does, when the door proves it's from them. You and everyone you pair share ${n} starts a day. Their replies wait for you unless "${replies}" is on.`,
+  sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
+  sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
+  sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,
