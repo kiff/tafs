@@ -84,8 +84,7 @@ cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xc
 label `cloud-mac-ci` instead of `macos-26`, so they don't wait in GitHub's macOS queue while a host is up. The cloud Mac has
 one runner and takes one job at a time (a fresh user each, checked against its baseline after), so only `test` goes
 there: on 14 Dec a main push's `test`, `ipad` and `watch` took ~53 min in a row on it, longer than main's merges. `ipad`
-and `watch` stay on `macos-26`. So does `ui-tests`: on 14 Dec the cloud Mac's per-job CI user couldn't start a UI test
-("Timed out waiting for AX loaded notification"). Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main that uploads nothing; a release dispatch's own tests stay on `macos-26`, since the loop makes no CI runner while a release runs. The cloud Mac builds with its own Xcode (27.2 on 14 Dec), newer than `macos-26`'s 26.6, which the release's own tests use; so whenever `test` runs on the cloud Mac, `sdk-26` builds the app and the watch app on `macos-26` too (a build, no tests), and an API newer than the release SDK fails there, not at release time. With `CLOUD_MAC` off, which is how it's left when no host is up, they run on
+and `watch` stay on `macos-26`. `ui-tests` goes to the UI runner (`cloud-mac-ui`) when `CLOUD_MAC_UI` is on: a user logged in at the console, since on 14 Dec the cloud Mac's per-job CI user couldn't start a UI test ("Timed out waiting for AX loaded notification"); with it off, `macos-26`. Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main, a release's included. A release's `test` and `ui-tests` run on the cloud Macs too, so the release's checks build with the Xcode it ships with (27), and its `ui-tests` (no signing, no secret) leave GitHub's pool; its upload keeps its own one-time runner. Nothing builds with Xcode 26 any more (`sdk-26` is retired).
 `macos-26`. `screenshots` (tags, main screen changes, `ios-full` and manual runs) and `watch-store-shots` (manual runs) stay on `macos-26`. `ipad` tests on an iPad on the runtime
 `ui-tests` uses for the iPhone, made there when it has none, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
@@ -96,7 +95,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
   keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
   metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
   release runner is live.
-- **The iPhone's UI tests are a job of their own, `ui-tests (host-blocked)`,** after the unit tests (`test`). On
+- **The iPhone's UI tests are a job of their own, `ui-tests`,** after the unit tests (`test`). On
   `cloud-mac-ci` the UI runner can time out at start ("Timed out waiting for AX loaded notification", exit 65): the
   per-job CI user has no desktop session to send it. That job then reads failure beside a green `test`; it's never
   marked to pass anyway. A release (`testflight`) still waits for it.

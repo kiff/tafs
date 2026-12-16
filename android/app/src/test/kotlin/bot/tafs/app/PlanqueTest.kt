@@ -1050,6 +1050,33 @@ class PlanqueTest {
     assertNull("the signer a confirmed step set is gone", m.state.value.connecting)
   }
 
+  /**
+   * tafs cloud refuses the signed report with its own `window_required` (the window ended before the report): the phone signs
+   * nothing again and sends no second report. The card says the answer didn't go through and Coach's thread is read again, so
+   * the owner taps Approve again: `phone: "approve_again"` in contracts/flows/approval.json.
+   */
+  @Test fun afterTafsCloudsWindowRequiredTheOwnerApprovesAgainAndNothingIsSignedAgain() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnect(""))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 403, """{"error":"Your approval window has ended.","code":"window_required"}""")
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    coachWithCard(m)
+    val thread = "GET /v1/tafs/setup_1/conversation"
+    transport.answer(thread, 200, """{"messages":[],"components":[]}""")
+    val readsBefore = transport.requestsTo(thread).size
+    m.approveCoach(approvalComponent(), digest, null)
+    assertEquals("one fingerprint, never a second", listOf("Connect Stripe to Refunds"), auth.asked)
+    assertEquals("one report, never sent again", 1, transport.requestsTo(reportRoute).size)
+    assertTrue("the phone never answers the card itself", transport.requestsTo(answerRoute).isEmpty())
+    val note = m.state.value.coachNotes["a1"]
+    assertNotNull("the card says the answer didn't go through", note)
+    assertTrue(note!!, note.contains("Your approval window has ended."))
+    assertTrue("Coach's thread is read again", transport.requestsTo(thread).size > readsBefore)
+  }
+
   // planque's re-ask of Setup's reads on the connected grant, as tafs cloud's connect step at the re-ask's digest (docs/android-app.md).
   private val askDigest = "sha256:" + "ef".repeat(32)
   private val reaskGrant get() = grant("g1", "connected", extra = ""","setup_reads_ask":{"tools":["list_charges","other_list"],"digest":"$askDigest"}""")

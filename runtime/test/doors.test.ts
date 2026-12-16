@@ -2,7 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { wordsIn } from "../src/cloud/words/index.js";
+import { plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
@@ -1236,8 +1236,10 @@ describe("knocks and keys", () => {
     const home = await send(w, "GET", "/v1/home", { token: "ana" });
     expect(home.status).toBe(200);
     expect(home.body.tafs.find((t: { id: string }) => t.id === REFUNDS).doors).toEqual([{ app: "email", label: "Email", open: true, resting: false, knocks: 1, replies: 0 }]);
-    // A knock waits, so the taf is relevant now (docs/api.md, Home), for the knock.
-    expect(home.body.tafs.find((t: { id: string }) => t.id === REFUNDS)).toMatchObject({ relevant_now: true, relevant_because: "knock" });
+    // A knock from someone not paired waits on nothing of the owner's (the 15 Dec ruling): Needs you neither lists nor counts
+    // it, and it doesn't make the taf relevant now. It stays on the door's light and in the taf's doors list.
+    expect((await homeOf(w)).needs_you).toMatchObject({ count: 0 });
+    expect(home.body.tafs.find((t: { id: string }) => t.id === REFUNDS).relevant_because).not.toBe("knock");
     // Knocks name their door, and the list says the limits the apps check.
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks[0]).toMatchObject({ app: "email", label: "Email" });
     expect(home.body.limits).toEqual({ text: 2000, trial_idle_days: 7 });
@@ -3238,6 +3240,18 @@ describe("the door reply's disclosure line", () => {
     expect(withoutDisclosure("An AI agent wrote this summary for you.\nYour order ships Monday.", "Acme")).toBe("An AI agent wrote this summary for you.\nYour order ships Monday.");
   });
 });
+
+
+/** Home as the person reads it, with KIFF's "Did this happen?" list read as empty, so Needs you is counted. */
+async function homeOf(w: World): Promise<Record<string, any>> {
+  const base = depsOf(w);
+  const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+    if (String(url).endsWith("/v1/me/did-this-happen")) return new Response(JSON.stringify({ calls: [] }), { status: 200 });
+    return (base.fetch as typeof fetch)(url, init);
+  }) as typeof fetch };
+  const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+  return JSON.parse(r.body) as Record<string, any>;
+}
 
 // A door's reply to someone outside waits for the owner until the reply guard ships: drafted, held in Needs you,
 // and sent, exactly as read, only on the owner's signed yes, until replies have a content check of their own.
@@ -6705,10 +6719,12 @@ describe("the taf's running list", () => {
     const on = await read(w, true);
     expect(off).not.toHaveProperty("handling");
     expect(off).not.toHaveProperty("more");
-    const { handling, more, ...rest } = on;
+    expect(off).not.toHaveProperty("handling_count");
+    const { handling, more, handling_count: count, ...rest } = on;
     expect(rest).toEqual(off);
     expect(handling).toHaveLength(1);
     expect(more).toBe(0);
+    expect(count.open).toBe(1);
   });
 
   it("lists an open case by its id, in tafs cloud's own words, never the writer's name, subject or words", async () => {
@@ -6751,5 +6767,123 @@ describe("the taf's running list", () => {
     const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
     await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
     expect((await read(w, true)).handling).toEqual([]);
+  });
+
+  // The chat's line is tafs cloud's, whole: no app joins plurals or applies a zero rule, and it never depends on the
+  // first HANDLING_MAX items.
+  it("counts every open item and those that need the person, with the chat's line in the person's language", async () => {
+    const w = await heldCase();
+    expect((await read(w, true)).handling_count).toEqual({ open: 1, need_you: 1, line: "Handling 1 · 1 needs you" });
+    expect((await read(w, true, "ana", "fr")).handling_count.line).toBe(wordsIn("fr").handling_line(1, 1, plural("fr", 1), plural("fr", 1)));
+    expect(await read(w, false)).not.toHaveProperty("handling_count");
+    expect(await read(w, true, "viewer")).not.toHaveProperty("handling_count");
+  });
+
+  it("serves no line once nothing is open", async () => {
+    const w = await heldCase();
+    const id = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    expect(await read(w, true)).not.toHaveProperty("handling_count");
+  });
+});
+
+describe("the running list's full page", () => {
+  async function page(w: World, on: boolean | { on: boolean; tenants?: string[] }, opts: { token?: string; lang?: string; query?: string } = {}) {
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/handling`, ...(opts.query ? { rawQueryString: opts.query } : {}), requestContext: { http: { method: "GET" } },
+      headers: { Authorization: `Bearer ${opts.token ?? "ana"}`, ...(opts.lang ? { "accept-language": opts.lang } : {}) } },
+      { ...depsOf(w), ...(on ? { chatHandling: on } : {}) });
+    return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+  }
+  async function heldCase() {
+    const w = world();
+    w.config.keepCases = true;
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Please refund order 4471, charged twice." }));
+    await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.");
+    return w;
+  }
+  const caseID = async (w: World) => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token: "ana" })).body.cases as Array<{ id: string }>)[0]!.id;
+
+  it("puts what needs the person first, under tafs cloud's title, each row opening its case, and never the writer", async () => {
+    const w = await heldCase();
+    const id = await caseID(w);
+    const { status, body } = await page(w, true);
+    expect(status).toBe(200);
+    expect(body).toEqual({ groups: [{ group: "need_you", title: "Needs you", items: [
+      { item: id, kind: "case", state: "waiting_on_you", line: "Needs you", since: expect.any(String), door: "email", open: { screen: "case", taf: REFUNDS, case: id } },
+    ] }] });
+    expect(JSON.stringify(body)).not.toMatch(/Ben|ben@|4471|refund order/i);
+    contract("taf-handling", "GET /v1/tafs/{id}/handling, the running list's full page, first page: one email case waiting on the person, in the `need_you` group, its row opening the case. The case id, which differs by run, is written as a placeholder.", JSON.parse(JSON.stringify(body).replaceAll(id, "c-0000000000000000000000")));
+  });
+
+  it("keeps a closed case, dated, in the person's language, and drops it from the chat's count", async () => {
+    const w = await heldCase();
+    const id = await caseID(w);
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    const { body } = await page(w, true, { lang: "de" });
+    const de = wordsIn("de");
+    expect(body.groups).toEqual([{ group: "today", title: de.act_today, items: [expect.objectContaining({ item: id, state: "closed", line: de.case_state_closed })] }]);
+    contract("taf-handling-closed", "GET /v1/tafs/{id}/handling in German, once the case is closed: no `need_you` group, the case in `today` with the closed state and its line. The case id is a placeholder.", JSON.parse(JSON.stringify(body).replaceAll(id, "c-0000000000000000000000")));
+  });
+
+  it("pages with tafs cloud's cursor, answers 400 to one it didn't make, and clamps the size", async () => {
+    const w = await heldCase();
+    const id = await caseID(w);
+    await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body: { action: "close" } });
+    expect((await page(w, true, { query: "limit=0" })).body.groups[0].items).toHaveLength(1);
+    expect((await page(w, true, { query: "limit=500" })).status).toBe(200);
+    expect((await page(w, true, { query: "cursor=bm90LWEtY3Vyc29y" })).status).toBe(400);
+  });
+
+  it("is there only while the running list is on for the account, and empty for someone who doesn't manage the taf", async () => {
+    const w = await heldCase();
+    expect((await page(w, false)).status).toBe(404);
+    expect((await page(w, { on: true, tenants: ["t_other"] })).status).toBe(404);
+    expect((await page(w, { on: true, tenants: ["t_acme"] })).body.groups).toHaveLength(1);
+    expect((await page(w, true, { token: "viewer" })).body).toEqual({ groups: [] });
+  });
+});
+
+// Set aside on a held reply, last in this file so the contracts' ids above are made as before.
+describe("a held reply set aside", () => {
+  function signedBy(w: World) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async (method: string, path: string, body: unknown, headers: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+  }
+
+  // A held mail stays in Needs you until the owner acts, and gets Set aside (the 15 Dec ruling): it leaves Needs you and the
+  // door's light, stays in the doors list, and can still be sent from there, exactly as read. Setting it aside sends nothing.
+  it("sets a held reply aside: it leaves Needs you and stays to send", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.");
+    // Needs you's row, on the door's light, carries the run to set aside and Set aside's words.
+    const before = await homeOf(w);
+    expect(before.needs_you).toMatchObject({ count: 1 });
+    expect(before.tafs.find((t: { id: string }) => t.id === REFUNDS).doors[0]).toMatchObject({ replies: 1, reply_run: run.id, reply_set_aside: "Set aside" });
+    const path = `/v1/tafs/${REFUNDS}/doors/replies/${run.id}`;
+    expect((await send(w, "POST", path, { token: "ana", body: { action: "set_aside" } })).body).toEqual({ run: run.id, state: "set_aside" });
+    expect(w.outbox).toHaveLength(0);
+    const home = await homeOf(w);
+    expect(home.needs_you).toMatchObject({ count: 0 });
+    expect(JSON.stringify(home)).toContain('"replies":0');
+    expect(JSON.stringify(home)).not.toContain("reply_line");
+    const kept = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({ run: run.id, set_aside: true });
+    const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
+    expect(sent.body).toEqual({ run: run.id, state: "sent" });
+    expect(w.outbox).toHaveLength(1);
   });
 });
