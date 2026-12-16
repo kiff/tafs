@@ -39,6 +39,12 @@ class HandlingPageTest {
     val p = page(one)!!
     assertEquals(HandlingPage.Open.Case("taf_1", "c_1042"), p.groups[0].items.single().open)
     assertEquals(HandlingPage.Open.Activity("taf_1", "r_7"), p.groups[1].items.single().open)
+    // A run waiting on the person opens Needs you, at its held call when tafs cloud names one.
+    val needs = HandlingPage.read(KiffClient.json.parseToJsonElement("""{"groups":[{"group":"need_you","title":"Needs you","items":[
+      {"item":"r_8","kind":"run","state":"waiting_on_you","line":"Waiting for your approval","open":{"screen":"needs_you","taf":"taf_1","run":"r_8","hold":"h_8"}},
+      {"item":"r_9","kind":"run","state":"waiting_on_you","line":"Waiting for your answer","open":{"screen":"needs_you","taf":"taf_1","run":"r_9"}}]}]}"""))!!
+    assertEquals(HandlingPage.Open.NeedsYou("taf_1", "r_8", "h_8"), needs.groups[0].items[0].open)
+    assertEquals(HandlingPage.Open.NeedsYou("taf_1", "r_9", null), needs.groups[0].items[1].open)
     assertEquals(Handling.Kind.run, p.groups[1].items.single().row.kind)
     assertEquals("Email", p.groups[0].items.single().row.door)
   }

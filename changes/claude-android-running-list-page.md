@@ -2,3 +2,4 @@
 - Android: scanning the QR of a computer that's already connected to the account says so, and adds nothing.
 - Android: the running list's page shows 20 rows at a time, and each row is its case's handle ("Case 12"), then its door, then its state as a pill.
 - Android: a taf's Activity is its record, with no buttons. It shows its cases and the senders its door doesn't know, as tafs cloud serves them, by day and 20 at a time. A row opens its case's screen (where Send, Close and the rest are) or its door, and a case waiting on you links to the chat where it's answered. Held calls and currency requests are answered in Needs you; knocks, held replies and writers it couldn't answer are at the taf's doors, in Setup, where Needs you and a knock's alert now open.
+- Android: on the running list's full page, a run waiting on you opens Needs you, where its answer is.

@@ -1170,11 +1170,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               readyWorking = if (state.turningOnAlerts) "alerts" else null,
             )
           }
-          // A running-list row opens on the taf's Activity: the case there, or the run's own steps over it.
+          // A running-list row opens on the taf's Activity: the case there, or the run's own steps over it. A run waiting on
+          // the person opens Needs you, where its answer is.
           val handling = bot.tafs.app.views.LocalHandling.current
           val handlingHere = handling.copy(
             openCase = { t, c -> openOnActivity = t; handling.openCase(t, c) },
             openRun = { t, r -> openOnActivity = t; handling.openRun(t, r) },
+            openNeedsYou = { _, _ -> onTab(Tab.NeedsYou) },
           )
           val detail: @Composable (String) -> Unit = { id ->
             detailState.SaveableStateProvider(id) { androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.views.LocalHandling provides handlingHere) { TafDetailView(

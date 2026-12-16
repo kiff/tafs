@@ -50,7 +50,8 @@ class HandlingScreenTest {
 
   private val page = HandlingPage.read(KiffClient.json.parseToJsonElement("""{"groups":[
     {"group":"need_you","title":"Needs you","items":[
-      {"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","door":"Email","handle":"Case 12","open":{"screen":"case","taf":"cloud_1","case":"c1"}}]},
+      {"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","door":"Email","handle":"Case 12","open":{"screen":"case","taf":"cloud_1","case":"c1"}},
+      {"item":"r5","kind":"run","state":"waiting_on_you","line":"Waiting for your approval","open":{"screen":"needs_you","taf":"cloud_1","run":"r5","hold":"h_5"}}]},
     {"group":"today","title":"Today","items":[
       {"item":"r1","kind":"run","state":"working","line":"Working on it","open":{"screen":"activity","taf":"cloud_1","run":"r1"}},
       {"item":"c9","kind":"case","state":"working","line":"Working on it","door":"Email","open":{"screen":"case","taf":"another_taf","case":"c9"}}]}]}"""))!!
@@ -69,6 +70,7 @@ class HandlingScreenTest {
           close = { taps += "close"; open = emptyMap() },
           openCase = { _, c -> taps += "case $c" },
           openRun = { _, r -> taps += "run $r" },
+          openNeedsYou = { _, h -> taps += "needs you $h" },
         )) { HandlingBlock("t1") }
       }
     }
@@ -86,6 +88,16 @@ class HandlingScreenTest {
     compose.onNodeWithText("Today").assertIsDisplayed()
     compose.onNodeWithTag(HANDLING_ROW + "c1").assertHeightIsAtLeast(48.dp)
     compose.onNodeWithTag(HANDLING_ROW + "r1").assertHeightIsAtLeast(48.dp)
+  }
+
+  @Test fun aRunWaitingOnThePersonOpensNeedsYouAfterClosingThePage() {
+    draw()
+    compose.onNodeWithTag(HANDLING_LINE).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(HANDLING_ROW + "r5").performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("open", "close", "needs you h_5"), taps)
+    compose.onNodeWithTag(HANDLING_PAGE).assertDoesNotExist()
   }
 
   @Test fun aRowOpensWhatItNamesAfterClosingThePageAndOnlyForThisTaf() {
@@ -125,14 +137,14 @@ class HandlingScreenTest {
     val titles = compose.onAllNodesWithTag(HANDLING_TITLE, useUnmergedTree = true).fetchSemanticsNodes().map { n ->
       n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
     }
-    assertEquals(listOf("Case 12", "A scheduled run", "From Email"), titles)
+    assertEquals(listOf("Case 12", "A scheduled run", "A scheduled run", "From Email"), titles)
     // The door under the handle, once.
     compose.onAllNodesWithText("From Email").assertCountEquals(2)
     // Each row's state, as a pill, in tafs cloud's words.
     val pills = compose.onAllNodesWithTag(HANDLING_PILL, useUnmergedTree = true).fetchSemanticsNodes().map { n ->
       n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
     }
-    assertEquals(listOf("Needs you", "Working on it", "Working on it"), pills)
+    assertEquals(listOf("Needs you", "Waiting for your approval", "Working on it", "Working on it"), pills)
   }
 
   // A handle is read only as text: a number, or nothing, leaves the row's own words as its title.

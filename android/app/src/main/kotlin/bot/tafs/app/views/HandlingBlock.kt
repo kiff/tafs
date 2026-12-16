@@ -71,6 +71,8 @@ data class HandlingDraw(
   val openCase: suspend (tafId: String, caseId: String) -> Unit = { _, _ -> },
   /** A run's row: the taf's Activity at that run. */
   val openRun: suspend (tafId: String, run: String) -> Unit = { _, _ -> },
+  /** A run waiting on the person: Needs you, where its answer is (the held call's id, when tafs cloud names one). */
+  val openNeedsYou: (tafId: String, hold: String?) -> Unit = { _, _ -> },
 )
 
 val LocalHandling = compositionLocalOf { HandlingDraw() }
@@ -148,10 +150,11 @@ private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDr
   val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
   // A row opens only what names this taf: anything else, or a target this build doesn't know, opens nothing and has no chevron.
   val target = item.open?.takeIf { o -> draw.cloudId(tafId)?.let { id -> handlingTaf(o) == id } == true }
-  // The page closes first: what a row opens is drawn on the taf's Activity, under it.
+  // The page closes first: what a row opens is drawn on the taf's Activity, under it, or is Needs you.
   val tap = target?.let { o -> Modifier.tapping { onClose(); scope.launch { when (o) {
     is HandlingPage.Open.Case -> draw.openCase(tafId, o.case)
     is HandlingPage.Open.Activity -> draw.openRun(tafId, o.run)
+    is HandlingPage.Open.NeedsYou -> draw.openNeedsYou(tafId, o.hold)
   } } } } ?: Modifier
   Row(
     Modifier.fillMaxWidth().heightIn(min = 48.dp).then(tap).padding(horizontal = 16.dp, vertical = 6.dp).testTag(HANDLING_ROW + row.item),
@@ -178,6 +181,7 @@ private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDr
 internal fun handlingTaf(o: HandlingPage.Open): String = when (o) {
   is HandlingPage.Open.Case -> o.taf
   is HandlingPage.Open.Activity -> o.taf
+  is HandlingPage.Open.NeedsYou -> o.taf
 }
 
 /** The chat's running-list line, its full page, its back and each row (with the item's id after it), for tests. */

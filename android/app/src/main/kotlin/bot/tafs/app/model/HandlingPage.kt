@@ -20,10 +20,14 @@ data class HandlingPage(val groups: List<Group>, val next: String?) {
    */
   data class Item(val row: Handling.Row, val open: Open?, val handle: String? = null)
 
-  /** What a row opens: a case on the taf's Activity, or the taf's Activity at a run. */
+  /**
+   * What a row opens: a case on the taf's Activity, the taf's Activity at a run, or Needs you for a run waiting on the person
+   * (where its answer is; [hold] is KIFF's id for the held call it waits on, when tafs cloud names one).
+   */
   sealed interface Open {
     data class Case(val taf: String, val case: String) : Open
     data class Activity(val taf: String, val run: String) : Open
+    data class NeedsYou(val taf: String, val run: String, val hold: String?) : Open
   }
 
   /**
@@ -62,6 +66,7 @@ data class HandlingPage(val groups: List<Group>, val next: String?) {
       return when (Handling.text(o, "screen")) {
         "case" -> Handling.text(o, "case")?.let { Open.Case(taf, it) }
         "activity" -> Handling.text(o, "run")?.let { Open.Activity(taf, it) }
+        "needs_you" -> Handling.text(o, "run")?.let { Open.NeedsYou(taf, it, Handling.text(o, "hold")) }
         else -> null
       }
     }
