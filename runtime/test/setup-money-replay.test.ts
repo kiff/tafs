@@ -15,10 +15,11 @@ const grant = { id: "grt_rfndaaaa", request: { tools: [
   { tool: "create_refund", name: "create_refund_rfnd", title: "Refund a charge" },
 ] } } as never;
 
-// The lookup's Card exactly as draft-the-card@96 drafts it, and as KIFF shows it (tool_class from the gateway's record).
-const lookupCard = { id: "lookups", subject: "agt_refunds", domain: "gateway", on_exceed: "owner",
+// The lookup's Card as draft-the-card drafts it since the owner's "on its own within the job, no counts shown" (16 Dec),
+// and as KIFF shows it (tool_class from the gateway's record): KIFF's own count its only total, refused past it.
+const lookupCard = { id: "lookups", subject: "agt_refunds", domain: "gateway", on_exceed: "refuse",
   grants: [{ action: "get_charge_rfnd", tool_class: "money", opens: [{ class: "money" }] }],
-  aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
+  aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
 
 describe("Setup's charge lookup, replayed", () => {
   it("passes KIFF's lookup shape", () => {
@@ -37,7 +38,7 @@ describe("Setup's charge lookup, replayed", () => {
   });
 
   it("still checks a read that isn't money as before", () => {
-    const plain = { ...lookupCard, grants: [{ action: "get_charge_rfnd", tool_class: "read" }] };
+    const plain = { ...lookupCard, on_exceed: "owner", grants: [{ action: "get_charge_rfnd", tool_class: "read" }] };
     expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const }])).toEqual({ kind: "on_exceed", tool: "Read one charge", over: "refuse", onExceed: "owner" });
   });
 

@@ -78,6 +78,26 @@ permissions:
   contents: read
 
 jobs:
+  # The App Store scripts' tests (beta testers, store status, store release) against canned App Store Connect answers.
+  # They need no Mac, so they run here on every run as well as in `test`: a change to a script is read even while no Mac
+  # runner is up. No key, no network to Apple.
+  store-scripts:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event.action != 'labeled' || github.event.label.name == 'ios-full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the Beta testers script
+        run: ruby ios/scripts/test_asc_beta.rb
+      - name: Test the store status script
+        run: ruby ios/scripts/test_asc_status.rb
+      - name: Test the store release script
+        run: ruby ios/scripts/test_asc_release.rb
+
   # What a run needs, from what it changes: the tests, the iPad's list tests
   # and the screenshots each cost a macOS runner. A pull request or a push to
   # main runs the iPad's only for its layout, and a pull request a key set of
