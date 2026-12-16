@@ -1526,7 +1526,6 @@ export function heldDraft(held: HeldReply, writesFor: string | undefined): strin
  */
 type ReplyBy = "taf" | "owner";
 
-/** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
 /**
  * One log line per door reply's outcome, so "was it sent, held or not sent?" is answerable from tafs cloud's log: the
  * run, the door, who sent it, the status, and a held reply's concern codes. Never an address, a subject, a body or a
@@ -1538,6 +1537,7 @@ function logReply(tenant: string, taf: string, x: Sent, by: ReplyBy, concerns: C
     ...(concerns.length ? { concerns: [...new Set(concerns.map((c) => c.code))] } : {}) }));
 }
 
+/** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
 async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
   const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
   if (out.sent.status === "sent" && reply.case) {
