@@ -1,1 +1,0 @@
-- Android: a held money call, in Needs you and in Your brief, shows the amount KIFF read, in KIFF's words, and says so when KIFF couldn't read it.
