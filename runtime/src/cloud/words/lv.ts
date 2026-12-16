@@ -173,6 +173,7 @@ export const lv: Words = {
   approval_rules_missing: (tool: string) => `Noteikumi, par kuriem vienojies, neko nesaka par to, ko „${tool}” dara pēc sava limita pārsniegšanas. Nekas netika apstiprināts. Coach vēlreiz parāda tev noteikumus.`,
   approval_rules_unpinned: (tool: string) => `Noteikumi, par kuriem vienojies, saka, ka savienojums glabā noteikumu rīkam „${tool}”, bet tas to neglabā. Nekas netika apstiprināts. Coach vēlreiz parāda tev noteikumus.`,
   approval_rules_figures: (tool: string) => `Šajā Card ir rīka „${tool}” limits, kas nav tas, kas ir noteikumos, par kuriem vienojies. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_card_lines: "Šī Card vārdi neatbilda tam, kas ar to atļauts. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
   approval_rules_unsaid: "Noteikumos, par kuriem vienojies, nebija minēti visi šīs Card limiti. Nekas netika apstiprināts. Coach vēlreiz parāda noteikumus ar katru limitu tajos, lai tu vispirms tiem piekristu.",
   approval_rules_unagreed: "Coach to sagatavoja, pirms tu piekriti noteikumiem, ko tas parādīja. Nekas netika apstiprināts. Vispirms piekrīti noteikumiem, un Coach sagatavos to no jauna.",
   approval_rules_required: "Coach to sagatavoja, neparādot tev noteikumus, kam piekrist. Nekas netika apstiprināts. Coach vispirms parādīs tev noteikumus.",

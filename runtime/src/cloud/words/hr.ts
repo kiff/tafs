@@ -173,6 +173,7 @@ export const hr: Words = {
   approval_rules_missing: (tool: string) => `Pravila s kojima ste se složili ne govore ništa o tome što „${tool}“ radi nakon svojeg ograničenja. Ništa nije odobreno. Coach vam ponovno prikazuje pravila.`,
   approval_rules_unpinned: (tool: string) => `Pravila s kojima ste se složili kažu da veza čuva pravilo za „${tool}“, ali ga ne čuva. Ništa nije odobreno. Coach vam ponovno prikazuje pravila.`,
   approval_rules_figures: (tool: string) => `Ovaj Card ima ograničenje za „${tool}“ koje nije ono iz pravila s kojima ste se složili. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
+  approval_card_lines: "Riječi ovog Carda nisu odgovarale onome što dopušta. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_rules_unsaid: "Pravila s kojima ste se složili nisu navela svako ograničenje koje ovaj Card sadrži. Ništa nije odobreno. Coach ponovno prikazuje pravila sa svakim ograničenjem u njima, da im se prvo složite.",
   approval_rules_unagreed: "Coach je ovo sastavio prije nego što ste se složili s pravilima koja je prikazao. Ništa nije odobreno. Prvo se složite s pravilima, a Coach će ga ponovno sastaviti.",
   approval_rules_required: "Coach je ovo sastavio a da vam nije prikazao pravila s kojima se trebate složiti. Ništa nije odobreno. Coach vam prvo prikazuje pravila.",
