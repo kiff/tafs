@@ -1,3 +1,3 @@
 Neu:
-• Schalter, die ändern, was deine Tafs tun (die Antworten einer E-Mail-Tür, Jemanden koppeln, Jeden Start pausieren, Alle anhalten), haben ein ⓘ, das sie erklärt.
+• Schalter, die ändern, was deine tafs tun (die Antworten einer E-Mail-Tür, Jemanden koppeln, Jeden Start pausieren, Alle anhalten), haben ein ⓘ, das sie erklärt.
 • Scannst du den QR-Code eines Computers, der schon verbunden ist, sagt die App das und fügt nichts hinzu.
