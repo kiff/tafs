@@ -1,6 +1,6 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
-import { BRIEF_DECISIONS, briefDecisions, briefTimes, buildBrief, isUrgent, laterOf, putOff, type BriefDecisionIn, type BriefWords } from "../src/cloud/brief.js";
+import { BRIEF_DECISIONS, briefDecisions, briefTimes, buildBrief, holdDecision, isUrgent, laterOf, putOff, type BriefDecisionIn, type BriefWords, type DecisionWords } from "../src/cloud/brief.js";
 
 const W: BriefWords = {
   decisions: "Decisions", done: "Done", rest: "The rest", later: "Later",
@@ -151,5 +151,28 @@ describe("Your brief (design v2.1 §7)", () => {
     expect(wordsIn("es").brief_by({ hm: "14:00" })).toBe("antes de las 14:00");
     expect(wordsIn("en").brief_by({ hm: "12:00", day: "Fri" })).toBe("by Fri 12:00");
     expect(wordsIn("de").brief_by({ hm: "14:00" })).toBe("bis 14:00");
+  });
+
+  // A held money call's decision puts Approve beside what it moves, as KIFF served it on the held call (`moves`): the amount
+  // and currency KIFF read, or that it couldn't read one. tafs cloud only copies it, never from the title or the taf's words,
+  // and copies nothing it can't read as KIFF's shape, so an app never draws an amount that isn't KIFF's.
+  it("carries what a held money call moves, exactly as KIFF served it, and nothing else", () => {
+    const dw = { approve: "Approve", refuse: "Refuse", holdQuestion: (n: string) => `Approve ${n}'s call?`, holdMeanwhile: "Nothing is sent" } as unknown as DecisionWords;
+    const t = taf("refunds");
+    const read = { read: true, minor: 2000, currency: "EUR", scale: 2, text: "€20.00" };
+    const d = holdDecision({ id: "exc_1", title: "Refund €999.00", moves: read }, t, dw)!;
+    expect(d.moves).toEqual(read);
+    const [out] = briefDecisions([d], new Date("2026-11-16T09:30:00Z"), new Date("2026-11-16T17:00:00Z"), new Map(), W);
+    expect(out!.moves).toEqual(read);
+    // KIFF couldn't read how much: only that.
+    expect(holdDecision({ id: "exc_2", moves: { read: false, minor: 5 } }, t, dw)!.moves).toEqual({ read: false });
+    // Not a money call (no moves), or a shape that isn't KIFF's: none, and the decision is as before.
+    for (const moves of [undefined, null, "€20.00", { read: true }, { read: true, minor: 2000, currency: "eur", scale: 2, text: "€20.00" },
+      { read: true, minor: 20.5, currency: "EUR", scale: 2, text: "€20.50" }, { read: true, minor: 2000, currency: "EUR", scale: 2, text: "" },
+      { read: "yes" }]) {
+      const n = holdDecision({ id: "exc_3", moves }, t, dw)!;
+      expect(n.moves, JSON.stringify(moves)).toBeUndefined();
+      expect(briefDecisions([n], new Date("2026-11-16T09:30:00Z"), new Date("2026-11-16T17:00:00Z"), new Map(), W)[0]).not.toHaveProperty("moves");
+    }
   });
 });
