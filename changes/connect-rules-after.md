@@ -1,0 +1,1 @@
+- **Coach:** a sign-in's 60 minutes are said as how long its link works, never how long the connection lasts, and the rules are never shown while an app the taf needs isn't connected yet (connect-an-app version 44). **tafs cloud:** a connection request Coach left a field out of ("base is required") is drawn as Coach's own step, not "Coach couldn't connect the app yet".

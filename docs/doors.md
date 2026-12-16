@@ -690,6 +690,13 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
     person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
     notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
+    (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
+    `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
+    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
+    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
+    every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it
@@ -782,7 +789,7 @@ failure to the writer, whatever the door's replies are set to. The doors list ca
 replies, in `unanswered: [{run, door, to, subject?, at, cant_do, needs?, words}]`, with `cant_do` `no_app`,
 `needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. Each run's message also names its conversation's item key, the case's id (its door, writer and thread's
 root): an item it keeps for the conversation uses that key, so a follow-up updates the item rather than keeping another.
-Its proposal's note to the owner is in the language the owner writes to it in, never the writer's. For `needs_setup`, `needs` lists
+Its proposal's note to the owner is in the owner's kept language, named in the door's words (English included), never the writer's: a door run holds the writer's message and never one from the owner, so nothing else could tell the taf which language is theirs. For `needs_setup`, `needs` lists
 the kinds it named, from that closed list only, in its order, once each (a plural reads as its kind); the taf's own words
 after the marker never reach the row. Its words: "{taf} can't do what {who} asked: the app it needs isn't connected…"
 (`no_app`), "{taf} needs something from you before it can do what {who} asked: a spreadsheet and a folder…" or, with
