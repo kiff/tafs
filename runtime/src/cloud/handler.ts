@@ -290,7 +290,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/cases            the taf's mail threads from its doors, one case each: status, the proposal's kind, the actions allowed now
  *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
  *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
- *   POST /v1/doors/email | /v1/doors/whatsapp  the doors' webhooks (no sign-in: each provider's signature is the check)
+ *   POST /v1/doors/email | /v1/doors/whatsapp | /v1/doors/call  the doors' webhooks (no sign-in: each provider's signature is the check; a call's is chutchut's, and the call is read back from it)
  *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
  *   GET  /doors/whatsapp/connect        the page WhatsApp's signup runs in

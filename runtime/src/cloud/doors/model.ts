@@ -14,7 +14,7 @@ import type { Concern } from "./guard.js";
  *   information, never instructions.
  */
 
-export type DoorKind = "email" | "whatsapp" | "slack" | "telegram" | "api";
+export type DoorKind = "email" | "whatsapp" | "slack" | "telegram" | "api" | "phone";
 
 /**
  * A key of a door "From another application" (`api`, docs/doors.md): what tafs cloud keeps of it. Never the key itself,
@@ -322,6 +322,8 @@ export const DOOR = {
   /** On a door that answers any proven sender: runs a day (UTC) from one such sender, and from all of them; past either, a knock. */
   provenPerSender: 3,
   provenPerDay: 30,
+  /** A phone door's calls a day that start its taf, whoever calls: chutchut's own limit per door, counted here too. */
+  callsPerDay: 20,
   /**
    * Replies a door set to auto sends on its own in a day (UTC), counted by tafs cloud as it sends them: past it, a reply
    * waits for the owner as on "ask". Replies to the owner's own address, and the owner's own sends, count toward none.
@@ -369,7 +371,7 @@ export const doorKeys = {
   /** A taf that has had a door, ever: kept past the door's removal, so items it writes later stay outside (items' reach). */
   hadDoor: (tenant: string, taf: string) => `${tenant}#door-had#${taf}`,
   seen: (tenant: string, hash: string) => `${tenant}#door-seen#${hash}`,
-  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven" | "replies") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
+  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven" | "replies" | "calls") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
   /** One proven sender's runs on a door that answers any proven sender, that day: by the address's hash. */
   daySender: (tenant: string, taf: string, door: string, day: string, sender: string) => `${tenant}#door-day-sender#${taf}#${door}#${day}#${sender}`,
   thread: (tenant: string, taf: string, door: string, hash: string) => `${tenant}#door-thread#${taf}#${door}#${hash}`,

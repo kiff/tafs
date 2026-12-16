@@ -302,7 +302,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 | `GET /v1/planque/pictures/{tenant}` | planque, with its own key | Whether the account's picture yes holds, as `{pictures}` and nothing else ([accounts.md](accounts.md)): read before planque words a grant in the owner's Chrome and before each step that would picture. `Authorization: Bearer` with planque's key, compared in constant time, and no other route takes it. 503 when no key is set, 401 for any other bearer, `false` when the store can't be read. Never cached (`no-store`) |
 | `GET /v1/planque/gpc/{tenant}` | planque, with its own key | Whether the account's hosted tabs send Global Privacy Control, as `{gpc}` and nothing else: true only with a signed yes to the hosted browser's choice at the current words ([chrome.md](chrome.md), "The hosted browser's choice"). The picture yes's key; a wrong one is 401, an account with no record `{gpc: false}` |
 | `GET`/`PUT /v1/me/hosted/choices` | anyone on the account; on: manages | The hosted browser's choice for the account (`ask_no_sale`), with its line, under the Chrome choices' rules ([chrome.md](chrome.md), "The hosted browser's choice") |
-| `POST /v1/doors/email`, `POST /v1/doors/whatsapp` | the providers | The doors' webhooks, each checked by the provider's signature |
+| `POST /v1/doors/email`, `POST /v1/doors/whatsapp`, `POST /v1/doors/call` | the providers | The doors' webhooks, each checked by the provider's signature. A phone door's call is chutchut's, signed as its mail is; tafs cloud reads the call back from chutchut and gets the caller's last 4 digits only |
 | `GET /doors/whatsapp/connect` | the owner's browser | The page WhatsApp's signup runs in |
 
 ## Logos
