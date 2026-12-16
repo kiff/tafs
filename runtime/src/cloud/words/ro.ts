@@ -992,6 +992,13 @@ export const ro: Words = {
   sheet_pair_why_off: (taf: string) => `Oricine asociați poate da de lucru lui ${taf} în numele dvs., în limitele Card-ului său.`,
   sheet_pair_risk: (taf: string) => `Oricine poate trimite de la acea adresă poate porni ${taf}. Asociați o persoană, nu o căsuță comună sau o listă.`,
   sheet_pair_safe: (taf: string) => `Un coleg sau un client căruia i-ați permite să îi ceară direct lui ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Întrerupeți toate pornirile",
+  sheet_pause_heading_not_stop: "Ce nu oprește",
+  sheet_pause_heading_safe: "Când să îl folosiți",
+  sheet_pause_does: (taf: string) => `Oprește ce pornește ${taf} de la sine: programarea, mementourile care urmează și evenimentele din aplicații. Ce rulează deja se termină. Reluarea readuce totul.`,
+  sheet_pause_not_stop: "E-mailurile către ușa lui îl pornesc în continuare. Pentru a opri e-mailurile, închideți ușa.",
+  sheet_pause_safe: (taf: string) => `Când ${taf} pornește deși n-ar trebui. Pentru a opri toate taf-urile deodată, folosiți „Opriți tot”.`,
   door_mail_about: (subject: string) => ` despre „${subject}”`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: a răspuns către ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} a răspuns către ${who}${about}:`,

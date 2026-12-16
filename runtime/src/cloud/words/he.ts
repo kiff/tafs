@@ -1012,6 +1012,13 @@ export const he: Partial<Words> = {
   sheet_pair_why_off: (taf: string) => `כל מי שצימדת יכול לתת ל-${taf} עבודה בשמך, בגבולות ה-Card.`,
   sheet_pair_risk: (taf: string) => `כל מי שיכול לשלוח מהכתובת הזו יכול להפעיל את ${taf}. כדאי לצמד אדם אחד, לא תיבה משותפת ולא רשימה.`,
   sheet_pair_safe: (taf: string) => `עמית או לקוח שהיית מרשה לו לבקש מ-${taf} ישירות.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "השהיית כל התחלה",
+  sheet_pause_heading_not_stop: "מה זה לא עוצר",
+  sheet_pause_heading_safe: "מתי להשתמש",
+  sheet_pause_does: (taf: string) => `עוצר את מה שמפעיל את ${taf} מעצמו: התזמון, המעקבים שעוד יבואו ואירועי אפליקציות. מה שכבר רץ מסתיים. חידוש מחזיר הכול.`,
+  sheet_pause_not_stop: "דואר לדלת שלו עדיין מפעיל אותו. כדי לעצור דואר, יש לסגור את הדלת.",
+  sheet_pause_safe: (taf: string) => `כש-${taf} מופעל כשהוא לא אמור. כדי לעצור את כל ה-tafs בבת אחת, יש להשתמש ב„עצירת הכול”.`,
   door_tap_close: (door) => `הקשה לסגירת דלת ${door}.`,
   door_tap_open: (door) => `הקשה לפתיחת דלת ${door}.`,
   door_settings: "שולחים מצומדים והמגבלות של היום מופיעים למטה.",

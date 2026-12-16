@@ -992,6 +992,13 @@ export const lv: Words = {
   sheet_pair_why_off: (taf: string) => `Ikviens, ko savieno, var dot ${taf} darbu tavā vārdā, tā Card robežās.`,
   sheet_pair_risk: (taf: string) => `Ikviens, kas var sūtīt no šīs adreses, var palaist ${taf}. Savieno vienu personu, nevis kopīgu pastkasti vai sarakstu.`,
   sheet_pair_safe: (taf: string) => `Kolēģis vai klients, kuram tu ļautu tieši jautāt ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Iepauzēt visus sākumus",
+  sheet_pause_heading_not_stop: "Ko tas neaptur",
+  sheet_pause_heading_safe: "Kad to izmantot",
+  sheet_pause_does: (taf: string) => `Aptur to, kas ${taf} palaiž pats no sevis: grafiku, vēl gaidāmos atgādinājumus un lietotņu notikumus. Tas, kas jau darbojas, pabeidz. Atsākšana visu atjauno.`,
+  sheet_pause_not_stop: "Vēstules uz tā durvīm to joprojām palaiž. Lai apturētu vēstules, aizver durvis.",
+  sheet_pause_safe: (taf: string) => `Kad ${taf} palaižas, kad nevajadzētu. Lai apturētu visus tafus uzreiz, izmanto “Apturēt visus”.`,
   door_mail_about: (subject: string) => ` par tēmu “${subject}”`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: atbildēts ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} atbildēja ${who}${about}:`,

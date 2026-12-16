@@ -992,6 +992,13 @@ export const zhHant: Words = {
   sheet_pair_why_off: (taf: string) => `您配對的任何人，都能在 Card 範圍內以您的名義交辦工作給 ${taf}。`,
   sheet_pair_risk: (taf: string) => `任何能從該地址寄信的人都能啟動 ${taf}。請配對一個人，而不是共用信箱或名單。`,
   sheet_pair_safe: (taf: string) => `您願意讓其直接向 ${taf} 提出要求的同事或客戶。`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "暫停每一次啟動",
+  sheet_pause_heading_not_stop: "它不會停止的",
+  sheet_pause_heading_safe: "何時使用",
+  sheet_pause_does: (taf: string) => `停止會讓 ${taf} 自行啟動的事：排程、尚未到來的後續追蹤和 App 事件。已在執行的會跑完。恢復後一切照舊。`,
+  sheet_pause_not_stop: "寄到它的門的郵件仍會啟動它。要停止郵件，請關閉它的門。",
+  sheet_pause_safe: (taf: string) => `當 ${taf} 在不該啟動時啟動。要一次停止所有 taf，請使用「全部凍結」。`,
   door_mail_about: (subject: string) => `（主旨「${subject}」）`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}：已回覆 ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} 已回覆 ${who}${about}：`,

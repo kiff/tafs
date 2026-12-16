@@ -999,6 +999,13 @@ export const ja: Words = {
   sheet_pair_why_off: (taf: string) => `登録した人は誰でも、Cardの範囲内で、あなたの名前で${taf}に仕事を頼めます。`,
   sheet_pair_risk: (taf: string) => `そのアドレスから送れる人なら誰でも${taf}を動かせます。共有の受信箱やリストではなく、1人を登録してください。`,
   sheet_pair_safe: (taf: string) => `${taf}に直接頼んでもよい同僚や顧客。`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "すべての開始を一時停止",
+  sheet_pause_heading_not_stop: "止めないもの",
+  sheet_pause_heading_safe: "使うとき",
+  sheet_pause_does: (taf: string) => `${taf}が自分で始めるもの（スケジュール、これから来るフォローアップ、アプリのイベント）を止めます。すでに動いているものは最後まで終わります。再開するとすべて元に戻ります。`,
+  sheet_pause_not_stop: "ドアに届くメールでは、引き続き動きます。メールを止めるには、ドアを閉じてください。",
+  sheet_pause_safe: (taf: string) => `${taf}が動くべきでないときに動くとき。すべてのtafを一度に止めるには、「すべて遮断」を使います。`,
   door_mail_about: (subject: string) => `（件名「${subject}」）`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}：${who}に返信しました`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}が${who}${about}に返信しました：`,

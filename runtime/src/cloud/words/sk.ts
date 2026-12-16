@@ -992,6 +992,13 @@ export const sk: Words = {
   sheet_pair_why_off: (taf: string) => `Ktokoľvek, koho spárujete, môže ${taf} zadávať prácu vaším menom, v rámci jeho Card.`,
   sheet_pair_risk: (taf: string) => `Ktokoľvek, kto môže odosielať z tej adresy, môže spustiť ${taf}. Spárujte jednu osobu, nie zdieľanú schránku ani zoznam.`,
   sheet_pair_safe: (taf: string) => `Kolega alebo klient, ktorému by ste dovolili žiadať ${taf} priamo.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Pozastaviť všetky spustenia",
+  sheet_pause_heading_not_stop: "Čo nezastaví",
+  sheet_pause_heading_safe: "Kedy to použiť",
+  sheet_pause_does: (taf: string) => `Zastaví, čo spúšťa ${taf} samo: plán, ešte čakajúce pripomienky a udalosti z aplikácií. Čo už beží, dobehne. Pokračovať všetko vráti.`,
+  sheet_pause_not_stop: "E-maily do jeho dverí ho ďalej spúšťajú. Ak chcete zastaviť e-maily, zatvorte dvere.",
+  sheet_pause_safe: (taf: string) => `Keď sa ${taf} spúšťa, hoci nemá. Ak chcete zastaviť všetky tafy naraz, použite „Zastaviť všetko“.`,
   door_mail_about: (subject: string) => ` ohľadom „${subject}“`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: odpoveď pre ${who} odoslaná`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} odpovedal ${who}${about}:`,

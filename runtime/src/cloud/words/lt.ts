@@ -992,6 +992,13 @@ export const lt: Words = {
   sheet_pair_why_off: (taf: string) => `Bet kas, ką susiesite, gali duoti ${taf} darbo jūsų vardu, jo Card ribose.`,
   sheet_pair_risk: (taf: string) => `Bet kas, galintis siųsti iš to adreso, gali paleisti ${taf}. Susiekite vieną žmogų, ne bendrą pašto dėžutę ar sąrašą.`,
   sheet_pair_safe: (taf: string) => `Kolega ar klientas, kuriam leistumėte tiesiogiai kreiptis į ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Pristabdyti visus paleidimus",
+  sheet_pause_heading_not_stop: "Ko nesustabdo",
+  sheet_pause_heading_safe: "Kada naudoti",
+  sheet_pause_does: (taf: string) => `Sustabdo tai, kas ${taf} paleidžia savaime: tvarkaraštį, dar laukiančius priminimus ir programų įvykius. Tai, kas jau vyksta, pasibaigia. Tęsimas viską grąžina.`,
+  sheet_pause_not_stop: "Laiškai į jo duris jį vis tiek paleidžia. Norėdami sustabdyti laiškus, uždarykite duris.",
+  sheet_pause_safe: (taf: string) => `Kai ${taf} pasileidžia, nors neturėtų. Norėdami sustabdyti visus tafus iš karto, naudokite „Sustabdyti visus“.`,
   door_mail_about: (subject: string) => ` tema „${subject}“`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: atsakyta ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} atsakė ${who}${about}:`,

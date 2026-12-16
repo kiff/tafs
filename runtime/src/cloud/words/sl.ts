@@ -992,6 +992,13 @@ export const sl: Words = {
   sheet_pair_why_off: (taf: string) => `Kdorkoli, ki ga seznanite, lahko ${taf} daje delo v vašem imenu, v okviru njegove Card.`,
   sheet_pair_risk: (taf: string) => `Kdorkoli, ki lahko pošilja s tega naslova, lahko zažene ${taf}. Seznanite eno osebo, ne skupnega nabiralnika ali seznama.`,
   sheet_pair_safe: (taf: string) => `Sodelavec ali stranka, ki bi ji dovolili, da ${taf} vpraša neposredno.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Začasno ustavi vse zagone",
+  sheet_pause_heading_not_stop: "Česa ne ustavi",
+  sheet_pause_heading_safe: "Kdaj ga uporabiti",
+  sheet_pause_does: (taf: string) => `Ustavi, kar ${taf} zažene samo: urnik, še čakajoče opomnike in dogodke iz aplikacij. Kar že teče, se konča. Nadaljuj vse vrne.`,
+  sheet_pause_not_stop: "Pošta na njegova vrata ga še vedno zažene. Če želite ustaviti pošto, zaprite vrata.",
+  sheet_pause_safe: (taf: string) => `Ko se ${taf} zažene, ko se ne bi smel. Če želite ustaviti vse tafe hkrati, uporabite »Ustavi vse«.`,
   door_mail_about: (subject: string) => ` glede „${subject}“`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: odgovor za ${who} poslan`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} je odgovoril ${who}${about}:`,

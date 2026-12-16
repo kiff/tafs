@@ -997,6 +997,13 @@ export const fr: Words = {
   sheet_pair_why_off: (taf: string) => `Toute personne associée peut confier du travail à ${taf} en votre nom, dans les limites de sa Card.`,
   sheet_pair_risk: (taf: string) => `Quiconque peut envoyer depuis cette adresse peut démarrer ${taf}. Il faut associer une personne, pas une boîte partagée ni une liste.`,
   sheet_pair_safe: (taf: string) => `Un collègue ou un client que vous laisseriez demander directement à ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Mettre en pause chaque démarrage",
+  sheet_pause_heading_not_stop: "Ce qu'il n'arrête pas",
+  sheet_pause_heading_safe: "Quand l'utiliser",
+  sheet_pause_does: (taf: string) => `Arrête ce qui démarre ${taf} de lui-même : son planning, les relances à venir et les événements d'apps. Ce qui tourne déjà se termine. Reprendre remet tout en place.`,
+  sheet_pause_not_stop: "Les e-mails à sa porte le démarrent toujours. Pour arrêter les e-mails, fermez sa porte.",
+  sheet_pause_safe: (taf: string) => `Quand ${taf} démarre alors qu'il ne devrait pas. Pour arrêter tous les tafs d'un coup, utilisez « Tout bloquer ».`,
   door_mail_about: (subject: string) => ` au sujet de « ${subject} »`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf} : réponse envoyée à ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} a répondu à ${who}${about} :`,

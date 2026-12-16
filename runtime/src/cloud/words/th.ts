@@ -992,6 +992,13 @@ export const th: Words = {
   sheet_pair_why_off: (taf: string) => `ใครก็ตามที่คุณจับคู่สามารถสั่งงาน ${taf} ในนามของคุณได้ ภายในขอบเขตของ Card`,
   sheet_pair_risk: (taf: string) => `ใครก็ตามที่ส่งจากที่อยู่นั้นได้จะเริ่ม ${taf} ได้ จับคู่กับคนคนเดียว ไม่ใช่กล่องจดหมายที่ใช้ร่วมกันหรือรายชื่อ`,
   sheet_pair_safe: (taf: string) => `เพื่อนร่วมงานหรือลูกค้าที่คุณยอมให้ขอ ${taf} ได้โดยตรง`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "หยุดการเริ่มทั้งหมดชั่วคราว",
+  sheet_pause_heading_not_stop: "สิ่งที่ไม่หยุด",
+  sheet_pause_heading_safe: "ควรใช้เมื่อไร",
+  sheet_pause_does: (taf: string) => `หยุดสิ่งที่ทำให้ ${taf} เริ่มเอง ได้แก่ ตารางเวลา การติดตามที่ยังจะมา และเหตุการณ์จากแอป สิ่งที่กำลังทำงานอยู่จะทำจนเสร็จ กลับมาทำงานต่อจะคืนทุกอย่าง`,
+  sheet_pause_not_stop: "อีเมลถึงประตูของมันยังคงเริ่มมัน หากต้องการหยุดอีเมล ให้ปิดประตู",
+  sheet_pause_safe: (taf: string) => `เมื่อ ${taf} เริ่มทำงานทั้งที่ไม่ควร หากต้องการหยุดทุก taf พร้อมกัน ให้ใช้ “ระงับทั้งหมด”`,
   door_mail_about: (subject: string) => ` (เรื่อง "${subject}")`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ตอบ ${who} แล้ว`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} ตอบ ${who}${about} แล้ว:`,

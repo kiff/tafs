@@ -992,6 +992,13 @@ export const vi: Words = {
   sheet_pair_why_off: (taf: string) => `Bất kỳ ai bạn ghép đôi đều có thể giao việc cho ${taf} dưới tên bạn, trong phạm vi Card của nó.`,
   sheet_pair_risk: (taf: string) => `Bất kỳ ai gửi được từ địa chỉ đó đều có thể khởi động ${taf}. Hãy ghép đôi một người, không phải hộp thư dùng chung hay danh sách.`,
   sheet_pair_safe: (taf: string) => `Một đồng nghiệp hoặc khách hàng mà bạn sẵn lòng để họ hỏi ${taf} trực tiếp.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Tạm dừng mọi lần bắt đầu",
+  sheet_pause_heading_not_stop: "Điều nó không dừng",
+  sheet_pause_heading_safe: "Khi nào dùng",
+  sheet_pause_does: (taf: string) => `Dừng những gì tự khởi động ${taf}: lịch, các lần nhắc tiếp theo và sự kiện từ ứng dụng. Những gì đang chạy sẽ chạy xong. Tiếp tục sẽ khôi phục mọi thứ.`,
+  sheet_pause_not_stop: "Thư gửi tới cửa của nó vẫn khởi động nó. Để dừng thư, hãy đóng cửa.",
+  sheet_pause_safe: (taf: string) => `Khi ${taf} khởi động lúc không nên. Để dừng mọi taf cùng lúc, hãy dùng “Đóng băng tất cả”.`,
   door_mail_about: (subject: string) => ` về "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: đã trả lời ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} đã trả lời ${who}${about}:`,

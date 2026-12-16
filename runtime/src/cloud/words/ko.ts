@@ -996,6 +996,13 @@ export const ko: Words = {
   sheet_pair_why_off: (taf: string) => `등록한 사람은 누구나 Card 안에서 당신의 이름으로 이 taf(${taf})에 일을 맡길 수 있습니다.`,
   sheet_pair_risk: (taf: string) => `그 주소에서 보낼 수 있는 사람은 누구나 이 taf(${taf})를 실행할 수 있습니다. 공유 받은편지함이나 목록이 아니라 한 사람을 등록하세요.`,
   sheet_pair_safe: (taf: string) => `이 taf(${taf})에 직접 요청해도 되는 동료나 고객.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "모든 시작 일시 중지",
+  sheet_pause_heading_not_stop: "멈추지 않는 것",
+  sheet_pause_heading_safe: "사용할 때",
+  sheet_pause_does: (taf: string) => `이 taf(${taf})가 스스로 시작하는 것을 멈춥니다: 일정, 아직 남은 후속 작업, 앱 이벤트. 이미 실행 중인 것은 끝까지 진행됩니다. 다시 시작하면 모두 돌아옵니다.`,
+  sheet_pause_not_stop: "문으로 오는 메일은 계속 이 taf를 실행합니다. 메일을 멈추려면 문을 닫으세요.",
+  sheet_pause_safe: (taf: string) => `이 taf(${taf})가 실행되면 안 될 때 실행될 때. 모든 taf를 한 번에 멈추려면 ‘모두 차단’을 사용하세요.`,
   door_mail_about: (subject: string) => ` ("${subject}" 관련)`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who}에게 답장했습니다`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}이(가) ${who}에게 답장했습니다${about}:`,

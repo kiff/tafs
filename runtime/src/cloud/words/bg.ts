@@ -992,6 +992,13 @@ export const bg: Words = {
   sheet_pair_why_off: (taf: string) => `Всеки, когото сдвоите, може да възлага работа на ${taf} от ваше име, в рамките на неговата Card.`,
   sheet_pair_risk: (taf: string) => `Всеки, който може да изпраща от този адрес, може да стартира ${taf}. Сдвоете един човек, не обща пощенска кутия или списък.`,
   sheet_pair_safe: (taf: string) => `Колега или клиент, на когото бихте позволили да пита ${taf} директно.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Пауза на всички стартирания",
+  sheet_pause_heading_not_stop: "Какво не спира",
+  sheet_pause_heading_safe: "Кога да го използвате",
+  sheet_pause_does: (taf: string) => `Спира това, което стартира ${taf} само: графика, предстоящите напомняния и събитията от приложения. Това, което вече работи, завършва. Възобновяването връща всичко.`,
+  sheet_pause_not_stop: "Писмата до вратата му продължават да го стартират. За да спрете писмата, затворете вратата.",
+  sheet_pause_safe: (taf: string) => `Когато ${taf} се стартира, без да трябва. За да спрете всички tafs наведнъж, използвайте „Спиране на всичко“.`,
   door_mail_about: (subject: string) => ` относно „${subject}“`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: отговор до ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} отговори на ${who}${about}:`,

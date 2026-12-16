@@ -992,6 +992,13 @@ export const hu: Words = {
   sheet_pair_why_off: (taf: string) => `Akit párosítasz, a nevedben adhat munkát ennek a tafnak (${taf}), a Cardja keretein belül.`,
   sheet_pair_risk: (taf: string) => `Bárki, aki arról a címről küldhet, elindíthatja ezt a tafot (${taf}). Egy személyt párosíts, ne közös postafiókot vagy listát.`,
   sheet_pair_safe: (taf: string) => `Egy kolléga vagy ügyfél, akinek megengednéd, hogy közvetlenül kérjen valamit ettől a taftól (${taf}).`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Minden indítás szüneteltetése",
+  sheet_pause_heading_not_stop: "Amit nem állít le",
+  sheet_pause_heading_safe: "Mikor használd",
+  sheet_pause_does: (taf: string) => `Leállítja, ami magától indítja ezt a tafot (${taf}): az ütemezést, a még hátralévő emlékeztetőket és az alkalmazások eseményeit. Ami már fut, befejeződik. A folytatás mindent visszaállít.`,
+  sheet_pause_not_stop: "Az ajtajára érkező levelek továbbra is elindítják. A levelek leállításához zárd be az ajtót.",
+  sheet_pause_safe: (taf: string) => `Ha ez a taf (${taf}) akkor is elindul, amikor nem kellene. Az összes taf egyszerre leállításához használd ezt: „Összes leállítása”.`,
   door_mail_about: (subject: string) => ` („${subject}” tárgyban)`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: válasz elküldve ${who} részére`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} választ küldött ${who} részére${about}:`,

@@ -992,6 +992,13 @@ export const id: Words = {
   sheet_pair_why_off: (taf: string) => `Siapa pun yang Anda pasangkan dapat memberi ${taf} pekerjaan atas nama Anda, dalam batas Card-nya.`,
   sheet_pair_risk: (taf: string) => `Siapa pun yang dapat mengirim dari alamat itu dapat menjalankan ${taf}. Pasangkan satu orang, bukan kotak masuk bersama atau daftar.`,
   sheet_pair_safe: (taf: string) => `Rekan kerja atau klien yang Anda izinkan meminta langsung kepada ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Jeda setiap awal",
+  sheet_pause_heading_not_stop: "Yang tidak dihentikannya",
+  sheet_pause_heading_safe: "Kapan menggunakannya",
+  sheet_pause_does: (taf: string) => `Menghentikan hal yang menjalankan ${taf} dengan sendirinya: jadwalnya, tindak lanjut yang akan datang, dan peristiwa aplikasi. Yang sudah berjalan akan selesai. Lanjutkan mengembalikan semuanya.`,
+  sheet_pause_not_stop: "Email ke pintunya tetap menjalankannya. Untuk menghentikan email, tutup pintunya.",
+  sheet_pause_safe: (taf: string) => `Saat ${taf} berjalan padahal tidak seharusnya. Untuk menghentikan semua taf sekaligus, gunakan “Bekukan semua”.`,
   door_mail_about: (subject: string) => ` tentang "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: membalas ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} membalas ${who}${about}:`,

@@ -992,6 +992,13 @@ export const et: Words = {
   sheet_pair_why_off: (taf: string) => `Igaüks, kelle seod, saab anda tafile ${taf} tööd sinu nimel, selle Cardi piires.`,
   sheet_pair_risk: (taf: string) => `Igaüks, kes saab sellelt aadressilt saata, saab käivitada tafi ${taf}. Seo üks inimene, mitte ühine postkast ega loend.`,
   sheet_pair_safe: (taf: string) => `Kolleeg või klient, kellel lubaksid tafilt ${taf} otse küsida.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Pane kõik käivitusajad pausile",
+  sheet_pause_heading_not_stop: "Mida see ei peata",
+  sheet_pause_heading_safe: "Millal seda kasutada",
+  sheet_pause_does: (taf: string) => `Peatab selle, mis käivitab tafi ${taf} iseenesest: ajakava, veel tulevad meeldetuletused ja rakenduste sündmused. Mis juba töötab, lõpetab. Jätkamine toob kõik tagasi.`,
+  sheet_pause_not_stop: "Kirjad selle uksele käivitavad selle endiselt. Kirjade peatamiseks sulge uks.",
+  sheet_pause_safe: (taf: string) => `Kui ${taf} käivitub siis, kui ei peaks. Kõigi tafide korraga peatamiseks kasuta nuppu „Peata kõik”.`,
   door_mail_about: (subject: string) => ` teemal „${subject}“`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: vastas saajale ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} vastas saajale ${who}${about}:`,

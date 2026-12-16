@@ -992,6 +992,13 @@ export const hr: Words = {
   sheet_pair_why_off: (taf: string) => `Svatko koga uparite može ${taf} davati posao u vaše ime, unutar njegove Card.`,
   sheet_pair_risk: (taf: string) => `Svatko tko može slati s te adrese može pokrenuti ${taf}. Uparite jednu osobu, ne zajednički pretinac ni popis.`,
   sheet_pair_safe: (taf: string) => `Kolega ili klijent kojem biste dopustili da izravno pita ${taf}.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Pauzirajte svako pokretanje",
+  sheet_pause_heading_not_stop: "Što ne zaustavlja",
+  sheet_pause_heading_safe: "Kada ga koristiti",
+  sheet_pause_does: (taf: string) => `Zaustavlja ono što pokreće ${taf} samo od sebe: raspored, podsjetnike koji tek dolaze i događaje iz aplikacija. Ono što već radi završava. Nastavi vraća sve.`,
+  sheet_pause_not_stop: "Pošta na njegova vrata i dalje ga pokreće. Da biste zaustavili poštu, zatvorite vrata.",
+  sheet_pause_safe: (taf: string) => `Kad se ${taf} pokreće kad ne bi trebao. Da biste odjednom zaustavili sve tafove, upotrijebite „Blokirajte sve”.`,
   door_mail_about: (subject: string) => ` o temi „${subject}”`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: odgovoreno pošiljatelju ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} je odgovorio pošiljatelju ${who}${about}:`,

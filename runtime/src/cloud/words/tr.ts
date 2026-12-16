@@ -992,6 +992,13 @@ export const tr: Words = {
   sheet_pair_why_off: (taf: string) => `Eşleştirdiğiniz herkes, Card sınırları içinde, sizin adınıza bu taf'a (${taf}) iş verebilir.`,
   sheet_pair_risk: (taf: string) => `O adresten gönderebilen herkes bu taf'ı (${taf}) çalıştırabilir. Ortak bir gelen kutusunu ya da listeyi değil, tek bir kişiyi eşleştirin.`,
   sheet_pair_safe: (taf: string) => `Bu taf'tan (${taf}) doğrudan bir şey istemesine izin vereceğiniz bir iş arkadaşı ya da müşteri.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "Her başlangıcı duraklat",
+  sheet_pause_heading_not_stop: "Neyi durdurmaz",
+  sheet_pause_heading_safe: "Ne zaman kullanılır",
+  sheet_pause_does: (taf: string) => `Bu taf'ı (${taf}) kendiliğinden başlatan şeyleri durdurur: zamanlamasını, gelecek takipleri ve uygulama olaylarını. Zaten çalışanlar biter. Sürdür her şeyi geri getirir.`,
+  sheet_pause_not_stop: "Kapısına gelen posta onu yine başlatır. Postayı durdurmak için kapıyı kapatın.",
+  sheet_pause_safe: (taf: string) => `Bu taf (${taf}) başlamaması gerekirken başladığında. Tüm taf'ları bir kerede durdurmak için “Hepsini dondur” kullanın.`,
   door_mail_about: (subject: string) => ` ("${subject}" hakkında)`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} için yanıt gönderildi`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}, ${who} için yanıt gönderdi${about}:`,

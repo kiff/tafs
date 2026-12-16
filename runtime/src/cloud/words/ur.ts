@@ -1012,6 +1012,13 @@ export const ur: Partial<Words> = {
   sheet_pair_why_off: (taf: string) => `جسے بھی آپ جوڑیں، وہ آپ کے نام سے ${taf} کو کام دے سکتا ہے، اس کے Card کی حد میں۔`,
   sheet_pair_risk: (taf: string) => `جو بھی اس پتے سے بھیج سکے، وہ ${taf} کو چلا سکتا ہے۔ ایک شخص کو جوڑیں، کسی مشترکہ ان باکس یا فہرست کو نہیں۔`,
   sheet_pair_safe: (taf: string) => `کوئی ساتھی یا گاہک جسے آپ ${taf} سے براہ راست مانگنے دیں۔`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "ہر شروعات روکیں",
+  sheet_pause_heading_not_stop: "یہ کیا نہیں روکتا",
+  sheet_pause_heading_safe: "اسے کب استعمال کریں",
+  sheet_pause_does: (taf: string) => `جو ${taf} کو خود بخود شروع کرتا ہے اسے روکتا ہے: اس کا شیڈول، آنے والے فالو اپ اور ایپ کے ایونٹس۔ جو پہلے سے چل رہا ہے وہ مکمل ہوتا ہے۔ دوبارہ شروع کرنا سب کچھ واپس لاتا ہے۔`,
+  sheet_pause_not_stop: "اس کے دروازے پر آنے والی ای میل اب بھی اسے چلاتی ہے۔ ای میل روکنے کے لیے دروازہ بند کریں۔",
+  sheet_pause_safe: (taf: string) => `جب ${taf} شروع ہو جب اسے نہیں ہونا چاہیے۔ سب tafs کو ایک ساتھ روکنے کے لیے ”سب کو Halt کریں“ استعمال کریں۔`,
   door_tap_close: (door) => `${door} دروازہ بند کرنے کے لیے ٹیپ کریں۔`,
   door_tap_open: (door) => `${door} دروازہ کھولنے کے لیے ٹیپ کریں۔`,
   door_settings: "جوڑے گئے بھیجنے والے اور آج کی حدیں نیچے ہیں۔",

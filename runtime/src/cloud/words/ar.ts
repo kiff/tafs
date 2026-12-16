@@ -1014,6 +1014,13 @@ export const ar: Partial<Words> = {
   sheet_pair_why_off: (taf: string) => `كل من تقترن به يستطيع أن يكلّف ${taf} بعمل باسمك، في حدود بطاقته Card.`,
   sheet_pair_risk: (taf: string) => `كل من يستطيع الإرسال من ذلك العنوان يستطيع تشغيل ${taf}. اقترن بشخص واحد، لا بصندوق بريد مشترك ولا بقائمة.`,
   sheet_pair_safe: (taf: string) => `زميل أو عميل تسمح له بأن يطلب من ${taf} مباشرة.`,
+  // Pause every start's sheet (knob.ts pause_sheet).
+  sheet_pause_title: "إيقاف كل بدء مؤقتًا",
+  sheet_pause_heading_not_stop: "ما لا يوقفه",
+  sheet_pause_heading_safe: "متى تستخدمه",
+  sheet_pause_does: (taf: string) => `يوقف ما يشغّل ${taf} من تلقاء نفسه: جدوله، والمتابعات القادمة، وأحداث التطبيقات. ما يعمل الآن يُكمل. والاستئناف يعيد كل شيء.`,
+  sheet_pause_not_stop: "البريد إلى بابه يظل يشغّله. لإيقاف البريد، أغلق بابه.",
+  sheet_pause_safe: (taf: string) => `حين يعمل ${taf} وهو لا ينبغي له. لإيقاف كل الـ tafs مرة واحدة، استخدم «تجميد الكل».`,
   door_tap_close: (door) => `اضغط لإغلاق باب ${door}.`,
   door_tap_open: (door) => `اضغط لفتح باب ${door}.`,
   door_settings: "المرسلون المقترنون وحدود اليوم أدناه.",
