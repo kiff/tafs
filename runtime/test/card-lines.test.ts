@@ -100,11 +100,15 @@ describe("a Card's lines by category, checked by id", () => {
     expect(cardLinesOff({ cards: unknown, tools: [], rules: [], lines, doors: [] })).toBeUndefined();
   });
 
-  it("writes only the owner's own figures: never one Coach proposed and the owner only accepted, nor any it worked out", () => {
+  it("writes only the agreed figures, the notice's whoever proposed them, never one Coach worked out", () => {
     const worked = REFUND_LINES.map((l) => (l.category === "read" ? { ...l, words: "Looks up to 10000 payments a day" } : l));
     expect(refunds({ lines: worked })).toMatchObject({ code: "line_figure", figure: "10000" });
+    // Where the lines are on, the approval's tap agrees to the figures the notice showed, whoever proposed them: a
+    // proposed €408 is written, and leaving it out is refused, so the two checks never refuse each other.
     const proposed = [{ ...REFUND_RULES[0]!, limits: REFUND_RULES[0]!.limits.map((l) => (l.window === "calendar_day" ? { ...l, origin: "proposed" as const } : l)) }];
-    expect(refunds({ rules: proposed })).toMatchObject({ code: "line_figure", figure: "408" });
+    expect(refunds({ rules: proposed })).toBeUndefined();
+    expect(refunds({ rules: proposed, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to €204 each, one refund per payment" } : l)) }))
+      .toMatchObject({ code: "money_figures_unsaid", figure: "408" });
     // A figure the owner gave is said in their currency's units: €204 is 20400 minor units, and "204,00" is the same figure.
     expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 204,00 € each and 408 € a day, 1 per payment" } : l)) })).toBeUndefined();
   });
@@ -246,6 +250,25 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ rules: more })).toMatchObject({ code: "money_figures_unsaid", figure: "1000" });
     // No currency to say them in: refused, never drawn as bare minor units.
     expect(refunds({ rules: [{ ...REFUND_RULES[0]!, currency: undefined as never }] })).toMatchObject({ code: "money_figures_unsaid" });
+    // A total per item ("up to €300 an order") is an amount the person agrees to as well: the line names it.
+    const perOrder = [{ ...REFUND_RULES[0]!, limits: [...REFUND_RULES[0]!.limits, { quantity: "sum(amount)", window: "lifetime", limit: 30000, per: "order" }] }];
+    expect(refunds({ rules: perOrder })).toMatchObject({ code: "money_figures_unsaid", figure: "300" });
+    const perOrderWords = REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds a payment, up to €204 each, €408 a day and €300 an order, one refund per payment" } : l));
+    expect(refunds({ rules: perOrder, lines: perOrderWords })).toBeUndefined();
+    // Each rule's amounts in its own currency: a second rule in yen is said in yen, never scaled as euros.
+    const twoCurrencies = [...REFUND_RULES, { tool: "stripe_payout", over: "refuse" as const, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 1500 }] }];
+    const both = (words: string) => refunds({ rules: twoCurrencies, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
+    expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥1500")).toBeUndefined();
+    expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥15")).toMatchObject({ code: "money_figures_unsaid", figure: "1500" });
+  });
+
+  // A Card whose money is closed (no money opening): KIFF refuses every refund, so it reads as one that can't.
+  it("draws a money tool whose Card doesn't open money as Can't, never as going ahead", () => {
+    const closed = [{ ...REFUND_CARDS[0]!, grants: [{ ...REFUND_CARDS[0]!.grants[0]!, opens: undefined }] }, REFUND_CARDS[1]!];
+    expect(refunds({ cards: closed })).toMatchObject({ code: "line_unopened", category: "money" });
+    const cant = REFUND_LINES.map((l) => (l.category === "money" ? { group: "cant" as const, category: "money" as const, words: "Can't refund: its Card doesn't open money" } : l));
+    expect(refunds({ cards: closed, lines: cant })).toBeUndefined();
+    expect(refunds({ cards: closed, lines: REFUND_LINES.filter((l) => l.category !== "money") })).toMatchObject({ code: "line_missing", category: "money" });
   });
 
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:
