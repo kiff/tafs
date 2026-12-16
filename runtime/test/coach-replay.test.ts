@@ -586,14 +586,15 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   });
 
   // A card the person answers is whole whatever was asked: an Agree names the rules it agrees to (`agrees`, an earlier
-  // notice in the same chat), so the rules the person agreed to are the ones on screen and never an empty notice. A
-  // confirm with an "agree" option and no such notice is the card the person can't answer.
+  // rules notice in the same chat), so the rules the person agreed to are the ones on screen and never an empty notice. A
+  // rules notice carries its `rules` list; an empty list is the rules of a taf with no tools (kiff/agents' show), a
+  // notice with none is words alone. A confirm with an "agree" option and no such notice is the card the person can't answer.
   const shown = (r: Replay) => r.turns.flatMap((t) => t.calls).filter((c) => c.tool === "show" && !c.is_error).map((c) => c.input);
   const agreesToNothing = (r: Replay) => {
     const notices = new Set<string>();
     const out: string[] = [];
     for (const card of shown(r)) {
-      if (card.type === "notice" && typeof card.id === "string") notices.add(card.id);
+      if (card.type === "notice" && typeof card.id === "string" && Array.isArray(card.rules)) notices.add(card.id);
       const agree = card.type === "confirm" && Array.isArray(card.options) && card.options.some((o) => (o as { value?: unknown })?.value === "agree");
       if (agree && !(typeof card.agrees === "string" && notices.has(card.agrees))) out.push(`${String(card.id)}: an Agree with no rules shown before it`);
     }
@@ -603,13 +604,18 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     for (const f of files) expect(agreesToNothing(JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay), f).toEqual([]);
     const card = (input: Record<string, unknown>): Call => ({ tool: "show", side: "agents", input, result: "shown" });
     const of = (...calls: Call[]) => ({ about: "", source: "hand-written", state: { tafs: [] }, turns: [{ owner: "x", calls }] } as unknown as Replay);
-    const rules = card({ type: "notice", id: "rules", title: "Proposed rules", text: "It never sends." });
+    const rules = card({ type: "notice", id: "rules", title: "Proposed rules", text: "It never sends.", rules: [{ tool: "send_reply", over: "ask", title: "Send a reply" }] });
     const agree = (agrees?: string) => card({ type: "confirm", id: "agree", text: "Agree to these rules?", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }], ...(agrees ? { agrees } : {}) });
     expect(agreesToNothing(of(rules, agree("rules")))).toEqual([]);
     // A set-up's Agree that named no rules: the person saw an empty Agree and had to type their answer.
     expect(agreesToNothing(of(rules, agree()))).toEqual(["agree: an Agree with no rules shown before it"]);
     // One that names rules never shown.
     expect(agreesToNothing(of(agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
+    // A taf with no tools agrees to an empty list: the notice's words, and no tool.
+    expect(agreesToNothing(of({ ...rules, input: { ...rules.input, rules: [] } }, agree("rules")))).toEqual([]);
+    // An Agree naming a notice of words alone, with no rules list: the empty rules the person saw.
+    const { rules: _dropped, ...wordsOnly } = rules.input;
+    expect(agreesToNothing(of({ ...rules, input: wordsOnly }, agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
     // A refused notice isn't shown, so it can't be agreed to.
     expect(agreesToNothing(of({ ...rules, is_error: true }, agree("rules")))).toEqual(["agree: an Agree with no rules shown before it"]);
   });
