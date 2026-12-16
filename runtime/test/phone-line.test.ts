@@ -159,7 +159,8 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
       config: async () => ({ publicURL: "https://tafs.example", secretsPrefix: "", ...(opts.phone === false ? {} : { phone: l }) }) },
   } as unknown as Deps;
   const call = async (method: string, path: string, token = "ana") => {
-    const r = await handle({ rawPath: path, requestContext: { http: { method } }, body: method === "POST" ? "{}" : undefined,
+    const [rawPath, rawQueryString] = path.split("?");
+    const r = await handle({ rawPath, ...(rawQueryString ? { rawQueryString } : {}), requestContext: { http: { method } }, body: method === "POST" ? "{}" : undefined,
       headers: { Authorization: `Bearer ${token}`, host: "tafs.example" } }, deps);
     return { status: r.statusCode, body: JSON.parse(r.body || "{}") as Record<string, any> };
   };
@@ -400,9 +401,9 @@ describe("a proposed line in Home's Needs you", () => {
 
   it("lists the line that waits, counted in Needs you, and nothing with no proposal", async () => {
     const w = world();
-    expect((await w.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    expect((await w.call("GET", "/v1/home?can=phone_line")).body.phone_lines).toBeUndefined();
     await w.propose();
-    const home = (await w.call("GET", "/v1/home")).body;
+    const home = (await w.call("GET", "/v1/home?can=phone_line")).body;
     expect(home.phone_lines).toEqual([expect.objectContaining({ taf: { id: TAF, name: "Desk" }, last4: "1234", route: `taf/${TAF}/setup/starts-when` })]);
     expect(home.needs_you).toMatchObject({ count: 1 });
   });
@@ -411,27 +412,36 @@ describe("a proposed line in Home's Needs you", () => {
     const claimed = world();
     await claimed.propose();
     await claimed.doors.put(doorKeys.doors("t_desk", TAF), phoneDoor("+5716011234"));
-    const done = (await claimed.call("GET", "/v1/home")).body;
+    const done = (await claimed.call("GET", "/v1/home?can=phone_line")).body;
     expect(done.phone_lines).toBeUndefined();
     expect(done.needs_you?.count ?? 0).toBe(0);
     const other = world();
     await other.propose();
     await other.doors.put(doorKeys.doors("t_desk", TAF), phoneDoor("+5716015678"));
-    expect((await other.call("GET", "/v1/home")).body.phone_lines).toHaveLength(1);
+    expect((await other.call("GET", "/v1/home?can=phone_line")).body.phone_lines).toHaveLength(1);
+  });
+
+  it("lists and counts nothing for an app that doesn't say it draws phone lines", async () => {
+    const w = world();
+    await w.propose();
+    const home = (await w.call("GET", "/v1/home")).body;
+    expect(home.phone_lines).toBeUndefined();
+    expect(home.needs_you?.count ?? 0).toBe(0);
+    expect((await w.call("GET", "/v1/home?can=steps,phone_line")).body.phone_lines).toHaveLength(1);
   });
 
   it("lists nothing once the offer lapsed, where phone lines aren't on for the account, or to someone who doesn't manage the taf", async () => {
     const lapsed = world();
     await lapsed.propose();
     lapsed.deps.now = () => new Date("2026-12-16T10:31:00Z");
-    expect((await lapsed.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    expect((await lapsed.call("GET", "/v1/home?can=phone_line")).body.phone_lines).toBeUndefined();
     const off = world();
     await off.propose();
     process.env.TAFS_PHONE_TENANTS = "t_other";
-    expect((await off.call("GET", "/v1/home")).body.phone_lines).toBeUndefined();
+    expect((await off.call("GET", "/v1/home?can=phone_line")).body.phone_lines).toBeUndefined();
     process.env.TAFS_PHONE_TENANTS = "t_desk";
     const viewer = world();
     await viewer.propose();
-    expect((await viewer.call("GET", "/v1/home", "vi")).body.phone_lines).toBeUndefined();
+    expect((await viewer.call("GET", "/v1/home?can=phone_line", "vi")).body.phone_lines).toBeUndefined();
   });
 });

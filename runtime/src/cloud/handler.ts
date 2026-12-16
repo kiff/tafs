@@ -12715,8 +12715,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
   // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
-  // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account.
-  const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
+  // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account,
+  // and only to an app that says it draws them (?can=phone_line): one that doesn't would count a line it shows no row for.
+  const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) && cansOf(event).includes("phone_line") ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
     const p = await phoneProposal(deps.coach!, me.tenantID, t.id, now).catch(() => undefined);
     if (!p) return undefined;
     const last4 = p.number.replace(/\D/g, "").slice(-4);
