@@ -71,6 +71,7 @@
     "one": "Edhe {count} ka nevojë për ju",
     "other": "Edhe {count} kanë nevojë për ju"
   },
+  "needs_you.moves": "Shuma: {amount}",
   "needs_you.no_gives_card_room_back": "Jo ia kthen hapësirën Card-it. Përgjigjja kërkon: {biometry}.",
   "needs_you.nothing": "Asgjë nuk ju pret.",
   "needs_you.nothing_sent": "Asgjë nuk dërgohet derisa të miratoni.",

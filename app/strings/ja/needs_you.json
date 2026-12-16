@@ -67,6 +67,7 @@
   "needs_you.more_need_you": {
     "other": "あと{count}件があなたを必要としています"
   },
+  "needs_you.moves": "金額：{amount}",
   "needs_you.no_gives_card_room_back": "いいえを選ぶと、Cardの枠が戻ります。回答には{biometry}が必要です。",
   "needs_you.nothing": "要確認の項目はありません。",
   "needs_you.nothing_sent": "承認するまで何も送信されません。",

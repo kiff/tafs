@@ -71,6 +71,7 @@
     "one": "আরও {count}টির আপনাকে দরকার",
     "other": "আরও {count}টির আপনাকে দরকার"
   },
+  "needs_you.moves": "পরিমাণ: {amount}",
   "needs_you.no_gives_card_room_back": "«না» বললে এর Card জায়গা ফিরে পায়। উত্তর দিতে {biometry} লাগে।",
   "needs_you.nothing": "আপনার অপেক্ষায় কিছু নেই।",
   "needs_you.nothing_sent": "আপনি অনুমোদন না করা পর্যন্ত কিছু পাঠানো হয় না।",

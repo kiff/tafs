@@ -2041,6 +2041,7 @@
         <item quantity="one">Nog %1$s wacht op jou</item>
         <item quantity="other">Nog %1$s wachten op jou</item>
     </plurals>
+    <string name="needs_you_moves">Bedrag: %1$s</string>
     <string name="needs_you_no_gives_card_room_back">Nee geeft zijn Card de ruimte terug. Antwoorden vraagt om %1$s.</string>
     <string name="needs_you_nothing">Niets wacht op jou.</string>
     <string name="needs_you_nothing_sent">Er wordt niets verzonden tot je goedkeurt.</string>

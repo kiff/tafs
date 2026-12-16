@@ -1,0 +1,1 @@
+- **A held money call's amount, in every language** (the apps' shared words): "Amount: {amount}", the line an app draws above Approve with the amount KIFF read on the call, as KIFF wrote it. It's held with the rest of Needs you, so it changes only with a build. No app draws it yet.

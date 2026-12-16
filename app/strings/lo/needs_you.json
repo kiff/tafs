@@ -67,6 +67,7 @@
   "needs_you.more_need_you": {
     "other": "ຍັງມີອີກ {count} ທີ່ຕ້ອງການທ່ານ"
   },
+  "needs_you.moves": "ຈຳນວນເງິນ: {amount}",
   "needs_you.no_gives_card_room_back": "«ບໍ່» ໃຫ້ພື້ນທີ່ກັບຄືນແກ່ Card. ການຕອບຕ້ອງການ {biometry}.",
   "needs_you.nothing": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",
   "needs_you.nothing_sent": "ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸມັດ.",

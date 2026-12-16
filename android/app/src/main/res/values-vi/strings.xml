@@ -1966,6 +1966,7 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">Còn %1$s mục cần bạn</item>
     </plurals>
+    <string name="needs_you_moves">Số tiền: %1$s</string>
     <string name="needs_you_no_gives_card_room_back">Từ chối trả lại hạn mức cho Card của nó. Trả lời cần %1$s.</string>
     <string name="needs_you_nothing">Không có gì đang chờ bạn.</string>
     <string name="needs_you_nothing_sent">Không có gì được gửi cho đến khi bạn phê duyệt.</string>

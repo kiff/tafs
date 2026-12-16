@@ -2041,6 +2041,7 @@
         <item quantity="one">Edhe %1$s ka nevojë për ju</item>
         <item quantity="other">Edhe %1$s kanë nevojë për ju</item>
     </plurals>
+    <string name="needs_you_moves">Shuma: %1$s</string>
     <string name="needs_you_no_gives_card_room_back">Jo ia kthen hapësirën Card-it. Përgjigjja kërkon: %1$s.</string>
     <string name="needs_you_nothing">Asgjë nuk ju pret.</string>
     <string name="needs_you_nothing_sent">Asgjë nuk dërgohet derisa të miratoni.</string>

@@ -79,6 +79,7 @@
     "many": "Czeka na Ciebie jeszcze {count}",
     "other": "Czeka na Ciebie jeszcze {count}"
   },
+  "needs_you.moves": "Kwota: {amount}",
   "needs_you.no_gives_card_room_back": "„Nie” przywraca zapas jego Card. Odpowiedź wymaga {biometry}.",
   "needs_you.nothing": "Nic nie czeka na Ciebie.",
   "needs_you.nothing_sent": "Nic nie zostanie wysłane, dopóki nie zatwierdzisz.",

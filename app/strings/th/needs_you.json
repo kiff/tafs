@@ -67,6 +67,7 @@
   "needs_you.more_need_you": {
     "other": "อีก {count} รายการต้องการคุณ"
   },
+  "needs_you.moves": "จำนวนเงิน: {amount}",
   "needs_you.no_gives_card_room_back": "การไม่อนุมัติจะคืนพื้นที่ให้ Card ของมัน การตอบต้องใช้ {biometry}",
   "needs_you.nothing": "ไม่มีอะไรรอคุณอยู่",
   "needs_you.nothing_sent": "จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ",

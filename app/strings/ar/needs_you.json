@@ -87,6 +87,7 @@
     "many": "{count} أخرى بانتظارك",
     "other": "{count} أخرى بانتظارك"
   },
+  "needs_you.moves": "المبلغ: {amount}",
   "needs_you.no_gives_card_room_back": "الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد {biometry}.",
   "needs_you.nothing": "لا شيء بانتظارك.",
   "needs_you.nothing_sent": "لا يُرسل شيء حتى توافق.",

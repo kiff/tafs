@@ -71,6 +71,7 @@
     "one": "Nog {count} wacht op jou",
     "other": "Nog {count} wachten op jou"
   },
+  "needs_you.moves": "Bedrag: {amount}",
   "needs_you.no_gives_card_room_back": "Nee geeft zijn Card de ruimte terug. Antwoorden vraagt om {biometry}.",
   "needs_you.nothing": "Niets wacht op jou.",
   "needs_you.nothing_sent": "Er wordt niets verzonden tot je goedkeurt.",

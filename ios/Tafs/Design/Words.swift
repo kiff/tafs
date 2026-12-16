@@ -3895,6 +3895,8 @@ enum Words {
         }
         /// {count} more need you
         static func moreNeedYou(count: Int) -> String { Words.count("needs_you.more_need_you", count) }
+        /// Amount: {amount}
+        static func moves(amount: String) -> String { Words.line("needs_you.moves", amount) }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.

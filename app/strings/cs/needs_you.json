@@ -75,6 +75,7 @@
     "few": "Ještě {count} vás potřebují",
     "other": "Ještě {count} vás potřebuje"
   },
+  "needs_you.moves": "Částka: {amount}",
   "needs_you.no_gives_card_room_back": "Ne vrátí jeho Card prostor. Odpověď vyžaduje {biometry}.",
   "needs_you.nothing": "Nic na vás nečeká.",
   "needs_you.nothing_sent": "Nic se neodešle, dokud neschválíte.",

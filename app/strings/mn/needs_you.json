@@ -71,6 +71,7 @@
     "one": "Дахиад {count} таныг хүлээж байна",
     "other": "Дахиад {count} таныг хүлээж байна"
   },
+  "needs_you.moves": "Дүн: {amount}",
   "needs_you.no_gives_card_room_back": "Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад {biometry} шаардана.",
   "needs_you.nothing": "Таныг юу ч хүлээхгүй байна.",
   "needs_you.nothing_sent": "Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.",

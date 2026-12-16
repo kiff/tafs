@@ -71,6 +71,7 @@
     "one": "{count} और को आपकी ज़रूरत है",
     "other": "{count} और को आपकी ज़रूरत है"
   },
+  "needs_you.moves": "राशि: {amount}",
   "needs_you.no_gives_card_room_back": "अस्वीकार करना उसके Card को जगह लौटा देता है। उत्तर देने के लिए {biometry} चाहिए।",
   "needs_you.nothing": "आपके लिए कुछ इंतज़ार में नहीं है।",
   "needs_you.nothing_sent": "आपके मंज़ूर करने तक कुछ नहीं भेजा जाता।",

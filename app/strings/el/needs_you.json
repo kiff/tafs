@@ -71,6 +71,7 @@
     "one": "Ακόμη {count} σε χρειάζεται",
     "other": "Ακόμη {count} σε χρειάζονται"
   },
+  "needs_you.moves": "Ποσό: {amount}",
   "needs_you.no_gives_card_room_back": "Το «Όχι» επιστρέφει το περιθώριο στην Card του. Η απάντηση ζητά {biometry}.",
   "needs_you.nothing": "Τίποτα δεν σε χρειάζεται.",
   "needs_you.nothing_sent": "Τίποτα δεν στέλνεται μέχρι να εγκρίνεις.",

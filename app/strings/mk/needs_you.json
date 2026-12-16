@@ -71,6 +71,7 @@
     "one": "Уште {count} те чека",
     "other": "Уште {count} те чекаат"
   },
+  "needs_you.moves": "Износ: {amount}",
   "needs_you.no_gives_card_room_back": "Не му го враќа просторот на неговиот Card. Одговарањето бара {biometry}.",
   "needs_you.nothing": "Ништо не те чека.",
   "needs_you.nothing_sent": "Ништо не се испраќа додека не одобриш.",

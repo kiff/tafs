@@ -71,6 +71,7 @@
     "one": "Ýene {count} size zerur",
     "other": "Ýene {count} size zerur"
   },
+  "needs_you.moves": "Pul möçberi: {amount}",
   "needs_you.no_gives_card_room_back": "Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek {biometry} soraýar.",
   "needs_you.nothing": "Size hiç zat garaşmaýar.",
   "needs_you.nothing_sent": "Siz tassyklamaňyzça hiç zat iberilmeýär.",
