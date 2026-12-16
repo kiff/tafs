@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, dataExportDeps, type Deps, handle, NOT_SENT_WORDS, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import { runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
@@ -6897,6 +6897,16 @@ describe("a door's words, for a taf that drafts for the owner", () => {
   it("writes the note to the owner in the owner's language, never the writer's", () => {
     expect(doorMessage(email(), arrival(), "hi", [], true, true)).toContain("one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's");
   });
+  // A door run holds the writer's mail and never a message from the owner, so "the language the owner writes to you
+  // in" left the model guessing: an English owner got a Spanish note (the desk emulator, 16 Dec). The owner's kept
+  // language is named, English included.
+  it("names the owner's kept language for the note, English too, so a writer's Spanish never sets it", () => {
+    const en = doorMessage(email(), arrival(), "Hola, ¿dónde está mi reembolso?", [], true, true, undefined, "en");
+    expect(en).toContain("one short sentence in your own words telling the owner why, in English, the owner's language, never the writer's");
+    expect(en).not.toContain("the language the owner writes to you in");
+    const fr = doorMessage(email(), arrival(), "Hi, where is my refund?", [], true, true, undefined, "fr");
+    expect(fr).toContain("telling the owner why, in French, the owner's language, never the writer's");
+  });
 });
 
 // Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
@@ -7353,6 +7363,9 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     // Never taken: the run ended before its next step.
     await ends(w, chat, "Here are the three suppliers.");
     expect(w.outbox).toEqual([]);
+    // The ended run no longer lists it as waiting to be read: it went as a run of its own.
+    const before = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(before.body.steering?.untaken ?? []).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
     const own = w.agents.runs[0]!;
     expect(own.id).not.toBe(chat.id);
@@ -7374,6 +7387,9 @@ describe("the owner writing by a door while a run of theirs works (doors/steer.t
     await ends(w, chat, "", "CANCELLED");
     expect(w.outbox).toEqual([]);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    // Their chat says it wasn't sent, as for a chat message the stopped run never read: never "reads this at its next step".
+    const thread = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(thread.body.steering).toMatchObject({ run: chat.id, untaken: [], not_sent: [{ text: "Only those delivering by Friday.", why: NOT_SENT_WORDS.stopped }] });
   });
 
   it("is off unless switched on, and on only for the accounts the list names", async () => {
