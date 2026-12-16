@@ -1,0 +1,1 @@
+- **tafs cloud and Coach:** a payments lookup runs on its own within the job's Card, with no count shown and no ask; past KIFF's own count it's refused. Coach drafts it that way (`draft-the-card@99`). See [docs/coach.md](docs/coach.md).

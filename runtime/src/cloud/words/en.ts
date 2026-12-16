@@ -35,7 +35,6 @@ export const en = {
   your_step_done: "Done",
   your_step_skip: "Skip it",
   your_step_open: (vendor: string) => `Open in ${vendor}`,
-  your_step_reminder: (what: string) => `Your step is still waiting: ${what}`,
   your_step_line: (what: string) => `Your step: ${what}`,
   // "Your turn" in the hosted browser: a step its taf handed to the owner, done in the live view (hands.ts).
   your_turn_title: (site: string) => `Your turn on ${site}`,
@@ -194,7 +193,7 @@ export const en = {
   approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
   approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
-  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own that asks you before each payment lookup. Nothing was approved. Coach drafts it again.`,
+  approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_kind_lowered: (tool: string) => `This Card would let "${tool}" ask you less than KIFF says it should. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
@@ -560,6 +559,9 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `From version ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
   // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
   version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
   version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
@@ -1242,6 +1244,7 @@ export const en = {
   ct_taf_pause: "Pause or resume a taf's schedule",
   ct_taf_results: "Set where a taf's results go",
   ct_taf_door_api: "Draft a door from another application",
+  ct_taf_phone_line: "Propose a phone number for a taf",
   ct_taf_dial: "Draft a change to a taf",
   ct_taf_estimate: "Say what a taf will likely use",
   ct_taf_offering: "Read the plans and packs on sale",
@@ -1306,6 +1309,16 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
+  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
+  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
+  pl_title: (taf: string) => `Give ${taf} a phone number`,
+  pl_intro: (credits: number) => `This number costs ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
+  pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
+  pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
+  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
+  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
+  pl_confirm: "I'll publish this notice",
+  pl_claim_button: "Get this number",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1366,6 +1379,9 @@ export const en = {
   cts_taf_door_api: "Draft a door for an application",
   cts_taf_door_api_does: "Write a door through which your company's own software hands a taf work. Nothing is made from a draft: you approve the door yourself.",
   cts_taf_door_api_why: "A draft is what you'd approve.",
+  cts_taf_phone_line: "Propose a phone number",
+  cts_taf_phone_line_does: "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself.",
+  cts_taf_phone_line_why: "A proposal is what you'd approve.",
   cts_taf_estimate: "Estimate a taf's credits",
   cts_taf_estimate_does: "Say what a taf will likely use in a month, from records, before you approve it. It calls no app.",
   cts_taf_estimate_why: "It reads your tafs' runs and your plan.",

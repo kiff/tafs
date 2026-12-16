@@ -491,7 +491,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       const name = fold(t.name || t.tool);
       if (!name || isCheckoutPay(t)) continue;
       const covering = cards.filter((raw) => covers(raw, name));
-      if (!covering.length) continue;
+      if (!covering.length || moneyLookup(t, cards, name)) continue;
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) {
@@ -578,9 +578,24 @@ function ruleOf(t: GrantTool, suffix: string, rules: readonly AgreedRule[]): Agr
 }
 
 /** Whether a drafted Card covers a tool (its KIFF name, folded). */
-function covers(raw: unknown, name: string): boolean {
+export function covers(raw: unknown, name: string): boolean {
   const card = raw as { grants?: unknown };
   return Array.isArray(card.grants) && card.grants.some((x) => fold((x as { action?: unknown }).action) === name);
+}
+
+/**
+ * Whether a tool is a money lookup on these Cards: one planque marks read-only that KIFF shows as class money on a Card
+ * covering it (a charge or payment read). Its Card is moneyLookupsOff's alone (count 0, held for the owner, money opened),
+ * so the rules' on_exceed and figure checks leave it: a notice that wrote it as a read refusing past a limit would
+ * otherwise contradict the only Card KIFF runs it under, and no draft could pass both (Setup alone, 49801994722).
+ */
+function moneyLookup(t: { read_only?: boolean }, cards: readonly unknown[], name: string): boolean {
+  // A browser's fill and click is the same: browseOpensOff holds its Card to asking each call, whatever the notice said.
+  if (/^browse_act(_[a-z0-9]+)?$/.test(name)) return true;
+  return t.read_only === true && cards.some((raw) => {
+    const g = (raw as { grants?: unknown }).grants;
+    return Array.isArray(g) && g.some((x) => fold((x as { action?: unknown }).action) === name && fold((x as { tool_class?: unknown }).tool_class) === "money");
+  });
 }
 
 /**
@@ -737,12 +752,18 @@ export function payShapeOff(cards: readonly unknown[]): PayShapeOff | undefined 
   return undefined;
 }
 
-/** A Card tafs cloud builds for a money tool: one action, the agreed figures, and what happens past them. */
+/**
+ * A Card tafs cloud builds for a money tool: one action, opening money, the agreed figures, and what happens past them.
+ * KIFF opens money on a grant only when the grant names it, never by itself (cloud's draftOpenings, the 28 Nov ruling), and
+ * every Card covering a call applies, so a Card that doesn't open money has the tool's every call refused before any
+ * figure (`mandate_category_closed`: S7's refunds on the desk test account, 16 Dec). The owner agreeing a money rule for
+ * the tool is the ask that opens it.
+ */
 export interface MoneyCard {
   id: string;
   subject: string;
   domain: "gateway";
-  grants: [{ action: string; per_action_max?: Array<{ quantity: string; max: number }> }];
+  grants: [{ action: string; opens: [{ class: "money" }]; per_action_max?: Array<{ quantity: string; max: number }> }];
   aggregates: Array<{ quantity: string; limit: number; window: string; per?: string; origin?: "guard" }>;
   on_exceed: "owner" | "refuse";
 }
@@ -811,7 +832,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
   const total = (l: AgreedLimit) => ({ quantity: l.quantity, limit: l.limit, window: l.window, ...(l.per ? { per: l.per } : {}) });
   const card = (kind: "refused" | "held", caps: Array<{ quantity: string; max: number }>, totals: MoneyCard["aggregates"]): MoneyCard => ({
     id: `${agent}-${action}-${kind}`, subject: agent, domain: "gateway",
-    grants: [{ action, ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
+    grants: [{ action, opens: [{ class: "money" }], ...(caps.length ? { per_action_max: caps } : {}) }], aggregates: totals,
     on_exceed: kind === "refused" ? "refuse" : "owner",
   });
   const refused = limits.filter((l) => over(l) === "refuse");
@@ -923,8 +944,9 @@ const UNREAD_NAME_LENGTH = 40;
 
 /** The fields a money tool's drafted Card may have: the built Cards' own, and a title, which limits nothing. */
 const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
-const GRANT_FIELDS = new Set(["action", "per_action_max"]);
+const GRANT_FIELDS = new Set(["action", "opens", "per_action_max"]);
 const CAP_FIELDS = new Set(["quantity", "max"]);
+const OPENING_FIELDS = new Set(["class"]);
 const TOTAL_FIELDS = new Set(["quantity", "limit", "window", "per", "measure", "origin"]);
 
 /**
@@ -944,7 +966,11 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
     if (!within(g, GRANT_FIELDS) || typeof g.action !== "string") return undefined;
     const caps = g.per_action_max === undefined ? [] : g.per_action_max;
     if (!Array.isArray(caps) || !caps.every((c) => within(c, CAP_FIELDS))) return undefined;
-    grants.push(JSON.stringify([fold(g.action), (caps as Array<Record<string, unknown>>).map((c) => JSON.stringify([c.quantity, c.max])).sort()]));
+    // What the grant opens is part of what limits it: money's alone, or nothing (a money write's call refused unopened).
+    const opens = g.opens === undefined ? [] : g.opens;
+    if (!Array.isArray(opens) || !opens.every((o) => within(o, OPENING_FIELDS) && typeof o.class === "string")) return undefined;
+    grants.push(JSON.stringify([fold(g.action), (caps as Array<Record<string, unknown>>).map((c) => JSON.stringify([c.quantity, c.max])).sort(),
+      (opens as Array<Record<string, unknown>>).map((o) => fold(o.class)).sort()]));
   }
   const totals: string[] = [];
   for (const a of raw.aggregates) {
@@ -1194,7 +1220,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
   for (const g of grants) {
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
-      if (!name || isCheckoutPay(t)) continue;
+      if (!name || isCheckoutPay(t) || moneyLookup(t, cards, name)) continue;
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
       if (!rule?.limits) continue;

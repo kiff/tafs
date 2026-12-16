@@ -1144,8 +1144,8 @@
     <string name="common_copy">Copiar</string>
     <string name="common_could_not_read_why">Não foi possível ler %1$s: %2$s</string>
     <string name="common_details">Detalhes</string>
-    <string name="common_didnt_go_through">«%1$s» não foi concluído. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">«%1$s» não foi concluído: não foi confirmado.</string>
+    <string name="common_didnt_go_through">“%1$s” não foi concluído. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” não foi concluído: não foi confirmado.</string>
     <string name="common_done">Concluído</string>
     <string name="common_hide_the_list">Ocultar a lista</string>
     <string name="common_less">Menos</string>
@@ -1458,8 +1458,8 @@
     <string name="door_api_read_how">Ver como correu</string>
     <string name="door_api_remove_body">As suas chaves deixam de funcionar e %1$s deixa de poder entregar trabalho a %2$s. Os pedidos que ainda não começaram são cancelados; um que esteja em andamento termina. Nada do que já foi feito é desfeito.</string>
     <string name="door_api_revoke_body">Os pedidos que enviou e que ainda não começaram são cancelados. Um que esteja em andamento termina. Para o parar já, bloqueie o taf. Uma chave revogada não pode ser recuperada: uma chave nova é uma chave nova.</string>
-    <string name="door_api_revoke_reason">Revogar «%1$s»</string>
-    <string name="door_api_revoke_title">Revogar «%1$s»?</string>
+    <string name="door_api_revoke_reason">Revogar “%1$s”</string>
+    <string name="door_api_revoke_title">Revogar “%1$s”?</string>
     <plurals name="door_api_row">
         <item quantity="one">%2$s · %1$s de %3$s hoje</item>
         <item quantity="other">%2$s · %1$s de %3$s hoje</item>
@@ -1537,11 +1537,11 @@
     </plurals>
     <string name="door_knock_too_many">São muitas mensagens em poucos minutos. Aguarde um pouco e envie novamente: nada foi enviado.</string>
     <string name="door_knock_wrote">%1$s escreveu. Nada foi feito.</string>
-    <string name="door_knock_wrote_about">%1$s escreveu sobre «%2$s». Nada foi feito.</string>
+    <string name="door_knock_wrote_about">%1$s escreveu sobre “%2$s”. Nada foi feito.</string>
     <string name="door_knocks_waiting">Pedidos de contato · precisam de você</string>
     <string name="door_name_optional">Nome (opcional)</string>
     <string name="door_named">Porta de %1$s</string>
-    <string name="door_no_app_called">Ainda não há aqui nenhum app chamado «%1$s».</string>
+    <string name="door_no_app_called">Ainda não há aqui nenhum app chamado “%1$s”.</string>
     <string name="door_no_door_yet">%1$s ainda não tem porta. Alguém que o gerencia pode adicionar uma.</string>
     <string name="door_no_more">Não é possível adicionar mais portas aqui.</string>
     <string name="door_not_added_unconfirmed">Não adicionada: não foi confirmado.</string>
@@ -1734,7 +1734,7 @@
     <string name="files_by_taf">Por taf</string>
     <string name="files_delete_body">Desaparece de Arquivos para todos nesta conta, de imediato. Não pode ser desfeito.</string>
     <string name="files_delete_now">Excluir agora</string>
-    <string name="files_delete_question">Excluir «%1$s» agora?</string>
+    <string name="files_delete_question">Excluir “%1$s” agora?</string>
     <string name="files_deleted">Eliminado para todos</string>
     <string name="files_download">Baixar</string>
     <string name="files_empty">Ainda nada. Quando um taf cria um relatório, uma planilha ou um documento em uma execução, fica aqui guardado 30 dias, para todos nesta conta o abrir, salvar ou compartilhar.</string>
@@ -2084,10 +2084,10 @@
     <string name="onboarding_card_title">Um Card é a sua autorização</string>
     <string name="onboarding_coach_title">O Coach configura com você</string>
     <string name="onboarding_consent_tick">Aceito %1$s e %2$s.</string>
-    <string name="onboarding_control_lead">Quando um taf precisa de você, espera em «Precisa de você» e, se tiver um, no relógio. Aprova com Face ID ou Touch ID, ou recusa.</string>
-    <string name="onboarding_control_lead_android">Quando um taf precisa de você, espera em «Precisa de você» e, se tiver um, no relógio. Aprova com a impressão digital ou o rosto, ou recusa.</string>
-    <string name="onboarding_control_lead_desktop">Quando um taf precisa de você, espera em «Precisa de você». Aprova no celular, ou neste computador, se tiver entrado nele com uma chave de acesso ou chave de segurança, ou recusa.</string>
-    <string name="onboarding_control_lead_mac">Quando um taf precisa de você, espera em «Precisa de você». Aprova com Touch ID ou no celular, ou recusa.</string>
+    <string name="onboarding_control_lead">Quando um taf precisa de você, espera em “Precisa de você” e, se tiver um, no relógio. Aprova com Face ID ou Touch ID, ou recusa.</string>
+    <string name="onboarding_control_lead_android">Quando um taf precisa de você, espera em “Precisa de você” e, se tiver um, no relógio. Aprova com a impressão digital ou o rosto, ou recusa.</string>
+    <string name="onboarding_control_lead_desktop">Quando um taf precisa de você, espera em “Precisa de você”. Aprova no celular, ou neste computador, se tiver entrado nele com uma chave de acesso ou chave de segurança, ou recusa.</string>
+    <string name="onboarding_control_lead_mac">Quando um taf precisa de você, espera em “Precisa de você”. Aprova com Touch ID ou no celular, ou recusa.</string>
     <string name="onboarding_control_title">O controle é seu</string>
     <string name="onboarding_credits_title">Os créditos pagam o trabalho</string>
     <string name="onboarding_get_started">Começar</string>
@@ -2590,7 +2590,7 @@
     <string name="sample_brief_pay_answer">Enviar as 3</string>
     <string name="sample_brief_pay_deadline">até sex. 12:00</string>
     <string name="sample_brief_pay_meanwhile">as outras mensagens continuam; estas três esperam.</string>
-    <string name="sample_brief_pay_note">«Enviar as 3» abre três aprovações, uma após a outra.</string>
+    <string name="sample_brief_pay_note">“Enviar as 3” abre três aprovações, uma após a outra.</string>
     <string name="sample_brief_pay_question">Enviar 3 avisos de atraso para encomendas previstas para sexta?</string>
     <string name="sample_brief_pay_why">A transportadora confirma o atraso das três e o %1$s verificou-as.</string>
     <string name="sample_brief_remind_decline">Não oferecer</string>
@@ -2678,7 +2678,7 @@
     <string name="sample_log_s4_evidence">encomenda 5098</string>
     <string name="sample_log_s4_line">Encomenda 5098, para uma resposta ao cliente. Uma referência, não os seus dados.</string>
     <string name="sample_log_s4_title">Encomendas atrasadas → Respostas de suporte</string>
-    <string name="sample_log_s5_line">«Encomendas atrasadas» não rodou às 07:00: o login na transportadora precisa de você.</string>
+    <string name="sample_log_s5_line">“Encomendas atrasadas” não rodou às 07:00: o login na transportadora precisa de você.</string>
     <string name="sample_look_up_charge">Procurar uma cobrança</string>
     <string name="sample_memory_ask_first">Perguntar antes de qualquer coisa invulgar, mesmo quando cabe no Card.</string>
     <string name="sample_memory_explain">Prefere que explique uma decisão em uma linha em vez de em um parágrafo.</string>

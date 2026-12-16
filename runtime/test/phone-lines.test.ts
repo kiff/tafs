@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from "node:crypto";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
 import { offerNumbers, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines, servePhoneMCP } from "../src/cloud/doors/phone.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
@@ -397,6 +397,9 @@ describe("the phone door's search", () => {
 });
 
 describe("the phone door's claim relay, through tafs cloud (POST /v1/doors/phone/mcp)", () => {
+  // The relay serves only the accounts TAFS_PHONE_TENANTS names (phone-connect.ts phoneLinesOn).
+  beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "t_desk"; });
+  afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
   const HOST = "tafs.test";
   function handlerWorld(phone = true) {
     const w = world();
@@ -419,6 +422,15 @@ describe("the phone door's claim relay, through tafs cloud (POST /v1/doors/phone
     return { w, raw };
   }
   const transport = { "KIFF-Control-Transport": "control-transport-0123456789" };
+
+  it("refuses a permit of an account TAFS_PHONE_TENANTS doesn't name, and claims nothing", async () => {
+    process.env.TAFS_PHONE_TENANTS = "t_other";
+    const { w, raw } = handlerWorld();
+    await offered(w);
+    const r = await raw(w.claim(), transport);
+    expect(JSON.stringify(r.body)).toContain("phone lines aren't offered for this account");
+    expect(w.calls.filter((c) => c.startsWith("claim"))).toEqual([]);
+  });
 
   it("is reached only through KIFF's gateway: a valid permit without its control transport claims nothing", async () => {
     const { w, raw } = handlerWorld();

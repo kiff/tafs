@@ -54,6 +54,7 @@ const ARGS: Record<string, unknown[][]> = {
   removal_stays: [["Stripe", ["Chargebacks"]], ["Stripe", ["Chargebacks", "Refunds"]]],
   "brand.sign_prompt": [["Acme support", ["acme.example", "play.google.com"]], ["Acme support", []]],
   "brand.refused.logo_bytes": [["300 kB"]],
+  version_built_on_missing: [[4, [5]], [4, [5, 6, 7]]],
 };
 
 /** Each word filled in: a string, or a function's answer for sample values. */

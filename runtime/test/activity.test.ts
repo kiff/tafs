@@ -73,6 +73,16 @@ describe("Activity pages from the source", () => {
     // Another refusal, even worded as a trial's, keeps its own line.
     expect(activityEntry({ ...trial, reasons: ["mandate_category_closed"] }, "UTC", now).detail).not.toBe(entry.detail);
   });
+  // A send the connection held and handed to the person (KIFF's held_for_person, cloud#716) is theirs to make: it waits for
+  // them, never reads as done, not done or unknown, and is listed with what needs them.
+  it("lists a send handed to the person as waiting for them", () => {
+    const entry = activityEntry({ ...call(0, "held_for_person"), held: true }, "UTC", now);
+    expect(entry.kind).toBe("held");
+    expect(entry.detail).toBe("Waiting for you");
+    expect(activityMatches({ ...call(0, "held_for_person") }, "held")).toBe(true);
+    expect(activityMatches({ ...call(0, "held_for_person") }, "done")).toBe(false);
+  });
+
   it("attributes a typed connection refusal without parsing vendor text or changing status, evidence or what counts", () => {
     const original = { ...call(0, "refused_by_tool"), held: true, amount: { value: "12.30", unit: "EUR" },
       tool_outcome: { status: "refused_by_tool", refused_by: "connection", code: "halt_unknown", message: "arbitrary text" } };

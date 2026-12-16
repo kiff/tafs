@@ -78,6 +78,26 @@ permissions:
   contents: read
 
 jobs:
+  # The App Store scripts' tests (beta testers, store status, store release) against canned App Store Connect answers.
+  # They need no Mac, so they run here on every run as well as in `test`: a change to a script is read even while no Mac
+  # runner is up. No key, no network to Apple.
+  store-scripts:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event.action != 'labeled' || github.event.label.name == 'ios-full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the Beta testers script
+        run: ruby ios/scripts/test_asc_beta.rb
+      - name: Test the store status script
+        run: ruby ios/scripts/test_asc_status.rb
+      - name: Test the store release script
+        run: ruby ios/scripts/test_asc_release.rb
+
   # What a run needs, from what it changes: the tests, the iPad's list tests
   # and the screenshots each cost a macOS runner. A pull request or a push to
   # main runs the iPad's only for its layout, and a pull request a key set of
@@ -1298,28 +1318,38 @@ jobs:
   # names (docs/mac-app.md, "The cloud Mac"). Without a well-formed one, this stops the run at once, so nothing waits for a
   # runner and no label is guessed.
   cloud-mac-label:
-    if: vars.CLOUD_MAC == 'on' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    outputs:
+      runner: ${{ steps.label.outputs.runner }}
     timeout-minutes: 5
     steps:
       - name: The dispatch names a one-time label
+        id: label
         env:
           LABEL: ${{ inputs.cloud_mac_label }}
+          CLOUD_MAC: ${{ vars.CLOUD_MAC }}
+        # The runner is decided here, once, and testflight takes it from this job's output: the variable may change
+        # while a release runs, so testflight never reads it or the label itself. A label given is always checked; with
+        # CLOUD_MAC on one is required, and the signing job goes only to it, never to a standing runner.
         run: |
-          [[ "$LABEL" =~ ^release-[0-9a-f]{16,64}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 16 to 64 random hex characters, made for this dispatch (docs/mac-app.md, The cloud Mac)"; exit 1; }
+          if [ -n "$LABEL" ] || [ "$CLOUD_MAC" = "on" ]; then
+            [[ "$LABEL" =~ ^release-[0-9a-f]{32}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 32 random hex characters, matching the runner registered for this dispatch (docs/mac-app.md)"; exit 1; }
+          fi
+          if [ "$CLOUD_MAC" = "on" ]; then echo "runner=$LABEL" >> "$GITHUB_OUTPUT"; else echo "runner=macos-26" >> "$GITHUB_OUTPUT"; fi
 
   testflight:
     needs: [changes, test, ui-tests, ipad, cloud-mac-label]
     # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
     if: >-
       !cancelled()
-      && needs.cloud-mac-label.result != 'failure'
+      && needs.cloud-mac-label.result == 'success'
       && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
       && (needs.ui-tests.result == 'success' || (needs.ui-tests.result == 'skipped' && needs.changes.outputs.ui != 'true'))
       && (needs.ipad.result == 'success' || (needs.ipad.result == 'skipped' && needs.changes.outputs.ipad_tested == 'true'))
-    # The runner registered for this dispatch carries exactly this label, and only it (cloud-mac-label checks its form).
-    runs-on: ${{ vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label || 'macos-26' }}
+    # The runner cloud-mac-label decided once: the one-time label it checked, or macos-26 with CLOUD_MAC off.
+    runs-on: ${{ needs.cloud-mac-label.outputs.runner }}
     timeout-minutes: 45
     # The signing secrets (DIST_P12, ASC_KEY_P8) are this environment's, which deploys only from main and
     # v* tags: a workflow pushed on another branch can't read them (docs/mac-app.md, Signing and TestFlight).

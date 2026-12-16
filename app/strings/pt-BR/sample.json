@@ -5,6 +5,7 @@
   "sample.bill_pay.job": "Pagar contas habituais de fornecedores que correspondam a um pedido de compra. Só fornecedores existentes. Nunca alterar dados bancários nem adicionar um beneficiário.",
   "sample.brief.label.clients": "Contatos",
   "sample.brief.next_move": "Preparar um segundo acompanhamento para estes 3 contatos sem resposta há 7 dias?",
+  "sample.brief.pay.note": "“Enviar as 3” abre três aprovações, uma após a outra.",
   "sample.brief.rest": {
     "one": "{count} coisa aguarda sem precisar de você agora",
     "other": "{count} coisas aguardam sem precisar de você agora"
@@ -20,7 +21,7 @@
   "sample.leads.job": "Responder a novos contatos em menos de uma hora e marcar uma chamada. Os descontos esperam por você. Nunca prometer um preço que não esteja na tabela.",
   "sample.leads.name": "Acompanhamento de contatos",
   "sample.log.s2_evidence": "contato Studio Kaya",
-  "sample.log.s5_line": "«Encomendas atrasadas» não rodou às 07:00: o login na transportadora precisa de você.",
+  "sample.log.s5_line": "“Encomendas atrasadas” não rodou às 07:00: o login na transportadora precisa de você.",
   "sample.memory.explain": "Prefere que explique uma decisão em uma linha em vez de em um parágrafo.",
   "sample.not_in_sample": "Isso não está no exemplo. Entre com o KIFF para fazer isso.",
   "sample.parcels.change_address": "Mudar o endereço de entrega do pedido #5141",
