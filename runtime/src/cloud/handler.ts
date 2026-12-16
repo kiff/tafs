@@ -79,6 +79,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
+import { phoneLineCardOf, phoneLineShown, phoneLinesWaiting, type PhoneLineCard } from "./doors/phone-card.js";
 import { confirmPhoneNotice, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
@@ -4279,6 +4280,26 @@ export interface ThreadUsage {
   cost_micro_usd: number;
 }
 
+/**
+ * Each phone line card in a thread, as it stands now: waiting (its offer live, no phone door yet) with the route to the
+ * taf's doors step; claimed (the taf has its phone door); or lapsed. A store that can't be read leaves the card waiting
+ * while its offer lasts, never claimed.
+ */
+async function phoneLineCardsShown(components: ThreadComponent[], tenant: string, deps: Deps, lang: Lang): Promise<void> {
+  const cards = components.filter((c) => (c.component as { type?: unknown } | null)?.type === "phone_line");
+  if (!cards.length) return;
+  const now = deps.now?.() ?? new Date();
+  await Promise.all(cards.map(async (c) => {
+    const card = c.component as PhoneLineCard;
+    const hasDoor = deps.doors ? (await doorsOf(deps.doors.store, tenant, card.taf.id).catch(() => [])).some((d) => d.kind === "phone") : false;
+    const live = Date.parse(card.expires) > now.getTime() && (!deps.coach || (await phoneProposal(deps.coach, tenant, card.taf.id, now).catch(() => undefined)) !== undefined);
+    const state = hasDoor ? "claimed" : live ? "waiting" : "lapsed";
+    const { answer, ...shown } = phoneLineShown(card, state, lang);
+    c.component = shown;
+    if (answer) c.answer = { state: answer.state, words: answer.words, at: now.toISOString() } as typeof c.answer;
+  }));
+}
+
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
@@ -4406,6 +4427,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A call KIFF held, where it was held: the app reads the call itself from KIFF.
         const b = (e.body ?? {}) as { tool?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; call_id?: unknown; text?: unknown };
         steps.result(b.call_id, b.text);
+        // A phone line Coach proposed: a card of tafs cloud's own in Coach's chat, which opens the taf's doors step
+        // (doors/phone-card.ts). Its state is read once, below, for every such card in the thread.
+        if (b.tool === "taf_phone_line") {
+          const card = phoneLineCardOf(b.text);
+          if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+        }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
@@ -4592,6 +4619,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }
   }
   const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
 }
 
@@ -12686,6 +12714,14 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
   const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  // A phone line Coach proposed for a taf this person manages, while it waits (doors/phone-card.ts): its doors step is the
+  // approval, so Needs you lists it until it's claimed or its offer lapses. Only where phone lines are on for the account.
+  const phoneLines = deps.coach && deps.doors && phoneLinesOn(me.tenantID) ? phoneLinesWaiting(await Promise.all(tafs.filter(managed).map(async (t) => {
+    const p = await phoneProposal(deps.coach!, me.tenantID, t.id, now).catch(() => undefined);
+    if (!p) return undefined;
+    const claimed = (await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(() => [])).some((d) => d.kind === "phone");
+    return { taf: { id: t.id, name: t.name }, last4: p.number.slice(-4), until: p.until, claimed };
+  })).then((all) => all.filter((x): x is NonNullable<typeof x> => x !== undefined)), now, langOf(event)) : [];
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the rest below. A knock
   // from someone not paired isn't one (the 15 Dec ruling): it waits on nothing of the owner's, and stays on the
@@ -12693,8 +12729,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions;
+      replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length, questions: repliesWaiting.length, phone_lines: phoneLines.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals + parts.questions + parts.phone_lines;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -12721,7 +12757,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
