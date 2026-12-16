@@ -17,6 +17,19 @@ import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type Ph
  *   run's words say. The claim's credits are capped at the line's month.
  */
 
+/**
+ * Whether phone lines are offered to this account (`TAFS_PHONE_TENANTS`): `on` for every account, or the accounts it's on
+ * for, joined with `+` (or `;`), as `TAFS_API_DOORS` is. Unset or `off`, no account: the doors secret's phone settings
+ * turn the relay on, and this says for whom. Every phone path reads it beside them: Coach's proposal, the search, the
+ * steps, the claim and the relay's own calls.
+ */
+export function phoneLinesOn(tenant?: string): boolean {
+  const v = (process.env.TAFS_PHONE_TENANTS ?? "").trim();
+  if (v === "on") return true;
+  if (!v || v === "off" || !tenant) return false;
+  return v.split(/[+;,]/).map((t) => t.trim()).filter(Boolean).includes(tenant);
+}
+
 /** The month of a line in credits, as KIFF prices it (cloud's `phone_lines.json`): KIFF refuses a claim naming any other. */
 export const PHONE_LINE_CREDITS: Readonly<Record<(typeof PHONE_LINES)[number], number>> = { "CO:local": 2000, "EC:local": 4000, "CO:toll_free": 5000 };
 
