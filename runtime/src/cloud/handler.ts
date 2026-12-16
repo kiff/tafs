@@ -1,9 +1,12 @@
+import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
 import { dataExportStatus, type DataExportDeps, type DataExportPayload, kiffExportSignature, planqueSignatures, readKiffParts, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, cardUnitOf, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, rulesOf, sameJobElsewhere, waysQuestionOf } from "./rules.js";
+import { payWayWords } from "./pay-way-words.js";
+import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
@@ -90,7 +93,7 @@ import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
-import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
+import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
@@ -1464,6 +1467,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts.length === 5 && method === "GET" && action === "phone" && parts[4] === "available") return phoneSearchRoute(event, me, taf, deps);
   if (parts.length === 5 && method === "POST" && action === "phone" && (parts[4] === "notice" || parts[4] === "claim")) return phoneLineRoute(event, parts[4], me, taf, deps);
+  if (action === "activity" && parts.length === 6 && parts[4] === "sections") return sectionRoute(event, method, parts[5] ?? "", me, taf, deps);
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
@@ -4570,6 +4574,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   const shown = components.slice(-CHAT.maxThread);
   await markConnected(me.tenantID, shown, deps, lang);
   retriedResults(shown, deps.now?.() ?? new Date(), lang);
+  waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
@@ -4874,6 +4879,23 @@ export function retriedResults(components: ThreadComponent[], now: Date, lang: L
     if (made) c.answer!.outcome = "taf_id" in made.answer!.outcome! ? { taf_id: made.answer!.outcome.taf_id } : { ...made.answer!.outcome! };
     else if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
+  }
+}
+
+/**
+ * A ways question's options (rules.ts waysQuestionOf) drawn in tafs cloud's words for their values (pay-way-words.ts),
+ * never the labels Coach wrote: what the owner reads beside a box is the way its tick signs, in English where tafs has no
+ * words for the reader's language yet. The card's other questions are left as shown.
+ */
+export function waysQuestionWords(components: ThreadComponent[], lang: Lang): void {
+  const words = payWayWords(lang);
+  for (const c of components) {
+    const card = c.component as Record<string, unknown> | null | undefined;
+    const question = card ? waysQuestionOf(card) : undefined;
+    if (!card || !question) continue;
+    c.component = { ...card, questions: (card.questions as Array<Record<string, unknown>>).map((q) => q.id !== question ? q : {
+      ...q, options: (q.options as Array<Record<string, unknown>>).map((o) => ({ ...o, label: words[o.value as Way] })),
+    }) };
   }
 }
 
@@ -5735,15 +5757,22 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
     const r = await deps.agents.getRun(me.tenantID, taf.id, run);
     // Times as the thread's are (milliseconds): kiff/agents writes nanoseconds, which the app can't read.
     // The owner's own door message written to the run (doors/steer.ts) shows as their words, without the door's line.
-    let untaken = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ text: parseDoorMessage(text)?.text ?? text, at: iso(at) }));
+    const unread = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ door: parseDoorMessage(text), text, at: iso(at) }));
+    let untaken = unread.map(({ door, text, at }) => ({ text: door?.text ?? text, at }));
     let notSent: Array<{ text: string; at: string; why: string }> = [];
+    // Over, a door message the run never read isn't waiting any more: the door started a run of its own with it, or, the
+    // run stopped, nothing (doors/steer.ts). Stopped, it shows as not sent, as a chat's own message does.
+    if (OVER.has(r.status) && unread.some((m) => m.door)) {
+      if (r.status === "CANCELLED") notSent = unread.filter((m) => m.door).map((m) => ({ text: m.door!.text, at: m.at, why: NOT_SENT_WORDS.stopped }));
+      untaken = unread.filter((m) => !m.door).map(({ text, at }) => ({ text, at }));
+    }
     if (OVER.has(r.status) && deps.coach) {
       const steered = await deps.coach.get(steerKeys.run(me.tenantID, run));
       if (r.status === "CANCELLED") {
         // Stopped: what a run written to with `hold` never read, and what waited for it, isn't sent.
         const unsent = await deps.coach.get(steerKeys.unsent(me.tenantID, run));
         const kept = (Array.isArray(unsent) ? unsent : []) as Array<{ text: string; at: string }>;
-        notSent = [...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }));
+        notSent = [...notSent, ...[...(steered ? untaken : []), ...kept].map((m) => ({ ...m, why: NOT_SENT_WORDS.stopped }))];
         if (steered) untaken = [];
       } else if (steered) {
         // Over: what a run written to with `hold` never read has joined what's held (settleChat), and shows there.
@@ -17268,6 +17297,29 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
  * (which sends nothing: it discards a held reply or ignores a knock, as those routes allow during a drive), Archive and
  * Undo stay open.
  */
+/**
+ * One of Activity's sections (record-sections.ts), a page at a time: `GET /v1/tafs/{id}/activity/sections/{cases |
+ * unknown}?cursor=`, for those who manage the taf (anyone else reads an empty section, as the case list answers them).
+ * Runs stay on Activity's own route, with its filters and cursor.
+ */
+async function sectionRoute(event: HTTPEvent, method: string, kind: string, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (method !== "GET" || !(SECTION_KINDS as readonly string[]).includes(kind)) throw new HTTPError(404, "not found");
+  const k = kind as SectionKind;
+  const lang = langOf(event);
+  const title = sectionTitle(k, wordsIn(lang));
+  if (!deps.doors || !await managesTaf(event, me, taf, deps)) return { kind: k, title, entries: [] };
+  const ctx = { ...doorContext(deps), lang, zone: me.timeZone ?? "UTC" };
+  const owner: Owner = { tenant: me.tenantID, say: (text) => startMessage(event, me, taf, text, deps) };
+  const rows = k === "cases" ? await caseRecords(ctx, owner, taf) : await knockRecords(ctx, owner, taf);
+  const cursor = new URLSearchParams(event.rawQueryString ?? "").get("cursor") ?? undefined;
+  try {
+    return sectionPage(k, title, rows, cursor);
+  } catch (err) {
+    if (err instanceof SectionCursorError) throw new HTTPError(400, err.message);
+    throw err;
+  }
+}
+
 async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.doors) throw new HTTPError(404, "not found");
   const ctx = { ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" };

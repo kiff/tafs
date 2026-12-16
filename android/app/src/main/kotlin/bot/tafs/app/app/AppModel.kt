@@ -10844,6 +10844,28 @@ class AppModel(
     doorWork(tafId) { cloud.setDoorAnswers(path, body, signature) }
   }
 
+  /**
+   * A phone door's own greeting (docs/doors.md): what every caller hears first, so setting it is signed over the exact request
+   * behind its own fingerprint, in [reason]'s words (tafs cloud's); a closed prompt sends nothing. tafs cloud answers with the
+   * door as it now is, or refuses in its words, and the greeting shown stays as it was.
+   */
+  suspend fun setDoorGreeting(tafId: String, door: Door, opening: String, language: String, reason: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "phone") return
+    val path = cloud.doorPath(cloudId, door.id)
+    val body = bot.tafs.app.kiff.doorGreetingBody(opening.trim(), language)
+    val signature = signDoor(tafId, "PATCH", path, body, reason) ?: return
+    doorWork(tafId) { cloud.setDoorGreeting(path, body, signature) }
+  }
+
+  /** Clearing it: the line's own greeting again, a tap, never signed. */
+  suspend fun clearDoorGreeting(tafId: String, door: Door) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "phone") return
+    val path = cloud.doorPath(cloudId, door.id)
+    doorWork(tafId) { cloud.setDoorGreeting(path, bot.tafs.app.kiff.GREETING_CLEAR_BODY, null) }
+  }
+
   // MARK: A door "From another application" (`api`, docs/doors.md): New key, Revoke, open again and Remove, each signed
 
   /** The fingerprint over the exact request, as a taf's removal is signed; null where it wasn't given (the door says why). */

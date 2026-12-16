@@ -33,7 +33,7 @@
   "voice.call.muted_cant_hear": "Σε σίγαση · το taf δεν σε ακούει",
   "voice.call.no_plan": "Οι φωνητικές κλήσεις συνοδεύουν ένα πρόγραμμα. Επίλεξε ένα για να μιλάς με τα tafs σου.",
   "voice.call.note_label": "Σημείωση της φωνής · δεν στέλνεται στο taf σου",
-  "voice.call.only_output": "Προς το παρόν υπάρχει μόνο: {output}. Συνδέστε ακουστικά ή AirPods για να τα επιλέξετε εδώ.",
+  "voice.call.only_output": "Προς το παρόν υπάρχει μόνο: {output}. Σύνδεσε ακουστικά ή AirPods για να τα επιλέξεις εδώ.",
   "voice.call.speaking": "Μιλάει…",
   "voice.call.still_there": "Είσαι ακόμα εκεί;",
   "voice.call.tap_to_go_on": "Πάτησε για να συνεχίσεις",
