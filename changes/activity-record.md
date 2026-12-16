@@ -1,0 +1,1 @@
+- **Activity as the record, in sections** (tafs cloud): Activity's cases and its messages from unknown senders are served as their own sections, 20 rows a page with a cursor, each row saying what happened and when by the served date rule and only opening where its item is, never with buttons; Activity's runs come 20 a page too, a larger limit served as 20 ([api.md](docs/api.md)).

@@ -2050,6 +2050,8 @@
         <item quantity="one">Noch %1$s braucht dich</item>
         <item quantity="other">Noch %1$s brauchen dich</item>
     </plurals>
+    <string name="needs_you_moves">Betrag: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF konnte den Betrag nicht lesen.</string>
     <string name="needs_you_no_gives_card_room_back">„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach %1$s.</string>
     <string name="needs_you_nothing">Nichts braucht dich.</string>
     <string name="needs_you_nothing_sent">Nichts wird gesendet, bevor du genehmigst.</string>

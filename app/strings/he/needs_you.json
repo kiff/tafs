@@ -75,6 +75,8 @@
     "two": "עוד {count} זקוקים לך",
     "other": "עוד {count} זקוקים לך"
   },
+  "needs_you.moves": "סכום: {amount}",
+  "needs_you.moves_unread": "KIFF לא הצליח לקרוא את הסכום.",
   "needs_you.no_gives_card_room_back": "«לא» מחזיר ל-Card שלו את המקום. מענה מבקש {biometry}.",
   "needs_you.nothing": "אף אחד לא זקוק לך.",
   "needs_you.nothing_sent": "שום דבר לא נשלח עד לאישור שלך.",

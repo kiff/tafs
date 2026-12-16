@@ -2050,6 +2050,8 @@
         <item quantity="one">%1$s más te necesita</item>
         <item quantity="other">%1$s más te necesitan</item>
     </plurals>
+    <string name="needs_you_moves">Importe: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF no pudo leer el importe.</string>
     <string name="needs_you_no_gives_card_room_back">«No» devuelve el margen a su Card. Para responder se pide %1$s.</string>
     <string name="needs_you_nothing">Nada te necesita.</string>
     <string name="needs_you_nothing_sent">No se envía nada hasta que apruebes.</string>

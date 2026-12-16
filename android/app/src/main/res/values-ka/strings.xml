@@ -2050,6 +2050,8 @@
         <item quantity="one">კიდევ %1$s გელოდებათ</item>
         <item quantity="other">კიდევ %1$s გელოდებათ</item>
     </plurals>
+    <string name="needs_you_moves">თანხა: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF-მა თანხის წაკითხვა ვერ შეძლო.</string>
     <string name="needs_you_no_gives_card_room_back">„არა“ Card-ს სივრცეს უბრუნებს. პასუხს სჭირდება: %1$s.</string>
     <string name="needs_you_nothing">არაფერი გელოდებათ.</string>
     <string name="needs_you_nothing_sent">არაფერი იგზავნება, სანამ არ დაამტკიცებთ.</string>

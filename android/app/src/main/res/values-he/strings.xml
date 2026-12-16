@@ -2125,6 +2125,8 @@
         <item quantity="two">עוד %1$s זקוקים לך</item>
         <item quantity="other">עוד %1$s זקוקים לך</item>
     </plurals>
+    <string name="needs_you_moves">סכום: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF לא הצליח לקרוא את הסכום.</string>
     <string name="needs_you_no_gives_card_room_back">«לא» מחזיר ל-Card שלו את המקום. מענה מבקש %1$s.</string>
     <string name="needs_you_nothing">אף אחד לא זקוק לך.</string>
     <string name="needs_you_nothing_sent">שום דבר לא נשלח עד לאישור שלך.</string>

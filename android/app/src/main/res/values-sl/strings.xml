@@ -2200,6 +2200,8 @@
         <item quantity="few">Še %1$s vas potrebujejo</item>
         <item quantity="other">Še %1$s vas potrebuje</item>
     </plurals>
+    <string name="needs_you_moves">Znesek: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF ni mogel prebrati zneska.</string>
     <string name="needs_you_no_gives_card_room_back">Ne vrne njegovi Card prostor. Odgovor zahteva %1$s.</string>
     <string name="needs_you_nothing">Nič ne čaka na vas.</string>
     <string name="needs_you_nothing_sent">Nič se ne pošlje, dokler ne odobrite.</string>
