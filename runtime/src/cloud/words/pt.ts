@@ -995,7 +995,7 @@ export const pt: Words = {
   sheet_pair_heading_safe: "Quando associar",
   sheet_pair_does: (taf: string, n: number, replies: string) => `O email dessa pessoa inicia o ${taf} como o seu, quando a porta verifica que vem dela. Partilha ${n} inícios por dia com todas as pessoas que associar. As respostas a essa pessoa esperam por si, a menos que «${replies}» esteja ligado.`,
   sheet_pair_why_off: (taf: string) => `Qualquer pessoa que associe pode dar trabalho ao ${taf} em seu nome, dentro do Card dele.`,
-  sheet_pair_risk: (taf: string) => `Qualquer pessoa que consiga enviar a partir desse endereço pode iniciar o ${taf}. Associe uma pessoa, não uma caixa partilhada nem uma lista.`,
+  sheet_pair_risk: (taf: string) => `Qualquer pessoa que consiga enviar a partir desse endereço pode iniciar o ${taf}. Deve associar uma pessoa, não uma caixa partilhada nem uma lista.`,
   sheet_pair_safe: (taf: string) => `Um colega ou cliente a quem deixaria pedir coisas diretamente ao ${taf}.`,
   door_mail_about: (subject: string) => ` sobre "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: respondeu a ${who}`,

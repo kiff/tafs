@@ -995,7 +995,7 @@ export const nl: Words = {
   sheet_pair_heading_safe: "Wanneer je koppelt",
   sheet_pair_does: (taf: string, n: number, replies: string) => `De mail van die persoon start ${taf} zoals de jouwe, als de deur bevestigt dat hij van die persoon komt. Jij en iedereen die je koppelt delen ${n} starts per dag. Antwoorden aan die persoon wachten op jou, tenzij ‘${replies}’ aan staat.`,
   sheet_pair_why_off: (taf: string) => `Iedereen die je koppelt kan ${taf} werk geven in jouw naam, binnen de Card.`,
-  sheet_pair_risk: (taf: string) => `Iedereen die vanaf dat adres kan versturen, kan ${taf} starten. Koppel één persoon, geen gedeelde inbox of lijst.`,
+  sheet_pair_risk: (taf: string) => `Iedereen die vanaf dat adres kan versturen, kan ${taf} starten. Je moet één persoon koppelen, geen gedeelde inbox of lijst.`,
   sheet_pair_safe: (taf: string) => `Een collega of klant die je ${taf} rechtstreeks zou laten vragen.`,
   door_mail_about: (subject: string) => ` over "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} beantwoord`,
