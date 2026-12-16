@@ -33,7 +33,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The running list's line and full page (work#1114), in English and in Arabic (right to left): every caret points where the line
+ * The running list's line and full page, in English and in Arabic (right to left): every caret points where the line
  * ends, and Back points left, as everywhere in the app. Written to android/app/build/outputs/roborazzi/ for reading beside the
  * frames; otherwise each is still drawn and checked.
  */
@@ -47,12 +47,13 @@ class HandlingScreenshot {
   private fun page(rtl: Boolean): HandlingPage {
     val (needYou, today, working, from) =
       if (rtl) listOf("يحتاجك", "اليوم", "يعمل عليه", "البريد الإلكتروني") else listOf("Needs you", "Today", "Working on it", "Email")
+    val (case12, case11) = if (rtl) listOf("الحالة 12", "الحالة 11") else listOf("Case 12", "Case 11")
     return HandlingPage.read(KiffClient.json.parseToJsonElement("""{"groups":[
       {"group":"need_you","title":"$needYou","items":[
-        {"item":"c1","kind":"case","state":"waiting_on_you","line":"$needYou","door":"$from","open":{"screen":"case","taf":"cloud_1","case":"c1"}}]},
+        {"item":"c1","kind":"case","state":"waiting_on_you","line":"$needYou","door":"$from","handle":"$case12","open":{"screen":"case","taf":"cloud_1","case":"c1"}}]},
       {"group":"today","title":"$today","items":[
         {"item":"r1","kind":"run","state":"working","line":"$working","open":{"screen":"activity","taf":"cloud_1","run":"r1"}},
-        {"item":"c2","kind":"case","state":"working","line":"$working","door":"$from","open":{"screen":"case","taf":"cloud_1","case":"c2"}}]}]}"""))!!
+        {"item":"c2","kind":"case","state":"working","line":"$working","door":"$from","handle":"$case11","open":{"screen":"case","taf":"cloud_1","case":"c2"}}]}]}"""))!!
   }
 
   private fun shoot(rtl: Boolean) {

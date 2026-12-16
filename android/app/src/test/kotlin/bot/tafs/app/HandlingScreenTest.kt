@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The running list as the chat draws it (work#1114): tafs cloud's line, its full page with the served groups, rows a finger can
+ * The running list as the chat draws it: tafs cloud's line, its full page with the served groups, rows a finger can
  * hit, a row that opens what it names (closing the page first), and Back closing the page alone.
  */
 @RunWith(RobolectricTestRunner::class)

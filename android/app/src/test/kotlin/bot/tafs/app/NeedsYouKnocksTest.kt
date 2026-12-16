@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A knock at a taf's door waits for the owner (docs/doors.md): tafs cloud counts the taf in Needs you, so Needs you lists it, as
- * iOS does, and the row opens the taf on Activity, where the knock is answered. The count is Home's, per door; the app adds them.
+ * iOS does, and the row opens the taf at its doors in Setup, where the knock is answered. The count is Home's, per door; the app adds them.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

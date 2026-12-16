@@ -629,6 +629,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   LaunchedEffect(openTaf) { if (openTaf != null) removingBeside = null }
   // The taf a door's knock alert opened, to show on Activity once, where its knocks are answered.
   var openOnActivity by rememberSaveable { mutableStateOf<String?>(null) }
+  var openOnSetup by rememberSaveable { mutableStateOf<String?>(null) }
   // A taf opened from a question in Needs you lands on Chat, where the question waits.
   var openOnChat by rememberSaveable { mutableStateOf<String?>(null) }
   var showingSettings by rememberSaveable { mutableStateOf(false) }
@@ -876,6 +877,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       setResults = model::setResults,
       loadSetup = model::loadTafSetup,
       loadActivity = model::loadActivityPage,
+      loadSection = model::loadActivitySection,
       loadRuns = model::loadRunPage,
       loadAllMemory = model::loadAllMemory,
       answerCard = model::answerTafCard,
@@ -935,7 +937,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         val taf = state.tafs.firstOrNull { it.cloudId == cloudId } ?: state.tafs.firstOrNull { it.id == cloudId }
         if (taf == null && state.tafs.isEmpty()) return@LaunchedEffect
         tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = taf?.id
-        if (AlertPayload.opensActivity(open)) openOnActivity = taf?.id
+        // A door's knock: the door, in Setup, where it's answered.
+        if (AlertPayload.opensDoor(open)) openOnSetup = taf?.id
         // Back to the chat that asked, after an approval on Needs you: the taf's page on its chat.
         if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }
         // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
@@ -1186,6 +1189,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               showBack = !wide,
               openActivity = openOnActivity == id,
               onActivityOpened = { if (openOnActivity == id) openOnActivity = null },
+              openSetup = openOnSetup == id,
+              onSetupOpened = { if (openOnSetup == id) openOnSetup = null },
               openChat = openOnChat == id,
               onChatOpened = { if (openOnChat == id) openOnChat = null },
               onRemoving = { if (openTaf == null) removingBeside = it },
@@ -1251,7 +1256,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }) {
           NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
-            onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnActivity = id }) else null,
+            onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnSetup = id }) else null,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
             // A cloud browser sign-in that needs the owner: planque's live view to sign in again, Later, or Skip this run.
             onSignIn = if (state.mode == Mode.kiff) ({ item, answer ->

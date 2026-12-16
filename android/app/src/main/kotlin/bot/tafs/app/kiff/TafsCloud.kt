@@ -99,7 +99,7 @@ class TafsCloud(
     val voice: Boolean? = null,
     /** The taf's running list beside its chat, as served; null while tafs cloud serves none (its switch off), so nothing is drawn. */
     val handling: bot.tafs.app.model.Handling? = null,
-    /** The running list's one line in the chat (work#1114), tafs cloud's words; null when nothing is open or none is served. */
+    /** The running list's one line in the chat, tafs cloud's words; null when nothing is open or none is served. */
     val handlingCount: bot.tafs.app.model.HandlingPage.Count? = null,
     /**
      * The latest chat run ended with no answer while a call wasn't sent or its outcome isn't known (docs/chat.md): tafs cloud's
@@ -1263,9 +1263,24 @@ class TafsCloud(
   suspend fun versionState(id: String): VersionState = get("/v1/tafs/${escaped(id)}/versions")
 
   /**
-   * One page of a taf's running list (`GET /v1/tafs/{id}/handling`, work#1114): the head with no [cursor], else the page after
+   * One page of a taf's running list (`GET /v1/tafs/{id}/handling`): the head with no [cursor], else the page after
    * it. Null for an answer that isn't a page; a refusal (404 while the list is off) throws, as any read does.
    */
+  /**
+   * One of Activity's sections, 20 rows a page (`GET /v1/tafs/{id}/activity/sections/{kind}?cursor=`). Null where tafs
+   * cloud serves no sections yet (404), so Activity draws its case list instead; any other failure is thrown.
+   */
+  suspend fun activitySection(id: String, kind: String, cursor: String? = null): ActivitySection? {
+    val query = cursor?.let { "?cursor=" + escaped(it) } ?: ""
+    val bytes = try {
+      send("GET", "/v1/tafs/${escaped(id)}/activity/sections/${escaped(kind)}$query")
+    } catch (e: CloudError) {
+      if (e.status == 404) return null
+      throw e
+    }
+    return KiffClient.json.decodeFromString(ActivitySection.serializer(), String(bytes))
+  }
+
   suspend fun handlingPage(id: String, cursor: String? = null, limit: Int = 20): bot.tafs.app.model.HandlingPage? {
     val query = "?limit=$limit" + (cursor?.let { "&cursor=" + escaped(it) } ?: "")
     val bytes = send("GET", "/v1/tafs/${escaped(id)}/handling$query")

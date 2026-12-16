@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The running list's full page (the owner's yes on work#1114, without search): tafs cloud's groups in its order, each title as
+ * The running list's full page: tafs cloud's groups in its order, each title as
  * served, each row with what it opens, and the next page's cursor. Read leniently, as the chat's line is: a row or a group this
  * build can't read is left out and the rest still draw; a page that isn't one is none.
  */
@@ -93,7 +93,7 @@ class HandlingPageTest {
 }
 
 /**
- * The model's part of the running list (work#1114): the chat's line as the thread serves it (`handling_count`), and the full page
+ * The model's part of the running list: the chat's line as the thread serves it (`handling_count`), and the full page
  * read from tafs cloud a page at a time, joined, and dropped with everything else on an account change.
  */
 class HandlingPageModelTest {

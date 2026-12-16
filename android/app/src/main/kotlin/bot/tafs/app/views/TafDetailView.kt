@@ -124,6 +124,8 @@ class TafActions(
   val loadWork: suspend (String) -> Unit = {},
   /** Reads what it made (its items): the first page, or with true the next. */
   val loadItems: suspend (String, Boolean) -> Unit = { _, _ -> },
+  /** One page of an Activity section (taf, kind, cursor): none where tafs cloud serves no sections yet. */
+  val loadSection: suspend (String, String, String?) -> bot.tafs.app.kiff.SectionRead = { _, _, _ -> bot.tafs.app.kiff.SectionRead() },
   val sendAgain: suspend (String, String, String) -> Unit = { _, _, _ -> },
   /** Opens Coach about a taf with tafs cloud's words in the message box (taf, words). */
   val askCoachAbout: (String, String) -> Unit = { _, _ -> },
@@ -179,9 +181,12 @@ fun TafDetailView(
   onConnectApps: () -> Unit = {},
   /** Back to the list; not shown beside it, on a tablet. */
   showBack: Boolean = true,
-  /** Open on Activity, once: a door's knock alert opened the taf, and its knocks are answered there. */
+  /** Open on Activity, once: a case or a run from the running list opened the taf. */
   openActivity: Boolean = false,
   onActivityOpened: () -> Unit = {},
+  /** Open on Setup, once: a knock (from Needs you or a door's alert) opened the taf, and it's answered at the door there. */
+  openSetup: Boolean = false,
+  onSetupOpened: () -> Unit = {},
   /** Opens on Chat whatever section was last kept (a taf's question in Needs you): its question waits there. */
   openChat: Boolean = false,
   onChatOpened: () -> Unit = {},
@@ -218,6 +223,12 @@ fun TafDetailView(
       if (openActivity) {
         section = Section.Activity
         onActivityOpened()
+      }
+    }
+    LaunchedEffect(openSetup) {
+      if (openSetup) {
+        section = Section.Setup
+        onSetupOpened()
       }
     }
     // A question from Needs you opens Chat, never the section kept from the last visit.
@@ -318,7 +329,10 @@ fun TafDetailView(
       // The thread scrolls on its own, with the field under it.
       TafChatView(taf.id, state, actions, Modifier.weight(1f))
     } else if (section == Section.Activity && state.mode == Mode.kiff && taf.cloudId != null) {
-      TafActivityList(taf, state, actions, activitySelection, { activitySelection = "" }, Modifier.weight(1f), onConnectApps = onConnectApps)
+      TafActivityList(
+        taf, state, actions, activitySelection, { activitySelection = "" }, Modifier.weight(1f), onConnectApps = onConnectApps,
+        onOpenChat = { if (canChat) section = Section.Chat }, onOpenDoor = { section = Section.Setup },
+      )
     } else {
       Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),

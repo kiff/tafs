@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 
 /**
- * The running list's full page (work#1114, the owner's yes without search; docs/chat.md, "What I'm handling"): tafs cloud's
+ * The running list's full page (docs/chat.md, "What I'm handling"): tafs cloud's
  * groups in its order (Needs you, Today, This week, Earlier), each with its title as served, each row with what it opens, and
  * the cursor of the next page (`GET /v1/tafs/{id}/handling`). The app works out no group and no date: it draws what's served.
  */

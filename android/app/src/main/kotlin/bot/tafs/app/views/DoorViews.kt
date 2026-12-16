@@ -272,26 +272,38 @@ internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Bool
  * What waits for the owner at the taf's doors, on its Activity: strangers' knocks (Do it, Pair them, Ignore), then a paired
  * sender's message kept from its knock.
  */
+/** A case's own screen: Back, then its thread with the actions allowed now (Send, Edit, Reply myself, Close), in tafs cloud's words. */
+@Composable
+internal fun CaseScreen(taf: Taf, open: bot.tafs.app.kiff.CaseView, state: AppState, actions: DoorActions) {
+  val doors = state.doors[taf.id] ?: return
+  OutlineButton(Words.Common.back, { actions.closeCase(taf.id) }, Modifier.testTag("case-back"))
+  CaseThread(open, doors.busy, doors.error) { action, text ->
+    if (action.id == "connect_app") { actions.connectApp?.takeIf { state.canManageCards }?.invoke(); false }
+    else actions.actOnCase(taf.id, open, action, text)
+  }
+}
+
+/**
+ * The case list as Activity's record, while tafs cloud serves no sections yet: each case as it's served (its subject or
+ * writer, its state, why it waits), with no buttons. A tap opens its case screen, where its actions are.
+ */
+@Composable
+internal fun CaseListAsRecord(taf: Taf, state: AppState, actions: DoorActions) {
+  val doors = state.doors[taf.id] ?: return
+  val scope = rememberCoroutineScope()
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
+    doors.cases.forEach { row -> CaseRowCard(row, doors.busy, { scope.launch { actions.openCase(taf.id, row.id) } }, buttons = false) }
+  }
+}
+
 @Composable
 fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
   val doors = state.doors[taf.id] ?: return
   val scope = rememberCoroutineScope()
   val (paired, waiting) = doors.openKnocks.filter { !it.isLine }.partition { it.paired }
-  // The door's mail threads first, as tafs cloud lists them (waiting on the owner first); an open one drawn whole. tafs cloud
-  // leaves out of the lists below whatever a case covers, so nothing shows twice and the app sorts nothing out itself.
-  doors.openCase?.let { open ->
-    OutlineButton(Words.Common.back, { actions.closeCase(taf.id) }, Modifier.testTag("case-back"))
-    CaseThread(open, doors.busy, doors.error) { action, text ->
-      if (action.id == "connect_app") { actions.connectApp?.takeIf { state.canManageCards }?.invoke(); false }
-      else actions.actOnCase(taf.id, open, action, text)
-    }
-    return
-  }
-  // A failed read of the threads keeps the last list and says so: what a case covers shows nowhere else.
-  doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
-  doors.cases.forEach { row ->
-    CaseRowCard(row, doors.busy, { scope.launch { actions.openCase(taf.id, row.id) } }) { action, say -> actions.actOnCaseRow(taf.id, row, action, say) }
-  }
+  // At the door, in Setup: what waits there. The mail threads aren't drawn here: they're Activity's, as its record and its case
+  // screen. tafs cloud leaves out of the lists below whatever a case covers, so nothing shows twice and the app sorts nothing.
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.
   doors.shownReplies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }

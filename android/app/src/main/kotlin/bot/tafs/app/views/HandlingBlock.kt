@@ -56,7 +56,7 @@ import bot.tafs.app.model.Words
 import kotlinx.coroutines.launch
 
 /**
- * The running list as the chat draws it (work#1114, the owner's yes without search): each taf's one line as its latest thread read
+ * The running list as the chat draws it: each taf's one line as its latest thread read
  * served it, the full page while it's open, and what a row opens. Every word is tafs cloud's; the app works out no group or date.
  */
 data class HandlingDraw(
@@ -100,7 +100,7 @@ fun HandlingBlock(tafId: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * The full page, covering the screen as Coach's sheet does (work#1114 frame A2): Back (the app's own arrow, pointing left in every
+ * The full page, covering the screen as Coach's sheet does: Back (the app's own arrow, pointing left in every
  * language) and the title, tafs cloud's groups in their order with their titles, each row its state's words, what names it and
  * a chevron, and the next page read as the end nears. The system back closes it, and the chat under it doesn't move.
  */

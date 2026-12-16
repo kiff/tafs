@@ -1401,7 +1401,7 @@ class AppModel(
    */
   private val _handling = MutableStateFlow<Map<String, bot.tafs.app.model.Handling>>(emptyMap())
 
-  /** Each taf's running-list line (work#1114), by taf, as its latest thread read served it; absent when nothing is open. */
+  /** Each taf's running-list line, by taf, as its latest thread read served it; absent when nothing is open. */
   private val _handlingCounts = MutableStateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>>(emptyMap())
   val handlingCounts: StateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>> = _handlingCounts
 
@@ -4332,6 +4332,21 @@ class AppModel(
       if (e is CloudError && e.status == 409 && more) {
         _state.update { it.copy(activityPages = it.activityPages - key) }; loadActivityPage(tafId, filter, false, selection)
       } else _state.update { it.copy(activityPages = it.activityPages + (key to old.copy(error = ErrorWords.of(e)).without(it.dismissedCardUnits))) }
+    }
+  }
+
+  /**
+   * One page of a taf's Activity section ([bot.tafs.app.kiff.TafsCloud.activitySection]): no section where tafs cloud serves
+   * none yet, so Activity draws its case list; the error in the person's words when the read failed.
+   */
+  suspend fun loadActivitySection(tafId: String, kind: String, cursor: String?): bot.tafs.app.kiff.SectionRead {
+    val id = _state.value.taf(tafId)?.cloudId ?: return bot.tafs.app.kiff.SectionRead()
+    return try {
+      bot.tafs.app.kiff.SectionRead(cloud.activitySection(id, kind, cursor))
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      bot.tafs.app.kiff.SectionRead(error = ErrorWords.of(e))
     }
   }
 
