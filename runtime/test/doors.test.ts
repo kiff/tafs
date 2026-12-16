@@ -7391,6 +7391,17 @@ describe("Activity's sections: cases and unknown senders", () => {
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/activity/sections/cases`, { token: "viewer" })).body.entries ?? []).toEqual([]);
   });
 
+  it("leaves our own mail at the door out of the unknown senders (a sign-in code, a notice)", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "482913 is your KIFF sign-in code", text: "Your sign-in code is 482913.", messageID: "<sections-ours-1@kiff.example>" }));
+    await emailHook(w, mail(w, { from: "Stranger <someone@elsewhere.example>", subject: "Hello", messageID: "<sections-knock-2@elsewhere.example>" }));
+    const unknown = (await section(w, "unknown")).body;
+    // Only the stranger's message is a row: our own mail knocks for reading, and is never an unknown sender.
+    expect(unknown.entries).toHaveLength(1);
+    expect(JSON.stringify(unknown)).not.toMatch(/482913|notifications@kiff/);
+  });
+
   it("pages each section at 20 with a cursor a newer row never shifts", async () => {
     const w = casesWorld();
     await emailDoor(w, "ask");
