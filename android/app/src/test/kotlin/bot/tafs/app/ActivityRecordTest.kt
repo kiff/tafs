@@ -3,6 +3,7 @@ package bot.tafs.app
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +35,7 @@ import bot.tafs.app.views.RECORD_LINK
 import bot.tafs.app.views.RECORD_MORE
 import bot.tafs.app.views.RECORD_ROW
 import bot.tafs.app.views.RECORD_SECTION
+import bot.tafs.app.views.RECORD_STATE
 import bot.tafs.app.views.TafActions
 import bot.tafs.app.views.TafActivityList
 import org.junit.Assert.assertEquals
@@ -131,6 +133,8 @@ class ActivityRecordTest {
     compose.onNodeWithText("My order never came", useUnmergedTree = true).assertExists()
     compose.onNodeWithText("Yesterday", useUnmergedTree = true).assertExists()
     compose.onNodeWithText("A knock by email, not paired", useUnmergedTree = true).assertExists()
+    // Each case's state is a chip in tafs cloud's words; the knock's row serves none.
+    compose.onAllNodesWithTag(RECORD_STATE, useUnmergedTree = true).assertCountEquals(2)
     // Nothing to answer here: no held call, no knock card, no case buttons.
     compose.onAllNodesWithText("Send the refund reply", useUnmergedTree = true).assertCountEquals(0)
     compose.onAllNodesWithText("Who answers here?", useUnmergedTree = true).assertCountEquals(0)

@@ -1124,8 +1124,9 @@ The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the s
 happened, with no buttons. For whoever manages it, it draws tafs cloud's sections (`RecordSections`,
 `GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, [api.md](api.md)): its cases, then senders its door doesn't
 know, each under tafs cloud's title and grouped by the served day, 20 rows a page with **More** for the next. A row is
-its title (a case's handle, else its subject), the subject beside a handle, its line and source line, and its time; a tap
-opens its case or its door. A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's
+its title (a case's handle, else its subject), the subject beside a handle, its state as a chip (`line`), where it came
+from (`source_line`) and its time; a tap opens its case or its door (`ActivityRecordScreenshot` draws it in English and
+Arabic). A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's
 chat"), which opens the taf's chat. Where tafs cloud serves no sections yet (404), the case list is the record
 (`CaseListAsRecord`): each case's card as below, without its buttons. An open case is its own screen on Activity
 (`CaseScreen`): Back, then its thread, where every action tafs cloud serves on it is (Send, Edit, Reply myself, Close,

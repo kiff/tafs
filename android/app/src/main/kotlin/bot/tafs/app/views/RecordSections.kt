@@ -1,6 +1,9 @@
 package bot.tafs.app.views
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.TextButton
@@ -13,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,6 +43,9 @@ const val RECORD_ROW = "record-row-"
 
 /** A case's one link to where it's answered ("Answer in Refunds's chat"), by its row's id. */
 const val RECORD_LINK = "record-link-"
+
+/** A row's state, as a chip in tafs cloud's words. */
+const val RECORD_STATE = "record-state"
 
 /** More, under a section that has more rows than it has shown. */
 const val RECORD_MORE = "record-more-"
@@ -117,9 +124,14 @@ internal fun RecordRow(entry: SectionEntry, open: () -> Unit, openChat: () -> Un
     entry.subject?.trim()?.takeIf { it.isNotEmpty() && it != entry.title }?.let {
       Text(KiffMapping.visible(it), style = scaled(13, color = Theme.soft), maxLines = 2)
     }
-    listOfNotNull(entry.line, entry.sourceLine).map { it.trim() }.filter { it.isNotEmpty() }.forEach {
-      Text(KiffMapping.visible(it), style = scaled(13, color = Theme.dim))
+    // Its state as a chip, in tafs cloud's words (a row's `line`), then where it came from (`source_line`).
+    entry.line?.trim()?.takeIf { it.isNotEmpty() }?.let {
+      Text(
+        KiffMapping.visible(it), style = scaled(12, FontWeight.SemiBold, Theme.soft),
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(Theme.soft.copy(alpha = 0.12f)).padding(horizontal = 7.dp, vertical = 2.dp).testTag(RECORD_STATE),
+      )
     }
+    entry.sourceLine?.trim()?.takeIf { it.isNotEmpty() }?.let { Text(KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
     entry.link?.trim()?.takeIf { it.isNotEmpty() }?.let {
       Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(RECORD_LINK + entry.id).tapping(onClick = openChat))
     }
