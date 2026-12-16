@@ -979,7 +979,7 @@ export const lv: Words = {
   sheet_heading_safe: "Kad to ieslēgt",
   sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Vēstule no kāda, ko neesi savienojis, var palaist ${taf}, ja durvis apstiprina, ka tā tiešām nāk no šīs adreses. Līdz ${perSender} dienā no vienas adreses un ${perDay} dienā kopā. Viss pārējais tevi gaida sadaļā “Nezināmi sūtītāji”, un nekas netiek palaists.`,
   sheet_proven_why_off: (taf: string) => `${taf} rīkojas tavā vārdā. Svešinieks, kas var to palaist, var lūgt to, ko tas dara.`,
-  sheet_proven_risk: (taf: string) => `Apstiprināta adrese parāda, no kurienes vēstule nāca, nevis to, kas to uzrakstīja vai vai lūgums ir taisnīgs. Svešinieks var lūgt ${taf} visu, ko atļauj tā Card un rīki. Jaunumu vēstules un paziņojumi to nekad nepalaiž, un dienas limiti aptur plūdus.`,
+  sheet_proven_risk: (taf: string) => `Apstiprināta adrese parāda, no kurienes vēstule nāca, nevis to, kas to uzrakstīja, vai to, vai lūgums ir taisnīgs. Svešinieks var lūgt ${taf} visu, ko atļauj tā Card un rīki. Jaunumu vēstules un paziņojumi to nekad nepalaiž, un dienas limiti aptur plūdus.`,
   sheet_proven_safe: "Lodziņam, kas atbild sabiedrībai, ja tā Card nevar pārvietot naudu un pati sūtīt.",
   sheet_replies_does: (n: number) => `Atbilde kādam, ko esi savienojis, tiek nosūtīta, negaidot tevi, līdz ${n} dienā. Atbildes visiem citiem un tās, kas pārsniedz ${n}, vienmēr gaida tevi.`,
   sheet_replies_why_off: (taf: string) => `Tas, ko raksta ${taf}, tiek sūtīts tavā vārdā. Kamēr tas ir izslēgts, tu izlasi katru atbildi, pirms tā tiek nosūtīta.`,

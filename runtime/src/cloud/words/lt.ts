@@ -979,7 +979,7 @@ export const lt: Words = {
   sheet_heading_safe: "Kada įjungti",
   sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Laiškas nuo žmogaus, kurio nesusiejote, gali paleisti ${taf}, jei durys patvirtina, kad jis tikrai atėjo iš to adreso. Iki ${perSender} per dieną iš vieno adreso ir ${perDay} per dieną iš viso. Visa kita jūsų laukia skiltyje „Nežinomi siuntėjai“, ir niekas nepaleidžiama.`,
   sheet_proven_why_off: (taf: string) => `${taf} veikia jūsų vardu. Nepažįstamasis, galintis jį paleisti, gali prašyti to, ką jis daro.`,
-  sheet_proven_risk: (taf: string) => `Patvirtintas adresas rodo, iš kur atėjo laiškas, o ne kas jį parašė ar ar prašymas teisingas. Nepažįstamasis gali prašyti ${taf} visko, ką leidžia jo Card ir įrankiai. Naujienlaiškiai ir pranešimai jo niekada nepaleidžia, o dienos limitai sustabdo srautą.`,
+  sheet_proven_risk: (taf: string) => `Patvirtintas adresas rodo, iš kur atėjo laiškas, o ne tai, kas jį parašė ir ar prašymas teisingas. Nepažįstamasis gali prašyti ${taf} visko, ką leidžia jo Card ir įrankiai. Naujienlaiškiai ir pranešimai jo niekada nepaleidžia, o dienos limitai sustabdo srautą.`,
   sheet_proven_safe: "Langeliui, kuris atsako visuomenei, kai jo Card negali judinti pinigų ir pati siųsti.",
   sheet_replies_does: (n: number) => `Atsakymas žmogui, kurį susiejote, išsiunčiamas jūsų nelaukiant, iki ${n} per dieną. Atsakymai visiems kitiems ir viršijantys ${n} visada laukia jūsų.`,
   sheet_replies_why_off: (taf: string) => `Tai, ką rašo ${taf}, išsiunčiama jūsų vardu. Kol išjungta, perskaitote kiekvieną atsakymą prieš jį išsiunčiant.`,

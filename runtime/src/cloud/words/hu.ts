@@ -977,7 +977,7 @@ export const hu: Words = {
   sheet_heading_why_off: "Miért van kikapcsolva",
   sheet_heading_risk: "Mi romolhat el",
   sheet_heading_safe: "Mikor kapcsold be",
-  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Egy nem párosított személy levele elindíthatja ezt a tafot (${taf}), ha az ajtó igazolja, hogy a levél valóban arról a címről jött. Címenként legfeljebb napi ${perSender}, összesen napi ${perDay}. Minden más a(z) „Ismeretlen feladók” részben vár rád, és semmi sem fut le.`,
+  sheet_proven_does: (taf: string, perSender: number, perDay: number) => `Egy nem párosított személy levele elindíthatja ezt a tafot (${taf}), ha az ajtó igazolja, hogy a levél valóban arról a címről jött. Címenként legfeljebb napi ${perSender}, összesen napi ${perDay}. Minden más az „Ismeretlen feladók” részben vár rád, és semmi sem fut le.`,
   sheet_proven_why_off: (taf: string) => `${taf} helyetted cselekszik. Egy idegen, aki elindíthatja, bármit kérhet tőle, amit csinál.`,
   sheet_proven_risk: (taf: string) => `Az igazolt cím azt mutatja, honnan jött a levél, azt nem, hogy ki írta, vagy jogos-e a kérés. Egy idegen bármit kérhet, amit a Card és az eszközök engednek ennek a tafnak (${taf}). Hírlevelek és értesítések sosem indítják el, és a napi korlátok megállítják az áradatot.`,
   sheet_proven_safe: "Olyan ügyfélszolgálatnál, amely a nyilvánosságnak válaszol, ha a Cardja nem mozgathat pénzt, és magától nem küldhet.",
