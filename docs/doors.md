@@ -645,7 +645,7 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   the replies, and how the call is kept (voicemail as built: three minutes, recorded and transcribed by Amazon Web
   Services in the United States, the recording deleted within a day). The business is the account's own name, from its
   brand kit; with none, the greeting is refused. The door's busy line, for a day past its limits, is set with it.
-  - Only a language the flow's voices speak and whose lines are worded (es and en today; `doors/greeting.ts`); one line,
+  - Only a language the flow's voices speak and whose lines are worded (es, en, fr, pt, de and it; fr-CA waits until Canada's privacy section is served; `doors/greeting.ts`); one line,
     at most 1,000 characters, with no `<`, `>`, `&`, `{` or `}`.
   - Setting it takes the phone's signature, since every caller hears it; clearing it doesn't.
   - chutchut takes it first (`PUT` or `DELETE /phone/greetings/{number}`): a greeting it didn't take is never kept as

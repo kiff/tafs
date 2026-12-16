@@ -7111,7 +7111,7 @@ describe("a phone door's call", () => {
     expect((await patch({ greeting: opening }, SIGNED)).status).toBe(409);
     // A language whose line isn't worded yet: refused the same way.
     w.brand = brandStore();
-    expect((await patch({ greeting: { ...opening, language: "fr-FR" } }, SIGNED)).status).toBe(409);
+    expect((await patch({ greeting: { ...opening, language: "fr-CA" } }, SIGNED)).status).toBe(409);
     // Unsigned: refused before anything is set.
     expect((await patch({ greeting: opening })).status).toBe(403);
     // No markup, and only the voices' languages.
