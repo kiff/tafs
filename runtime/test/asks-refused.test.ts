@@ -34,7 +34,7 @@ describe("a Card that would refuse KIFF's ask", () => {
   });
 
   it("tells Coach the fix in the Card's own terms", () => {
-    expect(ASK_REFUSED("trello_list_boards")).toContain('on_exceed is "owner"');
+    expect(ASK_REFUSED("trello_list_boards")).toContain('only on Cards whose on_exceed is "owner": every Card covering a call applies');
     expect(ASK_REFUSED("trello_list_boards")).toContain("trello_list_boards");
   });
 });

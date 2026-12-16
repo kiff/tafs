@@ -716,7 +716,7 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
 }
 
 /** What Coach hears when a Card would refuse KIFF's ask for a call (askRefusedOff). */
-export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each call of "${tool}" (its draft says so: a class it hasn't reviewed, or money), and holds that ask only on a Card that comes home; on a Card set to refuse, the ask is refused, so every call of "${tool}" would be. Put "${tool}" on a Card whose on_exceed is "owner", so each call waits for the owner instead of being refused, with every other rule kept.`;
+export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each call of "${tool}" (its draft says so: a class it hasn't reviewed, or money), and holds that ask only where every Card covering the call comes home; on a Card set to refuse, the ask is refused, so every call of "${tool}" would be. Put "${tool}" only on Cards whose on_exceed is "owner": every Card covering a call applies, so one set to refuse refuses the ask. Each call then waits for the owner instead of being refused, with every other rule kept.`;
 
 /**
  * The first tool KIFF asks the owner for, as its draft shows it (gate "asks", or gate_else "asks" for the calls of a tool
