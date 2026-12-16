@@ -15240,11 +15240,21 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     throw err;
   }
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
-  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again.
-  if (!(await deps.coach.once(`${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`, new Date(p.until)))) {
+  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
+  // a run that failed to start moves on, so that press can be made again with no new proposal.
+  const claimKey = `${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`;
+  const attempt = Number((await deps.coach.get(`${claimKey}#attempt`)) ?? 0);
+  if (!(await deps.coach.once(`${claimKey}#${attempt}`, new Date(p.until)))) {
     throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
   }
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
+  let run;
+  try {
+    run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
+  } catch (err) {
+    // No run started, so nothing was asked or held: the next press may start one.
+    await deps.coach.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
+    throw err;
+  }
   return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 
