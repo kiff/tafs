@@ -178,6 +178,14 @@ describe("a Card's lines by category, checked by id", () => {
     expect(say("Reads up to 15 pages a day")).toBeUndefined();
     const big = [{ tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 1500 }] }];
     expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1.500 pages a day" } : l)) })).toBeUndefined();
+    // A list of counts is two numbers, never a decimal (a Words read: "items 1, 2" read as 1.2 loops Coach's redraft), and a
+    // space joins digits only before exactly three ("1 500" is 1500; "15 2" is 15 and 2).
+    const two = [{ tool: "x", over: "refuse" as const, limits: [{ quantity: "count", window: "calendar_day", limit: 15 }, { quantity: "count", window: "rolling_1h", limit: 2 }] }];
+    const both = [{ ...SHOP_CARDS[0]!, aggregates: [{ quantity: "count", limit: 15, window: "calendar_day" }, { quantity: "count", limit: 2, window: "rolling_1h" }] }];
+    const listed = (words: string) => shop({ cards: both, rules: two, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words } : l)) });
+    expect(listed("Reads up to 15, 2 an hour")).toBeUndefined();
+    expect(listed("Reads up to 15 2 an hour")).toBeUndefined();
+    expect(shop({ cards: counted(1500), rules: big, lines: SHOP_LINES.map((l) => (l.category === "read" ? { ...l, words: "Reads up to 1 500 pages a day" } : l)) })).toBeUndefined();
   });
 
   it("draws a category as asking only when every tool in it is held: one Card holding a change never speaks for another", () => {

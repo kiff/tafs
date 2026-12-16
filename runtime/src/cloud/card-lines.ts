@@ -140,20 +140,35 @@ function ownersFigures(rules: ReadonlyArray<{ limits?: Limit[]; currency?: strin
 
 /**
  * The numbers a line's words say, each with how it was written. A separator before exactly three digits groups thousands
- * ("1.500", "1,500", "1 500" are 1500); before one or two it's the decimal mark ("204,00" is 204, "1.5" is 1.5).
+ * ("1.500", "1,500", "1 500" are 1500); a point or comma before one or two is the decimal mark ("204,00" is 204, "1.5" is
+ * 1.5). A space joins only a thousands group, and a separator followed by a space ends the number: "15 2" and "1, 2" are
+ * two numbers, never 152 or 1.2 (a list of counts read as a decimal would send Coach to redraft a line that holds).
  */
 function numbersIn(words: string): Array<{ written: string; value: number }> {
-  return [...words.matchAll(/\d(?:[\d.,  ]*\d)?/g)].map((m) => {
-    const written = m[0];
-    const parts = written.split(/[.,  ]/);
-    let whole = parts[0] ?? "";
+  const out: Array<{ written: string; value: number }> = [];
+  for (const m of words.matchAll(/\d+(?:[.,\u00a0 ]\d+)*/g)) {
+    const pieces = m[0].split(/([.,\u00a0 ])/);
+    let written = pieces[0]!;
+    let whole = pieces[0]!;
     let frac = "";
-    for (const p of parts.slice(1)) {
-      if (p.length === 3 && frac === "") whole += p;
-      else frac = p;
+    const flush = () => out.push({ written, value: Number(whole) + (frac ? Number(frac) / 10 ** frac.length : 0) });
+    for (let i = 1; i < pieces.length; i += 2) {
+      const sep = pieces[i]!;
+      const group = pieces[i + 1]!;
+      const space = sep === " " || sep === "\u00a0";
+      if (group.length === 3 && frac === "") whole += group;
+      else if (!space && frac === "") frac = group;
+      else {
+        flush();
+        written = whole = group;
+        frac = "";
+        continue;
+      }
+      written += sep + group;
     }
-    return { written, value: Number(whole) + (frac ? Number(frac) / 10 ** frac.length : 0) };
-  });
+    flush();
+  }
+  return out;
 }
 
 /**
