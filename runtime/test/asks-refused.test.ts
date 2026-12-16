@@ -9,14 +9,16 @@ const card = (on_exceed: string, grants: unknown[]) => ({ id: "c", subject: "agt
 const boards = { action: "trello_list_boards", tool_class: "irreversible", gate: "asks" };
 
 describe("a Card that would refuse KIFF's ask", () => {
-  it("refuses a call KIFF asks the owner for, on a Card set to refuse with no Card that comes home", () => {
+  it("refuses a call KIFF asks the owner for, on a Card set to refuse", () => {
     expect(askRefusedOff([card("refuse", [boards, { action: "trello_get_card", tool_class: "read" }])])).toEqual({ tool: "trello_list_boards" });
   });
 
   it("signs it where a Card covering the call holds it for the owner", () => {
     expect(askRefusedOff([card("owner", [boards])])).toBeUndefined();
-    // Every Card covering a call applies: one that comes home holds the ask, whatever the other does.
-    expect(askRefusedOff([card("refuse", [boards]), card("owner", [boards])])).toBeUndefined();
+    // Every Card covering a call applies (KIFF's mandate Request): one set to refuse refuses the ask, whatever another
+    // that comes home would do, so the call goes only on Cards that all come home.
+    expect(askRefusedOff([card("refuse", [boards]), card("owner", [boards])])).toEqual({ tool: "trello_list_boards" });
+    expect(askRefusedOff([card("owner", [boards]), card("owner", [boards])])).toBeUndefined();
   });
 
   it("reads only KIFF's own word on the grant: a call KIFF runs, or closes, asks nothing", () => {

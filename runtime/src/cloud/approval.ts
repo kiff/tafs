@@ -728,18 +728,20 @@ export const ASK_REFUSED = (tool: string) => `KIFF asks the owner before each ca
  */
 export function askRefusedOff(cards: unknown[]): { tool: string } | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
-  const comesHome = new Set<string>();
+  // Every Card covering a call applies (KIFF's mandate Request): one that doesn't come home refuses the ask, whatever
+  // another would do. So a call KIFF asks about goes only where every Card covering it comes home.
+  const refuses = new Set<string>();
   const asks: string[] = [];
   for (const raw of cards) {
     const card = raw as { on_exceed?: unknown; grants?: unknown };
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Array<Record<string, unknown>>) {
       const action = typeof g.action === "string" ? g.action.trim() : "";
       if (!action) continue;
-      if (fold(card.on_exceed) === "owner") comesHome.add(fold(action));
+      if (fold(card.on_exceed) !== "owner") refuses.add(fold(action));
       if (fold(g.gate) === "asks" || (fold(g.gate_why) === "access" && fold(g.gate_else) === "asks")) asks.push(action);
     }
   }
-  const tool = asks.find((a) => !comesHome.has(fold(a)));
+  const tool = asks.find((a) => refuses.has(fold(a)));
   return tool ? { tool } : undefined;
 }
 

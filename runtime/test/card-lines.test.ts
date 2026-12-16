@@ -90,8 +90,9 @@ describe("a Card's lines by category, checked by id", () => {
     const lines = (group: CardLine["group"]) => REFUND_LINES.map((l) => (l.category === "read" ? { ...l, group } : l));
     expect(refunds({ cards: shut, lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
     expect(refunds({ cards: shut, lines: lines("cant") })).toBeUndefined();
-    // One Card that lets calls through is enough for Goes ahead.
-    expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toBeUndefined();
+    // Every covering Card applies (KIFF's mandate Request): one that refuses every call shuts the tool, whatever another
+    // Card lets through, so the line stays under Can't.
+    expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
   });
 
   it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {

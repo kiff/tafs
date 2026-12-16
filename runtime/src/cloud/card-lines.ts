@@ -218,11 +218,11 @@ export function cardLinesOff(input: {
       const action = fold(g.action);
       const seen = heldTool.get(action);
       // KIFF's own word on the grant (gate "asks": every call asks its owner) holds it too, whatever the Card counts.
-      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks", shut: (seen?.shut ?? true) && refusesEveryCall(card) });
+      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks", shut: (seen?.shut ?? false) || refusesEveryCall(card) });
       const otherwise = fold(g.gate_else);
       if (fold(g.gate_why) === "access" && otherwise && otherwise !== "closed") {
         const was = otherCalls.get(action);
-        otherCalls.set(action, { category: was?.category ?? categoryOf({ ...g, gate_why: undefined }, readOnly.has(action)), held: (was?.held ?? false) || holdsEveryCall(card) || otherwise === "asks", shut: (was?.shut ?? true) && refusesEveryCall(card) });
+        otherCalls.set(action, { category: was?.category ?? categoryOf({ ...g, gate_why: undefined }, readOnly.has(action)), held: (was?.held ?? false) || holdsEveryCall(card) || otherwise === "asks", shut: (was?.shut ?? false) || refusesEveryCall(card) });
       }
       if (Array.isArray(g.opens) && (g.opens as Array<{ class?: unknown }>).some((o) => fold(o.class) === "money")) opensMoneyTool.add(action);
     }
@@ -233,7 +233,8 @@ export function cardLinesOff(input: {
   for (const [action, { category }] of [...heldTool, ...otherCalls]) {
     if (category === "money" && browserTool(action) !== "browse_pay" && !opensMoneyTool.has(action)) closedMoney.add(action);
   }
-  // A category is shut when every Card on every tool in it refuses every call: its line is under Can't.
+  // A tool is shut when any Card covering it refuses every call: KIFF applies every covering Card. A category is shut
+  // when every tool in it is: its line is under Can't.
   const opened = new Map<LineCategory, { held: boolean; shut: boolean }>();
   for (const [action, { category, held, shut }] of [...heldTool, ...otherCalls]) {
     if (closedMoney.has(action) && category === "money") continue;
