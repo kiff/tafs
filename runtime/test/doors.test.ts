@@ -2,7 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { plural, wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, dataExportDeps, type Deps, handle, NOT_SENT_WORDS, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
@@ -17,6 +17,7 @@ import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { GREETING_SHEET } from "../src/cloud/doors/greeting.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
@@ -7097,6 +7098,110 @@ describe("a phone door's call", () => {
     await changeDoors(w.store, "t_acme", REFUNDS, (doors) => [...doors, { id: "phone", kind: "phone" as const, app: "phone", open: true, address: NUMBER, route: `phone:${NUMBER}`, keys: [], created: NOW.toISOString() }]);
     await w.store.put(doorKeys.route(`phone:${NUMBER}`), { tenant: "t_acme", taf: REFUNDS, door: "phone" });
   }
+
+  // A phone door's own greeting (design/phone-door-module.md §3.2): the owner's opening, then tafs cloud's own line
+  // that an AI answers and how the call is kept, set in chutchut first; setting it takes the phone's signature.
+  it("sets a phone door's greeting in chutchut, the owner's opening then tafs cloud's line, and clears it", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const greets: Array<[string, unknown]> = [];
+    w.config.email!.greet = async (number, g) => { greets.push([number, g]); };
+    const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+    const patch = async (body: unknown, headers: Record<string, string> = {}) => {
+      // The deps as the world is now (a brand given later is in them), with the phone's signature answered.
+      const base = depsOf(w);
+      const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+      const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors/phone`, requestContext: { http: { method: "PATCH" } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+    const opening = { opening: "Hola, has llamado a la línea de pedidos de Acme.", language: "es-US" };
+    // No business name to say: refused, and nothing reaches chutchut. Each refusal names its kind by a code.
+    const noName = await patch({ greeting: opening }, SIGNED);
+    expect(noName.status).toBe(409);
+    expect(noName.body.code).toBe("greeting_no_business");
+    // A language whose line isn't worded yet: refused the same way.
+    w.brand = brandStore();
+    expect((await patch({ greeting: { ...opening, language: "fr-CA" } }, SIGNED)).body.code).toBe("greeting_language_not_yet");
+    // Unsigned: refused before anything is set.
+    expect((await patch({ greeting: opening })).status).toBe(403);
+    // No markup, and only the voices' languages.
+    expect((await patch({ greeting: { ...opening, opening: "Hola <break time='9s'/>" } }, SIGNED)).status).toBe(400);
+    expect((await patch({ greeting: { ...opening, language: "es" } }, SIGNED)).status).toBe(400);
+    expect(greets).toEqual([]);
+    const set = await patch({ greeting: opening }, SIGNED);
+    expect(set.status).toBe(200);
+    const [number, sent] = greets[0] as [string, { text: string; busy: string; language: string }];
+    expect(number).toBe(NUMBER);
+    expect(sent.language).toBe("es-US");
+    // The owner's opening, then tafs cloud's line for the account's business, which the owner can't leave out.
+    expect(sent.text.startsWith(`${opening.opening} Un asistente de inteligencia artificial que trabaja para Acme support `)).toBe(true);
+    expect(sent.text).toContain("Amazon Web Services graba y transcribe su mensaje en Estados Unidos.");
+    expect(sent.text).not.toContain("{business}");
+    expect(sent.busy).toBe("La línea de Acme support no puede recibir más mensajes hoy. Vuelva a llamar mañana.");
+    expect(set.body.door.greeting).toEqual(opening);
+    // Cleared with no signature: the line's own greeting again.
+    const cleared = await patch({ greeting: null });
+    expect(cleared.status).toBe(200);
+    expect(greets.at(-1)).toEqual([NUMBER, null]);
+    expect(cleared.body.door.greeting).toBeNull();
+    // chutchut didn't take it: the door keeps no greeting it never had.
+    w.config.email!.greet = async () => { throw Object.assign(new Error("down"), { status: 503 }); };
+    expect((await patch({ greeting: opening }, SIGNED)).status).toBeGreaterThanOrEqual(500);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { id: string }) => d.id === "phone").greeting).toBeNull();
+    // Set again, then the door removed: its greeting is cleared with it.
+    w.config.email!.greet = async (n, g) => { greets.push([n, g]); };
+    expect((await patch({ greeting: opening }, SIGNED)).status).toBe(200);
+    expect((await send(w, "DELETE", `/v1/tafs/${REFUNDS}/doors/phone`, { token: "ana" })).status).toBe(200);
+    expect(greets.at(-1)).toEqual([NUMBER, null]);
+  });
+
+  // The apps draw the greeting's sheet only from tafs cloud's words (`words.greeting`), never their own: its fixed line
+  // is the callers' notice, so it's served, in the language the greeting is set in, with the account's name.
+  it("serves the greeting's words on a phone door's view only where a greeting can be set, in tafs cloud's words", async () => {
+    const w = world();
+    await phoneDoor(w);
+    const phone = async (lang?: string) => ((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", ...(lang ? { headers: { "accept-language": lang } } : {}) })).body
+      .doors.find((d: { id: string }) => d.id === "phone").words.greeting) as Record<string, any> | undefined;
+    // Greetings not offered here: no words, so no sheet.
+    expect(await phone()).toBeUndefined();
+    w.config.email!.greet = async () => undefined;
+    // No name to say: none either.
+    expect(await phone()).toBeUndefined();
+    w.brand = brandStore();
+    const g = (await phone())!;
+    expect(g).toMatchObject({ title: "Greeting", on_prompt: "Set what callers hear on this taf's phone number", clear: "Use the line's own greeting" });
+    expect(g.languages.map((l: { code: string }) => l.code)).toEqual(["es-US", "es-MX", "es-ES", "en-US", "en-GB", "fr-FR", "pt-BR", "de-DE", "it-IT"]);
+    expect(g.languages.find((l: { code: string }) => l.code === "de-DE").name).toBe("German (Germany)");
+    // The first offered while none is set, with the account's name, never the placeholder.
+    expect(g.fixed_line).toBe(g.languages[0].fixed_line);
+    expect(g.fixed_line).toContain("trabaja para Acme support");
+    expect(JSON.stringify(g)).not.toContain("{business}");
+    // Every language tafs speaks has the sheet's own words, all five, never English in its place.
+    expect(await phone("ja")).toMatchObject({ title: "応答メッセージ", clear: "回線の既定の応答メッセージを使う" });
+    for (const lang of LANGUAGES) {
+      const sheet = GREETING_SHEET[lang];
+      expect(sheet, lang).toBeDefined();
+      for (const key of ["title", "line", "hint", "on_prompt", "clear", "markup"] as const) {
+        expect(sheet![key].length, `${lang} ${key}`).toBeGreaterThan(0);
+        if (lang !== "en") expect(sheet![key], `${lang} ${key}`).not.toBe(GREETING_SHEET.en![key]);
+      }
+      expect(sheet!.hint, lang).not.toMatch(/[<>&{}]/);
+    }
+    // An email door never carries them.
+    await emailDoor(w);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "email").words.greeting).toBeUndefined();
+  });
+
+  it("refuses a greeting on any door but a phone's", async () => {
+    const w = world();
+    await emailDoor(w);
+    w.config.email!.greet = async () => undefined;
+    const r = await send(w, "PATCH", `/v1/tafs/${REFUNDS}/doors/email`, { token: "ana", body: { greeting: null } });
+    expect(r.status).toBe(409);
+  });
 
   it("files a call as a case by phone and starts the taf on its transcript, whoever called, never with the full number", async () => {
     const w = world();

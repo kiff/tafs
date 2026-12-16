@@ -65,6 +65,11 @@ export interface EmailProvider {
   send(email: OutgoingEmail): Promise<void>;
   /** A phone door's call, as chutchut files it (GET /calls/{id}): only a provider with phone doors has it. */
   call?(id: string): Promise<ReceivedCall>;
+  /**
+   * A phone door's own greeting, set whole (PUT /phone/greetings/{number}) or cleared (null: DELETE), so its flow says
+   * it before recording: only a provider with phone doors has it.
+   */
+  greet?(number: string, greeting: { text: string; busy: string; language: string } | null): Promise<void>;
 }
 
 /**
@@ -139,6 +144,13 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
         const res = await doFetch(`${base}/calls/${id}`, { headers });
         if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
         return parseCall(await res.json());
+      },
+      async greet(number: string, greeting: { text: string; busy: string; language: string } | null) {
+        if (!/^\+[1-9][0-9]{6,14}$/.test(number)) throw new EmailError(400, "not a phone number");
+        const res = await doFetch(`${base}/phone/greetings/${encodeURIComponent(number)}`, greeting
+          ? { method: "PUT", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify(greeting) }
+          : { method: "DELETE", headers });
+        if (!res.ok) throw new EmailError(res.status, `the provider answered ${res.status}`);
       },
     } : {}),
     async send(e) {

@@ -102,6 +102,17 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    are its `lines` and KIFF's own preview of the Cards. `given` sends nothing; `taken`
    names the vendor's tool that holds one of Coach's names, and `unknown` asks to try
    again, both sending nothing. A replaced connection's line says what it replaces.
+   **After the account's first consent** (Coach's tools on KIFF's list, `runtime/src/cloud/coach-listed.json`, a copy of
+   kiff/cloud's `contract/coach.json`, already connected here as the control server in verify mode), a missing tool on
+   that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
+   the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
+   every missing tool is to give, as before.
+   A listed tool's own Card isn't asked for either once Coach's Card signed with KIFF's ceiling (`ceiling: "coach_listed"`,
+   on `coach-reads` alone) holds it, or KIFF says it just added it there, unless another Card of Coach's that's revoked or
+   ended held it: that one stays the owner's to give again. A Card in force missing one of its own actions isn't given.
+   Coach's draft signs `coach-reads` with the ceiling only behind `TAFS_COACH_CEILING=on`, off until every app's Card step
+   reads `ceiling` (each checks a Card's keys on an allowlist); with it on, a `coach-reads` held without the ceiling is
+   drafted again with it, once.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
    batch or its Cards' draft isn't the one the step showed, nothing is signed or sent: the step
    is drawn again from that read, with "What you're asked to approve changed since it was
@@ -355,6 +366,10 @@ then shows its plan. Then, each step behind the owner's yes:
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
+A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it,
+else a check on the read that lists it. With neither, Coach says before the owner agrees that the taf works only when
+they ask in its chat, and never shows the result otherwise (`set-up-a-taf@26`; the lead-triage taf was set up with no
+watch on its form, so a new answer was never picked up).
 
 A taf made before checks existed keeps its schedule as it was: every firing wakes it. Coach
 adds a check at its next dial change (`taf_dial`'s `check`), which goes live with that
@@ -1223,8 +1238,10 @@ de cellules". A sign-in ends 60 minutes after the owner's approval (`connect-an-
 15 on 21 Nov), so Coach says so and guides it in one go; before
 Allow, it says which account the vendor's page names, and the wrong one is cancelled, granting nothing. A tool the
 connection says its sign-in doesn't cover ("partly signed in") gets the tools that work, never a new sign-in that would
-answer the same; and a taf that writes never reuses a sign-in made for reads, which Coach says up front (planque's
-rule since its #312). Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
+answer the same. A taf that writes is offered a held sign-in too, and planque decides: it refuses a reuse whose
+sign-in can't cover the writes (an app whose sign-in carries scopes, signed in for reads), and only then does Coach
+ask for another sign-in (`connect-an-app@45`; a second sign-in for the same person had made a second account at the
+app, and every later taf on it then asked anew). Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
 that app's guide in planque, which Coach reads before connecting it.
 
 **An app in two approvals** (`connect-an-app@26`, `name-the-tools@14`, `draft-the-card@18`). The first connects it:

@@ -4315,6 +4315,31 @@ test("the held fence never outlives the run's hold on the tab: a no-progress pau
   }
 });
 
+test("the person's pointer moving during an aim pauses the run and keeps its held fence: the act's send is still stopped, and still the act's", async () => {
+  const blockedAt = (timeStamp) => ({ url: "https://shop.example/save", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100, timeStamp });
+  for (const via of ["runner", "message"]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    await r.handle(fencedAct(read, { kind: "click", ref: "c1" }));
+    const run = r.runs.get("run_1");
+    assert.ok(run.held, via + ": held");
+    const rules = c.webRequest.onErrorOccurred.added.length;
+    if (via === "runner") r.ownerInput(100, { move: true, at: 1500 });
+    // Whatever else a message says, a move is only a move: never a held submit to answer, never a time.
+    else assert.equal(ownerInputMessage(r, { type: "owner_input", move: true, held: true, at: 1500 }, { tab: { id: 100 } }, () => assert.fail("no answer")), undefined);
+    assert.equal(run.paused, "owner", via + ": paused");
+    assert.ok(run.held, via + ": the fence is still held");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, rules, via + ": nothing lifted");
+    for (const x of c.webRequest.onErrorOccurred.added) x.f(blockedAt(2000));
+    // Their press afterwards is theirs: it drops the fence as before, and the send stopped between the move and the press
+    // (2000, after the move's 1500) is the act's, never theirs.
+    r.ownerInput(100, { at: 3000 });
+    await r.lifted(100);
+    assert.ok(!run.held, via + ": their press drops it");
+    assert.deepEqual(run.late || null, { op: "act", kind: "click" }, via + ": a send stopped after the move is the act's");
+  }
+});
+
 test("the person's touch or a tab given back drops the held fence; a send stopped before the touch is the act's, one from it on theirs", async () => {
   const blockedAt = (timeStamp) => ({ url: "https://shop.example/save", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100, timeStamp });
   for (const [what, before, counted, also] of [
