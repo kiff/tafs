@@ -1,0 +1,1 @@
+- Android: a send the hosted browser held for you shows in Needs you, as tafs cloud words it. Open shows what it would send, with Send it and Don't send; nothing is sent until you press Send it. One it couldn't show has an OK.
