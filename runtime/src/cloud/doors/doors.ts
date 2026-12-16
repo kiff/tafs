@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
 import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, sendNotification, tellChange } from "../push.js";
-import { type Lang, type Words, wordsIn } from "../words/index.js";
+import { hasOwnWords, type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
@@ -1666,7 +1666,7 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
     ...(d.kind === "email" && app?.proof === "proven" ? (() => {
       // Each switch's ⓘ sheet, and pairing's, in these words only.
       // A language without the sheets' words yet serves none, never English in its place: the apps draw no ⓘ then.
-      const sheets = typeof w.sheet_pair_does === "function" ? switchSheets(w, taf || w.dial_this_taf) : undefined;
+      const sheets = hasOwnWords(lang, "sheet_pair_does") ? switchSheets(w, taf || w.dial_this_taf) : undefined;
       return {
         ...(sheets ? { pair_sheet: sheets.pair } : {}),
         proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt, ...(sheets ? { sheet: sheets.proven } : {}) },

@@ -34,7 +34,7 @@ import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards,
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
-import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -2200,7 +2200,7 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
     // Halt all's ⓘ sheet (the account's, not a taf's) and Resume's line on what runs first, in tafs cloud's words:
     // served only in a language that has them, so the app shows none rather than another language's.
     const w = wordsIn(langOf(event)) as Partial<ReturnType<typeof wordsIn>>;
-    const sheet = !taf && typeof w.sheet_halt_does === "string" && typeof w.sheet_halt_resume_held === "function" ? {
+    const sheet = !taf && hasOwnWords(langOf(event), "sheet_halt_does") && typeof w.sheet_halt_resume_held === "function" ? {
       sheet: { title: w.sheet_halt_title, sections: [
         { heading: w.sheet_heading_does, text: w.sheet_halt_does },
         { heading: w.sheet_halt_heading_waits, text: w.sheet_halt_waits },

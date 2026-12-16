@@ -101,6 +101,15 @@ export function coverage(lang: Lang): number {
   return all.filter((k) => own[k] !== undefined).length / all.length;
 }
 
+/**
+ * Whether a language has a line in its own words, not English's in its place: a full language has every line, a partial
+ * one only those it wrote. A text served only where it's written (a switch's sheet) asks this, never wordsIn, which fills
+ * a partial language from English.
+ */
+export function hasOwnWords(lang: Lang, key: keyof Words): boolean {
+  return !isPartial(lang) || PARTIAL[lang][key] !== undefined;
+}
+
 /** A partial language's own lines, as written (the coverage test reads them). */
 export function writtenIn(lang: Lang): Partial<Words> {
   return isPartial(lang) ? PARTIAL[lang] : CATALOGS[lang];

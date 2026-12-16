@@ -8,7 +8,7 @@ import type { ResultPlace } from "./handler.js";
 import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
-import { everyWords, type Lang, plural, wordsIn } from "./words/index.js";
+import { everyWords, hasOwnWords, type Lang, plural, wordsIn } from "./words/index.js";
 
 /** A version's dial as PUT takes it: its triggers, what a busy taf does, where results go. */
 /** One step of the taf's recipe, as Coach wrote it: what it does, in order. `tool` is the KIFF tool it uses, when one. */
@@ -358,7 +358,7 @@ export function knobOf(input: KnobInput): Knob {
     what: whatOf(k, lang),
     rim: { ...t, line: parts.join(" · ") },
     can_pause: !k.unscheduled,
-    ...(!k.unscheduled && typeof w.sheet_pause_does === "function" ? { pause_sheet: { title: w.sheet_pause_title, sections: [
+    ...(!k.unscheduled && hasOwnWords(lang, "sheet_pause_does") ? { pause_sheet: { title: w.sheet_pause_title, sections: [
       { heading: w.sheet_heading_does, text: w.sheet_pause_does(k.name) },
       { heading: w.sheet_pause_heading_not_stop, text: w.sheet_pause_not_stop },
       { heading: w.sheet_pause_heading_safe, text: w.sheet_pause_safe(k.name) },

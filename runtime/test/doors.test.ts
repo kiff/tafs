@@ -6868,6 +6868,29 @@ describe("a held reply set aside", () => {
 // Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
 // starts as it does, what could go wrong, and when to use it, with the taf's name and the door's own limits.
 describe("a door's switch sheets", () => {
+  it("serves the sheets only in a language that has their words, never English in a partial language's place", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const words = async (lang: string) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": lang } })).body.doors[0].words;
+    const de = await words("de");
+    expect(de.pair_sheet.title).not.toBe("Pair someone");
+    expect(de.proven_senders.sheet).toBeDefined();
+    for (const lang of ["az", "el", "hi"]) {
+      const v = await words(lang);
+      expect(v.pair_sheet, lang).toBeUndefined();
+      expect(v.proven_senders?.sheet, lang).toBeUndefined();
+      expect(v.replies?.sheet, lang).toBeUndefined();
+    }
+    // Halt all's sheet and Resume's line, the same.
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 9." }))).body.outcome).toBeDefined();
+    const haltIn = async (lang: string) => (await send(w, "GET", "/v1/halt", { token: "ana", headers: { "Accept-Language": lang } })).body;
+    expect((await haltIn("de")).sheet).toBeDefined();
+    const az = await haltIn("az");
+    expect(az.sheet).toBeUndefined();
+    expect(az.held_line).toBeUndefined();
+  });
+
   it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {
     const w = world();
     await emailDoor(w, "ask");
