@@ -913,8 +913,13 @@ export function unreadGrantFields(cards: readonly unknown[]): string[] {
     if (!isObject(card) || !Array.isArray(card.grants)) continue;
     for (const g of card.grants) if (isObject(g)) for (const k of Object.keys(g)) if (!GRANT_FIELDS.has(k)) names.add(k);
   }
-  return [...names].sort();
+  // The keys are the draft's, which the model writes: the log line stays short whatever they are.
+  return [...names].sort().slice(0, UNREAD_NAMES_MAX).map((n) => n.slice(0, UNREAD_NAME_LENGTH));
 }
+
+/** How many unread names one line logs, and how much of each: the names are the model's, so the line is capped. */
+const UNREAD_NAMES_MAX = 10;
+const UNREAD_NAME_LENGTH = 40;
 
 /** The fields a money tool's drafted Card may have: the built Cards' own, and a title, which limits nothing. */
 const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
