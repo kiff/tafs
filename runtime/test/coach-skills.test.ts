@@ -206,11 +206,27 @@ describe("Coach's skills, as files", () => {
       // set-up-a-taf: 2620 from @25, for a door taf's rules from what could go wrong (never a count) and its set-up
       // ending with its door, who may write asked in the same flow (a desk whose door was never turned on, 16 Dec).
       // draft-the-card at 4,445 (@96), 16 Dec: a money lookup's Card from the first draft (Setup alone, run 49782150662,
-      // refused twice as money_lookup on get_charge): the rule only "To change a Card in force" carried, now for a new draft too.
+      // refused as money_lookup on get_charge, its grant with no money opening): the rule only "To change a Card in force"
+      // carried, now for a new draft too.
       const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4445, "name-the-tools": 2160, "a-browser-taf": 3270, "the-dial": 2300 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
+  });
+
+  it("drafts a money lookup on a Card of its own from the first draft, each of kiff_card's four checks said there", () => {
+    // Setup alone, run 49782150662: a first draft put get_charge on the reads Card, with no money opening, and KIFF's gate
+    // refused it as money_lookup (approval.ts moneyLookupsOff: opens, then shared, asks and on_exceed).
+    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body;
+    const rule = body.slice(body.indexOf("A money lookup"));
+    const sentence = rule.slice(0, rule.indexOf("each lookup asks first.") + "each lookup asks first.".length);
+    expect(sentence.length).toBeGreaterThan("A money lookup".length);
+    expect(sentence).toContain("never on the reads Card: from the first draft, a Card of money lookups alone");
+    expect(sentence).toContain('each grant opens [{class: "money"}] alone, no per_action_max');
+    expect(sentence).toContain("only total count 0 calendar_day");
+    expect(sentence).toContain('on_exceed "owner"');
+    // Said before the reads Card's own rule, so a first draft meets it first.
+    expect(body.indexOf("A money lookup")).toBeLessThan(body.indexOf("Reads go on a Card of their own"));
   });
 });
 
