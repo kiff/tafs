@@ -791,6 +791,19 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await w.tool("taf_pause", { taf: "nobody", action: "pause" })).toMatchObject({ isError: true, text: expect.stringContaining("no taf") });
   });
 
+  // A resume restarts what runs, so it's its own tool and its own approval (taf_resume), and it never lifts a halt.
+  it("pauses with taf_pause only, resumes with taf_resume, and a resume leaves a halt on and says so", async () => {
+    const w = world();
+    expect((await w.tool("taf_pause", { taf: RAE })).json).toMatchObject({ schedule: "paused" });
+    expect(await w.tool("taf_pause", { taf: RAE, action: "resume" })).toMatchObject({ isError: true, text: expect.stringContaining("taf_resume") });
+    expect((await w.tool("taf_resume", { taf: RAE })).json).toEqual(expect.objectContaining({ taf: "Refunds", schedule: "on" }));
+    expect((await w.tool("taf_resume", { taf: RAE })).json).not.toHaveProperty("halted");
+    await w.agents.api.halt(T, RAE);
+    const halted = (await w.tool("taf_resume", { taf: RAE })).json as Record<string, unknown>;
+    expect(halted).toMatchObject({ schedule: "on", halted: true, held_count: 0, note: expect.stringContaining("still halted") });
+    expect((await w.agents.api.halted(T, RAE)).halted).toBe(true);
+  });
+
   it("log one line per call: the tool, how it ended, and the taf's id only when it was named by id", async () => {
     const w = world();
     const lines: Array<Record<string, unknown>> = [];
