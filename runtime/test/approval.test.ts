@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
+import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -4015,10 +4016,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
       // Another question on the same card is Coach's, as shown.
       "kinds.stationery": "Stationery" });
-    // A language with tafs cloud's words gets them; one with none yet (Khmer) reads the English words, never Coach's.
+    // Each language reads its own words (German, Khmer); none keeps Coach's.
     expect((await read("de"))["ways.shop_page"]).toBe("Die eigene Seite des Shops, wo du selbst bezahlst");
-    expect(await read("km")).toEqual({ ...(await read("en")), "kinds.stationery": "Stationery" });
+    expect((await read("km"))["ways.shop_page"]).toBe("ទំព័រផ្ទាល់របស់ហាង ដែលអ្នកបង់ប្រាក់ដោយខ្លួនឯង");
     expect(Object.values(await read("km"))).not.toContain("A card made for this order");
+    // Every language tafs speaks has the four, each its own; one added later with none yet reads English's, never Coach's.
+    for (const lang of LANGUAGES) expect(Object.keys(PAY_WAY_WORDS[lang] ?? {}).sort(), lang).toEqual(["card_on_page", "chrome_ready", "shop_page", "shop_system"]);
+    expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never

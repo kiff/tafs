@@ -29,8 +29,8 @@ export const PAY_WAY_WORDS: Partial<Record<Lang, Record<Way, string>>> = {
   cs: {
     shop_system: "Karta vytvořená jen pro tuto objednávku, přes vlastní systém obchodu",
     card_on_page: "Karta vytvořená jen pro tuto objednávku, vyplněná na stránce obchodu",
-    chrome_ready: "Váš Chrome, kde platíte sami",
-    shop_page: "Vlastní stránka obchodu, kde platíte sami",
+    chrome_ready: "Váš Chrome, kde platíte vy",
+    shop_page: "Vlastní stránka obchodu, kde platíte vy",
   },
   de: {
     shop_system: "Eine Karte nur für diese Bestellung, über das eigene System des Shops",
@@ -98,11 +98,17 @@ export const PAY_WAY_WORDS: Partial<Record<Lang, Record<Way, string>>> = {
     chrome_ready: "내 Chrome, 직접 결제",
     shop_page: "쇼핑몰 페이지, 직접 결제",
   },
+  km: {
+    shop_system: "កាតដែលបង្កើតសម្រាប់តែការបញ្ជាទិញនេះ តាមរយៈប្រព័ន្ធផ្ទាល់របស់ហាង",
+    card_on_page: "កាតដែលបង្កើតសម្រាប់តែការបញ្ជាទិញនេះ បំពេញនៅលើទំព័ររបស់ហាង",
+    chrome_ready: "Chrome របស់អ្នក ដែលអ្នកបង់ប្រាក់ដោយខ្លួនឯង",
+    shop_page: "ទំព័រផ្ទាល់របស់ហាង ដែលអ្នកបង់ប្រាក់ដោយខ្លួនឯង",
+  },
   lt: {
     shop_system: "Tik šiam užsakymui sukurta kortelė, per pačios parduotuvės sistemą",
     card_on_page: "Tik šiam užsakymui sukurta kortelė, įvesta parduotuvės puslapyje",
-    chrome_ready: "Jūsų Chrome, kur mokate patys",
-    shop_page: "Pačios parduotuvės puslapis, kur mokate patys",
+    chrome_ready: "Jūsų Chrome, kur mokate jūs",
+    shop_page: "Pačios parduotuvės puslapis, kur mokate jūs",
   },
   lv: {
     shop_system: "Karte, kas izveidota tikai šim pasūtījumam, ar paša veikala sistēmu",
@@ -143,8 +149,8 @@ export const PAY_WAY_WORDS: Partial<Record<Lang, Record<Way, string>>> = {
   sk: {
     shop_system: "Karta vytvorená len pre túto objednávku, cez vlastný systém obchodu",
     card_on_page: "Karta vytvorená len pre túto objednávku, vyplnená na stránke obchodu",
-    chrome_ready: "Váš Chrome, kde platíte sami",
-    shop_page: "Vlastná stránka obchodu, kde platíte sami",
+    chrome_ready: "Váš Chrome, kde platíte vy",
+    shop_page: "Vlastná stránka obchodu, kde platíte vy",
   },
   sl: {
     shop_system: "Kartica, ustvarjena samo za to naročilo, prek lastnega sistema trgovine",
