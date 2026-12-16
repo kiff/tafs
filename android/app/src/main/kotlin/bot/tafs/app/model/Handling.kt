@@ -47,10 +47,11 @@ data class Handling(val rows: List<Row>, val more: Int) {
       return Handling(rows, count)
     }
 
-    private fun text(o: JsonObject, key: String): String? =
+    internal fun text(o: JsonObject, key: String): String? =
       (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let(KiffMapping::visible)?.trim()?.takeIf { it.isNotEmpty() }
 
-    private fun row(o: JsonObject): Row? {
+    /** One served row, read as the chat's list reads it; null when it can't be. The full page reads its rows the same way. */
+    internal fun row(o: JsonObject): Row? {
       val item = text(o, "item") ?: return null
       val line = text(o, "line") ?: return null
       val kind = when (text(o, "kind")) {

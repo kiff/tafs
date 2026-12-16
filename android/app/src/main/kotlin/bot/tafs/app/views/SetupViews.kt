@@ -273,6 +273,12 @@ internal fun StartsWhenSheet(taf: Taf, knob: KnobWire, state: AppState, actions:
       // Its doors, each with its own screen, then a new one.
       if (manages) {
         Eyebrow(SetupWords.DOORS)
+        // What waits at its doors (knocks, replies held for the owner, writers it couldn't answer), answered here; its cases are
+        // Activity's.
+        if (state.mode == Mode.kiff) {
+          LaunchedEffect(taf.id) { actions.doors.load(taf.id) }
+          KnocksPanel(taf, state, actions.doors)
+        }
         DoorsList(taf, state, actions.doors, state.kiffAccount?.email)
       }
 

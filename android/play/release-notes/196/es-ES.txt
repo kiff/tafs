@@ -1,0 +1,3 @@
+Novedades:
+• Cuando conectas Google Sheets solo a los archivos que eliges, tu huella confirma exactamente esos archivos, con su nombre.
+• Un Google Sheets conectado muestra los archivos a los que llega, y puedes elegir otros.

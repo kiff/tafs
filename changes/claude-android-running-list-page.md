@@ -1,0 +1,6 @@
+- Android: a taf's chat shows what it's handling as one line in tafs cloud's words ("Handling 11 · 2 need you"), and a tap opens the full list: needs you, today, this week and earlier, each row opening its case or its run on the taf's Activity.
+- Android: scanning the QR of a computer that's already connected to the account says so, and adds nothing.
+- Android: the running list's page shows 20 rows at a time, and each row is its case's handle ("Case 12"), then its door, then its state as a pill.
+- Android: a taf's Activity is its record, with no buttons: its cases, each opening its own screen (where Send, Close and the rest are). Held calls and currency requests are answered in Needs you; knocks, held replies and writers it couldn't answer are at the taf's doors, in Setup, where Needs you and a knock's alert now open.
+- Android: on the running list's full page, a run waiting on you opens Needs you, where its answer is.
+- Android: on the running list's page, a case opens even when the page closes before it's read, and a page that couldn't be read has Try again.
