@@ -430,7 +430,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
     "Not sent": ["case_draft_short", "case_nudge_ready"],
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
+    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {
@@ -533,5 +533,22 @@ describe("the not-connected Chrome line", () => {
     }
     expect(wordsIn("pt-BR").step_chrome_offline).toMatch(/conectado/);
     expect(wordsIn("pt-BR").step_chrome_offline).not.toMatch(/ligado/);
+  });
+});
+
+// Halt all's sheet and Resume say what waits runs on its own once resumed, with the held count, in each language's
+// plural (the PM's ruling (a) on the resume question).
+describe("Halt all's held count", () => {
+  it("names the count in every language that has the line, with one form for one and another for many", () => {
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang) as Partial<typeof en>;
+      if (!w.sheet_halt_resume_held || (lang !== "en" && w.sheet_halt_resume_held === en.sheet_halt_resume_held)) continue;
+      const many = [2, 3, 5, 11, 22, 100].map((n) => [n, w.sheet_halt_resume_held!(n, plural(lang, n))] as const);
+      for (const [n, line] of many) expect(line, `${lang} ${n}`).toMatch(n === 2 && lang === "ar" ? /رسالتان/ : new RegExp(`\\b${n}\\b`));
+      const one = w.sheet_halt_resume_held(1, plural(lang, 1));
+      // A language with no plural (ja, ko, zh, th, vi, id) says one as it says many.
+      if (plural(lang, 1) !== plural(lang, 5)) expect(one, lang).not.toEqual(many[2]![1].replace("5", "1"));
+      expect(w.sheet_halt_waits, lang).toContain("48");
+    }
   });
 });

@@ -1128,6 +1128,14 @@ export const en = {
   sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back.`,
   sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
   sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
+  // Halt all's ⓘ sheet (E) and Resume's held count: what waits while halted runs on its own once resumed, oldest first (tafs#3513).
+  sheet_halt_title: "Halt all",
+  sheet_halt_heading_waits: "What waits",
+  sheet_halt_heading_safe: "When to use it",
+  sheet_halt_does: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume.",
+  sheet_halt_waits: "Mail to their doors and app events wait, up to 48 hours. When you resume, they run on their own, oldest first. To keep a door's mail from running, close its door before you resume.",
+  sheet_halt_safe: "When a taf does what it shouldn't and everything has to stop now. To stop one taf starting on its own, use Pause every start.",
+  sheet_halt_resume_held: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 message waits: it runs as soon as you resume." : `${n} messages wait: they run as soon as you resume, oldest first.`),
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,
