@@ -275,6 +275,48 @@ describe("the phone door's claim relay: the money is KIFF's (condition 4, with c
   });
 });
 
+describe("the phone door's claim relay: what a failed claim leaves behind", () => {
+  it("refuses a second number for a taf that has a phone door, before Connect is called", async () => {
+    const w = world();
+    await offered(w);
+    expect((await w.call("phone_number_claim", w.claim())).isError).toBe(false);
+    const r = await w.call("phone_number_claim", w.claim({ number: "+5716015678" }));
+    expect(r.isError).toBe(true);
+    expect(r.content[0]!.text).toMatch(/release it first/);
+    expect(w.calls.filter((c) => c.startsWith("claim"))).toHaveLength(1);
+    expect(await doorsOf(w.doors, "t_desk", "taf-desk")).toEqual([expect.objectContaining({ address: NUMBER, lineID: "line_1" })]);
+  });
+
+  it("leaves no route behind when the door can't be filed, so the number can be claimed again", async () => {
+    const w = world();
+    await offered(w);
+    const swap = w.doors.swap;
+    w.doors.swap = async () => false;
+    const put = w.doors.put;
+    w.doors.put = async (k, v, at) => { if (k.includes("#doors#") || k.endsWith("doors")) throw new Error("store down"); return put(k, v, at); };
+    expect((await w.call("phone_number_claim", w.claim())).isError).toBe(true);
+    w.doors.swap = swap;
+    w.doors.put = put;
+    expect(await w.doors.get(doorKeys.route(`phone:${NUMBER}`))).toBeUndefined();
+    expect((await w.call("phone_number_claim", w.claim())).isError).toBe(false);
+  });
+
+  it("logs a number it couldn't give back, by account and operation alone, for the alarm", async () => {
+    const w = world({ attach: async () => { throw new PhoneLineError("failed", "flow"); }, release: async () => { throw new PhoneLineError("denied", "AccessDeniedException"); } });
+    await offered(w);
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((s: unknown) => { lines.push(String(s)); });
+    const args = w.claim();
+    try {
+      expect((await w.call("phone_number_claim", args)).isError).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(lines.map((l) => JSON.parse(l))).toContainEqual({ event: "phone_left_claimed", tenant: "t_desk", op: args.op });
+    expect(lines.join("\n")).not.toContain("6011234");
+  });
+});
+
 describe("the phone door's claim relay: a release Connect denies fails closed (the role holds no release yet)", () => {
   it("keeps the number filed as the tenant's door and says the release waits for a person", async () => {
     const w = world({ release: async () => { throw new PhoneLineError("denied", "AccessDeniedException"); } });

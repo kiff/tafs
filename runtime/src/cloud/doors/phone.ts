@@ -224,6 +224,8 @@ async function claim(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string
   if (!offer || offer.country !== a.country || offer.type !== a.type) return refused("only a number the search offered this account, as that line, is claimed");
   const route = `phone:${number}`;
   if ((await cfg.doors.get(doorKeys.route(route))) !== undefined) return refused("that number is a door already");
+  // One phone door a taf: a second claim would leave the first number claimed with no door to release it by.
+  if ((await doorsOf(cfg.doors, p.tenant, taf)).some((d) => d.kind === "phone")) return refused("this taf has a phone door: release it first");
   let lineID: string;
   try {
     lineID = await cfg.lines.claim(number, p.op);
@@ -231,17 +233,25 @@ async function claim(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string
     cfg.log?.("phone claim not made", err);
     return refused(err instanceof PhoneLineError && err.kind === "refused" ? "Connect didn't give that number" : "Connect couldn't claim it just now");
   }
+  let routed = false;
   try {
     await cfg.lines.attach(lineID);
     // A route written only where none is: two claims of one number never both file it.
     if (!(await cfg.doors.create(doorKeys.route(route), { tenant: p.tenant, taf, door: "phone" }))) throw new Error("route taken");
+    routed = true;
     const door: Door = { id: "phone", kind: "phone", app: "phone", open: true, address: number, route, keys: [], created: cfg.now().toISOString(), lineID };
     await changeDoors(cfg.doors, p.tenant, taf, (doors) => [...doors.filter((d) => d.id !== "phone"), door]);
   } catch (err) {
     cfg.log?.("phone line not filed", err);
+    // The route this claim wrote goes with it, so the number can be claimed again.
+    if (routed) await cfg.doors.remove(doorKeys.route(route)).catch((e) => cfg.log?.("phone route not removed", e));
     // Not the taf's door: given back, so the claim reads refused and KIFF releases the month. A release Connect denies
-    // leaves the number for a person, logged by its operation, never by the number.
-    await cfg.lines.release(lineID, `${p.op}-undo`).catch((e) => cfg.log?.(`phone line left claimed for a person to release, op ${p.op}`, e));
+    // (the role holds none yet) leaves the number claimed and unfiled: its line goes to the alarm by account and
+    // operation, never by the number, for a person to release.
+    await cfg.lines.release(lineID, `${p.op}-undo`).catch((e) => {
+      cfg.log?.("phone line not given back", e);
+      console.log(JSON.stringify({ event: "phone_left_claimed", tenant: p.tenant, op: p.op }));
+    });
     return refused("the number couldn't be made this taf's door");
   }
   // The line KIFF's watch is joined to by operation (never the number): a claim done here whose hold KIFF released

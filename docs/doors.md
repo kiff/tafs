@@ -615,12 +615,15 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - one run per KIFF operation;
   - a month of whole credits above 0;
   - a number the search offered this account as that line, within `PHONE_OFFER_MINUTES` (30);
-  - a number that isn't a door already.
+  - a number that isn't a door already;
+  - a taf with no phone door yet: one number a taf, so a second claim never leaves the first with no door to release it by.
 
   **Then the claim itself:**
   - Connect claims the number with KIFF's operation as its client token, and it's attached to the door's flow.
   - It's filed as the taf's phone door (`lineID` is Connect's id).
-  - A number that can't be attached or filed is given back, and the answer is a refusal, so KIFF releases the month.
+  - A number that can't be attached or filed is given back, its route removed, and the answer is a refusal, so KIFF
+    releases the month. If Connect won't take it back (the role holds no release yet), the claim logs
+    `{event: "phone_left_claimed", tenant, op}`, never the number, for the alarm and a person.
 - `phone_number_release {number}` gives back a number filed as this taf's door in this account. Anyone else's, or a
   number tafs cloud doesn't hold, is refused before Connect is called.
   - **If Connect denies the release** (tafs cloud's role can't release yet): the number stays the taf's door, its month
