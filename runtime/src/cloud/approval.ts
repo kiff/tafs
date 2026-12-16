@@ -639,24 +639,25 @@ export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
   return undefined;
 }
 
-export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "asks" | "on_exceed" }
+export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "count" | "on_exceed" }
 
 /** What a money lookup's Card lacks, said to Coach (moneyLookupsOff). */
 export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
   opens: (tool) => `"${tool}" only reads, but KIFF classes it money (its answers carry payments and their links), so it's closed unless its grant opens money: its grant carries opens [{class: "money"}] and nothing else, with no per_action_max.`,
   shared: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card is its own: it covers the money lookups alone, never a tool that moves money (a refund's Card's totals would refuse every lookup) or one of another kind.`,
-  asks: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card asks the owner for each call: its only total is a count of 0 a calendar day ("Each call asks you first"), never a count above 0, an amount, or a total per item, which no lookup can be approved past.`,
-  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card holds each call for the owner: on_exceed "owner", never "refuse", or each lookup is refused with no ask.`,
+  count: (tool) => `"${tool}" only reads, but KIFF classes it money, so it runs on its own within the job: its Card's only total is KIFF's own count (count, 10000, calendar_day, origin "guard"), never a count of 0 that asks, a count the owner would see, an amount, or a total per item. No count is shown to the owner.`,
+  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money, and a lookup past KIFF's own count is refused, never asked (KIFF can't approve a call past a count above 0): its Card's on_exceed is "refuse".`,
 };
 
 /**
- * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go askEachCall):
- * a tool planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is
- * refused unless every Card covering it opens money for it, and each of its calls is refused past any total but a count of 0,
- * which the owner approves call by call. So it sits on a Card of the money lookups alone, its grant opening money and nothing
- * else, whose only total is a count of 0 going to the owner: each lookup asks, nothing builds up, and the Card shows no
- * number (the owner's "no call counts shown"). A refund's Card never covers it. The Refunds desk, 14 Dec: the lookups'
- * Card opened nothing, then sat under the refund's totals, and KIFF refused the first lookup twice with no ask.
+ * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go): a tool
+ * planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is refused
+ * unless every Card covering it opens money for it, and a call past a count above 0 can't be approved. A lookup runs on its
+ * own within the job (the owner's "one fingerprint for the job, no counts shown", the PM's ruling of 16 Dec, which replaced
+ * "each lookup asks"): it sits on a Card of the money lookups alone, its grant opening money and nothing else, whose only
+ * total is KIFF's own count (isKiffsGuard), never shown, and past it a lookup is refused. A refund's Card never covers it.
+ * The Refunds desk, 14 Dec: the lookups' Card opened nothing, then sat under the refund's totals, and KIFF refused the
+ * first lookup twice with no ask.
  */
 export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant[]): MoneyLookupOff | undefined {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
@@ -682,12 +683,10 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
     const other = gs.find((g) => !lookups.has(fold(g.action)));
     if (other) return { tool, kind: "shared" };
     const card = raw as { on_exceed?: unknown; aggregates?: unknown };
-    const totals = (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; per?: unknown; origin?: unknown }>;
-    // KIFF's own call ceiling (origin "guard") sits outside every Card and isn't Coach's to draft or drop.
-    const own = totals.filter((a) => fold(a.origin) !== "guard");
-    const askEach = (a: (typeof own)[number]) => fold(a.quantity) === "count" && a.limit === 0 && (a.per === undefined || a.per === null || a.per === "");
-    if (!own.length || !own.every(askEach)) return { tool, kind: "asks" };
-    if (card.on_exceed !== "owner") return { tool, kind: "on_exceed" };
+    const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
+    // KIFF's own count alone: KIFF needs a total on every Card, and that one is never the owner's nor shown to them.
+    if (totals.length !== 1 || !isKiffsGuard(totals[0])) return { tool, kind: "count" };
+    if (card.on_exceed !== "refuse") return { tool, kind: "on_exceed" };
   }
   return undefined;
 }
