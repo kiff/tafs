@@ -232,24 +232,6 @@ describe("a Card's lines by category, checked by id", () => {
       lines: lines("Looks up to 10000 payments a day", "x").slice(0, 3) })).toMatchObject({ code: "figure_elsewhere", category: "read" });
   });
 
-  it("refuses a line that asks first where KIFF's ask would be refused, since no Card covering the call comes home", () => {
-    const trello = (onExceed: string) => [{ id: "t", subject: "agt_leads", domain: "gateway", on_exceed: onExceed,
-      grants: [{ action: "trello_list_boards", tool_class: "irreversible", gate: "asks" }],
-      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
-    const lines: CardLine[] = [{ group: "asks_first", category: "change", words: "Lists your boards, asking you first" },
-      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
-    expect(cardLinesOff({ cards: trello("refuse"), tools: [], rules: [], lines, doors: [] })).toMatchObject({ code: "ask_refused", action: "trello_list_boards" });
-    expect(cardLinesOff({ cards: trello("owner"), tools: [], rules: [], lines, doors: [] })).toBeUndefined();
-    // A second Card on the same tool that comes home takes the ask, as KIFF's withOwnerAsk does.
-    const home = [...trello("refuse"), { ...trello("owner")[0]!, id: "t2" }];
-    expect(cardLinesOff({ cards: home, tools: [], rules: [], lines, doors: [] })).toBeUndefined();
-    // The calls that may hand out access ask too (gate_else for the others): on a refuse Card alone, the same refusal.
-    const share = [{ id: "d", subject: "agt_shop", domain: "gateway", on_exceed: "refuse",
-      grants: [{ action: "acme_share_list", tool_class: "write", gate: "asks", gate_why: "access", gate_else: "limits" }],
-      aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] }];
-    expect(cardLinesOff({ cards: share, tools: [], rules: [], lines: [], doors: [] })).toMatchObject({ code: "ask_refused", action: "acme_share_list" });
-  });
-
   // Where the lines are on (TAFS_CARD_LINES), Coach is told so in its start, by the exact line its skill names.
   it("is on per account, as TAFS_PHONE_TENANTS is, and tells Coach by the line its skill names", () => {
     const was = process.env.TAFS_CARD_LINES;

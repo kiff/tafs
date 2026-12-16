@@ -32,7 +32,6 @@ export type LinesOff =
   | { code: "line_shape"; index: number }
   | { code: "door_line"; door: string }
   | { code: "line_missing" | "line_twice" | "line_not_live" | "line_group" | "line_unopened"; category: LineCategory; want?: LineGroup[] }
-  | { code: "ask_refused"; action: string }
   | { code: "unclear_line"; want: LineGroup }
   | { code: "unclear_unheld" }
   | { code: "money_figures_unsaid"; figure: string }
@@ -191,19 +190,6 @@ export function cardLinesOff(input: {
   // categories: data_out for the calls that hand out, and its own class's for the rest, held as gate_else says.
   const otherCalls = new Map<string, { category: LineCategory; held: boolean }>();
   const opensMoneyTool = new Set<string>();
-  // KIFF's ask (gate "asks") is held for the owner only where a Card covering the call comes home (on_exceed "owner"); with
-  // none, a Card set to refuse refuses the ask (KIFF's withOwnerAsk). So that word holds a call only beside such a Card.
-  const comesHome = new Set<string>();
-  const kiffAsks = new Set<string>();
-  for (const raw of cards) {
-    const card = raw as Card;
-    for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
-      const action = fold(g.action);
-      if (fold(card.on_exceed) === "owner") comesHome.add(action);
-      if (fold(g.gate) === "asks" || (fold(g.gate_why) === "access" && fold(g.gate_else) === "asks")) kiffAsks.add(action);
-    }
-  }
-  for (const action of kiffAsks) if (!comesHome.has(action)) return { code: "ask_refused", action };
   for (const raw of cards) {
     const card = raw as Card;
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
@@ -325,7 +311,6 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "line_missing": return `the Cards open ${off.category}, and no line says so: add one line for ${off.category}, in the group its Cards make true.`;
     case "line_twice": return `${off.category} has two lines: keep one.`;
     case "figure_elsewhere": return `The ${off.category} line says ${off.figure}, and no Card covering those calls holds that figure: a line's figures are its own calls' limits. Say the figure on the line of the calls it limits, or leave it off.`;
-    case "ask_refused": return `KIFF asks the owner before each call of ${off.action}, and no Card covering it holds that ask for them (on_exceed "owner"), so the Card would refuse every call instead of asking: put ${off.action} on a Card that asks the owner (over: owner), or leave it off.`;
     case "line_not_live": return `${off.category} can't go ahead yet, whatever the Card does: its line goes under asks_first.`;
     case "line_group": return `the line for ${off.category} is in a group its Cards don't make true: put it under ${(off.want ?? []).join(" or ")}.`;
     case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;
