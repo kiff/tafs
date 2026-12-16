@@ -642,6 +642,10 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - `GET /v1/tafs/{id}/phone/available?country=&type=` serves it to the people who manage the taf:
     `{country, type, numbers, offered_minutes}`. It claims and charges nothing.
   - A line KIFF doesn't price is a 400. With no phone settings it's a 404. If Connect doesn't answer, it's a 502, never an empty list.
+- **Which accounts** (`TAFS_PHONE_TENANTS`, `phoneLinesOn`): `on` for every account, or the accounts it's on for joined with
+  `+` (or `;`), as `TAFS_API_DOORS` is; unset or `off`, none. The doors secret's phone settings turn the relay on, and this
+  says for whom: Coach's `taf_phone_line`, the search, `phone_connect`, the notice and claim routes and the relay's own
+  calls all read it, so an account not on it gets nothing (404, or the relay's refusal) and Connect is never searched.
 - **A line proposed, signed and claimed** (`doors/phone-connect.ts`, design §0b steps 1 to 3). Nothing here claims or
   charges: the claim is the relay's, on KIFF's decision.
   - **Coach proposes** with `taf_phone_line {taf, country, type}` (its Card `coach-taf-phone`, 20 a day, asks nothing).

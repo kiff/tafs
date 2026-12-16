@@ -24,6 +24,9 @@ export const bg: Words = {
   push_installed_unattended_body: "Coach я инсталира: промениха се само инструкциите, а Card са същите. Можете да се върнете в рамките на 24 часа, освен ако междувременно не се промени тя или нейните Card.",
   go_back_label: "Върни назад",
   go_back_refused: (n: number) => `Нищо не е върнато. Вместо това инсталирайте версия ${n} от „Версии“.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `От версия ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `От версия ${n}: ${missing.length === 1 ? `без промяната от версия ${missing[0]}` : `без промените от версии ${new Intl.ListFormat("bg", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Вашата стъпка",
   your_step_done: "Готово",
   your_step_skip: "Пропускане",

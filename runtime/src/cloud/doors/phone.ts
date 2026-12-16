@@ -68,6 +68,8 @@ export interface PhoneMCPConfig {
   tafOf: (tenant: string, agent: string) => Promise<string | undefined>;
   now: () => Date;
   log?: (msg: string, err?: unknown) => void;
+  /** Whether phone lines are offered to the permit's account (TAFS_PHONE_TENANTS); absent, every account the settings serve. */
+  tenantOn?: (tenant: string) => boolean;
 }
 
 const offerKey = (tenant: string, number: string) => `${tenant}#phone-offer#${number}`;
@@ -192,6 +194,7 @@ async function callOnce(name: unknown, rawArgs: unknown, token: string | undefin
   if (!p.approval) return refused("a phone line is claimed or released only once its owner approved it, and this call wasn't held for them");
   // KIFF holds the month before it mints a claim's permit: a permit naming no hold claims nothing.
   if (tool.name === "phone_number_claim" && !p.hold) return refused("KIFF held no credits for this line's month");
+  if (cfg.tenantOn && !cfg.tenantOn(p.tenant)) return refused("phone lines aren't offered for this account");
   const taf = await cfg.tafOf(p.tenant, p.subject);
   if (!taf) return refused("only a taf of this account has a phone door");
   const opKey = `${p.tenant}#phone#op#${p.op}`;
