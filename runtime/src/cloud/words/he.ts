@@ -245,7 +245,6 @@ export const he: Partial<Words> = {
   your_step_done: "בוצע",
   your_step_skip: "דילוג",
   your_step_open: (vendor) => `פתיחה ב-${vendor}`,
-  your_step_reminder: (what) => `הצעד שלך עדיין ממתין: ${what}`,
   your_step_line: (what) => `הצעד שלך: ${what}`,
   your_turn_title: (site) => `תורך ב-${site}`,
   your_turn_ask: (words) => `„${words}“`,

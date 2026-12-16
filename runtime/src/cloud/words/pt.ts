@@ -25,7 +25,6 @@ export const pt: Words = {
   your_step_done: "Concluído",
   your_step_skip: "Saltar",
   your_step_open: (vendor: string) => `Abrir em ${vendor}`,
-  your_step_reminder: (what: string) => `O seu passo ainda está à espera: ${what}`,
   your_step_line: (what: string) => `O seu passo: ${what}`,
   your_turn_title: (site: string) => `É a sua vez em ${site}`,
   your_turn_ask: (words: string) => `«${words}»`,

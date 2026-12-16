@@ -25,7 +25,6 @@ export const fr: Words = {
   your_step_done: "Terminé",
   your_step_skip: "Passer",
   your_step_open: (vendor: string) => `Ouvrir dans ${vendor}`,
-  your_step_reminder: (what: string) => `Votre étape attend toujours : ${what}`,
   your_step_line: (what: string) => `Votre étape : ${what}`,
   your_turn_title: (site: string) => `À vous sur ${site}`,
   your_turn_ask: (words: string) => `« ${words} »`,

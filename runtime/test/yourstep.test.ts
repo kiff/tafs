@@ -63,11 +63,9 @@ describe("Your step: a step a taf handed its owner", () => {
       const w = wordsIn(lang);
       for (const k of ["your_step_title", "your_step_done", "your_step_skip"] as const) expect(w[k], `${lang} ${k}`).toBeTruthy();
       expect(w.your_step_open("example.com"), lang).toContain("example.com");
-      expect(w.your_step_reminder("Approve it"), lang).toContain("Approve it");
       expect(w.your_step_line("Approve it"), lang).toContain("Approve it");
       if (lang !== "en") expect(w.your_step_skip, lang).not.toBe("Skip it");
     }
-    expect(wordsIn("en").your_step_reminder("Approve it")).toBe("Your step is still waiting: Approve it");
     expect(yourStepsOf(run({ requirements: [step()] }), "fr", VENDORS)[0]!.words).toMatchObject({ title: "Votre étape", done: "Terminé", skip: "Passer", open: "Ouvrir dans Example" });
   });
 

@@ -28,7 +28,6 @@ export const en = {
   your_step_done: "Done",
   your_step_skip: "Skip it",
   your_step_open: (vendor: string) => `Open in ${vendor}`,
-  your_step_reminder: (what: string) => `Your step is still waiting: ${what}`,
   your_step_line: (what: string) => `Your step: ${what}`,
   // "Your turn" in the hosted browser: a step its taf handed to the owner, done in the live view (hands.ts).
   your_turn_title: (site: string) => `Your turn on ${site}`,

@@ -28,7 +28,6 @@ export const ja: Words = {
   your_step_done: "完了",
   your_step_skip: "スキップ",
   your_step_open: (vendor: string) => `${vendor}で開く`,
-  your_step_reminder: (what: string) => `あなたの手順がまだ待っています：${what}`,
   your_step_line: (what: string) => `あなたの手順：${what}`,
   your_turn_title: (site: string) => `${site}であなたの番です`,
   your_turn_ask: (words: string) => `「${words}」`,

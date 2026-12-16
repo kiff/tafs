@@ -1,0 +1,1 @@
+- **A step's notification says only that a step waits.** What the step is shows in the app once you open it, so a notification never carries an amount or an invoice.

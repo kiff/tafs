@@ -41,7 +41,6 @@ export const ptBR: Words = {
   go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
   your_step_title: "Seu passo",
   your_step_skip: "Pular",
-  your_step_reminder: (what: string) => `Seu passo ainda está aguardando: ${what}`,
   your_step_line: (what: string) => `Seu passo: ${what}`,
   your_turn_title: (site: string) => `É a sua vez em ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,

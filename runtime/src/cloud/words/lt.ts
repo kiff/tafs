@@ -28,7 +28,6 @@ export const lt: Words = {
   your_step_done: "Atlikta",
   your_step_skip: "Praleisti",
   your_step_open: (vendor: string) => `Atidaryti: ${vendor}`,
-  your_step_reminder: (what: string) => `Jūsų žingsnis vis dar laukia: ${what}`,
   your_step_line: (what: string) => `Jūsų žingsnis: ${what}`,
   your_turn_title: (site: string) => `Jūsų eilė svetainėje ${site}`,
   your_turn_ask: (words: string) => `„${words}“`,

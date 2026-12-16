@@ -28,7 +28,6 @@ export const bg: Words = {
   your_step_done: "Готово",
   your_step_skip: "Пропускане",
   your_step_open: (vendor: string) => `Отваряне в ${vendor}`,
-  your_step_reminder: (what: string) => `Вашата стъпка още чака: ${what}`,
   your_step_line: (what: string) => `Вашата стъпка: ${what}`,
   your_turn_title: (site: string) => `Ваш ред е в ${site}`,
   your_turn_ask: (words: string) => `„${words}“`,
