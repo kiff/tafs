@@ -71,6 +71,8 @@
     "one": "Még {count} rád vár",
     "other": "Még {count} rád vár"
   },
+  "needs_you.moves": "Összeg: {amount}",
+  "needs_you.moves_unread": "A KIFF nem tudta leolvasni az összeget.",
   "needs_you.no_gives_card_room_back": "A Nem visszaadja a keretet a Cardnak. A válaszhoz ez kell: {biometry}.",
   "needs_you.nothing": "Semmi sem vár rád.",
   "needs_you.nothing_sent": "Semmi sem megy el, amíg jóvá nem hagyod.",

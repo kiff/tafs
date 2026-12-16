@@ -67,6 +67,8 @@
   "needs_you.more_need_you": {
     "other": "{count} lagi membutuhkan Anda"
   },
+  "needs_you.moves": "Jumlah: {amount}",
+  "needs_you.moves_unread": "KIFF tidak dapat membaca jumlahnya.",
   "needs_you.no_gives_card_room_back": "Menolak mengembalikan ruang ke Card-nya. Menjawab memerlukan {biometry}.",
   "needs_you.nothing": "Tidak ada yang menunggu Anda.",
   "needs_you.nothing_sent": "Tidak ada yang dikirim sampai Anda menyetujui.",

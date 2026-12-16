@@ -2041,6 +2041,8 @@
         <item quantity="one">Още %1$s ви чака</item>
         <item quantity="other">Още %1$s ви чакат</item>
     </plurals>
+    <string name="needs_you_moves">Сума: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF не можа да прочете сумата.</string>
     <string name="needs_you_no_gives_card_room_back">„Не“ връща лимита на Card. Отговорът изисква %1$s.</string>
     <string name="needs_you_nothing">Нищо не ви чака.</string>
     <string name="needs_you_nothing_sent">Нищо не се изпраща, докато не одобрите.</string>

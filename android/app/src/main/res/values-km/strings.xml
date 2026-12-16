@@ -1966,6 +1966,8 @@
     <plurals name="needs_you_more_need_you">
         <item quantity="other">នៅមាន %1$s ទៀតត្រូវការអ្នក</item>
     </plurals>
+    <string name="needs_you_moves">ចំនួនទឹកប្រាក់៖ %1$s</string>
+    <string name="needs_you_moves_unread">KIFF មិនអាចអានចំនួនទឹកប្រាក់បានទេ។</string>
     <string name="needs_you_no_gives_card_room_back">«ទេ» ឱ្យកន្លែងត្រឡប់ទៅ Card វិញ។ ការឆ្លើយត្រូវការ %1$s។</string>
     <string name="needs_you_nothing">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="needs_you_nothing_sent">គ្មានអ្វីត្រូវបានផ្ញើទេ រហូតដល់អ្នកអនុម័ត។</string>
