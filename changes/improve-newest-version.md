@@ -1,0 +1,1 @@
+- **A version builds on the newest version, tried or not** (tafs cloud): whatever an improvement doesn't rewrite comes from the newest version, never the live one alone, so picking the highest number never loses a change. Versions says what each was built from, and which version's change it doesn't include ([api.md](docs/api.md)).

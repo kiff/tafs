@@ -7738,10 +7738,12 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Version 1 that kiff/agents wrote itself (no `by`) is the taf as it was set up: its line is tafs cloud's, in the
     // person's language, never the text kiff/agents stored with it.
     const w = wordsIn(langOf(event));
+    const listedNs = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => v.n);
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
       const by = versionBy(v, me, w);
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
-      return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : {}), ...(by ? { by_words: by } : {}) };
+      const built = builtOnOf(v.n, taf, listedNs, w);
+      return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : {}), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
     return { versions, ...(state.switching ? { switching: state.switching } : {}) };
   }
@@ -8446,6 +8448,21 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     }
   }
   return { version: n };
+}
+
+/**
+ * What version n was built on, in words, for Versions: "From version 3", or, when a listed version between them isn't
+ * among its own (the chain of builtOn), "From version 3: doesn't include version 4's change". None for a version made
+ * before this was kept, or in a language without the words.
+ */
+function builtOnOf(n: number, taf: Taf, listed: readonly number[], w: ReturnType<typeof wordsIn>): { n: number; line: string } | undefined {
+  const base = taf.builtOn?.[String(n)];
+  if (base === undefined || typeof w.version_built_on !== "function") return undefined;
+  // Its own: its base, that one's base, and so on while each was kept.
+  const own = new Set<number>([base]);
+  for (let at: number | undefined = taf.builtOn?.[String(base)]; at !== undefined && !own.has(at); at = taf.builtOn?.[String(at)]) own.add(at);
+  const missing = listed.filter((m) => m > base && m < n && !own.has(m)).sort((a, b) => a - b);
+  return { n: base, line: missing.length ? w.version_built_on_missing(base, missing) : w.version_built_on(base) };
 }
 
 /**
