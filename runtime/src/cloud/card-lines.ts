@@ -35,9 +35,10 @@ export type LinesOff =
   | { code: "unclear_line"; want: LineGroup }
   | { code: "unclear_unheld" }
   | { code: "money_figures_unsaid"; figure: string }
+  | { code: "money_card_unagreed"; amount: number }
   | { code: "line_figure"; figure: string };
 
-interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown; gate?: unknown; gate_why?: unknown; opens?: unknown }
+interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown; gate?: unknown; gate_why?: unknown; gate_else?: unknown; opens?: unknown }
 interface Card { on_exceed?: unknown; grants?: unknown; aggregates?: unknown }
 interface Limit { quantity: string; limit: number; window?: string; per?: string; origin?: "owner" | "proposed" }
 
@@ -66,6 +67,24 @@ export function categoryOf(g: Grant, readOnly: boolean): LineCategory {
     case "write": case "delete": case "irreversible": return "change";
     default: return "unclear";
   }
+}
+
+/** The amounts (in minor units) the Cards cap on money tools: each call's cap and every total on an amount, per item too. */
+function moneyAmounts(cards: readonly unknown[], tools: ReadonlyMap<string, { category: LineCategory }>): number[] {
+  const out = new Set<number>();
+  for (const raw of cards) {
+    const card = raw as Card;
+    const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<Grant & { per_action_max?: unknown }>;
+    const money = grants.filter((g) => tools.get(fold(g.action))?.category === "money");
+    if (!money.length) continue;
+    for (const g of money) for (const c of (Array.isArray(g.per_action_max) ? g.per_action_max : []) as Array<{ quantity?: unknown; max?: unknown }>) {
+      if (fold(c.quantity).startsWith("sum(") && typeof c.max === "number") out.add(c.max);
+    }
+    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown }>) {
+      if (fold(a.quantity).startsWith("sum(") && typeof a.limit === "number") out.add(a.limit);
+    }
+  }
+  return [...out];
 }
 
 /** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
@@ -142,6 +161,10 @@ export function cardLinesOff(input: {
   // Every Card covering a call applies, so a tool's calls are held when any Card covering it holds every call; a category
   // asks only when every tool in it is held, since its one line speaks for all of them.
   const heldTool = new Map<string, { category: LineCategory; held: boolean }>();
+  // A tool that hands out access on only some calls (gate_why access, with gate_else for the others) opens two
+  // categories: data_out for the calls that hand out, and its own class's for the rest, held as gate_else says.
+  const otherCalls = new Map<string, { category: LineCategory; held: boolean }>();
+  const opensMoneyTool = new Set<string>();
   for (const raw of cards) {
     const card = raw as Card;
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
@@ -149,19 +172,23 @@ export function cardLinesOff(input: {
       const seen = heldTool.get(action);
       // KIFF's own word on the grant (gate "asks": every call asks its owner) holds it too, whatever the Card counts.
       heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks" });
+      const otherwise = fold(g.gate_else);
+      if (fold(g.gate_why) === "access" && otherwise && otherwise !== "closed") {
+        const was = otherCalls.get(action);
+        otherCalls.set(action, { category: was?.category ?? categoryOf({ ...g, gate_why: undefined }, readOnly.has(action)), held: (was?.held ?? false) || holdsEveryCall(card) || otherwise === "asks" });
+      }
+      if (Array.isArray(g.opens) && (g.opens as Array<{ class?: unknown }>).some((o) => fold(o.class) === "money")) opensMoneyTool.add(action);
     }
   }
-  // A money tool whose Card doesn't open money is refused by KIFF on every call: closed, never opened, and its Card says
-  // so in a Can't line, so a refund Card that can't move money never reads like one that can.
+  // A money tool no Card opens money for is refused by KIFF on every call: closed, never opened, and drawn in a Can't line,
+  // so a refund Card that can't move money never reads like one that can. One Card opening it is enough to open it.
   const closedMoney = new Set<string>();
-  for (const raw of cards) for (const g of ((raw as Card).grants ?? []) as Grant[]) {
-    const action = fold(g.action);
-    const opensMoney = Array.isArray(g.opens) && (g.opens as Array<{ class?: unknown }>).some((o) => fold(o.class) === "money");
-    if (heldTool.get(action)?.category === "money" && browserTool(action) !== "browse_pay" && !opensMoney) closedMoney.add(action);
+  for (const [action, { category }] of [...heldTool, ...otherCalls]) {
+    if (category === "money" && browserTool(action) !== "browse_pay" && !opensMoneyTool.has(action)) closedMoney.add(action);
   }
   const opened = new Map<LineCategory, { held: boolean }>();
-  for (const [action, { category, held }] of heldTool) {
-    if (closedMoney.has(action)) continue;
+  for (const [action, { category, held }] of [...heldTool, ...otherCalls]) {
+    if (closedMoney.has(action) && category === "money") continue;
     const seen = opened.get(category);
     opened.set(category, { held: (seen?.held ?? true) && held });
   }
@@ -203,6 +230,11 @@ export function cardLinesOff(input: {
   // those figures theirs, so a refund Card is never approved under a line that shows no amount.
   const moneyLine = own.find((l) => l.category === "money" && l.group !== "cant");
   if (moneyLine) {
+    // Each amount a money Card holds is one the agreed rules set, so the line below says it: a Card's cap no rules notice
+    // showed (none came first, or it differs) can't be said, since the person never saw it, so it's refused, never unsaid.
+    const agreed = new Set(rules.flatMap((r) => (r.limits ?? []).filter((l) => fold(l.quantity).startsWith("sum(")).map((l) => l.limit)));
+    const unagreed = moneyAmounts(cards, heldTool).find((a) => !agreed.has(a));
+    if (unagreed !== undefined) return { code: "money_card_unagreed", amount: unagreed };
     const said = numbersIn(moneyLine.words).map((n) => n.value);
     // Every amount the agreed rules set, per item too ("up to 300 a order"), each in its own rule's currency. The Cards on a
     // money tool are those rules exactly (money_cards refuses any other), so their amounts are these.
@@ -248,6 +280,7 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;
     case "unclear_line": return `one unclear line, under ${off.want}: ${off.want === "cant" ? "no Card holds a call it can't read, so it doesn't do it" : "a Card holds such calls for the owner"}.`;
     case "unclear_unheld": return "a tool no rule knows runs within the Card's figures, unheld, so no line can say what it does: put it on a Card that asks the owner each call (a count of 0 a day, over ask), or leave it off.";
+    case "money_card_unagreed": return `a money Card holds an amount (${off.amount} in minor units) the rules notice didn't show, so no line can say it: show the owner the rules notice with each amount first, then draft the Cards from it.`;
     case "money_figures_unsaid": return `the money line doesn't say ${off.figure}, an amount the agreed rules set: the person agrees once, on the lines, so the money line names every amount the rules notice showed, per item too, each in its rule's currency.`;
     case "line_figure": return `a line says "${off.figure}", which isn't one of the owner's own figures: write only a figure the owner gave, never one you worked out or KIFF's own count.`;
   }

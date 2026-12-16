@@ -263,6 +263,12 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ rules: more })).toMatchObject({ code: "money_figures_unsaid", figure: "1000" });
     // No currency to say them in: refused, never drawn as bare minor units.
     expect(refunds({ rules: [{ ...REFUND_RULES[0]!, currency: undefined as never }] })).toMatchObject({ code: "money_figures_unsaid" });
+    // No rules notice came first: the Card's caps were never shown, so a line can't say them, and the draft is refused.
+    expect(refunds({ rules: [], lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds a payment" } : l)) }))
+      .toMatchObject({ code: "money_card_unagreed", amount: 20400 });
+    // A Card's cap that differs from the agreed one, per item too, is refused the same way.
+    const perOrderCard = [{ ...REFUND_CARDS[0]!, aggregates: [...REFUND_CARDS[0]!.aggregates, { quantity: "sum(amount)", limit: 30000, window: "lifetime", per: "order" }] }, REFUND_CARDS[1]!];
+    expect(refunds({ cards: perOrderCard })).toMatchObject({ code: "money_card_unagreed", amount: 30000 });
     // A total per item ("up to €300 an order") is an amount the person agrees to as well: the line names it.
     const perOrder = [{ ...REFUND_RULES[0]!, limits: [...REFUND_RULES[0]!.limits, { quantity: "sum(amount)", window: "lifetime", limit: 30000, per: "order" }] }];
     expect(refunds({ rules: perOrder })).toMatchObject({ code: "money_figures_unsaid", figure: "300" });
@@ -273,6 +279,30 @@ describe("a Card's lines by category, checked by id", () => {
     const both = (words: string) => refunds({ rules: twoCurrencies, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
     expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥1500")).toBeUndefined();
     expect(both("Refunds a payment, up to €204 each and €408 a day, one refund per payment, payouts up to ¥15")).toMatchObject({ code: "money_figures_unsaid", figure: "1500" });
+  });
+
+  // Two Cards on one refund tool, one opening money: the tool moves money, so it's never drawn as Can't.
+  it("opens money where any Card on the tool opens it, so a second Card without the opening never closes it", () => {
+    const second = { id: "r2", subject: AGENT, domain: "gateway", on_exceed: "refuse", grants: [{ action: "stripe_refund_rfnd", tool_class: "money" }], aggregates: [] };
+    const cards = [...REFUND_CARDS, second];
+    expect(refunds({ cards })).toBeUndefined();
+    const never = REFUND_LINES.map((l) => (l.category === "money" ? { group: "cant" as const, category: "money" as const, words: "Never moves money" } : l));
+    expect(refunds({ cards, lines: never })).toMatchObject({ code: "line_group", category: "money" });
+  });
+
+  // A tool that hands out access on some calls only: those ask (data_out), and its other calls are its class's own line.
+  it("draws a tool that hands out on some calls as data_out and as its own class, each in the group its gate makes true", () => {
+    const sharing = [{ ...SHOP_CARDS[0]!, aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }],
+      grants: [...SHOP_CARDS[0]!.grants, { action: "acme_share_list", tool_class: "write", gate: "asks", gate_why: "access", gate_else: "limits" }] }];
+    const out: CardLine = { group: "asks_first", category: "data_out", words: "Asks you before it shares a link to the list" };
+    const change = (group: CardLine["group"], words: string): CardLine => ({ group, category: "change", words });
+    const base = SHOP_LINES.filter((l) => l.category !== "change");
+    expect(shop({ cards: sharing, lines: [...base, out, change("goes_ahead", "Updates the list")] })).toBeUndefined();
+    expect(shop({ cards: sharing, lines: [...base, out, change("cant", "Changes nothing")] })).toMatchObject({ code: "line_group", category: "change" });
+    expect(shop({ cards: sharing, lines: [...base, out] })).toMatchObject({ code: "line_missing", category: "change" });
+    // Every call hands out (no gate_else): data_out alone.
+    const every = [{ ...sharing[0]!, grants: sharing[0]!.grants.map((g) => ({ ...g, gate_else: undefined })) }];
+    expect(shop({ cards: every, lines: [...SHOP_LINES, out] })).toBeUndefined();
   });
 
   // A Card whose money is closed (no money opening): KIFF refuses every refund, so it reads as one that can't.
