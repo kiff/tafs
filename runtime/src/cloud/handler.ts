@@ -95,7 +95,7 @@ import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCa
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
-import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
+import { addAPIDoor, addDoor, changeDoors, slackBotGrant, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, steeredRunEnded, hadDoor, markHadDoor, placesOf, coachDoors, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn, sweepGoneAPIDoors } from "./doors/api.js";
 import { type APIDraft, type Door, doorKeys } from "./doors/model.js";
@@ -5735,7 +5735,8 @@ async function latestRun(me: KIFFIdentity, taf: Taf, picked: Session[], deps: De
     if (!run || (runs && !runs.has(run))) return none;
     const r = await deps.agents.getRun(me.tenantID, taf.id, run);
     // Times as the thread's are (milliseconds): kiff/agents writes nanoseconds, which the app can't read.
-    let untaken = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ text, at: iso(at) }));
+    // The owner's own door message written to the run (doors/steer.ts) shows as their words, without the door's line.
+    let untaken = (r.steering ?? []).filter((m) => !m.taken).map(({ text, at }) => ({ text: parseDoorMessage(text)?.text ?? text, at: iso(at) }));
     let notSent: Array<{ text: string; at: string; why: string }> = [];
     if (OVER.has(r.status) && deps.coach) {
       const steered = await deps.coach.get(steerKeys.run(me.tenantID, run));
@@ -15569,6 +15570,8 @@ async function runEnded(event: HTTPEvent, deps: Deps): Promise<unknown> {
 async function runEndedTaken(note: ReturnType<typeof parseNote>, deps: Deps): Promise<{ taken: boolean }> {
   // A run that paused waiting for a vendor's event whose event already came (a fast vendor) is answered now.
   if (note && deps.doors) await answerKeptEvents(note, doorContext(deps));
+  // The owner's door messages written to this run while it worked are owed their answer by their door (doors/steer.ts).
+  if (note && deps.doors) await steeredRunEnded(note, doorContext(deps));
   if (note && deps.doors && await apiRunEnded(note, doorContext(deps), (await deps.doors.config()).publicURL)) return { taken: true };
   if (note && deps.doors && await doorRunEnded(note, doorContext(deps))) return { taken: true };
   const tenant = note && refTenant(note.ref);
@@ -17095,6 +17098,9 @@ function doorContext(deps: Deps): DoorsContext {
       return deps.agents.answerWait(tenant, ...rest);
     },
     halted: (...a) => deps.agents.halted(...a),
+    // The owner's own door message, written to their run at work (doors/steer.ts): their run, already going, so no new
+    // consent is asked; kiff/agents checks it's theirs.
+    steerRun: (...a) => deps.agents.steerRun(...a),
     startRun: async (tenant, ...rest) => {
       if (deps.deletions && await deps.deletions.get(tenant)) throw new AgentsError(410, "this account is being deleted");
       // A door's message, an app's event, a held one released: no person in the moment (consent.ts).
