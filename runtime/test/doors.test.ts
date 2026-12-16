@@ -2,7 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { apiDoorsOn } from "../src/cloud/doors/api.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { plural, wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, plural, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, dataExportDeps, type Deps, handle, type HTTPEvent, itemsReach, sweepGoneAPI, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
@@ -17,6 +17,7 @@ import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { GREETING_SHEET } from "../src/cloud/doors/greeting.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
@@ -7168,8 +7169,17 @@ describe("a phone door's call", () => {
     expect(g.fixed_line).toBe(g.languages[0].fixed_line);
     expect(g.fixed_line).toContain("trabaja para Acme support");
     expect(JSON.stringify(g)).not.toContain("{business}");
-    // A language without the sheet's words yet: none, never English in its place.
-    expect(await phone("ja")).toBeUndefined();
+    // Every language tafs speaks has the sheet's own words, all five, never English in its place.
+    expect(await phone("ja")).toMatchObject({ title: "応答メッセージ", clear: "回線の既定の応答メッセージを使う" });
+    for (const lang of LANGUAGES) {
+      const sheet = GREETING_SHEET[lang];
+      expect(sheet, lang).toBeDefined();
+      for (const key of ["title", "line", "hint", "on_prompt", "clear"] as const) {
+        expect(sheet![key].length, `${lang} ${key}`).toBeGreaterThan(0);
+        if (lang !== "en") expect(sheet![key], `${lang} ${key}`).not.toBe(GREETING_SHEET.en![key]);
+      }
+      expect(sheet!.hint, lang).not.toMatch(/[<>&{}]/);
+    }
     // An email door never carries them.
     await emailDoor(w);
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "email").words.greeting).toBeUndefined();
