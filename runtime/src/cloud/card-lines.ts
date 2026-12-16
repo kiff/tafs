@@ -1,4 +1,5 @@
 import { exponentOf } from "./buying.js";
+import { ITEM_CARDS } from "./items-mcp.js";
 
 /**
  * The Card as lines by category (design/card-lines.md, building protect-the-job §4): a draft carries the lines the person
@@ -51,6 +52,9 @@ const BROWSER_READS = new Set(["browse_open", "browse_read", "browse_find", "bro
 /** The category a drafted grant opens, read from structure only. `readOnly`: its app marks the tool read-only. */
 export function categoryOf(g: Grant, readOnly: boolean): LineCategory {
   if (g.kind_unknown === true) return "unclear";
+  // tafs cloud's own item tools, on its fixed item Cards with no class: writing the taf's items is a change, reading them a read.
+  const item = ITEM_CARDS.find((c) => (c.actions as readonly string[]).includes(fold(g.action)));
+  if (item) return item.id === "items-write" ? "change" : "read";
   // A tool whose calls may hand out access (a share link, an invite): KIFF asks for those whatever its class (gate_why).
   if (fold(g.gate_why) === "access") return "data_out";
   const action = fold(g.action);

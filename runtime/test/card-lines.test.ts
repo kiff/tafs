@@ -218,6 +218,23 @@ describe("a Card's lines by category, checked by id", () => {
   });
 
   // Two probes from the Security read: a tool no rule knows, left unheld, and a read that may hand out access.
+  // tafs cloud's own item tools come with no class on their fixed Cards (draft-the-card's exact bodies): they're known by
+  // name, a write of the taf's own items as a change and a read of them as a read, never as a tool no rule knows.
+  it("knows tafs cloud's own item tools by name: writing items is a change, reading them is a read", () => {
+    const items = [
+      { id: "items-write", subject: "agt_shop", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
+      { id: "items-read", subject: "agt_shop", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+    ];
+    expect(categoryOf({ action: "tafs_create_item" }, false)).toBe("change");
+    expect(categoryOf({ action: "tafs_read_item" }, false)).toBe("read");
+    const lines: CardLine[] = [
+      { group: "goes_ahead", category: "change", words: "Keeps what it makes as items" },
+      { group: "goes_ahead", category: "read", words: "Reads its own items" },
+      { group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" },
+    ];
+    expect(cardLinesOff({ cards: items, tools: [], rules: [], lines, doors: [] })).toBeUndefined();
+  });
+
   it("refuses a tool no rule knows that runs unheld: no line can say what it does", () => {
     const unknown = (onExceed: string, limit: number) => [{ id: "u", subject: "agt_shop", domain: "gateway", on_exceed: onExceed,
       grants: [{ action: "acme_thing", tool_class: "irreversible", kind_unknown: true }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] }];
