@@ -62,6 +62,7 @@ import bot.tafs.app.kiff.PairOffer
 import bot.tafs.app.kiff.PairQr
 import bot.tafs.app.kiff.Pairing
 import bot.tafs.app.kiff.CloudSetup
+import bot.tafs.app.kiff.PlanqueCall
 import bot.tafs.app.kiff.PlanqueClient
 import bot.tafs.app.kiff.PlanqueError
 import bot.tafs.app.kiff.SetupComponent
@@ -6254,21 +6255,19 @@ class AppModel(
     planque.deviceLoader = { kiff.thisDeviceId() }
     val signer = signer
     try {
-      val slackReason = DoorWords.slackReason(taf.name, channel.name.ifBlank { channel.id })
-      // Where a window opens for the subscription, its fingerprint is the person's yes; else the step asks as it did.
-      val windowAsks = routineOpensWindow()
-      try {
-        if (!windowAsks) signer.sign("tafs.slack-door.v1|$tenant|${grant.id}|${channel.id}".toByteArray(), slackReason)
-      } catch (e: SignerException) {
-        updateDoors(tafId) { it.copy(error = notSigned(e, Words.Door.notAddedUnconfirmed)) }
-        return null
-      }
-      if (generation != accountGeneration) return null
+      val reason = DoorWords.slackReason(taf.name, channel.name.ifBlank { channel.id })
       planque.signer = { signer.signConfirmed(it) }
+      // Where a window opens for the subscription, its fingerprint is the person's yes; else the step asks as it did.
+      val yes: suspend () -> Unit = {
+        signer.sign("tafs.slack-door.v1|$tenant|${grant.id}|${channel.id}".toByteArray(), reason)
+        if (generation != accountGeneration) throw AccountChanged()
+      }
       val trigger = try {
-        routineInWindow(slackReason) { planque.subscribe(grant.id, account, DoorWords.SLACK_CHANNEL_MESSAGES, listOf(channel.id)) }
+        routineInWindow(reason, yes) { planque.subscribe(grant.id, account, DoorWords.SLACK_CHANNEL_MESSAGES, listOf(channel.id)) }
       } catch (e: CancellationException) {
         throw e
+      } catch (_: AccountChanged) {
+        return null
       } catch (e: SignerException) {
         updateDoors(tafId) { it.copy(error = notSigned(e, Words.Door.notAddedUnconfirmed)) }
         return null
@@ -6363,18 +6362,18 @@ class AppModel(
         val account = grant?.account?.takeIf { it.isNotBlank() } ?: return knobError(tafId, bot.tafs.app.model.KnobWords.CONNECT_FIRST)
         val filters = PlanqueClient.sha256Hex(bot.tafs.app.kiff.Jcs.canonical(approval.config).toByteArray())
         val signer = signer
-        val windowAsks = routineOpensWindow()
-        try {
-          if (!windowAsks) signer.sign("tafs.event.v1|$tenant|$cloudId|$version|$triggerId|${approval.grant}|${approval.event}|$filters".toByteArray(), item.words)
-        } catch (e: SignerException) {
-          return knobError(tafId, notSigned(e, Words.Setup.Knob.notApprovedUnconfirmed))
+        // Where a window opens for the subscription, its fingerprint is the person's yes; else the step asks as it did.
+        val yes: suspend () -> Unit = {
+          signer.sign("tafs.event.v1|$tenant|$cloudId|$version|$triggerId|${approval.grant}|${approval.event}|$filters".toByteArray(), item.words)
+          if (generation != accountGeneration) throw AccountChanged()
         }
-        if (generation != accountGeneration) return false
         planque.tenant = tenant
         planque.deviceLoader = { kiff.thisDeviceId() }
         planque.signer = { signer.signConfirmed(it) }
         val made = try {
-          routineInWindow(item.words) { planque.subscribeEvent(approval.grant, account, approval.event, approval.config) }
+          routineInWindow(item.words, yes) { planque.subscribeEvent(approval.grant, account, approval.event, approval.config) }
+        } catch (_: AccountChanged) {
+          return false
         } catch (e: SignerException) {
           return knobError(tafId, notSigned(e, Words.Setup.Knob.notApprovedUnconfirmed))
         } finally {
@@ -6987,17 +6986,16 @@ class AppModel(
       }
       val keyPrompt = bot.tafs.app.model.ConnectionWords.giveKeyPrompt(grant, _state.value.connectApps) { _state.value.taf(it)?.name }
       // Where a window opens for the key, its fingerprint is the person's yes; else the step asks as it did.
-      val windowAsks = routineOpensWindow()
-      try {
-        if (!windowAsks) signer.sign("tafs.connect.v1|$tenant|${grant.id}|${grant.digest}".toByteArray(), keyPrompt)
-      } catch (_: SignerException) {
-        return false.also { note(noteKey, Words.Common.notDoneUnconfirmed) }
+      val yes: suspend () -> Unit = {
+        signer.sign("tafs.connect.v1|$tenant|${grant.id}|${grant.digest}".toByteArray(), keyPrompt)
+        if (generation != accountGeneration) throw AccountChanged()
       }
-      if (generation != accountGeneration) return false
       try {
-        routineInWindow(keyPrompt) { planque.giveKey(grant, key, words) }
+        routineInWindow(keyPrompt, yes) { planque.giveKey(grant, key, words) }
       } catch (e: CancellationException) {
         throw e
+      } catch (_: AccountChanged) {
+        return false
       } catch (_: SignerException) {
         return false.also { note(noteKey, Words.Common.notDoneUnconfirmed) }
       } catch (e: Exception) {
@@ -7873,7 +7871,7 @@ class AppModel(
     _state.update { it.copy(windowWords = null, windowSetup = null) }
   }
 
-  /** One routine call's window at a time: [PlanqueClient.window] is the one planque's calls are signed in. */
+  /** One routine call's window at a time: which window it goes in, and whether its step's own yes is asked, decided under it. */
   private val routineWindow = kotlinx.coroutines.sync.Mutex()
 
   /**
@@ -7889,53 +7887,64 @@ class AppModel(
    * - A window that ended before planque read the call: one more fingerprint, one new window, the call once more; KIFF opening
    *   none then stops, with nothing sent again.
    * Never the device key alone where a window or the approval key could sign.
+   *
+   * [ownYes] is the step's own prompt (a Slack door, an approved event, Give a key), asked whenever this call doesn't open its
+   * own window: only that window's fingerprint, or the approval key's, both in [reason]'s words, stands in for it. A window
+   * another step holds, or no approval key, asks it as before windows. Decided under [routineWindow], with the call, so no other
+   * call's window can come between the two.
+   *
+   * The window, or the approval key, goes with this call alone (`PlanqueCall`), never on [planque]: a call made beside it signs as
+   * it would have.
    */
-  internal suspend fun <T> routineInWindow(reason: String, call: suspend () -> T): T {
-    if (planque.window != null) return call()
-    if (!sessionHasApprovalKey || kiff.approvalSigner == null) return call()
+  internal suspend fun <T> routineInWindow(reason: String, ownYes: (suspend () -> Unit)? = null, call: suspend () -> T): T {
+    if (planque.window != null || currentCoroutineContext()[PlanqueCall]?.window != null) {
+      ownYes?.invoke()
+      return call()
+    }
+    if (!sessionHasApprovalKey || kiff.approvalSigner == null) {
+      ownYes?.invoke()
+      return call()
+    }
     if (drive.on) return withApprovalKey(reason, call)
     return routineWindow.withLock {
       val held = kiff.window != null
-      if (!held && !holdWindow(reason)) return@withLock withApprovalKey(reason, call)
-      planque.window = kiff.window?.id
+      if (held) ownYes?.invoke()
+      else if (!holdWindow(reason)) return@withLock withApprovalKey(reason, call)
       try {
         try {
-          call()
+          inRoutineWindow(kiff.window?.id, call)
         } catch (e: PlanqueError.WindowRequired) {
           // planque said this window ended: forgotten, and one new one behind the fingerprint, for the call once more.
           kiff.window = null
-          planque.window = null
           if (!holdWindow(reason)) throw e
-          planque.window = kiff.window?.id
-          call()
+          inRoutineWindow(kiff.window?.id, call)
         }
       } finally {
-        planque.window = null
         if (!held && kiff.window != null) closeWindow()
       }
     }
   }
 
-  /**
-   * Whether [routineInWindow] will open a window for its call (one fingerprint, the approval key's, in the step's words). A step
-   * that asks the person first skips its own prompt then, so they're asked once; anywhere else it asks as it did.
-   */
-  private fun routineOpensWindow(): Boolean =
-    planque.window == null && kiff.window == null && sessionHasApprovalKey && kiff.approvalSigner != null && !drive.on
+  /** [call]'s planque calls in window [id], signed by the device key [call] runs under, for this call alone. */
+  private suspend fun <T> inRoutineWindow(id: String?, call: suspend () -> T): T =
+    withContext(PlanqueCall(window = id, signer = currentCoroutineContext()[PlanqueCall]?.signer)) { call() }
 
-  /** planque's calls in [call] signed by this device's key, confirmed ([signer]'s `signConfirmed`), then as they were. */
-  private suspend fun <T> deviceSigned(signer: bot.tafs.app.signing.ApprovalSigning, call: suspend () -> T): T {
-    val before = planque.signer
-    planque.signer = { signer.signConfirmed(it) }
-    return try { call() } finally { planque.signer = before }
-  }
+  /** planque's calls in [call] signed by this device's key, confirmed ([signer]'s `signConfirmed`), for [call] alone. */
+  private suspend fun <T> deviceSigned(signer: bot.tafs.app.signing.ApprovalSigning, call: suspend () -> T): T =
+    withContext(PlanqueCall(signer = { signer.signConfirmed(it) })) { call() }
 
   /** planque's routine call with no window to hold: signed by the approval key, behind its own fingerprint ([reason]). */
   private suspend fun <T> withApprovalKey(reason: String, call: suspend () -> T): T {
     val signer = signer
-    planque.routineApproval = { built -> signer.signApproval(reason, built) }
-    return try { call() } finally { planque.routineApproval = null }
+    return withContext(PlanqueCall(approval = { built -> signer.signApproval(reason, built) })) { call() }
   }
+
+  /** The account changed while a step's own yes was asked: the step stops, and nothing is sent. */
+  private class AccountChanged : Exception()
+
+  /** Whether a window opens for a step's own call: none is held, and this phone can open one (Delete account opens it first). */
+  private fun routineOpensWindow(): Boolean =
+    planque.window == null && kiff.window == null && sessionHasApprovalKey && kiff.approvalSigner != null && !drive.on
 
   /**
    * The confirm after the vendor's page: the approval window this step opened ended when that page took the screen (the window

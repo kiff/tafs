@@ -356,6 +356,19 @@ data class Enrolment(val tenant: String = "", val device: String = "", val kept:
 data class SignedIn(val tenant: String, val grant: String, val code: String)
 
 /**
+ * One routine call's own signing (`AppModel.routineInWindow`), carried with that call and never set on [PlanqueClient]: the
+ * window it goes in, or the approval key that signs it behind its own fingerprint, and the device key that signs in the window.
+ * A planque call made beside it signs as it would have: it never rides this call's window or its approval key.
+ */
+class PlanqueCall(
+  val window: String? = null,
+  val approval: (suspend (built: () -> ByteArray) -> String)? = null,
+  val signer: ((ByteArray) -> String)? = null,
+) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
+  companion object Key : kotlin.coroutines.CoroutineContext.Key<PlanqueCall>
+}
+
+/**
  * planque (kiff/planque), which keeps a taf's vendor sign-ins so they never reach the phone, tafs cloud, the agent or KIFF. The
  * phone approves each grant, confirms each vendor sign-in and disconnects. Every call carries the phone key's signature
  * (`Planque-Device-Signature`), so planque acts only on what this device's owner signed: it asks KIFF whether the device signed.
@@ -379,12 +392,6 @@ class PlanqueClient(
    * (`v2`, with the window's id); planque asks KIFF whether it is open. Null signs as before.
    */
   @Volatile var window: String? = null
-
-  /**
-   * The approval key's signer for a routine call made with no window to hold (`AppModel.routineInWindow`): set only around that
-   * one call, which it signs behind its own fingerprint, as [raw]'s `approval` does.
-   */
-  @Volatile var routineApproval: (suspend (built: () -> ByteArray) -> String)? = null
 
   /** Reads [deviceId] from KIFF when it isn't known yet, right before a signature. */
   var deviceLoader: (suspend () -> String?)? = null
@@ -973,15 +980,18 @@ class PlanqueClient(
     approval: (suspend (built: () -> ByteArray) -> String)? = null,
   ): ByteArray {
     val account = tenant
-    val sign = override ?: signer
-    // A routine call with no window to hold: the approval key signs it (`routineApproval`), unless the caller signs it itself.
-    @Suppress("NAME_SHADOWING") val approval = approval ?: routineApproval.takeIf { override == null && window == null }
+    // A routine call's own signing, carried with that call (`PlanqueCall`): never another call's, made beside it.
+    val scoped = kotlinx.coroutines.currentCoroutineContext()[PlanqueCall]
+    val sign = override ?: scoped?.signer ?: signer
+    // A routine call with no window to hold: the approval key signs it, unless the caller signs it itself.
+    @Suppress("NAME_SHADOWING") val approval = approval ?: scoped?.approval.takeIf { override == null }
     if (account == null || (sign == null && approval == null)) throw PlanqueError.NotSigning
     // The account itself when path is empty (erasing it), else one of its routes.
     val uri = "/v1/accounts/${escaped(account)}" + if (path.isEmpty()) "" else "/$path"
     var signedAt = signingTime.next()
-    // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one.
-    val held = window.takeIf { override == null && approval == null }
+    // Inside an approval window, the device key signs with the window's id; only the calls of a step that takes one, or a routine
+    // call in the window it was given.
+    val held = (scoped?.window ?: window).takeIf { override == null && approval == null }
     val message = messageWindow(baseUrl, account, method, uri, body ?: ByteArray(0), signedAt, held)
     // planque asks KIFF whether this device signed: never a key alone. One read while the account changed is kept only if the
     // account is still this request's: kept otherwise, it would name the last account's device to the next.

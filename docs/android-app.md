@@ -2254,11 +2254,18 @@ Each goes through `AppModel.routineInWindow`, as the iPhone's `routineInWindow`:
   app says so.
 - A window that ended before planque read the call gets one more fingerprint, one new window, and the call once more.
 
+A step with a prompt of its own (a Slack door, an approved event, Give a key) passes it in (`ownYes`). Only this call's own
+window, or the approval key, both asked in the step's words, stand in for it. A window another step holds, a step's window,
+or no approval key asks the step's own prompt, as before windows. Which one it is gets decided under one lock with the call,
+so no other call's window can come between the two. The window, or the approval key, goes with that call alone (`PlanqueCall`,
+in the call's coroutine context), never on `PlanqueClient`. A planque call made beside it signs as it would have.
+
 Android's approval key asks for each signature (Keystore, per use), where the iPhone's one Face ID covers the step and its
 window. So the fingerprints per step are:
 - **1** for Slack door, approved event, Give a key, Sign in again, a handed step, Watch the run, open a Chrome pairing, and
-  Delete account. The window's fingerprint is the step's yes, and the step's own prompt is skipped then. Delete opens its
-  window first, as the person's yes, before anything is erased.
+  Delete account. The window's fingerprint is the step's yes, and the step's own prompt is skipped then. Where a window is
+  already held, the step's own prompt is that one. Delete opens its window first, as the person's yes, before anything is
+  erased.
 - **2** for switching a connection to another Chrome, and for re-pairing a Chrome: the step's own signature, which the
   extension checks, then the call's window.
 - **3** for a Chrome's pairing by QR or by its page: opening it, the pairing's own signature, and the confirm's window. One

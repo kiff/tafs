@@ -19,6 +19,7 @@ import java.security.spec.X509EncodedKeySpec
 import java.time.Instant
 import java.util.Base64
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -2814,6 +2815,72 @@ class PlanqueTest {
     assertEquals(2, transport.requestsTo("POST /v1/me/window").size)
     assertEquals(listOf("Not now", "Not now"), auth.fingerprints)
     assertEquals(2, transport.requestsTo(decline).count { it.headers.getValue("Planque-Device-Signature").contains(",w=$win,") })
+  }
+
+  /**
+   * A window another step holds (Coach's approval, still open) isn't Give a key's yes: its own prompt is asked, under the lock
+   * with the call, and the key goes in that window.
+   * Plant: the held branch's `ownYes` taken off fails it.
+   */
+  @Test fun aWindowAnotherStepHoldsStillAsksGiveAKeysOwnYes() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer(approve, 200, """{"status":"connected"}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    transport.answer("GET /v1/me/window", 200, windowOpened)
+    val m = model()
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    assertEquals(listOf("Connect Stripe to Refunds"), auth.asked)
+    assertNotNull("Coach's window is still held", m.state.value.windowWords)
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(key, 200, grant("g1", "connected"))
+    m.refreshConnections()
+    assertTrue(m.giveKey("g1", digest, "sk_test_4eC39H"))
+    assertEquals("the key's own yes, asked once", listOf("Connect Stripe to Refunds", "Give mcp.stripe.com its key"), auth.asked)
+    assertEquals("no window of its own", 1, transport.requestsTo("POST /v1/me/window").size)
+    val header = transport.requestsTo(key).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v2=") && header.contains(",w=$win,"))
+  }
+
+  /**
+   * A routine call under the approval key signs that one call: a planque call made beside it while it's in flight (Chromes' read)
+   * is signed by the device key, as it would have been, never by the approval key behind the step's words.
+   * Plant: the approval key set on `planque` for the call, rather than carried with it, fails it.
+   */
+  @Test fun aCallBesideARoutineCallUnderTheApprovalKeyIsSignedByTheDeviceKey() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer("POST /v1/me/window", 404, """{"error":"not found"}""")
+    transport.answer(decline, 200, "{}")
+    val chromesRead = "GET /v1/accounts/t_01/chromes"
+    transport.answer(chromesRead, 200, """{"chromes":[]}""")
+    val m = model()
+    m.refreshConnections()
+    val slow = transport.holdNext(decline)
+    val declining = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { m.declineYourTurn(turn) }
+    while (transport.holding.get() == 0) { testScheduler.runCurrent(); Thread.sleep(5) }
+    val before = transport.requestsTo(chromesRead).size
+    m.refreshChromes()
+    val beside = transport.requestsTo(chromesRead).drop(before)
+    assertTrue("read while the decline was in flight", beside.isNotEmpty())
+    for (sent in beside) {
+      val header = sent.headers.getValue("Planque-Device-Signature")
+      assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+      val at = header.substringAfter("t=").substringBefore(",")
+      val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "GET", "/v1/accounts/t_01/chromes", ByteArray(0), at)
+      val signature = header.substringAfter("v1=").substringBefore(",")
+      assertTrue("the device key signed it", verifies(signer.publicKeyDER, message, signature))
+      assertFalse("never the approval key", verifies(signer.approvalPublicKeyDER, message, signature))
+    }
+    assertEquals("the decline still in flight", 1, transport.holding.get())
+    slow.complete(Unit)
+    declining.join()
+    // Every fingerprint is the decline's, in its words (the window KIFF opens none of, then the approval key): none for the read.
+    assertTrue(auth.fingerprints.toString(), auth.fingerprints.isNotEmpty() && auth.fingerprints.all { it == "Not now" })
   }
 
   /**
