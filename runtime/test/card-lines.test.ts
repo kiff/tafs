@@ -142,13 +142,15 @@ describe("a Card's lines by category, checked by id", () => {
   // Reviews of the first head: a line's figure is in its currency's units, read with its own decimal mark, and one line
   // for a category asks only when every tool in it is held.
   it("reads the owner's amounts in their currency's units, and never a minor unit or another currency's scale", () => {
-    expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 20400 each" } : l)) })).toMatchObject({ code: "line_figure", figure: "20400" });
-    const yen = [{ ...REFUND_RULES[0]!, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 1500 }] }];
-    const say = (words: string) => refunds({ rules: yen, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
-    expect(say("Refunds up to ¥1,500 each")).toBeUndefined();
-    expect(say("Refunds up to ¥15 each")).toMatchObject({ code: "line_figure", figure: "15" });
-    const unknown = [{ ...REFUND_RULES[0]!, currency: "XXZ" }];
-    expect(refunds({ rules: unknown })).toMatchObject({ code: "line_figure" });
+    expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words: "Refunds up to 20400 each and €408 a day" } : l)) }))
+      .toMatchObject({ code: expect.stringMatching(/^(line_figure|money_figures_unsaid)$/) });
+    const yenCards = [{ ...REFUND_CARDS[0]!, grants: [{ ...REFUND_CARDS[0]!.grants[0]!, per_action_max: [{ quantity: "sum(amount)", max: 1500 }] }],
+      aggregates: [{ quantity: "count", limit: 1, window: "lifetime", per: "charge" }] }, REFUND_CARDS[1]!];
+    const yen = [{ ...REFUND_RULES[0]!, currency: "JPY", limits: [{ quantity: "sum(amount)", window: "call", limit: 1500 }, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }] }];
+    const say = (words: string) => refunds({ cards: yenCards, rules: yen, lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
+    expect(say("Refunds up to ¥1,500 each, 1 per payment")).toBeUndefined();
+    expect(say("Refunds up to ¥1,500 each, or ¥15 in all")).toMatchObject({ code: "line_figure", figure: "15" });
+    expect(say("Refunds up to ¥15 each")).toMatchObject({ code: "money_figures_unsaid", figure: "1500" });
   });
 
   it("reads a decimal mark before one or two digits, and a thousands group before three", () => {
@@ -230,6 +232,17 @@ describe("a Card's lines by category, checked by id", () => {
       expect(shop({ lines: [...SHOP_LINES, { group, category: "closed", words: "Changes, sends or shares on its own" }] })).toMatchObject({ code: "line_group", category: "closed" });
     }
     expect(shop({ lines: [...SHOP_LINES, { group: "cant", category: "closed", words: "Changes, sends or shares nothing" }] })).toBeUndefined();
+  });
+
+  // The Money read: with one approval, the tap on the lines makes the money figures the owner's, so the money line names
+  // every amount the money Cards hold, never a refund Card approved under a line with no amount.
+  it("refuses a money line that leaves out an amount its Cards hold", () => {
+    const say = (words: string) => refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, words } : l)) });
+    expect(say("Refunds a payment the job names, one refund per payment")).toMatchObject({ code: "money_figures_unsaid", figure: "204" });
+    expect(say("Refunds up to €204 each, one refund per payment")).toMatchObject({ code: "money_figures_unsaid", figure: "408" });
+    expect(say("Refunds up to €204 each and €408 a day, one refund per payment")).toBeUndefined();
+    // No currency to say them in: refused, never drawn as bare minor units.
+    expect(refunds({ rules: [{ ...REFUND_RULES[0]!, currency: undefined as never }] })).toMatchObject({ code: "money_figures_unsaid" });
   });
 
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:

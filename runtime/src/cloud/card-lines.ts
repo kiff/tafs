@@ -34,6 +34,7 @@ export type LinesOff =
   | { code: "line_missing" | "line_twice" | "line_not_live" | "line_group" | "line_unopened"; category: LineCategory; want?: LineGroup[] }
   | { code: "unclear_line"; want: LineGroup }
   | { code: "unclear_unheld" }
+  | { code: "money_figures_unsaid"; figure: string }
   | { code: "line_figure"; figure: string };
 
 interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown; gate?: unknown; gate_why?: unknown }
@@ -65,6 +66,24 @@ export function categoryOf(g: Grant, readOnly: boolean): LineCategory {
     case "write": case "delete": case "irreversible": return "change";
     default: return "unclear";
   }
+}
+
+/** The amounts (in minor units) the Cards cap on money tools: each call's cap and every total on an amount, for no item. */
+function moneyAmounts(cards: readonly unknown[], tools: ReadonlyMap<string, { category: LineCategory }>): number[] {
+  const out = new Set<number>();
+  for (const raw of cards) {
+    const card = raw as Card & { aggregates?: unknown };
+    const grants = (Array.isArray(card.grants) ? card.grants : []) as Array<Grant & { per_action_max?: unknown }>;
+    const money = grants.filter((g) => tools.get(fold(g.action))?.category === "money");
+    if (!money.length) continue;
+    for (const g of money) for (const c of (Array.isArray(g.per_action_max) ? g.per_action_max : []) as Array<{ quantity?: unknown; max?: unknown }>) {
+      if (fold(c.quantity).startsWith("sum(") && typeof c.max === "number") out.add(c.max);
+    }
+    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; limit?: unknown; per?: unknown }>) {
+      if (fold(a.quantity).startsWith("sum(") && !fold(a.per) && typeof a.limit === "number") out.add(a.limit);
+    }
+  }
+  return [...out];
 }
 
 /** Whether a Card holds every call it covers: held for the owner past a count of 0 a day. */
@@ -187,6 +206,19 @@ export function cardLinesOff(input: {
   const wantUnclear: LineGroup = opened.get("unclear")?.held ? "asks_first" : "cant";
   if (unclear.length !== 1 || unclear[0]!.group !== wantUnclear) return { code: "unclear_line", want: wantUnclear };
 
+  // The money line names every amount the money Cards hold: with one approval, the person's tap on the lines is what makes
+  // those figures theirs, so a refund Card is never approved under a line that shows no amount.
+  const moneyLine = own.find((l) => l.category === "money" && l.group !== "cant");
+  if (moneyLine) {
+    const currency = rules.find((r) => typeof r.currency === "string" && r.currency)?.currency ?? "";
+    const exp = exponentOf(currency);
+    const said = numbersIn(moneyLine.words).map((n) => n.value);
+    for (const amount of moneyAmounts(cards, heldTool)) {
+      const value = exp === null ? undefined : amount / 10 ** exp;
+      if (value === undefined || !said.some((v) => Math.abs(v - value) < 1e-9)) return { code: "money_figures_unsaid", figure: String(value ?? amount) };
+    }
+  }
+
   const figures = ownersFigures(rules);
   for (const l of lines) for (const n of numbersIn(l.words)) {
     if (!figures.some((f) => Math.abs(f - n.value) < 1e-9)) return { code: "line_figure", figure: n.written };
@@ -219,6 +251,7 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;
     case "unclear_line": return `one unclear line, under ${off.want}: ${off.want === "cant" ? "no Card holds a call it can't read, so it doesn't do it" : "a Card holds such calls for the owner"}.`;
     case "unclear_unheld": return "a tool no rule knows runs within the Card's figures, unheld, so no line can say what it does: put it on a Card that asks the owner each call (a count of 0 a day, over ask), or leave it off.";
+    case "money_figures_unsaid": return `the money line doesn't say ${off.figure}, an amount its Cards hold: the person agrees once, on the lines, so the money line names every amount the money Cards hold, in the rule's currency.`;
     case "line_figure": return `a line says "${off.figure}", which isn't one of the owner's own figures: write only a figure the owner gave, never one you worked out or KIFF's own count.`;
   }
 }
