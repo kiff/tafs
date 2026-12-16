@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
+import { AgentsError } from "../src/cloud/agents.js";
 import { PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -293,17 +294,31 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 
-  it("lets the claim be pressed again when its run failed to start, with nothing asked or held", async () => {
+  it("lets the claim be pressed again when kiff/agents refused its run, with nothing asked or held", async () => {
     const w = world({ connected: true, inForce: true });
     await w.propose();
     await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
-    w.agents.fail.set("startRun", new Error("agents is down"));
-    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(502);
+    w.agents.fail.set("startRun", new AgentsError(429, "too many runs", undefined, "rate_limited"));
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(429);
     w.agents.fail.delete("startRun");
     const again = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
     expect(again.status, JSON.stringify(again.body)).toBe(200);
     // And once started, a further press is the same 409 as before.
     expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_claim_started");
+  });
+
+  it("keeps the once when kiff/agents didn't answer: its run may have started, so a second press starts none", async () => {
+    for (const fail of [new Error("connection dropped"), new AgentsError(503, "unavailable")]) {
+      const w = world({ connected: true, inForce: true });
+      await w.propose();
+      await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+      w.agents.fail.set("startRun", fail);
+      expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(502);
+      w.agents.fail.delete("startRun");
+      const again = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+      expect([again.status, again.body.code]).toEqual([409, "phone_claim_started"]);
+      expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+    }
   });
 
   it("starts the claim's run once per proposal: of two presses at once, one run and one 409", async () => {
@@ -363,6 +378,13 @@ describe("TAFS_PHONE_TENANTS: phone lines only for the accounts it names", () =>
       process.env.TAFS_PHONE_TENANTS = v;
       expect(phoneLinesOn("t_desk"), v).toBe(want);
     }
+    // A listed id admits that account alone, never one it starts or ends: the whole id, either way round.
+    for (const v of ["t_desk2", "t_des", "xt_desk", "t_a+t_desk_b", "t_desk_b;t_a"]) {
+      process.env.TAFS_PHONE_TENANTS = v;
+      expect(phoneLinesOn("t_desk"), v).toBe(false);
+    }
+    process.env.TAFS_PHONE_TENANTS = "t_desk";
+    for (const t of ["t_desk2", "t_des", "xt_desk", "T_DESK"]) expect(phoneLinesOn(t), t).toBe(false);
     process.env.TAFS_PHONE_TENANTS = "on";
     expect(phoneLinesOn(undefined)).toBe(true);
     process.env.TAFS_PHONE_TENANTS = "t_desk";

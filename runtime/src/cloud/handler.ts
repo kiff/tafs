@@ -15241,20 +15241,20 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   }
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
   // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
-  // a run that failed to start moves on, so that press can be made again with no new proposal.
+  // a run kiff/agents refused moves on, so that press can be made again with no new proposal.
   const claimKey = `${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`;
   const attempt = Number((await deps.coach.get(`${claimKey}#attempt`)) ?? 0);
   if (!(await deps.coach.once(`${claimKey}#${attempt}`, new Date(p.until)))) {
     throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
   }
-  let run;
-  try {
-    run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
-  } catch (err) {
-    // No run started, so nothing was asked or held: the next press may start one.
-    await deps.coach.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
+  // Only kiff/agents' own refusal (a 4xx, read before agentsCall turns it into tafs cloud's answer) says no run started, so
+  // nothing was asked or held, and the next press may start one. A 5xx or a dropped connection may have started it
+  // (startRun has no idempotency key): the once stays, so a run that exists is never started twice, and the proposal
+  // lapsing (p.until) frees the number for a new one.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }).catch(async (err: unknown) => {
+    if (err instanceof AgentsError && err.status < 500) await deps.coach!.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
     throw err;
-  }
+  }));
   return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 

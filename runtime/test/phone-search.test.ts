@@ -75,6 +75,15 @@ describe("Coach's number search (GET /v1/tafs/{id}/phone/available)", () => {
     expect((await w.search("country=CO&type=local")).status).toBe(404);
   });
 
+  it("answers an account TAFS_PHONE_TENANTS doesn't name with a 404, and searches nothing", async () => {
+    for (const v of ["t_other", "", "off"]) {
+      process.env.TAFS_PHONE_TENANTS = v;
+      const w = world();
+      expect((await w.search("country=CO&type=local")).status, v).toBe(404);
+      expect(w.calls, v).toEqual([]);
+    }
+  });
+
   it("says Connect didn't answer, never an empty list, when the search fails", async () => {
     const w = world({ search: async () => { throw new PhoneLineError("denied", "not authorized"); } });
     const r = await w.search("country=CO&type=local");
