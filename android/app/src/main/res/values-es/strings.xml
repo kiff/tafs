@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Sí, lo muestra</string>
     <string name="chrome_pair_no_code_read">La cámara no leyó ningún código. Vuelve a escanear o escribe el código.</string>
     <string name="chrome_pair_not_started">No se pudo empezar a vincular: %1$s</string>
+    <string name="chrome_pair_on_phone">Los Chrome se vinculan desde tu teléfono. Abre tafs en tu teléfono, y luego Cuenta › Chrome › Vincular un Chrome, y sigue los pasos.</string>
     <string name="chrome_pair_prompt">Vincular %1$s con tus tafs</string>
     <string name="chrome_pair_proof_failed">Este código no lo creó un Chrome que puedas vincular. No se vinculó nada.</string>
     <string name="chrome_pair_scan_body">Abre el panel lateral de tafs en tu Chrome y apunta la cámara a su código.</string>

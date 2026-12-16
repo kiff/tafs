@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Sí, el mostra</string>
     <string name="chrome_pair_no_code_read">La càmera no ha llegit cap codi. Torna a escanejar o escriu el codi.</string>
     <string name="chrome_pair_not_started">No s\'ha pogut començar la aparellament: %1$s</string>
+    <string name="chrome_pair_on_phone">Els Chrome s\'aparellen des del telèfon. Obre tafs al telèfon, i després Compte › Chrome › Aparella un Chrome, i segueix els passos.</string>
     <string name="chrome_pair_prompt">Aparella %1$s amb el teu tafs</string>
     <string name="chrome_pair_proof_failed">Aquest codi no l\'ha creat un Chrome que puguis aparellar. No s\'ha aparellat res.</string>
     <string name="chrome_pair_scan_body">Obre el tauler lateral de tafs al teu Chrome i apunta la càmera al seu codi.</string>

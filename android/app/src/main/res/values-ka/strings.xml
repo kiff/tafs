@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">დიახ, აჩვენებს</string>
     <string name="chrome_pair_no_code_read">კამერამ კოდი ვერ წაიკითხა. ხელახლა დაასკანერეთ ან სანაცვლოდ აკრიფეთ კოდი.</string>
     <string name="chrome_pair_not_started">დაწყვილება ვერ დაიწყო: %1$s</string>
+    <string name="chrome_pair_on_phone">Chrome ტელეფონიდან წყვილდება. გახსენით tafs ტელეფონზე, შემდეგ: ანგარიში › Chrome › დააწყვილეთ Chrome, და მიჰყევით იქ მოცემულ ნაბიჯებს.</string>
     <string name="chrome_pair_prompt">დააწყვილეთ %1$s თქვენს tafs-თან</string>
     <string name="chrome_pair_proof_failed">ეს კოდი არ შექმნილა Chrome-ის მიერ, რომლის დაწყვილებაც შეგიძლიათ. არაფერი დაწყვილებულა.</string>
     <string name="chrome_pair_scan_body">თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი და კამერა მის კოდს მიუშვირეთ.</string>

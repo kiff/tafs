@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Tak, pokazuje",
   "chrome.pair_no_code_read": "Aparat nie odczytał kodu. Zeskanuj ponownie albo wpisz kod.",
   "chrome.pair_not_started": "Nie udało się rozpocząć powiązania: {why}",
+  "chrome.pair_on_phone": "Chrome wiąże się z poziomu telefonu. Otwórz tafs na telefonie, a potem Konto › Chrome › Powiąż Chrome i wykonaj podane kroki.",
   "chrome.pair_prompt": "Powiąż {name} z Twoimi tafs",
   "chrome.pair_proof_failed": "Ten kod nie pochodzi z Chrome, który możesz powiązać. Nic nie zostało powiązane.",
   "chrome.pair_scan_body": "Otwórz panel boczny tafs w swoim Chrome, a potem skieruj aparat na jego kod.",

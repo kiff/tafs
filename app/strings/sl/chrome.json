@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Da, prikazuje",
   "chrome.pair_no_code_read": "Kamera ni prebrala kode. Skenirajte znova ali namesto tega vpišite kodo.",
   "chrome.pair_not_started": "Seznanjanja ni bilo mogoče začeti: {why}",
+  "chrome.pair_on_phone": "Chrome seznanite v telefonu. Odprite tafs v telefonu, nato Račun › Chrome › Seznani Chrome, in sledite korakom.",
   "chrome.pair_prompt": "Seznani {name} z vašimi tafi",
   "chrome.pair_proof_failed": "Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno.",
   "chrome.pair_scan_body": "V svojem Chromu odprite stransko ploščo tafs, nato usmerite kamero v njeno kodo.",
