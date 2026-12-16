@@ -1,4 +1,4 @@
 Nowości:
 • Aktywność tafa pokazuje jego historię w sekcjach i wczytuje więcej podczas przewijania.
 • Na kartę, którą Coach wysyła ponownie w czacie, można odpowiedzieć.
-• Po wznowieniu tafów żaden nie jest już pokazywany jako zatrzymany.
+• Po wznowieniu tafów żaden nie jest już pokazywany jako zablokowany.

@@ -1,4 +1,4 @@
 Nouveau :
 • L’Activité d’un taf affiche son historique par sections, et en charge davantage quand vous faites défiler.
 • Une carte que Coach renvoie dans une discussion peut recevoir une réponse.
-• Quand vous relancez vos tafs, aucun ne reste affiché comme arrêté.
+• Quand vous relancez vos tafs, aucun ne reste affiché comme bloqué.
