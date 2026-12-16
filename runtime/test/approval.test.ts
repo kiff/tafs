@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
+import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -3990,6 +3991,38 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
     }
+  });
+
+  // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
+  // in the reader's language where tafs has them and in English where it has none yet, so a label can't describe another way
+  // than the one its tick signs, in any language.
+  it("draws the ways question's options in tafs cloud's words for their values, never Coach's", async () => {
+    const t = await setUp("owner");
+    t.w.agents.show(t.w.stored, { type: "questions", id: "pay", questions: [
+      { id: "ways", text: "How do you pay?", multi: true, options: [
+        { value: "shop_page", label: "A card made for this order" }, { value: "chrome_ready", label: "Paid for you" },
+        { value: "shop_system", label: "x" }, { value: "card_on_page", label: "y" }] },
+      { id: "kinds", text: "Which shops?", options: [{ value: "stationery", label: "Stationery" }] }] });
+    const read = async (lang: string) => {
+      const r = await t.w.call("GET", CHAT, undefined, { "accept-language": lang });
+      const card = (r.body.components as Array<{ component: { id?: string; questions?: Array<{ id: string; options: Array<{ value: string; label: string }> }> } }>)
+        .find((c) => c.component.id === "pay")!.component;
+      return Object.fromEntries(card.questions!.flatMap((q) => q.options.map((o) => [`${q.id}.${o.value}`, o.label])));
+    };
+    expect(await read("en")).toEqual({
+      "ways.shop_page": "The shop's own page, where you pay yourself",
+      "ways.chrome_ready": "Your Chrome, where you pay yourself",
+      "ways.shop_system": "A card made just for this order, through the shop's own system",
+      "ways.card_on_page": "A card made just for this order, filled in on the shop's page",
+      // Another question on the same card is Coach's, as shown.
+      "kinds.stationery": "Stationery" });
+    // Each language reads its own words (German, Khmer); none keeps Coach's.
+    expect((await read("de"))["ways.shop_page"]).toBe("Die eigene Seite des Shops, wo du selbst bezahlst");
+    expect((await read("km"))["ways.shop_page"]).toBe("ទំព័រផ្ទាល់របស់ហាង ដែលអ្នកបង់ប្រាក់ដោយខ្លួនឯង");
+    expect(Object.values(await read("km"))).not.toContain("A card made for this order");
+    // Every language tafs speaks has the four, each its own; one added later with none yet reads English's, never Coach's.
+    for (const lang of LANGUAGES) expect(Object.keys(PAY_WAY_WORDS[lang] ?? {}).sort(), lang).toEqual(["card_on_page", "chrome_ready", "shop_page", "shop_system"]);
+    expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
   // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
