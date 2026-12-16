@@ -124,4 +124,23 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ lines: [...REFUND_LINES, { group: "cant", category: "teleport", words: "x" } as never] })).toMatchObject({ code: "line_shape" });
     expect(refunds({ lines: [...REFUND_LINES, { group: "cant", category: "send", words: " " }] })).toMatchObject({ code: "line_shape" });
   });
+
+  // The owner's own test, in user words (16 Dec): a price check in their Chrome was offered "Fill in and click on a page" on
+  // four shops, which covers any form there. Until a site's search box is told apart from its other forms (category 2),
+  // the line for it asks every time and can't say it goes ahead, whatever words Coach writes.
+  it("draws a Chrome price check's fill and click as asking every time, never as going ahead", () => {
+    const chrome = [{ ...SHOP_CARDS[0]! }, { id: "a", subject: "agt_shop", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "browse_act_9pqz", tool_class: "irreversible", opens: [{ class: "irreversible" }] }],
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+    const asks: CardLine = { group: "asks_first", category: "search", words: "Searches each shop through its own box, asking you each time" };
+    expect(shop({ cards: chrome, lines: [...SHOP_LINES, asks] })).toBeUndefined();
+    expect(shop({ cards: chrome, lines: [...SHOP_LINES, { ...asks, group: "goes_ahead" }] })).toMatchObject({ code: "line_not_live", category: "search" });
+    expect(shop({ cards: chrome })).toMatchObject({ code: "line_missing", category: "search" });
+  });
+
+  // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:
+  it.todo("a price check's Card can search from its first version: the wall is anticipated up front (protect-the-job §0.3)");
+  it.todo("Coach never asks a technical choice (Chrome's search box or the hosted browser): it picks the path that works and says so");
+  it.todo("a Chrome fill and click is drawn for the job (a site's search box), with never buying, signing in or filling other forms on the Card");
+  it.todo("for shops, the owner's Chrome is the default path: the hosted browser is refused by their search pages");
 });
