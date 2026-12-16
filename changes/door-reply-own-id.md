@@ -1,0 +1,1 @@
+- **tafs cloud:** a door reply that quotes back an id the writer's own message carried (a charge, an order) goes on its own on a door set to reply by itself; any other id in it is still held. See [docs/doors.md](docs/doors.md).
