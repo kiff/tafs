@@ -1121,6 +1121,13 @@ export const en = {
   sheet_pair_why_off: (taf: string) => `Anyone you pair can give ${taf} work in your name, within its Card.`,
   sheet_pair_risk: (taf: string) => `Anyone who can send from that address can start ${taf}. Pair one person, not a shared inbox or a list.`,
   sheet_pair_safe: (taf: string) => `A colleague or client you'd let ask ${taf} directly.`,
+  // Pause every start's sheet, beside its button on Starts when (knob.ts pause_sheet).
+  sheet_pause_title: "Pause every start",
+  sheet_pause_heading_not_stop: "What it doesn't stop",
+  sheet_pause_heading_safe: "When to use it",
+  sheet_pause_does: (taf: string) => `Stops what starts ${taf} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back.`,
+  sheet_pause_not_stop: "Mail to its door still starts it. To stop mail, close its door.",
+  sheet_pause_safe: (taf: string) => `When ${taf} starts when it shouldn't. To stop every taf at once, use Halt all.`,
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
   door_mail_about: (subject: string) => ` about "${subject}"`,

@@ -76,7 +76,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   carries its ⓘ sheet, `sheet: {title, sections: [{heading, text}]}`, and pairing has its own, `words.pair_sheet`:
   what it does, why it starts as it does, what could go wrong, and when to use it, with the taf's name and the door's
   own limits (`DOOR`), in tafs cloud's words (`sheet_<switch>_*`). A language without those words serves no sheet,
-  never English in its place, and the apps draw no ⓘ then.
+  never English in its place, and the apps draw no ⓘ then. Pause every start has its own on Starts when (`GET /v1/tafs/{id}/knob`,
+  `pause_sheet`, the same shape, `sheet_pause_*`), only where Pause applies.
   **On Android**, each shows as a switch on the door's screen (Setup › Starts when › Edit), only with all three
   lines present. On asks for the fingerprint in `on_prompt`, signed over exactly the `PATCH` sent; off is a tap
   (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). What tafs cloud refuses (a switch, the door's open
