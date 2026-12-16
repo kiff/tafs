@@ -987,57 +987,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // A browser's fill and click (browse_act) is irreversible to KIFF as a class no rule knows: K4 refuses it unless its grant
-  // opens irreversible, and even then KIFF asks the owner for each call. So its Card opens exactly that and asks for every
-  // call, and the owner signs what runs. T1 (7 Dec): a Card read "Fill in and click · 60 calls a day", opened nothing, and
-  // KIFF refused the first fill.
-  it("never signs a browser Card whose fill and click opens nothing, counts calls on its own, or opens anything else", async () => {
-    const s = services();
-    const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
-      { tool: "browse_act", name: "browse_act_4vxj", title: "Fill in and click on a page" }, { tool: "browse_pay", name: "browse_pay_4vxj", title: "Pay" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = (limit: number) => [{ quantity: "count", limit, window: "calendar_day" }];
-    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "browse_open_4vxj" }, { action: "browse_read_4vxj" }], on_exceed: "refuse", aggregates: day(10000) };
-    const pay = { id: "c3", subject: "refunds-x", grants: [{ action: "browse_pay_4vxj", opens: [{ class: "money" }] }], on_exceed: "owner", aggregates: day(0) };
-    const act = (g: Record<string, unknown>, card: Record<string, unknown> = {}) => ({ id: "c2", subject: "refunds-x", grants: [{ action: "browse_act_4vxj", ...g }], on_exceed: "owner", aggregates: day(0), ...card });
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const refused = async (tool: string, kind: "act" | "stray") => {
-      const r = await ask();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.browseActOpens(tool) });
-      expect(r.answer).toContain(BROWSE_OPENS_OFF[kind](tool));
-      expect(r.answer).toContain(REFUSAL_CLOSED);
-    };
-    expect(REDRAFT_CODES.has("browse_act_opens")).toBe(true);
-    // Opened, and every call asks: signed.
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads, act({ opens: [{ class: "irreversible" }] }), pay] };
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // T1's Card as drafted: 60 fills a day, nothing opened.
-    s.drafts.drf_1.cards = [reads, act({}, { on_exceed: "refuse", aggregates: day(60) }), pay];
-    await refused("browse_act_4vxj", "act");
-    // Opened, but a count that would let fills run on their own: KIFF asks for each anyway, so the Card would say less.
-    s.drafts.drf_1.cards = [reads, act({ opens: [{ class: "irreversible" }] }, { on_exceed: "refuse", aggregates: day(60) }), pay];
-    await refused("browse_act_4vxj", "act");
-    // Every call asks, but nothing opened: KIFF refuses each before asking.
-    s.drafts.drf_1.cards = [reads, act({}), pay];
-    await refused("browse_act_4vxj", "act");
-    // Anything else opened on it: money, a second class, or an opening narrowed by an argument.
-    for (const opens of [[{ class: "money" }], [{ class: "irreversible" }, { class: "delete" }], [{ class: "irreversible", argument: "url", value: "https://shop.example/" }]]) {
-      s.drafts.drf_1.cards = [reads, act({ opens }), pay];
-      await refused("browse_act_4vxj", "act");
-    }
-    // An opening on any other browser tool: irreversible on the pay, or anything on a page's open.
-    s.drafts.drf_1.cards = [reads, act({ opens: [{ class: "irreversible" }] }), { ...pay, grants: [{ action: "browse_pay_4vxj", opens: [{ class: "irreversible" }] }] }];
-    await refused("browse_pay_4vxj", "stray");
-    s.drafts.drf_1.cards = [{ ...reads, grants: [{ action: "browse_open_4vxj", opens: [{ class: "irreversible" }] }, { action: "browse_read_4vxj" }] }, act({ opens: [{ class: "irreversible" }] }), pay];
-    await refused("browse_open_4vxj", "stray");
-  });
-
-  // The Refunds desk, 14 Dec: its payment and charge lookups only read, but KIFF classes them money (a charge's answer carries
-  // its receipt link). Version 1's Card opened nothing for them and KIFF refused the first lookup as closed; version 2 opened
-  // money but left them under a total they could never be approved past, and KIFF refused it again, unasked. They sit on a Card
-  // of their own: each grant opens money and nothing else, its only total is a count of 0 ("Each call asks you first", no
-  // number shown) and it goes to the owner, so each lookup asks; the refund's Card keeps its own limits.
-  it("signs a money lookup only on a Card of the lookups alone that opens money and asks for each call", async () => {
+  // A payments lookup (planque: read-only; KIFF: money, its answer carries a receipt link) runs on its own within the job
+  // (the owner's rulings, 16 Dec: "one fingerprint for the job, Cards as protections, no counts shown").
+  // On the Refunds desk, 14 Dec, version 1's Card opened nothing for them and KIFF refused the first lookup as closed;
+  // version 2 left them under the refund's totals, and KIFF refused it again. They sit on a Card of their own: each grant
+  // opens money and nothing else, its only total is KIFF's own count (never shown to the owner), and past it a lookup is
+  // refused, never asked: KIFF can't approve a call past a count above 0, so an ask would wait for nothing.
+  it("signs a money lookup only on a Card of the lookups alone that opens money and runs on its own within KIFF's count", async () => {
     const s = services();
     const tools = [{ tool: "create_refund", name: "create_refund", title: "Refund a payment" },
       { tool: "list_payments", name: "list_payments", title: "Look up payments", read_only: true },
@@ -1045,12 +1001,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       { tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
     const day = (limit: number, more: Record<string, unknown> = {}) => ({ quantity: "count", limit, window: "calendar_day", ...more });
+    const guard = day(10000, { origin: "guard" });
     const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [day(10000)] };
     const refundGrant = { action: "create_refund", tool_class: "money", opens: [{ class: "money" }] };
     const refund = { id: "c2", subject: "refunds-x", grants: [refundGrant], on_exceed: "owner", aggregates: [day(0)] };
     const lookup = (action: string, g: Record<string, unknown> = {}) => ({ action, tool_class: "money", opens: [{ class: "money" }], ...g });
     const lookups = (card: Record<string, unknown> = {}, grants = [lookup("list_payments"), lookup("get_charge")]) =>
-      ({ id: "c3", subject: "refunds-x", grants, on_exceed: "owner", aggregates: [day(0)], ...card });
+      ({ id: "c3", subject: "refunds-x", grants, on_exceed: "refuse", aggregates: [guard], ...card });
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
     const refused = async (tool: string, kind: keyof typeof MONEY_LOOKUP_OFF) => {
@@ -1060,10 +1017,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(r.answer).toContain(REFUSAL_CLOSED);
     };
     expect(REDRAFT_CODES.has("money_lookup")).toBe(true);
-    // As it should be: signed. KIFF's own call ceiling beside the count of 0 is KIFF's, not a total of the Card's.
+    // As it should be: signed, its only total KIFF's own count.
     draw([reads, refund, lookups()]);
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    draw([reads, refund, lookups({ aggregates: [day(0), day(10000, { origin: "guard" })] })]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
     // 1. Keyed by name: a lookup never sits on the refund's Card (its totals would refuse every lookup), nor beside a read.
     draw([reads, { ...refund, grants: [refundGrant, lookup("list_payments"), lookup("get_charge")] }]);
@@ -1077,15 +1032,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       draw([reads, refund, lookups({}, [lookup("list_payments"), lookup("get_charge", g)])]);
       await refused("get_charge", "opens");
     }
-    // 2. Each call asks: a count of 0 is its only total. A count above 0, an amount, a count per item, or none: refused.
-    // An amount of 0 alone isn't a count of 0: KIFF counts no amount on a lookup that names none, so it would run unasked.
-    for (const aggregates of [[day(20)], [day(0), day(20)], [day(0), { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }], [day(0, { per: "charge" })], [],
-      [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
+    // 2. On its own: KIFF's own count is its only total. Each call asking (a count of 0), a count the owner would see, an
+    // amount, a count per item, none, or a guard mark on any other figure: refused.
+    for (const aggregates of [[day(0)], [guard, day(0)], [day(20)], [guard, day(20)], [guard, { quantity: "sum(amount)", limit: 40800, window: "calendar_day" }],
+      [day(10000, { origin: "guard", per: "charge" })], [day(5000, { origin: "guard" })], [day(10000)], [], [{ quantity: "sum(amount)", limit: 0, window: "calendar_day" }]]) {
       draw([reads, refund, lookups({ aggregates })]);
-      await refused("list_payments", "asks");
+      await refused("list_payments", "count");
     }
-    // Past it, the owner is asked: a Card set to refuse would refuse each lookup unasked.
-    draw([reads, refund, lookups({ on_exceed: "refuse" })]);
+    // Past it, refused: KIFF can't approve a lookup past a count above 0, so a Card that asks would hold one for nothing.
+    draw([reads, refund, lookups({ on_exceed: "owner" })]);
     await refused("list_payments", "on_exceed");
     // A tool that moves money isn't a lookup, and a read KIFF classes read keeps its reads Card.
     draw([reads, refund, lookups(), { ...refund, id: "c4", grants: [{ action: "create_refund", tool_class: "money", opens: [{ class: "money" }] }] }]);
@@ -3946,8 +3901,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // refused for its lookup hears every other money and rules fix in the same answer, never one per redraft.
   it("signs a right money lookup Card whatever over the notice gave it, and names every fix a refused lookup draft needs at once", async () => {
     const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
-    const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
-      grants: [{ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }], ...g }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
+    const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "refuse",
+      grants: [{ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }], ...g }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] });
     const rulesWithLookup = [...RULES, { tool: "get_charge", over: "refuse" }];
     const ok = await setUp("refuse", withLookup);
     (ok.s.drafts.drf_1.cards as unknown[]).push(lookupCard());

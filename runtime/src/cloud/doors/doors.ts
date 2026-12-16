@@ -16,7 +16,7 @@ import { cut, writerName } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
-import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./guard.js";
+import { type Concern, concernsOf, concernWords, givenIDs, hostEnds, hostsIn } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
@@ -517,10 +517,13 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
     console.error("door case not noted:", errorKind(err));
     return undefined;
   });
+  // The ids a writer's own message carried, as digests: their reply may tell them back what they sent (guard.ts).
+  const given = owner ? [] : givenIDs(text);
   const reply: Reply = {
     taf: taf.id, door: door.id, run: "", to: a.from, ...(a.name ? { name: a.name } : {}),
     ...(a.subject ? { subject: a.subject } : {}), thread: a.thread, attachments: a.attachments, cut: wasCut, at: a.at,
     ...(caseOf ? { case: caseOf.id } : {}),
+    ...(given.length ? { given } : {}),
   };
   await store.put(doorKeys.reply(tenant, ref), reply, addDays(ctx.now, DOOR.replyDays));
   await update<{ refs: string[] }>(store, doorKeys.pending(tenant, taf.id),
@@ -819,7 +822,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // domain or an address on another host waits for the owner (guard.ts), so a stranger's mail can't steer the
       // taf into sending one from the door.
       const paired = door.keys.some((k) => k.id === reply.to);
-      const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id),
+      const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id), ...(reply.given?.length ? { given: reply.given } : {}),
         ...(paired ? {} : { allowHosts: await ownerHosts(store, tenant, taf.id, door) }) });
       // A reply is the taf's own words: one whose run's record has a call that didn't go through waits for the owner,
       // so a writer is never told a refund went that KIFF refused, or held, or whose outcome isn't known.

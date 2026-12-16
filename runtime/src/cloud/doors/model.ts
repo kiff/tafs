@@ -231,6 +231,8 @@ export interface Reply {
   done?: string[];
   /** The case its message belongs to (cases.ts): a reply sent goes on its timeline. */
   case?: string;
+  /** The ids the writer's message carried, as digests (guard.ts, givenIDs): the reply may quote them back to them. */
+  given?: string[];
 }
 
 /** How a door's reply went, for the chat's stamp. */

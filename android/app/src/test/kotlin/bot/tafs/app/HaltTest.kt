@@ -233,6 +233,23 @@ class HaltTest {
     assertTrue(transport.requestsTo("POST /v1/resume").single().headers.containsKey("KIFF-Device-Signature"))
   }
 
+  @Test fun resumingEveryTafLeavesNoTafDrawnHaltedByTheAccountAndNoFailure() = runTest {
+    reads()
+    // The account is halted, and a taf's own read says so too: halted because the account is.
+    transport.answer("GET /v1/tafs/taf_1/halt", 200, halt("halted", runtime = true, kiff = true, planque = true, account = true))
+    val m = model()
+    m.refreshHalt("refunds-1")
+    assertTrue(m.state.value.haltOf("refunds-1").halted)
+    // Every step of Resume all is accepted: KIFF, then tafs cloud, then the taf reads as running again.
+    transport.answer("POST /v1/resume", 200, "{}")
+    transport.answer("DELETE /v1/halt", 200, halt("running"))
+    transport.answer("GET /v1/tafs/taf_1/halt", 200, halt("running"))
+    assertTrue(m.resumeHalt(null))
+    assertNull("a resume every service accepted shows no failure", m.state.value.haltError)
+    assertTrue(m.state.value.haltOf(null).running)
+    assertTrue("a taf halted only by the account isn't still drawn halted", m.state.value.haltOf("refunds-1").running)
+  }
+
   @Test fun aResumeConfirmationUnansweredAfterTenSecondsIsCancelledSaysSoAndSendsNothing() = runTest {
     reads()
     // A prompt that never opened: no answer for a minute, then a yes that must not count.
