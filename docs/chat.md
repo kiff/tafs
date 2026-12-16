@@ -730,6 +730,9 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   shows the answer, the card says it's on its way; the run that goes on is followed on its
   stream to its end, which reads the thread again, so Coach's next words show in the open
   view. A card that doesn't wait any more (409) is read again as it is.
+  A card Coach sends again under the same id, with other words or options (showing an id again
+  replaces the card in place), waits for its own answer: Android draws it open again, never as
+  the earlier one's answer on its way (`AppModel.took`, `readThread`).
   Each type takes its own answer: confirm, one of its options' values; questions,
   `{"<question>": {"value"} | {"values"} | {"own"}}`; approval, `declined` from the phone, and
   otherwise what tafs cloud decided ([coach.md](coach.md#approving-tafs-cloud-decides)): `approved`

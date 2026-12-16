@@ -232,6 +232,10 @@ data class TafDoors(
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
   val sendError: String? = null,
+  /** A phone line Coach proposed and the one step it still needs (`phone_connect`), as tafs cloud last read it; null when none. */
+  val phoneConnect: bot.tafs.app.kiff.PhoneConnect? = null,
+  /** Why the phone step didn't go, in the app's or tafs cloud's words. */
+  val phoneError: String? = null,
   val loaded: Boolean = false,
   val busy: Boolean = false,
   val error: String? = null,
@@ -3898,8 +3902,10 @@ class AppModel(
         coachComponents = if (tafId == COACH_CHAT) thread.components else s.coachComponents,
         coachDrives = if (tafId == COACH_CHAT) thread.drives else s.coachDrives,
         tafCards = if (tafId == COACH_CHAT) s.tafCards else s.tafCards + (tafId to thread.components.filter { isTafCard(it.component) }),
-        // A taken card is the thread's once it holds its answer.
-        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null }.map { it.ref }.toSet(),
+        // A taken card is the thread's once it holds its answer, and open again once Coach sends it again under the same id with
+        // other content (showing an id again replaces the card in place): it waits for its own answer, never drawn as taken.
+        cardsTaken = s.cardsTaken - thread.components.filter { it.answer != null || takenAs[it.ref]?.let { was -> was != it.component } == true }
+          .map { it.ref }.toSet(),
         coachLines = if (tafId == COACH_CHAT) thread.coachLines else s.coachLines,
       )
     }
@@ -8149,10 +8155,24 @@ class AppModel(
   }
 
   /**
+   * Each taken card's content as it was taken, by its ref: a card Coach sends again under the same id with other content is open
+   * again ([readThread]). Not in [AppState], since nothing draws it; an entry goes once its card is no longer taken.
+   */
+  private val takenAs = java.util.concurrent.ConcurrentHashMap<String, SetupComponent>()
+
+  /** Remembers the card [key] names as it is now, as it's taken; and forgets the cards that are no longer taken. */
+  private fun took(key: String) {
+    val s = _state.value
+    (s.coachComponents + s.tafCards.values.flatten()).firstOrNull { it.ref == key }?.let { takenAs[key] = it.component }
+    takenAs.keys.retainAll(s.cardsTaken + key)
+  }
+
+  /**
    * Coach heard the card's answer from tafs cloud: the card shows it's answered until the thread's words for it come, and
    * the run that paused on it is followed to its end, which reads the thread again.
    */
   private suspend fun coachAnswered(cloudId: String, key: String, session: String?, run: String?) {
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
     session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     _state.update { it.copy(chatAwaiting = it.chatAwaiting + (COACH_CHAT to clock()), chatEnded = it.chatEnded - COACH_CHAT) }
@@ -8759,6 +8779,7 @@ class AppModel(
       if (kiff.window != null) closeWindow()
       val info = cloud.startDrive(session, task, c.id, tenant) { built -> signer.signApproval(bot.tafs.app.drive.DriveWords.approval(task)) { built() } }
       if (generation != accountGeneration) return
+      took(key)
       _state.update { it.copy(cardsTaken = it.cardsTaken + key) }
       drive.begin(info)
     } catch (e: CancellationException) {
@@ -8856,6 +8877,7 @@ class AppModel(
     if (generation != accountGeneration) return false
     // Taken: the card shows it's answered at once, until the thread's words for it come. In Coach's chat it takes the pin, since its
     // answer starts Coach's next answer.
+    took(key)
     _state.update { it.copy(cardsTaken = it.cardsTaken + key, coachAnsweredCard = if (coach) key else it.coachAnsweredCard) }
     if (coach) answered.session?.let { if (_state.value.coachChat == null) settleCoachChat(it) }
     // Coach or the taf is at work again: it reads as thinking until its run is followed, and the run's end reads the thread again.
@@ -10614,7 +10636,7 @@ class AppModel(
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
         // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
         val covered = cases?.map { it.id }?.toSet() ?: emptySet()
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, phoneConnect = read.phoneConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -10681,6 +10703,79 @@ class AppModel(
       return false
     } catch (e: Exception) {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(sendError = ErrorWords.of(e)) }
+      return false
+    } finally {
+      kiff.setupSigner = null
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
+  }
+
+  /**
+   * Gives the one step a taf's proposed phone line still needs (`phone_connect`, docs/doors.md, "A line proposed, signed and
+   * claimed"), as tafs cloud reads it from KIFF each time. The step is read again first: one that changed since it was drawn is
+   * drawn again and nothing is signed or sent. Then:
+   * - **notice:** the person confirmed the callers' notice: `POST …/phone/notice`;
+   * - **connect:** the account's two phone relay tools, held to the step's line first (PhoneConnectCheck,
+   *   vectors/phone-connect.json), then signed to KIFF's gateway;
+   * - **card:** the taf's phone Card, held to the line the same way and only as KIFF words it, then submitted behind its own
+   *   fingerprint;
+   * - **claim:** `POST …/phone/claim`, which starts the taf's claim. KIFF holds the line's month and asks the person for the
+   *   claim itself in Needs you, as every call of that Card: the app draws no hold of its own.
+   * Anything looser than the line is refused with nothing signed. The doors are read again after, which draws the next step.
+   */
+  suspend fun givePhoneStep(tafId: String): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
+    val tenant = kiffTenant ?: return false
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    val shown = doorsOf(tafId).phoneConnect ?: return false
+    updateDoors(tafId) { it.copy(busy = true, phoneError = null) }
+    try {
+      val read = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = read.doors, phoneConnect = read.phoneConnect) }
+      val step = read.phoneConnect ?: return true
+      if (step != shown) {
+        updateDoors(tafId) { it.copy(phoneError = VersionWords.OUT_OF_DATE_CARD) }
+        return false
+      }
+      val line = step.checked
+      val ok = when {
+        !step.notice.isNullOrBlank() || step.claim -> true
+        step.connect != null -> bot.tafs.app.kiff.PhoneConnectCheck.connectOk(step.connect.body, cloud.baseUrl)
+        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.PhoneConnectCheck.cardOk(step.card.body, cloudId, tafId, line)
+        else -> false
+      }
+      if (!ok) {
+        updateDoors(tafId) { it.copy(phoneError = CoachWords.ASK_NOT_THIS_CARDS) }
+        return false
+      }
+      when {
+        !step.notice.isNullOrBlank() -> cloud.phoneNotice(cloudId)
+        step.claim -> cloud.phoneClaim(cloudId)
+        else -> {
+          val signer = signer
+          kiff.tenant = tenant
+          kiff.setupSigner = { signer.signConfirmed(it) }
+          step.connect?.let { kiff.connectBatch(it.body) }
+          step.card?.let {
+            approvalReason = step.words.title
+            kiff.submitDraft(it.body)
+          }
+        }
+      }
+      if (generation != accountGeneration) return false
+      val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = after.doors, phoneConnect = after.phoneConnect) }
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { w -> updateDoors(tafId) { it.copy(phoneError = w) } }
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(phoneError = ErrorWords.of(e)) }
       return false
     } finally {
       kiff.setupSigner = null
