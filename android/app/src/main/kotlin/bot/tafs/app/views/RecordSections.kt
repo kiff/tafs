@@ -88,14 +88,20 @@ internal fun RecordSections(
   // The next page of a section: one read at a time for each, and why it failed kept until it's tried again.
   var reading by remember(taf.id) { mutableStateOf<Set<String>>(emptySet()) }
   var failed by remember(taf.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
+  // The cursors each section has read a page for: a next that's one of them (sent back as given, or come round again) ends
+  // that section's paging, with no loader, so a cursor that doesn't move never loads forever or reads without end.
+  var readCursors by remember(taf.id) { mutableStateOf<Map<String, Set<String>>>(emptyMap()) }
   fun more(kind: String, cursor: String) {
-    if (kind in reading) return
+    if (kind in reading || cursor in readCursors[kind].orEmpty()) return
     reading = reading + kind
     failed = failed - kind
     scope.launch {
-      val read = load(taf.id, kind, cursor)
-      read.section?.let { page -> pages = pages + (kind to pages[kind].orEmpty() + page) }
-      read.error?.let { failed = failed + (kind to it) }
+      val got = load(taf.id, kind, cursor)
+      got.section?.let { page ->
+        readCursors = readCursors + (kind to readCursors[kind].orEmpty() + cursor)
+        pages = pages + (kind to pages[kind].orEmpty() + page)
+      }
+      got.error?.let { failed = failed + (kind to it) }
       reading = reading - kind
     }
   }
@@ -119,7 +125,7 @@ internal fun RecordSections(
             }
             RecordRow(entry, { entry.open?.let(open) }, openChat)
           }
-          shown.last().next?.let { cursor ->
+          shown.last().next?.takeIf { it !in readCursors[kind].orEmpty() }?.let { cursor ->
             val why = failed[kind]
             if (why != null) {
               Text(why, style = scaled(13, color = Theme.no))
@@ -159,7 +165,7 @@ internal fun RecordRow(entry: SectionEntry, open: () -> Unit, openChat: () -> Un
       )
     }
     entry.sourceLine?.trim()?.takeIf { it.isNotEmpty() }?.let { Text(KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
-    entry.link?.trim()?.takeIf { it.isNotEmpty() }?.let {
+    entry.link?.let(KiffMapping::visible)?.trim()?.takeIf { it.isNotEmpty() }?.let {
       Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag(RECORD_LINK + entry.id).tapping(onClick = openChat))
     }
   }
