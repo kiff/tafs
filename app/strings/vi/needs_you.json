@@ -68,6 +68,7 @@
     "other": "Còn {count} mục cần bạn"
   },
   "needs_you.moves": "Số tiền: {amount}",
+  "needs_you.moves_unread": "KIFF không đọc được số tiền.",
   "needs_you.no_gives_card_room_back": "Từ chối trả lại hạn mức cho Card của nó. Trả lời cần {biometry}.",
   "needs_you.nothing": "Không có gì đang chờ bạn.",
   "needs_you.nothing_sent": "Không có gì được gửi cho đến khi bạn phê duyệt.",

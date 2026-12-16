@@ -72,6 +72,7 @@
     "other": "Noch {count} brauchen dich"
   },
   "needs_you.moves": "Betrag: {amount}",
+  "needs_you.moves_unread": "KIFF konnte den Betrag nicht lesen.",
   "needs_you.no_gives_card_room_back": "„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach {biometry}.",
   "needs_you.nothing": "Nichts braucht dich.",
   "needs_you.nothing_sent": "Nichts wird gesendet, bevor du genehmigst.",

@@ -76,6 +76,7 @@
     "other": "Dar {count} laukia jūsų"
   },
   "needs_you.moves": "Suma: {amount}",
+  "needs_you.moves_unread": "KIFF nepavyko perskaityti sumos.",
   "needs_you.no_gives_card_room_back": "„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: {biometry}.",
   "needs_you.nothing": "Niekas jūsų nelaukia.",
   "needs_you.nothing_sent": "Niekas nesiunčiama, kol nepatvirtinsite.",

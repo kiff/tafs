@@ -76,6 +76,7 @@
     "other": "Ešte {count} vás potrebuje"
   },
   "needs_you.moves": "Suma: {amount}",
+  "needs_you.moves_unread": "KIFF nedokázal prečítať sumu.",
   "needs_you.no_gives_card_room_back": "Nie vráti jeho Card priestor. Odpoveď vyžaduje {biometry}.",
   "needs_you.nothing": "Nič na vás nečaká.",
   "needs_you.nothing_sent": "Nič sa neodošle, kým neschválite.",

@@ -2042,6 +2042,7 @@
         <item quantity="other">%1$s اور کو آپ کی ضرورت ہے</item>
     </plurals>
     <string name="needs_you_moves">رقم: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF رقم نہیں پڑھ سکا۔</string>
     <string name="needs_you_no_gives_card_room_back">نہیں کہنے سے اس کے Card کی گنجائش واپس مل جاتی ہے۔ جواب دینے کے لیے %1$s درکار ہے۔</string>
     <string name="needs_you_nothing">کسی چیز کو آپ کی ضرورت نہیں۔</string>
     <string name="needs_you_nothing_sent">جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔</string>

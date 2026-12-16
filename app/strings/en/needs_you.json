@@ -72,6 +72,7 @@
     "other": "{count} more need you"
   },
   "needs_you.moves": "Amount: {amount}",
+  "needs_you.moves_unread": "KIFF couldn't read the amount.",
   "needs_you.no_gives_card_room_back": "No gives its Card the room back. Answering asks for {biometry}.",
   "needs_you.nothing": "Nothing needs you.",
   "needs_you.nothing_sent": "Nothing is sent until you approve.",

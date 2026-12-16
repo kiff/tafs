@@ -2192,6 +2192,7 @@
         <item quantity="other">Ešte %1$s vás potrebuje</item>
     </plurals>
     <string name="needs_you_moves">Suma: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nedokázal prečítať sumu.</string>
     <string name="needs_you_no_gives_card_room_back">Nie vráti jeho Card priestor. Odpoveď vyžaduje %1$s.</string>
     <string name="needs_you_nothing">Nič na vás nečaká.</string>
     <string name="needs_you_nothing_sent">Nič sa neodošle, kým neschválite.</string>

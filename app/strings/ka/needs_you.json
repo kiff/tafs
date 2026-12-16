@@ -72,6 +72,7 @@
     "other": "კიდევ {count} გელოდებათ"
   },
   "needs_you.moves": "თანხა: {amount}",
+  "needs_you.moves_unread": "KIFF-მა თანხის წაკითხვა ვერ შეძლო.",
   "needs_you.no_gives_card_room_back": "„არა“ Card-ს სივრცეს უბრუნებს. პასუხს სჭირდება: {biometry}.",
   "needs_you.nothing": "არაფერი გელოდებათ.",
   "needs_you.nothing_sent": "არაფერი იგზავნება, სანამ არ დაამტკიცებთ.",

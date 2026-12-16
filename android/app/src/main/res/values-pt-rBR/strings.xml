@@ -2042,6 +2042,7 @@
         <item quantity="other">Mais %1$s precisam de você</item>
     </plurals>
     <string name="needs_you_moves">Valor: %1$s</string>
+    <string name="needs_you_moves_unread">O KIFF não conseguiu ler o valor.</string>
     <string name="needs_you_no_gives_card_room_back">Não devolve a margem ao seu Card. Responder pede %1$s.</string>
     <string name="needs_you_nothing">Nada precisa de você.</string>
     <string name="needs_you_nothing_sent">Nada é enviado até aprovar.</string>

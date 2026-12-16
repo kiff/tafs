@@ -1967,6 +1967,7 @@
         <item quantity="other">あと%1$s件があなたを必要としています</item>
     </plurals>
     <string name="needs_you_moves">金額：%1$s</string>
+    <string name="needs_you_moves_unread">KIFF は金額を読み取れませんでした。</string>
     <string name="needs_you_no_gives_card_room_back">いいえを選ぶと、Cardの枠が戻ります。回答には%1$sが必要です。</string>
     <string name="needs_you_nothing">要確認の項目はありません。</string>
     <string name="needs_you_nothing_sent">承認するまで何も送信されません。</string>

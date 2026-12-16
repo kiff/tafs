@@ -2042,6 +2042,7 @@
         <item quantity="other">Encara %1$s et necessiten</item>
     </plurals>
     <string name="needs_you_moves">Import: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF no ha pogut llegir l\'import.</string>
     <string name="needs_you_no_gives_card_room_back">«No» retorna el marge al seu Card. Respondre demana %1$s.</string>
     <string name="needs_you_nothing">Res no et necessita.</string>
     <string name="needs_you_nothing_sent">No s\'envia res fins que ho aprovis.</string>

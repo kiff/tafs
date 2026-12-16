@@ -1967,6 +1967,7 @@
         <item quantity="other">อีก %1$s รายการต้องการคุณ</item>
     </plurals>
     <string name="needs_you_moves">จำนวนเงิน: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF อ่านจำนวนเงินไม่ได้</string>
     <string name="needs_you_no_gives_card_room_back">การไม่อนุมัติจะคืนพื้นที่ให้ Card ของมัน การตอบต้องใช้ %1$s</string>
     <string name="needs_you_nothing">ไม่มีอะไรรอคุณอยู่</string>
     <string name="needs_you_nothing_sent">จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ</string>

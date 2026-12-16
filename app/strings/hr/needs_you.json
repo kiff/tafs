@@ -76,6 +76,7 @@
     "other": "Još {count} čeka vas"
   },
   "needs_you.moves": "Iznos: {amount}",
+  "needs_you.moves_unread": "KIFF nije mogao pročitati iznos.",
   "needs_you.no_gives_card_room_back": "Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: {biometry}.",
   "needs_you.nothing": "Ništa ne čeka vas.",
   "needs_you.nothing_sent": "Ništa se ne šalje dok ne odobrite.",

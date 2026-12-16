@@ -72,6 +72,7 @@
     "other": "Mais {count} precisam de si"
   },
   "needs_you.moves": "Valor: {amount}",
+  "needs_you.moves_unread": "O KIFF não conseguiu ler o valor.",
   "needs_you.no_gives_card_room_back": "Não devolve a margem ao seu Card. Responder pede {biometry}.",
   "needs_you.nothing": "Nada precisa de si.",
   "needs_you.nothing_sent": "Nada é enviado até aprovar.",

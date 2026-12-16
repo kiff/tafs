@@ -2085,6 +2085,7 @@ object Words {
     }
     fun moreNeedYou(count: Int): String = Res.p(R.plurals.needs_you_more_need_you, count, Res.number(count))
     fun moves(amount: String): String = Res.s(R.string.needs_you_moves, amount)
+    val movesUnread: String get() = Res.s(R.string.needs_you_moves_unread)
     fun noGivesCardRoomBack(biometry: String): String = Res.s(R.string.needs_you_no_gives_card_room_back, biometry)
     val nothing: String get() = Res.s(R.string.needs_you_nothing)
     val nothingSent: String get() = Res.s(R.string.needs_you_nothing_sent)

@@ -72,6 +72,7 @@
     "other": "Encara {count} et necessiten"
   },
   "needs_you.moves": "Import: {amount}",
+  "needs_you.moves_unread": "KIFF no ha pogut llegir l'import.",
   "needs_you.no_gives_card_room_back": "«No» retorna el marge al seu Card. Respondre demana {biometry}.",
   "needs_you.nothing": "Res no et necessita.",
   "needs_you.nothing_sent": "No s'envia res fins que ho aprovis.",

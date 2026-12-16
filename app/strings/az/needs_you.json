@@ -72,6 +72,7 @@
     "other": "Daha {count} sizi gözləyir"
   },
   "needs_you.moves": "Məbləğ: {amount}",
+  "needs_you.moves_unread": "KIFF məbləği oxuya bilmədi.",
   "needs_you.no_gives_card_room_back": "«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün {biometry} tələb olunur.",
   "needs_you.nothing": "Sizi gözləyən heç nə yoxdur.",
   "needs_you.nothing_sent": "Siz təsdiq edənə qədər heç nə göndərilmir.",

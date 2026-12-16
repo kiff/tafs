@@ -2192,6 +2192,7 @@
         <item quantity="other">Czeka na Ciebie jeszcze %1$s</item>
     </plurals>
     <string name="needs_you_moves">Kwota: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nie mógł odczytać kwoty.</string>
     <string name="needs_you_no_gives_card_room_back">„Nie” przywraca zapas jego Card. Odpowiedź wymaga %1$s.</string>
     <string name="needs_you_nothing">Nic nie czeka na Ciebie.</string>
     <string name="needs_you_nothing_sent">Nic nie zostanie wysłane, dopóki nie zatwierdzisz.</string>

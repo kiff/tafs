@@ -76,6 +76,7 @@
     "other": "Încă {count} vă așteaptă"
   },
   "needs_you.moves": "Sumă: {amount}",
+  "needs_you.moves_unread": "KIFF nu a putut citi suma.",
   "needs_you.no_gives_card_room_back": "Nu îi redă Cardului spațiul. Răspunsul cere {biometry}.",
   "needs_you.nothing": "Nimic nu vă așteaptă.",
   "needs_you.nothing_sent": "Nimic nu se trimite până nu aprobați.",

@@ -2042,6 +2042,7 @@
         <item quantity="other">%1$s tane daha sizi bekliyor</item>
     </plurals>
     <string name="needs_you_moves">Tutar: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF tutarı okuyamadı.</string>
     <string name="needs_you_no_gives_card_room_back">Hayır, Card\'ına payını geri verir. Yanıtlamak için gerekir: %1$s.</string>
     <string name="needs_you_nothing">Sizi bekleyen bir şey yok.</string>
     <string name="needs_you_nothing_sent">Siz onaylayana kadar hiçbir şey gönderilmez.</string>

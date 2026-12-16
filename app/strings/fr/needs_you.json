@@ -72,6 +72,7 @@
     "other": "Encore {count} vous attendent"
   },
   "needs_you.moves": "Montant : {amount}",
+  "needs_you.moves_unread": "KIFF n'a pas pu lire le montant.",
   "needs_you.no_gives_card_room_back": "Non rend sa marge à la Card. Répondre demande {biometry}.",
   "needs_you.nothing": "Rien ne vous attend.",
   "needs_you.nothing_sent": "Rien n'est envoyé tant que vous n'approuvez pas.",

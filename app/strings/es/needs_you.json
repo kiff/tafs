@@ -72,6 +72,7 @@
     "other": "{count} más te necesitan"
   },
   "needs_you.moves": "Importe: {amount}",
+  "needs_you.moves_unread": "KIFF no pudo leer el importe.",
   "needs_you.no_gives_card_room_back": "«No» devuelve el margen a su Card. Para responder se pide {biometry}.",
   "needs_you.nothing": "Nada te necesita.",
   "needs_you.nothing_sent": "No se envía nada hasta que apruebes.",

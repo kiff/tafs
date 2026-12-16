@@ -2117,6 +2117,7 @@
         <item quantity="other">Još %1$s čeka vas</item>
     </plurals>
     <string name="needs_you_moves">Iznos: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nije mogao pročitati iznos.</string>
     <string name="needs_you_no_gives_card_room_back">Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: %1$s.</string>
     <string name="needs_you_nothing">Ništa ne čeka vas.</string>
     <string name="needs_you_nothing_sent">Ništa se ne šalje dok ne odobrite.</string>

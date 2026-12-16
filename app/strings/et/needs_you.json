@@ -72,6 +72,7 @@
     "other": "Veel {count} vajavad sind"
   },
   "needs_you.moves": "Summa: {amount}",
+  "needs_you.moves_unread": "KIFF ei saanud summat lugeda.",
   "needs_you.no_gives_card_room_back": "„Ei” annab selle Cardile ruumi tagasi. Vastad {biometry} abil.",
   "needs_you.nothing": "Miski ei vaja sind.",
   "needs_you.nothing_sent": "Midagi ei saadeta enne, kui kinnitad.",
