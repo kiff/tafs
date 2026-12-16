@@ -659,6 +659,9 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   `+` (or `;`), as `TAFS_API_DOORS` is; unset or `off`, none. The doors secret's phone settings turn the relay on, and this
   says for whom: Coach's `taf_phone_line`, the search, `phone_connect`, the notice and claim routes and the relay's own
   calls all read it, so an account not on it gets nothing (404, or the relay's refusal) and Connect is never searched.
+  Coach's own tools and Cards read it too (`coachOffers`): `taf_phone_line` and its Card (`coach-taf-phone`) are among
+  Coach's to give only on an account it names, so an account without phone lines is never asked to "Give Coach its
+  tools" for it (counted everywhere, every account was asked again once the tool came, the Play review account too).
 - **A line proposed, signed and claimed** (`doors/phone-connect.ts`, design §0b steps 1 to 3). Nothing here claims or
   charges: the claim is the relay's, on KIFF's decision.
   - **Coach proposes** with `taf_phone_line {taf, country, type}` (its Card `coach-taf-phone`, 20 a day, asks nothing).
