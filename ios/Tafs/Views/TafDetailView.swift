@@ -8,8 +8,10 @@ struct TafDetailView: View {
     @State private var section = !Screenshots.enabled ? 0 : Screenshots.screen == "taf" ? 1 : Screenshots.screen == "card" ? 2
         : ["setup", "starts", "results"].contains(Screenshots.screen ?? "") ? 3 : 0
 
-    /// The Activity tab, where a taf's door requests are answered.
+    /// The Activity tab: the taf's record, its work and its runs.
     static let activitySection = 1
+    /// Its Setup tab, where its doors are listed.
+    static let setupSection = 3
 
     /// `opensOn` is the tab to open on, such as Activity for the taf's door requests; else Chat.
     init(tafID: UUID, opensOn: Int? = nil) {
@@ -107,7 +109,7 @@ struct TafDetailView: View {
                             if case .caseItem(_, let id) = open, let doors = model.doors(for: taf.id) { Task { await doors.open(case: id) } }
                         })
                     case .activityList:
-                        TafActivityList(tafID: taf.id, selection: $activitySelection)
+                        TafActivityList(tafID: taf.id, selection: $activitySelection, openChat: { section = 0 })
                     case .scroll:
                         ScrollView {
                             VStack(alignment: .leading, spacing: 16) {
