@@ -1227,8 +1227,10 @@ de cellules". A sign-in ends 60 minutes after the owner's approval (`connect-an-
 15 on 21 Nov), so Coach says so and guides it in one go; before
 Allow, it says which account the vendor's page names, and the wrong one is cancelled, granting nothing. A tool the
 connection says its sign-in doesn't cover ("partly signed in") gets the tools that work, never a new sign-in that would
-answer the same; and a taf that writes never reuses a sign-in made for reads, which Coach says up front (planque's
-rule since its #312). Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
+answer the same. A taf that writes is offered a held sign-in too, and planque decides: it refuses a reuse whose
+sign-in can't cover the writes (an app whose sign-in carries scopes, signed in for reads), and only then does Coach
+ask for another sign-in (`connect-an-app@45`; a second sign-in for the same person had made a second account at the
+app, and every later taf on it then asked anew). Each app's own steps (Notion's setup, Shopify's protected-data release, Pipedrive's search) are in
 that app's guide in planque, which Coach reads before connecting it.
 
 **An app in two approvals** (`connect-an-app@26`, `name-the-tools@14`, `draft-the-card@18`). The first connects it:
