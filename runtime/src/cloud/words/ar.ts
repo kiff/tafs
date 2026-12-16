@@ -65,6 +65,7 @@ export const ar: Partial<Words> = {
   approval_card_next: "الـ Card الخاصة به: توافق عليها بعد ذلك",
   approval_cards_unread: "تعذّر التحقق من الـ Card بعد. اقرأها مرة أخرى، ثم وافق.",
   approval_uncovered: (tool) => `هذه الـ Card لا تغطي "${tool}"، الذي أُعطي للـ taf، لذا سيُرفض كل استدعاء له. لم تتم الموافقة على أي شيء. يصوغها Coach مرة أخرى.`,
+  approval_ask_refused: (tool) => `هذه الـ Card سترفض كل استدعاء لـ "${tool}"، الذي يسألك KIFF عنه أولًا. لم تتم الموافقة على أي شيء. يصوغها Coach مرة أخرى.`,
   approval_items_not_ready: "هذه الـ Card ستسمح للـ taf بحفظ العناصر، لكن أدوات العناصر في حسابك ليست جاهزة بعد. لم تتم الموافقة على أي شيء.",
   approval_item_cards: "Cards العناصر في هذه المسودة ليست كما يعطيها tafs cloud. لم تتم الموافقة على أي شيء. يصوغها Coach مرة أخرى.",
   approval_stray: (tool) => `هذه الـ Card ستسمح للـ taf أيضًا باستخدام "${tool}"، الذي لا يمنحه أي اتصال له. لم تتم الموافقة على أي شيء. يصوغها Coach مرة أخرى.`,
