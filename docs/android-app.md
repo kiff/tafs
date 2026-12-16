@@ -1667,6 +1667,16 @@ at its new time with the server's answer for it (`CoachWords.fold`, as the iPhon
 one's time, the new rules were drawn far above and the confirm stood alone (30 Nov). With its rules missing, a confirm
 offers no Agree but keeps "Change something", which agrees to nothing. Tests: `RulesNoticeTest`.
 
+## A proposed phone line
+
+When Coach proposes a phone line, tafs cloud adds its own card to Coach's chat (`phone_line`), and Home lists the line in
+Needs you (`phone_lines`) while it waits, counted once. Android draws both from tafs cloud's words alone (`title`, `line`,
+`open`, through `KiffMapping.visible`): no words, no card (`SetupComponent.phoneLine`, `HomePhoneLine.drawable`). The button
+opens the `route` tafs cloud names (`taf/<id>/setup/starts-when`, the doors step with the notice, Connect, the Card and "Get
+this number") through `AppModel.open`, so the app writes no rule of its own for where it goes, and Coach closes only once it
+opened. Once the line is claimed or its offer lapsed, the card comes answered, with tafs cloud's words and no button. Only
+the last four digits are ever shown. An app before this skips the card type (`SetupComponent.KINDS`).
+
 ## Coach waiting
 
 A Coach chat paused on a card its person answers (an approval, a sign-in, questions) is in **Needs

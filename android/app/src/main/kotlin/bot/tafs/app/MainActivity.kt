@@ -893,6 +893,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         reopenSignIn = { model.reopenSignIn() },
         signInAgain = model::startSignInAgain,
         improve = model::improveTaf,
+        // A card's route, as tafs cloud names it (a proposed phone line's doors step): Coach closes only once it opened.
+        openRoute = { if (model.open(it)) coachOpen = false },
         openTaf = { coachOpen = false; openTaf = it },
         openVersions = { coachOpen = false; openTaf = it; versionsTaf = it },
         loadProfileWords = { model.readProfileWords(it) },
@@ -1084,6 +1086,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val tafItems by model.tafItems.collectAsState()
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
+  val phoneLines by model.phoneLines.collectAsState()
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
@@ -1276,6 +1279,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             }) else null,
             // Closed on its Card: Coach opens with tafs cloud's ask written in, for the owner to send; the owner signs the change there.
             refusals = refusals,
+            phoneLines = phoneLines,
+            onOpenRoute = { model.open(it) },
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             asks = asks,
