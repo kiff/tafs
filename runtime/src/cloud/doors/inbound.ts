@@ -3,7 +3,7 @@ import { AgentsError } from "../agents.js";
 import { type AnsweredEvent, arrive, claimAnswered, type DoorsContext, EARLY_EVENT_KEPT_MS, type KeptEvent, type Outcome, rememberAnswered, unclaimAnswered } from "./doors.js";
 import { type Arrival, doorKeys } from "./model.js";
 import { anyHeld, hold, type HeldEvent, replayHeld, waitsToStart } from "./hold.js";
-import { emailArrival } from "./email.js";
+import { emailArrival, type ReceivedCall } from "./email.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "./sign.js";
 import { signupPage, whatsappArrivals } from "./whatsapp.js";
 import { errorKind } from "../logsafe.js";
@@ -34,11 +34,35 @@ const fail = (status: number, error: string): InboundResult => ({ status, type: 
 
 /** Whether tafs cloud serves this path as a door's webhook or page. */
 export function isDoorPath(path: string): boolean {
-  return path === "/v1/doors/email" || path === "/v1/doors/whatsapp" || path === "/doors/whatsapp/connect" || path === "/v1/doors/planque" || path === "/v1/events/planque";
+  return path === "/v1/doors/email" || path === "/v1/doors/call" || path === "/v1/doors/whatsapp" || path === "/doors/whatsapp/connect" || path === "/v1/doors/planque" || path === "/v1/events/planque";
 }
 
 export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundResult> {
   const cfg = await ctx.doors.config();
+  // A phone door's call, as chutchut files it (the signed call.received webhook, its id alone): read from the provider,
+  // then taken as any door's message. Signed as the email door's crossing is, with the same secret.
+  if (req.path === "/v1/doors/call" && req.method === "POST") {
+    const provider = cfg.email;
+    if (!provider?.call || !cfg.emailWebhookSecret) return fail(404, "not found");
+    const refused = webhookRefusal({ secret: cfg.emailWebhookSecret, id: req.header("svix-id"), timestamp: req.header("svix-timestamp"),
+      signature: req.header("svix-signature"), body: req.body, now: ctx.now });
+    if (refused) {
+      console.warn(`call door refused: ${refused}`);
+      return fail(401, "the signature doesn't hold");
+    }
+    const event = parse(req.body) as { type?: unknown; data?: { call_id?: unknown } } | undefined;
+    if (event?.type !== "call.received" || typeof event.data?.call_id !== "string") return ok({ ignored: true });
+    if (!/^[A-Za-z0-9-]{1,100}$/.test(event.data.call_id)) return fail(502, "try again");
+    let outcome: Outcome;
+    try {
+      const c = await provider.call(event.data.call_id);
+      outcome = await arrive(callArrival(c), ctx);
+    } catch (err) {
+      console.error("call door:", errorKind(err));
+      return fail(502, "try again");
+    }
+    return ok({ outcome });
+  }
   if (req.path === "/v1/doors/email" && req.method === "POST") {
     if (!cfg.email || !cfg.emailDomain || !cfg.emailWebhookSecret) return fail(404, "not found");
     const call = {
@@ -349,4 +373,15 @@ export function idShape(id: string): string {
   ] as const;
   const held = kinds.filter(([re]) => re.test(id)).map(([, name]) => name);
   return `${id.length} chars: ${held.join(", ") || "none"}`;
+}
+
+/**
+ * A call as a door's message: routed by the number called, its id the provider's, its text the voicemail's words
+ * (nothing when no one could be heard: it starts nothing). The caller is named by their last 4 digits only, never the
+ * full number, and never proven: a phone door answers whoever calls (provenRuns).
+ */
+export function callArrival(c: ReceivedCall): Arrival {
+  const caller = c.callerLast4 ? `caller ending ${c.callerLast4}` : "caller";
+  return { route: `phone:${c.door}`, id: c.id, from: caller, proven: false, at: c.createdAt, text: c.heard ? c.transcript : "", attachments: 0,
+    threadKey: `call:${c.id}`, thread: {} };
 }

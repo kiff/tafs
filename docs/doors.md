@@ -593,6 +593,23 @@ first registration; changing it later means registering the number again.
 within the window. Left: the business's verification (the owner's), templates for
 writing first (not planned for doors).
 
+## Phone
+
+A phone number is a taf's door. It's claimed for the taf through KIFF (the phone app's relay, built next), never added
+here: "Add a door" doesn't offer it, and `POST /v1/tafs/{id}/doors` refuses it.
+
+- **A call** reaches chutchut's phone door on Amazon Connect, which files the caller's voicemail, transcribed, and tells
+  tafs cloud by its signed `call.received` webhook (`POST /v1/doors/call`, signed as the email door's crossing is, with
+  the same secret), carrying the call's id alone.
+- tafs cloud reads the call from the provider (`GET /calls/{id}`): the number called (the door, routed
+  `phone:<number>`), the caller's last 4 digits, when, how long, whether anything was heard, the words and their
+  language. **The full number never reaches tafs cloud**: it stays in chutchut, for a person's call back.
+- The taf takes it as any door's message, named "caller ending 4567", with the voicemail's words as its text: a case
+  "By phone". A phone door answers whoever calls, within its day (`DOOR.callsPerDay`, 20, chutchut's own limit per
+  door too): a call is never a key's and never knocks. A call no one could hear starts nothing; the same call twice
+  starts one run.
+- The taf's answer is held for a person every time: tafs cloud has no channel back to a caller.
+
 ## Live calls (design, not built)
 
 **What the owner gets.** A phone number for a taf. Someone calls; the taf answers in

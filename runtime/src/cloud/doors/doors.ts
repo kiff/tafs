@@ -458,6 +458,8 @@ export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome
  * `DOOR.provenPerSender` and `DOOR.provenPerDay`. Each yes counts toward both; a no counts nothing more.
  */
 async function provenRuns(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival): Promise<boolean> {
+  // A phone door answers whoever calls, within its day's calls: a call is never a key's, and never knocks.
+  if (door.kind === "phone") return ctx.doors.store.bump(doorKeys.day(tenant, taf, door.id, day(ctx.now), "calls"), DOOR.callsPerDay, addDays(ctx.now, 2));
   if (door.provenSenders !== true || app.proof !== "proven" || !a.proven || a.spoofed || a.auto) return false;
   const { store } = ctx.doors;
   const today = day(ctx.now);
@@ -1706,7 +1708,8 @@ async function todayOf(store: DoorStore, tenant: string, taf: string, door: stri
 
 /** The apps a door can open on here: what the deployment set up. */
 export function offered(cfg: DoorsConfig, lang: Lang = "en"): Array<{ id: string; label: string; kind: string; proof: string; how: string; bot?: { provider: string; words: { none: string; pick: string } } }> {
-  return APPS.filter((a) => (a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
+  // A phone door is never added here: a number comes only with its claim, through KIFF.
+  return APPS.filter((a) => (a.kind === "phone" ? false : a.kind === "email" ? Boolean(cfg.email && cfg.emailDomain) : a.kind === "slack" || a.kind === "telegram" ? Boolean(cfg.planqueHandoffSecret) : Boolean(cfg.whatsapp)))
     .map((a) => ({ ...a, ...appWords(a, lang) })).map(({ id, label, kind, proof, how, bot }) => ({ id, label, kind, proof, how, ...(bot ? { bot } : {}) }));
 }
 
