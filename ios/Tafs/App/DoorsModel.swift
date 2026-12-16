@@ -156,10 +156,14 @@ final class DoorsModel: ObservableObject {
     /// an email door that proves who writes. A refusal, or a cancelled Face ID, sends or keeps nothing: the switch shows the
     /// door as tafs cloud last answered.
     func setAnswers(_ door: TafsCloud.Door, replies: String? = nil, provenSenders: Bool? = nil, reason: String) async {
-        guard door.hasAnswerSettings, replies != nil || provenSenders != nil else { return }
+        guard door.hasAnswerSettings, replies != nil || provenSenders != nil, !busy else { return }
         let cloud = cloud, tafID = tafID
         let body = TafsCloud.doorAnswersBody(replies: replies, provenSenders: provenSenders)
         var signature: String?
+        // Busy from the first tap, as the API door's signed acts: the switches are disabled while Face ID asks, so a
+        // second tap can't start a second prompt.
+        busy = true
+        defer { busy = false }
         if TafsCloud.doorAnswersWiden(replies: replies, provenSenders: provenSenders) {
             guard let sign else { return }
             do {

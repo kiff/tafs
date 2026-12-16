@@ -74,6 +74,24 @@ final class DoorAnswerSettingsTests: XCTestCase {
         XCTAssertNil(StubProtocol.sent.last { $0.httpMethod == "PATCH" }?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
     }
 
+    func testTheSwitchesAreBusyWhileFaceIDAsksSoASecondTapStartsNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["PATCH /v1/tafs/taf_r/doors/door_e"] = (200, #"{"door":\#(doorJSON(proven: true))}"#)
+        var model: DoorsModel!
+        var busyWhileAsking: Bool?
+        var asked = 0
+        model = DoorsModel(cloud: cloud, tafID: "taf_r", sign: { _, _, _, _ in
+            asked += 1
+            busyWhileAsking = model.busy
+            await model.setAnswers(try self.door(self.doorJSON()), provenSenders: true, reason: "second tap")
+            return "sig"
+        })
+        await model.setAnswers(try door(doorJSON()), provenSenders: true, reason: "x")
+        XCTAssertEqual(busyWhileAsking, true)
+        XCTAssertEqual(asked, 1, "the second tap, while Face ID asks, starts no second prompt")
+        XCTAssertFalse(model.busy)
+    }
+
     func testARefusalOrACancelLeavesTheSwitchAsTafsCloudLastAnswered() async throws {
         let cloud = stubbedCloud()
         let off = try door(doorJSON())
