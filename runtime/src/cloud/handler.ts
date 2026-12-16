@@ -13,7 +13,7 @@ import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { noticeLimitLines } from "./limit_lines.js";
-import { actionsInForce, activeCards, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -15195,7 +15195,10 @@ async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors:
   try {
     const step = phoneLineConnect(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, wordsIn(langOf(event)));
     if (!step.card) return { phone_connect: step };
-    if ((await activeCards(token, deps.fetch, deps.kiffBase)).has(phoneCardID(taf.id))) return { phone_connect: { words: step.words, line: step.line, claim: true } };
+    // In force for this number: claim. In force for another (a proposal made again since), the Card is drafted again, as
+    // a revision of the same Card, so a claim never runs on a Card that names another number.
+    const held = await cardNumbersInForce(token, phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+    if (held?.length === 1 && held[0] === p.number) return { phone_connect: { words: step.words, line: step.line, claim: true } };
     const body = phoneCardDraft(taf, p);
     const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
     return { phone_connect: { words: step.words, line: step.line, card: { body: signed.body, ...signed.preview } } };
@@ -15225,8 +15228,9 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     return { notice_confirmed: true };
   }
   if (!p.notice_confirmed) throw new HTTPError(409, "confirm the callers' notice first", { code: "phone_notice_unconfirmed" });
-  if (!(await activeCards(bearer(event), deps.fetch, deps.kiffBase)).has(phoneCardID(taf.id))) {
-    throw new HTTPError(409, "approve the taf's phone Card first", { code: "phone_card_missing" });
+  const held = await cardNumbersInForce(bearer(event), phoneCardID(taf.id), "phone_number_claim", deps.fetch, deps.kiffBase);
+  if (!(held?.length === 1 && held[0] === p.number)) {
+    throw new HTTPError(409, "approve the taf's phone Card for this number first", { code: "phone_card_missing" });
   }
   // The run's words name the number, but they don't pick it: the Card allows that one number and KIFF refuses any other.
   const text = `Claim the phone number your Card names, with phone_number_claim: country ${p.country}, type ${p.type}, number ${p.number}, credits ${p.credits}. Call it once and nothing else, then say what it answered.`;

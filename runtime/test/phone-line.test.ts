@@ -108,7 +108,7 @@ describe("phone_connect's steps", () => {
   });
 });
 
-function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean } = {}) {
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string } = {}) {
   const l = lines();
   const tafs = memoryTafs();
   tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
@@ -129,7 +129,9 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean }
       return new Response(JSON.stringify({ connections: opts.connected ? [{ name: "phone_number_claim", url: RELAY }, { name: "phone_number_release", url: RELAY }] : [] }), { status: 200 });
     }
     if (u.endsWith("/v1/me/mandates")) {
-      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: true }] : [] }), { status: 200 });
+      const number = opts.inForceFor ?? "+5716011234";
+      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: true,
+        grants: [{ action: "phone_number_claim", resources: { parameter: "number", values: [number] } }, { action: "phone_number_release", resources: { parameter: "number", values: [number] } }] }] : [] }), { status: 200 });
     }
     if (u.endsWith("/v1/me/agent-drafts/preview")) {
       previews.push(JSON.parse(String(init?.body)));
@@ -190,6 +192,19 @@ describe("the taf's doors read carries phone_connect while a line is proposed", 
     const w = world();
     await w.propose();
     expect((await w.call("GET", `/v1/tafs/${TAF}/doors`, "vi")).body.phone_connect).toBeUndefined();
+  });
+
+  it("drafts the Card again, never offers the claim, when the Card in force names another number than the proposal", async () => {
+    const w = world({ connected: true, inForce: true, inForceFor: "+5716019999" });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(step.claim).toBeUndefined();
+    expect(step.card.body.cards[0].grants[0].resources.values).toEqual(["+5716011234"]);
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("phone_card_missing");
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 });
 
