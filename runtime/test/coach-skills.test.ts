@@ -214,7 +214,7 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
       // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 5530, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 5620, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -596,7 +596,8 @@ describe("Coach's core", () => {
   // and figures. Coach drafts the lines the person reads, in the group each Card makes true, and tafs cloud checks their ids.
   it("drafts the Card's lines by category, in the group each Card makes true, with only the owner's figures", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("**The Card's lines:** beside the Cards, draft `lines`, the only words the person reads about what the taf may do: one line per category the Cards open (read, search, change, send, identity, data_out, money, or closed), plus one `unclear` line, each `{group, category, words}`.");
+    expect(body).toContain("**The Card's lines:** only when your start context has the line \"The Card's lines are on for this account (from tafs cloud, cards).\": show the rules notice as above, then, with no confirm, draft at once with the lines: the person agrees once, on the approval.");
+    expect(body).toContain("Beside the Cards, draft `lines`, the only words the person reads about what the taf may do: one line per category the Cards open (read, search, change, send, identity, data_out, money, or closed), plus one `unclear` line, each `{group, category, words}`.");
     expect(body).toContain("The unclear line goes under asks_first only when a Card holds such calls, else under cant (\"Anything it can't read clearly, it doesn't do\").");
     expect(body).toContain("A door that replies gets its own line (door: its id, category send): goes_ahead on auto (\"answers the person who wrote, through its door\"), asks_first on ask.");
     expect(body).toContain("A figure appears only if the owner gave it (\"up to €204 each and €408 a day\"), never a count you worked out or KIFF's own count.");

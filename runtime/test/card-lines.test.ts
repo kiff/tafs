@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type CardLine, cardLinesOff, categoryOf, LIVE_CATEGORIES } from "../src/cloud/card-lines.js";
+import { CARD_LINES_LINE, type CardLine, cardLinesOff, cardLinesOn, categoryOf, LIVE_CATEGORIES } from "../src/cloud/card-lines.js";
+import { COACH_SKILLS } from "../src/coach-skills.js";
 
 /*
  * The Card as lines by category (design/card-lines.md, protect-the-job §4): the draft carries the lines the person reads,
@@ -191,6 +192,25 @@ describe("a Card's lines by category, checked by id", () => {
     expect(off("asks_first")).toBeUndefined();
     expect(off("goes_ahead")).toMatchObject({ code: "line_not_live", category: "data_out" });
     expect(cardLinesOff({ cards: share, tools: [], rules: [], lines: [...base, { group: "goes_ahead", category: "read", words: "Reads files" }], doors: [] })).toMatchObject({ code: "line_missing", category: "data_out" });
+  });
+
+  // Where the lines are on (TAFS_CARD_LINES), Coach is told so in its start, by the exact line its skill names.
+  it("is on per account, as TAFS_PHONE_TENANTS is, and tells Coach by the line its skill names", () => {
+    const was = process.env.TAFS_CARD_LINES;
+    try {
+      delete process.env.TAFS_CARD_LINES;
+      expect(cardLinesOn("t1")).toBe(false);
+      process.env.TAFS_CARD_LINES = "t2+t1";
+      expect([cardLinesOn("t1"), cardLinesOn("t3"), cardLinesOn(undefined)]).toEqual([true, false, false]);
+      process.env.TAFS_CARD_LINES = "on";
+      expect(cardLinesOn("t3")).toBe(true);
+      process.env.TAFS_CARD_LINES = "off";
+      expect(cardLinesOn("t1")).toBe(false);
+    } finally {
+      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    }
+    const skill = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(skill).toContain(`"${CARD_LINES_LINE}"`);
   });
 
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:

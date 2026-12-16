@@ -216,3 +216,6 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "line_figure": return `a line says "${off.figure}", which isn't one of the owner's own figures: write only a figure the owner gave, never one you worked out or KIFF's own count.`;
   }
 }
+
+/** The line Coach's start carries where the Card's lines are on: the approval is the agreement, with no separate Agree. */
+export const CARD_LINES_LINE = "The Card's lines are on for this account (from tafs cloud, cards).";
