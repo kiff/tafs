@@ -1962,6 +1962,25 @@
   // Never `input` or `change`: Chrome marks those trusted when the taf's own fill, check or select causes them, so the taf would
   // pause itself. A person's typing comes as `keydown` (or `paste`), and says which field.
   for (const type of ["keydown", "pointerdown", "wheel", "paste"]) addEventListener(type, ownerInput, { capture: true, passive: true });
+  // While the taf aims at an act (`aim`, until the act spends it), the person's pointer moving more than MOVE_PX from where it
+  // first moved is their input too: they've reached for the page as it's about to act. Outside an aim, a hand resting on the
+  // mouse never pauses a run. Only a trusted move counts: the taf's own acts are synthetic, so they never pause themselves.
+  const MOVE_PX = 16;
+  let movedFrom = null;
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (!aimed || !e.isTrusted || e.composedPath().some(ourBar)) return;
+      if (!movedFrom) {
+        movedFrom = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      if (Math.hypot(e.clientX - movedFrom.x, e.clientY - movedFrom.y) <= MOVE_PX) return;
+      movedFrom = null;
+      ownerInput(e);
+    },
+    { capture: true, passive: true },
+  );
 
   // The person's own submit under a held fence (their Enter in a form, or their click on its button, as their key or press
   // says, within a second of it) would meet the fence before their touch reaches the worker, and be stopped. It waits here
@@ -2446,6 +2465,7 @@
     root.TafsSigns.ring(r);
     root.TafsSigns.point(r, words);
     aimed = { ref, readId, el: found.el, ...middleOf(found.el) };
+    movedFrom = null;
     return { ok: true };
   }
 

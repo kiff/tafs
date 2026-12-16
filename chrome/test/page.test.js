@@ -1486,6 +1486,59 @@ test("an act on a ref needs its own aim in the page: none, or an aim at another 
   assert.equal(await page.evaluate(() => window.__saved), 1, "clicked once, through its aim");
 });
 
+test("the person's pointer moving past 16 px while the taf aims at an act is told as their input; a smaller move, or one with no aim, is not", { skip: !playwright }, async () => {
+  const page = await openWithSigns();
+  await page.evaluate(() => {
+    globalThis.__owner = [];
+    globalThis.chrome.runtime.sendMessage = (m) => m.type === "owner_input" && globalThis.__owner.push(m);
+    document.getElementById("save").addEventListener("click", (e) => e.preventDefault());
+  });
+  const read = await page.evaluate(() => TafsPage.read());
+  const save = read.controls.find((c) => c.label === "Save");
+  const told = () => page.evaluate(() => globalThis.__owner.length);
+  // No aim: a hand resting on the mouse, or moving it about, never stops a run.
+  await page.mouse.move(10, 10);
+  await page.mouse.move(300, 300, { steps: 5 });
+  assert.equal(await told(), 0, "no aim, no pause");
+  // Aimed: a small move (a hand settling) isn't input; past 16 px from where it was when the aim began, it is, once.
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]), { ok: true });
+  await page.mouse.move(310, 305);
+  await page.mouse.move(300, 312);
+  assert.equal(await told(), 0, "within 16 px");
+  await page.mouse.move(330, 300, { steps: 3 });
+  assert.equal(await told(), 1, "past 16 px");
+  const [m] = await page.evaluate(() => globalThis.__owner);
+  assert.ok(typeof m.at === "number" && !m.secret && !m.personal && !m.field && !m.held, "its time, and nothing about any field");
+  // Past ownerInput's 2 s throttle, so each case below would be told if it counted.
+  await page.waitForTimeout(2100);
+  // The aim spent by its act: moving afterwards is a resting hand again.
+  await page.evaluate(() => (globalThis.__owner = []));
+  await page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [save.ref, read.read_id]);
+  await page.mouse.move(332, 302);
+  await page.evaluate(([r, id]) => TafsPage.act({ kind: "click", ref: r }, id), [save.ref, read.read_id]);
+  await page.mouse.move(600, 600, { steps: 5 });
+  assert.equal(await told(), 0, "after the act, no pause");
+  // Each aim starts afresh: where the pointer was in the last aim says nothing about this one. (The act spent the read: a
+  // new one, as the runner reads before its next step.)
+  const after = await page.evaluate(() => TafsPage.read());
+  const saveAgain = after.controls.find((c) => c.label === "Save");
+  const aimAgain = () => page.evaluate(([r, id]) => TafsPage.aim(r, id, "Clicking"), [saveAgain.ref, after.read_id]);
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.mouse.move(604, 603);
+  await page.mouse.move(600, 608);
+  assert.equal(await told(), 0, "a small move in a new aim");
+  // A synthetic move, the page's own or a taf's, is never the person's, however far, and never where theirs is measured from.
+  assert.deepEqual(await aimAgain(), { ok: true });
+  await page.evaluate(() => {
+    for (const x of [400, 0, 2]) document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: x, clientY: x }));
+  });
+  assert.equal(await told(), 0, "an untrusted move");
+  await page.mouse.move(603, 604);
+  await page.mouse.move(606, 600);
+  assert.equal(await told(), 0, "a small move after a synthetic one far off");
+  await page.close();
+});
+
 test("before an act the pointer goes to the element's middle with its words, outlined; the act lands there, through the pointer", { skip: !playwright }, async () => {
   const page = await openWithSigns();
   await page.evaluate(() => { window.__saved = 0; document.getElementById("save").addEventListener("click", (e) => { e.preventDefault(); window.__saved++; }); });
