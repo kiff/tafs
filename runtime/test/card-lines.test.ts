@@ -84,6 +84,16 @@ describe("a Card's lines by category, checked by id", () => {
     expect(refunds({ lines: REFUND_LINES.map((l) => (l.category === "money" ? { ...l, group: "asks_first" as const } : l)) })).toMatchObject({ code: "line_group" });
   });
 
+  // A Card set to refuse with a count of 0 a day lets no call through: its line can only be under Can't, never Goes ahead.
+  it("draws a category whose every Card refuses every call under Can't, never as going ahead", () => {
+    const shut = [{ ...REFUND_CARDS[1], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }, REFUND_CARDS[0]];
+    const lines = (group: CardLine["group"]) => REFUND_LINES.map((l) => (l.category === "read" ? { ...l, group } : l));
+    expect(refunds({ cards: shut, lines: lines("goes_ahead") })).toEqual({ code: "line_group", category: "read", want: ["cant"] });
+    expect(refunds({ cards: shut, lines: lines("cant") })).toBeUndefined();
+    // One Card that lets calls through is enough for Goes ahead.
+    expect(refunds({ cards: [...shut, { ...REFUND_CARDS[1], id: "l2" }], lines: lines("goes_ahead") })).toBeUndefined();
+  });
+
   it("never draws Goes ahead for a category that isn't live, whatever the Card does", () => {
     expect(LIVE_CATEGORIES).not.toContain("data_out");
     const out = [{ ...SHOP_CARDS[0]!, grants: [...SHOP_CARDS[0]!.grants, { action: "acme_share_link", tool_class: "write", gate: "limits", gate_why: "access" }] }];

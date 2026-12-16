@@ -1097,6 +1097,12 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const r = await ask();
       expect(r).toMatchObject({ outcome: "answered" });
       expect(String(r.answer)).toContain("the line for read is in a group its Cards don't make true: put it under goes_ahead.");
+      // A redraft code: the chat's precheck answers it before the card is drawn, so the owner never approves a Card
+      // whose lines are refused and then its redraft. The owner reads a lines refusal's own words, never another's.
+      expect(REDRAFT_CODES.has("card_lines")).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(r.note).toBe(WORDS.cardLines);
+      expect(r.note).not.toBe(WORDS.rulesFigures("refunds-x"));
     } finally {
       if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
     }
