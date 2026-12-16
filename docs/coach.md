@@ -331,7 +331,12 @@ then shows its plan. Then, each step behind the owner's yes:
    per card id, and its wait for the Card starts again; a note a hold skips is logged (`handover_held`). With one waiting beside it, the
    result isn't answered at first: it waits, and the taf is made once they
    approve, with the next note, chat read or sweep: the sweep tries a waiting hand-over every 5 minutes for
-   its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Still
+   its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. The same sweep
+   reads each account's paused Coach runs (`pausedRuns`, `show`) and hands over any result no hand-over has taken once
+   its run has been paused a minute: a note that never came (a route that set none, a note lost) no longer leaves the
+   result waiting for an app to read the chat (`handover_scan`). A hand-over that still meets server errors past its
+   first hour is answered failed at its next try, "Coach's hand-over wasn't finished" in the account's language
+   (`handover_gave_up`), so Coach tells the owner and hands over again, never a wait only an app's read ends. Still
    unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words, in the account's
    language (`{failed: "<taf> isn't set up yet: its Card wasn't approved. Approve it to finish."}`, `setup_card_not_approved`;
    a result naming no tools is a taf with no app, which has no Card: "<taf> isn't set up yet: it wasn't approved.

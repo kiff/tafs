@@ -15534,7 +15534,7 @@ class CardNotApproved extends Error {
  * own name. A refusal (4xx) is answered as failed, so Coach hands over again; a
  * server error isn't answered, and the next note or the sweep tries again.
  */
-async function handOver(tenant: string, agent: string, run: string, deps: Deps): Promise<{ took: boolean; pending: boolean }> {
+async function handOver(tenant: string, agent: string, run: string, deps: Deps, giveUp = false): Promise<{ took: boolean; pending: boolean }> {
   const tafs = await deps.tafs.list(tenant);
   const coach = tafs.find((t) => t.job === SETUP_JOB && !t.removing);
   if (!coach || coach.id !== agent || !deps.coach) return { took: false, pending: false };
@@ -15580,7 +15580,15 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
         // A card that asks for this very draft decides, however long it takes; the 15 minutes are for any other.
         if (!draftAsked(r, card.taf?.draft) && await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
-      } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+      } else {
+        console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
+        // Server errors past the hand-over's first hour: answered failed, in the account's language, so Coach tells the
+        // owner and can hand over again, never a wait that only an app's read or a week ends.
+        if (giveUp) {
+          console.log(JSON.stringify({ event: "handover_gave_up", run: r.id, card: card.id }));
+          return { failed: wordsIn(await languageKept(tenant, deps)).handover_not_finished };
+        }
+      }
       // Not told: it may still pass. The hold goes, and the sweep tries again.
       await deps.coach!.remove(held).catch(() => undefined);
       pending = true;
@@ -16206,19 +16214,57 @@ export async function sweepHandOvers(deps: Deps): Promise<Array<{ run: string; p
     const key = `${p.tenant}#${p.run}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (p.tries > 0 && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
+    // Past its first hour, the next try is its last: answered failed if the error holds, never left to the backoff.
+    const since = p.since ?? p.tried;
+    const giveUp = now.getTime() - Date.parse(since) >= HANDOVER_FIRST_HOUR_MS;
+    if (p.tries > 0 && !giveUp && now.getTime() - Date.parse(p.tried) < handOverWait(p, now)) {
       await keepHandOver(p, deps);
       continue;
     }
-    const { pending } = await handOver(p.tenant, p.agent, p.run, deps).catch((err) => {
+    const { pending } = await handOver(p.tenant, p.agent, p.run, deps, giveUp).catch((err) => {
       console.error(`handover sweep ${p.run}: ${errorKind(err)}`);
       return { took: false, pending: true };
     });
-    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since: p.since ?? p.tried }, deps);
+    if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since }, deps);
     console.log(JSON.stringify({ event: "handover_sweep", run: p.run, tries: p.tries + 1, pending }));
     out.push({ run: p.run, pending });
   }
+  // Every Coach run paused on a result no hand-over has taken: its note never came (a route that set none, a note
+  // lost), and no app has read the chat. Handed over here, so nothing waits on an app (the test account: 12 of 12 waits
+  // ended only at an app's read). One read of each account's paused runs; a run just paused is left to its note.
+  for (const tenant of await deps.tafs.tenants().catch(() => [] as string[])) {
+    const coach = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).find((t) => t.job === SETUP_JOB && !t.removing);
+    if (!coach) continue;
+    const paused = await deps.agents.pausedRuns(tenant, "show").catch((err) => {
+      console.warn(`handover scan ${tenant}: ${errorKind(err)}`);
+      return [] as Run[];
+    });
+    for (const r of paused) {
+      const key = `${tenant}#${r.id}`;
+      if (r.agent !== coach.id || seen.has(key) || !openResult(r)) continue;
+      const pausedAt = Date.parse(r.updated);
+      if (Number.isFinite(pausedAt) && now.getTime() - pausedAt < HANDOVER_NOTE_GRACE_MS) continue;
+      seen.add(key);
+      const { took, pending } = await handOver(tenant, coach.id, r.id, deps).catch((err) => {
+        console.error(`handover scan ${r.id}: ${errorKind(err)}`);
+        return { took: false, pending: true };
+      });
+      if (!took && !pending) continue;
+      const since = Number.isFinite(pausedAt) ? r.updated : now.toISOString();
+      if (pending) await keepHandOver({ tenant, agent: coach.id, run: r.id, tries: 1, tried: now.toISOString(), since }, deps);
+      console.log(JSON.stringify({ event: "handover_scan", run: r.id, pending }));
+      out.push({ run: r.id, pending });
+    }
+  }
   return out;
+}
+
+/** How long a paused Coach run is left to its own note before the sweep hands its result over (sweepHandOvers). */
+const HANDOVER_NOTE_GRACE_MS = 60_000;
+
+/** Whether a run waits on a result card no one has answered. */
+function openResult(r: Pick<Run, "requirements">): boolean {
+  return (r.requirements ?? []).some((q) => q.kind === "card" && !q.answered && (q.input as { type?: unknown } | undefined)?.type === "result");
 }
 
 /**
