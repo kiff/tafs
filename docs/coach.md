@@ -681,7 +681,9 @@ A card counts as finished only by its answer in the thread, on both apps. Every 
 apps show for an outcome comes from tafs cloud. An ask waits 20 minutes for its report and is
 taken once: Coach hears its outcome once. A second signed report of the same ask (the sign-in's
 return, then the fingerprint), while the ask would still be kept, answers that same outcome again,
-with nothing told to Coach; past that, it finds nothing waiting. On
+with nothing told to Coach, even when the second says otherwise (a sign-in that failed, then one
+that worked, still hears the failure: show the approval again for a new ask); past that, it finds
+nothing waiting. On
 Android: `AppModel.approveCoach`; on iOS, `AppModel.approve`. A sign-in card's **Sign in
 again**, and Connect apps' sheet, still approve on the phone as before.
 
