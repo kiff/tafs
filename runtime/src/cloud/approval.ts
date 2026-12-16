@@ -651,17 +651,19 @@ export interface MoneyLookupOff { tool: string; kind: "opens" | "shared" | "coun
 export const MONEY_LOOKUP_OFF: Record<MoneyLookupOff["kind"], (tool: string) => string> = {
   opens: (tool) => `"${tool}" only reads, but KIFF classes it money (its answers carry payments and their links), so it's closed unless its grant opens money: its grant carries opens [{class: "money"}] and nothing else, with no per_action_max.`,
   shared: (tool) => `"${tool}" only reads, but KIFF classes it money, so its Card is its own: it covers the money lookups alone, never a tool that moves money (a refund's Card's totals would refuse every lookup) or one of another kind.`,
-  count: (tool) => `"${tool}" only reads, but KIFF classes it money, so it runs on its own within the job: its Card's only total is KIFF's own count (count, 10000, calendar_day, origin "guard"), never a count of 0 that asks, a count the owner would see, an amount, or a total per item. No count is shown to the owner.`,
-  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money, and a lookup past KIFF's own count is refused, never asked (KIFF can't approve a call past a count above 0): its Card's on_exceed is "refuse".`,
+  count: (tool) => `"${tool}" only reads, but KIFF classes it money: its Card's only total is KIFF's own count (count, 10000, calendar_day, origin "guard"), never a count of 0, a count the owner would see, an amount, or a total per item. No count is shown to the owner.`,
+  on_exceed: (tool) => `"${tool}" only reads, but KIFF classes it money and asks the owner before each call (its answer holds a receipt link that opens without signing in), and a Card set to refuse refuses that ask: its Card's on_exceed is "owner", so each lookup waits for the owner instead of being refused.`,
 };
 
 /**
  * A drafted Card over a money lookup against what KIFF does with it (kiff/cloud mandate/evaluate.go, accounting.go): a tool
  * planque marks read-only that KIFF classes money (a charge or payment read: its answer carries a receipt link) is refused
- * unless every Card covering it opens money for it, and a call past a count above 0 can't be approved. A lookup runs on its
- * own within the job (the owner's "one fingerprint for the job, no counts shown", ruled 16 Dec, which replaced
- * "each lookup asks"): it sits on a Card of the money lookups alone, its grant opening money and nothing else, whose only
- * total is KIFF's own count (isKiffsGuard), never shown, and past it a lookup is refused. A refund's Card never covers it.
+ * unless every Card covering it opens money for it, and a call past a count above 0 can't be approved. It sits on a Card of
+ * the money lookups alone, its grant opening money and nothing else, whose only total is KIFF's own count (isKiffsGuard),
+ * never shown. A refund's Card never covers it. KIFF asks the owner before every money-class call, and a Card set to refuse
+ * refuses that ask (mandate withOwnerAsk), so the Card holds for the owner: each lookup waits for them. Setup alone 16 Dec:
+ * set to refuse, every charge lookup was refused and the taf never reached the refund. Until a charge read that leaves its
+ * receipt link out runs as a plain read, this one ask per lookup stands in for the owner's "lookups go ahead".
  * The Refunds desk, 14 Dec: the lookups' Card opened nothing, then sat under the refund's totals, and KIFF refused the
  * first lookup twice with no ask.
  */
@@ -692,7 +694,7 @@ export function moneyLookupsOff(cards: unknown[], grants: readonly ApprovalGrant
     const totals = Array.isArray(card.aggregates) ? card.aggregates : [];
     // KIFF's own count alone: KIFF needs a total on every Card, and that one is never the owner's nor shown to them.
     if (totals.length !== 1 || !isKiffsGuard(totals[0])) return { tool, kind: "count" };
-    if (card.on_exceed !== "refuse") return { tool, kind: "on_exceed" };
+    if (card.on_exceed !== "owner") return { tool, kind: "on_exceed" };
   }
   return undefined;
 }
