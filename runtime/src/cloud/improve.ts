@@ -121,6 +121,16 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
         const caps = list((g as Record<string, unknown>).per_action_max).map((c) => only(c, ["quantity", "max"]));
         if (caps.length) gv.per_action_max = caps;
         if (gv.resources) gv.resources = only(gv.resources, ["parameter", "values"]);
+        // What the grant opens, how it buys, and the kind it was signed for (kiff/cloud mandates.go's grant view): a
+        // revision drafted without them takes them off (the Refunds desk, 15 Dec: a revision dropped the lookups' money
+        // opening and KIFF refused every charge lookup). A kind the person lowered (kind_from "person") is left out:
+        // only the person lowers one, on the phone, so Coach's revision carries the tool's class and they pick again.
+        const opens = list((g as Record<string, unknown>).opens).map((o) => only(o, ["class", "argument", "value"]));
+        if (opens.length) gv.opens = opens;
+        const purchase = (g as Record<string, unknown>).purchase;
+        if (purchase && typeof purchase === "object" && !Array.isArray(purchase)) gv.purchase = purchase;
+        const { kind, kind_from: from } = g as { kind?: unknown; kind_from?: unknown };
+        if (typeof kind === "string" && kind && from !== "person") gv.kind = kind;
         return gv;
       }),
       aggregates: list(m.aggregates).map((a) => only(a, ["quantity", "limit", "window", "per", "measure", "origin"])),

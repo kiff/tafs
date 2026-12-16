@@ -5272,6 +5272,26 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(heldCards([guarded], "rae")[0]!.aggregates.at(-1)).toEqual({ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" });
   });
 
+  // A Card in force keeps what it opens, how it buys and the kind it was signed for: KIFF's list carries each on a grant
+  // (opens, purchase, kind), and a revision drafted without them takes them off. On the Refunds desk, 15 Dec, a revision
+  // took the lookups' money opening off and KIFF then refused every charge lookup; Coach can keep only what it's shown.
+  it("keeps a grant's openings, purchase rule and signed kind, never a kind the person lowered", () => {
+    const listed = { id: "card_rae", subject: "rae", active: true, domain: "gateway", on_exceed: "owner", aggregates: [],
+      grants: [
+        { action: "list_charges", title: "List charges", opens: [{ class: "money" }], kind: "irreversible", kind_from: "reviewed", tool_class: "money", gate: "asks" },
+        { action: "update_invoice", opens: [{ class: "irreversible", argument: "status", value: "finalize", extra: 1 }] },
+        { action: "shop_pay", purchase: { mode: "ask", currency: "EUR", per_purchase: 5000 } },
+        { action: "read_sheet", kind: "read", kind_from: "person" },
+      ] };
+    expect(heldCards([listed], "rae")[0]!.grants).toEqual([
+      { action: "list_charges", opens: [{ class: "money" }], kind: "irreversible" },
+      { action: "update_invoice", opens: [{ class: "irreversible", argument: "status", value: "finalize" }] },
+      { action: "shop_pay", purchase: { mode: "ask", currency: "EUR", per_purchase: 5000 } },
+      // A kind the person lowered is theirs to sign again on the phone, never Coach's to draft: left at the tool's class.
+      { action: "read_sheet" },
+    ]);
+  });
+
   // 29 Nov: an Improve with a 431-character message was refused by kiff/agents at 32,295 bytes: five app guides took
   // nearly all of its 32,000. The start is built under START_TARGET: the guides give way first, whole and the least used
   // first, then the taf's own context; the owner's words never.

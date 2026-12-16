@@ -4251,10 +4251,11 @@ describe("a door that answers any proven sender", () => {
     const w = world();
     await emailDoor(w, "ask");
     const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
-    expect(en.proven_senders).toEqual({ title: "Answers any proven address",
+    // Each also carries its ⓘ sheet (a door's switch sheets, below).
+    expect(en.proven_senders).toMatchObject({ title: "Answers any proven address",
       line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
       on_prompt: "Let this taf answer anyone whose address is proven" });
-    expect(en.replies).toEqual({ title: "Sends its replies by itself",
+    expect(en.replies).toMatchObject({ title: "Sends its replies by itself",
       line: "Replies to your paired senders go out without waiting for you, up to 20 a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.", on_prompt: "Let this taf send its replies by itself" });
     const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
     expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
@@ -6864,6 +6865,58 @@ describe("a held reply set aside", () => {
   });
 });
 
+// Each switch on an email door has an ⓘ sheet, served in tafs cloud's words, never the app's: what it does, why it
+// starts as it does, what could go wrong, and when to use it, with the taf's name and the door's own limits.
+describe("a door's switch sheets", () => {
+  it("serves the sheets only in a language that has their words, never English in a partial language's place", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const words = async (lang: string) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": lang } })).body.doors[0].words;
+    const de = await words("de");
+    expect(de.pair_sheet.title).not.toBe("Pair someone");
+    expect(de.proven_senders.sheet).toBeDefined();
+    for (const lang of ["az", "el", "hi"]) {
+      const v = await words(lang);
+      expect(v.pair_sheet, lang).toBeUndefined();
+      expect(v.proven_senders?.sheet, lang).toBeUndefined();
+      expect(v.replies?.sheet, lang).toBeUndefined();
+    }
+    // Halt all's sheet and Resume's line, the same.
+    w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
+    expect((await emailHook(w, mail(w, { from: BEN, text: "Refund order 9." }))).body.outcome).toBeDefined();
+    const haltIn = async (lang: string) => (await send(w, "GET", "/v1/halt", { token: "ana", headers: { "Accept-Language": lang } })).body;
+    expect((await haltIn("de")).sheet).toBeDefined();
+    const az = await haltIn("az");
+    expect(az.sheet).toBeUndefined();
+    expect(az.held_line).toBeUndefined();
+  });
+
+  it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const view = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
+    const name = w.tafs.held.get(`t_acme#${REFUNDS}`)!.name;
+    expect(view.proven_senders.sheet).toEqual({ title: "Answers any proven address", sections: [
+      { heading: "What it does", text: `Mail from someone you haven't paired can start ${name}, if the door proves the mail really comes from that address. Up to 3 a day from one address, and 30 a day in all. Anything else waits for you under Unknown senders, and nothing runs.` },
+      { heading: "Why it starts off", text: `${name} acts for you. A stranger who can start it can ask it for what it does.` },
+      { heading: "What could go wrong", text: `A proven address shows where the mail came from, not who wrote it or whether the request is fair. A stranger can ask ${name} for anything its Card and tools let it do. Newsletters and notifications never start it, and the daily limits stop a flood.` },
+      { heading: "When to turn it on", text: "For a desk that answers the public, when its Card can't move money or send by itself." },
+    ] });
+    expect(view.replies.sheet).toEqual({ title: "Sends its replies by itself", sections: [
+      { heading: "What it does", text: "A reply to someone you paired goes out without waiting for you, up to 20 a day. Replies to anyone else, and any past 20, always wait for you." },
+      { heading: "Why it starts off", text: `What ${name} writes goes out in your name. Off, you read every reply before it leaves.` },
+      { heading: "What could go wrong", text: "A wrong reply reaches someone you paired before you see it." },
+      { heading: "When to turn it on", text: `For routine answers to people you trust, once ${name}'s drafts have been right for a while.` },
+    ] });
+    expect(view.pair_sheet).toEqual({ title: "Pair someone", sections: [
+      { heading: "What it does", text: `That person's mail starts ${name} as yours does, when the door proves it's from them. You and everyone you pair share 20 starts a day. Replies to them wait for you unless "Sends its replies by itself" is on.` },
+      { heading: "Why no one is paired at first", text: `Anyone you pair can give ${name} work in your name, within its Card.` },
+      { heading: "What could go wrong", text: `Anyone who can send from that address can start ${name}. Pair one person, not a shared inbox or a list.` },
+      { heading: "When to pair", text: `A colleague or client you'd let ask ${name} directly.` },
+    ] });
+  });
+});
+
 // Halt all said "Work that was waiting stays waiting", but a door's mail while halted was refused (kiff/agents' 409
 // `halted`), answered 502, and left to the mail service's retries: past them, lost. It's kept as mail that waits for
 // credits is, and starts once the taf or the account is resumed, a proven sender's too.
@@ -6913,11 +6966,24 @@ describe("a door's mail while its taf or its account is halted", () => {
     const w = world();
     await emailDoor(w);
     await pairBen(w);
-    expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
+    const none = (await send(w, "GET", "/v1/halt", { token: "ana" })).body;
+    expect(none.held_count).toBe(0);
+    // Nothing waiting: no line, the sheet alone.
+    expect(none.held_line).toBeUndefined();
+    expect(none.sheet.title).toBe("Halt all");
     w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
     for (const text of ["Refund order 1.", "Refund order 2."]) expect((await emailHook(w, mail(w, { from: BEN, text }))).body).toEqual({ outcome: "held" });
     expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(2);
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.held_count).toBe(2);
+    // Halt all's sheet and Resume's line, in tafs cloud's words: the account's, never a taf's.
+    const all = (await send(w, "GET", "/v1/halt", { token: "ana" })).body;
+    expect(all.sheet).toEqual({ title: "Halt all", sections: [
+      { heading: "What it does", text: "Stops every taf at once, Coach included: nothing runs and nothing is sent until you resume." },
+      { heading: "What waits", text: expect.stringContaining("close its door before you resume") },
+      { heading: "When to use it", text: expect.stringContaining("Pause every start") },
+    ] });
+    expect(all.held_line).toBe("2 messages wait: they run as soon as you resume, oldest first.");
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/halt`, { token: "ana" })).body.sheet).toBeUndefined();
     // Past its 48 hours an item won't run, only be said unanswered: it isn't counted, even before the sweep.
     w.at(new Date(NOW.getTime() + 48 * 3600_000 + 1000));
     expect((await send(w, "GET", "/v1/halt", { token: "ana" })).body.held_count).toBe(0);
