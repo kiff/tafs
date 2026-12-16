@@ -57,6 +57,13 @@ class ReleaseBuildOnThePCByItsOwnLabel(unittest.TestCase):
         self.assertNotIn("secrets.", lines)
         self.assertEqual(runs_on(job(self.text, "pc-label")), "runs-on: ubuntu-latest")
 
+    def test_the_label_job_runs_in_the_workspace_not_the_unchecked_out_android_folder(self):
+        # It checks nothing out, so the workflow's default `working-directory: android` doesn't exist there (run 49877912916).
+        lines = job(self.text, "pc-label")
+        self.assertFalse(any("actions/checkout" in l for l in lines))
+        i = next(i for i, l in enumerate(lines) if l.strip() == "defaults:")
+        self.assertEqual([l.strip() for l in lines[i + 1:i + 3]], ["run:", "working-directory: ."])
+
     def test_release_build_takes_its_runner_from_the_label_job(self):
         lines = job(self.text, "release-build")
         self.assertEqual(runs_on(lines), "runs-on: ${{ needs.pc-label.outputs.runner }}")

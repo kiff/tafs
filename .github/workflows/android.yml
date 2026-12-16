@@ -205,6 +205,10 @@ jobs:
   pc-label:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Nothing is checked out here, so the workflow's default directory (android) doesn't exist: run in the workspace.
+    defaults:
+      run:
+        working-directory: .
     outputs:
       runner: ${{ steps.label.outputs.runner }}
     steps:
