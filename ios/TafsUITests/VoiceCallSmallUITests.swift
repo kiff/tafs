@@ -59,7 +59,9 @@ final class VoiceCallSmallUITests: TafsUITestCase {
             XCTAssertTrue(other.waitForExistence(timeout: 10), "another taf to open")
             other.tap()
             let moved = expectation(for: NSPredicate(format: "label != %@", name), evaluatedWith: page)
-            wait(for: [moved], timeout: 10)
+            // A hosted iPad runner can take longer than 10 s to draw the other taf's page with a call open (run 49686215864's
+            // `ipad`, attempt 1): the same 30 s as the bar's first wait, so a slow runner isn't read as a broken call.
+            wait(for: [moved], timeout: 30)
         } else {
             // Back at the list: its row can be tapped again. (The chat left may linger, off screen, in the tree.)
             app.navigationBars.buttons.element(boundBy: 0).tap()

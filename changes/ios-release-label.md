@@ -1,1 +1,2 @@
 - The iPhone's and the Mac's App Store uploads decide their runner once, in the job that checks the one-time label, so a setting changed while a release runs can't send the signing job anywhere else.
+- iPhone and iPad tests: the iPad's small-call test waits up to 30 seconds for another taf's page, as its first wait does, so a slow hosted runner isn't read as a broken call.
