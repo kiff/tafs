@@ -380,6 +380,12 @@ class PlanqueClient(
    */
   @Volatile var window: String? = null
 
+  /**
+   * The approval key's signer for a routine call made with no window to hold (`AppModel.routineInWindow`): set only around that
+   * one call, which it signs behind its own fingerprint, as [raw]'s `approval` does.
+   */
+  @Volatile var routineApproval: (suspend (built: () -> ByteArray) -> String)? = null
+
   /** Reads [deviceId] from KIFF when it isn't known yet, right before a signature. */
   var deviceLoader: (suspend () -> String?)? = null
 
@@ -968,6 +974,8 @@ class PlanqueClient(
   ): ByteArray {
     val account = tenant
     val sign = override ?: signer
+    // A routine call with no window to hold: the approval key signs it (`routineApproval`), unless the caller signs it itself.
+    @Suppress("NAME_SHADOWING") val approval = approval ?: routineApproval.takeIf { override == null && window == null }
     if (account == null || (sign == null && approval == null)) throw PlanqueError.NotSigning
     // The account itself when path is empty (erasing it), else one of its routes.
     val uri = "/v1/accounts/${escaped(account)}" + if (path.isEmpty()) "" else "/$path"
