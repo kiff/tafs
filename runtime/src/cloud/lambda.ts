@@ -30,6 +30,7 @@ import { type AccountData, type Accounts, dataExportDeps, type Archived, type Cl
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
+import { doorSteerFrom } from "./doors/steer.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
@@ -720,6 +721,8 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     const emailBase = emailAPIBase(k.email_api_base);
     // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
     cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
+    // Whether the owner's own door message goes to their run at work (doors/steer.ts): off unless set, some accounts or all.
+    cfg.ownerSteer = doorSteerFrom(process.env);
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {
       if (emailBase === undefined) {
         console.error("doors: email_api_base isn't an https URL, so the email door is off");
