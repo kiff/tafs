@@ -75,6 +75,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
+import { confirmPhoneNotice, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "./doors/phone-connect.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, type ServedItem, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { readProduct } from "./planque-products.js";
 import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsCheck, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
@@ -1455,6 +1456,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
   if (parts.length === 5 && method === "GET" && action === "phone" && parts[4] === "available") return phoneSearchRoute(event, me, taf, deps);
+  if (parts.length === 5 && method === "POST" && action === "phone" && (parts[4] === "notice" || parts[4] === "claim")) return phoneLineRoute(event, parts[4], me, taf, deps);
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
@@ -14804,6 +14806,28 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     return { taf: taf.name, taf_id: taf.id, draft_id: id, draft,
       next: `show {type: "door", taf_id: "${taf.id}", draft_id: "${id}"}: the owner reads it in tafs and approves it with their fingerprint; the key is shown to them once, never to you` };
   }
+  if (name === "taf_phone_line") {
+    // A line proposed: tafs cloud picks the number from the search, never Coach's words, and claims nothing. The owner
+    // confirms the callers' notice and signs the taf's phone Card in tafs (phone_connect); the claim then asks them again.
+    const cfg = deps.doors ? await deps.doors.config() : undefined;
+    if (!cfg?.phone || !deps.doors || !deps.coach) throw new ToolRefusal("phone numbers aren't offered here yet: say so, and propose nothing");
+    if (may && !may.manage) throw new ToolRefusal(`${taf.name}'s doors are for the people who manage it`);
+    if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no doors");
+    if ((await doorsOf(deps.doors.store, call.tenant, taf.id)).some((d) => d.kind === "phone")) {
+      throw new ToolRefusal(`${taf.name} has a phone number already: a taf has one`);
+    }
+    let p;
+    try {
+      p = await proposePhoneLine({ lines: cfg.phone, store: deps.coach, now: deps.now ?? (() => new Date()) }, call.tenant, taf.id, str(args.country).trim(), str(args.type).trim());
+    } catch (err) {
+      if (err instanceof PhoneLineError && err.kind === "refused") throw new ToolRefusal(err.message);
+      console.error("phone line proposal:", errorKind(err));
+      throw new ToolRefusal("Amazon Connect didn't answer the search: try again in a moment");
+    }
+    if (!p) throw new ToolRefusal("Amazon Connect has no number free for that line right now: say so, and try again later");
+    return { taf: taf.name, taf_id: taf.id, line: { country: p.country, type: p.type, last4: p.number.slice(-4), credits_a_month: p.credits }, until: p.until,
+      next: `the owner opens ${taf.name}'s doors in tafs: they confirm the callers' notice, approve its phone Card with their fingerprint, then claim it; the claim asks them again, and nothing is charged until it goes through. Never say the full number` };
+  }
   if (name === "taf_dial") {
     // Coach's draft of the dial: the taf's next version, nothing running from it. Installing it is
     // version_install, held for the owner, who sees its rings on the dial's draft.
@@ -15143,6 +15167,74 @@ async function phoneSearchRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, de
     console.error("phone search:", errorKind(err));
     throw new HTTPError(502, "Amazon Connect didn't answer the search; try again");
   }
+}
+
+/** The relay's URL at this server, as the account's connections name it; empty when the request names no host. */
+function phoneRelayURL(event: HTTPEvent, deps: Deps): string {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  return self ? `${self}/v1/doors/phone/mcp` : "";
+}
+
+/**
+ * A taf's `phone_connect` (docs/doors.md, "A phone line"): while Coach's proposal for it is live and it has no phone
+ * door, what the person still gives before its claim, read from KIFF each time: the callers' notice, the account's two
+ * relay connections, then the taf's phone Card, drafted here and worded by KIFF; with all three, `claim`. Nothing when
+ * phone doors aren't served, nothing is proposed, or KIFF didn't answer.
+ */
+async function phoneConnectOf(event: HTTPEvent, tenant: string, taf: Taf, doors: ReadonlyArray<{ kind?: unknown }>, deps: Deps): Promise<{ phone_connect?: unknown }> {
+  if (!deps.coach || !deps.doors || doors.some((d) => d.kind === "phone")) return {};
+  const cfg = await deps.doors.config();
+  const url = phoneRelayURL(event, deps);
+  if (!cfg.phone || !url) return {};
+  const now = deps.now?.() ?? new Date();
+  const p = await phoneProposal(deps.coach, tenant, taf.id, now);
+  if (!p) return {};
+  const token = bearer(event);
+  try {
+    const step = phoneLineConnect(taf, url, await gatewayConnections(token, deps.fetch, deps.kiffGateway), p, wordsIn(langOf(event)));
+    if (!step.card) return { phone_connect: step };
+    if ((await activeCards(token, deps.fetch, deps.kiffBase)).has(phoneCardID(taf.id))) return { phone_connect: { words: step.words, line: step.line, claim: true } };
+    const body = phoneCardDraft(taf, p);
+    const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+    return { phone_connect: { words: step.words, line: step.line, card: { body: signed.body, ...signed.preview } } };
+  } catch (err) {
+    console.error(`phone connect: KIFF didn't answer: ${errorKind(err)}`);
+    return {};
+  }
+}
+
+/**
+ * POST /v1/tafs/{id}/phone/notice | claim, for the people who manage the taf. `notice`: they confirm the callers' notice
+ * for the live proposal. `claim`: with the notice confirmed and the taf's phone Card in force, the taf's run that claims
+ * the number on its Card, offered that one tool alone. KIFF then asks the person for the claim itself, as every call of
+ * that Card, and holds the line's month first: nothing is claimed or charged until they approve it.
+ */
+async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "not found");
+  need(me, "cards.manage");
+  const cfg = deps.doors ? await deps.doors.config() : undefined;
+  if (!cfg?.phone || !deps.coach || !deps.doors) throw new HTTPError(404, "phone doors aren't offered here yet");
+  if ((await doorsOf(deps.doors.store, me.tenantID, taf.id)).some((d) => d.kind === "phone")) throw new HTTPError(409, `${taf.name} has a phone number already`);
+  const now = deps.now?.() ?? new Date();
+  const p = await phoneProposal(deps.coach, me.tenantID, taf.id, now);
+  if (!p) throw new HTTPError(404, "no phone line is proposed for this taf, or its offer lapsed: ask Coach again", { code: "phone_line_lapsed" });
+  if (step === "notice") {
+    await confirmPhoneNotice(deps.coach, me.tenantID, taf.id, now);
+    return { notice_confirmed: true };
+  }
+  if (!p.notice_confirmed) throw new HTTPError(409, "confirm the callers' notice first", { code: "phone_notice_unconfirmed" });
+  if (!(await activeCards(bearer(event), deps.fetch, deps.kiffBase)).has(phoneCardID(taf.id))) {
+    throw new HTTPError(409, "approve the taf's phone Card first", { code: "phone_card_missing" });
+  }
+  // The run's words name the number, but they don't pick it: the Card allows that one number and KIFF refuses any other.
+  const text = `Claim the phone number your Card names, with phone_number_claim: country ${p.country}, type ${p.type}, number ${p.number}, credits ${p.credits}. Call it once and nothing else, then say what it answered.`;
+  try { await requireUnattended(deps, me.tenantID, taf.id); } catch (err) {
+    if (waitsForConsent(err)) throw new HTTPError(409, `${taf.name} is paused: AI use for its runs isn't allowed`, { code: "consent_needed" });
+    throw err;
+  }
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
+  return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }
 
 async function phoneMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
@@ -16979,7 +17071,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     // Someone it's only shared with sees none (kiff/tafs#185): it's used, not overseen.
     if (!await managesTaf(event, me, taf, deps)) return { doors: [], apps: [], knocks: [] };
     const list = await listDoors(ctx, owner, taf);
-    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)) };
+    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)), ...(await phoneConnectOf(event, me.tenantID, taf, list.doors, deps)) };
   }
   await needTaf(event, me, taf, deps);
   const body = parseBody(event);

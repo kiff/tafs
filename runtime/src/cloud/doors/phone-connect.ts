@@ -1,0 +1,120 @@
+import type { CoachStore } from "../coach.js";
+import { en, type Words } from "../words/en.js";
+import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines } from "./phone.js";
+
+/**
+ * A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0 and §0b, steps 1 to 3): Coach proposes
+ * a line for a taf from the search, the person confirms the callers' notice and signs the taf's phone Card, and the taf
+ * claims the number that Card names. The claim itself is the relay's (phone.ts): KIFF decides it, asked every call.
+ *
+ * - **The proposal** is tafs cloud's, never Coach's words: the first number the search offered this account for the
+ *   line, its month in credits as KIFF prices it, kept for the offer's own 30 minutes. Proposing again replaces it.
+ * - **`phone_connect`**, on the taf's doors read while a proposal is live: the notice to confirm first, then the two
+ *   connections the account's tafs cloud serves (`phone_number_claim` and `phone_number_release`, named exactly as
+ *   KIFF's class table and credit hold name them, one each per account), then the taf's phone Card, drafted here.
+ * - **The Card** opens money on both tools for this taf alone, asks every call (a count of 0 a calendar day, held for
+ *   the owner), and names the one number on `number`, so a claim of any other number is refused by KIFF whatever a
+ *   run's words say. The claim's credits are capped at the line's month.
+ */
+
+/** The month of a line in credits, as KIFF prices it (cloud's `phone_lines.json`): KIFF refuses a claim naming any other. */
+export const PHONE_LINE_CREDITS: Readonly<Record<(typeof PHONE_LINES)[number], number>> = { "CO:local": 2000, "EC:local": 4000, "CO:toll_free": 5000 };
+
+/** The relay's two tools, as KIFF's class table names them: one connection each on the account. */
+export const PHONE_CONNECT_TOOLS = ["phone_number_claim", "phone_number_release"] as const;
+export type PhoneConnectTool = (typeof PHONE_CONNECT_TOOLS)[number];
+
+/** A line proposed for a taf: what its Card names and the claim sends. */
+export interface PhoneProposal {
+  number: string;
+  country: string;
+  type: string;
+  credits: number;
+  /** When the offer lapses: after it, the search runs again. */
+  until: string;
+  /** When the person confirmed the callers' notice, for this proposal. */
+  notice_confirmed?: string;
+}
+
+const proposalKey = (tenant: string, taf: string) => `${tenant}#phone#proposal#${taf}`;
+
+/** The taf's phone Card's id: one per taf, so drafting it again revises the same Card. */
+export function phoneCardID(tafID: string): string {
+  return `phone-line-${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
+}
+
+/**
+ * Proposes a line for a taf: the search's first number for it, its month in credits, kept as the offer is. Refused for a
+ * line KIFF doesn't price; an empty search proposes nothing.
+ */
+export async function proposePhoneLine(cfg: { lines: PhoneLines; store: CoachStore; now: () => Date }, tenant: string, taf: string, country: string, type: string): Promise<PhoneProposal | undefined> {
+  const line = `${country}:${type}` as (typeof PHONE_LINES)[number];
+  const credits = PHONE_LINE_CREDITS[line];
+  if (credits === undefined) throw new PhoneLineError("refused", `KIFF has no phone line for a ${type} number in ${country}`);
+  const [number] = await offerNumbers(cfg, tenant, country, type);
+  if (!number) return undefined;
+  const until = new Date(cfg.now().getTime() + PHONE_OFFER_MINUTES * 60_000);
+  const proposal: PhoneProposal = { number, country, type, credits, until: until.toISOString() };
+  await cfg.store.put(proposalKey(tenant, taf), proposal, until);
+  return proposal;
+}
+
+/** The taf's live proposal, or nothing once its offer lapsed. */
+export async function phoneProposal(store: CoachStore, tenant: string, taf: string, now: Date): Promise<PhoneProposal | undefined> {
+  const p = (await store.get(proposalKey(tenant, taf))) as PhoneProposal | undefined;
+  return p && Date.parse(p.until) > now.getTime() ? p : undefined;
+}
+
+/** The person confirmed the callers' notice for the taf's live proposal: kept on it, until it lapses. */
+export async function confirmPhoneNotice(store: CoachStore, tenant: string, taf: string, now: Date): Promise<PhoneProposal | undefined> {
+  const p = await phoneProposal(store, tenant, taf, now);
+  if (!p) return undefined;
+  const confirmed = { ...p, notice_confirmed: now.toISOString() };
+  await store.put(proposalKey(tenant, taf), confirmed, new Date(p.until));
+  return confirmed;
+}
+
+/** The taf's phone Card, as tafs cloud drafts it for the person to sign, never Coach. */
+export function phoneCardDraft(taf: { id: string; name: string; kiffAgent: string }, p: PhoneProposal): { agent_id: string; label: string; cards: unknown[] } {
+  return {
+    agent_id: taf.kiffAgent,
+    label: taf.name,
+    cards: [{
+      id: phoneCardID(taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      grants: [
+        { action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] },
+          per_action_max: [{ quantity: "sum(credits)", max: p.credits }] },
+        { action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: [p.number] } },
+      ],
+      aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
+    }],
+  };
+}
+
+type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl_claim" | "pl_release">;
+
+/**
+ * What a taf with a live proposal still needs before its claim (`phone_connect`, docs/doors.md): the notice while it
+ * isn't confirmed; then `connect`, the batch for the tools the account doesn't have at this server yet; then `card`
+ * names the Card to draft, unless KIFF holds it in force; then nothing but `claim`, the step that starts the claim.
+ */
+export function phoneLineConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, w: PhoneConnectWords = en):
+  { words: { title: string; intro: string }; line: { number: string; country: string; type: string; credits: number; until: string }; notice?: string; connect?: { body: { connections: unknown[] }; lines: string[] }; card?: true } {
+  const words = { title: w.pl_title(taf.name), intro: w.pl_intro(p.credits) };
+  const line = { number: p.number, country: p.country, type: p.type, credits: p.credits, until: p.until };
+  if (!p.notice_confirmed) return { words, line, notice: w.pl_notice };
+  const missing = PHONE_CONNECT_TOOLS.filter((t) => !there.some((c) => c.name === t && c.url === url));
+  if (missing.length) {
+    return {
+      words, line,
+      connect: {
+        body: { connections: missing.map((t) => ({
+          name: t, url, tool: t, mode: "verify", audience: url, control: true, idempotency_argument: "op", resource_argument: "number",
+          ...(t === "phone_number_claim" ? { amount_argument: "credits", amount_unit: "credits" } : {}),
+        })) },
+        lines: missing.map((t) => (t === "phone_number_claim" ? w.pl_claim : w.pl_release)),
+      },
+    };
+  }
+  return { words, line, card: true };
+}

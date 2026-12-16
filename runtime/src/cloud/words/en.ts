@@ -1235,6 +1235,7 @@ export const en = {
   ct_taf_pause: "Pause or resume a taf's schedule",
   ct_taf_results: "Set where a taf's results go",
   ct_taf_door_api: "Draft a door from another application",
+  ct_taf_phone_line: "Propose a phone number for a taf",
   ct_taf_dial: "Draft a change to a taf",
   ct_taf_estimate: "Say what a taf will likely use",
   ct_taf_offering: "Read the plans and packs on sale",
@@ -1299,6 +1300,13 @@ export const en = {
   // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
+  // A taf's phone line to approve (doors/phone-connect.ts, phone_connect): the step's title, intro, the callers' notice to
+  // confirm first, and a line per relay tool to connect. The number is drawn from the step's line, never from these words.
+  pl_title: (taf: string) => `Give ${taf} a phone number`,
+  pl_intro: (credits: number) => `This number becomes ${credits} credits a month once it's claimed. The claim asks you first, and nothing is charged until it goes through.`,
+  pl_notice: "Callers must be told an AI answers this line and how their call is kept. Confirm you'll publish that notice before you give out the number.",
+  pl_claim: "Claim: gets the number on this taf's Card for its phone door, only once you approve that claim.",
+  pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1359,6 +1367,9 @@ export const en = {
   cts_taf_door_api: "Draft a door for an application",
   cts_taf_door_api_does: "Write a door through which your company's own software hands a taf work. Nothing is made from a draft: you approve the door yourself.",
   cts_taf_door_api_why: "A draft is what you'd approve.",
+  cts_taf_phone_line: "Propose a phone number",
+  cts_taf_phone_line_does: "Picks a free number for a taf's phone door and keeps it for 30 minutes. It claims and charges nothing: you approve the line and its claim yourself.",
+  cts_taf_phone_line_why: "A proposal is what you'd approve.",
   cts_taf_estimate: "Estimate a taf's credits",
   cts_taf_estimate_does: "Say what a taf will likely use in a month, from records, before you approve it. It calls no app.",
   cts_taf_estimate_why: "It reads your tafs' runs and your plan.",
