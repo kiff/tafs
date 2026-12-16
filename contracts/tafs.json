@@ -9,7 +9,7 @@
         "kiff_agent": "rae",
         "status": "active",
         "next_run": "2026-10-16T12:30:00.000Z",
-        "next_run_words": "Next run Fri 12:30",
+        "next_run_words": "Next run Fri 16 Oct 12:30",
         "last_run": null,
         "results": [
           "door_reply"
