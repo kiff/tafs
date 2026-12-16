@@ -126,6 +126,9 @@ class HandlingTest {
     assertTrue("above the thread", block < view.indexOf("testTag(\"chat-thread\")"))
     assertTrue("never in Coach's chat", view.contains("if (tafId != COACH_CHAT) HandlingBlock(tafId"))
     val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
-    assertTrue("the kept lists reach the view", main.contains("LocalHandling provides bot.tafs.app.views.HandlingDraw(model.handling.collectAsState().value, model::openCase)"))
+    assertTrue("the kept lines and pages reach the view", main.contains("counts = model.handlingCounts.collectAsState().value") && main.contains("pages = model.handlingPages.collectAsState().value"))
+    // The read runs on the app's root scope: the page closes and the chat gives way to Activity before it answers.
+    assertTrue("a row's read outlives the page", main.contains("openCase = { t, c -> rootScope.launch { model.openCase(t, c) } }") && main.contains("openRun = { t, r -> rootScope.launch { model.openRequest(t, r) } }"))
+    assertTrue("a row opens on the taf's Activity", main.contains("openCase = { t, c -> openOnActivity = t; handling.openCase(t, c) }") && main.contains("openRun = { t, r -> openOnActivity = t; handling.openRun(t, r) }"))
   }
 }

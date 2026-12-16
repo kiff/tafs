@@ -53,6 +53,30 @@ class HaltTest {
     return testModel(auth = auth, transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false, scope = scope).also { it.restore() }
   }
 
+  // MARK: Halt all's words from tafs cloud
+
+  /**
+   * The account's halt read carries Halt all's ⓘ sheet and Resume's held line, in tafs cloud's words (`sheet`, `held_line`), kept
+   * apart from AppState. A sheet that isn't whole is none and takes nothing else with it; a read without them draws none.
+   * Plant: reading the account's halt with `halted` again (no words kept) fails it.
+   */
+  @Test fun theAccountsHaltReadKeepsHaltAllsSheetAndResumesHeldLineInTafsCloudsWords() = runTest {
+    reads()
+    val m = model()
+    transport.answer("GET /v1/halt", 200, """{"halt":{"state":"halted","runtime":true,"kiff":true,"planque":true,"account":true},"held_count":2,"sheet":{"title":"Halt all","sections":[{"heading":"What it does","text":"Every taf stops at once."},{"heading":"What waits","text":"Mail to a door waits."}]},"held_line":"2 messages that came in run first, oldest first."}""")
+    transport.answer("GET /v1/halt", 200, """{"halt":{"state":"running"},"held_count":0,"sheet":{"title":"Halt all","sections":["not a section"]}}""")
+    m.refreshHalt(null)
+    val words = m.haltWords.value
+    assertEquals("Halt all", words.sheet?.title)
+    assertEquals(listOf("What it does", "What waits"), words.sheet?.sections?.map { it.heading })
+    assertEquals("2 messages that came in run first, oldest first.", words.heldLine)
+    assertTrue(m.state.value.haltOf(null).halted)
+    m.refreshHalt(null)
+    assertNull("a sheet that isn't whole is none", m.haltWords.value.sheet)
+    assertNull("no held line: none drawn", m.haltWords.value.heldLine)
+    assertTrue("the halt itself still reads", m.state.value.haltOf(null).running)
+  }
+
   // MARK: Halting
 
   @Test fun haltingATafAsksTafsCloudWithNoConfirmationAndShowsWhereItStands() = runTest {

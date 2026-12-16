@@ -119,16 +119,15 @@ class CloudTafActivityTest {
     rule.onAllNodesWithText("Answer within").assertCountEquals(0)
   }
 
-  @Test fun whoeverManagesTheTafSeesItsKnocksAboveItsRuns() {
+  // Activity is the record, with nothing to answer: a knock waits at the taf's doors, in Setup (docs/android-app.md). Its doors are
+  // still read for whoever manages it, so the record's door rows have them.
+  @Test fun whoeverManagesTheTafFindsNoKnocksOnActivityTheyAreAtItsDoors() {
     val doorsLoaded = mutableListOf<String>()
     show(manage = true, doorsLoaded = doorsLoaded)
     rule.waitForIdle()
     assertEquals(listOf("refunds-1"), doorsLoaded.distinct())
-    rule.onNodeWithText("KNOCKS · WAITING ON YOU").performScrollTo().assertIsDisplayed()
-    rule.onNodeWithText("Where is my refund?", substring = true).performScrollTo().assertIsDisplayed()
-    val knocks = rule.onNodeWithText("KNOCKS · WAITING ON YOU").fetchSemanticsNode().boundsInRoot.top
-    val runs = rule.onNodeWithText("RUNS").fetchSemanticsNode().boundsInRoot.top
-    assertTrue("knocks come before the runs", knocks < runs)
+    rule.onAllNodesWithText("KNOCKS · WAITING ON YOU").assertCountEquals(0)
+    rule.onAllNodesWithText("Where is my refund?", substring = true).assertCountEquals(0)
   }
 
   @Test fun someoneWhoDoesNotManageTheTafSeesNoKnocks() {

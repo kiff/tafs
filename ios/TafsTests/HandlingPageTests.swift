@@ -54,8 +54,9 @@ final class HandlingPageTests: XCTestCase {
     }
 
     func testTheRouteEscapesTheTafAndCursorAndKeepsTheLimitInRange() {
-        XCTAssertEqual(Page.path(taf: "taf a", cursor: nil), "/v1/tafs/taf%20a/handling?limit=30")
-        XCTAssertEqual(Page.path(taf: "t/1", cursor: "a&b=c", limit: 99), "/v1/tafs/t%2F1/handling?cursor=a%26b%3Dc&limit=50")
+        // Every list pages at 20: tafs cloud serves 1–20, and 20 when none is asked.
+        XCTAssertEqual(Page.path(taf: "taf a", cursor: nil), "/v1/tafs/taf%20a/handling?limit=20")
+        XCTAssertEqual(Page.path(taf: "t/1", cursor: "a&b=c", limit: 99), "/v1/tafs/t%2F1/handling?cursor=a%26b%3Dc&limit=20")
         XCTAssertEqual(Page.path(taf: "t", cursor: nil, limit: 0), "/v1/tafs/t/handling?limit=1")
     }
 
@@ -73,6 +74,12 @@ final class HandlingPageTests: XCTestCase {
         XCTAssertEqual(TafsCloud.HandlingCount.read(Data(body.utf8)), TafsCloud.HandlingCount(open: 11, needYou: 2, line: "Handling 11 · 2 need you"))
         XCTAssertNil(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":1,"need_you":2}}"#.utf8)), "more need you than open")
         XCTAssertNil(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":-1,"need_you":0}}"#.utf8)))
+        // A true is never a count of one, nor false zero, nor a fraction a count.
+        XCTAssertNil(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":true,"need_you":0}}"#.utf8)), "true isn't 1")
+        XCTAssertNil(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":3,"need_you":false}}"#.utf8)), "false isn't 0")
+        XCTAssertNil(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":2.5,"need_you":0}}"#.utf8)), "not whole")
+        XCTAssertEqual(TafsCloud.HandlingCount.read(Data(#"{"handling_count":{"open":3,"need_you":1,"line":7}}"#.utf8)),
+                       TafsCloud.HandlingCount(open: 3, needYou: 1, line: nil), "a line that isn't words is none; the count stands")
         XCTAssertNil(TafsCloud.HandlingCount.read(Data("{}".utf8)))
     }
 }

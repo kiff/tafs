@@ -1,0 +1,3 @@
+Neu:
+• Wenn du Google Sheets nur mit den Dateien verbindest, die du auswählst, bestätigst du per Fingerabdruck genau diese Dateien, mit Namen.
+• Ein verbundenes Google Sheets zeigt die Dateien, die es erreicht, und du kannst andere auswählen.

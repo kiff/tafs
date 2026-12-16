@@ -49,11 +49,15 @@ struct HandlingPageView: View {
                             Text(verbatim: section.title).accessibilityAddTraits(.isHeader)
                         }
                     }
-                    if page.next != nil {
+                    // The next page read as the end shows; one that couldn't be read says why, with Try again on
+                    // the same cursor, and what's shown stays.
+                    if let problem {
+                        failed(problem) { await more() }
+                    } else if page.next != nil {
                         ProgressView().frame(maxWidth: .infinity).onAppear { Task { await more() } }
                     }
                 } else if let problem {
-                    Text(verbatim: problem).foregroundColor(Theme.dim)
+                    failed(problem) { await first() }
                 } else {
                     ProgressView().frame(maxWidth: .infinity)
                 }
@@ -69,11 +73,24 @@ struct HandlingPageView: View {
         .task { await first() }
     }
 
+    /// Why a page couldn't be read, with Try again (`retry`), the first page or a later one.
+    private func failed(_ problem: String, retry: @escaping () async -> Void) -> some View {
+        VStack(spacing: 8) {
+            Text(verbatim: problem).scaledFont(14).foregroundColor(Theme.dim).multilineTextAlignment(.center)
+            Button(Words.Common.tryAgain) { Task { await retry() } }.accessibilityIdentifier("handling.page.try-again")
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     private func first() async {
+        guard !loading else { return }
+        loading = true
+        defer { loading = false }
         do {
             page = try await model.cloud.handlingPage(taf: taf)
+            problem = nil
         } catch {
-            problem = "\(error.localizedDescription)"
+            problem = AppModel.creditsWords(error, what: Words.Chat.Handling.title)
         }
     }
 
@@ -81,7 +98,11 @@ struct HandlingPageView: View {
         guard !loading, let now = page, let cursor = now.next else { return }
         loading = true
         defer { loading = false }
-        guard let later = try? await model.cloud.handlingPage(taf: taf, cursor: cursor) else { return }
-        page = now.appending(later)
+        do {
+            page = now.appending(try await model.cloud.handlingPage(taf: taf, cursor: cursor))
+            problem = nil
+        } catch {
+            problem = AppModel.creditsWords(error, what: Words.Chat.Handling.title)
+        }
     }
 }

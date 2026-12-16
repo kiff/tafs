@@ -99,6 +99,8 @@ class TafsCloud(
     val voice: Boolean? = null,
     /** The taf's running list beside its chat, as served; null while tafs cloud serves none (its switch off), so nothing is drawn. */
     val handling: bot.tafs.app.model.Handling? = null,
+    /** The running list's one line in the chat, tafs cloud's words; null when nothing is open or none is served. */
+    val handlingCount: bot.tafs.app.model.HandlingPage.Count? = null,
     /**
      * The latest chat run ended with no answer while a call wasn't sent or its outcome isn't known (docs/chat.md): tafs cloud's
      * words for it, as Activity says them. Null when it serves none, or one this app can't read.
@@ -347,6 +349,7 @@ class TafsCloud(
       results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
       voice = wire.voice?.let { v -> ((v as? kotlinx.serialization.json.JsonObject)?.get("available") as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: false },
       handling = bot.tafs.app.model.Handling.read(wire.handling, wire.more),
+      handlingCount = bot.tafs.app.model.HandlingPage.Count.read(wire.handlingCount),
       ended = RunEnded.read(wire.ended),
     )
   }
@@ -630,6 +633,9 @@ class TafsCloud(
 
   /** Where a halt stands: kiff/agents, KIFF and planque each say whether they hold it. */
   suspend fun halted(id: String?): Halt = get<HaltResponse>(haltPath(id)).halt
+
+  /** As [halted], with Halt all's words beside it ([HaltWords]): what the account's halt reads. */
+  internal suspend fun haltedRead(id: String?): HaltResponse = get(haltPath(id))
 
   /**
    * "Report this payment" (docs/record.md): KIFF marks the receipt reported and halts its taf, and tafs cloud halts it in kiff/agents
@@ -1258,6 +1264,31 @@ class TafsCloud(
 
   /** The taf's versions, oldest first, the live one marked, and a switch under way, which tafs cloud settles first. */
   suspend fun versionState(id: String): VersionState = get("/v1/tafs/${escaped(id)}/versions")
+
+  /**
+   * One page of a taf's running list (`GET /v1/tafs/{id}/handling`): the head with no [cursor], else the page after
+   * it. Null for an answer that isn't a page; a refusal (404 while the list is off) throws, as any read does.
+   */
+  /**
+   * One of Activity's sections, 20 rows a page (`GET /v1/tafs/{id}/activity/sections/{kind}?cursor=`). Null where tafs
+   * cloud serves no sections yet (404), so Activity draws its case list instead; any other failure is thrown.
+   */
+  suspend fun activitySection(id: String, kind: String, cursor: String? = null): ActivitySection? {
+    val query = cursor?.let { "?cursor=" + escaped(it) } ?: ""
+    val bytes = try {
+      send("GET", "/v1/tafs/${escaped(id)}/activity/sections/${escaped(kind)}$query")
+    } catch (e: CloudError) {
+      if (e.status == 404) return null
+      throw e
+    }
+    return KiffClient.json.decodeFromString(ActivitySection.serializer(), String(bytes))
+  }
+
+  suspend fun handlingPage(id: String, cursor: String? = null, limit: Int = 20): bot.tafs.app.model.HandlingPage? {
+    val query = "?limit=$limit" + (cursor?.let { "&cursor=" + escaped(it) } ?: "")
+    val bytes = send("GET", "/v1/tafs/${escaped(id)}/handling$query")
+    return bot.tafs.app.model.HandlingPage.read(runCatching { KiffClient.json.parseToJsonElement(String(bytes)) }.getOrNull())
+  }
 
   /**
    * Begins the switch to version n: from then on nothing of the taf runs until it ends. Refused (409, naming

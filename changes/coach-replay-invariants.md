@@ -1,0 +1,1 @@
+Coach's recorded chats are now checked for three more things a person would notice: a card Coach couldn't show is fixed in the same turn, a set-up of a taf with no app ends with its door step, and the rules are agreed once per set-up, asked again only after the person changed them.

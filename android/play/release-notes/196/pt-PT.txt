@@ -1,0 +1,3 @@
+Novidades:
+• Quando liga o Google Sheets apenas aos ficheiros que escolhe, a sua impressão digital confirma exatamente esses ficheiros, pelo nome.
+• Um Google Sheets ligado mostra os ficheiros a que chega, e pode escolher outros.

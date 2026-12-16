@@ -1,3 +1,4 @@
+import { connectLines, connectLinesConfig } from "./doors/connect.js";
 import { chatHandlingAccess } from "./handling.js";
 import { chatLinesAccess } from "./chatlines.js";
 import { withCommit } from "./commit.js";
@@ -28,7 +29,7 @@ import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forwar
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
-import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
+import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
@@ -738,6 +739,11 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     }
     // The Slack door: planque hands its Slack bot's messages over, signed with this (POST /v1/doors/planque).
     if (str("planque_handoff_secret")) cfg.planqueHandoffSecret = str("planque_handoff_secret");
+    // The phone door's claim relay: only with the phone role, the desk's instance and the door's flow, each well-formed.
+    const phone = connectLinesConfig(k);
+    if (phone) cfg.phone = connectLines(phone);
+    // Which doors the secret turned on, by name only, once a cold start: the settings read back without a call.
+    console.log(JSON.stringify({ level: "INFO", event: "doors_config_loaded", doors: loadedDoors(cfg) }));
     return cfg;
   })().catch((err) => {
     doorsConfig = undefined;

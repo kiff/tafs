@@ -65,6 +65,8 @@ final class AppModel: ObservableObject {
     /// The Coach chats being set aside now: one call per chat at a time, so a swipe that fires
     /// again, or a second tap, sends nothing until tafs cloud answers (Android 86 sent 11 in 3 s).
     @Published private(set) var settingAside: Set<String> = []
+    /// Held replies being set aside from Needs you, by run: one call each until tafs cloud answers.
+    @Published private(set) var settingReplyAside: Set<String> = []
     /// The Coach chats set aside on this phone: Coach never opens one by itself again, so a new
     /// job never goes on in an ended session. Kept in memory only (docs/data.md).
     private var setAsideChats: Set<String> = []
@@ -9977,6 +9979,29 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// Sets a held reply aside from Needs you (`POST /v1/tafs/{id}/doors/replies/{run}`, `set_aside`), with tafs cloud's
+    /// words: it sends nothing, signs nothing, and keeps the reply in the taf's doors, to send or answer from there. One
+    /// call per reply at a time. Home is read again so the row goes; a refusal keeps it and says why. True once taken.
+    @discardableResult
+    func setAsideHeldReply(_ taf: Taf) async -> Bool {
+        // tafs cloud knows the taf by its own id, as its doors do (`doors(for:)`), never by this phone's.
+        guard mode == .kiff, let aside = taf.heldReplyAside, let cloudID = cloudTaf(for: taf.id)?.id,
+              !settingReplyAside.contains(aside.run) else { return false }
+        settingReplyAside.insert(aside.run)
+        defer { settingReplyAside.remove(aside.run) }
+        let gen = accountGeneration
+        do {
+            try await cloud.answerReply(cloudID, run: aside.run, body: TafsCloud.setAsideReplyBody, signature: nil)
+        } catch {
+            guard gen == accountGeneration else { return false }
+            lastError = (error as? TafsCloud.CloudError).map { $0.words ?? $0.message } ?? error.localizedDescription
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        await refresh()
+        return true
+    }
+
     /// Reopens one of Setup's chats: it's shown alone, and messages go on in it.
     func openSetupChat(_ session: String) async {
         setupConversationGeneration += 1
@@ -11740,6 +11765,7 @@ final class AppModel: ObservableObject {
         let tools: Came
         do {
             let approved = try await planque.approve(approveRequest, signature: signature, with: confirmHash)
+            // No window while the person is at the vendor's page: only the confirm after it opens one (in `connectedAfter`).
             tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
         } catch VendorSignIn.SignInError.cancelled {
             return Came(result: "sign_in_closed")
@@ -12266,7 +12292,7 @@ final class AppModel: ObservableObject {
             // A fresh sign-in planque holds for this phone to confirm, with its one-use code:
             // confirmed here, then reported as planque answers it (unconfirmed, it's revoked).
             if approved.status == "signed_in", let code = approved.confirmCode {
-                let confirmed = try await confirmSignIn(grantID: grantID, vendor: nil, code: code)
+                let confirmed = try await routineInWindow { try await self.confirmSignIn(grantID: grantID, vendor: nil, code: code) }
                 return confirmed.connected || confirmed.listed ? Came(result: confirmed.status == "listed" ? "listed" : "connected")
                     : Came(result: "not_connected", status: confirmed.status)
             }
@@ -12278,7 +12304,8 @@ final class AppModel: ObservableObject {
         guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
         // Back from the vendor: connected only once planque says so, never because the page closed.
         connectStep = Words.Coach.checkingSignIn
-        let connected = try await confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code)
+        // The confirm is a routine route: its window opens now, after the vendor's page, so a slow sign-in can't outlast it.
+        let connected = try await routineInWindow { try await self.confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code) }
         return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackConnection(status: "\(connected.status)"))
     }
 

@@ -373,8 +373,15 @@ and `openCreditsRun` in `AppModel`); on iPhone and iPad, `CreditsViews.swift`
     "A message by email from Ben went unanswered: your tafs waited for credits.", "An event from
     HubSpot · new deal went unanswered: …", or, for several at once, "1 message and 2 events went
     unanswered: …". It opens the taf.
-  - **Also unanswered:** one kiff/agents refuses 3 times for anything but credits (a 4xx), so it
-    doesn't hold its taf's later ones for two days; a server error isn't counted. And one past the
+  - **While halted:** a message or event that comes while its taf, or the whole account, is halted
+    (kiff/agents' 409 `halted`) is kept the same way, never left to the provider's retries, and runs
+    once the halt is resumed, oldest first; a halt is never counted as a try. A proven sender who
+    isn't paired runs too, while the door still answers any proven sender. One still waiting after
+    48 hours is said unanswered as a halt, never as credits: "· 1 message went unanswered while
+    halted" on the dial, and "A message by email from Ben went unanswered while halted." by push
+    (the taf's halt read when it's said).
+  - **Also unanswered:** one kiff/agents refuses 3 times for anything but credits or a halt (a 4xx),
+    so it doesn't hold its taf's later ones for two days; a server error isn't counted. And one past the
     200 a taf keeps: told once an hour for the taf, not once a message.
 - **Coach within what's included doesn't wait** while a plan runs. Past it, Coach waits as the tafs do.
 

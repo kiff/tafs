@@ -8,7 +8,7 @@ import type { ResultPlace } from "./handler.js";
 import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
-import { everyWords, type Lang, plural, wordsIn } from "./words/index.js";
+import { everyWords, hasOwnWords, type Lang, plural, wordsIn } from "./words/index.js";
 
 /** A version's dial as PUT takes it: its triggers, what a busy taf does, where results go. */
 /** One step of the taf's recipe, as Coach wrote it: what it does, in order. `tool` is the KIFF tool it uses, when one. */
@@ -86,6 +86,11 @@ export interface Knob {
   rim: { done: number; working: number; retrying: number; needs_you: number; line: string };
   /** Whether ⏻ applies: false for a taf that works from its chat, which has no schedule to pause (409). */
   can_pause: boolean;
+  /**
+   * Pause every start's ⓘ sheet, beside its button, in tafs cloud's words (the door sheets' shape): only where Pause
+   * applies, and only in a language that has the sheet's words.
+   */
+  pause_sheet?: { title: string; sections: Array<{ heading: string; text: string }> };
   /**
    * The change waiting to go live, the same in both apps: the version Make it live switches to, and how many
    * stops it changes from the live dial (for "Make N changes live"). Null when nothing waits.
@@ -353,6 +358,11 @@ export function knobOf(input: KnobInput): Knob {
     what: whatOf(k, lang),
     rim: { ...t, line: parts.join(" · ") },
     can_pause: !k.unscheduled,
+    ...(!k.unscheduled && hasOwnWords(lang, "sheet_pause_does") ? { pause_sheet: { title: w.sheet_pause_title, sections: [
+      { heading: w.sheet_heading_does, text: w.sheet_pause_does(k.name) },
+      { heading: w.sheet_pause_heading_not_stop, text: w.sheet_pause_not_stop },
+      { heading: w.sheet_pause_heading_safe, text: w.sheet_pause_safe(k.name) },
+    ] } } : {}),
     connections: connectionsOf(wakes, results),
     waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents, k.heard),
     draft: k.draft ? { version: k.draft.version, words: settingWords(k.draft.setting, lang), ...ringWords(k.draft.setting, lang),
