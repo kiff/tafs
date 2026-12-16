@@ -1,0 +1,4 @@
+Novedades:
+• La Actividad de un taf muestra su registro por secciones y carga más al desplazarte.
+• Una tarjeta que Coach vuelve a enviar en un chat se puede responder.
+• Cuando reanudas tus tafs, ninguno sigue apareciendo como detenido.

@@ -1,0 +1,4 @@
+Neu:
+• Die Aktivität eines Tafs zeigt seinen Verlauf in Abschnitten und lädt beim Scrollen mehr.
+• Eine Karte, die Coach in einem Chat erneut sendet, kann beantwortet werden.
+• Sobald du deine Tafs fortsetzt, wird keiner mehr als angehalten angezeigt.
