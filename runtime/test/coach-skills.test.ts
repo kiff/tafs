@@ -237,6 +237,8 @@ describe("Coach's skills, as files", () => {
     const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("In the rules notice its rule is that too: over ask, \"Each lookup asks you first\", never a read's limit that refuses.");
     expect(body).toContain("A questions card asks 1 to 4 questions");
+    // A browser's fill and click the same way (its Card asks every call).
+    expect(body).toContain("its rule in the notice asks first too, never a limit that refuses)");
   });
 
   it("drafts a money lookup on a Card of its own from the first draft, each of kiff_card's four checks said there", () => {
@@ -366,7 +368,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Never write opens yourself: KIFF adds them, and the Card's lines name each.");
     expect(body).toContain('Only a tool the owner chose that deletes or moves money, on its own or asked each time, gets opens [{class: "delete"}] or [{class: "money"}], as a browser\'s pay; money only on a tool that declares an amount, or a money lookup.');
-    expect(body).toContain('A browser\'s fill and click (browse_act_…) gets opens [{class: "irreversible"}] alone, on its own Card asking every call (count, 0, calendar_day, over ask) beside KIFF\'s count, since KIFF asks for each: before the owner approves, say each fill and click asks them on their phone.');
+    expect(body).toContain('A browser\'s fill and click (browse_act_…) gets opens [{class: "irreversible"}] alone, on its own Card asking every call (count, 0, calendar_day, over ask; its rule in the notice asks first too, never a limit that refuses) beside KIFF\'s count, since KIFF asks for each: before the owner approves, say each fill and click asks them on their phone.');
     // The browser's fill and click, and a tool KIFF doesn't know that its app marks read-only: nothing else.
     expect(body.split('{class: "irreversible"}').length - 1).toBe(2);
   });

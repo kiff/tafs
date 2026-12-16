@@ -590,6 +590,8 @@ function covers(raw: unknown, name: string): boolean {
  * otherwise contradict the only Card KIFF runs it under, and no draft could pass both (Setup alone, 49801994722).
  */
 function moneyLookup(t: { read_only?: boolean }, cards: readonly unknown[], name: string): boolean {
+  // A browser's fill and click is the same: browseOpensOff holds its Card to asking each call, whatever the notice said.
+  if (/^browse_act(_[a-z0-9]+)?$/.test(name)) return true;
   return t.read_only === true && cards.some((raw) => {
     const g = (raw as { grants?: unknown }).grants;
     return Array.isArray(g) && g.some((x) => fold((x as { action?: unknown }).action) === name && fold((x as { tool_class?: unknown }).tool_class) === "money");

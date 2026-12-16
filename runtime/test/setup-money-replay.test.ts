@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moneyLookupsOff } from "../src/cloud/approval.js";
+import { moneyLookupsOff, withTheRest } from "../src/cloud/approval.js";
 import { rulesMismatch, rulesUnnamedFigures } from "../src/cloud/rules.js";
 
 /*
@@ -39,5 +39,31 @@ describe("Setup's charge lookup, replayed", () => {
   it("still checks a read that isn't money as before", () => {
     const plain = { ...lookupCard, grants: [{ action: "get_charge_rfnd", tool_class: "read" }] };
     expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const }])).toEqual({ kind: "on_exceed", tool: "Read one charge", over: "refuse", onExceed: "owner" });
+  });
+
+  it("never lets a money write step aside: its Card at owner is refused when the agreed rule refuses", () => {
+    const write = { id: "refund", subject: "agt_refunds", domain: "gateway", on_exceed: "owner",
+      grants: [{ action: "create_refund_rfnd", tool_class: "money", opens: [{ class: "money" }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
+    expect(rulesMismatch([grant], [write], [{ tool: "create_refund", over: "refuse" as const }])).toMatchObject({ kind: "on_exceed", tool: "Refund a charge" });
+  });
+});
+
+describe("a browser's fill and click, replayed", () => {
+  // The same deadlock: browseOpensOff holds browse_act's Card to asking each call, and the notice's browser rule said refuse.
+  const browse = { id: "grt_brwsaaaa", request: { tools: [{ tool: "browse_act", name: "browse_act_brws", title: "Fill and click on a page" }] } } as never;
+  const actCard = { id: "act", subject: "agt_shop", domain: "gateway", on_exceed: "owner",
+    grants: [{ action: "browse_act_brws", opens: [{ class: "irreversible" }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
+  it("isn't refused by the rules' on_exceed when the notice wrote it as refusing", () => {
+    expect(rulesMismatch([browse], [actCard], [{ tool: "browse_act", over: "refuse" as const }])).toBeUndefined();
+  });
+});
+
+describe("one answer for every fix (withTheRest)", () => {
+  // Run 49801994722's money_cards then rules_on_exceed: the second now comes in the first's answer.
+  it("puts the other checks' refusals after the first, with one instruction for all of them", () => {
+    const first = { outcome: "answered" as const, note: "n", answer: `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give. Draft it again with exactly these Cards, and change nothing else.` };
+    const out = withTheRest(first, [`the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card.`]);
+    expect(out.answer).toBe(`failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give. Also, in the same draft: (1) the rules the owner agreed say "Read one charge" refuses past its limit. Draft it again with on_exceed "refuse" on that Card. Draft it again with every one of these fixed at once, and change nothing else.`);
+    expect(withTheRest(first, [])).toBe(first);
   });
 });

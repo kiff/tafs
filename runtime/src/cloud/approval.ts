@@ -227,14 +227,13 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // A browser's fill and click is irreversible to KIFF until its class is reviewed, so it runs only where its grant opens
   // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
   const act = browseOpensOff(draft.cards);
-  if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
+  if (act) return withTheRest({ outcome: "answered" as const, answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" }, await alsoFailing(grant, others, draft, ctx));
   // A money lookup (a read KIFF classes money) on its own Card, opening money, asking each call: else KIFF refuses it unasked.
   const lookup = moneyLookupsOff(draft.cards, [grant, ...others]);
   if (lookup) {
     // Every other money and rules check the same draft fails, said at once: one refusal per redraft walked Coach in
     // circles (Setup alone, three runs), each fix meeting the next check.
-    const rest = await alsoFailing(grant, others, draft, ctx);
-    return { outcome: "answered", answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} ${rest.length ? `Also, in the same draft: ${rest.map((r, i) => `(${i + 1}) ${r}`).join(" ")} Draft it again with every one of these fixed at once, and change nothing else.` : "Draft it again that way, and change nothing else."}`, note: W.moneyLookups(lookup.tool), code: "money_lookup" };
+    return withTheRest({ outcome: "answered" as const, answer: `failed: ${MONEY_LOOKUP_OFF[lookup.kind](lookup.tool)} Draft it again that way, and change nothing else.`, note: W.moneyLookups(lookup.tool), code: "money_lookup" }, await alsoFailing(grant, others, draft, ctx));
   }
   // A kind below its tool's class: only the person lowers one, on the phone, never a draft (design/coach-tool-kinds.md §4).
   const lowered = kindBelowClass(draft.cards);
@@ -308,7 +307,15 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     // A money tool's Cards are the ones its agreed rules give (rules.ts, cardsFromRules), before the checks below, which
     // each name one thing to change: Coach hears the whole Cards at once, to draft as they are.
     const money = await moneyChecked(grant, others, draft, ctx);
-    if (money) return money;
+    // The rules check's refusal of the same draft, in the same answer (Setup alone 49801994722: money_cards, then
+    // rules_on_exceed on the next redraft).
+    if (money) {
+      if (money.outcome !== "answered") return money;
+      // Only what the rules check says of another tool: the money Cards it prescribes already fix their own tool's figures.
+      const tool = /^failed: "([^"]+)"/.exec(money.answer)?.[1];
+      const rest = (await alsoFailing(grant, others, draft, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
+      return withTheRest(money, rest);
+    }
     // A limit for each item drafted as one lifetime count on the whole tool stops the taf after its first item
     // (Eval 43402441612: "one invoice per order, ever" signed as 1 create_invoice in the Card's life). Never signed.
     const capped = lifetimeCapOnWrite(grant, draft.cards);
@@ -349,12 +356,23 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
 }
 
 /**
+ * A refusal with the other fixes the same draft needs (alsoFailing) after it, so Coach makes them all in one redraft: its
+ * own "Draft it again that way, and change nothing else." becomes the list and one instruction for all of it.
+ */
+export function withTheRest<D extends { answer?: string }>(d: D, rest: string[]): D {
+  if (!rest.length || typeof d.answer !== "string") return d;
+  const own = d.answer.replace(/\s*Draft it again[^]*$/, "").trim();
+  return { ...d, answer: `${own} Also, in the same draft: ${rest.map((r, i) => `(${i + 1}) ${r}`).join(" ")} Draft it again with every one of these fixed at once, and change nothing else.` };
+}
+
+/**
  * What the money and rules checks also refuse in a draft already refused for an earlier check, each as its own sentence
  * without "failed:", so one answer names every fix. Each check reads the same Cards; one that can't be read adds nothing.
  */
-async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext): Promise<string[]> {
+async function alsoFailing(grant: ApprovalGrant, others: ApprovalGrant[], draft: { agent: string; cards?: unknown[] }, ctx: DecideContext, which: { money?: boolean } = {}): Promise<string[]> {
   const out: string[] = [];
-  for (const check of [() => moneyChecked(grant, others, draft, ctx), () => rulesChecked(grant, others, draft.cards ?? [], ctx)]) {
+  const checks = [...(which.money === false ? [] : [() => moneyChecked(grant, others, draft, ctx)]), () => rulesChecked(grant, others, draft.cards ?? [], ctx)];
+  for (const check of checks) {
     const d = await check().catch(() => undefined);
     const answer = d && "answer" in d && typeof d.answer === "string" ? d.answer : "";
     if (answer.startsWith("failed: ")) out.push(answer.slice("failed: ".length).trim());
