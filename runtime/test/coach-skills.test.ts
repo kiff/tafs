@@ -232,6 +232,26 @@ describe("Coach's skills, as files", () => {
     expect(body).toContain("A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it (events {grant}), else a check on the read that lists it. With neither, say before the owner agrees that it works only when they ask in its chat; never show result for it otherwise.");
   });
 
+  // The planque tool's own request shapes, pinned from kiff/agents (fixtures/planque-tool-request-shapes.json, its commit
+  // named there): what connect-an-app teaches for a reused sign-in's setup reads is a shape the tool takes, and the shape
+  // it refuses is one the skill never teaches. A change on either side breaks this, not a run.
+  it("teaches only request shapes the planque tool takes for a reused sign-in and its setup reads", () => {
+    const shapes = JSON.parse(readFileSync(new URL("./fixtures/planque-tool-request-shapes.json", import.meta.url), "utf8")) as {
+      accepted: Array<{ request: Record<string, unknown> }>; refused: Array<{ request: Record<string, unknown>; says: string }> };
+    const body = COACH_SKILLS.find((s) => s.name === "connect-an-app")!.body.replace(/\s+/g, " ");
+    // Taught: an entry with uses and setup_reads (accepted), and a reuse with tools: [] and nothing more (accepted).
+    const entry = shapes.accepted.find((a) => "entry" in a.request)!.request;
+    expect(Object.keys(entry).sort()).toEqual(["entry", "name", "setup_reads", "taf_name", "uses"]);
+    expect(body).toContain("request its entry instead, with uses and setup_reads, never reuse");
+    const reuse = shapes.accepted.find((a) => "reuse" in a.request)!.request;
+    expect(Object.keys(reuse).sort()).toEqual(["name", "reuse", "taf_name", "tools"]);
+    expect(body).toContain("Request {reuse: that grant's id, name, taf_name, tools: []}, nothing more");
+    // Never taught: setup_reads beside reuse, which the tool refuses.
+    const refused = shapes.refused.find((r) => "reuse" in r.request && "setup_reads" in r.request)!;
+    expect(refused.says).toContain("a key or reuse");
+    expect(body).not.toMatch(/reuse[^.]*setup_reads: the reads/);
+  });
+
   it("sends a tools request again at once with what planque said it lacks, before any notice", () => {
     // Setup alone 49794504345: planque answered 400 for create_refund's missing unit_lookup, and Coach went on to the notice.
     const body = COACH_SKILLS.find((s) => s.name === "name-the-tools")!.body.replace(/\s+/g, " ");
