@@ -262,6 +262,9 @@ esac
 case "${TAFS_PHONE_TENANTS:-}" in
   *,*|*=*) echo "TAFS_PHONE_TENANTS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
+case "${TAFS_CARD_LINES:-}" in
+  *,*|*=*) echo "TAFS_CARD_LINES can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
+esac
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""
 if [ -n "$TAFS_SECRET_ID" ]; then
