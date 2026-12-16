@@ -6860,6 +6860,9 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
   const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session }).catch(approvalFailure);
+  // Settled by an earlier report of it (the sign-in's return, then the fingerprint): the phone hears that outcome again,
+  // as "Already approved" reads, and Coach, which heard it once, isn't told twice.
+  if (outcome.again) return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), session: card.session };
   await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
   if (outcome.connection) await keepConnectionTools(me.tenantID, outcome.connection, deps);
   // A connection just approved (sites added to a browser one included): the live sites read again, with this session.
