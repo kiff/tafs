@@ -2296,6 +2296,23 @@ nothing. planque holds the same step first and offers the owner's one tap (a sit
 the gate behind it. planque also holds a click, Enter or link on a page that can pay as money (its purchase hold); the
 extension's own guard holds any click on a checkout or payment page, as for every run.
 
+## The trace on each request
+
+Each request the extension makes to our own services carries a fresh W3C `traceparent` (`chrome/src/trace.js`), so one
+request can be followed through planque, KIFF and tafs cloud.
+
+- **Its shape:** `00-<32 lowercase hex>-<16 lowercase hex>-01`, a new trace id and parent id for every request, from the
+  system's secure random. An id that comes out all zeros is drawn again.
+- **Where it goes:** only to `planque.kiff.dev`, `api.kiff.dev` and `cloud.tafs.kiff.dev`, over https, on the default port,
+  with no user in the address. Never to storage, a page's host, the relay or any other host.
+- **How:** the service worker and the side panel each put it on their own `fetch` before anything else they do
+  (`installTrace`), so every request there goes through it. A test fails on a new extension page that doesn't.
+- **Never carried on:** a `traceparent`, `tracestate` or `baggage` set before is taken off every request, wherever it's going.
+  A request to our services follows no redirect (`redirect: "error"`, or `manual` where it asked for it), since a redirect
+  keeps a request's headers. A request anywhere else, with no trace header, goes exactly as it was given.
+- **Never logged and never in an address:** only `trace.js` makes or names the header. The id is a label: it proves nothing
+  and authorizes nothing.
+
 ## Tests
 
 - `cd chrome && node --test test/*.test.js` runs every test. CI's `chrome.yml` runs them on every change to `chrome/`
