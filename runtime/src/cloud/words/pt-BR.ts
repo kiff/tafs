@@ -661,4 +661,14 @@ export const ptBR: Words = {
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Sugiro uma linha telefônica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, depois ${rate} por minuto. Escolha:`,
   coach_phone_nothing_bought: "Nada é comprado até você aprovar o Card.",
   coach_phone_add_credits: (creditsMonth, balance) => `Para ter esta linha, você precisa adicionar créditos. Necessário: ${creditsMonth}. Você tem: ${balance}.`,
+  // The phone claim's step, in Brazil's own words ("você", "ligações").
+  ct_taf_phone_line: "Propor um número de telefone para um taf",
+  cts_taf_phone_line: "Propor um número de telefone",
+  cts_taf_phone_line_does: "Escolhe um número livre para a porta de telefone de um taf e o guarda por 30 minutos. Não reserva nem cobra nada: você mesmo precisa aprovar a linha e a reserva.",
+  cts_taf_phone_line_why: "Uma proposta é o que você vai aprovar.",
+  pl_title: (taf) => `Dar um número de telefone para ${taf}`,
+  pl_intro: (credits) => `Este número custa ${credits} créditos por mês depois de reservado. A reserva pede sua confirmação antes, e nada é cobrado até ela ser concluída.`,
+  pl_notice: "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Confirme que você vai publicar esse aviso antes de divulgar o número.",
+  pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
+  pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
 };
