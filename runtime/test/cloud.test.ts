@@ -8885,6 +8885,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // The lead qualifier, 16 Dec: Coach showed a new taf's result for a taf that already existed, with a 15-minute check.
+  // tafs cloud answered with the existing taf and dropped the check, and Coach told the owner it checked every 15 minutes
+  // while it still ran daily at 19:00. A taf made before this run is changed as an improvement, and its wake with the dial.
+  it("refuses a new taf's result for a taf set up before this run, rather than drop what it changes", async () => {
+    const { w, note, answer } = await paused();
+    w.agents.access.set("u_ana", { cards_manage: true });
+    w.tafs.held.set("t_acme#taf-1ead0000000000000000", { id: "taf-1ead0000000000000000", name: "Refunds", job: "custom", kiffAgent: "refunds-x", nameClaim: "r", created: "2026-10-01T09:00:00Z" });
+    await note();
+    const said = answer() as { answer?: { failed?: string } } | undefined;
+    expect(said?.answer?.failed).toMatch(/^Fix this and show the result again: /);
+    expect(said?.answer?.failed).toContain("improves");
+    expect(said?.answer?.failed).toContain("taf_dial");
+  });
+
   // 13 Nov: Coach was told its approval went through, but only the connection was signed, so no card
   // ever asked for the Card. The result waited, unlogged, for a confirm nothing would ask for.
   it("a result whose Card never comes is answered in plain words after 15 minutes, once, so Coach asks for the Card", async () => {
