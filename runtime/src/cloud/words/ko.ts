@@ -25,7 +25,6 @@ export const ko: Words = {
   your_step_done: "완료",
   your_step_skip: "건너뛰기",
   your_step_open: (vendor: string) => `${vendor}에서 열기`,
-  your_step_reminder: (what: string) => `내 단계가 아직 기다리고 있습니다: ${what}`,
   your_step_line: (what: string) => `내 단계: ${what}`,
   your_turn_title: (site: string) => `${site}에서 직접 하실 차례예요`,
   your_turn_ask: (words: string) => `“${words}”`,

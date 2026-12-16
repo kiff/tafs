@@ -28,7 +28,6 @@ export const vi: Words = {
   your_step_done: "Xong",
   your_step_skip: "Bỏ qua",
   your_step_open: (vendor: string) => `Mở trong ${vendor}`,
-  your_step_reminder: (what: string) => `Bước của bạn vẫn đang chờ: ${what}`,
   your_step_line: (what: string) => `Bước của bạn: ${what}`,
   your_turn_title: (site: string) => `Đến lượt bạn trên ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,

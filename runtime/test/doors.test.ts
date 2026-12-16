@@ -14,7 +14,7 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
-import { caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
+import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
 import { DISCLOSURE_LINE, disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseCall, parseReceived, type ReceivedCall, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { API_DOOR, DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
@@ -316,7 +316,7 @@ describe("the email door", () => {
 
   it("a paired sender's email starts a run in the taf's chat, and the answer goes back in the same thread", async () => {
     const w = world();
-    await emailDoor(w);
+    const door = await emailDoor(w);
     await pairBen(w);
     const id = mail(w, { from: BEN, attachments: 2, messageID: "<m1@mail.acme.example>", references: "<m0@mail.acme.example>" });
     const r = await emailHook(w, id);
@@ -327,7 +327,14 @@ describe("the email door", () => {
     // The sender is outside: no error, code, tool or id goes back to them.
     expect(input.text).toContain("answer with the one line TAFS_CANT_DO followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of folder, sheet, file, link, info, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing; write plain text, with no Markdown");
     // The owner's marker for an answer that leaves part for a person, which the writer never sees (support@ gate 2).
-    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner]");
+    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner");
+    // One conversation, one item: the run is told its case's key.
+    expect(input.text).toMatch(/; if you keep an item for this conversation, its key is c-[A-Za-z0-9_-]{22}: create it once, and when that key is taken, update the item it names\]/);
+    // That key is the case's: this door, this writer and the thread's root, so a follow-up in the thread gets the same one
+    // and another thread its own.
+    const key = caseIDOf(door.id, "ben@partner.example", "<m0@mail.acme.example>");
+    expect(input.text).toContain(`its key is ${key}:`);
+    expect(caseIDOf(door.id, "ben@partner.example", "<m9@mail.acme.example>")).not.toBe(key);
     expect(input.text).toContain("Please refund order 4471");
     expect(input.text).toContain("only its text was read");
 
@@ -6862,6 +6869,32 @@ describe("a held reply set aside", () => {
     const sent = await signedBy(w)("POST", path, { action: "send", text_sha256: kept[0].text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
     expect(sent.body).toEqual({ run: run.id, state: "sent" });
     expect(w.outbox).toHaveLength(1);
+  });
+});
+
+// The legal desk's first round (a door taf that drafts for the owner): a useful answer it can only partly give read as a
+// failure, one mail kept two items, and the owner's note was in the writer's language. The door's words now say each.
+describe("a door's words, for a taf that drafts for the owner", () => {
+  const email = () => APPS.find((a) => a.id === "email")!;
+  const arrival = (threadKey = "<t1@partner.example>") => ({ route: "email:refunds@tafs.example", from: "ben@partner.example", id: "m1", at: "", text: "hi", attachments: 0, thread: {}, threadKey }) as never;
+  it("answers what it usefully can and leaves the rest for a person, saying can't do only when nothing it writes would help", () => {
+    const text = doorMessage(email(), arrival(), "hi", [], true, true);
+    expect(text).toContain("if you can't do all they ask but can still answer them usefully within your job (acknowledge it, ask what you need from them, say what happens next), answer them and end with the line TAFS_FOR_OWNER; only when nothing you could write would help them, answer with the one line TAFS_CANT_DO");
+    // The can't-do line itself is as before.
+    expect(text).toContain(`${CANT_DO} followed by why, no_app (the app it needs isn't connected)`);
+  });
+  it("keeps one item for one conversation: its key is the case's, so a second message updates it", () => {
+    // The key is the case's id, made from the door, the writer and the thread's root, so a follow-up has the same one.
+    const key = caseIDOf("email", "ben@partner.example", "<t1@partner.example>");
+    const one = doorMessage(email(), arrival(), "hi", [], true, true, key);
+    expect(one).toContain(`if you keep an item for this conversation, its key is ${key}: create it once, and when that key is taken, update the item it names`);
+    expect(caseIDOf("email", "ben@partner.example", "<t1@partner.example>")).toBe(key);
+    expect(caseIDOf("email", "ben@partner.example", "<t2@partner.example>")).not.toBe(key);
+    // No key given, no item line.
+    expect(doorMessage(email(), arrival(), "hi", [], true, true)).not.toContain("if you keep an item");
+  });
+  it("writes the note to the owner in the owner's language, never the writer's", () => {
+    expect(doorMessage(email(), arrival(), "hi", [], true, true)).toContain("one short sentence in your own words telling the owner why, in the language the owner writes to you in, never the writer's");
   });
 });
 

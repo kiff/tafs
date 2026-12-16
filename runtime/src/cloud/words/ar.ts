@@ -247,7 +247,6 @@ export const ar: Partial<Words> = {
   your_step_done: "تم",
   your_step_skip: "تخطّيها",
   your_step_open: (vendor) => `فتح في ${vendor}`,
-  your_step_reminder: (what) => `خطوتك لا تزال تنتظر: ${what}`,
   your_step_line: (what) => `خطوتك: ${what}`,
   your_turn_title: (site) => `دورك على ${site}`,
   your_turn_ask: (words) => `«${words}»`,

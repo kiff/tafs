@@ -28,7 +28,6 @@ export const et: Words = {
   your_step_done: "Tehtud",
   your_step_skip: "Jäta vahele",
   your_step_open: (vendor: string) => `Ava: ${vendor}`,
-  your_step_reminder: (what: string) => `Sinu samm ootab endiselt: ${what}`,
   your_step_line: (what: string) => `Sinu samm: ${what}`,
   your_turn_title: (site: string) => `Sinu kord saidil ${site}`,
   your_turn_ask: (words: string) => `„${words}“`,

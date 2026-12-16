@@ -28,7 +28,6 @@ export const id: Words = {
   your_step_done: "Selesai",
   your_step_skip: "Lewati",
   your_step_open: (vendor: string) => `Buka di ${vendor}`,
-  your_step_reminder: (what: string) => `Langkah Anda masih menunggu: ${what}`,
   your_step_line: (what: string) => `Langkah Anda: ${what}`,
   your_turn_title: (site: string) => `Giliran Anda di ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,

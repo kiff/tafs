@@ -28,7 +28,6 @@ export const zhHant: Words = {
   your_step_done: "完成",
   your_step_skip: "略過",
   your_step_open: (vendor: string) => `在 ${vendor} 中開啟`,
-  your_step_reminder: (what: string) => `您的步驟仍在等待：${what}`,
   your_step_line: (what: string) => `您的步驟：${what}`,
   your_turn_title: (site: string) => `輪到您在 ${site} 操作`,
   your_turn_ask: (words: string) => `「${words}」`,

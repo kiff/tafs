@@ -28,7 +28,6 @@ export const hu: Words = {
   your_step_done: "Kész",
   your_step_skip: "Kihagyás",
   your_step_open: (vendor: string) => `Megnyitás: ${vendor}`,
-  your_step_reminder: (what: string) => `A te lépésed még vár: ${what}`,
   your_step_line: (what: string) => `A te lépésed: ${what}`,
   your_turn_title: (site: string) => `Te következel itt: ${site}`,
   your_turn_ask: (words: string) => `„${words}”`,

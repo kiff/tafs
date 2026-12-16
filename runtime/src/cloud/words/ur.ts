@@ -245,7 +245,6 @@ export const ur: Partial<Words> = {
   your_step_done: "مکمل",
   your_step_skip: "اسے چھوڑیں",
   your_step_open: (vendor) => `${vendor} میں کھولیں`,
-  your_step_reminder: (what) => `آپ کا مرحلہ ابھی منتظر ہے: ${what}`,
   your_step_line: (what) => `آپ کا مرحلہ: ${what}`,
   your_turn_title: (site) => `${site} پر آپ کی باری`,
   your_turn_ask: (words) => `”${words}“`,

@@ -1,0 +1,3 @@
+Novidades:
+• Os botões que mudam o que seus tafs fazem (as respostas de uma porta de e-mail, Associar alguém, Pausar todos os inícios, Bloquear tudo) têm um ⓘ que os explica.
+• Se você escanear o QR de um computador que já está conectado, o app avisa e não adiciona nada.
