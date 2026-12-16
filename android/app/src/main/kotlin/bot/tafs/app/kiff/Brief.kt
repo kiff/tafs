@@ -65,6 +65,8 @@ data class Brief(
     /** A line under the answers ("Pay the 3 opens three approvals, one after the other."). */
     val note: String? = null,
     val ref: Ref = Ref(),
+    /** On a held money call's decision, what it moves as KIFF served it (`moves`); none for every other decision. */
+    val moves: bot.tafs.app.model.HeldMoves? = null,
   ) {
     /** Coach's pick, drawn first and filled; only with its why. */
     val recommended: Answer? get() = if (why == null) null else answers.firstOrNull { it.recommended }
@@ -138,6 +140,7 @@ data class Brief(
       cantWait = c.text("now_why") ?: c.text("cant_wait"),
       note = c.text("note"),
       ref = c.obj("ref")?.let { Ref(it.text("kind").orEmpty(), it.text("id").orEmpty(), it.text("taf").orEmpty()) } ?: Ref(),
+      moves = bot.tafs.app.model.HeldMoves.read(c["moves"]),
     )
 
     private fun done(c: JsonObject) = Done(

@@ -720,6 +720,8 @@ worked out on the phone, with KIFF's reason as before.
 With no `moves` (a call that isn't money, or an older KIFF), the card is as below. `moves` is read only in KIFF's shape
 (`read`, then `minor`, `currency` as three capitals, `scale` and `text`); anything else is none. Its text loses direction
 characters, as every line the person signs from.
+The same `moves` on a held money call's decision in Your brief (tafs cloud copies KIFF's, `Brief.Decision.moves`) is drawn
+under the question, above its answers, as "Amount: €20.00" (`DecisionMoves`), or KIFF's unread line; no other decision has one.
 
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
 action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a

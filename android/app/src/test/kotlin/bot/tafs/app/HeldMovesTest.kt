@@ -89,4 +89,32 @@ class HeldMovesTest {
     assertEquals("€20.00", held("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202E€20.00"}""").moves?.text)
     assertEquals(false, held("""{"read":false}""").moves?.read)
   }
+
+  // Your brief's decision on a held money call carries the same `moves` (tafs cloud copies KIFF's): "Amount: …" above its answers
+  // when KIFF read it, KIFF's unread line when it couldn't, nothing on any other decision. Never a figure from the question.
+  private fun decision(moves: String?) = bot.tafs.app.kiff.Brief.parse(
+    """{"at":"2026-11-28T19:00:00Z","decisions":[{"id":"d1","question":"Refund €999.00 to Ben?","answers":[{"words":"Approve once","answer":"approve"}]${moves?.let { ",\"moves\":$it" } ?: ""}}]}""",
+  ).decisions.single()
+
+  @Test fun aBriefDecisionSaysKiffsAmountAboveItsAnswers() {
+    val d = decision("""{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"€20.00"}""")
+    assertEquals("€20.00", d.moves?.text)
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    compose.setContent { TafsTheme { bot.tafs.app.views.DecisionMoves(d.moves!!) } }
+    compose.onNodeWithTag("decision-amount").assertTextEquals(bot.tafs.app.model.Words.NeedsYou.moves("€20.00"))
+  }
+
+  @Test fun aBriefDecisionKiffCouldntReadSaysSo() {
+    val d = decision("""{"read":false}""")
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    compose.setContent { TafsTheme { bot.tafs.app.views.DecisionMoves(d.moves!!) } }
+    compose.onAllNodesWithTag("decision-amount").assertCountEquals(0)
+    compose.onNodeWithTag("decision-amount-unread").assertTextEquals(bot.tafs.app.model.Words.NeedsYou.movesUnread)
+  }
+
+  @Test fun aBriefDecisionWithNoOrBadMovesHasNone() {
+    assertNull(decision(null).moves)
+    assertNull(decision(""""€20.00"""").moves)
+    assertNull(decision("""{"read":true,"text":"€20.00"}""").moves)
+  }
 }
