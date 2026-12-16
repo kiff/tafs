@@ -13602,6 +13602,21 @@ describe("Coach's improve builds on the newest version", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
   });
 
+  it("says on each version what it was built from, and which version's change it doesn't include", async () => {
+    const { w, result, note, made } = await withNewer();
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    const v = made();
+    const list = async () => (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; built_on?: { n: number; line: string } }>;
+    expect((await list()).find((x) => x.n === v.n)!.built_on).toEqual({ n: 2, line: "From version 2" });
+    // A version from before this was kept says nothing of its base.
+    expect((await list()).find((x) => x.n === 2)!.built_on).toBeUndefined();
+    // One built on an older version than the newest doesn't carry the change between: it says which.
+    const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rec, builtOn: { ...rec.builtOn, [String(v.n)]: 1 } });
+    expect((await list()).find((x) => x.n === v.n)!.built_on).toEqual({ n: 1, line: "From version 1: doesn't include version 2's change" });
+  });
+
   it("keeps what the result rewrites, still recorded as built on the newest", async () => {
     const { w, result, note, made } = await withNewer();
     result({ note: "Shorter answers", notes: "Answer within a day, in two lines. Sign as Kiff Agents OÜ." });
