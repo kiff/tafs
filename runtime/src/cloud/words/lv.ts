@@ -1206,6 +1206,8 @@ export const lv: Words = {
   pl_title: (taf) => `Tālruņa numurs: ${taf}`,
   pl_intro: (credits) => `Šis numurs maksā ${credits} kredītus mēnesī, tiklīdz tas ir rezervēts. Rezervēšana vispirms jautā tev, un nekas netiek iekasēts, kamēr tā nav izdevusies.`,
   pl_notice: "Zvanītājiem jāpasaka, ka uz šo līniju atbild MI, kas tu esi un kā ar tevi sazināties, kāpēc viņu zvani tiek pieņemti, kā tie tiek glabāti un kādas tiesības viņiem ir. Apstiprini, ka publicēsi šo paziņojumu, pirms dosi numuru.",
+  pl_confirm: "Es publicēšu šo paziņojumu",
+  pl_claim_button: "Rezervēt šo numuru",
   pl_claim: "Rezervēt: iegūst numuru šī taf tālruņa durvīm, tikai kad tu apstiprini rezervēšanu tā Card.",
   pl_release: "Atbrīvot: atdod šo numuru, tikai kad tu to apstiprini. To nevar atsaukt.",
   cts_taf_offering: "Lasīt plānus",

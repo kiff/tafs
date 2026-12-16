@@ -1213,6 +1213,8 @@ export const de: Words = {
   pl_title: (taf) => `Gib ${taf} eine Telefonnummer`,
   pl_intro: (credits) => `Diese Nummer kostet ${credits} Credits im Monat, sobald sie gesichert ist. Das Sichern fragt dich zuerst, und abgebucht wird nichts, bevor es durchgeht.`,
   pl_notice: "Anrufer müssen erfahren, dass eine KI diese Nummer beantwortet, wer du bist und wie man dich erreicht, warum ihre Anrufe angenommen werden, wie sie aufbewahrt werden und welche Rechte sie haben. Bestätige, dass du diesen Hinweis veröffentlichst, bevor du die Nummer weitergibst.",
+  pl_confirm: "Ich veröffentliche diesen Hinweis",
+  pl_claim_button: "Diese Nummer sichern",
   pl_claim: "Sichern: holt die Nummer für die Telefon-Tür dieses tafs, erst wenn du das Sichern auf seiner Card genehmigst.",
   pl_release: "Freigeben: gibt diese Nummer zurück, erst wenn du es genehmigst. Das lässt sich nicht rückgängig machen.",
   cts_taf_offering: "Tarife lesen",

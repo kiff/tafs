@@ -669,6 +669,8 @@ export const ptBR: Words = {
   pl_title: (taf) => `Dar um número de telefone para ${taf}`,
   pl_intro: (credits) => `Este número custa ${credits} créditos por mês depois de reservado. A reserva pede sua confirmação antes, e nada é cobrado até ela ser concluída.`,
   pl_notice: "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Confirme que você vai publicar esse aviso antes de divulgar o número.",
+  pl_confirm: "Vou publicar este aviso",
+  pl_claim_button: "Reservar este número",
   pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
   pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
 };

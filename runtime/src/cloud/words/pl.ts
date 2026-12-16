@@ -1213,6 +1213,8 @@ export const pl: Words = {
   pl_title: (taf) => `Numer telefonu dla ${taf}`,
   pl_intro: (credits) => `Ten numer kosztuje ${credits} kredytów miesięcznie od chwili zarezerwowania. Rezerwacja najpierw pyta cię o zgodę, a nic nie zostanie pobrane, dopóki się nie powiedzie.`,
   pl_notice: "Dzwoniący muszą wiedzieć, że na tej linii odpowiada AI, kim jesteś i jak się z tobą skontaktować, po co przyjmowane są ich połączenia, jak są przechowywane i jakie mają prawa. Potwierdź, że opublikujesz tę informację, zanim podasz numer.",
+  pl_confirm: "Opublikuję tę informację",
+  pl_claim_button: "Zarezerwuj ten numer",
   pl_claim: "Zarezerwuj: pobiera numer dla drzwi telefonicznych tego tafa, dopiero gdy zatwierdzisz rezerwację w jego Card.",
   pl_release: "Zwolnij: oddaje ten numer, dopiero gdy to zatwierdzisz. Tego nie można cofnąć.",
   cts_taf_offering: "Przeczytaj plany",

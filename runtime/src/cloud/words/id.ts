@@ -1206,6 +1206,8 @@ export const id: Words = {
   pl_title: (taf) => `Nomor telepon untuk ${taf}`,
   pl_intro: (credits) => `Nomor ini seharga ${credits} kredit per bulan setelah diklaim. Klaim meminta persetujuan Anda dulu, dan tidak ada yang ditagih sampai klaim berhasil.`,
   pl_notice: "Penelepon harus diberi tahu bahwa AI menjawab saluran ini, siapa Anda dan cara menghubungi Anda, mengapa panggilan mereka diterima, bagaimana panggilan itu disimpan, dan hak apa yang mereka miliki. Konfirmasi bahwa Anda akan memublikasikan pemberitahuan itu sebelum membagikan nomornya.",
+  pl_confirm: "Saya akan memublikasikan pemberitahuan ini",
+  pl_claim_button: "Klaim nomor ini",
   pl_claim: "Klaim: mengambil nomor untuk pintu telepon taf ini, hanya setelah Anda menyetujui klaim di Card-nya.",
   pl_release: "Lepaskan: mengembalikan nomor itu, hanya setelah Anda menyetujuinya. Tidak bisa dibatalkan.",
   cts_taf_offering: "Baca paket langganan",

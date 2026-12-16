@@ -1206,6 +1206,8 @@ export const vi: Words = {
   pl_title: (taf) => `Cấp số điện thoại cho ${taf}`,
   pl_intro: (credits) => `Số này tốn ${credits} tín dụng mỗi tháng sau khi được đăng ký. Việc đăng ký sẽ hỏi bạn trước, và không bị tính phí cho đến khi hoàn tất.`,
   pl_notice: "Người gọi phải được cho biết rằng AI trả lời đường dây này, bạn là ai và cách liên hệ với bạn, vì sao cuộc gọi của họ được nhận, cuộc gọi được lưu giữ thế nào và họ có những quyền gì. Hãy xác nhận bạn sẽ công bố thông báo đó trước khi đưa số ra.",
+  pl_confirm: "Tôi sẽ công bố thông báo này",
+  pl_claim_button: "Đăng ký số này",
   pl_claim: "Đăng ký: lấy số cho cửa điện thoại của taf này, chỉ khi bạn phê duyệt việc đăng ký trên Card của nó.",
   pl_release: "Trả lại: trả lại số đó, chỉ khi bạn phê duyệt. Không thể hoàn tác.",
   cts_taf_offering: "Đọc các gói dịch vụ",

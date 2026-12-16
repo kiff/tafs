@@ -1206,6 +1206,8 @@ export const tr: Words = {
   pl_title: (taf) => `${taf} için bir telefon numarası`,
   pl_intro: (credits) => `Bu numara, alındıktan sonra ayda ${credits} krediye mal olur. Alma işlemi önce size sorar ve tamamlanana kadar hiçbir ücret alınmaz.`,
   pl_notice: "Arayanlara bu hatta bir yapay zekânın yanıt verdiği, kim olduğunuz ve size nasıl ulaşılacağı, aramalarının neden alındığı, nasıl saklandığı ve hangi haklara sahip oldukları söylenmelidir. Numarayı paylaşmadan önce bu bildirimi yayımlayacağınızı onaylayın.",
+  pl_confirm: "Bu bildirimi yayımlayacağım",
+  pl_claim_button: "Bu numarayı al",
   pl_claim: "Al: numarayı bu taf'ın telefon kapısı için alır, ancak Card'ında alma işlemini onayladığınızda.",
   pl_release: "Bırak: o numarayı geri verir, ancak siz onayladığınızda. Geri alınamaz.",
   cts_taf_offering: "Planları okuyun",

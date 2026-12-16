@@ -1206,6 +1206,8 @@ export const cs: Words = {
   pl_title: (taf) => `Telefonní číslo pro ${taf}`,
   pl_intro: (credits) => `Toto číslo stojí ${credits} kreditů měsíčně od chvíle, kdy je zarezervováno. Rezervace se vás nejdřív zeptá a nic se neúčtuje, dokud neproběhne.`,
   pl_notice: "Volající se musí dozvědět, že linku obsluhuje AI, kdo jste a jak vás kontaktovat, proč se jejich hovory přijímají, jak se uchovávají a jaká mají práva. Potvrďte, že toto oznámení zveřejníte, než číslo poskytnete.",
+  pl_confirm: "Toto oznámení zveřejním",
+  pl_claim_button: "Rezervovat toto číslo",
   pl_claim: "Rezervovat: získá číslo pro telefonní dveře tohoto tafu, až když schválíte rezervaci na jeho Card.",
   pl_release: "Uvolnit: vrátí toto číslo, až když to schválíte. Nelze to vrátit zpět.",
   cts_taf_offering: "Přečíst tarify",

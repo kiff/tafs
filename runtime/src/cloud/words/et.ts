@@ -1206,6 +1206,8 @@ export const et: Words = {
   pl_title: (taf) => `Telefoninumber: ${taf}`,
   pl_intro: (credits) => `See number maksab ${credits} krediiti kuus, kui see on broneeritud. Broneerimine küsib sinult enne luba ja tasu ei võeta enne, kui see õnnestub.`,
   pl_notice: "Helistajatele tuleb öelda, et sellele liinile vastab tehisintellekt, kes sa oled ja kuidas sinuga ühendust võtta, miks nende kõnesid vastu võetakse, kuidas neid hoitakse ja millised õigused neil on. Kinnita, et avaldad selle teate enne, kui numbri jagad.",
+  pl_confirm: "Avaldan selle teate",
+  pl_claim_button: "Broneeri see number",
   pl_claim: "Broneeri: võtab numbri selle tafi telefoniukse jaoks alles siis, kui kinnitad broneeringu tema Cardil.",
   pl_release: "Vabasta: annab selle numbri tagasi alles siis, kui sa selle kinnitad. Seda ei saa tagasi võtta.",
   cts_taf_offering: "Loe pakette",

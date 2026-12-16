@@ -1206,6 +1206,8 @@ export const hu: Words = {
   pl_title: (taf) => `Telefonszám ehhez: ${taf}`,
   pl_intro: (credits) => `Ez a szám havi ${credits} kreditbe kerül, amint lefoglalták. A foglalás előbb megkérdez, és semmit sem terhelünk, amíg nem sikerül.`,
   pl_notice: "A hívóknak tudniuk kell, hogy ezen a vonalon MI válaszol, ki vagy és hogyan érhetnek el, miért fogadják a hívásaikat, hogyan őrzik meg őket, és milyen jogaik vannak. Erősítsd meg, hogy közzéteszed ezt a tájékoztatót, mielőtt kiadod a számot.",
+  pl_confirm: "Közzéteszem ezt a tájékoztatót",
+  pl_claim_button: "Szám lefoglalása",
   pl_claim: "Foglalás: megszerzi a számot ennek a tafnak a telefonos ajtajához, csak ha jóváhagyod a foglalást a Cardján.",
   pl_release: "Felszabadítás: visszaadja a számot, csak ha jóváhagyod. Nem vonható vissza.",
   cts_taf_offering: "Előfizetések olvasása",

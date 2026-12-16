@@ -1213,6 +1213,8 @@ export const es: Words = {
   pl_title: (taf) => `Dale a ${taf} un número de teléfono`,
   pl_intro: (credits) => `Este número cuesta ${credits} créditos al mes una vez reservado. La reserva te pregunta primero, y no se cobra nada hasta que se complete.`,
   pl_notice: "Quienes llamen deben saber que una IA atiende esta línea, quién eres y cómo contactarte, para qué se atienden sus llamadas, cómo se guardan y qué derechos tienen. Confirma que publicarás ese aviso antes de dar el número.",
+  pl_confirm: "Publicaré este aviso",
+  pl_claim_button: "Reservar este número",
   pl_claim: "Reservar: obtiene el número para la puerta de teléfono de este taf, solo cuando apruebes la reserva en su Card.",
   pl_release: "Liberar: devuelve ese número, solo cuando lo apruebes. No se puede deshacer.",
   cts_taf_offering: "Leer los planes",

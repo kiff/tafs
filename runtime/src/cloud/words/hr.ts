@@ -1206,6 +1206,8 @@ export const hr: Words = {
   pl_title: (taf) => `Telefonski broj za ${taf}`,
   pl_intro: (credits) => `Ovaj broj stoji ${credits} kredita mjesečno nakon što je rezerviran. Rezervacija vas najprije pita i ništa se ne naplaćuje dok ne uspije.`,
   pl_notice: "Pozivatelji moraju saznati da na ovoj liniji odgovara AI, tko ste i kako vas mogu dobiti, zašto se njihovi pozivi primaju, kako se čuvaju i koja prava imaju. Potvrdite da ćete objaviti tu obavijest prije nego što date broj.",
+  pl_confirm: "Objavit ću ovu obavijest",
+  pl_claim_button: "Rezerviraj ovaj broj",
   pl_claim: "Rezerviraj: dobiva broj za telefonska vrata ovog tafa, tek kad odobrite rezervaciju na njegovoj Card.",
   pl_release: "Otpusti: vraća taj broj, tek kad to odobrite. To se ne može poništiti.",
   cts_taf_offering: "Pročitati planove",

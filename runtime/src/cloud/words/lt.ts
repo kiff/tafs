@@ -1206,6 +1206,8 @@ export const lt: Words = {
   pl_title: (taf) => `Telefono numeris: ${taf}`,
   pl_intro: (credits) => `Šis numeris kainuoja ${credits} kreditų per mėnesį, kai tik jis rezervuojamas. Rezervacija pirmiausia jūsų paklausia, ir niekas neapmokestinama, kol ji neįvyksta.`,
   pl_notice: "Skambinantiesiems turi būti pasakyta, kad šia linija atsako DI, kas esate ir kaip su jumis susisiekti, kodėl priimami jų skambučiai, kaip jie saugomi ir kokias teises jie turi. Patvirtinkite, kad paskelbsite šį pranešimą prieš duodami numerį.",
+  pl_confirm: "Paskelbsiu šį pranešimą",
+  pl_claim_button: "Rezervuoti šį numerį",
   pl_claim: "Rezervuoti: gauna numerį šio taf telefono durims, tik kai patvirtinate rezervaciją jo Card.",
   pl_release: "Atlaisvinti: grąžina šį numerį, tik kai tai patvirtinate. To negalima atšaukti.",
   cts_taf_offering: "Skaityti planus",

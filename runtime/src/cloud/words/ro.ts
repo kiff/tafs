@@ -1206,6 +1206,8 @@ export const ro: Words = {
   pl_title: (taf) => `Un număr de telefon pentru ${taf}`,
   pl_intro: (credits) => `Acest număr costă ${credits} de credite pe lună după ce este rezervat. Rezervarea vă întreabă mai întâi și nu se taxează nimic până nu reușește.`,
   pl_notice: "Apelanții trebuie să afle că la această linie răspunde o IA, cine sunteți și cum vă pot contacta, de ce le sunt preluate apelurile, cum sunt păstrate și ce drepturi au. Confirmați că veți publica această informare înainte să dați numărul.",
+  pl_confirm: "Voi publica această informare",
+  pl_claim_button: "Rezervați acest număr",
   pl_claim: "Rezervați: obține numărul pentru ușa de telefon a acestui taf, doar după ce aprobați rezervarea pe Cardul său.",
   pl_release: "Eliberați: returnează acel număr, doar după ce îl aprobați. Nu se poate anula.",
   cts_taf_offering: "Citiți planurile",

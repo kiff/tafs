@@ -1206,6 +1206,8 @@ export const zhHant: Words = {
   pl_title: (taf) => `為 ${taf} 設定電話號碼`,
   pl_intro: (credits) => `此號碼取得後每月 ${credits} 點數。取得前會先詢問您，取得完成前不會收取任何費用。`,
   pl_notice: "必須告知來電者：此線路由 AI 接聽、您是誰及如何聯絡您、為何接聽他們的來電、來電如何保存，以及他們享有哪些權利。請確認您會在公開號碼前發布該告知。",
+  pl_confirm: "我會發布此告知",
+  pl_claim_button: "取得此號碼",
   pl_claim: "取得：為此 taf 的電話門取得號碼，僅在您於其 Card 核准取得後進行。",
   pl_release: "釋出：歸還該號碼，僅在您核准後進行。無法復原。",
   cts_taf_offering: "讀取方案",

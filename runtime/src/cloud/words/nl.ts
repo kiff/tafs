@@ -1213,6 +1213,8 @@ export const nl: Words = {
   pl_title: (taf) => `Geef ${taf} een telefoonnummer`,
   pl_intro: (credits) => `Dit nummer kost ${credits} credits per maand zodra het is vastgelegd. Het vastleggen vraagt het je eerst, en er wordt niets afgeschreven tot het is gelukt.`,
   pl_notice: "Bellers moeten horen dat een AI deze lijn beantwoordt, wie je bent en hoe ze je bereiken, waarom hun gesprekken worden aangenomen, hoe ze worden bewaard en welke rechten ze hebben. Bevestig dat je die melding publiceert voordat je het nummer bekendmaakt.",
+  pl_confirm: "Ik publiceer deze melding",
+  pl_claim_button: "Dit nummer vastleggen",
   pl_claim: "Vastleggen: haalt het nummer voor de telefoondeur van dit taf, pas als je het vastleggen op zijn Card goedkeurt.",
   pl_release: "Vrijgeven: geeft dat nummer terug, pas als je het goedkeurt. Dit kan niet ongedaan worden gemaakt.",
   cts_taf_offering: "Abonnementen lezen",
