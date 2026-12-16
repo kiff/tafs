@@ -216,13 +216,13 @@ data class WireShown(
   val key: String? = null,
 )
 
+/** A proposed phone line, as its card draws it: [open] and [route] only while it waits; answered, its words alone. */
+data class PhoneLineCard(val title: String, val line: String, val open: String?, val route: String?)
+
 /**
  * A card's answer as kiff/agents recorded it. [by] is "tafs cloud" when tafs cloud answered a result itself, with its [outcome]:
  * the taf it set up, the version it made, or why it didn't.
  */
-/** A proposed phone line, as its card draws it: [open] and [route] only while it waits; answered, its words alone. */
-data class PhoneLineCard(val title: String, val line: String, val open: String?, val route: String?)
-
 @Serializable
 data class CardAnswer(
   val state: String = "answered",
