@@ -24,6 +24,9 @@ export const vi: Words = {
   push_installed_unattended_body: "Coach đã cài đặt: chỉ hướng dẫn thay đổi, Card vẫn giữ nguyên. Bạn có thể quay lại trong 24 giờ, trừ khi nó hoặc Card của nó thay đổi trước đó.",
   go_back_label: "Quay lại",
   go_back_refused: (n: number) => `Không có gì được quay lại. Thay vào đó, hãy cài đặt phiên bản ${n} từ Phiên bản.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Từ phiên bản ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Từ phiên bản ${n}: ${missing.length === 1 ? `không gồm thay đổi của phiên bản ${missing[0]}` : `không gồm các thay đổi của các phiên bản ${new Intl.ListFormat("vi", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Bước của bạn",
   your_step_done: "Xong",
   your_step_skip: "Bỏ qua",

@@ -24,6 +24,9 @@ export const lt: Words = {
   push_installed_unattended_body: "Ją įdiegė Coach: pasikeitė tik nurodymai, Card liko tos pačios. Per 24 valandas galite grįžti, nebent anksčiau pasikeis ji arba jos Card.",
   go_back_label: "Grįžti",
   go_back_refused: (n: number) => `Niekas nebuvo grąžinta. Vietoj to įdiekite ${n} versiją skiltyje Versijos.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Iš ${n} versijos`,
+  version_built_on_missing: (n: number, missing: number[]) => `Iš ${n} versijos: ${missing.length === 1 ? `be ${missing[0]} versijos pakeitimo` : `be ${new Intl.ListFormat("lt", { type: "conjunction" }).format(missing.map((x) => String(x)))} versijų pakeitimų`}`,
   your_step_title: "Jūsų žingsnis",
   your_step_done: "Atlikta",
   your_step_skip: "Praleisti",

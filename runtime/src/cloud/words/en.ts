@@ -555,7 +555,7 @@ export const en = {
   version_first_note: "As it was set up",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
-  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}' changes`}`,
+  version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
   // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
   version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
   version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,

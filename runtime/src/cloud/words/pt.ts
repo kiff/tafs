@@ -21,6 +21,9 @@ export const pt: Words = {
   push_installed_unattended_body: "Foi o Coach que a instalou: só mudaram as instruções, com os mesmos Cards. Pode voltar atrás durante 24 horas, a menos que a versão ou os seus Cards mudem antes.",
   go_back_label: "Voltar atrás",
   go_back_refused: (n: number) => `Nada voltou atrás. Instale antes a versão ${n} em Versões.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `A partir da versão ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `A partir da versão ${n}: ${missing.length === 1 ? `sem a alteração da versão ${missing[0]}` : `sem as alterações das versões ${new Intl.ListFormat("pt", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "O seu passo",
   your_step_done: "Concluído",
   your_step_skip: "Saltar",

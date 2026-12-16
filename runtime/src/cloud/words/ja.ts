@@ -24,6 +24,9 @@ export const ja: Words = {
   push_installed_unattended_body: "Coachがインストールしました。変わったのは指示だけで、Cardは同じです。24時間以内なら元に戻せます。ただし、その前にこのバージョンかそのCardが変わった場合は戻せません。",
   go_back_label: "元に戻す",
   go_back_refused: (n: number) => `元に戻ったものはありません。代わりに「バージョン」からバージョン${n}をインストールしてください。`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `バージョン${n}を基に作成`,
+  version_built_on_missing: (n: number, missing: number[]) => `バージョン${n}を基に作成：${missing.length === 1 ? `バージョン${missing[0]}の変更は含まれていません` : `バージョン${new Intl.ListFormat("ja", { type: "conjunction" }).format(missing.map((x) => String(x)))}の変更は含まれていません`}`,
   your_step_title: "あなたの手順",
   your_step_done: "完了",
   your_step_skip: "スキップ",

@@ -21,6 +21,9 @@ export const it: Words = {
   push_installed_unattended_body: "L'ha installata Coach: sono cambiate solo le istruzioni, con le stesse Card. Puoi tornare indietro per 24 ore, a meno che prima non cambino la versione o le sue Card.",
   go_back_label: "Torna indietro",
   go_back_refused: (n: number) => `Non è tornato indietro nulla. Installa invece la versione ${n} da Versioni.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Dalla versione ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Dalla versione ${n}: ${missing.length === 1 ? `senza la modifica della versione ${missing[0]}` : `senza le modifiche delle versioni ${new Intl.ListFormat("it", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Il tuo passaggio",
   your_step_done: "Fatto",
   your_step_skip: "Salta",
