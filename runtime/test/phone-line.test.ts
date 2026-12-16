@@ -1,0 +1,231 @@
+import { describe, expect, it } from "vitest";
+import { type Deps, handle, type Taf } from "../src/cloud/handler.js";
+import { type PhoneLines } from "../src/cloud/doors/phone.js";
+import { PHONE_LINE_CREDITS, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
+import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+
+// A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0b, steps 1 to 3): tafs cloud picks the
+// number from the search, never Coach's words; the person confirms the callers' notice, connects the relay's two tools
+// and signs the taf's phone Card; then the taf's run claims the one number that Card names, which KIFF asks for again.
+
+const NOW = new Date("2026-12-16T10:00:00Z");
+const TAF = "taf-dddd0000000000000000";
+const OWNER = { tenant_id: "t_desk", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
+const VIEWER = { ...OWNER, subject: "u_vi", capabilities: ["read"] };
+const RELAY = "https://tafs.example/v1/doors/phone/mcp";
+const DESK = { id: TAF, name: "Desk", kiffAgent: "agt_desk" };
+
+function lines(found: string[] = ["+5716011234", "+5716015678"]): PhoneLines & { calls: string[] } {
+  const calls: string[] = [];
+  return {
+    calls,
+    search: async (country, type) => { calls.push(`search ${country} ${type}`); return found; },
+    claim: async () => { calls.push("claim"); return "line_1"; },
+    attach: async () => { calls.push("attach"); },
+    release: async () => { calls.push("release"); },
+  };
+}
+
+describe("the proposal", () => {
+  it("is the search's first number for the line, with its month as KIFF prices it, kept as long as the offer", async () => {
+    const store = memoryCoach(() => NOW);
+    const l = lines();
+    const p = await proposePhoneLine({ lines: l, store, now: () => NOW }, "t_desk", TAF, "CO", "local");
+    expect(p).toEqual({ number: "+5716011234", country: "CO", type: "local", credits: 2000, until: "2026-12-16T10:30:00.000Z" });
+    expect(await phoneProposal(store, "t_desk", TAF, NOW)).toEqual(p);
+    expect(await phoneProposal(store, "t_desk", TAF, new Date("2026-12-16T10:30:00Z"))).toBeUndefined();
+    expect(await phoneProposal(store, "t_other", TAF, NOW)).toBeUndefined();
+    expect(l.calls).toEqual(["search CO local"]);
+  });
+
+  it("is refused for a line KIFF doesn't price, and is nothing when the search finds no number", async () => {
+    const store = memoryCoach(() => NOW);
+    await expect(proposePhoneLine({ lines: lines(), store, now: () => NOW }, "t_desk", TAF, "US", "local")).rejects.toThrow(/no phone line/);
+    await expect(proposePhoneLine({ lines: lines(), store, now: () => NOW }, "t_desk", TAF, "EC", "toll_free")).rejects.toThrow(/no phone line/);
+    expect(await proposePhoneLine({ lines: lines([]), store, now: () => NOW }, "t_desk", TAF, "CO", "local")).toBeUndefined();
+    expect(await phoneProposal(store, "t_desk", TAF, NOW)).toBeUndefined();
+  });
+
+  it("prices the three lines as KIFF's table does", () => {
+    expect(PHONE_LINE_CREDITS).toEqual({ "CO:local": 2000, "EC:local": 4000, "CO:toll_free": 5000 });
+  });
+});
+
+describe("the taf's phone Card", () => {
+  const p = { number: "+5716011234", country: "CO", type: "local", credits: 2000, until: "2026-12-16T10:30:00.000Z" };
+
+  it("opens money on the claim and the release of that one number, for this taf alone, and asks every call", () => {
+    const d = phoneCardDraft(DESK, p);
+    expect(d).toEqual({
+      agent_id: "agt_desk", label: "Desk",
+      cards: [{
+        id: "phone-line-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        grants: [
+          { action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: ["+5716011234"] },
+            per_action_max: [{ quantity: "sum(credits)", max: 2000 }] },
+          { action: "phone_number_release", opens: [{ class: "money" }], resources: { parameter: "number", values: ["+5716011234"] } },
+        ],
+        aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }],
+      }],
+    });
+    expect(phoneCardID(TAF)).toBe("phone-line-dddd0000000000000000");
+  });
+});
+
+describe("phone_connect's steps", () => {
+  const p = { number: "+5716011234", country: "CO", type: "local", credits: 2000, until: "2026-12-16T10:30:00.000Z" };
+  const confirmed = { ...p, notice_confirmed: "2026-12-16T10:01:00.000Z" };
+
+  it("asks for the callers' notice first, and connects nothing before it", () => {
+    const s = phoneLineConnect(DESK, RELAY, [], p);
+    expect(s.notice).toMatch(/AI answers this line/);
+    expect(s.connect).toBeUndefined();
+    expect(s.card).toBeUndefined();
+    expect(s.words.intro).toContain("2000 credits a month");
+    expect(JSON.stringify(s.words)).not.toContain("+5716011234");
+  });
+
+  it("then connects the relay's two tools as KIFF names them, at this server, in verify mode, the claim's credits declared", () => {
+    const s = phoneLineConnect(DESK, RELAY, [], confirmed);
+    expect(s.notice).toBeUndefined();
+    expect(s.connect?.body.connections).toEqual([
+      { name: "phone_number_claim", url: RELAY, tool: "phone_number_claim", mode: "verify", audience: RELAY, control: true,
+        idempotency_argument: "op", resource_argument: "number", amount_argument: "credits", amount_unit: "credits" },
+      { name: "phone_number_release", url: RELAY, tool: "phone_number_release", mode: "verify", audience: RELAY, control: true,
+        idempotency_argument: "op", resource_argument: "number" },
+    ]);
+    expect(s.connect?.lines).toHaveLength(2);
+    // A same-named connection at another server isn't this relay.
+    const elsewhere = phoneLineConnect(DESK, RELAY, [{ name: "phone_number_claim", url: "https://other.example/mcp" }, { name: "phone_number_release", url: RELAY }], confirmed);
+    expect(elsewhere.connect?.body.connections).toHaveLength(1);
+  });
+
+  it("then names the Card, once both are connected here", () => {
+    const s = phoneLineConnect(DESK, RELAY, [{ name: "phone_number_claim", url: RELAY }, { name: "phone_number_release", url: RELAY }], confirmed);
+    expect(s.connect).toBeUndefined();
+    expect(s.card).toBe(true);
+    expect(s.line).toEqual({ number: "+5716011234", country: "CO", type: "local", credits: 2000, until: "2026-12-16T10:30:00.000Z" });
+  });
+});
+
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean } = {}) {
+  const l = lines();
+  const tafs = memoryTafs();
+  tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
+  const agents = fakeAgents(() => NOW);
+  void agents.api.putAgent("t_desk", TAF, {} as never);
+  const coach = memoryCoach(() => NOW);
+  const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER };
+  const previews: unknown[] = [];
+  const fetch = (async (url: string, init?: RequestInit) => {
+    const me = byToken[String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "")];
+    if (!me) return new Response("{}", { status: 401 });
+    const u = String(url);
+    if (u.endsWith("/v1/me/access")) {
+      const manage = (me as { capabilities: string[] }).capabilities.includes("cards.manage");
+      return new Response(JSON.stringify({ agents: { agt_desk: { use: true, oversee: false, manage } } }), { status: 200 });
+    }
+    if (u.endsWith("/v1/connections")) {
+      return new Response(JSON.stringify({ connections: opts.connected ? [{ name: "phone_number_claim", url: RELAY }, { name: "phone_number_release", url: RELAY }] : [] }), { status: 200 });
+    }
+    if (u.endsWith("/v1/me/mandates")) {
+      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: true }] : [] }), { status: 200 });
+    }
+    if (u.endsWith("/v1/me/agent-drafts/preview")) {
+      previews.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ card_title: "Desk", cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }] }), { status: 200 });
+    }
+    return new Response(JSON.stringify(me), { status: 200 });
+  }) as typeof globalThis.fetch;
+  const doors = memoryDoorStore(() => NOW);
+  const deps = {
+    agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(),
+    claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), coach, fetch, now: () => NOW,
+    doors: { store: doors, secrets: { get: async () => undefined, put: async () => undefined, remove: async () => undefined },
+      config: async () => ({ publicURL: "https://tafs.example", secretsPrefix: "", ...(opts.phone === false ? {} : { phone: l }) }) },
+  } as unknown as Deps;
+  const call = async (method: string, path: string, token = "ana") => {
+    const r = await handle({ rawPath: path, requestContext: { http: { method } }, body: method === "POST" ? "{}" : undefined,
+      headers: { Authorization: `Bearer ${token}`, host: "tafs.example" } }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body || "{}") as Record<string, any> };
+  };
+  const propose = () => proposePhoneLine({ lines: l, store: coach, now: () => NOW }, "t_desk", TAF, "CO", "local");
+  return { l, coach, agents, previews, call, propose };
+}
+
+describe("the taf's doors read carries phone_connect while a line is proposed", () => {
+  it("carries nothing with no proposal, and nothing where phone doors aren't served", async () => {
+    expect((await world().call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toBeUndefined();
+    const off = world({ phone: false });
+    await off.propose().catch(() => undefined);
+    expect((await off.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toBeUndefined();
+  });
+
+  it("goes notice, then connect, then the Card tafs cloud drafted and KIFF worded, then claim", async () => {
+    const w = world();
+    await w.propose();
+    const first = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(first.notice).toBeTruthy();
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`)).body).toEqual({ notice_confirmed: true });
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect.connect.body.connections).toHaveLength(2);
+
+    const c = world({ connected: true });
+    await c.propose();
+    await c.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const card = (await c.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect.card;
+    expect(card.body.cards[0].id).toBe("phone-line-dddd0000000000000000");
+    expect(card.body.cards[0].grants[0].resources).toEqual({ parameter: "number", values: ["+5716011234"] });
+    expect(card.cards).toEqual([{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }]);
+    expect(c.previews).toHaveLength(1);
+
+    const f = world({ connected: true, inForce: true });
+    await f.propose();
+    await f.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const ready = (await f.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(ready.claim).toBe(true);
+    expect(ready.card).toBeUndefined();
+  });
+
+  it("is for the people who manage the taf", async () => {
+    const w = world();
+    await w.propose();
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`, "vi")).body.phone_connect).toBeUndefined();
+  });
+});
+
+describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
+  it("claims nothing before the notice is confirmed and the taf's phone Card is in force", async () => {
+    const w = world({ connected: true });
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_line_lapsed");
+    await w.propose();
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_notice_unconfirmed");
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe("phone_card_missing");
+    expect(w.l.calls).toEqual(["search CO local"]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
+  it("with both, starts the taf's run that claims the Card's number, offered that one tool alone; Connect isn't called here", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.line).toEqual({ country: "CO", type: "local", credits: 2000 });
+    expect(JSON.stringify(r.body)).not.toContain("+5716011234");
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${TAF} new only={"tools":["phone_number_claim"]}`]);
+    expect(w.agents.saids.at(-1)?.text).toContain("number +5716011234, credits 2000");
+    // The claim itself is KIFF's to ask and the relay's to make: nothing reached Connect from this route.
+    expect(w.l.calls).toEqual(["search CO local"]);
+  });
+
+  it("is for the people who manage the taf, where phone doors are served", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`, "vi")).status).toBe(404);
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`, "vi")).status).toBe(404);
+    expect((await world({ phone: false }).call("POST", `/v1/tafs/${TAF}/phone/notice`)).status).toBe(404);
+  });
+});
