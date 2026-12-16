@@ -248,6 +248,8 @@ function kindOf(c: ActivityCall): ActivityEntry["kind"] {
     case "done": return approvedOnce(c) ? "approved" : "done";
     case "refused_by_tool": case "not_sent": return "not_done";
     case "sending": return "sending";
+    // KIFF's connection held the send and handed it to the person (cloud's tooloutcome.HeldForPerson): it waits for them.
+    case "held_for_person": return "held";
     default: return "unknown";
   }
 }

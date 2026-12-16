@@ -1,0 +1,1 @@
+- **tafs cloud:** a send KIFF handed to you to make yourself shows in a taf's Activity as "Waiting for you", under Held, not as an unknown result. See [docs/api.md](docs/api.md).

@@ -809,7 +809,7 @@ unfinished writes return the retryable 503.
 `GET /v1/tafs/{id}/activity?filter=all&limit=20&cursor=…` returns `entries`, day
 `groups`, `filters: [{id, title}]`, the selected `filter`, `card_unit_exceptions`, a `revision`, and an
 optional `next_cursor`. Filters are `all`, `done`, `held`, or `refused`, applied
-on tafs cloud before a page is made. Held means a call waiting for an owner's answer; an allowed call still sending or with an unknown result stays in All. An allowed call with an unknown tool outcome
+on tafs cloud before a page is made. Held means a call waiting for an owner's answer, or a send KIFF's connection handed to the person to make themselves (`tool_outcome.status: held_for_person`): both read "Waiting for you", never done or not done. An allowed call still sending or with an unknown result stays in All. An allowed call with an unknown tool outcome
 is never labelled done. Entries carry their ready-to-draw `title`, `detail`,
 `time`, `day_title` and optional `amount_text`, plus KIFF's original call and
 signed evidence. `money_moved: true` is set only on a done or approved call KIFF marks as a payment
