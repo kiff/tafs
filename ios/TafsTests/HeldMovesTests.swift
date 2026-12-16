@@ -44,7 +44,7 @@ final class HeldMovesTests: XCTestCase {
     }
 
     func testKIFFsTextLosesDirectionCharactersBeforeItsDrawn() throws {
-        let e = try held(moves: #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"‮€20.00"}"#)
+        let e = try held(moves: #"{"read":true,"minor":2000,"currency":"EUR","scale":2,"text":"\u202e€20.00"}"#)
         XCTAssertEqual(e.movesField?.value?.text, "€20.00")
     }
 
