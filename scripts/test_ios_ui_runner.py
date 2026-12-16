@@ -1,8 +1,9 @@
-"""Where ios.yml's jobs run. With CLOUD_MAC on, only test runs on the cloud Mac's `cloud-mac-ci` runner, and only for
-what the cloud Mac's loop takes (a pull request from this repository's own branches, a push to main, a dispatch on main
-that uploads nothing); everything else, a fork's pull request and every job while CLOUD_MAC is off run on GitHub's
-`macos-26`. watch, ipad, ui-tests and the screenshot jobs stay on `macos-26`: the cloud Mac has one runner and takes one
-job at a time. The release keeps its one-time label. These tests pin that, so the routing can't drift silently."""
+"""Where ios.yml's jobs run. With CLOUD_MAC on, test runs on the cloud Mac's `cloud-mac-ci` runner for what the cloud
+Mac's loop takes (a pull request from this repository's own branches, a push to main, a dispatch on main, a release's
+included, so the release's tests build with the Xcode it ships with). With CLOUD_MAC_UI on, ui-tests runs on the UI
+runner (`cloud-mac-ui`, a user logged in at the console) for the same. Everything else, a fork's pull request and every
+job while its switch is off run on GitHub's `macos-26`. The release keeps its one-time label. No job builds with Xcode 26
+any more (sdk-26 is retired). These tests pin that, so the routing can't drift silently."""
 import os
 import re
 import subprocess
@@ -30,17 +31,21 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
 
     GATE = ("vars.CLOUD_MAC == 'on' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name"
             " == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main') ||"
-            " (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.upload))")
+            " (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))")
+    UI_GATE = GATE.replace("vars.CLOUD_MAC == 'on'", "vars.CLOUD_MAC_UI == 'on'")
 
-    def test_ui_tests_run_on_githubs_macs(self):
+    def test_ui_tests_run_on_the_ui_runner_only_with_its_switch(self):
         # 14 Dec: the cloud Mac's per-job CI user timed out waiting for the simulator's accessibility (run 49326312284).
-        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: macos-26")
+        # The UI runner is a user logged in at the console; with CLOUD_MAC_UI off, GitHub's macos-26.
+        self.assertEqual(runs_on(job(self.text, "ui-tests")), "runs-on: ${{ " + self.UI_GATE + " && 'cloud-mac-ui' || 'macos-26' }}")
+        # The job holds no signing and no secret: a release's UI tests may run there.
+        self.assertNotIn("secrets.", "\n".join(job(self.text, "ui-tests")))
 
     def test_no_job_asks_for_ui_ax(self):
         self.assertNotIn("ui-ax", "\n".join(line for line in self.text.splitlines() if line.strip().startswith("runs-on:")))
 
     def test_unit_tests_run_on_the_cloud_mac_only_for_what_its_loop_takes(self):
-        # A fork's pull request, a tag, another branch, a release dispatch's own tests and CLOUD_MAC off: macos-26.
+        # A fork's pull request, a tag, another branch and CLOUD_MAC off: macos-26. A release dispatch's tests: the cloud Mac.
         self.assertEqual(runs_on(job(self.text, "test")), "runs-on: ${{ " + self.GATE + " && 'cloud-mac-ci' || 'macos-26' }}")
 
     def test_watch_and_ipad_run_on_githubs_macs(self):
@@ -51,7 +56,7 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
             self.assertIn("one job at a time", comment, name)
 
     def test_the_screenshot_jobs_run_on_githubs_macs(self):
-        for name in ("screenshots", "watch-store-shots", "sdk-26", "ui-tests"):
+        for name in ("screenshots", "watch-store-shots"):
             self.assertEqual(runs_on(job(self.text, name)), "runs-on: macos-26", name)
 
     def test_no_other_job_asks_for_a_cloud_mac(self):
@@ -71,20 +76,9 @@ class UITestsOnTheHostsThatPass(unittest.TestCase):
                 " github.ref == 'refs/heads/main'))")
         self.assertEqual(runs_on(job(k5, "k5")), "runs-on: ${{ " + gate + " && 'cloud-mac-ci' || 'macos-26' }}")
 
-    def test_the_release_sdk_builds_whenever_test_is_on_the_cloud_mac(self):
-        # The cloud Mac's Xcode is newer than macos-26's, which the release's own test uses: an API newer than that SDK
-        # would pass on the cloud Mac and first fail at release time. sdk-26 builds on macos-26 exactly when test doesn't.
-        lines = job(self.text, "sdk-26")
-        self.assertEqual(runs_on(lines), "runs-on: macos-26")
-        cond = next(line.strip() for line in lines if line.strip().startswith("if:"))
-        test_if = next(line.strip() for line in job(self.text, "test") if line.strip().startswith("if:"))[len("if: "):]
-        self.assertEqual(cond, "if: (" + test_if + ") && (" + self.GATE + ")")
-        steps = "\n".join(lines)
-        self.assertIn("-scheme Tafs \\", steps)
-        self.assertIn("-scheme TafsWatch", steps)
-        self.assertIn("generic/platform=iOS Simulator", steps)
-        # Its own checkout keeps no token on disk (a per-job check: other jobs carrying the line don't count).
-        self.assertIn("persist-credentials: false", steps)
+    def test_no_job_builds_with_xcode_26(self):
+        # We ship with Xcode 27, and every check builds with it on our Macs: sdk-26 is retired.
+        self.assertNotIn("\n  sdk-26:", self.text)
 
     def test_the_ipad_is_on_the_iphones_runtime(self):
         # On macos-26 the newest runtime's own iPad booted, but Xcode 26.6 couldn't test on it (9 Dec), and Xcode listed
