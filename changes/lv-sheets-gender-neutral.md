@@ -1,0 +1,1 @@
+- tafs cloud: in Latvian, the door switch sheets for proven senders and replies no longer address you in one gender (docs/doors.md).

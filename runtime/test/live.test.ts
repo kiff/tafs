@@ -60,7 +60,8 @@ describe("a door's words", () => {
     const { doorWords } = await import("../src/cloud/doors/doors.js");
     const door = { id: "email", kind: "email" as const, app: "email", open: true, address: "refunds@tafs.example", route: "r", keys: [], created: "" };
     const app = { id: "email", label: "Email", kind: "email" as const, proof: "proven" as const, how: "" };
-    expect(doorWords(door, app)).toEqual({
+    // Each switch's ⓘ sheet comes with it, checked word for word in doors.test.ts ("a door's switch sheets").
+    expect(doorWords(door, app)).toMatchObject({
       state: "Open: messages from you and paired senders to refunds@tafs.example start work.",
       tap: "Tap to close the email door.",
       settings: "Paired senders and today's limits are below.",

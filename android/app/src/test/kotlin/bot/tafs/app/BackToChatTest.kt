@@ -139,7 +139,7 @@ class BackToChatTest {
     val open = AlertPayload.chat("taf_1")
     assertEquals("taf_1", AlertPayload.tafOf(open))
     assertTrue(AlertPayload.opensChat(open))
-    assertTrue(!AlertPayload.opensActivity(open))
+    assertTrue(!AlertPayload.opensDoor(open))
     assertTrue(!AlertPayload.opensChat(AlertPayload.taf("taf_1")))
   }
 
