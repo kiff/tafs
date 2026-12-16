@@ -303,6 +303,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 | `GET /v1/planque/gpc/{tenant}` | planque, with its own key | Whether the account's hosted tabs send Global Privacy Control, as `{gpc}` and nothing else: true only with a signed yes to the hosted browser's choice at the current words ([chrome.md](chrome.md), "The hosted browser's choice"). The picture yes's key; a wrong one is 401, an account with no record `{gpc: false}` |
 | `GET`/`PUT /v1/me/hosted/choices` | anyone on the account; on: manages | The hosted browser's choice for the account (`ask_no_sale`), with its line, under the Chrome choices' rules ([chrome.md](chrome.md), "The hosted browser's choice") |
 | `POST /v1/doors/email`, `POST /v1/doors/whatsapp`, `POST /v1/doors/call` | the providers | The doors' webhooks, each checked by the provider's signature. A phone door's call is chutchut's, signed as its mail is; tafs cloud reads the call back from chutchut and gets the caller's last 4 digits only |
+| `POST /v1/doors/phone/mcp` | KIFF's gateway | A phone door's claim and release (`phone_number_claim`, `phone_number_release`): the gateway's control transport, then KIFF's permit for exactly the call, with its approval (and a claim's hold). Off (404) without the doors secret's phone settings |
 | `GET /doors/whatsapp/connect` | the owner's browser | The page WhatsApp's signup runs in |
 
 ## Logos

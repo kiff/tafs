@@ -23,7 +23,7 @@ import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX, SLACK_DOOR_TRIGGERS } from "../src/cloud/doors/inbound.js";
 import { doorFor, heardThrough, SLACK_DOOR_EVENTS } from "../src/cloud/knob.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
-import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { fakeAgents, memoryAccounts, memoryCoach, memoryDoorStore, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import { eventLog } from "../src/cloud/events.js";
 import { contract } from "./contract.js";
 import { AI_CONSENT_VERSION, consentPauseOf } from "../src/cloud/consent.js";
@@ -38,37 +38,6 @@ const MAXTAF = "taf-bbbb0000000000000000";
 const EMAIL_SECRET = `whsec_${Buffer.from("email webhook secret, test only").toString("base64")}`;
 const WA_SECRET = "whatsapp app secret, test only";
 const PLANQUE_SECRET = "planque handoff secret, test only";
-
-function memoryDoorStore(now: () => Date): DoorStore & { held: Map<string, { value: unknown; until?: number }> } {
-  const held = new Map<string, { value: unknown; until?: number }>();
-  const live = (k: string) => {
-    const v = held.get(k);
-    return v && (v.until === undefined || v.until > now().getTime()) ? v : undefined;
-  };
-  return {
-    held,
-    async get(k) { return structuredClone(live(k)?.value); },
-    async put(k, value, at) { held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) }); },
-    async create(k, value, at) {
-      if (live(k)) return false;
-      held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async remove(k) { held.delete(k); },
-    async swap(k, prev, next, at) {
-      const now = live(k);
-      if (prev === undefined ? now !== undefined : JSON.stringify(now?.value) !== JSON.stringify(prev)) return false;
-      held.set(k, { value: structuredClone(next), ...(at ? { until: at.getTime() } : {}) });
-      return true;
-    },
-    async bump(k, max, at) {
-      const n = (live(k)?.value as number | undefined) ?? 0;
-      if (n >= max) return false;
-      held.set(k, { value: n + 1, until: at.getTime() });
-      return true;
-    },
-  };
-}
 
 function memorySecrets(): DoorSecrets & { held: Map<string, string> } {
   const held = new Map<string, string>();
