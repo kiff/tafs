@@ -241,6 +241,9 @@ export const ur: Partial<Words> = {
   push_installed_unattended_body: "اسے Coach نے انسٹال کیا: صرف ہدایات بدلی ہیں، Card وہی ہیں۔ 24 گھنٹے تک واپس جانا ممکن ہے، جب تک یہ یا اس کے Card اس سے پہلے نہ بدلیں۔",
   go_back_label: "واپس جائیں",
   go_back_refused: (n: number) => `کچھ واپس نہیں ہوا۔ اس کے بجائے ورژنز سے ورژن ${n} انسٹال کریں۔`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `ورژن ${n} سے`,
+  version_built_on_missing: (n: number, missing: number[]) => `ورژن ${n} سے: ${missing.length === 1 ? `ورژن ${missing[0]} کی تبدیلی شامل نہیں` : `ورژنز ${new Intl.ListFormat("ur", { type: "conjunction" }).format(missing.map((x) => String(x)))} کی تبدیلیاں شامل نہیں`}`,
   your_step_title: "آپ کا مرحلہ",
   your_step_done: "مکمل",
   your_step_skip: "اسے چھوڑیں",

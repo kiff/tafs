@@ -24,6 +24,9 @@ export const et: Words = {
   push_installed_unattended_body: "Coach paigaldas selle: muutusid ainult juhised, Card'id on samad. Saad 24 tunni jooksul tagasi minna, kui see või selle Card'id vahepeal ei muutu.",
   go_back_label: "Mine tagasi",
   go_back_refused: (n: number) => `Midagi ei läinud tagasi. Paigalda selle asemel versioon ${n} jaotisest Versioonid.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Versioonist ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Versioonist ${n}: ${missing.length === 1 ? `ilma versiooni ${missing[0]} muudatuseta` : `ilma versioonide ${new Intl.ListFormat("et", { type: "conjunction" }).format(missing.map((x) => String(x)))} muudatusteta`}`,
   your_step_title: "Sinu samm",
   your_step_done: "Tehtud",
   your_step_skip: "Jäta vahele",

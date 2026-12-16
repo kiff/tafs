@@ -24,6 +24,9 @@ export const hu: Words = {
   push_installed_unattended_body: "A Coach telepítette: csak az utasítások változtak, a Cardok ugyanazok. 24 órán belül visszaállhatsz, hacsak addig nem változik meg a verzió vagy a Cardjai.",
   go_back_label: "Visszaállás",
   go_back_refused: (n: number) => `Semmi sem állt vissza. Helyette telepítsd a(z) ${n}. verziót a Verziók között.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `A(z) ${n}. verzióból`,
+  version_built_on_missing: (n: number, missing: number[]) => `A(z) ${n}. verzióból: ${missing.length === 1 ? `a(z) ${missing[0]}. verzió módosítása nélkül` : `a(z) ${new Intl.ListFormat("hu", { type: "conjunction" }).format(missing.map((x) => String(x) + "."))} verzió módosításai nélkül`}`,
   your_step_title: "A te lépésed",
   your_step_done: "Kész",
   your_step_skip: "Kihagyás",

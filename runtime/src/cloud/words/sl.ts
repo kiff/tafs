@@ -24,6 +24,9 @@ export const sl: Words = {
   push_installed_unattended_body: "Namestil jo je Coach: spremenila so se samo navodila, Card ostajajo enake. V 24 urah se lahko vrnete, razen če se prej spremeni različica ali njene Card.",
   go_back_label: "Vrni nazaj",
   go_back_refused: (n: number) => `Nič se ni vrnilo. Namesto tega namestite različico ${n} v razdelku Različice.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `Iz različice ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `Iz različice ${n}: ${missing.length === 1 ? `brez spremembe iz različice ${missing[0]}` : `brez sprememb iz različic ${new Intl.ListFormat("sl", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Vaš korak",
   your_step_done: "Opravljeno",
   your_step_skip: "Preskoči",
