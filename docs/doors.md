@@ -621,7 +621,11 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   - a month of whole credits above 0;
   - a number the search offered this account as that line, within `PHONE_OFFER_MINUTES` (30);
   - a number that isn't a door already;
-  - a taf with no phone door yet: one number a taf, so a second claim never leaves the first with no door to release it by.
+  - a taf with no phone door yet: one number a taf, so a second claim never leaves the first with no door to release it by;
+  - no other claim under way for the taf: a claim key (`<tenant>#phone#claiming#<taf>`) is written only where none is,
+    before Connect is called, and removed when the claim ends. A second claim at the same moment is refused ("already
+    claiming"). The filing itself also refuses a second phone door, so a claim that got past the key gives its number
+    back through the undo below.
 
   **Then the claim itself:**
   - Connect claims the number with KIFF's operation as its client token, and it's attached to the door's flow.

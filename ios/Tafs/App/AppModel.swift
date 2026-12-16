@@ -65,6 +65,8 @@ final class AppModel: ObservableObject {
     /// The Coach chats being set aside now: one call per chat at a time, so a swipe that fires
     /// again, or a second tap, sends nothing until tafs cloud answers (Android 86 sent 11 in 3 s).
     @Published private(set) var settingAside: Set<String> = []
+    /// Held replies being set aside from Needs you, by run: one call each until tafs cloud answers.
+    @Published private(set) var settingReplyAside: Set<String> = []
     /// The Coach chats set aside on this phone: Coach never opens one by itself again, so a new
     /// job never goes on in an ended session. Kept in memory only (docs/data.md).
     private var setAsideChats: Set<String> = []
@@ -9973,6 +9975,29 @@ final class AppModel: ObservableObject {
         // ended session. A new conversation instead, as Android 1.27.1 does.
         if let shown = setupChat ?? (setupFresh ? nil : setupThread.session), ended.contains(shown) { newSetupChat() }
         Haptics.success()
+        await refresh()
+        return true
+    }
+
+    /// Sets a held reply aside from Needs you (`POST /v1/tafs/{id}/doors/replies/{run}`, `set_aside`), with tafs cloud's
+    /// words: it sends nothing, signs nothing, and keeps the reply in the taf's doors, to send or answer from there. One
+    /// call per reply at a time. Home is read again so the row goes; a refusal keeps it and says why. True once taken.
+    @discardableResult
+    func setAsideHeldReply(_ taf: Taf) async -> Bool {
+        // tafs cloud knows the taf by its own id, as its doors do (`doors(for:)`), never by this phone's.
+        guard mode == .kiff, let aside = taf.heldReplyAside, let cloudID = cloudTaf(for: taf.id)?.id,
+              !settingReplyAside.contains(aside.run) else { return false }
+        settingReplyAside.insert(aside.run)
+        defer { settingReplyAside.remove(aside.run) }
+        let gen = accountGeneration
+        do {
+            try await cloud.answerReply(cloudID, run: aside.run, body: TafsCloud.setAsideReplyBody, signature: nil)
+        } catch {
+            guard gen == accountGeneration else { return false }
+            lastError = (error as? TafsCloud.CloudError).map { $0.words ?? $0.message } ?? error.localizedDescription
+            return false
+        }
+        guard gen == accountGeneration else { return false }
         await refresh()
         return true
     }

@@ -1,0 +1,1 @@
+- Android: the switches' ⓘ sheets. An email door's two answer settings, Pair someone, Pause every start and Halt all each show an ⓘ when tafs cloud serves their sheet whole, opening it in tafs cloud's words, and Halt all's Resume says what runs first once it's resumed.
