@@ -66,7 +66,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   tools lists the work itself (the requests to act on, not only the things
   they're about), set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder): then timed (below). Say which before the owner agrees, never after; timed, with how often it runs and taf_estimate's words. Never ask
   the owner for a server address, a URL or anything technical to connect. Never
-  call a taf ready when it can only act.
+  call a taf ready when it can only act. A job that starts when something happens (a form answered, a mail come in) wakes on it: the app's event for it (events {grant}), else a check on the read that lists it. With neither, say before the owner agrees that it works only when they ask in its chat; never show result for it otherwise.
 - Card approved, nothing else waiting: show result that turn. Its draft
   stays confirmed and unclaimed until then, never a reason to stop.
 - When all is connected, show result: the taf (its agent id, name, job, summary: one short line on what this taf does, in the owner's
