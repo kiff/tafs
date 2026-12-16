@@ -8899,6 +8899,16 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(said?.answer?.failed).toContain("taf_dial");
   });
 
+  // A taf whose creation time can't be read isn't taken for this run's own: it's refused the same way, never answered
+  // with its id while what the result changes is dropped (a Security read of the guard above).
+  it("refuses it too when the existing taf's creation time can't be read", async () => {
+    const { w, note, answer } = await paused();
+    w.agents.access.set("u_ana", { cards_manage: true });
+    w.tafs.held.set("t_acme#taf-1ead0000000000000000", { id: "taf-1ead0000000000000000", name: "Refunds", job: "custom", kiffAgent: "refunds-x", nameClaim: "r", created: "not a time" });
+    await note();
+    expect((answer() as { answer?: { failed?: string } } | undefined)?.answer?.failed).toContain("taf_dial");
+  });
+
   // 13 Nov: Coach was told its approval went through, but only the connection was signed, so no card
   // ever asked for the Card. The result waited, unlogged, for a confirm nothing would ask for.
   it("a result whose Card never comes is answered in plain words after 15 minutes, once, so Coach asks for the Card", async () => {

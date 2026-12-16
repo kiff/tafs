@@ -16727,7 +16727,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
   // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
   // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
-  if (made && Date.parse(made.created) < Date.parse(r.created)) {
+  // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
+  const madeAt = made ? Date.parse(made.created) : NaN;
+  if (made && !(madeAt >= Date.parse(r.created))) {
     return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
   }
   if (made) return { taf_id: made.id };
