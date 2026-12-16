@@ -289,6 +289,19 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 
+  it("lets the claim be pressed again when its run failed to start, with nothing asked or held", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    w.agents.fail.set("startRun", new Error("agents is down"));
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(502);
+    w.agents.fail.delete("startRun");
+    const again = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(again.status, JSON.stringify(again.body)).toBe(200);
+    // And once started, a further press is the same 409 as before.
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_claim_started");
+  });
+
   it("starts the claim's run once per proposal: of two presses at once, one run and one 409", async () => {
     const w = world({ connected: true, inForce: true });
     await w.propose();
