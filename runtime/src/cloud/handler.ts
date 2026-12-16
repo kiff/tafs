@@ -9737,7 +9737,7 @@ async function checkCall(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promis
   const ai = await aiBound(event, deps);
   const at = await granted(event, setup.kiffAgent, { requester: member(me) }, deps);
   const sent = await withCoachSkills(me, setup, at, input, event, deps);
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai));
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)));
   return { setup: setup.id, session: run.session, new_session: true, run: run.id };
 }
 
@@ -9803,7 +9803,8 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
     throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
   }
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+  // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
   return { setup: setup.id, session: run.session, new_session: true };
 }
 
@@ -15426,7 +15427,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" });
+    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on" }, undefined, coachNotify(tenant, deps));
   return true;
 }
 
@@ -18031,8 +18032,16 @@ const TAF_CHAT_REF_MS = 2 * 24 * 3600_000;
  * minutes late, 16 Dec). Any other taf's chat run says when it answers, for the person's watch (tafChatNotify).
  */
 async function runNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Notify | undefined> {
-  if (taf.job === SETUP_JOB) return deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(me.tenantID) } : undefined;
+  if (taf.job === SETUP_JOB) return coachNotify(me.tenantID, deps);
   return tafChatNotify(event, me, taf, deps);
+}
+
+/**
+ * The note every Coach run is started with, whichever route starts it: kiff/agents tells tafs cloud when it pauses or
+ * ends, so a result is handed over then (handOver), with no app open. None without tafs cloud's own address.
+ */
+function coachNotify(tenant: string, deps: Deps): Notify | undefined {
+  return deps.publicURL ? { url: `${deps.publicURL}/v1/runs/ended`, ref: newRef(tenant) } : undefined;
 }
 
 /**
