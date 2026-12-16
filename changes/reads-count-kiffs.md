@@ -1,0 +1,1 @@
+- **tafs cloud and Coach:** the reads' Card carries KIFF's own count marked as KIFF's, so the owner never sees "10,000 calls a day" on it, and a draft with it unmarked is answered with the fix. A count Coach proposed is never drawn as the owner's (`draft-the-card@100`). See [docs/coach.md](docs/coach.md).
