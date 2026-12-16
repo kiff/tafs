@@ -157,6 +157,7 @@ export const ro: Words = {
   check_dropped_hourly: "Verificarea lui nu a putut citi aplicația, așa că acum rulează fără verificare, cel mult o dată pe oră. Coach poate repara verificarea.",
   approval_cards_unread: "Cardul nu a putut fi verificat încă. Citiți-l din nou, apoi aprobați.",
   approval_uncovered: (tool: string) => `Acest Card nu acoperă instrumentul „${tool}”, pe care taful l-a primit, așa că fiecare apel al lui ar fi refuzat. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_ask_refused: (tool: string) => `Acest Card ar refuza fiecare apel al instrumentului „${tool}”, pentru care KIFF te întreabă mai întâi. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_items_not_ready: "Acest Card ar permite tafului să păstreze elemente, dar instrumentele pentru elemente ale contului dvs. nu sunt încă gata. Nu s-a aprobat nimic.",
   approval_item_cards: "Cardurile pentru elemente din această ciornă nu sunt cum le dă tafs cloud. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_stray: (tool: string) => `Acest Card ar lăsa tafului și instrumentul „${tool}”, pe care nu îl oferă nicio conexiune a lui. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
