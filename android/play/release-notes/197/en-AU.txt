@@ -1,0 +1,3 @@
+New:
+• Switches that change what your tafs do (an email door’s answers, Pair someone, Pause every start, Halt all) have an ⓘ that explains them.
+• Scanning the QR of a computer that’s already connected says so, and adds nothing.
