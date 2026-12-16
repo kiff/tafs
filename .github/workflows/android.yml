@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
       - name: The gate's own tests
         working-directory: .
-        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py
+        run: python3 -W error -m unittest scripts/test_android_changes.py scripts/test_android_ui_start.py scripts/test_android_pc_label.py
       - id: diff
         working-directory: .
         env:
@@ -197,17 +197,37 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # release-build's own one-time label for the PC (as ios.yml's mac-label is for the cloud Mac). With PC_CI on, and only
+  # for a pull request from this repository's own branches that a person opened, it is pc-ci-<32 random hex>, and the PC
+  # registers a runner with exactly that label for that job alone; anything else, a fork's pull request included, gets
+  # ubuntu-latest. The label is not a secret (a fork's pull request runs its own copy of this file): the gates are
+  # GitHub's approval for outside contributors and the PC's own check of each run (docs/android-app.md, "The PC runner").
+  pc-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.label.outputs.runner }}
+    steps:
+      - name: One label per job
+        id: label
+        env:
+          OWN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
+          PC_CI: ${{ vars.PC_CI }}
+        run: |
+          if [ "$OWN" = true ] && [ "$PC_CI" = on ]; then echo "runner=pc-ci-$(openssl rand -hex 16)"; else echo runner=ubuntu-latest; fi >> "$GITHUB_OUTPUT"
+
   # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
   # the one started on an emulator (release-start): built once, tested as built.
   release-build:
-    # On pc-ci for a same-repository pull request a person opened, PC_CI on; `test` runs beside it on GitHub's runner. So
+    # On the PC, under its own one-time label from `pc-label`, for a same-repository pull request a person opened, PC_CI on;
+    # `test` runs beside it on GitHub's runner. So
     # one of a pull request's two build jobs leaves GitHub's runners to main and the UI shards. Unsigned, and it reads only
     # GOOGLE_SERVICES_JSON, as `test` does; on a pull request its Gradle cache is read-only, so nothing it does
     # reaches main. Its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners.
     # A pull request of words, docs or images only skips it (`changes`), and `release-start` with it.
-    needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.app != 'false') }}
-    runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    needs: [changes, pc-label]
+    if: ${{ !cancelled() && needs.pc-label.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.app != 'false') }}
+    runs-on: ${{ needs.pc-label.outputs.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

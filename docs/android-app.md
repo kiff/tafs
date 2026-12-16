@@ -396,6 +396,13 @@ push to main never runs there: main's caches (Gradle's, and the emulator's image
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
+- **One label per job (`pc-label`):** `release-build` asks for `pc-ci-<32 random hex>`, made by the `pc-label` job for that
+  run alone, and only when `PC_CI` is on and the pull request is from this repository's own branch, opened by a person;
+  otherwise it asks for `ubuntu-latest`. The PC registers a one-time runner with exactly that label, after reading through
+  the jobs API that the job asking for it is this repository's `release-build` on such a pull request; there is no standing
+  runner labelled `pc-ci` for a fork's own copy of this file to name. The label is not a secret: the gates are GitHub's
+  approval for outside contributors, that check, and the job-started hook below. This is the cloud Mac's scheme
+  (`mac-label` in `ios.yml`, docs/mac-app.md).
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
   job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
