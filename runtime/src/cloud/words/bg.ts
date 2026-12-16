@@ -725,6 +725,12 @@ export const bg: Words = {
   unanswered_event: (name: string) => `Събитие от ${name} остана без отговор: вашите taf чакаха кредити.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${messages === 1 ? "съобщение" : "съобщения"}` : "", events ? `${events} ${events === 1 ? "събитие" : "събития"}` : ""].filter(Boolean).join(" и ")} останаха без отговор: вашите taf чакаха кредити.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (n === 1 ? "събитие остана" : "събития останаха") : (n === 1 ? "съобщение остана" : "съобщения останаха")} без отговор, докато taf или акаунтът беше спрян`,
+  unanswered_door_halted: (who: string, door: string) => `Съобщение през ${door} от ${who} остана без отговор: taf или акаунтът беше спрян.`,
+  unanswered_event_halted: (name: string) => `Събитие от ${name} остана без отговор: taf или акаунтът беше спрян.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${messages === 1 ? "съобщение" : "съобщения"}` : "", events ? `${events} ${events === 1 ? "събитие" : "събития"}` : ""].filter(Boolean).join(" и ")} останаха без отговор: taf или акаунтът беше спрян.`,
   delivered: (name: string, t: When) => `Доставено до ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Предадено на ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Предадено на ${name} · чака вас`,

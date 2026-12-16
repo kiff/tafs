@@ -793,6 +793,11 @@ export const he: Partial<Words> = {
   unanswered_door: (who, door) => `הודעה דרך ${door} מ-${who} לא נענתה: ה-tafs שלך המתינו לקרדיטים.`,
   unanswered_event: (name) => `אירוע מ-${name} לא נענה: ה-tafs שלך המתינו לקרדיטים.`,
   unanswered_many: (messages, mf, events, ef) => `${[messages ? (mf === "one" ? "הודעה אחת" : `${messages} הודעות`) : "", events ? (ef === "one" ? "אירוע אחד" : `${events} אירועים`) : ""].filter(Boolean).join(" ו")} לא נענו: ה-tafs שלך המתינו לקרדיטים.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${form === "one" ? (event ? "אירוע אחד" : "הודעה אחת") : `${n} ${event ? "אירועים" : "הודעות"}`} לא ${form === "one" ? (event ? "נענה" : "נענתה") : "נענו"} בזמן שה-taf או החשבון היו מושבתים`,
+  unanswered_door_halted: (who, door) => `הודעה דרך ${door} מ-${who} לא נענתה: ה-taf או החשבון היו מושבתים.`,
+  unanswered_event_halted: (name) => `אירוע מ-${name} לא נענה: ה-taf או החשבון היו מושבתים.`,
+  unanswered_many_halted: (messages, mf, events, ef) => `${[messages ? (mf === "one" ? "הודעה אחת" : `${messages} הודעות`) : "", events ? (ef === "one" ? "אירוע אחד" : `${events} אירועים`) : ""].filter(Boolean).join(" ו")} לא נענו: ה-taf או החשבון היו מושבתים.`,
   delivered: (name, t) => `נמסר ל-${name} ב-${bare(t)}`,
   handed: (name, t) => `הועבר ל-${name} ב-${bare(t)}`,
   handed_waiting: (name) => `הועבר ל-${name} · ממתין לך`,

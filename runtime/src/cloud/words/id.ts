@@ -725,6 +725,12 @@ export const id: Words = {
   unanswered_event: (name: string) => `Sebuah peristiwa dari ${name} tidak terjawab: taf Anda menunggu kredit.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} pesan` : "", events ? `${events} peristiwa` : ""].filter(Boolean).join(" dan ")} tidak terjawab: taf Anda menunggu kredit.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "peristiwa" : "pesan"} tidak terjawab saat taf atau akun dihentikan`,
+  unanswered_door_halted: (who: string, door: string) => `Sebuah pesan lewat ${door} dari ${who} tidak terjawab: taf atau akun sedang dihentikan.`,
+  unanswered_event_halted: (name: string) => `Sebuah peristiwa dari ${name} tidak terjawab: taf atau akun sedang dihentikan.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} pesan` : "", events ? `${events} peristiwa` : ""].filter(Boolean).join(" dan ")} tidak terjawab: taf atau akun sedang dihentikan.`,
   delivered: (name: string, t: When) => `Terkirim ke ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Diserahkan ke ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Diserahkan ke ${name} · menunggu Anda`,

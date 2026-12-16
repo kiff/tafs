@@ -725,6 +725,12 @@ export const hu: Words = {
   unanswered_event: (name: string) => `Egy esemény innen: ${name} megválaszolatlan maradt: a tafjaid kreditre vártak.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} üzenet` : "", events ? `${events} esemény` : ""].filter(Boolean).join(" és ")} maradt megválaszolatlan: a tafjaid kreditre vártak.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "esemény" : "üzenet"} maradt megválaszolatlan, miközben a taf vagy a fiók le volt állítva`,
+  unanswered_door_halted: (who: string, door: string) => `${who} egy üzenete ezen keresztül: ${door} megválaszolatlan maradt: a taf vagy a fiók le volt állítva.`,
+  unanswered_event_halted: (name: string) => `Egy esemény innen: ${name} megválaszolatlan maradt: a taf vagy a fiók le volt állítva.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} üzenet` : "", events ? `${events} esemény` : ""].filter(Boolean).join(" és ")} maradt megválaszolatlan: a taf vagy a fiók le volt állítva.`,
   delivered: (name: string, t: When) => `Kézbesítve ide: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Átadva ide: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Átadva ide: ${name} · rád vár`,

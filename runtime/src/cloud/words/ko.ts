@@ -729,6 +729,12 @@ export const ko: Words = {
   unanswered_event: (name: string) => `${name}에서 온 이벤트에 답하지 못했습니다: 내 tafs가 크레딧을 기다렸습니다.`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `메시지 ${messages}건` : "", events ? `이벤트 ${events}건` : ""].filter(Boolean).join(" 및 ")}에 답하지 못했습니다: 내 tafs가 크레딧을 기다렸습니다.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `taf나 계정이 차단된 동안 ${event ? "이벤트" : "메시지"} ${n}건에 답하지 못했습니다`,
+  unanswered_door_halted: (who: string, door: string) => `${door}(으)로 온 ${who}의 메시지에 답하지 못했습니다: taf나 계정이 차단되어 있었습니다.`,
+  unanswered_event_halted: (name: string) => `${name}에서 온 이벤트에 답하지 못했습니다: taf나 계정이 차단되어 있었습니다.`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `메시지 ${messages}건` : "", events ? `이벤트 ${events}건` : ""].filter(Boolean).join(" 및 ")}에 답하지 못했습니다: taf나 계정이 차단되어 있었습니다.`,
   delivered: (name: string, t: When) => `${at(t)} ${name}에 전달됨`,
   handed: (name: string, t: When) => `${at(t)} ${name}에 넘김`,
   handed_waiting: (name: string) => `${name}에 넘김 · 나를 기다리는 중`,

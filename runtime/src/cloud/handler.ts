@@ -85,7 +85,7 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CARD_READ_TOOL, CHROME_OFFLINE, coachGuard, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
-import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
+import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { plain, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
@@ -290,7 +290,7 @@ import { HELD_MAY_DO, heldMayDo, provedMayDo, typedMark } from "./may-do.js";
  *   GET  /v1/tafs/{id}/cases            the taf's mail threads from its doors, one case each: status, the proposal's kind, the actions allowed now
  *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
  *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
- *   POST /v1/doors/email | /v1/doors/whatsapp  the doors' webhooks (no sign-in: each provider's signature is the check)
+ *   POST /v1/doors/email | /v1/doors/whatsapp | /v1/doors/call  the doors' webhooks (no sign-in: each provider's signature is the check; a call's is chutchut's, and the call is read back from it)
  *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
  *   GET  /doors/whatsapp/connect        the page WhatsApp's signup runs in
@@ -2191,7 +2191,21 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
   if (method === "GET") {
     const [kiff, runtime] = await Promise.all([inKIFF(() => haltedInKIFF(token, agent, deps.fetch, deps.kiffBase)),
       agentsCall(() => deps.agents.halted(me.tenantID, taf?.id))]);
-    return { halt: haltView(kiff, runtime) };
+    // What runs first once it's resumed (Halt all's sheet, Resume): the doors' mail and app events kept meanwhile.
+    const tafIDs = taf ? [taf.id] : (await deps.tafs.list(me.tenantID).catch(() => [] as Taf[])).filter((t) => !t.removing).map((t) => t.id);
+    const held_count = deps.doors ? await heldCount(deps.doors.store, me.tenantID, tafIDs, deps.now?.() ?? new Date()) : 0;
+    // Halt all's ⓘ sheet (the account's, not a taf's) and Resume's line on what runs first, in tafs cloud's words:
+    // served only in a language that has them, so the app shows none rather than another language's.
+    const w = wordsIn(langOf(event)) as Partial<ReturnType<typeof wordsIn>>;
+    const sheet = !taf && typeof w.sheet_halt_does === "string" && typeof w.sheet_halt_resume_held === "function" ? {
+      sheet: { title: w.sheet_halt_title, sections: [
+        { heading: w.sheet_heading_does, text: w.sheet_halt_does },
+        { heading: w.sheet_halt_heading_waits, text: w.sheet_halt_waits },
+        { heading: w.sheet_halt_heading_safe, text: w.sheet_halt_safe },
+      ] },
+      ...(held_count > 0 ? { held_line: w.sheet_halt_resume_held(held_count, plural(langOf(event), held_count)) } : {}),
+    } : {};
+    return { halt: haltView(kiff, runtime), held_count, ...sheet };
   }
   need(me, "cards.manage");
   if (method === "POST") {
@@ -9004,17 +9018,21 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions.find((x) => x.live)?.n, () => undefined),
     titlesOf(event, me, taf, deps),
   ]);
-  // What went unanswered while the tafs waited for credits, on its door's or event's stop for 7 days (doors/hold.ts).
+  // What went unanswered while the tafs waited for credits or a halt's resume, on its door's or event's stop for 7 days
+  // (doors/hold.ts). Said as a halt when every line it counts waited for one.
   const unanswered = deps.doors ? await unansweredOf({ doors: deps.doors, now }, me.tenantID, taf.id).catch(() => []) : [];
-  const count = (f: (u: Unanswered) => boolean) => unanswered.filter(f).length;
   const lang = langOf(event);
+  const line = (f: (u: Unanswered) => boolean, what: "message" | "event") => {
+    const lines = unanswered.filter(f);
+    return lines.length ? unansweredWords(lines.length, what, lang, lines.every((u) => u.why === "halted") ? "halted" : "credits") : undefined;
+  };
   const shownDoors = doors.map((d) => {
-    const n = count((u) => u.kind === "door" && u.door === d.id);
-    return n ? { ...d, unanswered: unansweredWords(n, "message", lang) } : d;
+    const said = line((u) => u.kind === "door" && u.door === d.id, "message");
+    return said ? { ...d, unanswered: said } : d;
   });
   const unansweredEvents = [...new Set(unanswered.filter((u) => u.kind === "app_event").map((u) => `${u.grant}\u0000${u.event}`))].map((k) => {
     const [grant = "", event = ""] = k.split("\u0000");
-    return { grant, event, line: unansweredWords(count((u) => u.kind === "app_event" && u.grant === grant && u.event === event), "event", lang) };
+    return { grant, event, line: line((u) => u.kind === "app_event" && u.grant === grant && u.event === event, "event")! };
   });
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);

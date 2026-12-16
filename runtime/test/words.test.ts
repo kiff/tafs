@@ -537,7 +537,7 @@ describe("the not-connected Chrome line", () => {
 });
 
 // Halt all's sheet and Resume say what waits runs on its own once resumed, with the held count, in each language's
-// plural (the PM's ruling (a) on the resume question).
+// plural (resume says what waits, as ruled).
 describe("Halt all's held count", () => {
   it("names the count in every language that has the line, with one form for one and another for many", () => {
     for (const lang of LANGUAGES) {

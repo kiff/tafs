@@ -731,6 +731,12 @@ export const nl: Words = {
   unanswered_event: (name) => `Een event van ${name} bleef onbeantwoord: je tafs wachtten op credits.`,
   unanswered_many: (messages, mf, events, ef) =>
     `${[messages ? `${messages} ${mf === "one" ? "bericht" : "berichten"}` : "", events ? `${events} ${ef === "one" ? "event" : "events"}` : ""].filter(Boolean).join(" en ")} bleven onbeantwoord: je tafs wachtten op credits.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? (form === "one" ? "event" : "events") : form === "one" ? "bericht" : "berichten"} ${form === "one" ? "bleef" : "bleven"} onbeantwoord terwijl het taf of het account stilgezet was`,
+  unanswered_door_halted: (who, door) => `Een bericht via ${door} van ${who} bleef onbeantwoord: het taf of het account was stilgezet.`,
+  unanswered_event_halted: (name) => `Een event van ${name} bleef onbeantwoord: het taf of het account was stilgezet.`,
+  unanswered_many_halted: (messages, mf, events, ef) =>
+    `${[messages ? `${messages} ${mf === "one" ? "bericht" : "berichten"}` : "", events ? `${events} ${ef === "one" ? "event" : "events"}` : ""].filter(Boolean).join(" en ")} bleven onbeantwoord: het taf of het account was stilgezet.`,
   delivered: (name, t) => `Afgeleverd bij ${name} ${at(t)}`,
   handed: (name, t) => `Doorgegeven aan ${name} ${at(t)}`,
   handed_waiting: (name) => `Doorgegeven aan ${name} · wacht op jou`,

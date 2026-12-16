@@ -795,6 +795,11 @@ export const ar: Partial<Words> = {
   unanswered_door: (who, door) => `بقيت رسالة عبر ${door} من ${who} بلا رد: كانت الـ tafs الخاصة بك تنتظر الأرصدة.`,
   unanswered_event: (name) => `بقي حدث من ${name} بلا رد: كانت الـ tafs الخاصة بك تنتظر الأرصدة.`,
   unanswered_many: (messages, mf, events, ef) => `${[messages ? `${messages} ${by(mf, { one: "رسالة", two: "رسالتان", few: "رسائل" }, "رسالة")}` : "", events ? `${events} ${by(ef, { one: "حدث", two: "حدثان", few: "أحداث" }, "حدثًا")}` : ""].filter(Boolean).join(" و")} بقيت بلا رد: كانت الـ tafs الخاصة بك تنتظر الأرصدة.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n, form, event) => `${n} ${event ? by(form, { one: "حدث", two: "حدثان", few: "أحداث" }, "حدثًا") : by(form, { one: "رسالة", two: "رسالتان", few: "رسائل" }, "رسالة")} بقيت بلا رد بينما كان الـ taf أو الحساب موقوفًا`,
+  unanswered_door_halted: (who, door) => `بقيت رسالة عبر ${door} من ${who} بلا رد: كان الـ taf أو الحساب موقوفًا.`,
+  unanswered_event_halted: (name) => `بقي حدث من ${name} بلا رد: كان الـ taf أو الحساب موقوفًا.`,
+  unanswered_many_halted: (messages, mf, events, ef) => `${[messages ? `${messages} ${by(mf, { one: "رسالة", two: "رسالتان", few: "رسائل" }, "رسالة")}` : "", events ? `${events} ${by(ef, { one: "حدث", two: "حدثان", few: "أحداث" }, "حدثًا")}` : ""].filter(Boolean).join(" و")} بقيت بلا رد: كان الـ taf أو الحساب موقوفًا.`,
   delivered: (name, t) => `سُلّم إلى ${name} في ${bare(t)}`,
   handed: (name, t) => `سُلّم إلى ${name} في ${bare(t)}`,
   handed_waiting: (name) => `سُلّم إلى ${name} · بانتظارك`,

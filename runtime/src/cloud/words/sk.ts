@@ -725,6 +725,12 @@ export const sk: Words = {
   unanswered_event: (name: string) => `Udalosť z ${name} zostala bez odpovede: vaše tafy čakali na kredity.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "správa" : mf === "few" ? "správy" : "správ"}` : "", events ? `${events} ${ef === "one" ? "udalosť" : ef === "few" ? "udalosti" : "udalostí"}` : ""].filter(Boolean).join(" a ")} zostalo bez odpovede: vaše tafy čakali na kredity.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "udalosť" : form === "few" ? "udalosti" : "udalostí") : (form === "one" ? "správa" : form === "few" ? "správy" : "správ")} zostalo bez odpovede, kým bol taf alebo účet zastavený`,
+  unanswered_door_halted: (who: string, door: string) => `Správa cez ${door} od ${who} zostala bez odpovede: taf alebo účet bol zastavený.`,
+  unanswered_event_halted: (name: string) => `Udalosť z ${name} zostala bez odpovede: taf alebo účet bol zastavený.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "správa" : mf === "few" ? "správy" : "správ"}` : "", events ? `${events} ${ef === "one" ? "udalosť" : ef === "few" ? "udalosti" : "udalostí"}` : ""].filter(Boolean).join(" a ")} zostalo bez odpovede: taf alebo účet bol zastavený.`,
   delivered: (name: string, t: When) => `Doručené: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Odovzdané: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Odovzdané: ${name} · čaká na vás`,

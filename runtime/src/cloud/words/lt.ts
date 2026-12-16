@@ -725,6 +725,12 @@ export const lt: Words = {
   unanswered_event: (name: string) => `Įvykis iš ${name} liko be atsakymo: jūsų taf laukė kreditų.`,
   unanswered_many: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} ${mf === "one" ? "žinutė" : mf === "few" ? "žinutės" : "žinučių"}` : "", events ? `${events} ${ef === "one" ? "įvykis" : ef === "few" ? "įvykiai" : "įvykių"}` : ""].filter(Boolean).join(" ir ")} liko be atsakymo: jūsų taf laukė kreditų.`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "įvykis" : form === "few" ? "įvykiai" : "įvykių") : (form === "one" ? "žinutė" : form === "few" ? "žinutės" : "žinučių")} liko be atsakymo, kol taf ar paskyra buvo sustabdyta`,
+  unanswered_door_halted: (who: string, door: string) => `Žinutė per ${door} nuo ${who} liko be atsakymo: taf ar paskyra buvo sustabdyta.`,
+  unanswered_event_halted: (name: string) => `Įvykis iš ${name} liko be atsakymo: taf ar paskyra buvo sustabdyta.`,
+  unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} ${mf === "one" ? "žinutė" : mf === "few" ? "žinutės" : "žinučių"}` : "", events ? `${events} ${ef === "one" ? "įvykis" : ef === "few" ? "įvykiai" : "įvykių"}` : ""].filter(Boolean).join(" ir ")} liko be atsakymo: taf ar paskyra buvo sustabdyta.`,
   delivered: (name: string, t: When) => `Pristatyta: ${name}, ${bare(t)}`,
   handed: (name: string, t: When) => `Perduota: ${name}, ${bare(t)}`,
   handed_waiting: (name: string) => `Perduota: ${name} · laukia jūsų`,

@@ -725,6 +725,12 @@ export const zhHant: Words = {
   unanswered_event: (name: string) => `來自 ${name} 的一個事件沒有得到回覆：您的 taf 在等待額度。`,
   unanswered_many: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} 則訊息` : "", events ? `${events} 個事件` : ""].filter(Boolean).join("和")}沒有得到回覆：您的 taf 在等待額度。`,
+  // The same, for items that waited while their taf, or the whole account, was halted.
+  unanswered_dial_halted: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `在 taf 或帳號被停止時，有 ${n} ${event ? "個事件" : "則訊息"}沒有得到回覆`,
+  unanswered_door_halted: (who: string, door: string) => `來自 ${who} 透過 ${door} 的一則訊息沒有得到回覆：taf 或帳號已被停止。`,
+  unanswered_event_halted: (name: string) => `來自 ${name} 的一個事件沒有得到回覆：taf 或帳號已被停止。`,
+  unanswered_many_halted: (messages: number, _mf: Intl.LDMLPluralRule, events: number, _ef: Intl.LDMLPluralRule) =>
+    `${[messages ? `${messages} 則訊息` : "", events ? `${events} 個事件` : ""].filter(Boolean).join("和")}沒有得到回覆：taf 或帳號已被停止。`,
   delivered: (name: string, t: When) => `已送達 ${name}，${bare(t)}`,
   handed: (name: string, t: When) => `已交給 ${name}，${bare(t)}`,
   handed_waiting: (name: string) => `已交給 ${name} · 等您處理`,
