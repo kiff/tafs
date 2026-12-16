@@ -13482,6 +13482,26 @@ describe("a Coach run's note, whatever route its message came by", () => {
     expect(w.agents.notified.get(run.id)).toMatchObject({ url: "https://tafs.test/v1/runs/ended", ref: expect.any(String) });
   });
 
+  // The stuck version 4 of the legal desk: Improve starts Coach's run on its own route, which set no note, so its result
+  // waited for an app to read the chat. Every route that starts a Coach run gives it its note.
+  it("an Improve chat and a did-this-happen check start Coach runs that say when they pause", async () => {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const improved = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Add a signature to its drafts." } });
+    expect(improved.status).toBe(200);
+    const improveRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    expect(w.agents.notified.get(improveRun.id)).toMatchObject({ url: "https://tafs.test/v1/runs/ended", ref: expect.any(String) });
+    w.account.unsureCalls = [{ proposal: "p_1", agent: "rae", title: "Refund a payment", vendor: "Stripe", amount_words: "400.00 EUR", when_words: "today 10:14",
+      why: "Its answer was lost.", taf: { agent: "rae", name: "Rae" }, checking: { by: "u_ana", until: "2026-10-30T10:00:00Z" } }];
+    const checked = await call(w, "POST", "/v1/setup/check-call", { token: "ana", body: { proposal: "p_1" } });
+    expect(checked.status).toBe(200);
+    // kiff/agents' list is newest first: the check's run is the one that isn't Improve's.
+    const checkRun = w.agents.runs.find((r) => r.agent === COACH && r.id !== improveRun.id)!;
+    expect(w.agents.notified.get(checkRun.id)).toMatchObject({ url: "https://tafs.test/v1/runs/ended", ref: expect.any(String) });
+  });
+
   // Measured on the test account: 12 of 12 waits for a set-up or a version ended only once an app read the chat. A
   // result is handed over by tafs cloud itself, with or without a note or an app: the sweep reads the account's paused
   // Coach runs, and one stuck on server errors past its first hour is answered failed, so Coach tells the owner.
