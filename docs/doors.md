@@ -651,8 +651,10 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   number tafs cloud doesn't hold, is refused before Connect is called.
   - **If Connect denies the release** (tafs cloud's role can't release yet): the number stays the taf's door, its month
     isn't given back, and the answer says a person releases it.
-  - A released number's own greeting is cleared in chutchut, so the number never says this business's words for anyone
-    Connect gives it to next.
+  - Every release clears the number's own greeting in chutchut, whether the door's record has one or not, so the number
+    never says this business's words for anyone Connect gives it to next. A claim clears it first, before the number is
+    attached: a number released by hand, or whose clear failed, comes back with none. A claim whose clear fails doesn't
+    stand: the number is given back and never filed as the taf's door.
 - **A phone door's own greeting** (`PATCH /v1/tafs/{taf}/doors/{door}` with `greeting: {opening, language}`, or `null`
   to clear it): what its flow says before it records. The owner writes the opening; tafs cloud adds its own line after
   it, which the owner can't edit or leave out: an AI assistant working for the business reads the messages and prepares

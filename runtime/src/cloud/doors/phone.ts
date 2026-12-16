@@ -256,6 +256,9 @@ async function claimOnce(cfg: PhoneMCPConfig, p: Permit, taf: string, number: st
   }
   let routed = false;
   try {
+    // A number given back can come back to anyone with another business's greeting still on it (a release finished by
+    // hand, or a clear that failed): cleared first, and a claim whose clear fails doesn't stand, so it's given back below.
+    if (cfg.unGreet) await cfg.unGreet(number);
     await cfg.lines.attach(lineID);
     // A route written only where none is: two claims of one number never both file it.
     if (!(await cfg.doors.create(doorKeys.route(route), { tenant: p.tenant, taf, door: "phone" }))) throw new Error("route taken");
@@ -304,6 +307,7 @@ async function release(cfg: PhoneMCPConfig, p: Permit, taf: string, number: stri
   await changeDoors(cfg.doors, p.tenant, taf, (doors) => doors.filter((d) => d !== undefined && !(d.kind === "phone" && d.address === number)));
   await cfg.doors.remove(doorKeys.route(route));
   // Its greeting names this business: cleared, so the number says the line's own if Connect gives it to someone else.
-  if (door.greeting && cfg.unGreet) await cfg.unGreet(number).catch((err) => cfg.log?.("phone greeting not cleared", err));
+  // Every release clears it, whether the door's record has one or not: one set by hand, or a clear that failed, isn't there.
+  if (cfg.unGreet) await cfg.unGreet(number).catch((err) => cfg.log?.("phone greeting not cleared", err));
   return text(`Released ${number}: it's no longer this taf's door.`);
 }
