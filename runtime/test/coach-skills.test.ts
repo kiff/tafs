@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@100", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@25", "set-up-a-taf@25", "the-dial@12", "the-tafs@4", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@36", "ask-a-taf@6", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@100", "drive-the-app@3", "halting@2", "improve-a-taf@12", "name-the-tools@26", "set-up-a-taf@25", "the-dial@12", "the-tafs@4", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -211,11 +211,12 @@ describe("Coach's skills, as files", () => {
       // refused as money_lookup on get_charge, its grant with no money opening): the rule only "To change a Card in force"
       // carried, now for a new draft too.
       // the-dial at 2,500 (@12), 16 Dec: a phone number as a taf's door, proposed with taf_phone_line, which picks the number.
+      // name-the-tools at 2,250 (@26): a money tool's unit_lookup in the first request, with its read.
       // name-the-tools at 2,210 (@25), 16 Dec: a tools request sent again at once with what planque said it lacks.
       // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
       // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4790, "name-the-tools": 2210, "a-browser-taf": 3370, "the-dial": 2500 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4790, "name-the-tools": 2250, "a-browser-taf": 3370, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -591,6 +592,14 @@ describe("Coach's core", () => {
     // The owner's rulings (16 Dec): Cards as the job's protections, never a count nobody asked for.
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Propose its protections for the job first, in plain words: one per item where the tool names one (a refund's payment: count, 1, lifetime, per its resource_argument, refused: \"one refund per payment\"); never more than the item's own amount, and no old item, in its instructions, unless KIFF can read the date.");
+  });
+
+  // Setup alone, 16 Dec: "connects on the first try" failed on planque's 400, "create_refund moves money on a charge in EUR
+  // but names no unit_lookup: add the read that takes the charge (one read of it, in this request) and name it in
+  // unit_lookup with the path of its currency". Coach fixed it on the second try; the first request names it now.
+  it("names a money tool's unit_lookup in the first tools request, with its read in the same request", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "name-the-tools")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("For a tool that moves money, the first request already names the read that says its unit (unit_lookup: that read's name, the read's argument that takes the same id, and where its answer gives it, such as a refund's payment read and its currency's path), with that read in the same request: planque refuses a money tool without it, and KIFF refuses a call in another unit.");
   });
 
   it("never counts a money tool's calls the owner didn't count", () => {
@@ -1497,17 +1506,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "name-the-tools@25", "set-up-a-taf@25", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "improve-a-taf@12", "name-the-tools@25"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "name-the-tools@26", "set-up-a-taf@25", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "improve-a-taf@12", "name-the-tools@26"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "name-the-tools@25", "set-up-a-taf@25", "the-tafs@4", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "improve-a-taf@12", "name-the-tools@25", "the-tafs@4"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "name-the-tools@26", "set-up-a-taf@25", "the-tafs@4", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "improve-a-taf@12", "name-the-tools@26", "the-tafs@4"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "improve-a-taf@12", "name-the-tools@25", "the-tafs@4"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@36", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@100", "halting@2", "improve-a-taf@12", "name-the-tools@26", "the-tafs@4"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.

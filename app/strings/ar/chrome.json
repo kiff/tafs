@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "نعم، تعرضه",
   "chrome.pair_no_code_read": "لم تقرأ الكاميرا أي رمز. امسح مرة أخرى، أو اكتب الرمز بدلًا من ذلك.",
   "chrome.pair_not_started": "تعذّر بدء الإقران: {why}",
+  "chrome.pair_on_phone": "يُقرَن Chrome من هاتفك. افتح tafs على هاتفك، ثم الحساب › Chrome › إقران Chrome، واتبع الخطوات هناك.",
   "chrome.pair_prompt": "إقران {name} مع tafs لديك",
   "chrome.pair_proof_failed": "لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء.",
   "chrome.pair_scan_body": "افتح لوحة tafs الجانبية في Chrome، ثم وجّه الكاميرا إلى رمزها.",
