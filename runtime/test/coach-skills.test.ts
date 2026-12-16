@@ -213,8 +213,8 @@ describe("Coach's skills, as files", () => {
       // name-the-tools at 2,210 (@25), 16 Dec: a tools request sent again at once with what planque said it lacks.
       // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
       // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
-      // draft-the-card at 4,710 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, and a count Coach proposed is never drawn.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4710, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
+      // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 4790, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -584,6 +584,12 @@ describe("Coach's core", () => {
     expect(body).toContain("Say when a call was refused only from taf_check's at.");
     expect(body).toContain("Never say how many calls a Card has used or has left.");
     expect(body).not.toMatch(/lookups left|calls left|\d[\d,]* left/);
+  });
+
+  it("proposes a money write's protections for the job in plain words: one per item, and what KIFF can't hold in its instructions", () => {
+    // The owner's rulings (16 Dec): Cards as the job's protections, never a count nobody asked for.
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Propose its protections for the job first, in plain words: one per item where the tool names one (a refund's payment: count, 1, lifetime, per its resource_argument, refused: \"one refund per payment\"); never more than the item's own amount, and no old item, in its instructions, unless KIFF can read the date.");
   });
 
   it("never counts a money tool's calls the owner didn't count", () => {
