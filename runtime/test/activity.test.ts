@@ -436,6 +436,8 @@ describe("Activity's day titles follow the served date rule (b-tc-activity-recor
     // The entry's time follows the same rule.
     expect(at("2026-10-31T09:00:00Z").time).toBe("Yesterday 09:00");
     expect(at("2026-10-25T09:00:00Z").time).toBe("Sun 25 Oct 09:00");
+  });
+});
 
 describe("Activity's runs page at 20", () => {
   it("serves 20 when no limit is named, at most 20 for a larger one, and refuses one that isn't a count", async () => {
