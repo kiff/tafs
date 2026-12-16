@@ -6910,7 +6910,7 @@ describe("a door's switch sheets", () => {
       { heading: "When to turn it on", text: `For routine answers to people you trust, once ${name}'s drafts have been right for a while.` },
     ] });
     expect(view.pair_sheet).toEqual({ title: "Pair someone", sections: [
-      { heading: "What it does", text: `That person's mail starts ${name} as yours does, when the door proves it's from them. You and everyone you pair share 20 starts a day. Their replies wait for you unless "Sends its replies by itself" is on.` },
+      { heading: "What it does", text: `That person's mail starts ${name} as yours does, when the door proves it's from them. You and everyone you pair share 20 starts a day. Replies to them wait for you unless "Sends its replies by itself" is on.` },
       { heading: "Why no one is paired at first", text: `Anyone you pair can give ${name} work in your name, within its Card.` },
       { heading: "What could go wrong", text: `Anyone who can send from that address can start ${name}. Pair one person, not a shared inbox or a list.` },
       { heading: "When to pair", text: `A colleague or client you'd let ask ${name} directly.` },
