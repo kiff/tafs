@@ -78,6 +78,10 @@
       "hand": "connections",
       "scope": "job"
     },
+    "taf_phone_line": {
+      "hand": "connections",
+      "scope": "job"
+    },
     "taf_pause": {
       "hand": "app",
       "scope": "account"

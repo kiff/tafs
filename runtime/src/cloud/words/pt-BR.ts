@@ -39,6 +39,9 @@ export const ptBR: Words = {
   switch_stopped: "Ao instalar esta versão, parou o que esperava pela sua resposta: a chamada retida foi retirada e a mensagem não foi executada. Você pode enviá-la de novo.",
   push_installed_unattended_body: "Foi o Coach que a instalou: só mudaram as instruções, com os mesmos Cards. Você pode voltar atrás por 24 horas, a menos que ela ou os Cards dela mudem antes.",
   go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
+  // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
+  version_built_on: (n: number) => `A partir da versão ${n}`,
+  version_built_on_missing: (n: number, missing: number[]) => `A partir da versão ${n}: ${missing.length === 1 ? `sem a alteração da versão ${missing[0]}` : `sem as alterações das versões ${new Intl.ListFormat("pt-BR", { type: "conjunction" }).format(missing.map((x) => String(x)))}`}`,
   your_step_title: "Seu passo",
   your_step_skip: "Pular",
   your_step_line: (what: string) => `Seu passo: ${what}`,
@@ -660,4 +663,16 @@ export const ptBR: Words = {
   coach_phone_propose: (country, type, creditsMonth, minutesIncluded, rate) => `Sugiro uma linha telefônica (${country}, ${type}): ${creditsMonth}, ${minutesIncluded}, depois ${rate} por minuto. Escolha:`,
   coach_phone_nothing_bought: "Nada é comprado até você aprovar o Card.",
   coach_phone_add_credits: (creditsMonth, balance) => `Para ter esta linha, você precisa adicionar créditos. Necessário: ${creditsMonth}. Você tem: ${balance}.`,
+  // The phone claim's step, in Brazil's own words ("você", "ligações").
+  ct_taf_phone_line: "Propor um número de telefone para um taf",
+  cts_taf_phone_line: "Propor um número de telefone",
+  cts_taf_phone_line_does: "Escolhe um número livre para a porta de telefone de um taf e o guarda por 30 minutos. Não reserva nem cobra nada: você mesmo precisa aprovar a linha e a reserva.",
+  cts_taf_phone_line_why: "Uma proposta é o que você vai aprovar.",
+  pl_title: (taf) => `Dar um número de telefone para ${taf}`,
+  pl_intro: (credits) => `Este número custa ${credits} créditos por mês depois de reservado. A reserva pede sua confirmação antes, e nada é cobrado até ela ser concluída.`,
+  pl_notice: "Quem ligar precisa saber que uma IA atende esta linha, quem é o responsável e como entrar em contato, por que as ligações são atendidas, como são guardadas e quais direitos tem. Confirme que você vai publicar esse aviso antes de divulgar o número.",
+  pl_confirm: "Vou publicar este aviso",
+  pl_claim_button: "Reservar este número",
+  pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
+  pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
 };

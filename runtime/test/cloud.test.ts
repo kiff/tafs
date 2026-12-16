@@ -4089,7 +4089,7 @@ describe("Setup (kiff/agents#91)", () => {
     // The button says what it does: no question above it (the app-words cut, screen 1), and a short intro.
     expect(first.coach_tools_step).not.toHaveProperty("ask");
     expect(first.coach_tools_step.intro).toBe("Coach needs these to look after your tafs.");
-    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 12, 2]);
+    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 13, 2]);
     // Tools missing: the batch alone. KIFF refuses a Card naming an action no tool declares yet,
     // so the Cards come on the read after the tools are connected, and nothing is previewed now.
     expect(first.card).toBeUndefined();
@@ -10967,17 +10967,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@11", "halting@2"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@4", "the-dial@12", "halting@2"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -13594,5 +13594,121 @@ describe("a Coach run's note, whatever route its message came by", () => {
     await sweepHandOvers(deps);
     expect(answer()).toEqual({ answer: { failed: "Coach's hand-over wasn't finished" }, answered_by: "tafs cloud" });
     expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
+  });
+});
+
+// The legal desk's version 5 was built from the live version 3, not from version 4 waiting untried, and the owner, taking
+// the highest number, lost version 4's signature. Coach's improve builds on the newest version, tried or not: what its
+// result doesn't say is that version's, and the version records what it was built from.
+describe("Coach's improve builds on the newest version", () => {
+  const COACH = "taf-c0ac4000000000000000";
+  async function withNewer() {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { publicURL: "https://tafs.test" };
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const rae = { ...w.tafs.held.get(`t_acme#${RAE}`)!, ownerNotes: "Answer within a day." };
+    w.tafs.held.set(`t_acme#${RAE}`, rae);
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started", by: "setup", by_kind: "agent", created: "2026-10-18T09:00:00Z", digest: "d3", live: true },
+      { n: 2, note: "Signs as Kiff Agents OÜ", by: "setup", by_kind: "agent", created: "2026-10-20T09:00:00Z", digest: "d4", live: false },
+    ]);
+    w.agents.versionDefs.set(`t_acme|${RAE}|1`, definition(RAE, jobOf(rae), { ownerNotes: "Answer within a day." }));
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, definition(RAE, jobOf(rae), { ownerNotes: "Answer within a day. Sign as Kiff Agents OÜ." }));
+    const run = await w.agents.api.startRun("t_acme", COACH, "Change its summary");
+    const result = (taf: Record<string, unknown>) => Object.assign(w.agents.runs.find((r) => r.id === run.id)!, {
+      status: "PAUSED", updated: w.now.toISOString(), requester: { kind: "member", id: "u_ana" },
+      requirements: [{ call_id: "s1", tool: "show", input: { type: "result", id: "v", text: "Done.", taf: { agent: "rae", name: "Rae", improves: RAE, ...taf } }, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }],
+    });
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), publicURL: "https://tafs.test" };
+    const note = () => handle({ rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {},
+      body: JSON.stringify({ run: run.id, agent: COACH, status: "PAUSED", ref: `${Buffer.from("t_acme").toString("base64url")}.abcdefghijklmnopqrstuvwx`, cards: [{ id: "v", type: "result" }] }) }, deps);
+    const made = () => (w.agents.versions.get(`t_acme|${RAE}`) ?? []).find((v) => v.n > 2)!;
+    return { w, result, note, made };
+  }
+
+  it("carries the newest version's instructions when the result doesn't rewrite them, and records it was built on it", async () => {
+    const { w, result, note, made } = await withNewer();
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    const v = made();
+    expect(v).toBeDefined();
+    const def = w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!;
+    expect(ownerNotesIn(def.instructions as string)).toBe("Answer within a day. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
+  });
+
+  it("says on each version what it was built from, and which version's change it doesn't include", async () => {
+    const { w, result, note, made } = await withNewer();
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    const v = made();
+    const list = async () => (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; built_on?: { n: number; line: string } }>;
+    expect((await list()).find((x) => x.n === v.n)!.built_on).toEqual({ n: 2, line: "From version 2" });
+    // A version from before this was kept says nothing of its base.
+    expect((await list()).find((x) => x.n === 2)!.built_on).toBeUndefined();
+    // One built on an older version than the newest doesn't carry the change between: it says which.
+    const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rec, builtOn: { ...rec.builtOn, [String(v.n)]: 1 } });
+    expect((await list()).find((x) => x.n === v.n)!.built_on).toEqual({ n: 1, line: "From version 1: doesn't include version 2's change" });
+  });
+
+  it("never builds on a withdrawn version: the newest one withdrawn, the base is the one before it", async () => {
+    const { w, result, note, made } = await withNewer();
+    const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rec, withdrawn: [2] });
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(1);
+  });
+
+  it("makes no version when the versions can't be read, never one built on the live version alone: the sweep tries again", async () => {
+    const { w, result, note, made } = await withNewer();
+    // One failed read (agents answering 503), then agents answers again.
+    const real = w.agents.api.versions.bind(w.agents.api);
+    let down = true;
+    w.agents.api.versions = (async (...a: Parameters<typeof real>) => {
+      if (down) { down = false; throw new AgentsError(503, "agents is down"); }
+      return real(...a);
+    }) as typeof real;
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    expect(made()).toBeUndefined();
+    // Agents answers again: the next try builds on the newest version.
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
+  });
+
+  it("makes no version when the newest version can't be read: the sweep tries again", async () => {
+    const { w, result, note, made } = await withNewer();
+    // One failed read (agents answering 503), then agents answers again.
+    const real = w.agents.api.getVersion.bind(w.agents.api);
+    let down = true;
+    w.agents.api.getVersion = (async (...a: Parameters<typeof real>) => {
+      if (down) { down = false; throw new AgentsError(503, "agents is down"); }
+      return real(...a);
+    }) as typeof real;
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    expect(made()).toBeUndefined();
+    // Agents answers again: the next try builds on the newest version.
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
+  });
+
+  it("keeps what the result rewrites, still recorded as built on the newest", async () => {
+    const { w, result, note, made } = await withNewer();
+    result({ note: "Shorter answers", notes: "Answer within a day, in two lines. Sign as Kiff Agents OÜ." });
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day, in two lines. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
   });
 });
