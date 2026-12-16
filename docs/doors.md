@@ -651,13 +651,17 @@ A door's message reaches the taf with a first line saying who wrote and that the
 to someone outside the company whom the owner lets give it work (`doorMessage`): a paired sender, since a
 stranger's message is a knock and never starts a run. It tells the taf to do what they ask within its job, reads included, and to answer
 with what they asked for in plain words. A paired sender asking for the last three charges gets them;
-refusing them would make the door useless for reads. When it can't do what they ask, it answers with the one
+refusing them would make the door useless for reads. When it can't do all they ask but can still answer them usefully
+within its job (acknowledge it, ask what it needs from them, say what happens next), it answers and ends with
+`TAFS_FOR_OWNER`, so the rest waits for the owner. Only when nothing it could write would help them, it answers with the one
 line `TAFS_CANT_DO` and its reason (`no_app`: the app it needs isn't connected; `needs_setup`, optionally followed by
 what it needs from the owner, any of `folder`, `sheet`, `file`, `link` or `info`; `no_tool`; `failed`), found anywhere
 in its answer, and writes them nothing. Its run stopping before an answer counts the same. Either way tafs drafts no
 failure to the writer, whatever the door's replies are set to. The doors list carries the writer apart from the
 replies, in `unanswered: [{run, door, to, subject?, at, cant_do, needs?, words}]`, with `cant_do` `no_app`,
-`needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. For `needs_setup`, `needs` lists
+`needs_setup`, `other` (no tool, a failure, or no reason) or `unfinished`, and no text. Each run's message also names its conversation's item key, the case's id (its door, writer and thread's
+root): an item it keeps for the conversation uses that key, so a follow-up updates the item rather than keeping another.
+Its proposal's note to the owner is in the language the owner writes to it in, never the writer's. For `needs_setup`, `needs` lists
 the kinds it named, from that closed list only, in its order, once each (a plural reads as its kind); the taf's own words
 after the marker never reach the row. Its words: "{taf} can't do what {who} asked: the app it needs isn't connected…"
 (`no_app`), "{taf} needs something from you before it can do what {who} asked: a spreadsheet and a folder…" or, with

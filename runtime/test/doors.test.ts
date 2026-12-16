@@ -351,7 +351,9 @@ describe("the email door", () => {
     // The sender is outside: no error, code, tool or id goes back to them.
     expect(input.text).toContain("answer with the one line TAFS_CANT_DO followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of folder, sheet, file, link, info, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing; write plain text, with no Markdown");
     // The owner's marker for an answer that leaves part for a person, which the writer never sees (support@ gate 2).
-    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner]");
+    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner");
+    // One conversation, one item: the run is told its case's key.
+    expect(input.text).toMatch(/; if you keep an item for this conversation, its key is c-[A-Za-z0-9_-]{22}: create it once, and when that key is taken, update the item it names\]/);
     expect(input.text).toContain("Please refund order 4471");
     expect(input.text).toContain("only its text was read");
 

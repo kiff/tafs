@@ -1,0 +1,1 @@
+- **A door taf that drafts for the owner answers what it usefully can** (tafs cloud): it acknowledges, asks what it needs and says what happens next, leaving the rest for the owner, and says it can't help only when nothing it could write would; one conversation keeps one item, by its case's key; and its note to the owner is in the owner's language ([doors.md](docs/doors.md)).
