@@ -488,14 +488,24 @@ fun DraftCardsView(draft: AgentDraft) {
 }
 
 /** The shared words a draft's lines are drawn under: each group's heading, and each category's label by KIFF's id. */
-object CardLineWords {
-  fun group(id: String): String? = when (id) {
-    "goes_ahead" -> Words.MayDo.goesAhead
-    "asks_first" -> Words.MayDo.asksFirst
-    "hands_to_you" -> Words.MayDo.handsToYou
-    "cant" -> Words.MayDo.cant
-    else -> null
+/**
+ * A draft folded to its words, as the folded and signed rows draw it: served lines under their group headings (so a Can't line
+ * reads as one), else each Card's lines as before.
+ */
+@Composable
+fun DraftLinesFolded(draft: AgentDraft, style: androidx.compose.ui.text.TextStyle) {
+  if (draft.lines == null) {
+    draft.readLines.forEach { Text(it, style = style) }
+    return
   }
+  draft.linesByGroup.forEach { (group, lines) ->
+    CardLineWords.group(group)?.let { Text(it, style = style.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.testTag("draft-folded-group-$group")) }
+    lines.forEach { Text(it.words, style = style) }
+  }
+}
+
+object CardLineWords {
+  fun group(id: String): String? = bot.tafs.app.kiff.DraftLine.heading(id)
 
   /** The label for KIFF's category [id]; one this build doesn't know has none, never a guessed one. */
   fun category(id: String): String? = when (id) {

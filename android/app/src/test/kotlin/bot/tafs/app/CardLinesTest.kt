@@ -28,9 +28,48 @@ class CardLinesTest {
       d.linesByGroup[0].second.map { it.words },
     )
     assertEquals(listOf("send", "unclear"), d.linesByGroup[1].second.map { it.category })
-    // What the owner reads, folded: the served lines, never the Cards' own once there are lines.
-    assertEquals(5, d.readLines.size)
-    assertEquals("Can't delete anything or write to anyone else", d.readLines[0])
+    // What the owner reads, folded (and the Setup Card the fingerprint signs): the served lines in their groups' order, each group
+    // under its heading, so the Can't line never reads as a permission; never the Cards' own once there are lines.
+    val h = { g: String -> bot.tafs.app.kiff.DraftLine.heading(g)!! }
+    assertEquals(
+      listOf(
+        h("goes_ahead"), "Refunds a payment, up to €204 each and €408 a day", "Looks up the payments and customers the job needs",
+        h("asks_first"), "Answers the person who wrote, through its door", "Anything it can't read clearly asks you first",
+        h("cant"), "Can't delete anything or write to anyone else",
+      ),
+      d.readLines,
+    )
+  }
+
+  // Served words can't reorder what the person signs: direction characters are taken out at reading, as every signing screen
+  // reads KIFF's lines, and a line left blank by that makes the whole list unread (the Cards are drawn), never a line dropped.
+  @Test fun directionCharactersAreTakenOutAndALineOfOnlyThoseIsUnread() {
+    val d = draft("""[{"group":"goes_ahead","category":"money","words":"Refunds up to €20 to \u202Emoc.elpmaxe","door":"\u200Fdoor_1"}]""")
+    assertEquals("Refunds up to €20 to moc.elpmaxe", d.lines!!.single().words)
+    assertEquals("door_1", d.lines!!.single().door)
+    assertEquals(false, d.readLines.any { s -> s.any { bot.tafs.app.kiff.KiffMapping.isDirection(it.code) } })
+    for (bad in listOf("""[{"group":"cant","category":"closed","words":"\u202E\u200F"}]""", """[{"group":"cant","category":"closed","words":" \u202E "}]""")) {
+      val u = draft(bad)
+      assertNull(bad, u.lines)
+      assertEquals(listOf("Refund a payment: up to €204 each"), u.readLines)
+    }
+  }
+
+  // An explicit null is no lines: read from the Cards, with the tool kinds asked as before.
+  @Test fun anExplicitNullIsNoLines() {
+    val d = draft("null")
+    assertNull(d.lines)
+    assertEquals(listOf("Refund a payment: up to €204 each"), d.readLines)
+    assertEquals(true, d.asksToolKinds)
+    assertEquals(false, draft(refunds).asksToolKinds)
+  }
+
+  // Every place Coach asks the per-tool kinds is gated on the draft's own answer: none under served lines.
+  @Test fun everyToolKindsSectionIsGatedOnServedLines() {
+    val src = java.io.File("src/main/kotlin/bot/tafs/app/views/CoachViews.kt").readText()
+    val calls = Regex("""ToolKindsSection\(""").findAll(src).map { m -> src.substring(maxOf(0, m.range.first - 40), m.range.first) }.toList()
+    assertEquals(2, calls.size)
+    calls.forEach { before -> assertEquals(before, true, before.trimEnd().endsWith(".asksToolKinds)")) }
   }
 
   // No lines: the draft reads from its Cards, as before.

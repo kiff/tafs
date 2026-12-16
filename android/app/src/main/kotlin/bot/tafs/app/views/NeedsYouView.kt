@@ -212,6 +212,8 @@ fun NeedsYouView(
   onOpenKnocks: ((String) -> Unit)? = null,
   /** Sets a taf's newest held reply aside (tafs cloud's Set aside, nothing sent). Null where it can't be done: no Set aside. */
   onSetAsideReply: ((String) -> Unit)? = null,
+  /** A Set aside that didn't go, by taf: why, in the person's words. */
+  setAsideErrors: Map<String, String> = emptyMap(),
   /** A step handed over in the hosted browser: Open (true) or Not now (false). Null in the sample: no such rows. */
   onYourTurn: ((bot.tafs.app.kiff.YourTurn, Boolean) -> Unit)? = null,
   /** A cloud browser sign-in that needs the owner: Sign in again, Later or Skip this run. Null in the sample: no such rows. */
@@ -338,7 +340,7 @@ fun NeedsYouView(
       if (onOpenKnocks != null) items(replying, key = { "hr|" + it.id }) { taf ->
         // With tafs cloud's words for it, Set aside under the line: nothing is sent and the reply is kept in the doors list.
         val setAside = taf.heldReplySetAside?.takeIf { onSetAsideReply != null && taf.heldReplyRun != null }
-        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }) { onOpenKnocks(taf.id) }
+        KnockedRow(taf, taf.heldReplyLine!!, "replying-", setAside = setAside?.let { w -> w to { onSetAsideReply!!(taf.id) } }, setAsideError = setAsideErrors[taf.id]) { onOpenKnocks(taf.id) }
       }
     }
     // Money calls KIFF can't prove: Did this happen?, answered by someone who answers held calls.
@@ -755,6 +757,7 @@ private fun KnockedRow(
   tag: String = "knocked-",
   /** A second action under the line, in tafs cloud's words: a held reply's Set aside. */
   setAside: Pair<String, () -> Unit>? = null,
+  setAsideError: String? = null,
   open: () -> Unit,
 ) {
   Panel(stroke = Theme.amber.copy(alpha = 0.4f), modifier = Modifier.testTag(tag + taf.id).tapping(onClickLabel = Words.NeedsYou.opensWhereYouAnswer(taf = taf.name)) { open() }) {
@@ -772,6 +775,7 @@ private fun KnockedRow(
         style = scaled(14, FontWeight.Medium, Theme.amberText),
         modifier = Modifier.testTag("set-aside-reply-" + taf.id).heightIn(min = 44.dp).tapping(onClickLabel = words) { act() },
       )
+      setAsideError?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag("set-aside-error-" + taf.id)) }
     }
   }
 }

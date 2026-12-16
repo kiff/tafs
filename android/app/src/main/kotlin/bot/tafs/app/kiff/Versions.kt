@@ -461,6 +461,15 @@ data class DraftLine(val group: String = "", val category: String = "", val word
   companion object {
     /** The groups, in the order they're drawn. A line in any other group makes the whole list unread ([DraftLines]). */
     val GROUPS = listOf("goes_ahead", "asks_first", "hands_to_you", "cant")
+
+    /** A group's heading, in the app's words (as the iPhone's): Goes ahead, Asks you first, Hands to you, Can't. */
+    fun heading(group: String): String? = when (group) {
+      "goes_ahead" -> Words.MayDo.goesAhead
+      "asks_first" -> Words.MayDo.asksFirst
+      "hands_to_you" -> Words.MayDo.handsToYou
+      "cant" -> Words.MayDo.cant
+      else -> null
+    }
   }
 }
 
@@ -474,8 +483,12 @@ object DraftLines : kotlinx.serialization.KSerializer<List<DraftLine>?> {
   override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<DraftLine>? {
     val d = decoder as kotlinx.serialization.json.JsonDecoder
     val e = d.decodeJsonElement() as? JsonArray ?: return null
+    // Every line's words (and door) without direction characters, as every signing screen reads KIFF's lines
+    // (KiffMapping.shownLines): a served line can't reorder an amount or a payee. A line left blank by that makes the whole list
+    // unread, so the Cards are drawn, rather than a line (a Can't) being dropped without a word.
     val lines = e.map { el ->
       (el as? JsonObject)?.let { runCatching { d.json.decodeFromJsonElement(DraftLine.serializer(), it) }.getOrNull() }
+        ?.let { it.copy(words = KiffMapping.visible(it.words), door = it.door?.let(KiffMapping::visible)?.takeIf { d -> d.isNotBlank() }) }
         ?.takeIf { it.group in DraftLine.GROUPS && it.words.isNotBlank() } ?: return null
     }
     return lines.ifEmpty { null }
@@ -548,8 +561,19 @@ data class AgentDraft(
   val linesByGroup: List<Pair<String, List<DraftLine>>>
     get() = lines.orEmpty().let { ls -> DraftLine.GROUPS.mapNotNull { g -> ls.filter { it.group == g }.takeIf { it.isNotEmpty() }?.let { g to it } } }
 
-  /** What the owner reads for this draft, in order, where it's folded to its words: its served lines, else each Card's lines. */
-  val readLines: List<String> get() = lines?.map { it.words } ?: cardLines.flatten()
+  /**
+   * What the owner reads for this draft where it's folded to its words: its served lines in their groups' order (Goes ahead, Asks
+   * you first, Hands to you, Can't), each group under its heading, so a Can't line never reads as a permission; else each Card's
+   * lines. The folded and signed rows draw the same headings ([bot.tafs.app.views.DraftLinesFolded]).
+   */
+  val readLines: List<String>
+    get() = if (lines != null) linesByGroup.flatMap { (g, ls) -> listOfNotNull(DraftLine.heading(g)) + ls.map { it.words } } else cardLines.flatten()
+
+  /**
+   * Whether the per-tool kinds are asked under this draft: only where KIFF serves no lines. With lines, those say what it may do,
+   * by category, and no row per tool goes under them (design/card-lines.md).
+   */
+  val asksToolKinds: Boolean get() = lines == null
 
   /** Whether KIFF approved held call [id] with this confirm, so it's answered already. */
   fun approvedHold(id: String): Boolean = hold?.id == id && hold.status == "approved"

@@ -1225,6 +1225,8 @@ tafs cloud no longer lists leaves it now, not at the next full refresh. Any othe
 **A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
 line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
 `{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
+One that doesn't go is said under the row in the person's words (`AppModel.setAsideErrors`, `ErrorWords`), and the reply
+stays held; the next try clears it.
 The reply stays in the doors list to send or answer later (docs/doors.md).
 
 One KIFF refusal is shown in KIFF's own words: a new sign-in from where KIFF isn't offered (403, `code:
@@ -1743,10 +1745,14 @@ When KIFF serves a draft with `lines` (design/card-lines.md; kiff/cloud's `refer
 the draft draws those in place of its Cards' own lines (`DraftCardsView`, `DraftLinesView`): the groups in a fixed order,
 Goes ahead, Asks you first, Hands to you, Can't (the shared `may_do.*` words), a group with no line left out, and each line in
 KIFF's words with its category's label by id under it (`card.category.<id>`, `CardLineWords`). A category this build doesn't
-know keeps its line with no label, never a guessed one. The lines are read all or nothing (`DraftLines`): a line in a group
-this build doesn't know, with no words, or not an object, and the draft is drawn from its Cards as before. With lines, Coach's
-approval draws no row per tool under them (`ToolKindsSection` is left out), and a folded approval and Setup's shape read the
-lines' words (`AgentDraft.readLines`). The approval signs the draft's version as before; the lines are part of it, so the
+know keeps its line with no label, never a guessed one. Each line's words (and its door) lose their direction characters as
+they're read (`KiffMapping.visible`, as every signing screen reads KIFF's lines), so a served line can't reorder an amount or a
+payee. The lines are read all or nothing (`DraftLines`): a line in a group this build doesn't know, with no words (or none
+left once direction characters are out), or not an object, and the draft is drawn from its Cards as before, never with a line
+(a Can't) missing. With lines, Coach's approval draws no row per tool under them (`AgentDraft.asksToolKinds` gates every
+`ToolKindsSection`). The groups stay in every view: a folded or signed approval draws each group's heading over its lines
+(`DraftLinesFolded`), and Setup's shape, the Card the fingerprint signs, reads them group by group, each under its heading
+(`AgentDraft.readLines`), so a Can't line never reads as a permission. The approval signs the draft's version as before; the lines are part of it, so the
 app adds nothing to what's signed.
 
 ## What this taf may do, by kind

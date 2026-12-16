@@ -1313,6 +1313,10 @@ class AppModel(
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
    */
+  /** A held reply's Set aside that didn't go, by taf: the person's words for why, drawn under its row in Needs you. */
+  private val _setAsideErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+  val setAsideErrors: StateFlow<Map<String, String>> = _setAsideErrors
+
   private val _moreNeedYou = MutableStateFlow<Int?>(null)
   val moreNeedYou: StateFlow<Int?> = _moreNeedYou
 
@@ -10906,11 +10910,14 @@ class AppModel(
     val cloudId = taf.cloudId
     val run = taf.heldReplyRun
     if (_state.value.mode != Mode.kiff || cloudId == null || run == null) return
+    _setAsideErrors.update { it - tafId }
     try {
       cloud.setAsideHeldReply(cloudId, run)
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
+      // Said under the row, in the person's words; the reply stays held.
+      _setAsideErrors.update { it + (tafId to ErrorWords.of(e)) }
       return
     }
     refresh()
