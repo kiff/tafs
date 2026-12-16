@@ -37,6 +37,43 @@ final class WindowRequiredTests: XCTestCase {
         return found
     }
 
+    /// The steps whose planque calls are windowed by their caller: every call to one must itself be in a window, under
+    /// the approval key, or inside another windowed step. (Coach's asked call sets its window a few lines before it.)
+    static let windowedSteps = ["connectedAfter", "confirmSignIn"]
+
+    /// The calls in `text` to a windowed step that run in no window: `file:line` and the line.
+    static func unwindowedSteps(_ text: String, file: String) -> [String] {
+        let lines = text.components(separatedBy: "\n")
+        let call = try! NSRegularExpression(pattern: #"(?<!func )\b(\#(windowedSteps.joined(separator: "|")))\("#)
+        var scope = ""
+        var found: [String] = []
+        for (i, line) in lines.enumerated() {
+            if line.hasPrefix("    func ") || line.hasPrefix("    private func ") || line.hasPrefix("    nonisolated ") || line.hasPrefix("    static func ") {
+                scope = line
+            }
+            let range = NSRange(line.startIndex..., in: line)
+            guard call.firstMatch(in: line, range: range) != nil, !line.contains("func ") else { continue }
+            let near = lines[max(0, i - 3)...i].joined(separator: "\n")
+            if near.contains("routineInWindow") || near.contains("inWindow {") || near.contains("withApprovalKey") { continue }
+            if windowedScopes.contains(where: { scope.contains($0) }) { continue }
+            found.append("\(file):\(i + 1): \(line.trimmingCharacters(in: .whitespaces))")
+        }
+        return found
+    }
+
+    func testEveryCallToAWindowedStepIsItselfInAWindow() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App")
+        let files = try FileManager.default.contentsOfDirectory(at: app, includingPropertiesForKeys: nil).filter { $0.pathExtension == "swift" }
+        var found: [String] = []
+        for file in files { found += Self.unwindowedSteps(try String(contentsOf: file, encoding: .utf8), file: file.lastPathComponent) }
+        XCTAssertEqual(found, [], "a windowed step called with the device key alone")
+        // The plant: the tools-and-Card approve's sign-in, called bare, is found; in a window, it isn't.
+        let bare = "    private func approveToolsAndCard() async throws {\n        tools = try await connectedAfter(approved, grantID: g, tenant: t, gen: n)\n    }"
+        XCTAssertEqual(Self.unwindowedSteps(bare, file: "Plant.swift").count, 1, "found")
+        let wrapped = bare.replacingOccurrences(of: "try await connectedAfter(", with: "try await routineInWindow { try await self.connectedAfter(")
+        XCTAssertEqual(Self.unwindowedSteps(wrapped, file: "Plant.swift"), [], "in a window")
+    }
+
     func testEveryRoutinePlanqueCallIsInAWindowOrUnderTheApprovalKey() throws {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/App")
         let files = try FileManager.default.contentsOfDirectory(at: app, includingPropertiesForKeys: nil).filter { $0.pathExtension == "swift" }

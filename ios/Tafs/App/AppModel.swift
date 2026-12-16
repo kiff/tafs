@@ -11740,7 +11740,8 @@ final class AppModel: ObservableObject {
         let tools: Came
         do {
             let approved = try await planque.approve(approveRequest, signature: signature, with: confirmHash)
-            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
+            // The vendor sign-in's confirm after it is a routine route: in a window, or under the approval key.
+            tools = try await routineInWindow { try await self.connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen) }
         } catch VendorSignIn.SignInError.cancelled {
             return Came(result: "sign_in_closed")
         } catch {
