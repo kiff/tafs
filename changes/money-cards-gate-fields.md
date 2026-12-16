@@ -1,0 +1,1 @@
+- tafs cloud: setting up a taf that moves money no longer loops on refused drafts. The money check now sets aside the "may do" fields KIFF writes on a draft's Cards for the apps, so the Cards Coach drafts from the owner's rules are signed (docs/coach.md).
