@@ -1,0 +1,1 @@
+- **tafs cloud:** phone lines are offered only to the accounts `TAFS_PHONE_TENANTS` names. A claim whose run failed to start can be pressed again. See [docs/doors.md](docs/doors.md).

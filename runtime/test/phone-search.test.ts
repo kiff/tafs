@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { PhoneLineError, type PhoneLines } from "../src/cloud/doors/phone.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -46,6 +46,10 @@ function world(opts: { phone?: boolean; search?: PhoneLines["search"] } = {}) {
   };
   return { calls, coach, search };
 }
+
+// Phone lines are offered only to the accounts TAFS_PHONE_TENANTS names: the desk test account here.
+beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "t_desk"; });
+afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
 
 describe("Coach's number search (GET /v1/tafs/{id}/phone/available)", () => {
   it("offers Connect's free numbers for a line KIFF prices, and claims and charges nothing", async () => {
