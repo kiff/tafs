@@ -12,6 +12,8 @@ const NOW = new Date("2026-12-16T10:00:00Z");
 const TAF = "taf-dddd0000000000000000";
 const OWNER = { tenant_id: "t_desk", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
 const VIEWER = { ...OWNER, subject: "u_vi", capabilities: ["read"] };
+// Manages the taf but may not manage Cards: the routes need both.
+const NO_CARDS = { ...OWNER, subject: "u_mo", capabilities: ["read"], manage: true };
 const RELAY = "https://tafs.example/v1/doors/phone/mcp";
 const DESK = { id: TAF, name: "Desk", kiffAgent: "agt_desk" };
 
@@ -108,21 +110,21 @@ describe("phone_connect's steps", () => {
   });
 });
 
-function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string } = {}) {
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inactive?: boolean; consent?: boolean } = {}) {
   const l = lines();
   const tafs = memoryTafs();
   tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
   const agents = fakeAgents(() => NOW);
   void agents.api.putAgent("t_desk", TAF, {} as never);
   const coach = memoryCoach(() => NOW);
-  const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER };
+  const byToken: Record<string, object> = { ana: OWNER, vi: VIEWER, mo: NO_CARDS };
   const previews: unknown[] = [];
   const fetch = (async (url: string, init?: RequestInit) => {
     const me = byToken[String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "")];
     if (!me) return new Response("{}", { status: 401 });
     const u = String(url);
     if (u.endsWith("/v1/me/access")) {
-      const manage = (me as { capabilities: string[] }).capabilities.includes("cards.manage");
+      const manage = (me as { manage?: boolean }).manage ?? (me as { capabilities: string[] }).capabilities.includes("cards.manage");
       return new Response(JSON.stringify({ agents: { agt_desk: { use: true, oversee: false, manage } } }), { status: 200 });
     }
     if (u.endsWith("/v1/connections")) {
@@ -130,7 +132,7 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     }
     if (u.endsWith("/v1/me/mandates")) {
       const number = opts.inForceFor ?? "+5716011234";
-      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: true,
+      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: !opts.inactive,
         grants: [{ action: "phone_number_claim", resources: { parameter: "number", values: [number] } }, { action: "phone_number_release", resources: { parameter: "number", values: [number] } }] }] : [] }), { status: 200 });
     }
     if (u.endsWith("/v1/me/agent-drafts/preview")) {
@@ -142,7 +144,7 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
   const doors = memoryDoorStore(() => NOW);
   const deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(),
-    claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), coach, fetch, now: () => NOW,
+    claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), coach, fetch, now: () => NOW, ...(opts.consent ? { aiConsent: true } : {}),
     doors: { store: doors, secrets: { get: async () => undefined, put: async () => undefined, remove: async () => undefined },
       config: async () => ({ publicURL: "https://tafs.example", secretsPrefix: "", ...(opts.phone === false ? {} : { phone: l }) }) },
   } as unknown as Deps;
@@ -152,7 +154,7 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     return { status: r.statusCode, body: JSON.parse(r.body || "{}") as Record<string, any> };
   };
   const propose = () => proposePhoneLine({ lines: l, store: coach, now: () => NOW }, "t_desk", TAF, "CO", "local");
-  return { l, coach, agents, previews, call, propose };
+  return { l, coach, agents, previews, call, propose, doors };
 }
 
 describe("the taf's doors read carries phone_connect while a line is proposed", () => {
@@ -242,5 +244,46 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
     expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`, "vi")).status).toBe(404);
     expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`, "vi")).status).toBe(404);
     expect((await world({ phone: false }).call("POST", `/v1/tafs/${TAF}/phone/notice`)).status).toBe(404);
+  });
+
+  it("needs Cards to be managed, beside managing the taf", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`, "mo")).status).toBe(403);
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`, "mo")).status).toBe(403);
+  });
+
+  it("refuses a taf that has a phone number already", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.doors.put(`t_desk#doors#${TAF}`, { doors: [{ id: "d1", kind: "phone", route: "phone:+5716011234" }] });
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r.status, r.body.error]).toEqual([409, "Desk has a phone number already"]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
+  it("never takes a Card that isn't active for the claim", async () => {
+    const w = world({ connected: true, inForce: true, inactive: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_card_missing");
+  });
+
+  it("asks for the notice again when the line is proposed again", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    await w.propose();
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect.notice).toBeTruthy();
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_notice_unconfirmed");
+  });
+
+  it("starts no run while the taf's runs have no AI consent", async () => {
+    const w = world({ connected: true, inForce: true, consent: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r.status, r.body.code]).toEqual([409, "consent_needed"]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 });
