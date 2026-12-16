@@ -614,8 +614,12 @@ was done.
   (the fence or the tab group refused) is closed and the step answers `browser_unavailable` with the reason. `webNavigation`'s record of a refused move stays as the log.
 - **No new window escapes the fence before it's in place:** in a run's tab, `window.open` opens nothing (it's reported as a
   dialog), and a link or form that would open a new tab is followed in the same tab.
-- **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). The side panel says
-  "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
+- **The owner's own keystroke, click or scroll in a run's tab pauses the run** (`isTrusted`). So does their pointer
+  moving more than 16 px while the taf aims at an act (`aim`, until the act spends it), measured from where it first moved in
+  that aim (page.js `MOVE_PX`): they've reached for the page as it's about to act, so the act is held. Outside an aim, a hand
+  resting on the mouse never pauses a run. A move only pauses (`owner_input` with `move`, told once an aim): unlike their key,
+  press, wheel or paste, it never lifts the send fence held after an act, never makes a send it stopped theirs, and never makes
+  a submit right after it theirs, so a hand on the mouse as the act fires can't let that act's send through. The side panel says "Paused: you're using this tab", with Resume. With the person's yes, it goes on by itself once they stop (below,
   "When you use its tab").
 - **When you use its tab** (the owner's choice, 8 Dec; being built, off). A pause the person's own use of the run's tab
   caused goes on by itself `TURN_QUIET_MS` (10 s) after their last input in that tab, and only that pause: a Pause, a pause for

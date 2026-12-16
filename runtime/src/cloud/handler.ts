@@ -16754,6 +16754,12 @@ interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
+  // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
+  // instructions) would be dropped without a word, and Coach would say it as done. So it's refused, with the way to change
+  // it (the lead qualifier, 16 Dec: a 15-minute check said to the owner, the taf still daily at 19:00).
+  if (made && Date.parse(made.created) < Date.parse(r.created)) {
+    return { failed: `${COACH_FIXES}${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.` };
+  }
   if (made) return { taf_id: made.id };
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
   const undisclosed = await sendingCheck(tenant, taf.agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);
