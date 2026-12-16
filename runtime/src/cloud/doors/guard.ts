@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { hasLongLinkRun } from "../linkruns.js";
 import { en, type Words } from "../words/en.js";
 
@@ -22,6 +23,22 @@ const DOC_LINK = /\bhttps?:\/\/(?:docs|drive|sheets)\.google\.com\/|\bsharepoint
 
 /** A long run of id characters, as a file, folder or sheet id is ("1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"). */
 const FILE_ID = /(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{25,}(?![A-Za-z0-9_-])/;
+const FILE_IDS = new RegExp(FILE_ID.source, "g");
+
+/** How many of a writer's own ids are kept beside their message's reply (`givenIDs`): a message with more is cut. */
+const GIVEN_IDS = 20;
+
+/** An id as it's kept beside a reply: its digest, never the id itself. */
+const idDigest = (id: string) => createHash("sha256").update(`door-given-id|${id}`).digest("base64url").slice(0, 32);
+
+/**
+ * The ids a writer's own message carried (a charge, an order, a ticket by its long id), kept as digests beside the reply
+ * it's owed: quoting one back tells them only what they sent, so it's no concern (S7 on the desk test account, 16 Dec: a
+ * true refund reply naming the writer's own charge id was held as carrying a file id). At most GIVEN_IDS, the first.
+ */
+export function givenIDs(text: string): string[] {
+  return [...new Set([...text.matchAll(FILE_IDS)].map((m) => idDigest(m[0])))].slice(0, GIVEN_IDS);
+}
 
 export interface GuardContext {
   /** The writer the reply goes to: the one address it may name. */
@@ -34,6 +51,8 @@ export interface GuardContext {
    * domain, an address) is a concern. Unset: no host is checked.
    */
   allowHosts?: readonly string[];
+  /** The ids the writer's own message carried, as `givenIDs` keeps them: quoting one back is no concern. */
+  given?: readonly string[];
 }
 
 /** Why a reply can't go on its own: a code, worded in each language by `concernWords`. */
@@ -47,7 +66,9 @@ export function concernsOf(text: string, ctx: GuardContext): Concern[] {
   const out: Concern[] = [];
   const lower = text.toLowerCase();
   if (DOC_LINK.test(text)) out.push({ code: "doc_link" });
-  if (FILE_ID.test(text)) out.push({ code: "file_id" });
+  // Any id but one the writer sent themselves.
+  const given = new Set(ctx.given ?? []);
+  if ([...text.matchAll(FILE_IDS)].some((m) => !given.has(idDigest(m[0])))) out.push({ code: "file_id" });
   const named = APP_NAMES.filter((a) => new RegExp(`(?<![a-z])${a.replace(/[.]/g, "\\.")}(?![a-z])`, "i").test(lower));
   if (named.length) out.push({ code: "names", apps: named });
   const to = ctx.to.toLowerCase();

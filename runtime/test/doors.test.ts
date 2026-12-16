@@ -7160,3 +7160,34 @@ describe("a phone door's call", () => {
     expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", body: { app: "phone" } })).status).toBe(400);
   });
 });
+
+describe("a door set to reply on its own, and the writer's own ids", () => {
+  // S7 on the desk test account (16 Dec): the writer asked for a refund by their charge's id, and the taf's true answer
+  // quoted it back. Their own id is no concern, so it goes on its own; an id they never sent still holds it.
+  it("sends a reply quoting the writer's own id on its own, and holds one with an id they didn't send", async () => {
+    const theirs = "ch_3QaBcDeFgHiJkLmN1oPqRsTu";
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: `Please refund charge ${theirs}, it was charged twice.` }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    // Only a digest of their id is kept beside the reply owed, never the id.
+    const kept = [...w.store.held.values()].map((v) => v.value as { given?: string[] }).filter((v) => v && Array.isArray(v.given));
+    expect(kept).toHaveLength(1);
+    expect(JSON.stringify(kept[0]!.given)).not.toContain(theirs.slice(3));
+    // Their mail quoted under the answer reads the same: a quote of their own words adds no concern.
+    await finish(w, run, `I've refunded €150.00 for charge ${theirs}. The refund succeeded.\n\n> Please refund charge ${theirs}, it was charged twice.`);
+    expect(w.outbox).toHaveLength(1);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies).toHaveLength(0);
+
+    const other = world();
+    await emailDoor(other, "auto");
+    await pairBen(other);
+    await emailHook(other, mail(other, { from: BEN, text: `Please refund charge ${theirs}, it was charged twice.` }));
+    const second = other.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(other, second, `Refunded: ${theirs}. I also filed it as 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms.`);
+    expect(other.outbox).toHaveLength(0);
+    const held = (await send(other, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+    expect(held[0].concerns).toEqual(["it carries what looks like a file or folder id"]);
+  });
+});
