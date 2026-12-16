@@ -36,7 +36,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   as a reply to their message. If it ended without reading it, the message starts its own run in
   their chat, as it would have with nothing at work, and that run's answer goes back instead. If
   they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
-  message. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
+  message, and their chat shows it under `not_sent` with the stopped words, never as waiting for the
+  run's next step. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
   leaves the message to start its own run. Only the owner's own proven message does this: a
   writer's message, paired or not, never goes into the owner's run, and stays its own run and case.
   Decided by run state alone, never by what the message says.
