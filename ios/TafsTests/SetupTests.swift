@@ -759,6 +759,32 @@ final class SetupTests: XCTestCase {
 
     /// A card answered in one conversation isn't answered in the next with the same id; a
     /// card answered here is the thread's once it holds the answer (kiff/tafs#387).
+    func testACardCoachSendsAgainWithOtherWordsOpensAgainAndAnUnchangedOneStaysTaken() async throws {
+        let model = await model(signer: FaceIDSigner())
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        let card = #"{"type":"confirm","id":"rules","text":"Agree to these rules?","options":[{"value":"agree","label":"Agree"}]}"#
+        let thread = { (component: String) in
+            #"{"messages":[],"components":[{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":\#(component)}]}"#
+        }
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(card))
+        await model.loadSetup()
+        let first = try XCTUnwrap(model.setupThread.components.first?.component)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/rules/answer"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+        await model.answer(first, "agree")
+        XCTAssertTrue(model.isAnswered(first))
+        // Read again unchanged, before the thread holds the answer: still taken.
+        await model.loadSetupThread()
+        XCTAssertTrue(model.isAnswered(first), "the same card read again stays taken")
+        // Coach sends it again under the same key, with the new rules: open to answer.
+        let updated = #"{"type":"confirm","id":"rules","text":"Agree to the updated rules?","options":[{"value":"agree","label":"Agree"}]}"#
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(updated))
+        await model.loadSetupThread()
+        let second = try XCTUnwrap(model.setupThread.components.first?.component)
+        XCTAssertEqual(second.text, "Agree to the updated rules?")
+        XCTAssertFalse(model.isAnswered(second), "a card sent again with other words waits for its own answer")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     func testACardTakenInOneConversationIsntAnsweredInTheNext() async throws {
         let model = await model(signer: FaceIDSigner())
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
