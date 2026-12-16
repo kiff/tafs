@@ -211,7 +211,44 @@ data class DoorsRead(
   @Serializable(with = EachUnanswered::class) val unanswered: List<Unanswered> = emptyList(),
   /** The door tools and their Cards still to give, while the taf has an open email door (docs/doors.md, "Connecting them"). */
   @SerialName("send_connect") @Serializable(with = LenientSendConnect::class) val sendConnect: DoorSendConnect? = null,
+  /** A phone line Coach proposed for the taf, and the one step it still needs before its claim (docs/doors.md, "A phone line"). */
+  @SerialName("phone_connect") @Serializable(with = LenientPhoneConnect::class) val phoneConnect: PhoneConnect? = null,
 )
+
+/**
+ * A phone line proposed for a taf, and what the person still gives before the taf claims it (`phone_connect`, docs/doors.md,
+ * "A line proposed, signed and claimed"), one step at a time: the callers' [notice] to confirm; the account's two relay tools
+ * to [connect]; the taf's phone [card] to sign; then [claim]. The number is [line]'s, as tafs cloud proposed it, never read
+ * from words. The phone signs a batch or a Card only after [PhoneConnectCheck] holds it to [line].
+ */
+@Serializable
+data class PhoneConnect(
+  val words: Words = Words(),
+  val line: Line = Line(),
+  /** tafs cloud's words for the callers' notice the person confirms before anything is connected or drafted. */
+  val notice: String? = null,
+  val connect: CoachConnect? = null,
+  val card: CoachCardDraft? = null,
+  val claim: Boolean = false,
+) {
+  /** tafs cloud's words: the title and intro, and, when it serves them, the notice's confirm and the claim's start. */
+  @Serializable
+  data class Words(val title: String = "", val intro: String = "", val confirm: String = "", val claim: String = "")
+
+  @Serializable
+  data class Line(val number: String = "", val country: String = "", val type: String = "", val credits: Long = 0, val until: String = "")
+
+  /** The line the batch and the Card are checked against. */
+  val checked: PhoneLine get() = PhoneLine(number = line.number, country = line.country, type = line.type, credits = line.credits)
+
+  /** How many of the four steps this read offers: a step is drawn only when it's exactly one. */
+  val steps: Int get() = listOf(!notice.isNullOrBlank(), connect != null, card != null, claim).count { it }
+}
+
+/** Drawn only with its title, a line and exactly one step: anything else reads as none. */
+object LenientPhoneConnect : LenientOne<PhoneConnect>(PhoneConnect.serializer(), {
+  it.words.title.isNotBlank() && it.line.number.isNotBlank() && it.line.credits > 0 && it.steps == 1
+})
 
 /**
  * A taf's door tools and their Cards for the owner to give (`send_connect`, docs/doors.md): while a tool isn't connected, the

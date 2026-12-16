@@ -80,23 +80,30 @@ If anything readable ever reaches a log, revoke the certificate in App Store Con
 The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) can run on a Mac of our own in the
 cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
 
-**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` and `ios.yml`'s `test` run on the
-label `cloud-mac-ci` instead of `macos-26`, so they don't wait in GitHub's macOS queue while a host is up. The cloud Mac has
+**While it's on, it's also a macOS CI runner.** With `CLOUD_MAC` on, `ios-k5.yml` and `ios.yml`'s `test` run on a
+cloud Mac runner instead of `macos-26`, so they don't wait in GitHub's macOS queue while a host is up. The cloud Mac has
 one runner and takes one job at a time (a fresh user each, checked against its baseline after), so only `test` goes
 there: on 14 Dec a main push's `test`, `ipad` and `watch` took ~53 min in a row on it, longer than main's merges. `ipad`
-and `watch` stay on `macos-26`. `ui-tests` goes to the UI runner (`cloud-mac-ui`) when `CLOUD_MAC_UI` is on: a user logged in at the console, since on 14 Dec the cloud Mac's per-job CI user couldn't start a UI test ("Timed out waiting for AX loaded notification"); with it off, `macos-26`. Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main, a release's included. A release's `test` and `ui-tests` run on the cloud Macs too, so the release's checks build with the Xcode it ships with (27), and its `ui-tests` (no signing, no secret) leave GitHub's pool; its upload keeps its own one-time runner. Nothing builds with Xcode 26 any more (`sdk-26` is retired).
+and `watch` stay on `macos-26`. `ui-tests` goes to a UI runner when `CLOUD_MAC_UI` is on: a user logged in at the console, since on 14 Dec the cloud Mac's per-job CI user couldn't start a UI test ("Timed out waiting for AX loaded notification"); with it off, `macos-26`. Only what its loop takes goes there: a pull request from this repository's own branches, a push to main, or a dispatch on main, a release's included. A release's `test` and `ui-tests` run on the cloud Macs too, so the release's checks build with the Xcode it ships with (27), and its `ui-tests` (no signing, no secret) leave GitHub's pool; its upload keeps its own one-time runner. Nothing builds with Xcode 26 any more (`sdk-26` is retired).
 `macos-26`. `screenshots` (tags, main screen changes, `ios-full` and manual runs) and `watch-store-shots` (manual runs) stay on `macos-26`. `ipad` tests on an iPad on the runtime
 `ui-tests` uses for the iPhone, made there when it has none, since `macos-26` also lists an iPad its Xcode can't test on. They run for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
 workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label. `mac.yml`'s
 `build` stays on `macos-26` too: its Mac Catalyst tests launch the app, which needs a GUI login session, and the
 per-job CI user has none (`testmanagerd` can't be reached).
-- **`cloud-mac-ci` is a runner apart from the release one.** It runs as its own macOS user, with no admin, no sudo, no
+- **One runner per job, by the job's own label.** A first job, `mac-label`, gives each cloud Mac job a one-time label
+  (`cloud-mac-<32 random hex>`, `cloud-mac-ui-<hex>` for the UI tests) only for this repository's own code; anything
+  else, a fork's pull request included, gets `macos-26`. The cloud Mac makes a runner with exactly that label for that
+  job alone, and removes it, before it takes anything, if any other queued job could take it. **The label is not a
+  secret:** tafs is public, so anyone can read a queued job's labels, and a fork's pull request runs its own copy of
+  the workflow. What keeps a fork's job off the cloud Mac is GitHub's approval for outside contributors (never given to
+  a fork's run) and the cloud Mac's own check of each run (its head is this repository, or it's main).
+- **The CI runner is apart from the release one.** It runs as its own macOS user, with no admin, no sudo, no
   keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
   metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
   release runner is live.
 - **The iPhone's UI tests are a job of their own, `ui-tests`,** after the unit tests (`test`). On
-  `cloud-mac-ci` the UI runner can time out at start ("Timed out waiting for AX loaded notification", exit 65): the
+  the CI runner the UI tests can time out at start ("Timed out waiting for AX loaded notification", exit 65): the
   per-job CI user has no desktop session to send it. That job then reads failure beside a green `test`; it's never
   marked to pass anyway. A release (`testflight`) still waits for it.
 - **Its jobs use the admin's pinned xcodegen** (the CI user can't run `brew`), and stop if it's missing, as the release
@@ -106,7 +113,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
   the app. A test that failed, a build error, a push, a dispatch, a release, a second attempt and a fork's pull request
   are never re-run.
 - **If the Mac is down or stuck,** turn `CLOUD_MAC` off: the moved jobs go back to `macos-26` on their next run. A
-  `cloud-mac-ci` job queued for more than an hour means just that (`timeout-minutes` doesn't count time in the queue).
+  cloud Mac job queued for more than an hour means just that (`timeout-minutes` doesn't count time in the queue).
 - **No `v*` tag while `CLOUD_MAC` is on:** a tag's upload stops on a self-hosted runner (below). Turn it off before
   pushing a tag; releases from `main` dispatches are unaffected.
 
@@ -118,7 +125,7 @@ per-job CI user has none (`testmanagerd` can't be reached).
   `CLOUD_MAC` says: it stops the run at once if a label given is malformed, or if `CLOUD_MAC` is on and none is given,
   and it decides the signing job's runner once (that label, or `macos-26` with `CLOUD_MAC` off). The signing job runs
   only when it succeeded, on its output alone, so `CLOUD_MAC` turned on or off while a release runs can't send it to a
-  standing runner (`cloud-mac-ci`, `cloud-mac-ui`). The runner is registered with that label, for one job, only once
+  CI or UI runner (each with its own job's label). The runner is registered with that label, for one job, only once
   the upload job is queued, so it's online for seconds; afterwards, which job it ran is checked against the run. This
   is a repository runner: until an organization runner group pinned to these two workflows at `main` exists, nothing
   else limits which workflow can name the label, and the signing secrets still reach only `main` and `v*` tags (the

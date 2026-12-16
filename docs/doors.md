@@ -27,6 +27,19 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   back to them by email. Their chat busy, a new chat of theirs takes it. The key keeps the owner's
   KIFF subject, set when the door is made, or the first time the owner reads the doors of an
   older door. A spoofed From is never the owner's: it's a knock.
+- **The owner writing while a run of theirs works goes to that run** (Tafs Live, `doors/steer.ts`,
+  behind `TAFS_DOOR_STEER`, with `TAFS_DOOR_STEER_TENANTS` for some accounts only, off by default).
+  When the owner's newest run of the taf is still at work (pending or running, never paused for
+  them), their door message is written to it, as a message typed in the app's chat while the taf
+  works (`POST /v1/tafs/{id}/steer`, [chat.md](chat.md#writing-while-the-taf-works)): it reads it at
+  its next step, and no run starts beside it. Once that run ends, its answer goes back by the door,
+  as a reply to their message. If it ended without reading it, the message starts its own run in
+  their chat, as it would have with nothing at work, and that run's answer goes back instead. If
+  they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
+  message. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
+  leaves the message to start its own run. Only the owner's own proven message does this: a
+  writer's message, paired or not, never goes into the owner's run, and stays its own run and case.
+  Decided by run state alone, never by what the message says.
 - A key's message becomes a chat message for the taf, through the same path as the
   app's chat. The taf works under its Cards, with holds and Face ID unchanged, and
   everything is in the Record as usual.
@@ -677,6 +690,13 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
     person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
     notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
+    (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
+    `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing
+    is sent. The relay batch and the phone Card are held to `line` before any signature (`PhoneConnectCheck`, every case of
+    `vectors/phone-connect.json`), and anything looser is refused with nothing signed. Connect and card are approved with the
+    fingerprint; the notice and the claim post to the two routes above. The claim's own yes is KIFF's hold, in Needs you, as
+    every call of that Card. iOS, the Mac, Windows and Linux follow.
 - **A cold start says which doors the secret turned on,** by name only (`{event: "doors_config_loaded", doors: [...]}`,
   from `loadedDoors`), so the settings put in are read back without a call.
 - **Connect is reached** through one role made for this alone. tafs cloud's own role assumes it for each call, and it

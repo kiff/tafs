@@ -7201,3 +7201,168 @@ describe("a door set to reply on its own, and the writer's own ids", () => {
     expect(held[0].concerns).toEqual(["it carries what looks like a file or folder id"]);
   });
 });
+
+// Tafs Live through a door: the owner writing by their own door while a run of theirs works in the taf. It goes to that
+// run, read at its next step, as a message typed in the app's chat does; its answer still goes back by the door.
+describe("the owner writing by a door while a run of theirs works (doors/steer.ts)", () => {
+  const CHAT_REF = `${Buffer.from("t_acme").toString("base64url")}.chatref0`;
+  const steerOn = (w: World, tenants?: string[]) => { w.config.ownerSteer = { on: true, ...(tenants ? { tenants } : {}) }; };
+  /** The owner's own chat run at work in the taf, as the app's chat starts it. */
+  const atWork = (w: World) => w.agents.api.startRun("t_acme", REFUNDS, "Compare the three suppliers' pen prices", { requester: { kind: "member", id: "u_ana" }, live: true });
+  /** The run at work ends with its answer, and kiff/agents' note comes with the app chat's own ref, never the door's. */
+  async function ends(w: World, run: Run, answer: string, status: "COMPLETED" | "CANCELLED" = "COMPLETED") {
+    w.agents.say(run, answer);
+    const r = w.agents.runs.find((x) => x.id === run.id)!;
+    (r as { status: string }).status = status;
+    if (status === "COMPLETED") (r as { output?: string }).output = answer;
+    return send(w, "POST", "/v1/runs/ended", { body: { run: run.id, agent: run.agent, status, ref: CHAT_REF } });
+  }
+  const steered = (w: World, run: Run) => w.agents.runs.find((x) => x.id === run.id)!.steering ?? [];
+
+  it("goes to the run at work, starts no run, and that run's answer goes back by email once it read it", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    w.agents.calls.length = 0;
+    const r = await emailHook(w, mail(w, { messageID: "<own-steer@mail.acme.example>", text: "Only those delivering by Friday." }));
+    expect(r.body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    expect(w.agents.calls).toContain(`steerRun ${REFUNDS} ${chat.id}`);
+    const [m] = steered(w, chat);
+    expect(m!.text).toContain("this is the account's owner, writing from their own sign-in");
+    expect(m!.text).toContain("Only those delivering by Friday.");
+    // Their chat shows it as their words, waiting for the run's next step, without the door's line.
+    const thread = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation/${chat.session}`, { token: "ana" });
+    expect(thread.body.steering).toMatchObject({ run: chat.id, untaken: [{ text: "Only those delivering by Friday." }] });
+    // Read at its next step, then the run ends.
+    m!.taken = true;
+    await ends(w, chat, "Two of the three deliver by Friday: the cheapest is 2.40 a pen.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]).toMatchObject({ to: "ana@acme.example", subject: "Re: Order 4471" });
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday");
+    // The note again, or the next message's sweep, sends nothing twice.
+    await ends(w, chat, "Two of the three deliver by Friday: the cheapest is 2.40 a pen.");
+    await emailHook(w, mail(w, { from: "Ben <ben@buyer.example>", messageID: "<knock@mail.buyer.example>" }));
+    expect(w.outbox).toHaveLength(1);
+  });
+
+  it("a run that ended without reading it: the message starts its own run in the owner's chat, answered by email", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-late@mail.acme.example>", text: "Only those delivering by Friday." }));
+    expect(steered(w, chat)).toHaveLength(1);
+    w.agents.calls.length = 0;
+    // Never taken: the run ended before its next step.
+    await ends(w, chat, "Here are the three suppliers.");
+    expect(w.outbox).toEqual([]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+    const own = w.agents.runs[0]!;
+    expect(own.id).not.toBe(chat.id);
+    expect(own.requester).toEqual({ kind: "member", id: "u_ana" });
+    expect((w.agents.events.get(own.session)!.at(-1)!.body as { text: string }).text).toContain("Only those delivering by Friday.");
+    await finish(w, own, "Two of the three deliver by Friday.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday.");
+    expect(w.outbox[0]!.text).not.toContain("Here are the three suppliers.");
+  });
+
+  it("a run the owner stopped before it read it sends nothing, and starts nothing", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-stop@mail.acme.example>", text: "Only those delivering by Friday." }));
+    w.agents.calls.length = 0;
+    await ends(w, chat, "", "CANCELLED");
+    expect(w.outbox).toEqual([]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
+  it("is off unless switched on, and on only for the accounts the list names", async () => {
+    for (const set of [undefined, ["t_other"]] as const) {
+      const w = world();
+      await emailDoor(w);
+      if (set) steerOn(w, [...set]);
+      const chat = await atWork(w);
+      w.agents.calls.length = 0;
+      await emailHook(w, mail(w, { messageID: `<own-off-${set ? "list" : "none"}@mail.acme.example>` }));
+      expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+      expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+      expect(steered(w, chat)).toEqual([]);
+    }
+    const w = world();
+    await emailDoor(w);
+    steerOn(w, ["t_acme"]);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-on-list@mail.acme.example>" }));
+    expect(steered(w, chat)).toHaveLength(1);
+  });
+
+  it("a writer's message never steers the owner's run, paired or not: it stays its own run", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await pairBen(w);
+    const chat = await atWork(w);
+    w.agents.calls.length = 0;
+    expect((await emailHook(w, mail(w, { from: BEN, messageID: "<ben-steer@mail.acme.example>", text: "Only those delivering by Friday." }))).body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+    expect(steered(w, chat)).toEqual([]);
+    expect(w.agents.runs[0]!.requester?.kind).toBe("door");
+  });
+
+  it("with nothing of the owner's at work, or only a run paused for them, it starts its own run as before", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    // Another member's run at work is never theirs to write to.
+    await w.agents.api.startRun("t_acme", REFUNDS, "Max's own work", { requester: { kind: "member", id: "u_max" } });
+    const paused = await atWork(w);
+    w.agents.ask(paused, { type: "confirm", id: "which", options: [{ value: "a", label: "A" }] });
+    w.agents.calls.length = 0;
+    await emailHook(w, mail(w, { messageID: "<own-nothing@mail.acme.example>" }));
+    expect(w.agents.calls.some((c) => c.startsWith("steerRun"))).toBe(false);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+  });
+
+  it("a kiff/agents that keeps no key on the message: the run's answer still goes back by email", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    const chat = await atWork(w);
+    await emailHook(w, mail(w, { messageID: "<own-nokey@mail.acme.example>", text: "Only those delivering by Friday." }));
+    const [m] = steered(w, chat);
+    delete m!.key;
+    m!.taken = true;
+    await ends(w, chat, "Two of the three deliver by Friday.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Two of the three deliver by Friday.");
+  });
+
+  it("a write kiff/agents fails outright leaves nothing owed, so the provider's next try runs it", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await atWork(w);
+    w.agents.fail.set("steerRun", new AgentsError(502, "kiff/agents is down"));
+    const r = await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }));
+    expect(r.status).toBeGreaterThanOrEqual(500);
+    expect(((await w.store.get(doorKeys.pending("t_acme", REFUNDS))) as { refs?: string[] } | undefined)?.refs ?? []).toEqual([]);
+    // The provider sends it again: this time it's written to the run.
+    expect((await emailHook(w, mail(w, { messageID: "<own-down@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
+  });
+
+  it("a run that ended between the read and the write: the message starts its own run", async () => {
+    const w = world();
+    await emailDoor(w);
+    steerOn(w);
+    await atWork(w);
+    w.agents.fail.set("steerRun", new AgentsError(409, "the run has ended, or was asked to stop", undefined, "run_ended"));
+    w.agents.calls.length = 0;
+    expect((await emailHook(w, mail(w, { messageID: "<own-race@mail.acme.example>" }))).body).toEqual({ outcome: "run" });
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([`startRun ${REFUNDS} live`]);
+  });
+});
