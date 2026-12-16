@@ -244,6 +244,9 @@ async function claim(cfg: PhoneMCPConfig, p: Permit, taf: string, number: string
     await cfg.lines.release(lineID, `${p.op}-undo`).catch((e) => cfg.log?.(`phone line left claimed for a person to release, op ${p.op}`, e));
     return refused("the number couldn't be made this taf's door");
   }
+  // The line KIFF's watch is joined to by operation (never the number): a claim done here whose hold KIFF released
+  // uncharged (its answer lost) shows as this line beside KIFF's warning, for a person to settle.
+  console.log(JSON.stringify({ event: "phone_claimed", tenant: p.tenant, op: p.op }));
   return text(`Claimed ${number} as this taf's phone door.`);
 }
 

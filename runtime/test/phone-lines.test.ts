@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
 import { offerNumbers, PHONE_OFFER_MINUTES, PhoneLineError, type PhoneLines, servePhoneMCP } from "../src/cloud/doors/phone.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
@@ -146,6 +146,21 @@ describe("the phone door's claim relay: one approval, one claim (condition 2)", 
     const theirs = { number: NUMBER, op: `op_${++ops}` };
     expect((await w.call("phone_number_release", theirs, permit("phone_number_release", theirs, { tenant: "t_other", sub: "agt_other" }))).isError).toBe(true);
     expect(w.calls.filter((c) => c.startsWith("release"))).toEqual([]);
+  });
+
+  it("logs a claim done by its account and operation alone, never the number, so KIFF's warning on a lost answer joins it", async () => {
+    const w = world();
+    await offered(w);
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((s: unknown) => { lines.push(String(s)); });
+    const args = w.claim();
+    try {
+      await w.call("phone_number_claim", args);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(lines.map((l) => JSON.parse(l))).toContainEqual({ event: "phone_claimed", tenant: "t_desk", op: args.op });
+    expect(lines.join("\n")).not.toContain("6011234");
   });
 
   it("claims only on an approval and a hold KIFF named: no hold, no claim", async () => {

@@ -632,7 +632,9 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
   (`phone_role_arn`, `phone_instance_arn`, `phone_flow_id`). Without all three, well-formed, the route answers 404.
 - **KIFF charges the month** when the claim's answer says done, and releases it on a refusal. If the answer is lost,
   KIFF's sweep releases the hold uncharged at its bound and logs it.
-  - The reconcile of Connect's numbers against charged months comes before the phone door is switched on.
+  - Each claim done logs `{event: "phone_claimed", tenant, op}` (never the number). KIFF's warning on a hold
+    released with its answer lost names the same account and operation, so a person joins the two and settles the line by
+    hand (tafs cloud's role can't release one). This alarm is in place before the phone door is switched on.
 
 - **A call** reaches chutchut's phone door on Amazon Connect, which files the caller's voicemail, transcribed, and tells
   tafs cloud by its signed `call.received` webhook (`POST /v1/doors/call`, signed as the email door's crossing is, with
