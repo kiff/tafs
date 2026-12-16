@@ -1307,6 +1307,9 @@ export const en = {
   pl_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Confirm you'll publish that notice before you give out the number.",
   pl_claim: "Claim: takes the number for this taf's phone door, only once you approve the claim on its Card.",
   pl_release: "Release: gives that number back, only once you approve it. It can't be undone.",
+  // The step's two presses: the notice's confirm, and the claim's start (KIFF then asks for the claim itself).
+  pl_confirm: "I'll publish this notice",
+  pl_claim_button: "Get this number",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a

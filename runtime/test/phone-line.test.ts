@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Deps, handle, type Taf } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
 import { PHONE_LINE_CREDITS, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -84,6 +84,8 @@ describe("phone_connect's steps", () => {
     expect(s.connect).toBeUndefined();
     expect(s.card).toBeUndefined();
     expect(s.words.intro).toContain("2000 credits a month");
+    // The two presses are served in tafs cloud's words, never the app's.
+    expect(s.words).toMatchObject({ confirm: "I'll publish this notice", claim: "Get this number" });
     expect(JSON.stringify(s.words)).not.toContain("+5716011234");
   });
 
@@ -110,8 +112,8 @@ describe("phone_connect's steps", () => {
   });
 });
 
-function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inactive?: boolean; consent?: boolean } = {}) {
-  const l = lines();
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inactive?: boolean; consent?: boolean; found?: string[] } = {}) {
+  const l = lines(opts.found);
   const tafs = memoryTafs();
   tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
   const agents = fakeAgents(() => NOW);
@@ -154,7 +156,7 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     return { status: r.statusCode, body: JSON.parse(r.body || "{}") as Record<string, any> };
   };
   const propose = () => proposePhoneLine({ lines: l, store: coach, now: () => NOW }, "t_desk", TAF, "CO", "local");
-  return { l, coach, agents, previews, call, propose, doors };
+  return { l, coach, agents, previews, call, propose, doors, deps };
 }
 
 describe("the taf's doors read carries phone_connect while a line is proposed", () => {
@@ -285,5 +287,42 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
     const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
     expect([r.status, r.body.code]).toEqual([409, "consent_needed"]);
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
+  it("starts the claim's run once per proposal: of two presses at once, one run and one 409", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const [a, b] = await Promise.all([w.call("POST", `/v1/tafs/${TAF}/phone/claim`), w.call("POST", `/v1/tafs/${TAF}/phone/claim`)]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a.body.code, b.body.code]).toContain("phone_claim_started");
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+  });
+});
+
+describe("Coach's taf_phone_line", () => {
+  const coachCall = { tenant: "t_desk", coach: "setup-desk", notify: () => ({ url: "https://tafs.example/v1/runs/ended", ref: "r" }) };
+  const propose = (w: ReturnType<typeof world>, args: Record<string, unknown> = { taf: TAF, country: "CO", type: "local" }) =>
+    coachTool("taf_phone_line", args, coachCall as never, w.deps) as Promise<Record<string, any>>;
+
+  it("proposes the search's first number, says its last four digits only, and claims nothing", async () => {
+    const w = world();
+    const a = await propose(w);
+    expect(a.line).toEqual({ country: "CO", type: "local", last4: "1234", credits_a_month: 2000 });
+    expect(JSON.stringify(a)).not.toContain("+5716011234");
+    expect(JSON.stringify(a)).not.toContain("5716011234");
+    expect((await phoneProposal(w.coach, "t_desk", TAF, NOW))?.number).toBe("+5716011234");
+    expect(w.l.calls).toEqual(["search CO local"]);
+  });
+
+  it("refuses where phone doors aren't served, a line KIFF doesn't price, a taf with a number, and an empty search", async () => {
+    await expect(propose(world({ phone: false }))).rejects.toThrow(/aren't offered here/);
+    await expect(propose(world(), { taf: TAF, country: "US", type: "local" })).rejects.toThrow(/no phone line/);
+    const has = world();
+    await has.doors.put(`t_desk#doors#${TAF}`, { doors: [{ id: "d1", kind: "phone", route: "phone:+5716011234" }] });
+    await expect(propose(has)).rejects.toThrow(/has a phone number already/);
+    const none = world({ found: [] });
+    await expect(propose(none)).rejects.toThrow(/no number free/);
+    expect(await phoneProposal(none.coach, "t_desk", TAF, NOW)).toBeUndefined();
   });
 });

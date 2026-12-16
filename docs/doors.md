@@ -649,7 +649,8 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
     (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
   - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
-    phone door, for the people who manage it. `words` (`title`, `intro`) and `line` (`number`, `country`, `type`,
+    phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
+    `claim` for the claim's start) and `line` (`number`, `country`, `type`,
     `credits`, `until`) always, then one step at a time:
     - `notice`: the callers' notice to confirm first (`POST /v1/tafs/{taf}/phone/notice`): that callers are told an AI
       answers and how a call is kept, before the number is given out. Nothing is connected or drafted before it.

@@ -15238,6 +15238,11 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     if (waitsForConsent(err)) throw new HTTPError(409, `${taf.name} is paused: AI use for its runs isn't allowed`, { code: "consent_needed" });
     throw err;
   }
+  // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
+  // Keyed to the proposal's number and offer, so a line proposed again can be claimed again.
+  if (!(await deps.coach.once(`${me.tenantID}#phone#claimrun#${taf.id}#${p.number}#${p.until}`, new Date(p.until)))) {
+    throw new HTTPError(409, "this number's claim is under way already: approve it in Needs you", { code: "phone_claim_started" });
+  }
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }));
   return { run: run.id, status: run.status, line: { country: p.country, type: p.type, credits: p.credits } };
 }

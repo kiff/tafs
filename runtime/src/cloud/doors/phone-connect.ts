@@ -91,7 +91,7 @@ export function phoneCardDraft(taf: { id: string; name: string; kiffAgent: strin
   };
 }
 
-type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl_claim" | "pl_release">;
+type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl_claim" | "pl_release" | "pl_confirm" | "pl_claim_button">;
 
 /**
  * What a taf with a live proposal still needs before its claim (`phone_connect`, docs/doors.md): the notice while it
@@ -99,8 +99,8 @@ type PhoneConnectWords = Pick<Words, "pl_title" | "pl_intro" | "pl_notice" | "pl
  * names the Card to draft, unless KIFF holds it in force; then nothing but `claim`, the step that starts the claim.
  */
 export function phoneLineConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, p: PhoneProposal, w: PhoneConnectWords = en):
-  { words: { title: string; intro: string }; line: { number: string; country: string; type: string; credits: number; until: string }; notice?: string; connect?: { body: { connections: unknown[] }; lines: string[] }; card?: true } {
-  const words = { title: w.pl_title(taf.name), intro: w.pl_intro(p.credits) };
+  { words: { title: string; intro: string; confirm: string; claim: string }; line: { number: string; country: string; type: string; credits: number; until: string }; notice?: string; connect?: { body: { connections: unknown[] }; lines: string[] }; card?: true } {
+  const words = { title: w.pl_title(taf.name), intro: w.pl_intro(p.credits), confirm: w.pl_confirm, claim: w.pl_claim_button };
   const line = { number: p.number, country: p.country, type: p.type, credits: p.credits, until: p.until };
   if (!p.notice_confirmed) return { words, line, notice: w.pl_notice };
   const missing = PHONE_CONNECT_TOOLS.filter((t) => !there.some((c) => c.name === t && c.url === url));
