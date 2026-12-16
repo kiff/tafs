@@ -173,6 +173,26 @@ describe("a Card's lines by category, checked by id", () => {
     expect(cardLinesOff({ cards: both, tools: [], rules: [], lines: lines("asks_first"), doors: [] })).toBeUndefined();
   });
 
+  // Two probes from the Security read: a tool no rule knows, left unheld, and a read that may hand out access.
+  it("refuses a tool no rule knows that runs unheld: no line can say what it does", () => {
+    const unknown = (onExceed: string, limit: number) => [{ id: "u", subject: "agt_shop", domain: "gateway", on_exceed: onExceed,
+      grants: [{ action: "acme_thing", tool_class: "irreversible", kind_unknown: true }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] }];
+    const lines = (group: CardLine["group"]): CardLine[] => [{ group, category: "unclear", words: "Anything it can't read clearly asks you first" }];
+    expect(cardLinesOff({ cards: unknown("refuse", 50), tools: [], rules: [], lines: lines("cant"), doors: [] })).toMatchObject({ code: "unclear_unheld" });
+    expect(cardLinesOff({ cards: unknown("owner", 0), tools: [], rules: [], lines: lines("asks_first"), doors: [] })).toBeUndefined();
+  });
+
+  it("draws a tool whose calls may hand out access as data leaving, asking each time, never going ahead", () => {
+    const share = [{ id: "d", subject: "agt_shop", domain: "gateway", on_exceed: "refuse",
+      grants: [{ action: "drive_get_file_x1y2", tool_class: "read", gate: "asks", gate_why: "access" }],
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
+    const base: CardLine[] = [{ group: "cant", category: "unclear", words: "Anything it can't read clearly, it doesn't do" }];
+    const off = (group: CardLine["group"]) => cardLinesOff({ cards: share, tools: [], rules: [], lines: [...base, { group, category: "data_out", words: "Shares a file's link, asking you first" }], doors: [] });
+    expect(off("asks_first")).toBeUndefined();
+    expect(off("goes_ahead")).toMatchObject({ code: "line_not_live", category: "data_out" });
+    expect(cardLinesOff({ cards: share, tools: [], rules: [], lines: [...base, { group: "goes_ahead", category: "read", words: "Reads files" }], doors: [] })).toMatchObject({ code: "line_missing", category: "data_out" });
+  });
+
   // The rest of the owner's test is Coach's drafting, pinned with the skill's lines in this build:
   it.todo("a price check's Card can search from its first version: the wall is anticipated up front (protect-the-job §0.3)");
   it.todo("Coach never asks a technical choice (Chrome's search box or the hosted browser): it picks the path that works and says so");

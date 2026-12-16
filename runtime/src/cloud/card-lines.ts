@@ -33,9 +33,10 @@ export type LinesOff =
   | { code: "door_line"; door: string }
   | { code: "line_missing" | "line_twice" | "line_not_live" | "line_group" | "line_unopened"; category: LineCategory; want?: LineGroup[] }
   | { code: "unclear_line"; want: LineGroup }
+  | { code: "unclear_unheld" }
   | { code: "line_figure"; figure: string };
 
-interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown }
+interface Grant { action?: unknown; tool_class?: unknown; kind_unknown?: unknown; gate?: unknown; gate_why?: unknown }
 interface Card { on_exceed?: unknown; grants?: unknown; aggregates?: unknown }
 interface Limit { quantity: string; limit: number; window?: string; per?: string; origin?: "owner" | "proposed" }
 
@@ -47,6 +48,8 @@ const BROWSER_READS = new Set(["browse_open", "browse_read", "browse_find", "bro
 /** The category a drafted grant opens, read from structure only. `readOnly`: its app marks the tool read-only. */
 export function categoryOf(g: Grant, readOnly: boolean): LineCategory {
   if (g.kind_unknown === true) return "unclear";
+  // A tool whose calls may hand out access (a share link, an invite): KIFF asks for those whatever its class (gate_why).
+  if (fold(g.gate_why) === "access") return "data_out";
   const action = fold(g.action);
   const browser = browserTool(action);
   if (browser && (BROWSER_READS.has(browser) || browser === "browse_act" || browser === "browse_pay" || browser === "browse_hand" || browser === "browse_hand_result")) {
@@ -142,7 +145,8 @@ export function cardLinesOff(input: {
     for (const g of (Array.isArray(card.grants) ? card.grants : []) as Grant[]) {
       const action = fold(g.action);
       const seen = heldTool.get(action);
-      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) });
+      // KIFF's own word on the grant (gate "asks": every call asks its owner) holds it too, whatever the Card counts.
+      heldTool.set(action, { category: seen?.category ?? categoryOf(g, readOnly.has(action)), held: (seen?.held ?? false) || holdsEveryCall(card) || fold(g.gate) === "asks" });
     }
   }
   const opened = new Map<LineCategory, { held: boolean }>();
@@ -170,6 +174,8 @@ export function cardLinesOff(input: {
     if (!opened.has(l.category)) return { code: "line_unopened", category: l.category };
   }
 
+  // A tool no rule knows that runs unheld: no line can say what it does, so it goes on a Card that holds it, or off.
+  if (opened.has("unclear") && !opened.get("unclear")!.held) return { code: "unclear_unheld" };
   // One unclear line: it asks only where a Card holds such calls; else nothing would ever ask, so it can't.
   const unclear = own.filter((l) => l.category === "unclear");
   const wantUnclear: LineGroup = opened.get("unclear")?.held ? "asks_first" : "cant";
@@ -206,6 +212,7 @@ export function linesOffWords(off: LinesOff | { code: "lines_none" }): string {
     case "line_group": return `the line for ${off.category} is in a group its Cards don't make true: put it under ${(off.want ?? []).join(" or ")}.`;
     case "line_unopened": return `no Card opens ${off.category}, so its line can only be under cant, or dropped.`;
     case "unclear_line": return `one unclear line, under ${off.want}: ${off.want === "cant" ? "no Card holds a call it can't read, so it doesn't do it" : "a Card holds such calls for the owner"}.`;
+    case "unclear_unheld": return "a tool no rule knows runs within the Card's figures, unheld, so no line can say what it does: put it on a Card that asks the owner each call (a count of 0 a day, over ask), or leave it off.";
     case "line_figure": return `a line says "${off.figure}", which isn't one of the owner's own figures: write only a figure the owner gave, never one you worked out or KIFF's own count.`;
   }
 }

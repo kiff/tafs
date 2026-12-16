@@ -214,7 +214,7 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 4,530 (@97), 16 Dec: a rules notice's one rule per tool, its limits each with its own over and
       // the currency on the rule (Setup alone 49794504345: show refused a currency on a limit, then two rules on one tool).
       // draft-the-card at 4,790 (@100), 16 Dec: a lookup runs on its own (@99); the reads' count is KIFF's own, a count Coach proposed is never drawn, and a money write's protections come first.
-      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 5410, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
+      const budget: Record<string, number> = { "improve-a-taf": 2250, "set-up-a-taf": 2620, "connect-an-app": 2520, "draft-the-card": 5530, "name-the-tools": 2210, "a-browser-taf": 3270, "the-dial": 2500 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -600,6 +600,7 @@ describe("Coach's core", () => {
     expect(body).toContain("The unclear line goes under asks_first only when a Card holds such calls, else under cant (\"Anything it can't read clearly, it doesn't do\").");
     expect(body).toContain("A door that replies gets its own line (door: its id, category send): goes_ahead on auto (\"answers the person who wrote, through its door\"), asks_first on ask.");
     expect(body).toContain("A figure appears only if the owner gave it (\"up to €204 each and €408 a day\"), never a count you worked out or KIFF's own count.");
+    expect(body).toContain("Never a word weaker than the line's category (\"only reads\", \"just looks\", \"only browses\"). Money never \"pays\": a transfer \"prepares the transfer; you approve it in\" its app. A site is named only as the person named it, never an address or host they didn't give.");
   });
 
   it("never counts a money tool's calls the owner didn't count", () => {
