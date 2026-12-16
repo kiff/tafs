@@ -1127,7 +1127,9 @@ The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the s
 happened, with no buttons. For whoever manages it, it's drawn to take tafs cloud's sections (`RecordSections`): its cases,
 then senders its door doesn't know, each under tafs cloud's title and grouped by the served day, 20 rows a page, the next
 read as a section's end comes into view under one quiet "Loading…" row (one read at a time; each row once, as its newest
-read has it, `ActivitySection.join`; a failed read says why with Try again). The app reads
+read has it, `ActivitySection.join`; a failed read says why with Try again). A section stops paging, with no loader,
+when its next cursor is one it has already read a page for (sent back as given, or come round again), so it never shows
+Loading forever or reads without end; a page with no rows draws nothing, its loader included (`RecordPagingTest`). The app reads
 `GET /v1/tafs/{id}/activity/sections/{cases | unknown}` by the taf's tafs cloud id, with each section's own cursor
 (`AppModel.loadActivitySection`, `ActivitySectionReadTest`); a 404 is no section, so the case list below stays the record
 until tafs cloud serves them. A row is
