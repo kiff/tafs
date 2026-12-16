@@ -20,7 +20,7 @@ final class ActivitySectionsTests: XCTestCase {
       {"id":"case_1","kind":"case","title":"#41 Anna","subject":"Refund for order 1200","line":"Waiting on you","time":"14:02",
        "day_title":"Today","at":"2026-12-16T13:02:00Z","open":{"screen":"case","taf":"taf_1","case":"case_1"},
        "link":"Answer in Refunds's chat"},
-      {"id":"case_2","kind":"case","title":"#40 ‮Ben","time":"Mon","day_title":"Earlier","at":"2026-12-14T09:00:00Z",
+      {"id":"case_2","kind":"case","title":"#40 \u202eBen","time":"Mon","day_title":"Earlier","at":"2026-12-14T09:00:00Z",
        "open":{"screen":"case","taf":"taf_1","case":"case_2"},"subject":7}
     ]}
     """#
