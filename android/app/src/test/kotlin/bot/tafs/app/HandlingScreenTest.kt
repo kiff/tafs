@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppModel
@@ -25,6 +27,8 @@ import bot.tafs.app.views.HANDLING_PAGE
 import bot.tafs.app.views.HANDLING_PILL
 import bot.tafs.app.views.HANDLING_TITLE
 import bot.tafs.app.views.HANDLING_ROW
+import bot.tafs.app.views.HANDLING_RETRY
+import bot.tafs.app.views.HandlingPageSheet
 import bot.tafs.app.views.HandlingBlock
 import bot.tafs.app.views.HandlingDraw
 import bot.tafs.app.views.LocalHandling
@@ -88,6 +92,60 @@ class HandlingScreenTest {
     compose.onNodeWithText("Today").assertIsDisplayed()
     compose.onNodeWithTag(HANDLING_ROW + "c1").assertHeightIsAtLeast(48.dp)
     compose.onNodeWithTag(HANDLING_ROW + "r1").assertHeightIsAtLeast(48.dp)
+  }
+
+  // A page that couldn't be read says why with Try again: the head read again when none was, else the next page.
+  @Test fun aFailedReadOnThePageHasTryAgain() {
+    var state by androidx.compose.runtime.mutableStateOf(mapOf("t1" to AppModel.HandlingPages(error = "No connection")))
+    compose.setContent {
+      TafsTheme {
+        CompositionLocalProvider(LocalHandling provides HandlingDraw(
+          counts = mapOf("t1" to HandlingPage.Count(3, 1, "Handling 3 · 1 needs you")),
+          pages = state,
+          cloudId = { if (it == "t1") "cloud_1" else null },
+          open = { taps += "open" },
+          more = { taps += "more" },
+        )) { HandlingPageSheet("t1") {} }
+      }
+    }
+    compose.onNodeWithText("No connection").assertIsDisplayed()
+    compose.onNodeWithTag(HANDLING_RETRY).assertHeightIsAtLeast(48.dp).performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("open"), taps)
+    taps.clear()
+    state = mapOf("t1" to AppModel.HandlingPages(pages = listOf(page), error = "No connection"))
+    compose.waitForIdle()
+    compose.onNodeWithTag(HANDLING_RETRY).performScrollTo().performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("more"), taps)
+  }
+
+  // Opening a case reads it from tafs cloud, and the page is gone (and the chat gives way to Activity) before that read answers:
+  // the read isn't the page's, so it still lands.
+  @Test fun aCaseStillOpensWhenItsReadAnswersAfterThePageHasClosed() {
+    val answer = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val opened = mutableListOf<String>()
+    val outside = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Unconfined)
+    var open by androidx.compose.runtime.mutableStateOf<Map<String, AppModel.HandlingPages>>(emptyMap())
+    compose.setContent {
+      TafsTheme {
+        CompositionLocalProvider(LocalHandling provides HandlingDraw(
+          counts = mapOf("t1" to HandlingPage.Count(3, 1, "Handling 3 · 1 needs you")),
+          pages = open,
+          cloudId = { if (it == "t1") "cloud_1" else null },
+          open = { open = mapOf("t1" to AppModel.HandlingPages(listOf(page))) },
+          close = { open = emptyMap() },
+          openCase = { _, c -> outside.launch { answer.await(); opened += c } },
+        )) { HandlingBlock("t1") }
+      }
+    }
+    compose.onNodeWithTag(HANDLING_LINE).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(HANDLING_ROW + "c1").performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(HANDLING_PAGE).assertDoesNotExist()
+    answer.complete(Unit)
+    assertEquals(listOf("c1"), opened)
   }
 
   @Test fun aRunWaitingOnThePersonOpensNeedsYouAfterClosingThePage() {

@@ -40,7 +40,10 @@ data class HandlingPage(val groups: List<Group>, val next: String?) {
         val o = e as? JsonObject ?: return null
         val open = number(o["open"]) ?: return null
         if (open <= 0) return null
-        return Count(open, number(o["need_you"]) ?: 0, Handling.text(o, "line"))
+        val needYou = number(o["need_you"]) ?: 0
+        // More needing the person than are open doesn't add up: no line, as on the iPhone and the Mac.
+        if (needYou > open) return null
+        return Count(open, needYou, Handling.text(o, "line"))
       }
     }
   }

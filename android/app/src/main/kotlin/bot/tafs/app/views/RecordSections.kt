@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,12 +50,16 @@ const val RECORD_LINK = "record-link-"
 /** A row's state, as a chip in tafs cloud's words. */
 const val RECORD_STATE = "record-state"
 
-/** More, under a section that has more rows than it has shown. */
+/** The row at a section's end while it has more: a quiet Loading…, its next 20 read as it comes into view. */
 const val RECORD_MORE = "record-more-"
+
+/** Try again, under why a section's next page couldn't be read. */
+const val RECORD_RETRY = "record-retry-"
 
 /**
  * Activity as the record (the support taf's frames, frame 5): its served sections, cases then senders the door doesn't know,
- * each under its own title and grouped by the served day, 20 rows a page with More for the next. No buttons: a row opens its
+ * each under its own title and grouped by the served day, 20 rows a page, the next read as a section's end comes into view (one
+ * read at a time, each row once: [ActivitySection.join]). No buttons: a row opens its
  * case or its door, and a case waiting on the person carries the one link to where it's answered. Every word is tafs cloud's;
  * the app only lays them out. Where tafs cloud serves no sections yet, [fallback] draws the case list as it's served today.
  */
@@ -78,6 +85,20 @@ internal fun RecordSections(
     pages = read.associate { (kind, r) -> kind to listOf(r.section!!) }
   }
   LaunchedEffect(taf.id, taf.cloudId) { first() }
+  // The next page of a section: one read at a time for each, and why it failed kept until it's tried again.
+  var reading by remember(taf.id) { mutableStateOf<Set<String>>(emptySet()) }
+  var failed by remember(taf.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
+  fun more(kind: String, cursor: String) {
+    if (kind in reading) return
+    reading = reading + kind
+    failed = failed - kind
+    scope.launch {
+      val read = load(taf.id, kind, cursor)
+      read.section?.let { page -> pages = pages + (kind to pages[kind].orEmpty() + page) }
+      read.error?.let { failed = failed + (kind to it) }
+      reading = reading - kind
+    }
+  }
   if (unserved) { fallback(); return }
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     error?.let { words ->
@@ -86,7 +107,7 @@ internal fun RecordSections(
     }
     ActivitySection.KINDS.forEach { kind ->
       val shown = pages[kind].orEmpty()
-      val entries = shown.flatMap { it.entries }
+      val entries = ActivitySection.join(shown)
       if (entries.isNotEmpty()) {
         Column(Modifier.testTag(RECORD_SECTION + kind), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Eyebrow(shown.first().title)
@@ -99,13 +120,19 @@ internal fun RecordSections(
             RecordRow(entry, { entry.open?.let(open) }, openChat)
           }
           shown.last().next?.let { cursor ->
-            TextButton({
-              scope.launch {
-                val more = load(taf.id, kind, cursor)
-                more.section?.let { page -> pages = pages + (kind to pages[kind].orEmpty() + page) }
-                more.error?.let { error = it }
-              }
-            }, Modifier.testTag(RECORD_MORE + kind)) { Text(Words.Common.more, color = Theme.amberText) }
+            val why = failed[kind]
+            if (why != null) {
+              Text(why, style = scaled(13, color = Theme.no))
+              TextButton({ more(kind, cursor) }, Modifier.heightIn(min = 48.dp).testTag(RECORD_RETRY + kind)) { Text(Words.Common.tryAgain, color = Theme.amberText) }
+            } else {
+              // Read as it comes into view: the record is one item of Activity's list, so it's its place on the screen that says so.
+              var seen by remember(kind, cursor) { mutableStateOf(false) }
+              Text(
+                Words.Common.loading, style = scaled(13, color = Theme.dim),
+                modifier = Modifier.testTag(RECORD_MORE + kind).onGloballyPositioned { c -> seen = c.boundsInWindow().let { it.height > 0f && it.width > 0f } },
+              )
+              LaunchedEffect(seen, cursor) { if (seen) more(kind, cursor) }
+            }
           }
         }
       }

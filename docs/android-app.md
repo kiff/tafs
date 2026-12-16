@@ -1121,9 +1121,12 @@ an empty list). A change of the account's time zone drops what was read, and Its
 the new zone, never left empty or loading (`ItsRunsReadingTest`).
 
 The Activity tab of a taf on tafs cloud (`TafActivityList`) is its record (the support taf's frames, frame 5): what
-happened, with no buttons. For whoever manages it, it draws tafs cloud's sections (`RecordSections`,
-`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, [api.md](api.md)): its cases, then senders its door doesn't
-know, each under tafs cloud's title and grouped by the served day, 20 rows a page with **More** for the next. A row is
+happened, with no buttons. For whoever manages it, it's drawn to take tafs cloud's sections (`RecordSections`): its cases,
+then senders its door doesn't know, each under tafs cloud's title and grouped by the served day, 20 rows a page, the next
+read as a section's end comes into view under one quiet "Loading…" row (one read at a time; each row once, as its newest
+read has it, `ActivitySection.join`; a failed read says why with Try again). **Not read yet:** tafs cloud doesn't serve
+`GET /v1/tafs/{id}/activity/sections/{cases | unknown}`, so the app doesn't ask, and the case list below is the record until
+it does (`MainActivity` wires `loadSection` then). A row is
 its title (a case's handle, else its subject), the subject beside a handle, its state as a chip (`line`), where it came
 from (`source_line`) and its time; a tap opens its case or its door (`ActivityRecordScreenshot` draws it in English and
 Arabic). A case waiting on the person carries the one link tafs cloud words ("Answer in Refunds's

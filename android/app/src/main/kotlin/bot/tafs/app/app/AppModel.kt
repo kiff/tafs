@@ -1406,7 +1406,13 @@ class AppModel(
   val handlingCounts: StateFlow<Map<String, bot.tafs.app.model.HandlingPage.Count>> = _handlingCounts
 
   /** The running list's full page, by taf, while it's open: the pages read so far, joined, and why the last read failed. */
-  data class HandlingPages(val pages: List<bot.tafs.app.model.HandlingPage> = emptyList(), val loading: Boolean = false, val error: String? = null) {
+  data class HandlingPages(
+    val pages: List<bot.tafs.app.model.HandlingPage> = emptyList(),
+    val loading: Boolean = false,
+    val error: String? = null,
+    /** Which opening of the page this is: a read started by an earlier one is dropped when it answers. */
+    val opening: Long = 0,
+  ) {
     val page: bot.tafs.app.model.HandlingPage get() = bot.tafs.app.model.HandlingPage.join(pages)
   }
   private val _handlingPages = MutableStateFlow<Map<String, HandlingPages>>(emptyMap())
@@ -1414,9 +1420,11 @@ class AppModel(
 
   /** Opens [tafId]'s running list: its head, read now (tafs cloud's groups and words), and nothing kept from before. */
   suspend fun openHandlingPage(tafId: String) {
-    _handlingPages.update { it + (tafId to HandlingPages(loading = true)) }
-    readHandling(tafId, null)
+    val opening = ++handlingOpenings
+    _handlingPages.update { it + (tafId to HandlingPages(loading = true, opening = opening)) }
+    readHandling(tafId, null, opening)
   }
+  private var handlingOpenings = 0L
 
   /** The next page of [tafId]'s running list, when there's one and no read is under way. */
   suspend fun moreHandling(tafId: String) {
@@ -1424,13 +1432,13 @@ class AppModel(
     val next = now.pages.lastOrNull()?.next ?: return
     if (now.loading) return
     _handlingPages.update { it + (tafId to now.copy(loading = true, error = null)) }
-    readHandling(tafId, next)
+    readHandling(tafId, next, now.opening)
   }
 
   /** The running list's page closed: nothing of it is kept. */
   fun closeHandlingPage(tafId: String) = _handlingPages.update { it - tafId }
 
-  private suspend fun readHandling(tafId: String, cursor: String?) {
+  private suspend fun readHandling(tafId: String, cursor: String?, opening: Long) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     val generation = accountGeneration
     val read = try {
@@ -1438,12 +1446,13 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      if (generation == accountGeneration) _handlingPages.update { all -> all[tafId]?.let { all + (tafId to it.copy(loading = false, error = ErrorWords.of(e))) } ?: all }
+      if (generation == accountGeneration) _handlingPages.update { all -> all[tafId]?.takeIf { it.opening == opening }?.let { all + (tafId to it.copy(loading = false, error = ErrorWords.of(e))) } ?: all }
       return
     }
     if (generation != accountGeneration) return
     _handlingPages.update { all ->
-      val now = all[tafId] ?: return@update all
+      // Closed meanwhile, or opened again: this read was the old opening's.
+      val now = all[tafId]?.takeIf { it.opening == opening } ?: return@update all
       all + (tafId to now.copy(pages = if (read == null) now.pages else now.pages + read, loading = false, error = null))
     }
   }
@@ -4339,6 +4348,7 @@ class AppModel(
    * One page of a taf's Activity section ([bot.tafs.app.kiff.TafsCloud.activitySection]): no section where tafs cloud serves
    * none yet, so Activity draws its case list; the error in the person's words when the read failed.
    */
+  // Not wired yet: tafs cloud doesn't serve GET /v1/tafs/{id}/activity/sections/{kind}. MainActivity wires it once it does.
   suspend fun loadActivitySection(tafId: String, kind: String, cursor: String?): bot.tafs.app.kiff.SectionRead {
     val id = _state.value.taf(tafId)?.cloudId ?: return bot.tafs.app.kiff.SectionRead()
     return try {

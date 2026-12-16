@@ -67,10 +67,13 @@ data class HandlingDraw(
   val open: suspend (tafId: String) -> Unit = {},
   val more: suspend (tafId: String) -> Unit = {},
   val close: (tafId: String) -> Unit = {},
-  /** A case's row: the taf's Activity with that case open (the page has closed by then). */
-  val openCase: suspend (tafId: String, caseId: String) -> Unit = { _, _ -> },
-  /** A run's row: the taf's Activity at that run. */
-  val openRun: suspend (tafId: String, run: String) -> Unit = { _, _ -> },
+  /**
+   * A case's row: the taf's Activity with that case open. Not suspending: the page closes and the chat under it gives way to
+   * Activity, so whoever provides this launches the read on a scope that outlives both.
+   */
+  val openCase: (tafId: String, caseId: String) -> Unit = { _, _ -> },
+  /** A run's row: the taf's Activity at that run, launched the same way. */
+  val openRun: (tafId: String, run: String) -> Unit = { _, _ -> },
   /** A run waiting on the person: Needs you, where its answer is (the held call's id, when tafs cloud names one). */
   val openNeedsYou: (tafId: String, hold: String?) -> Unit = { _, _ -> },
 )
@@ -130,12 +133,24 @@ internal fun HandlingPageSheet(tafId: String, onClose: () -> Unit) {
               modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
             )
           }
-          items(group.items, key = { "i|" + it.row.item }) { item -> HandlingRow(tafId, item, draw, scope, onClose) }
+          items(group.items, key = { "i|" + it.row.item }) { item -> HandlingRow(tafId, item, draw, onClose) }
         }
         if (state?.loading == true) item(key = "loading") {
           Text(Words.Common.loading, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(16.dp))
         }
-        state?.error?.let { why -> item(key = "error") { Text(why, style = scaled(13, color = Theme.no), modifier = Modifier.padding(16.dp)) } }
+        // Why a read failed, with Try again: the head read again when none was, else the next page (the end's read won't fire
+        // again by itself, since nothing it watches has moved).
+        state?.error?.let { why ->
+          item(key = "error") {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+              Text(why, style = scaled(13, color = Theme.no))
+              androidx.compose.material3.TextButton(
+                { scope.launch { if (state.pages.isEmpty()) draw.open(tafId) else draw.more(tafId) } },
+                Modifier.heightIn(min = 48.dp).testTag(HANDLING_RETRY),
+              ) { Text(Words.Common.tryAgain, color = Theme.amberText) }
+            }
+          }
+        }
       }
     }
     // The next page as the last rows come into view: one read at a time (the model refuses another while one is under way).
@@ -145,17 +160,21 @@ internal fun HandlingPageSheet(tafId: String, onClose: () -> Unit) {
 }
 
 @Composable
-private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDraw, scope: kotlinx.coroutines.CoroutineScope, onClose: () -> Unit) {
+private fun HandlingRow(tafId: String, item: HandlingPage.Item, draw: HandlingDraw, onClose: () -> Unit) {
   val row = item.row
   val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
   // A row opens only what names this taf: anything else, or a target this build doesn't know, opens nothing and has no chevron.
   val target = item.open?.takeIf { o -> draw.cloudId(tafId)?.let { id -> handlingTaf(o) == id } == true }
-  // The page closes first: what a row opens is drawn on the taf's Activity, under it, or is Needs you.
-  val tap = target?.let { o -> Modifier.tapping { onClose(); scope.launch { when (o) {
-    is HandlingPage.Open.Case -> draw.openCase(tafId, o.case)
-    is HandlingPage.Open.Activity -> draw.openRun(tafId, o.run)
-    is HandlingPage.Open.NeedsYou -> draw.openNeedsYou(tafId, o.hold)
-  } } } } ?: Modifier
+  // The page closes, and what a row opens is drawn on the taf's Activity, under it, or is Needs you. Its read isn't this page's:
+  // the provider runs it where closing the page (or leaving the chat) can't cancel it.
+  val tap = target?.let { o -> Modifier.tapping {
+    onClose()
+    when (o) {
+      is HandlingPage.Open.Case -> draw.openCase(tafId, o.case)
+      is HandlingPage.Open.Activity -> draw.openRun(tafId, o.run)
+      is HandlingPage.Open.NeedsYou -> draw.openNeedsYou(tafId, o.hold)
+    }
+  } } ?: Modifier
   Row(
     Modifier.fillMaxWidth().heightIn(min = 48.dp).then(tap).padding(horizontal = 16.dp, vertical = 6.dp).testTag(HANDLING_ROW + row.item),
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -187,6 +206,9 @@ internal fun handlingTaf(o: HandlingPage.Open): String = when (o) {
 /** The chat's running-list line, its full page, its back and each row (with the item's id after it), for tests. */
 internal const val HANDLING_LINE = "handling-line"
 internal const val HANDLING_PAGE = "handling-page"
+
+/** Try again, under why a read of the running list's page failed. */
+internal const val HANDLING_RETRY = "handling-retry"
 internal const val HANDLING_BACK = "handling-back"
 internal const val HANDLING_ROW = "handling-row-"
 internal const val HANDLING_TITLE = "handling-title"

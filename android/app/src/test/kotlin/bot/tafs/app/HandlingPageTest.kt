@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import kotlinx.coroutines.launch
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.Handling
 import bot.tafs.app.model.HandlingPage
@@ -151,6 +152,42 @@ class HandlingPageModelTest {
     // Opened again, it starts from the head.
     m.openHandlingPage("refunds-1")
     assertEquals(3, transport.requestsTo(pageRoute).size)
+  }
+
+  // A next page that answers after the page was closed and opened again belongs to the old opening: it's dropped, never joined
+  // into the new one.
+  // The count is read leniently, as the iPhone's and the Mac's: only whole numbers, never more needing the person than are open;
+  // anything else is no line.
+  @Test fun aCountThatIsntWholeOrDoesntAddUpIsNoLine() {
+    fun count(json: String) = HandlingPage.Count.read(KiffClient.json.parseToJsonElement(json))
+    assertEquals(HandlingPage.Count(11, 2, "Handling 11 · 2 need you"), count("""{"open":11,"need_you":2,"line":"Handling 11 · 2 need you"}"""))
+    assertNull(count("""{"open":true,"need_you":0}"""))
+    assertNull(count("""{"open":2.5,"need_you":0}"""))
+    assertNull(count("""{"open":"3","need_you":0}"""))
+    assertNull(count("""{"open":1,"need_you":2}"""))
+    assertNull(count("""{"open":-1,"need_you":0}"""))
+    assertEquals(HandlingPage.Count(3, 0, null), count("""{"open":3,"need_you":true}"""))
+  }
+
+  @Test fun aNextPageThatAnswersIntoAReopenedPageIsDropped() = kotlinx.coroutines.test.runTest {
+    reads("""{"messages":[]}""")
+    transport.answer(pageRoute, 200, """{"groups":[{"group":"need_you","title":"Needs you","items":[{"item":"c1","kind":"case","state":"waiting_on_you","line":"Needs you","since":"2026-12-15T08:00:00Z","open":{"screen":"case","taf":"taf_1","case":"c1"}}]}],"next":"cur 2"}""")
+    transport.answer(pageRoute, 200, """{"groups":[{"group":"need_you","title":"Needs you","items":[{"item":"c5","kind":"case","state":"waiting_on_you","line":"Needs you","since":"2026-12-15T09:00:00Z","open":{"screen":"case","taf":"taf_1","case":"c5"}}]}]}""")
+    transport.answer(pageRoute, 200, """{"groups":[{"group":"earlier","title":"Earlier","items":[{"item":"r1","kind":"run","state":"working","line":"Working on it","since":"2026-12-01T08:00:00Z","open":{"screen":"activity","taf":"taf_1","run":"r1"}}]}]}""")
+    val m = model()
+    m.refresh()
+    m.openHandlingPage("refunds-1")
+    val late = transport.holdNext(pageRoute)
+    val more = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { m.moreHandling("refunds-1") }
+    // The next page's read is under way and held before the page closes and opens again.
+    val until = System.currentTimeMillis() + 10_000
+    while (transport.holding.get() == 0 && System.currentTimeMillis() < until) { testScheduler.runCurrent(); Thread.sleep(5) }
+    assertEquals(1, transport.holding.get())
+    m.closeHandlingPage("refunds-1")
+    m.openHandlingPage("refunds-1")
+    late.complete(Unit)
+    more.join()
+    assertEquals(listOf("c5"), m.handlingPages.value["refunds-1"]?.page?.groups?.flatMap { g -> g.items.map { it.row.item } })
   }
 
   @Test fun aPageThatWontLoadSaysSoAndKeepsWhatWasRead() = kotlinx.coroutines.test.runTest {

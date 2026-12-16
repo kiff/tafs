@@ -33,6 +33,8 @@ import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.KnocksPanel
 import bot.tafs.app.views.RECORD_LINK
 import bot.tafs.app.views.RECORD_MORE
+import bot.tafs.app.views.RECORD_RETRY
+import bot.tafs.app.views.RECORD_ROW
 import bot.tafs.app.views.RECORD_ROW
 import bot.tafs.app.views.RECORD_SECTION
 import bot.tafs.app.views.RECORD_STATE
@@ -81,14 +83,14 @@ class ActivityRecordTest {
   private fun section(json: String) = KiffClient.json.decodeFromString(ActivitySection.serializer(), json)
 
   /** Sections served, or (when [served] is false) the 404 of a tafs cloud that serves none yet. */
-  private fun actions(served: Boolean = true) = TafActions(
+  private fun actions(served: Boolean = true, load: (suspend (String, String, String?) -> SectionRead)? = null) = TafActions(
     answer = { _, _ -> }, togglePause = {}, revoke = {}, loadMemory = {}, forget = { _, _ -> }, loadChat = {},
     sendChat = { _, _, _, _ -> }, issuer = "KIFF",
     doors = DoorActions({}, { _, _ -> null }, { _, _, _ -> }, { _, _ -> }, { _, _, _, _ -> }, { _, _, _ -> }, { _, _, _, _ -> }, {},
       openCase = { t, c -> opened += "$t/$c" }),
     coach = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}),
     connections = ConnectionActions({}, { false }),
-    loadSection = { id, kind, cursor ->
+    loadSection = load ?: { id, kind, cursor ->
       reads += "$id $kind ${cursor ?: "-"}"
       when {
         !served -> SectionRead()
@@ -126,7 +128,8 @@ class ActivityRecordTest {
 
   @Test fun theSectionsAreDrawnUnderTheirTitlesByDayWithNoButtons() {
     show(state())
-    assertEquals(listOf("taf_1 cases -", "taf_1 unknown -").sorted(), reads.map { it.replace("support-1", "taf_1") }.sorted())
+    // Each section's head, then the cases' next page as their end comes into view (the unknown senders have no next).
+    assertEquals(listOf("taf_1 cases -", "taf_1 cases cur-2", "taf_1 unknown -").sorted(), reads.map { it.replace("support-1", "taf_1") }.sorted())
     compose.onNodeWithTag(RECORD_SECTION + "cases", useUnmergedTree = true).assertExists()
     compose.onNodeWithTag(RECORD_SECTION + "unknown", useUnmergedTree = true).assertExists()
     compose.onNodeWithText("Case 12", useUnmergedTree = true).assertExists()
@@ -134,7 +137,7 @@ class ActivityRecordTest {
     compose.onNodeWithText("Yesterday", useUnmergedTree = true).assertExists()
     compose.onNodeWithText("A knock by email, not paired", useUnmergedTree = true).assertExists()
     // Each case's state is a chip in tafs cloud's words; the knock's row serves none.
-    compose.onAllNodesWithTag(RECORD_STATE, useUnmergedTree = true).assertCountEquals(2)
+    compose.onAllNodesWithTag(RECORD_STATE, useUnmergedTree = true).assertCountEquals(3)
     // Nothing to answer here: no held call, no knock card, no case buttons.
     compose.onAllNodesWithText("Send the refund reply", useUnmergedTree = true).assertCountEquals(0)
     compose.onAllNodesWithText("Who answers here?", useUnmergedTree = true).assertCountEquals(0)
@@ -156,14 +159,60 @@ class ActivityRecordTest {
     assertEquals(1, chats)
   }
 
-  @Test fun moreReadsTheNextTwentyWithTheSectionsOwnCursor() {
+  // Every list pages the same way: the next 20 are read as the section's end comes into view, under one quiet Loading… row, with
+  // no button, and once.
+  @Test fun theNextTwentyAreReadOnceAsTheSectionsEndComesIntoView() {
     show(state())
-    compose.onNodeWithTag(RECORD_MORE + "cases", useUnmergedTree = true).performClick()
     compose.waitForIdle()
     assertEquals(1, reads.count { it.endsWith("cases cur-2") })
     compose.onNodeWithText("Case 10", useUnmergedTree = true).assertExists()
     compose.onNodeWithText("Case 12", useUnmergedTree = true).assertExists()
     compose.onNodeWithTag(RECORD_MORE + "cases", useUnmergedTree = true).assertDoesNotExist()
+    compose.onAllNodesWithText("More", useUnmergedTree = true).assertCountEquals(0)
+  }
+
+  // A row that moved between two reads is drawn once, as its newest read has it.
+  @Test fun aRowOnTwoPagesIsDrawnOnceAsItsNewestRead() {
+    val moved = """{"kind":"cases","title":"Cases","entries":[
+      {"id":"c11","kind":"case","title":"Case 11","line":"Closed","time":"Yesterday 19:00","day_title":"Yesterday","at":"2026-12-14T19:00:00Z","open":{"screen":"case","taf":"taf_1","case":"c11"}},
+      {"id":"c10","kind":"case","title":"Case 10","line":"Closed","time":"Sun 13 Dec","day_title":"Sun 13 Dec","at":"2026-12-13T10:00:00Z","open":{"screen":"case","taf":"taf_1","case":"c10"}}]}"""
+    val a = actions(load = { id, kind, cursor ->
+      reads += "$id $kind ${cursor ?: "-"}"
+      when {
+        kind == "cases" && cursor == "cur-2" -> SectionRead(section(moved))
+        kind == "cases" -> SectionRead(section(cases))
+        else -> SectionRead(section(unknown))
+      }
+    })
+    show(state(), a)
+    compose.waitForIdle()
+    compose.onAllNodesWithTag(RECORD_ROW + "c11", useUnmergedTree = true).assertCountEquals(1)
+    compose.onNodeWithText("Yesterday 19:00", useUnmergedTree = true).assertExists()
+    compose.onAllNodesWithText("Handled", useUnmergedTree = true).assertCountEquals(0)
+  }
+
+  // A next page that can't be read says why, with Try again, which reads it again.
+  @Test fun aFailedNextPageSaysWhyAndTryAgainReadsItAgain() {
+    var fail = true
+    val a = actions(load = { id, kind, cursor ->
+      reads += "$id $kind ${cursor ?: "-"}"
+      when {
+        kind == "cases" && cursor == "cur-2" && fail -> SectionRead(error = "No connection")
+        kind == "cases" && cursor == "cur-2" -> SectionRead(section(more))
+        kind == "cases" -> SectionRead(section(cases))
+        else -> SectionRead(section(unknown))
+      }
+    })
+    show(state(), a)
+    compose.waitForIdle()
+    compose.onNodeWithText("No connection", useUnmergedTree = true).assertExists()
+    assertEquals(1, reads.count { it.endsWith("cases cur-2") })
+    fail = false
+    compose.onNodeWithTag(RECORD_RETRY + "cases", useUnmergedTree = true).performClick()
+    compose.waitForIdle()
+    assertEquals(2, reads.count { it.endsWith("cases cur-2") })
+    compose.onNodeWithText("Case 10", useUnmergedTree = true).assertExists()
+    compose.onAllNodesWithText("No connection", useUnmergedTree = true).assertCountEquals(0)
   }
 
   @Test fun withNoSectionsServedTheCaseListIsTheRecordWithoutItsButtons() {

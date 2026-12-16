@@ -21,6 +21,22 @@ data class ActivitySection(
   companion object {
     /** The sections Activity reads, in the order it draws them. */
     val KINDS = listOf("cases", "unknown")
+
+    /**
+     * A section's pages read so far, as one list in their served order: each row once, as its newest read has it (the latest
+     * `at`, and on a tie the later page), so a row that moved between two reads isn't drawn twice.
+     */
+    fun join(pages: List<ActivitySection>): List<SectionEntry> {
+      val newest = HashMap<String, Pair<Int, String>>()
+      pages.forEachIndexed { p, page ->
+        page.entries.forEach { e ->
+          val seen = newest[e.id]
+          if (seen == null || e.at > seen.second || (e.at == seen.second && p >= seen.first)) newest[e.id] = p to e.at
+        }
+      }
+      val taken = HashSet<String>()
+      return pages.flatMapIndexed { p, page -> page.entries.filter { e -> newest[e.id]?.first == p && taken.add(e.id) } }
+    }
   }
 }
 

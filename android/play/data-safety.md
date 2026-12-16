@@ -25,8 +25,8 @@ None declared: "doesn't share user data with other companies".
 | Messages | Emails | App functionality (to confirm in the console) | Yes |
 | Messages | Other in-app messages | App functionality | No |
 
-- **Emails' purpose:** the public listing didn't show it. Android's Activity lets the owner answer a door's writer in their
-  own words (`TafsCloud.ownReplyBody`), and tafs cloud sends it as that door's email, so the purpose is App functionality, as
+- **Emails' purpose:** the public listing didn't show it. On Android, a taf's door (in its Setup) lets the owner answer a door's
+  writer in their own words (`TafsCloud.ownReplyBody`), and tafs cloud sends it as that door's email, so the purpose is App functionality, as
   on the iPhone. Confirm the console says so at the next Data safety pass.
 - **Phone number:** no Android screen asks for one (`buying.buyer_phone` is only in `Words.kt`, and a door's pair hint comes
   served). The declared line most likely stands for a WhatsApp sender's number, paired to a door. Confirm what the console's

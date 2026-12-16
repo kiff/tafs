@@ -124,7 +124,10 @@ class TafActions(
   val loadWork: suspend (String) -> Unit = {},
   /** Reads what it made (its items): the first page, or with true the next. */
   val loadItems: suspend (String, Boolean) -> Unit = { _, _ -> },
-  /** One page of an Activity section (taf, kind, cursor): none where tafs cloud serves no sections yet. */
+  /**
+   * One page of an Activity section (taf, kind, cursor): none where tafs cloud serves no sections yet, which is everywhere today
+   * (the app doesn't ask until the route is served), so Activity draws the case list as its record.
+   */
   val loadSection: suspend (String, String, String?) -> bot.tafs.app.kiff.SectionRead = { _, _, _ -> bot.tafs.app.kiff.SectionRead() },
   val sendAgain: suspend (String, String, String) -> Unit = { _, _, _ -> },
   /** Opens Coach about a taf with tafs cloud's words in the message box (taf, words). */

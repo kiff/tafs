@@ -459,8 +459,9 @@ fun RootView(model: AppModel) {
           open = model::openHandlingPage,
           more = model::moreHandling,
           close = model::closeHandlingPage,
-          openCase = model::openCase,
-          openRun = model::openRequest,
+          // Launched here, above the page and the chat, so leaving either can't cancel the read.
+          openCase = { t, c -> rootScope.launch { model.openCase(t, c) } },
+          openRun = { t, r -> rootScope.launch { model.openRequest(t, r) } },
         ),
         bot.tafs.app.views.LocalRunEnded provides model.runEnded.collectAsState().value,
         bot.tafs.app.views.LocalKindPicking provides bot.tafs.app.model.KindPicking(model.kindPicks.collectAsState().value, model.kindPreviews.collectAsState().value, model::pickKind, model.reaskCards.collectAsState().value, model::loadReask),
@@ -876,7 +877,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       setResults = model::setResults,
       loadSetup = model::loadTafSetup,
       loadActivity = model::loadActivityPage,
-      loadSection = model::loadActivitySection,
+      // Activity's sections aren't read yet: tafs cloud doesn't serve their route, so the case list is the record until it does
+      // (then: loadSection = model::loadActivitySection).
       loadRuns = model::loadRunPage,
       loadAllMemory = model::loadAllMemory,
       answerCard = model::answerTafCard,
@@ -936,8 +938,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         val taf = state.tafs.firstOrNull { it.cloudId == cloudId } ?: state.tafs.firstOrNull { it.id == cloudId }
         if (taf == null && state.tafs.isEmpty()) return@LaunchedEffect
         tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = taf?.id
-        // A door's knock: the door, in Setup, where it's answered.
-        if (AlertPayload.opensDoor(open)) openOnSetup = taf?.id
+        // A door's knock: the taf's doors, in Setup's Starts when, where it's answered (Setup itself if that can't open).
+        if (AlertPayload.opensDoor(open)) taf?.id?.let { id -> if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }
         // Back to the chat that asked, after an approval on Needs you: the taf's page on its chat.
         if (AlertPayload.opensChat(open)) { openOnActivity = null; openOnChat = taf?.id }
         // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
@@ -1257,7 +1259,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }) {
           NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
-            onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnSetup = id }) else null,
+            onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }) else null,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
             // A cloud browser sign-in that needs the owner: planque's live view to sign in again, Later, or Skip this run.
             onSignIn = if (state.mode == Mode.kiff) ({ item, answer ->

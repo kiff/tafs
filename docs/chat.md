@@ -1251,7 +1251,8 @@ same people (anyone else: `{groups: []}`). It answers `{groups: [{group, title, 
   row opens nothing yet. On Android a run's row opens what its `open` names: the run's own steps over the taf's Activity,
   or, for a run waiting on the person, Needs you, where its answer is (at the top: Android doesn't scroll to `hold`'s card
   yet). Elsewhere a run's row opens nothing. A row whose target names another taf, or a screen the build doesn't know,
-  opens nothing and draws no chevron (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an unknown kind is left out, and the
+  opens nothing and draws no chevron. On Android a read of the page that fails says why with Try again (the head again when
+  none was read, else the next page) (Android: `HandlingPage.Open`, `HandlingScreenTest`). A row with no id, no line or an unknown kind is left out, and the
   rest still draw; a list that can't be read is none. Direction marks are dropped from what's shown, and a line of only
   marks is none. On the Mac and Android the block is capped in height and scrolls on its own, so the thread stays in
   view; on the iPhone and iPad it's the thread's first item and scrolls with it. It's never in Coach's chat. Android keeps each taf's list as its latest thread read served it, and drops all of them on an account change.
