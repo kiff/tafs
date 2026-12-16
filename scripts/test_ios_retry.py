@@ -45,11 +45,11 @@ class Signatures(unittest.TestCase):
         self.assertIsNone(signature(job("test", "failure", runner=""), ""))
 
     def test_the_simulator_that_never_started_the_app(self):
-        self.assertEqual(signature(job("ui-tests (host-blocked)", "failure"), LAUNCH_LOG), "app_not_launch")
+        self.assertEqual(signature(job("ui-tests", "failure"), LAUNCH_LOG), "app_not_launch")
 
     def test_a_real_assertion_is_never_a_signature(self):
         self.assertIsNone(signature(job("test", "failure"), ASSERT_LOG))
-        self.assertIsNone(signature(job("ui-tests (host-blocked)", "failure"), BOTH_LOG), "a launch timeout beside a real failure")
+        self.assertIsNone(signature(job("ui-tests", "failure"), BOTH_LOG), "a launch timeout beside a real failure")
         self.assertIsNone(signature(job("test", "failure"), BUILD_LOG))
 
     def test_a_passing_job_has_none(self):
@@ -58,17 +58,17 @@ class Signatures(unittest.TestCase):
 
 class Decide(unittest.TestCase):
     def test_capacity_reds_are_re_run_once(self):
-        jobs = [NO_RUNNER, job("ui-tests (host-blocked)", "failure", id=8), job("changes", "success", id=9)]
+        jobs = [NO_RUNNER, job("ui-tests", "failure", id=8), job("changes", "success", id=9)]
         rerun, why = decide(RUN, jobs, {8: LAUNCH_LOG}, "abc")
         self.assertTrue(rerun)
         self.assertIn("test: no_runner", why)
-        self.assertIn("ui-tests (host-blocked): app_not_launch", why)
+        self.assertIn("ui-tests: app_not_launch", why)
 
     def test_one_real_red_beside_a_capacity_red_is_left_alone(self):
-        jobs = [NO_RUNNER, job("ui-tests (host-blocked)", "failure", id=8)]
+        jobs = [NO_RUNNER, job("ui-tests", "failure", id=8)]
         rerun, why = decide(RUN, jobs, {8: ASSERT_LOG}, "abc")
         self.assertFalse(rerun)
-        self.assertIn("a real red: ui-tests (host-blocked)", why)
+        self.assertIn("a real red: ui-tests", why)
 
     def test_never_twice_never_outside_a_pull_request(self):
         for change, want in (({"run_attempt": 2}, "already re-run once"), ({"event": "push"}, "not a pull request run"),
