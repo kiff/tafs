@@ -28,7 +28,6 @@ export const lv: Words = {
   your_step_done: "Gatavs",
   your_step_skip: "Izlaist",
   your_step_open: (vendor: string) => `Atvērt: ${vendor}`,
-  your_step_reminder: (what: string) => `Tavs solis joprojām gaida: ${what}`,
   your_step_line: (what: string) => `Tavs solis: ${what}`,
   your_turn_title: (site: string) => `Jūsu kārta vietnē ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,

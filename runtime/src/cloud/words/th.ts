@@ -28,7 +28,6 @@ export const th: Words = {
   your_step_done: "เสร็จแล้ว",
   your_step_skip: "ข้าม",
   your_step_open: (vendor: string) => `เปิดใน ${vendor}`,
-  your_step_reminder: (what: string) => `ขั้นตอนของคุณยังรออยู่: ${what}`,
   your_step_line: (what: string) => `ขั้นตอนของคุณ: ${what}`,
   your_turn_title: (site: string) => `ถึงตาคุณบน ${site}`,
   your_turn_ask: (words: string) => `“${words}”`,

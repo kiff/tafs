@@ -28,7 +28,6 @@ export const hr: Words = {
   your_step_done: "Gotovo",
   your_step_skip: "Preskočite",
   your_step_open: (vendor: string) => `Otvorite u ${vendor}`,
-  your_step_reminder: (what: string) => `Vaš korak još čeka: ${what}`,
   your_step_line: (what: string) => `Vaš korak: ${what}`,
   your_turn_title: (site: string) => `Vi ste na redu na ${site}`,
   your_turn_ask: (words: string) => `„${words}”`,
