@@ -510,14 +510,19 @@ describe("Coach's kept calls", () => {
   it("keeps a trace of each call for 30 days, whole only for Coach's own tools", () => {
     const d = setupDefinition("taf-c0ac4000000000000000");
     expect(d.keep.call_trace).toEqual({ Keep: 2, Retention: 30 * 24 * 3600 * 1e9 });
-    expect(d.trace?.whole).toEqual(["show", "planque", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"]);
+    expect(d.trace?.whole).toEqual(["show", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"]);
     expect(d.trace?.inputs).toEqual(["tafs_state", "taf_check", "taf_task", "taf_run"]);
+    // Whole only where tafs cloud writes the answer (its own Coach tools) or show: never a vendor's tool.
+    const own = new Set<string>([...COACH_TOOLS, "show"]);
+    for (const t of d.trace?.whole ?? []) expect(own.has(t), `${t} is kept whole but its answer isn't tafs cloud's`).toBe(true);
+    // planque by its field names only: its read returns a vendor's answer, and its arguments can name a customer.
+    expect([...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]).not.toContain("planque");
     // Never kept whole: the owner's business text, a URL (a query can carry one), an app's data.
     for (const t of ["business_context", "web_read", "app_look", "app_act"]) {
       expect([...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]).not.toContain(t);
     }
-    // Each tool named is one Coach has: its own, or agents' show and planque.
-    const coachTools = new Set([...COACH_TOOLS, "show", "planque"]);
+    // Each tool named is one Coach has: its own, or agents' show.
+    const coachTools = new Set([...COACH_TOOLS, "show"]);
     for (const t of [...(d.trace?.whole ?? []), ...(d.trace?.inputs ?? [])]) expect(coachTools.has(t), t).toBe(true);
     // Tool calls and results themselves still go with their run.
     expect(d.keep.tool_call).toEqual({ Keep: 1, Retention: 0 });

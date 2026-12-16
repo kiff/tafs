@@ -8490,14 +8490,20 @@ function builtOnOf(n: number, taf: Taf, listed: readonly number[], w: ReturnType
  * browse as the record keeps them by version (never its Card draft, which only its own switch confirms). Withdrawn versions are never a base. Undefined when none can be read.
  */
 async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; sources?: Source[]; browse?: Browse } | undefined> {
-  const state = await deps.agents.versions(tenant, taf.id).catch(() => undefined);
+  // None yet (404) is no base. Any other failed read is a 503, never "no base": building on the live version alone is
+  // what this guards against.
+  const unread = (what: string) => (err: unknown) => {
+    if (err instanceof AgentsError && err.status === 404) return undefined;
+    throw new HTTPError(503, `${what} can't be read now: try again`, { code: "versions_unavailable" });
+  };
+  const state = await deps.agents.versions(tenant, taf.id).catch(unread("the taf's versions"));
   const listed = (state?.versions ?? []).filter((v) => !taf.withdrawn?.includes(v.n));
   if (!listed.length) return undefined;
   const v = listed.reduce((a, b) => (b.n > a.n ? b : a));
   const k = String(v.n);
   // The live version's own are the taf's as it runs now.
   if (v.live) return { n: v.n, live: true };
-  const got = await deps.agents.getVersion(tenant, taf.id, v.n).catch(() => undefined);
+  const got = await deps.agents.getVersion(tenant, taf.id, v.n).catch(unread(`version ${v.n}`));
   const instr = got?.definition.instructions;
   const notes = typeof instr === "string" ? ownerNotesIn(instr) ?? "" : undefined;
   const summary = taf.summaries?.[k];

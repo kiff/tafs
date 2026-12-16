@@ -13637,6 +13637,55 @@ describe("Coach's improve builds on the newest version", () => {
     expect((await list()).find((x) => x.n === v.n)!.built_on).toEqual({ n: 1, line: "From version 1: doesn't include version 2's change" });
   });
 
+  it("never builds on a withdrawn version: the newest one withdrawn, the base is the one before it", async () => {
+    const { w, result, note, made } = await withNewer();
+    const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rec, withdrawn: [2] });
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(1);
+  });
+
+  it("makes no version when the versions can't be read, never one built on the live version alone: the sweep tries again", async () => {
+    const { w, result, note, made } = await withNewer();
+    // One failed read (agents answering 503), then agents answers again.
+    const real = w.agents.api.versions.bind(w.agents.api);
+    let down = true;
+    w.agents.api.versions = (async (...a: Parameters<typeof real>) => {
+      if (down) { down = false; throw new AgentsError(503, "agents is down"); }
+      return real(...a);
+    }) as typeof real;
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    expect(made()).toBeUndefined();
+    // Agents answers again: the next try builds on the newest version.
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
+  });
+
+  it("makes no version when the newest version can't be read: the sweep tries again", async () => {
+    const { w, result, note, made } = await withNewer();
+    // One failed read (agents answering 503), then agents answers again.
+    const real = w.agents.api.getVersion.bind(w.agents.api);
+    let down = true;
+    w.agents.api.getVersion = (async (...a: Parameters<typeof real>) => {
+      if (down) { down = false; throw new AgentsError(503, "agents is down"); }
+      return real(...a);
+    }) as typeof real;
+    result({ note: "A test summary", summary: "Checked by the test." });
+    await note();
+    expect(made()).toBeUndefined();
+    // Agents answers again: the next try builds on the newest version.
+    await note();
+    const v = made();
+    expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${v.n}`)!.instructions as string)).toBe("Answer within a day. Sign as Kiff Agents OÜ.");
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(v.n)]).toBe(2);
+  });
+
   it("keeps what the result rewrites, still recorded as built on the newest", async () => {
     const { w, result, note, made } = await withNewer();
     result({ note: "Shorter answers", notes: "Answer within a day, in two lines. Sign as Kiff Agents OÜ." });

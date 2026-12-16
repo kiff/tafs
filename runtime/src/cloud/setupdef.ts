@@ -210,10 +210,12 @@ export const SETUP_CORE = SETUP_INSTRUCTIONS_HEAD + SETUP_INSTRUCTIONS_TAIL.repl
  * What Coach's kept trace of each call holds (kiff/agents' call_trace), so a chat the owner calls broken can be replayed
  * after its run: Coach's own tools whole (ids, settings, card words), the reads that list a business's tafs, runs or items
  * by their input alone, and anything else (the owner's business text, a URL, an app's data) by its field names. What's
- * kept is masked by kiff/agents first.
+ * kept is masked by kiff/agents first. Whole is only for tools whose answer tafs cloud writes (its own Coach tools) and
+ * show. planque is in neither list, so it keeps its field names only: its read returns a vendor's answer through KIFF's
+ * gateway, and its arguments can name a customer, which no mask finds.
  */
 export const COACH_TRACE = {
-  whole: ["show", "planque", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"],
+  whole: ["show", "taf_estimate", "taf_dial", "taf_pause", "taf_labels", "taf_results", "version_try", "version_install", "mission", "mission_create", "run_stop", "taf_offering", "taf_door_api"],
   inputs: ["tafs_state", "taf_check", "taf_task", "taf_run"],
 } as const;
 
