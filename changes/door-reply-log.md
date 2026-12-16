@@ -1,0 +1,1 @@
+- **tafs cloud:** each door reply's outcome (sent, held or not sent, and who sent it) is logged once, with a held reply's concern codes and never an address, a subject or its words, so whether a reply went is readable from the log. See [docs/doors.md](../docs/doors.md).

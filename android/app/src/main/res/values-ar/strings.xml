@@ -2350,6 +2350,8 @@
         <item quantity="many">%1$s أخرى بانتظارك</item>
         <item quantity="other">%1$s أخرى بانتظارك</item>
     </plurals>
+    <string name="needs_you_moves">المبلغ: %1$s</string>
+    <string name="needs_you_moves_unread">لم يتمكن KIFF من قراءة المبلغ.</string>
     <string name="needs_you_no_gives_card_room_back">الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد %1$s.</string>
     <string name="needs_you_nothing">لا شيء بانتظارك.</string>
     <string name="needs_you_nothing_sent">لا يُرسل شيء حتى توافق.</string>

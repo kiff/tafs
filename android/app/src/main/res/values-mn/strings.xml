@@ -2050,6 +2050,8 @@
         <item quantity="one">Дахиад %1$s таныг хүлээж байна</item>
         <item quantity="other">Дахиад %1$s таныг хүлээж байна</item>
     </plurals>
+    <string name="needs_you_moves">Дүн: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF дүнг уншиж чадсангүй.</string>
     <string name="needs_you_no_gives_card_room_back">Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад %1$s шаардана.</string>
     <string name="needs_you_nothing">Таныг юу ч хүлээхгүй байна.</string>
     <string name="needs_you_nothing_sent">Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.</string>

@@ -2200,6 +2200,8 @@
         <item quantity="many">Ještě %1$s vás potřebuje</item>
         <item quantity="other">Ještě %1$s vás potřebuje</item>
     </plurals>
+    <string name="needs_you_moves">Částka: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF nedokázal přečíst částku.</string>
     <string name="needs_you_no_gives_card_room_back">Ne vrátí jeho Card prostor. Odpověď vyžaduje %1$s.</string>
     <string name="needs_you_nothing">Nic na vás nečeká.</string>
     <string name="needs_you_nothing_sent">Nic se neodešle, dokud neschválíte.</string>

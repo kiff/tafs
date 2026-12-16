@@ -2050,6 +2050,8 @@
         <item quantity="one">Ýene %1$s size zerur</item>
         <item quantity="other">Ýene %1$s size zerur</item>
     </plurals>
+    <string name="needs_you_moves">Pul möçberi: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF pul möçberini okap bilmedi.</string>
     <string name="needs_you_no_gives_card_room_back">Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek %1$s soraýar.</string>
     <string name="needs_you_nothing">Size hiç zat garaşmaýar.</string>
     <string name="needs_you_nothing_sent">Siz tassyklamaňyzça hiç zat iberilmeýär.</string>

@@ -2050,6 +2050,8 @@
         <item quantity="one">अरू %1$s ले तपाईंलाई पर्खिरहेको छ</item>
         <item quantity="other">अरू %1$s ले तपाईंलाई पर्खिरहेका छन्</item>
     </plurals>
+    <string name="needs_you_moves">रकम: %1$s</string>
+    <string name="needs_you_moves_unread">KIFF ले रकम पढ्न सकेन।</string>
     <string name="needs_you_no_gives_card_room_back">नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन %1$s चाहिन्छ।</string>
     <string name="needs_you_nothing">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="needs_you_nothing_sent">तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।</string>

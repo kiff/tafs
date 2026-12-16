@@ -71,6 +71,8 @@
     "one": "Още {count} ви чака",
     "other": "Още {count} ви чакат"
   },
+  "needs_you.moves": "Сума: {amount}",
+  "needs_you.moves_unread": "KIFF не можа да прочете сумата.",
   "needs_you.no_gives_card_room_back": "„Не“ връща лимита на Card. Отговорът изисква {biometry}.",
   "needs_you.nothing": "Нищо не ви чака.",
   "needs_you.nothing_sent": "Нищо не се изпраща, докато не одобрите.",
