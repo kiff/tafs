@@ -4447,6 +4447,23 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(off.s.checks).toEqual([]);
     });
 
+    // Setup alone (49801994722), replayed: a draft refused for its charge lookup's Card hears its refund's money_cards fix in
+    // the same answer (alsoFailing runs moneyChecked as well as the rules checks), never one fix per redraft.
+    it("a draft off on its lookup's Card and on its refund's figures hears both fixes in one answer", async () => {
+      const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
+      const off = await setUp("refuse", withLookup);
+      setFigures(off.s, 50000, [dayTotal(5000)]);
+      (off.s.drafts.drf_1.cards as unknown[]).push({ id: "c3", subject: "refunds-x", on_exceed: "owner",
+        grants: [{ action: "get_charge_k3", tool_class: "money" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
+      off.rules("rules-1", [...FIGURED, { tool: "get_charge", over: "refuse" }]);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("get_charge_k3") });
+      expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
+      expect(String(r.answer)).toContain(`Also, in the same draft: (1) ${MONEY_CARDS([REFUSED_CARD(500, 5000)]).slice("failed: ".length)}`);
+      expect(String(r.answer)).toContain("Draft it again with every one of these fixed at once");
+      expect(off.s.checks).toEqual([]);
+    });
+
     // KIFF's draft read writes words on each Card for the owner (its lines, each grant's title, each total's and cap's unit
     // and what it counts): read as terms, the Cards the refusal prescribes were refused again, every time Coach drafted them.
     it("the Cards the refusal prescribes, as KIFF's draft read shows them with its words, are signed", async () => {
