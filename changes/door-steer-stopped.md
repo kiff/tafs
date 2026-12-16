@@ -1,0 +1,1 @@
+- **A door message a stopped run never read** (tafs cloud): the owner's chat shows it as not sent, with the stopped words, as a chat message the stopped run never read is, and no longer as waiting for the run's next step ([docs/doors.md](../docs/doors.md#the-rules)).
