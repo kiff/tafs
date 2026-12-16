@@ -996,7 +996,7 @@ export const sk: Words = {
   sheet_pause_title: "Pozastaviť všetky spustenia",
   sheet_pause_heading_not_stop: "Čo nezastaví",
   sheet_pause_heading_safe: "Kedy to použiť",
-  sheet_pause_does: (taf: string) => `Zastaví, čo spúšťa ${taf} samo: plán, ešte čakajúce pripomienky a udalosti z aplikácií. Čo už beží, dobehne. Pokračovať všetko vráti.`,
+  sheet_pause_does: (taf: string) => `Zastaví, čo spúšťa ${taf} samo: plán, ešte čakajúce pripomienky a udalosti z aplikácií. Čo už beží, dobehne. Pokračovať všetko vráti. Udalosť z aplikácie, ktorá medzitým príde, sa zahodí a neuchová sa na neskôr.`,
   sheet_pause_not_stop: "E-maily do jeho dverí ho ďalej spúšťajú. Ak chcete zastaviť e-maily, zatvorte dvere.",
   sheet_pause_safe: (taf: string) => `Keď sa ${taf} spúšťa, hoci nemá. Ak chcete zastaviť všetky tafy naraz, použite „Zastaviť všetko“.`,
   sheet_halt_title: "Zastaviť všetko",

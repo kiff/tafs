@@ -996,7 +996,7 @@ export const ro: Words = {
   sheet_pause_title: "Întrerupeți toate pornirile",
   sheet_pause_heading_not_stop: "Ce nu oprește",
   sheet_pause_heading_safe: "Când să îl folosiți",
-  sheet_pause_does: (taf: string) => `Oprește ce pornește ${taf} de la sine: programarea, mementourile care urmează și evenimentele din aplicații. Ce rulează deja se termină. Reluarea readuce totul.`,
+  sheet_pause_does: (taf: string) => `Oprește ce pornește ${taf} de la sine: programarea, mementourile care urmează și evenimentele din aplicații. Ce rulează deja se termină. Reluarea readuce totul. Un eveniment dintr-o aplicație care sosește între timp este lăsat să treacă, nu păstrat pentru mai târziu.`,
   sheet_pause_not_stop: "E-mailurile către ușa lui îl pornesc în continuare. Pentru a opri e-mailurile, închideți ușa.",
   sheet_pause_safe: (taf: string) => `Când ${taf} pornește deși n-ar trebui. Pentru a opri toate taf-urile deodată, folosiți „Opriți tot”.`,
   sheet_halt_title: "Opriți tot",

@@ -996,7 +996,7 @@ export const lt: Words = {
   sheet_pause_title: "Pristabdyti visus paleidimus",
   sheet_pause_heading_not_stop: "Ko nesustabdo",
   sheet_pause_heading_safe: "Kada naudoti",
-  sheet_pause_does: (taf: string) => `Sustabdo tai, kas ${taf} paleidžia savaime: tvarkaraštį, dar laukiančius priminimus ir programų įvykius. Tai, kas jau vyksta, pasibaigia. Tęsimas viską grąžina.`,
+  sheet_pause_does: (taf: string) => `Sustabdo tai, kas ${taf} paleidžia savaime: tvarkaraštį, dar laukiančius priminimus ir programų įvykius. Tai, kas jau vyksta, pasibaigia. Tęsimas viską grąžina. Programos įvykis, atėjęs tuo metu, praleidžiamas, o ne saugomas vėlesniam laikui.`,
   sheet_pause_not_stop: "Laiškai į jo duris jį vis tiek paleidžia. Norėdami sustabdyti laiškus, uždarykite duris.",
   sheet_pause_safe: (taf: string) => `Kai ${taf} pasileidžia, nors neturėtų. Norėdami sustabdyti visus tafus iš karto, naudokite „Sustabdyti visus“.`,
   sheet_halt_title: "Sustabdyti visus",

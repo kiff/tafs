@@ -276,7 +276,7 @@ describe("a dial's words never show a code", () => {
 describe("Pause every start's sheet", () => {
   it("serves the sheet beside Pause, with the taf's name, and none where there's no Pause", () => {
     expect(knobOf(base).pause_sheet).toEqual({ title: "Pause every start", sections: [
-      { heading: "What it does", text: `Stops what starts ${base.name} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back.` },
+      { heading: "What it does", text: `Stops what starts ${base.name} on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later.` },
       { heading: "What it doesn't stop", text: "Mail to its door still starts it. To stop mail, close its door." },
       { heading: "When to use it", text: `When ${base.name} starts when it shouldn't. To stop every taf at once, use Halt all.` },
     ] });

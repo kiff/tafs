@@ -1003,7 +1003,7 @@ export const ja: Words = {
   sheet_pause_title: "すべての開始を一時停止",
   sheet_pause_heading_not_stop: "止めないもの",
   sheet_pause_heading_safe: "使うとき",
-  sheet_pause_does: (taf: string) => `${taf}が自分で始めるもの（スケジュール、これから来るフォローアップ、アプリのイベント）を止めます。すでに動いているものは最後まで終わります。再開するとすべて元に戻ります。`,
+  sheet_pause_does: (taf: string) => `${taf}が自分で始めるもの（スケジュール、これから来るフォローアップ、アプリのイベント）を止めます。すでに動いているものは最後まで終わります。再開するとすべて元に戻ります。その間に届いたアプリのイベントは、後のために保持されず、破棄されます。`,
   sheet_pause_not_stop: "ドアに届くメールでは、引き続き動きます。メールを止めるには、ドアを閉じてください。",
   sheet_pause_safe: (taf: string) => `${taf}が動くべきでないときに動くとき。すべてのtafを一度に止めるには、「すべて遮断」を使います。`,
   sheet_halt_title: "すべて遮断",

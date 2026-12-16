@@ -1001,7 +1001,7 @@ export const pt: Words = {
   sheet_pause_title: "Pausar todos os inícios",
   sheet_pause_heading_not_stop: "O que não para",
   sheet_pause_heading_safe: "Quando usar",
-  sheet_pause_does: (taf: string) => `Para o que inicia o ${taf} sozinho: o agendamento, os seguimentos ainda por vir e os eventos de apps. O que já está a decorrer termina. Retomar repõe tudo.`,
+  sheet_pause_does: (taf: string) => `Para o que inicia o ${taf} sozinho: o agendamento, os seguimentos ainda por vir e os eventos de apps. O que já está a decorrer termina. Retomar repõe tudo. Um evento de app que chegue entretanto é descartado, não guardado para depois.`,
   sheet_pause_not_stop: "O email para a sua porta continua a iniciá-lo. Para parar o email, feche a porta.",
   sheet_pause_safe: (taf: string) => `Quando o ${taf} inicia quando não devia. Para parar todos os tafs de uma vez, use «Bloquear tudo».`,
   sheet_halt_title: "Bloquear tudo",

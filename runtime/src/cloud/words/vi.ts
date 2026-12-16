@@ -996,7 +996,7 @@ export const vi: Words = {
   sheet_pause_title: "Tạm dừng mọi lần bắt đầu",
   sheet_pause_heading_not_stop: "Điều nó không dừng",
   sheet_pause_heading_safe: "Khi nào dùng",
-  sheet_pause_does: (taf: string) => `Dừng những gì tự khởi động ${taf}: lịch, các lần nhắc tiếp theo và sự kiện từ ứng dụng. Những gì đang chạy sẽ chạy xong. Tiếp tục sẽ khôi phục mọi thứ.`,
+  sheet_pause_does: (taf: string) => `Dừng những gì tự khởi động ${taf}: lịch, các lần nhắc tiếp theo và sự kiện từ ứng dụng. Những gì đang chạy sẽ chạy xong. Tiếp tục sẽ khôi phục mọi thứ. Sự kiện từ ứng dụng đến trong lúc đó sẽ bị bỏ qua, không được giữ lại cho sau.`,
   sheet_pause_not_stop: "Thư gửi tới cửa của nó vẫn khởi động nó. Để dừng thư, hãy đóng cửa.",
   sheet_pause_safe: (taf: string) => `Khi ${taf} khởi động lúc không nên. Để dừng mọi taf cùng lúc, hãy dùng “Đóng băng tất cả”.`,
   sheet_halt_title: "Đóng băng tất cả",

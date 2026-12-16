@@ -552,3 +552,19 @@ describe("Halt all's held count", () => {
     }
   });
 });
+
+// Pause every start lets an app's event go (doors/inbound.ts answers it "paused"), where Halt all keeps it: the sheet says so.
+describe("Pause every start's sheet", () => {
+  it("says an app's event that arrives while paused isn't kept, in every language that has the sheet", () => {
+    expect(en.sheet_pause_does("Ada")).toContain("An app's event that arrives meanwhile is let go, not kept for later.");
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang) as Partial<typeof en>;
+      if (lang === "en" || !w.sheet_pause_does || w.sheet_pause_does === en.sheet_pause_does) continue;
+      const line = w.sheet_pause_does("Ada");
+      expect(line, lang).toContain("Ada");
+      // Thai writes no full stop between sentences: its line is read by its length instead.
+      if (lang === "th") expect(line.length, lang).toBeGreaterThan((wordsIn("th") as typeof en).sheet_pause_not_stop.length * 2);
+      else expect(line.split(/[.。۔]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
+    }
+  });
+});

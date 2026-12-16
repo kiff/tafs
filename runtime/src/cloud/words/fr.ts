@@ -1001,7 +1001,7 @@ export const fr: Words = {
   sheet_pause_title: "Mettre en pause chaque démarrage",
   sheet_pause_heading_not_stop: "Ce qu'il n'arrête pas",
   sheet_pause_heading_safe: "Quand l'utiliser",
-  sheet_pause_does: (taf: string) => `Arrête ce qui démarre ${taf} de lui-même : son planning, les relances à venir et les événements d'apps. Ce qui tourne déjà se termine. Reprendre remet tout en place.`,
+  sheet_pause_does: (taf: string) => `Arrête ce qui démarre ${taf} de lui-même : son planning, les relances à venir et les événements d'apps. Ce qui tourne déjà se termine. Reprendre remet tout en place. Un événement d'app qui arrive entre-temps est abandonné, pas gardé pour plus tard.`,
   sheet_pause_not_stop: "Les e-mails à sa porte le démarrent toujours. Pour arrêter les e-mails, fermez sa porte.",
   sheet_pause_safe: (taf: string) => `Quand ${taf} démarre alors qu'il ne devrait pas. Pour arrêter tous les tafs d'un coup, utilisez « Tout bloquer ».`,
   sheet_halt_title: "Tout bloquer",

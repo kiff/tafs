@@ -1001,7 +1001,7 @@ export const es: Words = {
   sheet_pause_title: "Pausar todos los inicios",
   sheet_pause_heading_not_stop: "Qué no detiene",
   sheet_pause_heading_safe: "Cuándo usarlo",
-  sheet_pause_does: (taf: string) => `Detiene lo que inicia ${taf} por sí mismo: su programación, los seguimientos pendientes y los eventos de apps. Lo que ya está en marcha termina. Reanudar lo devuelve todo.`,
+  sheet_pause_does: (taf: string) => `Detiene lo que inicia ${taf} por sí mismo: su programación, los seguimientos pendientes y los eventos de apps. Lo que ya está en marcha termina. Reanudar lo devuelve todo. Un evento de app que llegue mientras tanto se descarta, no se guarda para después.`,
   sheet_pause_not_stop: "El correo a su puerta lo sigue iniciando. Para detener el correo, cierra su puerta.",
   sheet_pause_safe: (taf: string) => `Cuando ${taf} se inicia cuando no debería. Para detener todos los tafs a la vez, usa «Bloquear todo».`,
   sheet_halt_title: "Bloquear todo",
