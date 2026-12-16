@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Oui, c\'est ça</string>
     <string name="chrome_pair_no_code_read">L\'appareil photo n\'a lu aucun code. Scannez à nouveau, ou saisissez plutôt le code.</string>
     <string name="chrome_pair_not_started">L\'association n\'a pas pu commencer : %1$s</string>
+    <string name="chrome_pair_on_phone">Un Chrome s\'associe depuis votre téléphone. Ouvrez tafs sur votre téléphone, puis Compte › Chrome › Associer un Chrome, et suivez les étapes.</string>
     <string name="chrome_pair_prompt">Associer %1$s à vos tafs</string>
     <string name="chrome_pair_proof_failed">Ce code ne vient pas d\'un Chrome que vous pouvez associer. Rien n\'a été associé.</string>
     <string name="chrome_pair_scan_body">Ouvrez le panneau latéral tafs dans votre Chrome, puis pointez l\'appareil photo vers son code.</string>

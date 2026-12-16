@@ -792,6 +792,7 @@
     <string name="chrome_pair_match_yes">Sim, mostra</string>
     <string name="chrome_pair_no_code_read">A câmera não leu nenhum código. Escaneie de novo ou digite o código.</string>
     <string name="chrome_pair_not_started">Não foi possível começar a associação: %1$s</string>
+    <string name="chrome_pair_on_phone">Os Chrome são associados pelo celular. Abra o tafs no celular e, depois, Conta › Chrome › Associar um Chrome, e siga os passos.</string>
     <string name="chrome_pair_prompt">Associar %1$s aos seus tafs</string>
     <string name="chrome_pair_proof_failed">Este código não foi criado por um Chrome que você possa associar. Nada foi associado.</string>
     <string name="chrome_pair_scan_body">Abra o painel lateral do tafs no seu Chrome e aponte a câmera para o código.</string>

@@ -24,6 +24,7 @@
   "chrome.pair_match_yes": "Yes, it does",
   "chrome.pair_no_code_read": "The camera didn't read a code. Scan again, or type the code instead.",
   "chrome.pair_not_started": "Pairing couldn't start: {why}",
+  "chrome.pair_on_phone": "Chromes are paired from your phone. Open tafs on your phone, then Account › Chrome › Pair a Chrome, and follow the steps there.",
   "chrome.pair_prompt": "Pair {name} with your tafs",
   "chrome.pair_proof_failed": "This code wasn't made by a Chrome you can pair. Nothing was paired.",
   "chrome.pair_scan_body": "Open the tafs side panel in your Chrome, then point the camera at its code.",
